@@ -96,3 +96,16 @@ The validator runs after population construction and is also called explicitly b
 
 
 The Python CI workflow now enforces—not merely reports—100% line and branch coverage across the model, validation helpers, experiment runners and benchmark harness. It also archives `coverage.xml` and `coverage.json` as a 90-day Actions artifact for each CI run.
+
+
+## Post-invariant benchmark rerun
+
+After moving full invariant diagnostics off the annual hot path and restricting defensive membership reconciliation to non-standard people mappings, the benchmark workflow passed again on commit `f34444ebdd86b5cd2957336d26834a11ff09760f`.
+
+| Simulated horizon | Median wall time | Median Python-traced peak allocation |
+|---:|---:|---:|
+| 10 years | 0.140 s | 0.08 MiB |
+| 100 years | 1.315 s | 0.20 MiB |
+| 1,000 years | 10.825 s | 1.07 MiB |
+
+The report is retained as Actions artifact `v2-0-5-baseline-benchmarks` (ID `17313273577`). These figures are observations from a separate hosted-runner session, not a controlled A/B comparison; do not interpret the difference from the earlier baseline as a proven speedup. The important engineering outcome is that the invariant diagnostic is available and tested without imposing a full state scan on every simulated year.
