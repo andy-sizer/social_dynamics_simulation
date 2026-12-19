@@ -497,3 +497,42 @@ def test_sensitivity_plotting_rejects_unknown_factor_names():
         row[f"time_mean_{metric}_mean"] = 0.5
     with pytest.raises(ValueError, match="unsupported factor"):
         sensitivity.make_plots(pd.DataFrame([row]), "unused")
+
+
+def test_sensitivity_resume_reproduces_uninterrupted_annual_results(tmp_path, monkeypatch):
+    import sys
+    interrupted = tmp_path / "interrupted_study"
+    clean = tmp_path / "clean_study"
+    args = ["runner", "--runs", "1", "--years", "1", "--population", "20",
+            "--factors", "mobility"]
+    monkeypatch.setattr(sensitivity, "make_plots", lambda main_effects, output: None)
+    original_run_one = sensitivity.V2.run_one
+    calls = {"count": 0}
+
+    def fail_once(cfg, seed):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            raise RuntimeError("controlled interruption")
+        return original_run_one(cfg, seed)
+
+    monkeypatch.setattr(sensitivity.V2, "run_one", fail_once)
+    monkeypatch.setattr(sys, "argv", [*args, "--output", str(interrupted)])
+    with pytest.raises(SystemExit) as exc:
+        sensitivity.main()
+    assert exc.value.code == 2
+    first_manifest = __import__("json").loads((interrupted / "manifest.json").read_text())
+    assert first_manifest["status"] == "incomplete"
+    assert first_manifest["completed_simulations"] == 26
+
+    monkeypatch.setattr(sys, "argv", [*args, "--output", str(interrupted), "--resume"])
+    sensitivity.main()
+    resumed_manifest = __import__("json").loads((interrupted / "manifest.json").read_text())
+    assert resumed_manifest["status"] == "complete"
+    assert resumed_manifest["completed_simulations"] == 27
+    assert calls["count"] == 28  # 27 initial attempts plus exactly one retry
+
+    monkeypatch.setattr(sys, "argv", [*args, "--output", str(clean)])
+    sensitivity.main()
+    resumed = pd.read_csv(interrupted / "annual_run_results.csv")
+    uninterrupted = pd.read_csv(clean / "annual_run_results.csv")
+    pd.testing.assert_frame_equal(resumed, uninterrupted)
