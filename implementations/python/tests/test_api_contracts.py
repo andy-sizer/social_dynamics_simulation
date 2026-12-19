@@ -504,7 +504,7 @@ def test_sensitivity_resume_reproduces_uninterrupted_annual_results(tmp_path, mo
     import sys
     interrupted = tmp_path / "interrupted_study"
     clean = tmp_path / "clean_study"
-    args = ["runner", "--runs", "1", "--years", "1", "--population", "20",
+    args = ["runner", "--runs", "2", "--years", "1", "--population", "20",
             "--factors", "mobility"]
     monkeypatch.setattr(sensitivity, "make_plots", lambda main_effects, output: None)
     original_run_one = sensitivity.V2.run_one
@@ -523,14 +523,14 @@ def test_sensitivity_resume_reproduces_uninterrupted_annual_results(tmp_path, mo
     assert exc.value.code == 2
     first_manifest = __import__("json").loads((interrupted / "manifest.json").read_text())
     assert first_manifest["status"] == "incomplete"
-    assert first_manifest["completed_simulations"] == 26
+    assert first_manifest["completed_simulations"] == 53
 
     monkeypatch.setattr(sys, "argv", [*args, "--output", str(interrupted), "--resume"])
     sensitivity.main()
     resumed_manifest = __import__("json").loads((interrupted / "manifest.json").read_text())
     assert resumed_manifest["status"] == "complete"
-    assert resumed_manifest["completed_simulations"] == 27
-    assert calls["count"] == 28  # 27 initial attempts plus exactly one retry
+    assert resumed_manifest["completed_simulations"] == 54
+    assert calls["count"] == 55  # 54 initial attempts plus exactly one retry
 
     monkeypatch.setattr(sys, "argv", [*args, "--output", str(clean)])
     sensitivity.main()
