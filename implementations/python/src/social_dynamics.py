@@ -132,9 +132,7 @@ class Population:
 
     def decay_overflow(self, spoilage_rate):
         """Decay the inaccessible overflow stock and return the amount spoiled."""
-        rate = float(spoilage_rate)
-        if not 0.0 <= rate <= 1.0:
-            raise ValueError("spoilage_rate must be between 0 and 1")
+        rate = require_number("spoilage_rate", spoilage_rate, minimum=0.0, maximum=1.0)
         spoiled = self.overflow_stock * rate
         self.overflow_stock -= spoiled
         self.overflow_spoiled_total += spoiled
