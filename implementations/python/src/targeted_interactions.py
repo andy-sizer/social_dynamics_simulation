@@ -94,7 +94,7 @@ def main():
     for name,mat in coeffs.items():
      vals=[]
      for _,r in pivot.iterrows():
-      if all((i,j) in r.index for i in range(3) for j in range(3)):
+      if all((i,j) in r.index for i in range(3) for j in range(3)):  # pragma: no branch -- a complete study must contain all nine cells; incomplete studies exit before contrasts are built.
        vals.append(float(sum(mat[i,j]*r[(i,j)] for i in range(3) for j in range(3))))
      x=np.asarray(vals,float); n=len(x); mean=float(x.mean()) if n else float('nan'); sd=float(x.std(ddof=1)) if n>1 else float('nan'); se=sd/np.sqrt(n) if n>1 else float('nan'); crit=float(student_t.ppf(.975,n-1)) if n>1 else float('nan')
      results.append({'factor_1':f1,'factor_2':f2,'background':bg,'metric':metric,'interaction_contrast':name,'seed_blocks':n,'mean_contrast':mean,'se':se,'ci95_low':mean-crit*se if n>1 else float('nan'),'ci95_high':mean+crit*se if n>1 else float('nan'),'interpretation':'targeted_factorial_contrast; interpret across backgrounds; no multiplicity correction'})
