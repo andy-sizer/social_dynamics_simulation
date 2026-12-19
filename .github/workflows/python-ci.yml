@@ -33,7 +33,17 @@ jobs:
         working-directory: implementations/python
         env:
           PYTHONPATH: src
-        run: python -m pytest -q --cov=src --cov-branch --cov-report=term-missing --cov-report=xml tests
+        run: |
+          python -m pytest -q --cov=src --cov-branch --cov-report=term-missing --cov-report=xml tests
+          coverage json -o coverage.json
+          python - <<'PY'
+          import json
+          totals = json.load(open("coverage.json", encoding="utf-8"))["totals"]
+          lines = 100 * totals["covered_lines"] / totals["num_statements"]
+          branches = 100 * totals["covered_branches"] / totals["num_branches"]
+          print(f"LINE COVERAGE: {lines:.2f}%")
+          print(f"BRANCH COVERAGE: {branches:.2f}%")
+          PY
       - name: Compile Python source and tests
         working-directory: implementations/python
         run: python -m compileall -q src tests
