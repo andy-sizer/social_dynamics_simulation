@@ -83,3 +83,33 @@ def test_valid_inputs_continue_to_run_and_remain_seeded():
     first = run_one(cfg, 123)
     second = run_one(cfg, 123)
     assert first.equals(second)
+
+
+def test_overflow_decay_rejects_non_numeric_and_non_finite_inputs():
+    cfg = Config(population=4, households=2, camps=1)
+    pop = Population(cfg, np.random.default_rng(1))
+    for invalid in ("0.2", True, math.nan, math.inf, -0.1, 1.1):
+        with pytest.raises(ValueError):
+            pop.decay_overflow(invalid)
+
+
+def test_sensitivity_cli_rejects_negative_seed_before_creating_output(tmp_path, monkeypatch):
+    import sys
+    import sensitivity_runner
+    output = tmp_path / "must_not_exist"
+    monkeypatch.setattr(sys, "argv", ["runner", "--seed", "-1", "--output", str(output)])
+    with pytest.raises(SystemExit) as exc:
+        sensitivity_runner.main()
+    assert exc.value.code == 2
+    assert not output.exists()
+
+
+def test_targeted_interactions_cli_rejects_invalid_inputs_before_creating_output(tmp_path, monkeypatch):
+    import sys
+    import targeted_interactions
+    output = tmp_path / "must_not_exist"
+    monkeypatch.setattr(sys, "argv", ["runner", "--runs", "1", "--output", str(output)])
+    with pytest.raises(SystemExit) as exc:
+        targeted_interactions.main()
+    assert exc.value.code == 2
+    assert not output.exists()
