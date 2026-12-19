@@ -121,3 +121,8 @@ PR [#4](https://github.com/andy-sizer/social_dynamics_simulation/pull/4) was squ
 On merge commit `a946f63870a7900a649b81ef108e82003b41fcad`, post-merge Python CI completed successfully: **228 tests passed, 100.00% line and branch coverage across all five measured modules**, compilation passed, and the coverage reports were uploaded. The post-merge benchmark workflow also completed successfully.
 
 Post-merge median benchmark observations (population 200, three repeats) were 0.134 s at 10 years, 1.254 s at 100 years and 10.579 s at 1,000 years. Median Python-traced peak allocations were 0.08, 0.20 and 1.08 MiB. Artifact: `v2-0-5-baseline-benchmarks`, ID `17313124275`. As before, these are reference measurements from a hosted runner, not performance guarantees.
+
+
+## Final post-merge regression verification
+
+After PR #5 merged, Python CI passed again on commit `7305a0f99f9ce8785062cbd93860afb2a30e9ba9`: **232 tests passed, 100.00% line and branch coverage across all five measured modules**, compilation passed, and coverage reports were uploaded. The exact frozen-V2.0.4 output comparisons passed in this post-merge run.
