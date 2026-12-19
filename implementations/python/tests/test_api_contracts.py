@@ -341,3 +341,50 @@ def test_projective_column_generator_returns_thirteen_unique_representatives():
     assert len(columns) == 13
     assert len(set(columns)) == 13
     assert all(len(column) == 3 and any(column) for column in columns)
+
+
+def test_sensitivity_factor_validator_rejects_string_and_non_iterable_inputs():
+    base = model.Config(population=20, households=4, camps=2)
+    for factors in ("mobility", None):
+        with pytest.raises(ValueError):
+            sensitivity.config_for(base, factors, [0.5])
+
+
+def test_sensitivity_config_builder_rejects_non_iterable_values():
+    base = model.Config(population=20, households=4, camps=2)
+    with pytest.raises(ValueError, match="sequence matching factors"):
+        sensitivity.config_for(base, ["mobility"], None)
+
+
+@pytest.mark.parametrize("row,design_id,runs", [
+    (None, "OA00", 1),
+    ([3], "OA00", 1),
+    ([1], "", 1),
+    ([1], "OA00", 0),
+])
+def test_sensitivity_run_condition_rejects_invalid_row_identifier_or_run_count(row, design_id, runs):
+    base = model.Config(population=20, households=4, camps=2, years=1)
+    with pytest.raises(ValueError):
+        sensitivity.run_design_condition(base, ["mobility"], row, design_id, runs)
+
+
+def test_sensitivity_run_condition_rejects_invalid_base_configuration():
+    with pytest.raises(ValueError):
+        sensitivity.run_design_condition(object(), ["mobility"], [1], "OA00", 1)
+
+
+def test_sensitivity_confidence_interval_rejects_non_numeric_values():
+    with pytest.raises(ValueError, match="numeric observations"):
+        sensitivity.ci95(["not numeric"])
+
+
+def test_targeted_atomic_json_rejects_invalid_path():
+    with pytest.raises(ValueError, match="filesystem path"):
+        targeted.atomic_json(None, {"status": "ok"})
+
+
+def test_targeted_atomic_json_cleanup_tolerates_already_missing_temp_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(targeted.os, "unlink",
+                        lambda path: (_ for _ in ()).throw(FileNotFoundError()))
+    with pytest.raises(ValueError):
+        targeted.atomic_json(tmp_path / "bad.json", {"not_finite": float("nan")})
