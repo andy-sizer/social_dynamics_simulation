@@ -254,3 +254,13 @@ def test_sensitivity_plotting_rejects_malformed_summary_before_writing(tmp_path)
 def test_orthogonal_array_rejects_boolean_factor_count():
     with pytest.raises(ValueError, match="integer"):
         sensitivity.orthogonal_array(True)
+
+
+def test_run_experiment_integrates_replicates_with_documented_seed_schedule():
+    cfg = model.Config(population=20, households=4, camps=2, years=2,
+                       target_population=20, runs=3, seed=987)
+    results = model.run_experiment(cfg)
+    assert len(results) == cfg.years * cfg.runs
+    assert set(results["run_seed"]) == {987, 987 + 7919, 987 + 2 * 7919}
+    assert results.groupby("run_seed")["year"].apply(list).tolist() == [[1, 2]] * 3
+    assert np.isfinite(results.select_dtypes(include=[np.number]).to_numpy()).all()
