@@ -118,3 +118,83 @@ def test_targeted_pair_definitions_reference_only_supported_sensitivity_factors(
     for pair in targeted.PAIRS:
         assert len(pair) == 2
         assert all(factor in sensitivity.FACTORS for factor in pair)
+
+
+@pytest.mark.parametrize("bad_design", [
+    np.zeros((26, 2), dtype=int),
+    np.zeros((27, 14), dtype=int),
+    np.full((27, 2), 3, dtype=int),
+    np.zeros((27, 2), dtype=float),
+    np.zeros((27, 2, 1), dtype=int),
+])
+def test_sensitivity_design_rejects_malformed_shape_or_levels(bad_design):
+    with pytest.raises(ValueError):
+        sensitivity.validate_design(bad_design)
+
+
+@pytest.mark.parametrize("factors,values", [
+    (["mobility"], []),
+    (["not_a_factor"], [0.5]),
+    (["mobility", "mobility"], [0.0, 1.0]),
+    (["mobility"], [0.4]),
+])
+def test_sensitivity_config_builder_rejects_unknown_or_misaligned_factor_inputs(factors, values):
+    base = model.Config(population=20, households=4, camps=2)
+    with pytest.raises(ValueError):
+        sensitivity.config_for(base, factors, values)
+
+
+def test_sensitivity_config_builder_does_not_mutate_base_configuration():
+    base = model.Config(population=20, households=4, camps=2)
+    original = base.mobility
+    changed = sensitivity.config_for(base, ["mobility"], [1.0])
+    assert base.mobility == original
+    assert changed.mobility == 1.0
+
+
+def test_sensitivity_run_condition_rejects_mismatched_design_row():
+    base = model.Config(population=20, households=4, camps=2, years=1)
+    with pytest.raises(ValueError, match="equal lengths"):
+        sensitivity.run_design_condition(base, ["mobility"], [], "OA00", 1)
+
+
+def test_sensitivity_seed_schedule_rejects_invalid_integer_inputs():
+    with pytest.raises(ValueError):
+        sensitivity.seed_for(-1, 0)
+    with pytest.raises(ValueError):
+        sensitivity.seed_for(1, -1)
+    with pytest.raises(ValueError):
+        sensitivity.seed_for(True, 0)
+
+
+def test_sensitivity_confidence_interval_rejects_infinite_observations():
+    with pytest.raises(ValueError, match="finite"):
+        sensitivity.ci95([1.0, float("inf")])
+
+
+@pytest.mark.parametrize("pair,bg,v1,v2", [
+    (("mobility", "cooperation"), "central", 0.5, 0.75),
+    (("concentration",), "central", 0.25, 0.5),
+    (("concentration", "cooperation"), "unknown", 0.25, 0.75),
+    (("concentration", "cooperation"), "central", 0.2, 0.75),
+])
+def test_targeted_config_builder_rejects_unsupported_pair_background_or_levels(pair, bg, v1, v2):
+    base = model.Config(population=20, households=4, camps=2)
+    with pytest.raises(ValueError):
+        targeted.cfg_for(base, pair, bg, v1, v2)
+
+
+def test_targeted_config_builder_returns_independent_validated_configuration():
+    base = model.Config(population=20, households=4, camps=2)
+    changed = targeted.cfg_for(base, targeted.PAIRS[0], "central", 1.25, 7.5)
+    assert changed is not base
+    assert changed.resource_abundance == pytest.approx(base.resource_abundance * 1.25)
+    assert base.resource_abundance == pytest.approx(1.65)
+
+
+def test_targeted_atomic_json_rejects_non_finite_payload_and_cleans_temporary_file(tmp_path):
+    path = tmp_path / "bad.json"
+    with pytest.raises(ValueError):
+        targeted.atomic_json(path, {"not_finite": float("nan")})
+    assert not path.exists()
+    assert list(tmp_path.iterdir()) == []
