@@ -1,0 +1,85 @@
+"""Unit tests for configuration and public-input validation."""
+import math
+
+import numpy as np
+import pytest
+
+from social_dynamics import Config, Population, assign_camps, gini, run_one, season_supply, top_share
+from input_validation import require_integer, require_number
+
+
+@pytest.mark.parametrize("field,value", [
+    ("population", 0), ("households", 0), ("years", 0),
+    ("runs", 0), ("seasons_per_year", 0), ("target_population", 0),
+    ("seed", -1), ("predictability", -0.1), ("mobility", 1.1),
+    ("spoilage_rate", float("nan")), ("resource_abundance", float("inf")),
+    ("skill_variation", -0.01), ("annual_mortality", 1.01),
+])
+def test_config_rejects_invalid_values(field, value):
+    with pytest.raises(ValueError):
+        Config(**{field: value})
+
+
+def test_config_rejects_households_exceeding_population():
+    with pytest.raises(ValueError, match="households cannot exceed population"):
+        Config(population=3, households=4)
+
+
+@pytest.mark.parametrize("value", [True, 1.5, "2", None])
+def test_integer_validator_rejects_non_integer_types(value):
+    with pytest.raises(ValueError):
+        require_integer("count", value)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), "1", True])
+def test_number_validator_rejects_non_finite_or_non_numeric_values(value):
+    with pytest.raises(ValueError):
+        require_number("amount", value)
+
+
+def test_run_one_rejects_invalid_seed_before_simulation():
+    with pytest.raises(ValueError):
+        run_one(Config(population=10, households=2, camps=2), -1)
+
+
+def test_population_rejects_wrong_rng_type():
+    with pytest.raises(ValueError, match="numpy.random.Generator"):
+        Population(Config(population=10, households=2, camps=2), object())
+
+
+def test_season_supply_rejects_wrong_rng_type():
+    with pytest.raises(ValueError, match="numpy.random.Generator"):
+        season_supply(Config(population=10, households=2, camps=2), object())
+
+
+def test_assign_camps_rejects_population_from_another_config():
+    cfg = Config(population=10, households=2, camps=2)
+    other = Config(population=10, households=2, camps=2)
+    pop = Population(cfg, np.random.default_rng(1))
+    with pytest.raises(ValueError, match="created with cfg"):
+        assign_camps(pop, other, np.random.default_rng(1))
+
+
+@pytest.mark.parametrize("values", [[1, math.nan], [1, math.inf], [[1, 2]], ["a", "b"]])
+def test_gini_rejects_malformed_numeric_data(values):
+    with pytest.raises(ValueError):
+        gini(values)
+
+
+@pytest.mark.parametrize("fraction", [-0.1, 1.1, math.nan, math.inf])
+def test_top_share_rejects_invalid_fraction(fraction):
+    with pytest.raises(ValueError):
+        top_share([1.0, 2.0], fraction)
+
+
+@pytest.mark.parametrize("values", [[1, -1], [1, math.nan], [[1, 2]], ["x"]])
+def test_top_share_rejects_malformed_data(values):
+    with pytest.raises(ValueError):
+        top_share(values, 0.5)
+
+
+def test_valid_inputs_continue_to_run_and_remain_seeded():
+    cfg = Config(population=20, households=4, camps=2, years=2, target_population=20)
+    first = run_one(cfg, 123)
+    second = run_one(cfg, 123)
+    assert first.equals(second)
