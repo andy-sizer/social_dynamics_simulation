@@ -207,3 +207,35 @@ def test_core_model_cli_writes_results_and_plots(tmp_path, monkeypatch):
     assert (out / "annual_summary.csv").exists()
     assert (out / "v2_inequality.png").exists()
     assert (out / "v2_food_security.png").exists()
+
+
+def test_config_validator_rejects_non_config_and_unsupported_dataclass():
+    from dataclasses import dataclass
+    from input_validation import validate_config
+    @dataclass
+    class IncompleteConfig:
+        population: int = 10
+    for invalid in (object(), Config):
+        with pytest.raises(ValueError):
+            validate_config(invalid)
+    with pytest.raises(ValueError, match="supported model schema"):
+        validate_config(IncompleteConfig())
+
+
+def test_sensitivity_runner_seed_and_interval_helpers_cover_edge_cases(monkeypatch):
+    import pandas as pd
+    import sensitivity_runner as sensitivity
+    assert sensitivity.seed_for(10, 2) == 10 + 2 * 7919
+    assert sensitivity.ci95([])[0] != sensitivity.ci95([])[0]
+    assert sensitivity.ci95([3.0]) == (3.0, math.nan, math.nan) or (
+        sensitivity.ci95([3.0])[0] == 3.0 and math.isnan(sensitivity.ci95([3.0])[1]))
+    mean, low, high = sensitivity.ci95([1.0, 3.0])
+    assert mean == 2.0 and low < mean < high
+    base = Config(population=10, households=2, camps=1, years=1)
+    def fake_run_one(cfg, seed):
+        return pd.DataFrame([{"year": 1, "population": cfg.population, "run_seed": seed}])
+    monkeypatch.setattr(sensitivity.V2, "run_one", fake_run_one)
+    frame = sensitivity.run_design_condition(base, ["mobility"], [1], "OA00", 2)
+    assert len(frame) == 2
+    assert frame["factor_mobility"].tolist() == [0.5, 0.5]
+    assert frame["run_seed"].tolist() == [base.seed, base.seed + 7919]
