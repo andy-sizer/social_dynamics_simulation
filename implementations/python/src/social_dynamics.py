@@ -440,10 +440,13 @@ def main():
     parser.add_argument("--population", type=int, default=200)
     parser.add_argument("--output", type=str, default="social_dynamics_v2_0_4_results")
     args = parser.parse_args()
+    if args.runs < 1 or args.years < 1 or args.population < 1:
+        parser.error("runs, years, and population must all be >= 1")
+    households = min(args.population, max(1, min(40, args.population // 5)))
+    camps = min(households, max(1, min(10, households // 2)))
     cfg = Config(runs=args.runs, years=args.years, population=args.population,
+                 households=households, camps=camps,
                  target_population=args.population)
-    cfg.households = max(10, min(40, args.population // 5))
-    cfg.camps = max(2, min(10, cfg.households // 2))
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
     df = run_experiment(cfg)
