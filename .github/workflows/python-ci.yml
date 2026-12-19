@@ -43,7 +43,19 @@ jobs:
           branches = 100 * totals["covered_branches"] / totals["num_branches"]
           print(f"LINE COVERAGE: {lines:.2f}%")
           print(f"BRANCH COVERAGE: {branches:.2f}%")
+          if lines < 100.0 or branches < 100.0:
+              raise SystemExit("V2.0.5 requires 100% line and branch coverage")
           PY
       - name: Compile Python source and tests
         working-directory: implementations/python
         run: python -m compileall -q src tests
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-0-5-python-coverage
+          path: |
+            implementations/python/coverage.xml
+            implementations/python/coverage.json
+          if-no-files-found: ignore
+          retention-days: 90
