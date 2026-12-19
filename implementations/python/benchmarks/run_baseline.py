@@ -24,6 +24,7 @@ SOURCE_ROOT = PYTHON_ROOT / "src"
 sys.path.insert(0, str(SOURCE_ROOT))
 
 from social_dynamics import Config, run_one  # noqa: E402
+from input_validation import require_integer  # noqa: E402
 
 MODEL_PATH = SOURCE_ROOT / "social_dynamics.py"
 HORIZONS = (10, 100, 1_000)
@@ -34,19 +35,26 @@ def sha256(path: Path) -> str:
 
 
 def build_config(years: int, population: int, seed: int) -> Config:
-    cfg = Config(
+    years = require_integer("years", years, minimum=1)
+    population = require_integer("population", population, minimum=1)
+    seed = require_integer("seed", seed, minimum=0)
+    households = min(population, max(1, min(40, population // 5)))
+    camps = min(households, max(1, min(10, households // 2)))
+    return Config(
         runs=1,
         years=years,
         population=population,
+        households=households,
+        camps=camps,
         target_population=population,
         seed=seed,
     )
-    cfg.households = max(10, min(40, population // 5))
-    cfg.camps = max(2, min(10, cfg.households // 2))
-    return cfg
 
 
 def measure(years: int, population: int, seed: int) -> dict:
+    years = require_integer("years", years, minimum=1)
+    population = require_integer("population", population, minimum=1)
+    seed = require_integer("seed", seed, minimum=0)
     cfg = build_config(years, population, seed)
     tracemalloc.start()
     started = time.perf_counter()
@@ -86,8 +94,14 @@ def main() -> None:
         "--output", type=Path, default=Path("benchmark-baseline.json")
     )
     args = parser.parse_args()
-    if args.population < 1 or args.repeats < 1:
-        parser.error("population and repeats must be positive")
+    try:
+        args.population = require_integer("population", args.population, minimum=1)
+        args.repeats = require_integer("repeats", args.repeats, minimum=1)
+        args.seed = require_integer("seed", args.seed, minimum=0)
+        if not isinstance(args.output, Path) or not str(args.output).strip():
+            raise ValueError("output must be a non-empty filesystem path")
+    except ValueError as exc:
+        parser.error(str(exc))
 
     trials = []
     summaries = []
