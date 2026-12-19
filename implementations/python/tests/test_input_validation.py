@@ -169,3 +169,41 @@ def test_targeted_runner_completes_and_resumes_verified_checkpoints(tmp_path, mo
                                       "--population", "20", "--output", str(out), "--resume"])
     targeted.main()
     assert calls["count"] == 162
+
+
+def test_demographic_extinction_accounts_for_reserves_before_regulation():
+    cfg = Config(population=4, households=2, camps=1, target_population=4,
+                 annual_mortality=1.0, annual_birth_probability=0.0)
+    pop = Population(cfg, np.random.default_rng(11))
+    for household in pop.households.values():
+        household["store"] = 2.5
+    pop.update_demography()
+    assert pop.population_size() == 4
+    assert pop.commons_store == pytest.approx(5.0)
+    assert len(pop.households) == 1
+
+
+def test_demographic_births_are_subject_to_target_population_regulation():
+    cfg = Config(population=10, households=2, camps=1, target_population=10,
+                 annual_mortality=0.0, annual_birth_probability=1.0)
+    pop = Population(cfg, np.random.default_rng(12))
+    for person in pop.people.values():
+        person["age"] = 30
+    pop.update_demography()
+    assert pop.population_size() == 10
+    assert all(person["age"] >= 0 for person in pop.people.values())
+
+
+def test_core_model_cli_writes_results_and_plots(tmp_path, monkeypatch):
+    import sys
+    import social_dynamics
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["social_dynamics", "--runs", "1",
+                                      "--years", "1", "--population", "20",
+                                      "--output", "smoke_output"])
+    social_dynamics.main()
+    out = tmp_path / "smoke_output"
+    assert (out / "annual_results.csv").exists()
+    assert (out / "annual_summary.csv").exists()
+    assert (out / "v2_inequality.png").exists()
+    assert (out / "v2_food_security.png").exists()
