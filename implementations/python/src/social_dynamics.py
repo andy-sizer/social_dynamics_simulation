@@ -139,7 +139,8 @@ class Population:
         the population is internally consistent.
         """
         memberships = {}
-        for household_id, household in self.households.items():
+        for household_id in self.households:
+            household = self.households[household_id]
             if not isinstance(household, dict) or not isinstance(household.get("members"), list):
                 raise ValueError(f"household {household_id} must contain a members list")
             members = household["members"]
@@ -162,7 +163,8 @@ class Population:
                     raise ValueError(f"person {person_id} has inconsistent household ownership")
                 memberships[person_id] = memberships.get(person_id, 0) + 1
 
-        for person_id, person in self.people.items():
+        for person_id in self.people:
+            person = self.people[person_id]
             require_integer("person ID", person_id, minimum=0)
             if memberships.get(person_id, 0) != 1:
                 raise ValueError(f"person {person_id} must belong to exactly one household")
