@@ -92,4 +92,4 @@ The core `Population.validate_state()` diagnostic now checks:
 - Ages, skills, camp IDs and next-ID counters remain within their valid domains.
 - Household membership is reconciled against extant individuals during demographic updates before extinct-household reserve accounting. This is a defensive repair for inconsistent state and leaves valid state unchanged.
 
-The validator runs after population construction and after demographic updates. Dedicated tests deliberately corrupt each invariant to verify early, informative failure. This is an engineering safeguard; it does not introduce a new demographic or resource-allocation rule.
+The validator runs after population construction and is also called explicitly by tests and diagnostics after demographic updates. To avoid imposing a full population scan on every simulated year, normal demographic updates use a cheap membership-count check and only reconcile member lists when the count indicates stale references. Dedicated tests deliberately corrupt each invariant to verify early, informative failure. This is an engineering safeguard; it does not introduce a new demographic or resource-allocation rule.
