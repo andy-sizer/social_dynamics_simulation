@@ -114,3 +114,10 @@ The report is retained as Actions artifact `v2-0-5-baseline-benchmarks` (ID `173
 ## Merge record
 
 PR [#4](https://github.com/andy-sizer/social_dynamics_simulation/pull/4) was squash-merged into `work/v2.0.5` in commit `a946f63870a7900a649b81ef108e82003b41fcad`. Pre-merge verification passed: 228 tests, 100.00% line and branch coverage across five modules, Python compilation, and the 10/100/1,000-year benchmark workflow. Post-merge Python CI and benchmark workflows have been triggered on the merge commit and are awaiting final confirmation.
+
+
+## Post-merge verification
+
+On merge commit `a946f63870a7900a649b81ef108e82003b41fcad`, post-merge Python CI completed successfully: **228 tests passed, 100.00% line and branch coverage across all five measured modules**, compilation passed, and the coverage reports were uploaded. The post-merge benchmark workflow also completed successfully.
+
+Post-merge median benchmark observations (population 200, three repeats) were 0.134 s at 10 years, 1.254 s at 100 years and 10.579 s at 1,000 years. Median Python-traced peak allocations were 0.08, 0.20 and 1.08 MiB. Artifact: `v2-0-5-baseline-benchmarks`, ID `17313124275`. As before, these are reference measurements from a hosted runner, not performance guarantees.
