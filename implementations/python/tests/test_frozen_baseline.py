@@ -24,7 +24,6 @@ def frozen_v204_model():
         capture_output=True,
         text=True,
     )
-    baseline_path = Path(__file__).parent / "_frozen_v204_model.py"
     # The temporary module is created outside the repository working tree.
     import tempfile
     with tempfile.TemporaryDirectory() as directory:
