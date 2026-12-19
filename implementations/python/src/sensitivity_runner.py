@@ -308,6 +308,8 @@ def _save_checkpoint(path, frame, fingerprint, design_id, run_index, seed):
 def _load_checkpoint(path, fingerprint, design_id, run_index, seed, years):
     with Path(path).open("r", encoding="utf-8") as handle:
         checkpoint = json.load(handle)
+    if not isinstance(checkpoint, dict):
+        raise ValueError(f"Checkpoint integrity failure in {path}: checkpoint must be an object")
     expected = {
         "format_version": 1,
         "study_fingerprint": fingerprint,
@@ -410,6 +412,8 @@ def main():
             parser.error("--resume requires an existing manifest.json in the output directory")
         with manifest_path.open("r", encoding="utf-8") as handle:
             old_manifest = json.load(handle)
+        if not isinstance(old_manifest, dict):
+            parser.error("Cannot resume: manifest must contain a JSON object")
         if old_manifest.get("study_fingerprint") != fingerprint:
             parser.error("Cannot resume: model, runner, or experiment settings differ from the saved study")
     elif manifest_path.exists():
@@ -443,6 +447,8 @@ def main():
     failures_path = out / "failures.json"
     if args.resume and failures_path.exists():
         failures = json.loads(failures_path.read_text(encoding="utf-8"))
+        if not isinstance(failures, list) or not all(isinstance(item, dict) for item in failures):
+            parser.error("Cannot resume: failures.json must contain a list of failure records")
     else:
         failures = []
     _atomic_json(manifest_path, manifest)
