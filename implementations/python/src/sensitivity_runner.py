@@ -145,6 +145,7 @@ def config_for(base, factors, values):
             cfg.resource_abundance = base.resource_abundance * float(level)
         else:
             setattr(cfg, factor, float(level))
+    validate_config(cfg)
     return cfg
 
 
@@ -173,7 +174,7 @@ def run_design_condition(base, factors, design_row, design_id, runs):
         raise ValueError("design_id must be a non-empty string")
     runs = require_integer("runs", runs, minimum=1)
     values = [FACTORS[f][level] for f, level in zip(names, levels)]
-    cfg = config_for(base, factors, values)
+    cfg = config_for(base, names, values)
     frames = []
     for run_index in range(runs):
         seed = seed_for(base.seed, run_index)
@@ -181,7 +182,7 @@ def run_design_condition(base, factors, design_row, design_id, runs):
         frame["design_id"] = design_id
         frame["run_index"] = run_index
         frame["run_seed"] = seed
-        for factor, value, level in zip(factors, values, design_row):
+        for factor, value, level in zip(names, values, levels):
             frame[f"factor_{factor}"] = float(value)
             frame[f"level_{factor}"] = LEVEL_NAMES[int(level)]
         frames.append(frame)
