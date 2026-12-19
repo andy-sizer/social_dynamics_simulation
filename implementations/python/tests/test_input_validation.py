@@ -630,3 +630,39 @@ def test_targeted_runner_script_entrypoint_handles_invalid_cli(tmp_path, monkeyp
         runpy.run_path(targeted.__file__, run_name="__main__")
     assert exc.value.code == 2
     assert not (tmp_path / "should_not_exist").exists()
+
+
+def test_sensitivity_checkpoint_rejects_metadata_and_schema_corruption(tmp_path):
+    import json
+    import pandas as pd
+    import sensitivity_runner as sensitivity
+    cases = [
+        ("metadata", lambda item: item.update(run_seed=999), "run_seed mismatch"),
+        ("row_count", lambda item: item.update(row_count=1), "expected 2 annual rows"),
+        ("record_type", lambda item: item["records"].__setitem__(0, "not-an-object"), "records must be objects"),
+        ("columns", lambda item: item["columns"].append("unexpected"), "column schema mismatch"),
+    ]
+    for name, mutate, message in cases:
+        path = tmp_path / f"{name}.json"
+        sensitivity._save_checkpoint(path, pd.DataFrame({"year": [1, 2], "value": [2.0, 3.0]}),
+                                     "fingerprint", "OA00", 0, 123)
+        payload = json.loads(path.read_text())
+        mutate(payload)
+        path.write_text(json.dumps(payload))
+        with pytest.raises(ValueError, match=message):
+            sensitivity._load_checkpoint(path, "fingerprint", "OA00", 0, 123, 2)
+
+
+def test_sensitivity_checkpoint_requires_complete_annual_year_field(tmp_path):
+    import pandas as pd
+    import sensitivity_runner as sensitivity
+    missing_year = tmp_path / "missing_year.json"
+    sensitivity._save_checkpoint(missing_year, pd.DataFrame({"value": [2.0, 3.0]}),
+                                 "fingerprint", "OA00", 0, 123)
+    with pytest.raises(ValueError, match="annual year field is missing"):
+        sensitivity._load_checkpoint(missing_year, "fingerprint", "OA00", 0, 123, 2)
+    incomplete_years = tmp_path / "incomplete_years.json"
+    sensitivity._save_checkpoint(incomplete_years, pd.DataFrame({"year": [1, 3]}),
+                                 "fingerprint", "OA00", 0, 123)
+    with pytest.raises(ValueError, match="annual years are incomplete"):
+        sensitivity._load_checkpoint(incomplete_years, "fingerprint", "OA00", 0, 123, 2)
