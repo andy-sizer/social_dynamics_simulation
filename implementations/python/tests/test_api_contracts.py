@@ -10,6 +10,7 @@ from hypothesis import given, settings, strategies as st
 import sensitivity_runner as sensitivity
 import social_dynamics as model
 import targeted_interactions as targeted
+from benchmarks import run_baseline as benchmark
 
 
 def _parameters(callable_):
@@ -48,6 +49,9 @@ def _parameters(callable_):
     (targeted.main, ()),
     (targeted.atomic_json, ("path", "obj")),
     (targeted.cfg_for, ("base", "pair", "bg", "v1", "v2")),
+    (benchmark.build_config, ("years", "population", "seed")),
+    (benchmark.measure, ("years", "population", "seed")),
+    (benchmark.main, ()),
 ])
 def test_public_api_parameter_names_are_stable(callable_, expected):
     assert _parameters(callable_) == expected
