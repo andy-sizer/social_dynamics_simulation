@@ -666,3 +666,16 @@ def test_sensitivity_checkpoint_requires_complete_annual_year_field(tmp_path):
                                  "fingerprint", "OA00", 0, 123)
     with pytest.raises(ValueError, match="annual years are incomplete"):
         sensitivity._load_checkpoint(incomplete_years, "fingerprint", "OA00", 0, 123, 2)
+
+
+def test_demography_tolerates_person_missing_from_household_membership():
+    cfg = Config(population=4, households=2, camps=1, target_population=4,
+                 annual_mortality=1.0, annual_birth_probability=0.0)
+    pop = Population(cfg, np.random.default_rng(61))
+    person_id = next(iter(pop.people))
+    household_id = pop.people[person_id]["household"]
+    pop.households[household_id]["members"].remove(person_id)
+    pop.update_demography()
+    assert pop.population_size() == 4
+    assert all(person_id not in household["members"]
+               for household in pop.households.values())
