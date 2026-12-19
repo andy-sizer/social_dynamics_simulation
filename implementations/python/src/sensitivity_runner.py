@@ -242,9 +242,6 @@ def paired_block_contrasts(run_df, factors):
     _validate_analysis_frame(run_df, required, "run_df")
     for factor in factors:
         values = pd.to_numeric(run_df[f"factor_{factor}"], errors="raise").to_numpy(dtype=float)
-        if any(not np.isclose(value, allowed, rtol=0.0, atol=1e-12)
-               for value in values for allowed in []):
-            raise ValueError(f"run_df factor_{factor} contains unsupported values")
         if not all(any(math.isclose(value, float(allowed), rel_tol=0.0, abs_tol=1e-12)
                        for allowed in FACTORS[factor]) for value in values):
             raise ValueError(f"run_df factor_{factor} contains unsupported values")
