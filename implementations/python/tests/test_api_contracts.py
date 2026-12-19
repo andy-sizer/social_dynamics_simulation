@@ -632,3 +632,20 @@ def test_benchmark_main_rejects_negative_seed_before_running(tmp_path, monkeypat
     with pytest.raises(SystemExit) as exc:
         benchmark.main()
     assert exc.value.code == 2
+
+
+def test_benchmark_script_entrypoint_executes_main_parser(tmp_path, monkeypatch):
+    import runpy
+    import sys
+    monkeypatch.setattr(sys, "argv", ["benchmark", "--help"])
+    with pytest.raises(SystemExit) as exc:
+        runpy.run_path(benchmark.__file__, run_name="__main__")
+    assert exc.value.code == 0
+
+
+def test_benchmark_main_rejects_whitespace_output_path(tmp_path, monkeypatch):
+    import sys
+    monkeypatch.setattr(sys, "argv", ["benchmark", "--output", " "])
+    with pytest.raises(SystemExit) as exc:
+        benchmark.main()
+    assert exc.value.code == 2
