@@ -198,3 +198,36 @@ def test_targeted_atomic_json_rejects_non_finite_payload_and_cleans_temporary_fi
         targeted.atomic_json(path, {"not_finite": float("nan")})
     assert not path.exists()
     assert list(tmp_path.iterdir()) == []
+
+
+def test_sensitivity_pipeline_integrates_design_runs_summary_and_seed_block_contrasts():
+    base = model.Config(population=20, households=4, camps=2, years=1,
+                        target_population=20, runs=1)
+    design = sensitivity.orthogonal_array(1)
+    annual_frames = [
+        sensitivity.run_design_condition(base, ["mobility"], row, f"OA{index:02d}", 1)
+        for index, row in enumerate(design)
+    ]
+    annual = pd.concat(annual_frames, ignore_index=True)
+    run_results, main_effects = sensitivity.summarize(annual, ["mobility"])
+    contrasts = sensitivity.paired_block_contrasts(run_results, ["mobility"])
+    assert len(annual) == 27
+    assert len(run_results) == 27
+    assert set(main_effects["level"]) == {"low", "middle", "high"}
+    assert len(contrasts) == 2 * len(sensitivity.METRICS)
+    assert set(contrasts["independent_seed_blocks"]) == {1}
+
+
+def test_seasonal_supply_log_normal_draws_recover_configured_mean():
+    cfg = model.Config(population=10, households=2, camps=1,
+                       resource_abundance=1.65, predictability=0.75)
+    rng = np.random.default_rng(314159)
+    samples = np.asarray([model.season_supply(cfg, rng) for _ in range(5000)])
+    assert np.isfinite(samples).all()
+    assert samples.mean() == pytest.approx(cfg.resource_abundance, rel=0.025)
+
+
+def test_unbalanced_orthogonal_array_is_rejected():
+    invalid = np.zeros((27, 2), dtype=int)
+    with pytest.raises(AssertionError, match="not pairwise balanced"):
+        sensitivity.validate_design(invalid)
