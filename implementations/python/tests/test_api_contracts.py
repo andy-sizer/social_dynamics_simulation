@@ -466,3 +466,34 @@ def test_targeted_resume_rejects_manifest_with_wrong_study_fingerprint(tmp_path,
     with pytest.raises(SystemExit) as exc:
         targeted.main()
     assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("field,value", [
+    ("design_id", ""),
+    ("run_index", -1),
+    ("year", 1.5),
+])
+def test_sensitivity_summary_rejects_invalid_identifiers_and_integer_indices(field, value):
+    row = _minimal_annual_row()
+    row[field] = value
+    with pytest.raises(ValueError):
+        sensitivity.summarize(pd.DataFrame([row]), ["mobility"])
+
+
+def test_sensitivity_paired_contrasts_reject_unsupported_factor_values():
+    row = {"run_index": 0, "factor_mobility": 0.4}
+    for metric in sensitivity.METRICS:
+        row[f"final_{metric}"] = 1.0
+        row[f"time_mean_{metric}"] = 1.0
+    with pytest.raises(ValueError, match="unsupported values"):
+        sensitivity.paired_block_contrasts(pd.DataFrame([row]), ["mobility"])
+
+
+def test_sensitivity_plotting_rejects_unknown_factor_names():
+    row = {"factor": "unknown", "parameter_value": 0.5}
+    for metric in ["household_reserve_gini", "top_10pct_reserve_share",
+                   "food_insecurity_rate", "mean_reserve_per_person",
+                   "population", "overflow_stock"]:
+        row[f"time_mean_{metric}_mean"] = 0.5
+    with pytest.raises(ValueError, match="unsupported factor"):
+        sensitivity.make_plots(pd.DataFrame([row]), "unused")
