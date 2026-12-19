@@ -405,3 +405,36 @@ def test_sensitivity_analysis_rejects_empty_frame_even_with_expected_columns():
                *sensitivity.METRICS]
     with pytest.raises(ValueError, match="must not be empty"):
         sensitivity.summarize(pd.DataFrame(columns=columns), ["mobility"])
+
+
+def _minimal_annual_row(mobility=0.5):
+    row = {"design_id": "OA00", "run_index": 0, "run_seed": 10,
+           "year": 1, "factor_mobility": mobility}
+    row.update({metric: 1.0 for metric in sensitivity.METRICS})
+    return row
+
+
+def test_sensitivity_summary_rejects_non_finite_and_non_numeric_observations():
+    non_finite = _minimal_annual_row()
+    non_finite["population"] = float("inf")
+    with pytest.raises(ValueError, match="finite"):
+        sensitivity.summarize(pd.DataFrame([non_finite]), ["mobility"])
+    non_numeric = _minimal_annual_row()
+    non_numeric["year"] = "not a year"
+    with pytest.raises(ValueError, match="numeric values"):
+        sensitivity.summarize(pd.DataFrame([non_numeric]), ["mobility"])
+
+
+def test_sensitivity_summary_rejects_factor_values_outside_declared_levels():
+    with pytest.raises(ValueError, match="unsupported values"):
+        sensitivity.summarize(pd.DataFrame([_minimal_annual_row(0.4)]), ["mobility"])
+
+
+def test_sensitivity_plotting_rejects_unsupported_factor_level():
+    row = {"factor": "mobility", "parameter_value": 0.4}
+    for metric in ["household_reserve_gini", "top_10pct_reserve_share",
+                   "food_insecurity_rate", "mean_reserve_per_person",
+                   "population", "overflow_stock"]:
+        row[f"time_mean_{metric}_mean"] = 0.5
+    with pytest.raises(ValueError, match="unsupported levels"):
+        sensitivity.make_plots(pd.DataFrame([row]), "unused")
