@@ -139,3 +139,6 @@ The 10/100/1,000-year benchmark workflow passed on the API-contract feature bran
 ## 12. API contract and testing expansion
 
 PR #4 adds a public API contract register, Hypothesis property tests, sensitivity/targeted-runner input hardening, analysis-table validation, explicit population invariants, restart-equivalence tests, integration/statistical tests and benchmark input validation. The latest coverage-gated CI passed 228 tests with 100.00% line and branch coverage across all five measured modules, and archived coverage reports. The updated 10/100/1,000-year benchmark is being checked before merge.
+
+
+The benchmark was rerun after the population-invariant diagnostic was kept off the annual hot path. The second run passed with median times of 0.140 s, 1.315 s and 10.825 s for 10, 100 and 1,000 years respectively (population 200, three repeats). Median traced allocations were 0.08, 0.20 and 1.07 MiB. Artifact ID: `17313273577`. This is a separate hosted-runner session, not a controlled A/B speed comparison.
