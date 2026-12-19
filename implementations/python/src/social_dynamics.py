@@ -143,12 +143,18 @@ class Population:
             if not isinstance(household, dict) or not isinstance(household.get("members"), list):
                 raise ValueError(f"household {household_id} must contain a members list")
             members = household["members"]
-            if len(members) != len(set(members)):
+            require_integer(f"household {household_id} ID", household_id, minimum=0)
+            try:
+                unique_members = set(members)
+            except TypeError as exc:
+                raise ValueError(f"household {household_id} members must be valid person IDs") from exc
+            if len(members) != len(unique_members):
                 raise ValueError(f"household {household_id} contains duplicate members")
             require_number(f"household {household_id} store", household.get("store"),
                            minimum=-1e-9)
             require_integer(f"household {household_id} camp", household.get("camp"), minimum=0)
             for person_id in members:
+                require_integer(f"household {household_id} member ID", person_id, minimum=0)
                 if person_id not in self.people:
                     raise ValueError(f"household {household_id} references missing person {person_id}")
                 person = self.people[person_id]
@@ -157,6 +163,7 @@ class Population:
                 memberships[person_id] = memberships.get(person_id, 0) + 1
 
         for person_id, person in self.people.items():
+            require_integer("person ID", person_id, minimum=0)
             if memberships.get(person_id, 0) != 1:
                 raise ValueError(f"person {person_id} must belong to exactly one household")
             require_integer(f"person {person_id} age", person.get("age"), minimum=0)
@@ -255,6 +262,12 @@ class Population:
                 noise = rng.lognormal(-0.5 * cfg.skill_variation**2,
                                       cfg.skill_variation)
                 self._new_person(hid, 0, max(0.4, cultural_skill * noise))
+
+        # Reconcile stale household member IDs before reserve accounting. This
+        # is a defensive repair for corrupted/incomplete state, not a normal
+        # demographic transition; valid model state is unchanged.
+        for household in self.households.values():
+            household["members"] = [pid for pid in household["members"] if pid in self.people]
 
         self._return_extinct_reserves()
 
