@@ -425,3 +425,24 @@ def test_model_sharing_and_sanction_paths(cooperation, expected_sanctions, monke
                  target_population=4, subsistence_need=1.0)
     result = social_dynamics.run_one(cfg, 31)
     assert int(result.loc[0, "sanction_events"]) == expected_sanctions
+
+
+def test_model_handles_camps_without_active_households(monkeypatch):
+    import social_dynamics
+    OriginalPopulation = social_dynamics.Population
+    class EmptyPopulation(OriginalPopulation):
+        def __init__(self, cfg, rng):
+            super().__init__(cfg, rng)
+            self.people.clear()
+            for household in self.households.values():
+                household["members"].clear()
+                household["store"] = 0.0
+        def update_demography(self):
+            return None
+    monkeypatch.setattr(social_dynamics, "Population", EmptyPopulation)
+    cfg = Config(population=4, households=2, camps=1, years=1,
+                 seasons_per_year=1, target_population=4)
+    result = social_dynamics.run_one(cfg, 41)
+    assert result.loc[0, "population"] == 0
+    assert result.loc[0, "household_reserve_gini"] == 0.0
+    assert result.loc[0, "mean_age"] == 0.0
