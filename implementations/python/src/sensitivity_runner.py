@@ -321,15 +321,28 @@ def _load_checkpoint(path, fingerprint, design_id, run_index, seed, years):
     records = checkpoint.get("records")
     if not isinstance(records, list) or len(records) != years or checkpoint.get("row_count") != years:
         raise ValueError(f"Checkpoint integrity failure in {path}: expected {years} annual rows")
+    if not all(isinstance(record, dict) for record in records):
+        raise ValueError(f"Checkpoint integrity failure in {path}: records must be objects")
     digest = hashlib.sha256(_canonical_json(records).encode("utf-8")).hexdigest()
     if digest != checkpoint.get("payload_sha256"):
         raise ValueError(f"Checkpoint integrity failure in {path}: payload hash mismatch")
     columns = checkpoint.get("columns")
-    if not isinstance(columns, list) or set(columns) != set(records[0]):
+    if (not isinstance(columns, list) or not columns or
+            not all(isinstance(column, str) for column in columns) or
+            len(columns) != len(set(columns)) or
+            any(set(record) != set(columns) for record in records)):
         raise ValueError(f"Checkpoint integrity failure in {path}: column schema mismatch")
     frame = pd.DataFrame.from_records(records, columns=columns)
-    if frame.empty or not np.array_equal(np.sort(frame["year"].to_numpy()), np.arange(1, years + 1)):
+    if "year" not in frame or frame.empty:
+        raise ValueError(f"Checkpoint integrity failure in {path}: annual year field is missing")
+    years_found = pd.to_numeric(frame["year"], errors="coerce").to_numpy()
+    if (not np.isfinite(years_found).all() or
+            not np.equal(years_found, np.floor(years_found)).all() or
+            not np.array_equal(np.sort(years_found.astype(int)), np.arange(1, years + 1))):
         raise ValueError(f"Checkpoint integrity failure in {path}: annual years are incomplete")
+    numeric = frame.select_dtypes(include=[np.number]).to_numpy(dtype=float)
+    if not np.isfinite(numeric).all():
+        raise ValueError(f"Checkpoint integrity failure in {path}: non-finite numeric data")
     return frame
 
 
