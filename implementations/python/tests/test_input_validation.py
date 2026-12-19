@@ -512,6 +512,15 @@ def test_targeted_runner_records_failed_simulation_and_marks_study_incomplete(tm
     assert manifest["failed_simulations"] == 1
     assert len(failures) == 1
 
+    monkeypatch.setattr(sys, "argv", ["targeted", "--runs", "2", "--years", "1",
+                                      "--population", "20", "--output", str(out), "--resume"])
+    targeted.main()
+    assert calls["count"] == 163  # only the missing simulation is rerun
+    manifest = __import__("json").loads((out / "manifest.json").read_text())
+    assert manifest["status"] == "complete"
+    assert manifest["completed_simulations"] == 162
+    assert __import__("json").loads((out / "failures.json").read_text()) == []
+
 
 def test_sensitivity_cli_rejects_resume_without_manifest(tmp_path, monkeypatch):
     import sys

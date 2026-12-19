@@ -4,11 +4,12 @@ Three pre-specified pairs, three background settings, 30 common seed blocks,
 100 years and population 200. One atomic checkpoint per pair/background/cell/seed.
 """
 from __future__ import annotations
-import argparse, copy, hashlib, itertools, json, os, tempfile, traceback
+import argparse, copy, hashlib, itertools, json, math, os, tempfile, traceback
 from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.stats import t as student_t
+from input_validation import require_number, validate_config
 import importlib.util, sys
 HERE=Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location('v2model', HERE/'social_dynamics.py')
@@ -23,19 +24,38 @@ BACKGROUNDS={
 LEVELS={f:sr.FACTORS[f] for pair in PAIRS for f in pair}
 
 def atomic_json(path,obj):
+ if not isinstance(path, (str, os.PathLike)) or not str(path).strip():
+  raise ValueError("path must be a non-empty filesystem path")
  path=Path(path); path.parent.mkdir(parents=True,exist_ok=True)
  fd,tmp=tempfile.mkstemp(dir=path.parent,prefix=path.name+'.',suffix='.tmp')
- with os.fdopen(fd,'w') as h: json.dump(obj,h,separators=(',',':'),allow_nan=False)
- os.replace(tmp,path)
+ try:
+  with os.fdopen(fd,'w',encoding='utf-8') as h:
+   json.dump(obj,h,separators=(',',':'),allow_nan=False)
+   h.write("\n")
+  os.replace(tmp,path)
+ except Exception:
+  try: os.unlink(tmp)
+  except FileNotFoundError: pass
+  raise
 
 def cfg_for(base,pair,bg,v1,v2):
+ validate_config(base)
+ if not isinstance(pair,(tuple,list)) or len(pair)!=2 or tuple(pair) not in PAIRS:
+  raise ValueError("pair must be one of the declared targeted factor pairs")
+ if not isinstance(bg,str) or bg not in BACKGROUNDS:
+  raise ValueError("bg must be a declared background name")
  cfg=copy.deepcopy(base)
  for f,val in BACKGROUNDS[bg].items():
   if f=='resource_abundance_multiplier': cfg.resource_abundance=base.resource_abundance*val
   else: setattr(cfg,f,float(val))
  for f,val in zip(pair,(v1,v2)):
-  if f=='resource_abundance_multiplier': cfg.resource_abundance=base.resource_abundance*float(val)
-  else: setattr(cfg,f,float(val))
+  val=require_number(f"value for {f}",val,minimum=0.0)
+  if not any(math.isclose(val,float(allowed),rel_tol=0.0,abs_tol=1e-12)
+             for allowed in LEVELS[f]):
+   raise ValueError(f"value {val} is not a declared level for factor {f}")
+  if f=='resource_abundance_multiplier': cfg.resource_abundance=base.resource_abundance*val
+  else: setattr(cfg,f,val)
+ validate_config(cfg)
  return cfg
 
 def main():
@@ -51,7 +71,14 @@ def main():
  specdata={'version':'2.0.4','pairs':PAIRS,'backgrounds':BACKGROUNDS,'runs':a.runs,'years':a.years,'population':a.population,'seed':a.seed,'seed_rule':'base_seed + run_index * 7919','model_sha256':hashlib.sha256((HERE/'social_dynamics.py').read_bytes()).hexdigest(),'runner_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
  fp=hashlib.sha256(json.dumps(specdata,sort_keys=True).encode()).hexdigest(); mp=out/'manifest.json'
  if mp.exists() and not a.resume: ap.error('Output exists; use --resume')
- if a.resume and (not mp.exists() or json.loads(mp.read_text()).get('fingerprint')!=fp): ap.error('Missing or incompatible manifest')
+ if a.resume:
+  if not mp.exists(): ap.error('Missing or incompatible manifest')
+  try:
+   old_manifest=json.loads(mp.read_text(encoding='utf-8'))
+  except (OSError,json.JSONDecodeError) as e:
+   ap.error(f'Invalid manifest JSON: {e}')
+  if not isinstance(old_manifest,dict) or old_manifest.get('fingerprint')!=fp:
+   ap.error('Missing or incompatible manifest')
  manifest={'fingerprint':fp,**specdata,'expected_simulations':len(PAIRS)*len(BACKGROUNDS)*9*a.runs,'status':'running'}
  atomic_json(mp,manifest)
  failures=[]; completed=0

@@ -110,6 +110,7 @@ class Population:
             hid = self._new_household()
             for _ in range(int(size)):
                 self._new_person(hid, age=int(rng.integers(18, 55)), skill=None)
+        self.validate_state()
 
     def _new_household(self):
         hid = self.next_household
@@ -129,6 +130,56 @@ class Population:
 
     def population_size(self):
         return len(self.people)
+
+    def validate_state(self):
+        """Check individual/household membership and resource-ledger invariants.
+
+        This is an engineering diagnostic, not a scientific mechanism. It
+        raises ValueError at the first malformed state and returns True when
+        the population is internally consistent.
+        """
+        memberships = {}
+        for household_id in self.households:
+            household = self.households[household_id]
+            if not isinstance(household, dict) or not isinstance(household.get("members"), list):
+                raise ValueError(f"household {household_id} must contain a members list")
+            members = household["members"]
+            require_integer(f"household {household_id} ID", household_id, minimum=0)
+            try:
+                unique_members = set(members)
+            except TypeError as exc:
+                raise ValueError(f"household {household_id} members must be valid person IDs") from exc
+            if len(members) != len(unique_members):
+                raise ValueError(f"household {household_id} contains duplicate members")
+            require_number(f"household {household_id} store", household.get("store"),
+                           minimum=-1e-9)
+            require_integer(f"household {household_id} camp", household.get("camp"), minimum=0)
+            for person_id in members:
+                require_integer(f"household {household_id} member ID", person_id, minimum=0)
+                if person_id not in self.people:
+                    raise ValueError(f"household {household_id} references missing person {person_id}")
+                person = self.people[person_id]
+                if not isinstance(person, dict) or person.get("household") != household_id:
+                    raise ValueError(f"person {person_id} has inconsistent household ownership")
+                memberships[person_id] = memberships.get(person_id, 0) + 1
+
+        for person_id in self.people:
+            person = self.people[person_id]
+            require_integer("person ID", person_id, minimum=0)
+            if memberships.get(person_id, 0) != 1:
+                raise ValueError(f"person {person_id} must belong to exactly one household")
+            require_integer(f"person {person_id} age", person.get("age"), minimum=0)
+            require_number(f"person {person_id} skill", person.get("skill"), minimum=0.0)
+
+        for ledger in ("commons_store", "overflow_stock", "overflow_spoiled_total"):
+            require_number(ledger, getattr(self, ledger), minimum=0.0)
+        require_integer("next_id", self.next_id, minimum=0)
+        require_integer("next_household", self.next_household, minimum=0)
+        if self.people and self.next_id <= max(self.people):
+            raise ValueError("next_id must exceed all allocated person IDs")
+        if self.households and self.next_household <= max(self.households):
+            raise ValueError("next_household must exceed all allocated household IDs")
+        return True
 
     def decay_overflow(self, spoilage_rate):
         """Decay the inaccessible overflow stock and return the amount spoiled."""
@@ -213,6 +264,15 @@ class Population:
                 noise = rng.lognormal(-0.5 * cfg.skill_variation**2,
                                       cfg.skill_variation)
                 self._new_person(hid, 0, max(0.4, cultural_skill * noise))
+
+        # Reconcile stale household member IDs before reserve accounting. This
+        # is a defensive repair for corrupted/incomplete state, not a normal
+        # demographic transition; valid model state is unchanged.
+        if type(self.people) is not dict:
+            for household in self.households.values():
+                household["members"] = [
+                    pid for pid in household["members"] if pid in self.people
+                ]
 
         self._return_extinct_reserves()
 

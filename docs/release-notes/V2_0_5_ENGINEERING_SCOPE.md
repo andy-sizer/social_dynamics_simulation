@@ -121,12 +121,24 @@ Every proposed change must be classified as either (a) engineering-only with dem
 
 The combined input-validation and unit-testing change was developed on feature branch `work/v2.0.5-input-validation-tests` and merged through PR [#3](https://github.com/andy-sizer/social_dynamics_simulation/pull/3) into `work/v2.0.5` in squash commit `f35c2194300415d807ca306d2106f7ff62299ccd`.
 
-Latest successful CI evidence:
-- 112 tests passed.
-- 100% line coverage across the four production Python modules.
-- 100% branch coverage, with one explicitly documented defensive branch excluded: a complete targeted-interaction study must contain all nine cells; incomplete studies stop before contrast calculation.
+Latest successful coverage-gated CI evidence:
+- 228 tests passed.
+- 100.00% line coverage and 100.00% branch coverage across the four production model/runner modules, validation helpers and benchmark harness.
+- The coverage threshold is enforced by CI; coverage XML and JSON reports are archived.
 - Python source and test compilation passed.
 
-The implemented validation covers configuration objects, public model inputs, CLI inputs, experiment-runner settings, sensitivity manifests, failure-history files and checkpoint integrity. Tests exercise model demography, resource accounting, sharing/sanctions, reproducibility, experiment design, runner recovery and error paths.
+The implemented engineering controls now include configuration and public-input validation, a documented API contract register, Hypothesis property tests, deterministic seed/reproducibility checks, end-to-end sensitivity analysis tests, statistical seasonal-supply calibration, population/resource-ledger invariants, checkpoint integrity and restart-equivalence tests, and CLI/output validation.
 
-This is the unit-testing and validation foundation, not completion of the entire six-layer programme. Remaining acceptance work includes a systematic public-API contract inventory and tests, property-based tests, broader integration and regression suites, statistical/reproducibility evidence, explicit invariant coverage, restart-equivalence tests, and the documented benchmark/performance pilots. V2.0.5 must not be declared complete until those items have been reviewed and either satisfied or explicitly dispositioned.
+The six-layer testing programme has concrete tests in each layer: unit, API contract, property-based, integration, regression/reproducibility and statistical. Remaining acceptance work is final review of the regression evidence against the frozen V2.0.4 baseline, review of the new benchmark results and confirmation that the benchmark harness remains within an acceptable performance envelope. V2.0.5 must not be declared complete until those reviews are recorded and the engineering release record is reconciled.
+
+
+## 11. Initial performance baseline recorded
+
+The 10/100/1,000-year benchmark workflow passed on the API-contract feature branch. For the standard population-200 workload (40 households, 10 camps; three repeats), median times were 0.180 s, 1.750 s and 14.156 s respectively. Median Python-traced peak allocations were 0.08, 0.20 and 1.07 MiB. The report is retained in Actions artifact `v2-0-5-baseline-benchmarks` (ID `17312829793`). These figures are a reference baseline, not a target or guarantee, and traced allocations are not total process memory.
+
+## 12. API contract and testing expansion
+
+PR #4 adds a public API contract register, Hypothesis property tests, sensitivity/targeted-runner input hardening, analysis-table validation, explicit population invariants, restart-equivalence tests, integration/statistical tests and benchmark input validation. The latest coverage-gated CI passed 228 tests with 100.00% line and branch coverage across all five measured modules, and archived coverage reports. The updated 10/100/1,000-year benchmark is being checked before merge.
+
+
+The benchmark was rerun after the population-invariant diagnostic was kept off the annual hot path. The second run passed with median times of 0.140 s, 1.315 s and 10.825 s for 10, 100 and 1,000 years respectively (population 200, three repeats). Median traced allocations were 0.08, 0.20 and 1.07 MiB. Artifact ID: `17313273577`. This is a separate hosted-runner session, not a controlled A/B speed comparison.
