@@ -32,6 +32,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
+from input_validation import validate_config, require_integer, require_number
+
 
 @dataclass
 class Config:
@@ -59,9 +61,21 @@ class Config:
     subsistence_need: float = 1.0
     seed: int = 20261120
 
+    def __post_init__(self):
+        validate_config(self)
+
+    def validate(self):
+        validate_config(self)
+        return self
+
 
 def gini(values):
-    x = np.asarray(values, dtype=float)
+    raw = np.asarray(values)
+    if raw.ndim != 1 or not np.issubdtype(raw.dtype, np.number):
+        raise ValueError("values must be a one-dimensional numeric sequence")
+    if not np.isfinite(raw).all():
+        raise ValueError("values must contain only finite numbers")
+    x = np.asarray(raw, dtype=float)
     x = np.clip(x, 0, None)
     if len(x) == 0 or x.sum() <= 1e-12:
         return 0.0
@@ -73,6 +87,9 @@ def gini(values):
 
 class Population:
     def __init__(self, cfg, rng):
+        validate_config(cfg)
+        if not isinstance(rng, np.random.Generator):
+            raise ValueError("rng must be a numpy.random.Generator")
         self.cfg = cfg
         self.rng = rng
         self.next_id = 0
@@ -220,6 +237,11 @@ class Population:
 
 
 def assign_camps(pop, cfg, rng):
+    validate_config(cfg)
+    if not isinstance(pop, Population) or pop.cfg is not cfg:
+        raise ValueError("pop must be a Population created with cfg")
+    if not isinstance(rng, np.random.Generator):
+        raise ValueError("rng must be a numpy.random.Generator")
     hids = list(pop.households.keys())
     rng.shuffle(hids)
     camps = np.array_split(np.array(hids, dtype=int), min(cfg.camps, max(1, len(hids))))
@@ -230,12 +252,17 @@ def assign_camps(pop, cfg, rng):
 
 
 def season_supply(cfg, rng):
+    validate_config(cfg)
+    if not isinstance(rng, np.random.Generator):
+        raise ValueError("rng must be a numpy.random.Generator")
     vol = 0.05 + (1 - cfg.predictability) * 0.55
     shock = rng.lognormal(-0.5 * vol**2, vol)
     return cfg.resource_abundance * shock
 
 
 def run_one(cfg, seed):
+    validate_config(cfg)
+    require_integer("seed", seed, minimum=0)
     rng = np.random.default_rng(seed)
     pop = Population(cfg, rng)
     rows = []
@@ -387,7 +414,13 @@ def run_one(cfg, seed):
 
 
 def top_share(values, fraction):
-    x = np.sort(np.asarray(values, dtype=float))
+    fraction = require_number("fraction", fraction, minimum=0.0, maximum=1.0)
+    raw = np.asarray(values)
+    if raw.ndim != 1 or not np.issubdtype(raw.dtype, np.number):
+        raise ValueError("values must be a one-dimensional numeric sequence")
+    if not np.isfinite(raw).all() or (raw < 0).any():
+        raise ValueError("values must be finite and non-negative")
+    x = np.sort(np.asarray(raw, dtype=float))
     if len(x) == 0 or x.sum() <= 1e-12:
         return 0.0
     n = max(1, int(np.ceil(len(x) * fraction)))
@@ -395,6 +428,7 @@ def top_share(values, fraction):
 
 
 def run_experiment(cfg):
+    validate_config(cfg)
     return pd.concat([run_one(cfg, cfg.seed + i * 7919)
                       for i in range(cfg.runs)], ignore_index=True)
 
