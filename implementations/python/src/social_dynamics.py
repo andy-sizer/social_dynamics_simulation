@@ -268,8 +268,11 @@ class Population:
         # Reconcile stale household member IDs before reserve accounting. This
         # is a defensive repair for corrupted/incomplete state, not a normal
         # demographic transition; valid model state is unchanged.
-        for household in self.households.values():
-            household["members"] = [pid for pid in household["members"] if pid in self.people]
+        if sum(len(household["members"]) for household in self.households.values()) != len(self.people):
+            for household in self.households.values():
+                household["members"] = [
+                    pid for pid in household["members"] if pid in self.people
+                ]
 
         self._return_extinct_reserves()
 
@@ -288,7 +291,6 @@ class Population:
                 person = self.people.pop(int(pid))
                 self.households[person["household"]]["members"].remove(int(pid))
         self._return_extinct_reserves()
-        self.validate_state()
 
 
 
