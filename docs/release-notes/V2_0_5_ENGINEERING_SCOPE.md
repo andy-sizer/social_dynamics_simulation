@@ -119,7 +119,7 @@ Every proposed change must be classified as either (a) engineering-only with dem
 
 ## 10. Progress record — input validation and unit-testing foundation
 
-The combined input-validation and unit-testing change is being developed on feature branch `work/v2.0.5-input-validation-tests` and reviewed in PR [#3](https://github.com/andy-sizer/social_dynamics_simulation/pull/3).
+The combined input-validation and unit-testing change was developed on feature branch `work/v2.0.5-input-validation-tests` and merged through PR [#3](https://github.com/andy-sizer/social_dynamics_simulation/pull/3) into `work/v2.0.5` in squash commit `f35c2194300415d807ca306d2106f7ff62299ccd`.
 
 Latest successful CI evidence:
 - 112 tests passed.
