@@ -511,3 +511,73 @@ def test_targeted_runner_records_failed_simulation_and_marks_study_incomplete(tm
     assert manifest["status"] == "incomplete"
     assert manifest["failed_simulations"] == 1
     assert len(failures) == 1
+
+
+def test_sensitivity_cli_rejects_resume_without_manifest(tmp_path, monkeypatch):
+    import sys
+    import sensitivity_runner as sensitivity
+    out = tmp_path / "no_manifest"
+    out.mkdir()
+    monkeypatch.setattr(sys, "argv", ["runner", "--runs", "2", "--years", "1",
+                                      "--population", "20", "--factors", "mobility",
+                                      "--output", str(out), "--resume"])
+    with pytest.raises(SystemExit) as exc:
+        sensitivity.main()
+    assert exc.value.code == 2
+
+
+def test_sensitivity_cli_rejects_existing_study_without_resume(tmp_path, monkeypatch):
+    import sys
+    import sensitivity_runner as sensitivity
+    out = tmp_path / "existing_study"
+    out.mkdir()
+    (out / "manifest.json").write_text("{}")
+    monkeypatch.setattr(sys, "argv", ["runner", "--runs", "2", "--years", "1",
+                                      "--population", "20", "--factors", "mobility",
+                                      "--output", str(out)])
+    with pytest.raises(SystemExit) as exc:
+        sensitivity.main()
+    assert exc.value.code == 2
+
+
+def test_sensitivity_cli_rejects_empty_factor_selection(tmp_path, monkeypatch):
+    import sys
+    import sensitivity_runner as sensitivity
+    monkeypatch.setattr(sys, "argv", ["runner", "--factors", "--output", str(tmp_path / "out")])
+    with pytest.raises(SystemExit) as exc:
+        sensitivity.main()
+    assert exc.value.code == 2
+
+
+def test_sensitivity_runner_rejects_malformed_failure_history_on_resume(tmp_path, monkeypatch):
+    import sys
+    import sensitivity_runner as sensitivity
+    out = tmp_path / "bad_failures"
+    monkeypatch.setattr(sensitivity, "make_plots", lambda main_effects, output: None)
+    args = ["runner", "--runs", "2", "--years", "1", "--population", "20",
+            "--factors", "mobility", "--output", str(out)]
+    monkeypatch.setattr(sys, "argv", args)
+    sensitivity.main()
+    (out / "failures.json").write_text("{}")
+    monkeypatch.setattr(sys, "argv", [*args, "--resume"])
+    with pytest.raises(SystemExit) as exc:
+        sensitivity.main()
+    assert exc.value.code == 2
+
+
+def test_sensitivity_runner_handles_all_model_runs_returning_wrong_row_count(tmp_path, monkeypatch):
+    import sys
+    import pandas as pd
+    import sensitivity_runner as sensitivity
+    out = tmp_path / "wrong_rows"
+    monkeypatch.setattr(sys, "argv", ["runner", "--runs", "2", "--years", "1",
+                                      "--population", "20", "--factors", "mobility",
+                                      "--output", str(out)])
+    monkeypatch.setattr(sensitivity.V2, "run_one", lambda cfg, seed: pd.DataFrame())
+    with pytest.raises(SystemExit) as exc:
+        sensitivity.main()
+    assert exc.value.code == 2
+    manifest = __import__("json").loads((out / "manifest.json").read_text())
+    assert manifest["status"] == "incomplete"
+    assert manifest["completed_simulations"] == 0
+    assert manifest["missing_simulations"] == 54
