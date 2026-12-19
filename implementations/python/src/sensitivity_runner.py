@@ -464,6 +464,8 @@ def main():
         parser.error("runs must be >=2, years and population must be >=1, and seed must be >=0")
     if not args.factors or len(args.factors) > 13 or len(set(args.factors)) != len(args.factors):
         parser.error("select between 1 and 13 unique factors")
+    if not isinstance(args.output, str) or not args.output.strip():
+        parser.error("output must be a non-empty directory path")
     households = min(args.population, max(1, min(40, args.population // 5)))
     camps = min(households, max(1, min(10, households // 2)))
 
@@ -500,8 +502,11 @@ def main():
     if args.resume:
         if not manifest_path.exists():
             parser.error("--resume requires an existing manifest.json in the output directory")
-        with manifest_path.open("r", encoding="utf-8") as handle:
-            old_manifest = json.load(handle)
+        try:
+            with manifest_path.open("r", encoding="utf-8") as handle:
+                old_manifest = json.load(handle)
+        except (OSError, json.JSONDecodeError) as exc:
+            parser.error(f"Cannot resume: manifest.json is unreadable or invalid JSON ({exc})")
         if not isinstance(old_manifest, dict):
             parser.error("Cannot resume: manifest must contain a JSON object")
         if old_manifest.get("study_fingerprint") != fingerprint:
@@ -536,7 +541,10 @@ def main():
         manifest["resume_count"] = 0
     failures_path = out / "failures.json"
     if args.resume and failures_path.exists():
-        failures = json.loads(failures_path.read_text(encoding="utf-8"))
+        try:
+            failures = json.loads(failures_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            parser.error(f"Cannot resume: failures.json is unreadable or invalid JSON ({exc})")
         if not isinstance(failures, list) or not all(isinstance(item, dict) for item in failures):
             parser.error("Cannot resume: failures.json must contain a list of failure records")
     else:
