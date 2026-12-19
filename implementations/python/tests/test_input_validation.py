@@ -581,3 +581,39 @@ def test_sensitivity_runner_handles_all_model_runs_returning_wrong_row_count(tmp
     assert manifest["status"] == "incomplete"
     assert manifest["completed_simulations"] == 0
     assert manifest["missing_simulations"] == 54
+
+
+def test_sensitivity_atomic_json_tolerates_already_missing_temporary_file(tmp_path, monkeypatch):
+    import sensitivity_runner as sensitivity
+    monkeypatch.setattr(sensitivity.os, "unlink",
+                        lambda path: (_ for _ in ()).throw(FileNotFoundError()))
+    with pytest.raises(TypeError):
+        sensitivity._atomic_json(tmp_path / "bad.json", {"bad": object()})
+    monkeypatch.undo()
+    for path in tmp_path.iterdir():
+        path.unlink()
+
+
+def test_core_model_script_entrypoint_executes_main(tmp_path, monkeypatch):
+    import runpy
+    import sys
+    import social_dynamics
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["social_dynamics", "--runs", "1",
+                                      "--years", "1", "--population", "20",
+                                      "--output", "entrypoint_output"])
+    runpy.run_path(social_dynamics.__file__, run_name="__main__")
+    assert (tmp_path / "entrypoint_output" / "annual_results.csv").exists()
+
+
+def test_sensitivity_script_entrypoint_handles_invalid_cli(tmp_path, monkeypatch):
+    import runpy
+    import sys
+    import sensitivity_runner as sensitivity
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["sensitivity_runner", "--runs", "1",
+                                      "--output", str(tmp_path / "should_not_exist")])
+    with pytest.raises(SystemExit) as exc:
+        runpy.run_path(sensitivity.__file__, run_name="__main__")
+    assert exc.value.code == 2
+    assert not (tmp_path / "should_not_exist").exists()
