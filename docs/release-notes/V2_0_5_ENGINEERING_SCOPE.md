@@ -1,0 +1,117 @@
+# V2.0.5 Engineering Release Scope
+
+**Status:** Agreed scope for implementation planning  
+**Baseline:** V2.0.4 frozen baseline, commit `f3af834a0f46f137d572e22b5e9e8d96129ea994`  
+**Working branch:** `work/v2.0.5`
+
+## 1. Release purpose
+
+V2.0.5 is an engineering release. Its purpose is to improve the reliability, reproducibility, testability, observability, maintainability and measured performance of the existing Python implementation while preserving the scientific model.
+
+V2.0.4 remains frozen. Its source, tests, experiment outputs and scientific conclusions are not to be altered in place. V2.0.5 work is developed separately from the V2.0.4 baseline.
+
+## 2. Explicit scope boundary
+
+### Included
+
+- Establish reproducible performance benchmarks before attempting optimisation.
+- Profile representative workloads and identify measured bottlenecks.
+- Run controlled performance pilots covering 10-, 100- and 1,000-year simulation horizons.
+- Improve automated testing across the six layers in section 4.
+- Inventory public module interfaces and define/test their contracts.
+- Make model invariants explicit and test them.
+- Strengthen random-number generation and seed/stream management.
+- Engineer checkpoint and recovery behaviour.
+- Validate configuration and reject invalid inputs clearly.
+- Improve run diagnostics and observability.
+- Strengthen numerical stability, resource accounting and failure handling.
+- Improve maintainability without changing scientific semantics.
+
+### Excluded
+
+- Changes to the underlying scientific model, rules, mechanisms, or parameter interpretation.
+- Introduction of new social, demographic, ecological, economic or political mechanisms.
+- New scientific hypotheses or experiments whose purpose is to change or extend model behaviour.
+- The broader scientific expansion planned for V2.0.6 and the separate V3 programme.
+- Migration of the repository or project to another hosting/platform arrangement; GitHub migration is expressly outside V2.0.5.
+
+If an engineering correction appears to require a change in scientific behaviour, stop and document the issue, its evidence, alternatives and consequences. Do not silently include it as an engineering refactor. Obtain an explicit scope decision before proceeding.
+
+## 3. Engineering objectives
+
+1. **Benchmark first:** establish repeatable baseline measurements before optimisation.
+2. **Profile before rewriting:** use profiling evidence to justify any performance work. Retain Python unless measured results establish a compelling reason for a performance-critical alternative.
+3. **Preserve semantics:** demonstrate that engineering changes do not unintentionally alter model outputs or scientific rules.
+4. **Make failures diagnosable:** provide useful validation errors, run diagnostics and recovery behaviour.
+5. **Make runs reproducible:** control and record seeds, random streams, configurations and relevant execution metadata.
+6. **Protect accounting:** test conservation/resource-accounting invariants, including extinction and zero-population edge cases.
+7. **Keep interfaces explicit:** document contracts for every public module interface and exercise them automatically.
+
+## 4. Required six-layer testing model
+
+1. Unit tests.
+2. API contract tests.
+3. Property-based tests.
+4. Integration tests.
+5. Regression tests.
+6. Statistical and reproducibility tests.
+
+Tests should cover validation, outputs, state changes, error behaviour, resource accounting, event recording and seeded reproducibility where applicable. A passing unit suite alone is not sufficient release evidence.
+
+## 5. Required engineering controls
+
+- Explicit, executable model invariants.
+- Deliberate random-number management, including deterministic seeded runs and documented stream handling.
+- Checkpoint/recovery engineering, including safe checkpoint validation and restart equivalence tests.
+- Configuration validation, including rejection of malformed, inconsistent or out-of-range settings.
+- Run diagnostics and observability sufficient to identify configuration, seed, progress, failures and key run outcomes.
+- Numerical and resource-accounting safeguards, with tests for boundary conditions and simultaneous household extinction.
+- API inventory and contract documentation for all public module interfaces.
+
+## 6. Benchmark and performance programme
+
+Establish a reproducible benchmark harness and record baseline performance before making optimisation changes. The initial pilot horizons are 10, 100 and 1,000 simulated years.
+
+For each benchmark, record at minimum:
+
+- model version and source commit;
+- workload and configuration;
+- seed or seed-block identity;
+- simulated horizon and relevant population/workload dimensions;
+- wall-clock runtime and, where feasible, peak memory;
+- environment/runtime details needed to interpret the result;
+- completion/failure status and diagnostic summary.
+
+Use fixed, documented workloads and seeds so before/after comparisons are meaningful. Profile representative runs. Optimise only measured bottlenecks and rerun the same benchmark set. Report performance changes alongside correctness and reproducibility evidence; do not trade scientific correctness for speed.
+
+## 7. Acceptance evidence
+
+V2.0.5 is not ready for release until:
+
+- the benchmark harness and baseline measurements are reproducible;
+- the 10-, 100- and 1,000-year pilots have documented outcomes;
+- the six testing layers are implemented to an agreed, justified level and pass;
+- public API contracts and model invariants are documented and tested;
+- seeded repeatability and random-stream handling are demonstrated;
+- checkpoint/recovery and configuration validation have automated tests;
+- diagnostics are sufficient to investigate failed or interrupted runs;
+- numerical/resource-accounting edge cases are tested;
+- regression and statistical/reproducibility checks support preservation of scientific behaviour;
+- all changes have reviewable evidence and the release record is complete.
+
+Any acceptance criterion that cannot be met must be explicitly recorded with rationale, risk and an approved disposition; it must not be silently waived.
+
+## 8. Implementation sequence
+
+1. Confirm baseline identity and establish the V2.0.5 working branch.
+2. Inventory the existing code, public interfaces, tests and invariants.
+3. Build and run baseline benchmarks (10/100/1,000 years) before optimisation.
+4. Design/implement the six-layer test structure and missing engineering controls.
+5. Address correctness, reproducibility, reliability and diagnostics gaps.
+6. Profile and optimise only evidence-supported bottlenecks.
+7. Run full regression, statistical/reproducibility and benchmark comparisons.
+8. Review release evidence and prepare the V2.0.5 release record.
+
+## 9. Change-control rule
+
+Every proposed change must be classified as either (a) engineering-only with demonstrated preservation of scientific semantics, or (b) a scientific/model change. Category (b) is outside V2.0.5 and must be deferred for separate consideration under V2.0.6 or the V3 programme. Preserve V2.0.4 as the immutable comparison baseline.
