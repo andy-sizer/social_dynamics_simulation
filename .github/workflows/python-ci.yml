@@ -7,7 +7,7 @@ on:
       - "implementations/python/**"
       - ".github/workflows/python-ci.yml"
   pull_request:
-    branches: ["main"]
+    branches: ["main", "work/**"]
     paths:
       - "implementations/python/**"
       - ".github/workflows/python-ci.yml"
