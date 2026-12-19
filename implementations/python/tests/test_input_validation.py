@@ -617,3 +617,16 @@ def test_sensitivity_script_entrypoint_handles_invalid_cli(tmp_path, monkeypatch
         runpy.run_path(sensitivity.__file__, run_name="__main__")
     assert exc.value.code == 2
     assert not (tmp_path / "should_not_exist").exists()
+
+
+def test_targeted_runner_script_entrypoint_handles_invalid_cli(tmp_path, monkeypatch):
+    import runpy
+    import sys
+    import targeted_interactions as targeted
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["targeted_interactions", "--runs", "1",
+                                      "--output", str(tmp_path / "should_not_exist")])
+    with pytest.raises(SystemExit) as exc:
+        runpy.run_path(targeted.__file__, run_name="__main__")
+    assert exc.value.code == 2
+    assert not (tmp_path / "should_not_exist").exists()
