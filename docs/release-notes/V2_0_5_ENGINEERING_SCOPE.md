@@ -142,3 +142,8 @@ PR #4 adds a public API contract register, Hypothesis property tests, sensitivit
 
 
 The benchmark was rerun after the population-invariant diagnostic was kept off the annual hot path. The second run passed with median times of 0.140 s, 1.315 s and 10.825 s for 10, 100 and 1,000 years respectively (population 200, three repeats). Median traced allocations were 0.08, 0.20 and 1.07 MiB. Artifact ID: `17313273577`. This is a separate hosted-runner session, not a controlled A/B speed comparison.
+
+
+## 13. API contracts and testing expansion merged
+
+PR [#4](https://github.com/andy-sizer/social_dynamics_simulation/pull/4) was squash-merged into `work/v2.0.5` in commit `a946f63870a7900a649b81ef108e82003b41fcad`. Pre-merge verification passed 228 tests, 100% line and branch coverage across five modules, Python compilation, and the updated benchmark workflow. Post-merge Python CI and benchmark workflows are pending on the merge commit.
