@@ -109,3 +109,8 @@ After moving full invariant diagnostics off the annual hot path and restricting 
 | 1,000 years | 10.825 s | 1.07 MiB |
 
 The report is retained as Actions artifact `v2-0-5-baseline-benchmarks` (ID `17313273577`). These figures are observations from a separate hosted-runner session, not a controlled A/B comparison; do not interpret the difference from the earlier baseline as a proven speedup. The important engineering outcome is that the invariant diagnostic is available and tested without imposing a full state scan on every simulated year.
+
+
+## Merge record
+
+PR [#4](https://github.com/andy-sizer/social_dynamics_simulation/pull/4) was squash-merged into `work/v2.0.5` in commit `a946f63870a7900a649b81ef108e82003b41fcad`. Pre-merge verification passed: 228 tests, 100.00% line and branch coverage across five modules, Python compilation, and the 10/100/1,000-year benchmark workflow. Post-merge Python CI and benchmark workflows have been triggered on the merge commit and are awaiting final confirmation.
