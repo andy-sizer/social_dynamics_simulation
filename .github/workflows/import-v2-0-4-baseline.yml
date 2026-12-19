@@ -1,0 +1,125 @@
+name: Import and verify V2.0.4 baseline
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Validate and extract the frozen source package
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="Social_Dynamics_V2_0_4_source_package.zip"
+          test -f "$ARCHIVE"
+          echo "5467f4e9d1e4a5e0bb0346e4e5a8c222e2ab4ee1bfd3d092ebf438f082b18e23  $ARCHIVE" | sha256sum --check -
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import shutil
+
+          archive = Path("Social_Dynamics_V2_0_4_source_package.zip")
+          required = {
+              "README_V2_0_4.md",
+              "TEST_REPORT_V2_0_4.md",
+              "V2_0_4_ANALYSIS_REPORT.md",
+              "requirements.txt",
+              "sensitivity_runner_v2_0_4.py",
+              "social_dynamics_v2_0_4.py",
+              "targeted_interactions_v2_0_4.py",
+              "test_v2_0_1_resource_accounting.py",
+              "test_v2_0_4_statistics.py",
+              "test_v2_0_4_targeted_interactions.py",
+          }
+          with ZipFile(archive) as zf:
+              names = set(zf.namelist())
+              if names != required:
+                  raise SystemExit(f"Unexpected archive members. Missing={required-names}; extra={names-required}")
+              for name in required:
+                  target = Path("implementations/python/tests") / name if name.startswith("test_") else None
+                  if target is not None:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      target.write_bytes(zf.read(name))
+                  elif name.endswith(".py"):
+                      target = Path("implementations/python/src") / name
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      target.write_bytes(zf.read(name))
+                  elif name == "requirements.txt":
+                      target = Path("implementations/python/requirements.txt")
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      target.write_bytes(zf.read(name))
+                  else:
+                      target = Path("docs/release-notes") / name
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      target.write_bytes(zf.read(name))
+
+          archive_target = Path("implementations/python/source-archives") / archive.name
+          archive_target.parent.mkdir(parents=True, exist_ok=True)
+          shutil.move(str(archive), str(archive_target))
+          PY
+
+      - name: Create Python project metadata
+        shell: bash
+        run: |
+          cat > implementations/python/pyproject.toml <<'TOML'
+          [build-system]
+          requires = ["setuptools>=68"]
+          build-backend = "setuptools.build_meta"
+
+          [project]
+          name = "social-dynamics-simulation-v2"
+          version = "2.0.4"
+          description = "Python implementation of the frozen Social Dynamics Simulation V2.0.4 model"
+          requires-python = ">=3.10"
+          dependencies = ["numpy", "pandas", "matplotlib", "scipy"]
+
+          [project.optional-dependencies]
+          test = ["pytest"]
+
+          [tool.setuptools]
+          py-modules = [
+            "social_dynamics_v2_0_4",
+            "sensitivity_runner_v2_0_4",
+            "targeted_interactions_v2_0_4",
+          ]
+
+          [tool.setuptools.package-dir]
+          "" = "src"
+
+          [tool.pytest.ini_options]
+          testpaths = ["tests"]
+          pythonpath = ["src"]
+          TOML
+
+      - name: Install and run the frozen baseline test suite
+        working-directory: implementations/python
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]"
+          python -m pytest -q
+          python -m compileall -q src tests
+
+      - name: Commit verified V2.0.4 source baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add implementations/python docs/release-notes
+          git diff --cached --check
+          git commit -m "Publish verified V2.0.4 Python source baseline"
+          git push origin HEAD:main
