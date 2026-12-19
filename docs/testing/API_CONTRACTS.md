@@ -48,6 +48,14 @@ The runner's private checkpoint and JSON helpers are implementation details. The
 | `cfg_for(base, pair, bg, v1, v2)` | Valid base Config, one of the declared factor pairs, one of the declared backgrounds, and legal declared factor levels; returns a validated independent Config copy. |
 | `main()` | Validates CLI inputs and study identity; only produces inferential contrasts for a complete study; failed or corrupt checkpoints are reported, not silently accepted. |
 
+## Benchmark module: `benchmarks/run_baseline.py`
+
+| Interface | Contract |
+|---|---|
+| `build_config(years, population, seed)` | Positive integer horizon/population and non-negative integer seed; returns a valid model Config with household/camp counts bounded by population, including population sizes below the standard baseline. |
+| `measure(years, population, seed)` | Validated single-horizon workload; returns a complete annual-row count, elapsed wall time, Python-traced peak allocation and final model metrics. |
+| `main()` | Validates population, repeat count, seed and output path before starting the 10/100/1,000-year benchmark series; writes a reproducible JSON report with model and harness hashes. |
+
 ## Cross-cutting requirements
 
 - Reject malformed inputs at the boundary, before model state changes or expensive work.
