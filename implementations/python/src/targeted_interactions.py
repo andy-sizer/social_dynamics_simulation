@@ -71,7 +71,14 @@ def main():
  specdata={'version':'2.0.4','pairs':PAIRS,'backgrounds':BACKGROUNDS,'runs':a.runs,'years':a.years,'population':a.population,'seed':a.seed,'seed_rule':'base_seed + run_index * 7919','model_sha256':hashlib.sha256((HERE/'social_dynamics.py').read_bytes()).hexdigest(),'runner_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
  fp=hashlib.sha256(json.dumps(specdata,sort_keys=True).encode()).hexdigest(); mp=out/'manifest.json'
  if mp.exists() and not a.resume: ap.error('Output exists; use --resume')
- if a.resume and (not mp.exists() or json.loads(mp.read_text()).get('fingerprint')!=fp): ap.error('Missing or incompatible manifest')
+ if a.resume:
+  if not mp.exists(): ap.error('Missing or incompatible manifest')
+  try:
+   old_manifest=json.loads(mp.read_text(encoding='utf-8'))
+  except (OSError,json.JSONDecodeError) as e:
+   ap.error(f'Invalid manifest JSON: {e}')
+  if not isinstance(old_manifest,dict) or old_manifest.get('fingerprint')!=fp:
+   ap.error('Missing or incompatible manifest')
  manifest={'fingerprint':fp,**specdata,'expected_simulations':len(PAIRS)*len(BACKGROUNDS)*9*a.runs,'status':'running'}
  atomic_json(mp,manifest)
  failures=[]; completed=0
