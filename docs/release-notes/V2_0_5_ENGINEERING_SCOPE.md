@@ -1,6 +1,6 @@
 # V2.0.5 Engineering Release Scope
 
-**Status:** Agreed scope for implementation planning  
+**Status:** Engineering implementation complete and verified; formal tag/release publication and separate Project Library reconciliation remain outstanding  
 **Baseline:** V2.0.4 frozen baseline, commit `f3af834a0f46f137d572e22b5e9e8d96129ea994`  
 **Working branch:** `work/v2.0.5`
 
@@ -160,3 +160,12 @@ PR #5 adds an exact seeded-output comparison against the frozen V2.0.4 source co
 ## 15. Frozen V2.0.4 regression suite merged
 
 PR [#5](https://github.com/andy-sizer/social_dynamics_simulation/pull/5) was squash-merged into `work/v2.0.5` in commit `7305a0f99f9ce8785062cbd93860afb2a30e9ba9`. The pre-merge CI run passed 232 tests, 100% line/branch coverage and compilation; all three exact seeded-output comparisons matched the frozen V2.0.4 source. Post-merge Python CI is pending.
+
+
+## 16. Engineering acceptance status
+
+The V2.0.5 engineering scope has been implemented and merged into `work/v2.0.5`. Final verification on the merge history passed 232 tests, 100% line and branch coverage across five measured modules, Python compilation and exact seeded-output regression against the frozen V2.0.4 source for three seeds. The post-merge 10/100/1,000-year benchmark workflow also passed.
+
+The dedicated release record is `docs/release-notes/V2_0_5_RELEASE_NOTES.md`. No scientific model changes were made. V2.0.4 remains frozen.
+
+Remaining work is publication/administrative rather than additional model engineering: create and verify the formal V2.0.5 tag/release, and reconcile the separate Project Library Markdown documents. The GitHub connector actions available in this workflow do not provide tag/release creation, and the earlier Library write failures have not been retried.
