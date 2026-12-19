@@ -37,11 +37,13 @@ Coverage is one quality measure within this programme, not a replacement for the
 
 ## Current status
 
-- Shared configuration validation covers all declared Config fields, field types, finite numeric values, bounds and the households/population relationship. Configs are revalidated at simulation entry points, so invalid post-construction mutation is rejected.
-- Public model boundaries validate seeds, random-number generators, statistic inputs and overflow-decay parameters.
-- The sensitivity and targeted-interaction runners now validate CLI counts/seeds before creating output directories and construct valid small-population configurations at creation time.
-- Sensitivity checkpoints now validate record shape, column schema, annual-year completeness and finite numeric payloads as well as their study fingerprint and payload digest.
-- Unit tests cover valid and invalid configuration, mutated configuration, model inputs, runner CLI rejection, reproducibility, sensitivity checkpoint recovery, and targeted-interaction configuration/checkpoint execution.
-- First successful CI baseline (before the latest checkpoint-hardening and targeted-runner test additions): 65 tests passed; combined statement/branch coverage was 78%. The coverage report showed the targeted-interaction runner as the largest remaining gap. The latest additions still require a fresh CI run before their results can be reported.
-- File-based input validation remains to be completed where applicable; targeted-interaction checkpoint schema validation and broader malformed-persisted-data tests also remain open.
-- Remaining work: obtain a fresh CI result for the latest commit; broaden tests for every public function and failure path; close uncovered lines and branches; review justified exclusions; and confirm all six test layers before declaring V2.0.5 complete.
+- Shared configuration validation covers every declared Config field, field types, finite numeric values, permitted ranges and cross-field constraints. Mutable Config objects are revalidated at model execution boundaries.
+- Public model inputs are checked, including seeds, NumPy random-number generators, statistic inputs and overflow-decay parameters.
+- The core model CLI, sensitivity runner and targeted-interaction runner validate counts, population sizes, seeds and output destinations before expensive work or output creation. Small-population configurations are constructed with internally consistent household and camp counts.
+- Sensitivity checkpoints validate study identity, run metadata, record types, row counts, column schema, annual-year completeness and finite numeric payloads. Resume manifests and failure-history files are also checked.
+- Targeted-interaction checkpoints are integrity-checked; tests cover successful execution and resumption, corrupt checkpoints, failed simulations and incomplete-study status.
+- The test suite now exercises model demography, resource sharing, social sanctions, extinction accounting, CLI entry points, experiment design, sensitivity summaries, plotting, checkpoint recovery, reproducibility and error paths.
+- Latest fully successful CI run before the final coverage-exclusion annotation: **112 tests passed; 100.00% line coverage and 99.67% branch coverage** across the four production Python modules.
+- The sole uncovered branch is the defensive missing-cell case in targeted interaction contrasts. A complete study is required to contain all nine cells for each pair/background; missing simulations mark the study incomplete and stop before contrast calculation. The guard is now explicitly documented with a narrow no-branch coverage annotation. A fresh CI run must confirm the resulting 100% branch figure.
+- The latest measured coverage is not a substitute for the six-layer test programme. API contract, property-based, broader integration, regression and statistical/reproducibility testing still need explicit completion and review before V2.0.5 is declared complete.
+- V2.0.4 remains frozen. This work is an engineering change only and does not alter scientific mechanisms or intended model behaviour.
