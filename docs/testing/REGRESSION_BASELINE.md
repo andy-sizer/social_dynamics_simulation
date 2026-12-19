@@ -22,3 +22,8 @@ The entire annual results DataFrame is compared exactly, including row order, co
 - This is a targeted deterministic regression check, not proof of equivalence for every possible configuration.
 - The test does not authorize scientific-model changes in V2.0.5.
 - Any intentional scientific change belongs in a separate model version and must not be folded into the engineering branch.
+
+
+## Merge and verification status
+
+This regression suite was merged through PR [#5](https://github.com/andy-sizer/social_dynamics_simulation/pull/5) into `work/v2.0.5` in commit `7305a0f99f9ce8785062cbd93860afb2a30e9ba9`. Pre-merge CI passed all three exact seeded-output comparisons, the Config schema comparison, 232 tests, the 100% line/branch coverage gate and Python compilation. Post-merge CI is running on the merge commit.
