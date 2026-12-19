@@ -391,3 +391,37 @@ def test_sensitivity_design_validator_rejects_unbalanced_matrix():
     import sensitivity_runner as sensitivity
     with pytest.raises(AssertionError, match="not pairwise balanced"):
         sensitivity.validate_design(np.zeros((27, 2), dtype=int))
+
+
+@pytest.mark.parametrize(("cooperation", "expected_sanctions"), [(0.0, 1), (1.0, 0)])
+def test_model_sharing_and_sanction_paths(cooperation, expected_sanctions, monkeypatch):
+    import social_dynamics
+    OriginalPopulation = social_dynamics.Population
+    class UnevenPopulation(OriginalPopulation):
+        def __init__(self, cfg, rng):
+            super().__init__(cfg, rng)
+            self.people = {
+                0: {"age": 30, "household": 0, "skill": 10.0},
+                1: {"age": 30, "household": 0, "skill": 10.0},
+                2: {"age": 30, "household": 1, "skill": 0.1},
+                3: {"age": 30, "household": 1, "skill": 0.1},
+            }
+            self.households = {
+                0: {"members": [0, 1], "store": 0.0, "camp": 0},
+                1: {"members": [2, 3], "store": 0.0, "camp": 0},
+            }
+            self.next_id = 4
+            self.next_household = 2
+        def update_demography(self):
+            return None
+    monkeypatch.setattr(social_dynamics, "Population", UnevenPopulation)
+    cfg = Config(population=4, households=2, camps=1, years=1,
+                 seasons_per_year=1, resource_abundance=100.0,
+                 predictability=1.0, concentration=0.0, mobility=0.0,
+                 cooperation=cooperation, sanction_strength=1.0,
+                 hoarding_threshold=0.1, storage_capacity_per_adult=1000.0,
+                 spoilage_rate=0.0, skill_variation=0.0,
+                 annual_mortality=0.0, annual_birth_probability=0.0,
+                 target_population=4, subsistence_need=1.0)
+    result = social_dynamics.run_one(cfg, 31)
+    assert int(result.loc[0, "sanction_events"]) == expected_sanctions
