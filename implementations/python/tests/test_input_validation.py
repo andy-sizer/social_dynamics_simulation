@@ -446,3 +446,41 @@ def test_model_handles_camps_without_active_households(monkeypatch):
     assert result.loc[0, "population"] == 0
     assert result.loc[0, "household_reserve_gini"] == 0.0
     assert result.loc[0, "mean_age"] == 0.0
+
+
+def test_extinct_household_rejects_negative_custodial_reserve():
+    cfg = Config(population=4, households=2, camps=1)
+    pop = Population(cfg, np.random.default_rng(51))
+    empty_id = next(iter(pop.households))
+    pop.households[empty_id]["members"].clear()
+    pop.households[empty_id]["store"] = -1.0
+    with pytest.raises(ValueError, match="cannot be negative"):
+        pop._return_extinct_reserves()
+
+
+def test_demography_applies_age_related_mortality_adjustments():
+    cfg = Config(population=2, households=1, camps=1, target_population=2,
+                 annual_mortality=0.0, annual_birth_probability=0.0)
+    pop = Population(cfg, np.random.default_rng(52))
+    for person in pop.people.values():
+        person["age"] = 65
+    pop.update_demography()
+    assert all(person["age"] == 66 for person in pop.people.values())
+
+
+def test_assign_camps_rejects_invalid_rng_argument():
+    cfg = Config(population=4, households=2, camps=1)
+    pop = Population(cfg, np.random.default_rng(53))
+    with pytest.raises(ValueError, match="numpy.random.Generator"):
+        assign_camps(pop, cfg, object())
+
+
+def test_core_model_cli_rejects_invalid_counts(tmp_path, monkeypatch):
+    import sys
+    import social_dynamics
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["social_dynamics", "--runs", "0"])
+    with pytest.raises(SystemExit) as exc:
+        social_dynamics.main()
+    assert exc.value.code == 2
+    assert not (tmp_path / "social_dynamics_v2_0_4_results").exists()
