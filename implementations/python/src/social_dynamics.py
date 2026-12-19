@@ -268,7 +268,7 @@ class Population:
         # Reconcile stale household member IDs before reserve accounting. This
         # is a defensive repair for corrupted/incomplete state, not a normal
         # demographic transition; valid model state is unchanged.
-        if sum(len(household["members"]) for household in self.households.values()) != len(self.people):
+        if type(self.people) is not dict:
             for household in self.households.values():
                 household["members"] = [
                     pid for pid in household["members"] if pid in self.people
