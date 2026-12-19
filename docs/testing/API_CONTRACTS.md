@@ -14,6 +14,7 @@ A contract change requires an intentional review, updated tests and documentatio
 | `Config.validate()` | Existing Config instance, including one possibly mutated after construction. | Revalidates and returns the same instance; invalid state raises `ValueError`. |
 | `Population(cfg, rng)` | Valid Config and `numpy.random.Generator`. | Initial population and household state consistent with Config; invalid arguments raise `ValueError`. |
 | `Population.population_size()` | No arguments. | Current number of individual records. |
+| `Population.validate_state()` | Existing population state. | Returns true only when person/household membership is one-to-one, IDs and demographic fields are valid, and all resource ledgers are finite and non-negative within numerical tolerance; otherwise raises `ValueError`. |
 | `Population.decay_overflow(spoilage_rate)` | Finite rate in [0, 1]. | Decays inaccessible overflow, updates cumulative spoiled amount, returns amount spoiled. |
 | `Population.update_demography()` | Valid internal population/household state and configured RNG. | Applies ageing, demographic transitions, reserve accounting and target-population regulation. |
 | `gini(values)` | One-dimensional finite numeric sequence. | Finite Gini coefficient; empty/all-zero inputs return zero; negative values retain the model's historical clipping-to-zero behaviour. |
