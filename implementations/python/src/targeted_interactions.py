@@ -31,7 +31,7 @@ def atomic_json(path,obj):
  try:
   with os.fdopen(fd,'w',encoding='utf-8') as h:
    json.dump(obj,h,separators=(',',':'),allow_nan=False)
-   h.write("\\n")
+   h.write("\n")
   os.replace(tmp,path)
  except Exception:
   try: os.unlink(tmp)
@@ -39,8 +39,6 @@ def atomic_json(path,obj):
   raise
 
 def cfg_for(base,pair,bg,v1,v2):
- if not isinstance(base,V2.Config):
-  raise ValueError("base must be a Config instance")
  validate_config(base)
  if not isinstance(pair,(tuple,list)) or len(pair)!=2 or tuple(pair) not in PAIRS:
   raise ValueError("pair must be one of the declared targeted factor pairs")
