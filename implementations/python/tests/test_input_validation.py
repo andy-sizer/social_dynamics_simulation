@@ -679,3 +679,63 @@ def test_demography_tolerates_person_missing_from_household_membership():
     assert pop.population_size() == 4
     assert all(person_id not in household["members"]
                for household in pop.households.values())
+
+
+def test_extinct_reserve_ledger_handles_truthy_zero_member_recipient():
+    cfg = Config(population=4, households=2, camps=1)
+    pop = Population(cfg, np.random.default_rng(71))
+    empty_id, recipient_id = list(pop.households)
+    pop.households[empty_id]["members"].clear()
+    pop.households[empty_id]["store"] = 5.0
+    class TruthyZeroMembers:
+        def __bool__(self):
+            return True
+        def __len__(self):
+            return 0
+    pop.households[recipient_id]["members"] = TruthyZeroMembers()
+    pop._return_extinct_reserves()
+    assert pop.commons_store == pytest.approx(5.0)
+
+
+def test_demography_skips_birth_if_parent_disappears_before_birth_processing():
+    cfg = Config(population=4, households=2, camps=1, target_population=4,
+                 annual_mortality=0.0, annual_birth_probability=1.0)
+    pop = Population(cfg, np.random.default_rng(72))
+    for person in pop.people.values():
+        person["age"] = 30
+    class DisappearingItemsDict(dict):
+        def items(self):
+            snapshot = list(super().items())
+            self.clear()
+            return snapshot
+    pop.people = DisappearingItemsDict(pop.people)
+    pop.update_demography()
+    assert pop.population_size() == 4
+    assert all(person["age"] == 0 for person in pop.people.values())
+
+
+def test_sensitivity_module_import_guard_rejects_missing_loader(monkeypatch):
+    import importlib.util
+    import runpy
+    import sensitivity_runner as sensitivity
+    monkeypatch.setattr(importlib.util, "spec_from_file_location", lambda *args, **kwargs: None)
+    with pytest.raises(RuntimeError, match="Cannot load V2 model"):
+        runpy.run_path(sensitivity.__file__, run_name="sensitivity_import_guard")
+
+
+def test_sensitivity_checkpoint_rejects_non_finite_numeric_payload(tmp_path, monkeypatch):
+    import hashlib
+    import json
+    import pandas as pd
+    import sensitivity_runner as sensitivity
+    path = tmp_path / "non_finite.json"
+    sensitivity._save_checkpoint(path, pd.DataFrame({"year": [1], "value": [1.0]}),
+                                 "fingerprint", "OA00", 0, 123)
+    payload = json.loads(path.read_text())
+    payload["records"][0]["value"] = float("inf")
+    canonical = lambda value: json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=True)
+    payload["payload_sha256"] = hashlib.sha256(canonical(payload["records"]).encode("utf-8")).hexdigest()
+    path.write_text(json.dumps(payload, allow_nan=True))
+    monkeypatch.setattr(sensitivity, "_canonical_json", canonical)
+    with pytest.raises(ValueError, match="non-finite numeric data"):
+        sensitivity._load_checkpoint(path, "fingerprint", "OA00", 0, 123, 1)
