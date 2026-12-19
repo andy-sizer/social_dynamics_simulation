@@ -66,3 +66,18 @@ The branch adds:
 - Benchmark harness input validation and correct internally consistent household/camp sizing for very small populations.
 
 The first CI attempts exposed two genuine implementation defects: the sensitivity and targeted runners load the model in isolated module namespaces, so strict Python class-identity checks rejected otherwise valid Config instances; and the targeted atomic JSON writer emitted a literal backslash-n rather than a newline. Both defects have been corrected. The latest feature-branch CI is still running; no pass or coverage result is claimed yet.
+
+
+## Initial performance baseline
+
+The V2.0.5 benchmark workflow completed successfully on feature-branch commit `f622ee2d489572d94885a927a989bdcdaba15768`. Workload: population 200, 40 households, 10 camps, four seasons per year, three repeats per horizon, fixed seed schedule; GitHub-hosted Linux runner, CPython 3.13.18.
+
+| Simulated horizon | Median wall time | Median Python-traced peak allocation |
+|---:|---:|---:|
+| 10 years | 0.180 s | 0.08 MiB |
+| 100 years | 1.750 s | 0.20 MiB |
+| 1,000 years | 14.156 s | 1.07 MiB |
+
+These are a reproducible initial reference, not a performance guarantee or comparison with another implementation. `tracemalloc` does not measure total process RSS. The JSON report is retained as the GitHub Actions artifact `v2-0-5-baseline-benchmarks` (artifact ID `17312829793`).
+
+The benchmark harness was subsequently hardened to validate CLI/programmatic inputs and to support valid small-population configurations. Its updated run is included in the current PR verification.
