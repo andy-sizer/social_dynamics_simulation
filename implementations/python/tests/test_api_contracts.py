@@ -209,12 +209,14 @@ def test_sensitivity_pipeline_integrates_design_runs_summary_and_seed_block_cont
         for index, row in enumerate(design)
     ]
     annual = pd.concat(annual_frames, ignore_index=True)
-    run_results, main_effects = sensitivity.summarize(annual, ["mobility"])
+    run_results, main_effects, interactions, summary_contrasts = sensitivity.summarize(annual, ["mobility"])
     contrasts = sensitivity.paired_block_contrasts(run_results, ["mobility"])
     assert len(annual) == 27
     assert len(run_results) == 27
     assert set(main_effects["level"]) == {"low", "middle", "high"}
     assert len(contrasts) == 2 * len(sensitivity.METRICS)
+    assert interactions.empty
+    assert len(summary_contrasts) == len(contrasts)
     assert set(contrasts["independent_seed_blocks"]) == {1}
 
 
