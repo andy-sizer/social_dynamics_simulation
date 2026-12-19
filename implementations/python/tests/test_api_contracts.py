@@ -334,3 +334,10 @@ def test_targeted_resume_rejects_malformed_manifest_json(tmp_path, monkeypatch):
     with pytest.raises(SystemExit) as exc:
         targeted.main()
     assert exc.value.code == 2
+
+
+def test_projective_column_generator_returns_thirteen_unique_representatives():
+    columns = sensitivity.projective_columns()
+    assert len(columns) == 13
+    assert len(set(columns)) == 13
+    assert all(len(column) == 3 and any(column) for column in columns)
