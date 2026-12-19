@@ -43,7 +43,7 @@ Coverage is one quality measure within this programme, not a replacement for the
 - Sensitivity checkpoints validate study identity, run metadata, record types, row counts, column schema, annual-year completeness and finite numeric payloads. Resume manifests and failure-history files are also checked.
 - Targeted-interaction checkpoints are integrity-checked; tests cover successful execution and resumption, corrupt checkpoints, failed simulations and incomplete-study status.
 - The test suite now exercises model demography, resource sharing, social sanctions, extinction accounting, CLI entry points, experiment design, sensitivity summaries, plotting, checkpoint recovery, reproducibility and error paths.
-- Latest successful CI verification: **112 tests passed; 100.00% line coverage and 100.00% branch coverage** across all four production model/runner modules plus the benchmark harness. The compile check also passed.
+- Latest successful verification before expanding the coverage denominator to include the benchmark harness: **222 tests passed; 100.00% line coverage and 100.00% branch coverage** across all four production model/runner modules. Python source and test compilation passed.
 - The only coverage exclusion is the defensive missing-cell outcome in targeted interaction contrasts. A complete study is required to contain all nine cells for each pair/background; missing simulations mark the study incomplete and stop before contrast calculation. This logically unreachable branch is explicitly annotated with a narrow no-branch directive and explained in the source. The final CI run confirmed 100% line and branch coverage with that documented exclusion.
 - The latest measured coverage is not a substitute for the six-layer test programme. API contract, property-based, broader integration, regression and statistical/reproducibility testing still need explicit completion and review before V2.0.5 is declared complete.
 
@@ -65,7 +65,7 @@ The branch adds:
 - A deterministic statistical check that seasonal lognormal supply draws recover their configured mean.
 - Benchmark harness input validation and correct internally consistent household/camp sizing for very small populations.
 
-The first CI attempts exposed two genuine implementation defects: the sensitivity and targeted runners load the model in isolated module namespaces, so strict Python class-identity checks rejected otherwise valid Config instances; and the targeted atomic JSON writer emitted a literal backslash-n rather than a newline. Both defects have been corrected. The latest feature-branch CI is still running; no pass or coverage result is claimed yet.
+The first CI attempts exposed and corrected several genuine defects: strict class-identity checks rejected equivalent Config objects loaded in isolated module namespaces; the targeted atomic JSON writer emitted a literal backslash-n; and a test fixture initially violated the runner's minimum replicate count. Population-state validation also exposed stale household membership in a deliberately corrupted-state test; demographic updates now reconcile those stale references before reserve accounting. Restart-equivalence tests now compare resumed sensitivity output with an uninterrupted run. The coverage denominator has been expanded to include the benchmark harness; that broader latest CI run is still pending.
 
 
 ## Initial performance baseline
