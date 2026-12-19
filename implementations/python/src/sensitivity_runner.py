@@ -32,6 +32,8 @@ import pandas as pd
 from scipy.stats import t as student_t
 import matplotlib.pyplot as plt
 
+from input_validation import require_integer, require_number, validate_config
+
 MODEL_FILE = Path(__file__).with_name("social_dynamics.py")
 SPEC = importlib.util.spec_from_file_location("v2_0_4_model", MODEL_FILE)
 if SPEC is None or SPEC.loader is None:
@@ -79,7 +81,8 @@ def projective_columns():
 
 def orthogonal_array(n_factors):
     """Return 27 rows with pairwise-orthogonal 3-level assignments."""
-    if not 1 <= n_factors <= 13:
+    n_factors = require_integer("n_factors", n_factors, minimum=1)
+    if n_factors > 13:
         raise ValueError("The OA(27,13,3,2) supports between 1 and 13 factors")
     rows = list(itertools.product(range(3), repeat=3))
     cols = projective_columns()[:n_factors]
@@ -90,8 +93,13 @@ def orthogonal_array(n_factors):
 
 
 def validate_design(design):
-    """Raise if any pair fails to contain all nine level combinations equally."""
-    n_rows, n_cols = design.shape
+    """Validate the shape, levels and pairwise balance of an OA design."""
+    array = np.asarray(design)
+    if array.ndim != 2 or not 1 <= array.shape[1] <= 13 or array.shape[0] != 27:
+        raise ValueError("design must be a 27-row matrix with 1 to 13 factors")
+    if not np.issubdtype(array.dtype, np.integer) or np.any((array < 0) | (array > 2)):
+        raise ValueError("design levels must be integers in {0, 1, 2}")
+    n_rows, n_cols = array.shape
     for i in range(n_cols):
         for j in range(i + 1, n_cols):
             counts = np.zeros((3, 3), dtype=int)
@@ -102,9 +110,37 @@ def validate_design(design):
     return True
 
 
+def _validate_factor_names(factors):
+    if isinstance(factors, (str, bytes)):
+        raise ValueError("factors must be a sequence of supported factor names")
+    try:
+        names = list(factors)
+    except TypeError as exc:
+        raise ValueError("factors must be a sequence of supported factor names") from exc
+    if not names or any(not isinstance(name, str) or name not in FACTORS for name in names):
+        raise ValueError("factors contains an unknown or empty factor selection")
+    if len(set(names)) != len(names):
+        raise ValueError("factors must not contain duplicates")
+    return names
+
+
 def config_for(base, factors, values):
+    if not isinstance(base, V2.Config):
+        raise ValueError("base must be a Config instance")
+    validate_config(base)
+    names = _validate_factor_names(factors)
+    try:
+        levels = list(values)
+    except TypeError as exc:
+        raise ValueError("values must be a sequence matching factors") from exc
+    if len(names) != len(levels):
+        raise ValueError("factors and values must have equal lengths")
     cfg = copy.deepcopy(base)
-    for factor, level in zip(factors, values):
+    for factor, level in zip(names, levels):
+        level = require_number(f"values[{factor}]", level, minimum=0.0)
+        if not any(math.isclose(level, float(allowed), rel_tol=0.0, abs_tol=1e-12)
+                   for allowed in FACTORS[factor]):
+            raise ValueError(f"value {level} is not a declared level for factor {factor}")
         if factor == "resource_abundance_multiplier":
             cfg.resource_abundance = base.resource_abundance * float(level)
         else:
@@ -113,11 +149,30 @@ def config_for(base, factors, values):
 
 
 def seed_for(base_seed, run_index):
-    return int(base_seed + run_index * 7919)
+    base_seed = require_integer("base_seed", base_seed, minimum=0)
+    run_index = require_integer("run_index", run_index, minimum=0)
+    return base_seed + run_index * 7919
 
 
 def run_design_condition(base, factors, design_row, design_id, runs):
-    values = [FACTORS[f][int(level)] for f, level in zip(factors, design_row)]
+    names = _validate_factor_names(factors)
+    if not isinstance(base, V2.Config):
+        raise ValueError("base must be a Config instance")
+    validate_config(base)
+    try:
+        row = list(design_row)
+    except TypeError as exc:
+        raise ValueError("design_row must match factors") from exc
+    if len(row) != len(names):
+        raise ValueError("design_row and factors must have equal lengths")
+    levels = [require_integer(f"design_row[{i}]", level, minimum=0)
+              for i, level in enumerate(row)]
+    if any(level > 2 for level in levels):
+        raise ValueError("design_row levels must be in {0, 1, 2}")
+    if not isinstance(design_id, str) or not design_id.strip():
+        raise ValueError("design_id must be a non-empty string")
+    runs = require_integer("runs", runs, minimum=1)
+    values = [FACTORS[f][level] for f, level in zip(names, levels)]
     cfg = config_for(base, factors, values)
     frames = []
     for run_index in range(runs):
@@ -134,7 +189,12 @@ def run_design_condition(base, factors, design_row, design_id, runs):
 
 
 def ci95(series):
-    x = pd.Series(series).dropna().astype(float)
+    try:
+        x = pd.Series(series).dropna().astype(float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("series must contain numeric observations") from exc
+    if not np.isfinite(x.to_numpy(dtype=float)).all():
+        raise ValueError("series must contain only finite observations or NaN")
     n = len(x)
     if n < 2:
         return (float(x.mean()) if n else math.nan, math.nan, math.nan)
