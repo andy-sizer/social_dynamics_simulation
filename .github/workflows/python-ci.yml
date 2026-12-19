@@ -2,7 +2,7 @@ name: Python CI
 
 on:
   push:
-    branches: ["main", "bootstrap/**", "v2/**"]
+    branches: ["main", "bootstrap/**", "development/**", "v2/**"]
     paths:
       - "implementations/python/**"
   pull_request:
