@@ -159,6 +159,8 @@ def test_targeted_runner_completes_and_resumes_verified_checkpoints(tmp_path, mo
         calls["count"] += 1
         return pd.DataFrame([{metric: float(seed % 13) for metric in targeted.sr.METRICS}])
     monkeypatch.setattr(targeted.V2, "run_one", fake_run_one)
+    monkeypatch.setattr(sys, "argv", ["targeted", "--runs", "2", "--years", "1",
+                                      "--population", "20", "--output", str(out), "--resume"])
     targeted.main()
     assert calls["count"] == 54
     manifest = __import__("json").loads((out / "manifest.json").read_text())
