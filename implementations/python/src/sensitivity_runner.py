@@ -355,15 +355,16 @@ def main():
     parser.add_argument("--output", default="v2_0_4_factorial_results")
     parser.add_argument("--resume", action="store_true", help="Resume an existing compatible study from verified checkpoints")
     args = parser.parse_args()
-    if args.runs < 2 or args.years < 1 or args.population < 1:
-        parser.error("runs must be >=2, years and population must be >=1")
+    if args.runs < 2 or args.years < 1 or args.population < 1 or args.seed < 0:
+        parser.error("runs must be >=2, years and population must be >=1, and seed must be >=0")
     if not args.factors or len(args.factors) > 13 or len(set(args.factors)) != len(args.factors):
         parser.error("select between 1 and 13 unique factors")
+    households = min(args.population, max(1, min(40, args.population // 5)))
+    camps = min(households, max(1, min(10, households // 2)))
 
     base = V2.Config(runs=args.runs, years=args.years, population=args.population,
+                     households=households, camps=camps,
                      target_population=args.population, seed=args.seed)
-    base.households = max(10, min(40, args.population // 5))
-    base.camps = max(2, min(10, base.households // 2))
     design = orthogonal_array(len(args.factors))
     validate_design(design)
     out = Path(args.output)
