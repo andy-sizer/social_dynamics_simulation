@@ -130,3 +130,12 @@ Latest successful CI evidence:
 The implemented validation covers configuration objects, public model inputs, CLI inputs, experiment-runner settings, sensitivity manifests, failure-history files and checkpoint integrity. Tests exercise model demography, resource accounting, sharing/sanctions, reproducibility, experiment design, runner recovery and error paths.
 
 This is the unit-testing and validation foundation, not completion of the entire six-layer programme. Remaining acceptance work includes a systematic public-API contract inventory and tests, property-based tests, broader integration and regression suites, statistical/reproducibility evidence, explicit invariant coverage, restart-equivalence tests, and the documented benchmark/performance pilots. V2.0.5 must not be declared complete until those items have been reviewed and either satisfied or explicitly dispositioned.
+
+
+## 11. Initial performance baseline recorded
+
+The 10/100/1,000-year benchmark workflow passed on the API-contract feature branch. For the standard population-200 workload (40 households, 10 camps; three repeats), median times were 0.180 s, 1.750 s and 14.156 s respectively. Median Python-traced peak allocations were 0.08, 0.20 and 1.07 MiB. The report is retained in Actions artifact `v2-0-5-baseline-benchmarks` (ID `17312829793`). These figures are a reference baseline, not a target or guarantee, and traced allocations are not total process memory.
+
+## 12. API contract and testing expansion
+
+PR #4 adds a public API contract register, Hypothesis property tests, sensitivity/targeted-runner input hardening, analysis-table validation, integration tests and benchmark input validation. It remains open pending final CI, coverage and benchmark verification.
