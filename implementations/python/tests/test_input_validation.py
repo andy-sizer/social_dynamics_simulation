@@ -170,7 +170,10 @@ def test_targeted_runner_completes_and_resumes_verified_checkpoints(tmp_path, mo
     targeted.main()
     assert calls["count"] == 162
     checkpoint = next((out / "checkpoints").glob("*.json"))
-    checkpoint.write_text("[]")
+    import json
+    payload = json.loads(checkpoint.read_text())
+    payload["seed"] += 1
+    checkpoint.write_text(json.dumps(payload))
     with pytest.raises(RuntimeError, match="Invalid checkpoint"):
         targeted.main()
 
@@ -484,3 +487,27 @@ def test_core_model_cli_rejects_invalid_counts(tmp_path, monkeypatch):
         social_dynamics.main()
     assert exc.value.code == 2
     assert not (tmp_path / "social_dynamics_v2_0_4_results").exists()
+
+
+def test_targeted_runner_records_failed_simulation_and_marks_study_incomplete(tmp_path, monkeypatch):
+    import sys
+    import pandas as pd
+    import targeted_interactions as targeted
+    out = tmp_path / "incomplete_targeted"
+    monkeypatch.setattr(sys, "argv", ["targeted", "--runs", "2", "--years", "1",
+                                      "--population", "20", "--output", str(out)])
+    calls = {"count": 0}
+    def fail_once(cfg, seed):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            raise RuntimeError("deliberate targeted failure")
+        return pd.DataFrame([{metric: 1.0 for metric in targeted.sr.METRICS}])
+    monkeypatch.setattr(targeted.V2, "run_one", fail_once)
+    with pytest.raises(SystemExit) as exc:
+        targeted.main()
+    assert exc.value.code == 2
+    manifest = __import__("json").loads((out / "manifest.json").read_text())
+    failures = __import__("json").loads((out / "failures.json").read_text())
+    assert manifest["status"] == "incomplete"
+    assert manifest["failed_simulations"] == 1
+    assert len(failures) == 1
