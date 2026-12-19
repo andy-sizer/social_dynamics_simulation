@@ -49,3 +49,20 @@ Coverage is one quality measure within this programme, not a replacement for the
 
 - The feature work was merged by squash into `work/v2.0.5` in commit `f35c2194300415d807ca306d2106f7ff62299ccd` (PR #3). Both post-merge Python CI and the 10/100/1,000-year benchmark workflow completed successfully on the merge commit.
 - V2.0.4 remains frozen. This work is an engineering change only and does not alter scientific mechanisms or intended model behaviour.
+
+
+## Additional engineering work underway — API contracts and deeper testing
+
+A second feature branch, `work/v2.0.5-api-contract-tests`, is under review in [PR #4](https://github.com/andy-sizer/social_dynamics_simulation/pull/4).
+
+The branch adds:
+- A public Python API contract register at `docs/testing/API_CONTRACTS.md`, covering core model, sensitivity and targeted-interaction interfaces.
+- Signature stability and behaviour tests for those interfaces.
+- Hypothesis property-based tests for integer domains, seed scheduling, Gini scale invariance and supported orthogonal-array designs.
+- Stronger validation of experiment factor names, duplicates, design-matrix dimensions and levels, design-row lengths, run counts, seeds, analysis DataFrames and plotting destinations.
+- Targeted-interaction pair/background/level validation and cleanup of failed atomic JSON writes.
+- Integration tests spanning the multifactorial design, simulation execution, summary tables and paired seed-block contrasts.
+- A deterministic statistical check that seasonal lognormal supply draws recover their configured mean.
+- Benchmark harness input validation and correct internally consistent household/camp sizing for very small populations.
+
+The first CI attempts exposed two genuine implementation defects: the sensitivity and targeted runners load the model in isolated module namespaces, so strict Python class-identity checks rejected otherwise valid Config instances; and the targeted atomic JSON writer emitted a literal backslash-n rather than a newline. Both defects have been corrected. The latest feature-branch CI is still running; no pass or coverage result is claimed yet.
