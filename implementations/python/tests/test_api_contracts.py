@@ -388,3 +388,16 @@ def test_targeted_atomic_json_cleanup_tolerates_already_missing_temp_file(tmp_pa
                         lambda path: (_ for _ in ()).throw(FileNotFoundError()))
     with pytest.raises(ValueError):
         targeted.atomic_json(tmp_path / "bad.json", {"not_finite": float("nan")})
+
+
+def test_sensitivity_factor_validator_rejects_empty_factor_selection():
+    base = model.Config(population=20, households=4, camps=2)
+    with pytest.raises(ValueError, match="unknown or empty"):
+        sensitivity.config_for(base, [], [])
+
+
+def test_sensitivity_analysis_rejects_empty_frame_even_with_expected_columns():
+    columns = ["design_id", "run_index", "run_seed", "year", "factor_mobility",
+               *sensitivity.METRICS]
+    with pytest.raises(ValueError, match="must not be empty"):
+        sensitivity.summarize(pd.DataFrame(columns=columns), ["mobility"])
