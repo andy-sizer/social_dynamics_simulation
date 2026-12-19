@@ -67,6 +67,18 @@ jobs:
                       target.parent.mkdir(parents=True, exist_ok=True)
                       target.write_bytes(zf.read(name))
 
+          # Adapt only the test's file lookup to the adopted src/tests layout.
+          # The original, unmodified test remains preserved in the source ZIP.
+          test_path = Path("implementations/python/tests/test_v2_0_4_statistics.py")
+          test_text = test_path.read_text()
+          old_model = 'ROOT = Path(__file__).parent\nMODEL_SPEC = importlib.util.spec_from_file_location("model_v203_tests", ROOT / "social_dynamics_v2_0_4.py")'
+          new_model = 'ROOT = Path(__file__).parent\nSOURCE = ROOT.parent / "src"\nMODEL_SPEC = importlib.util.spec_from_file_location("model_v203_tests", SOURCE / "social_dynamics_v2_0_4.py")'
+          old_runner = 'ROOT / "sensitivity_runner_v2_0_4.py"'
+          new_runner = 'SOURCE / "sensitivity_runner_v2_0_4.py"'
+          if test_text.count(old_model) != 1 or test_text.count(old_runner) != 1:
+              raise SystemExit("Expected original test path expressions were not found exactly once; refusing an unsafe edit.")
+          test_path.write_text(test_text.replace(old_model, new_model).replace(old_runner, new_runner))
+
           archive_target = Path("implementations/python/source-archives") / archive.name
           archive_target.parent.mkdir(parents=True, exist_ok=True)
           shutil.move(str(archive), str(archive_target))
