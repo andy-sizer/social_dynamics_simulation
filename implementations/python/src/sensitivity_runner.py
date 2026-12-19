@@ -103,7 +103,7 @@ def validate_design(design):
     for i in range(n_cols):
         for j in range(i + 1, n_cols):
             counts = np.zeros((3, 3), dtype=int)
-            for a, b in design[:, [i, j]]:
+            for a, b in array[:, [i, j]]:
                 counts[a, b] += 1
             if not np.all(counts == n_rows // 9):
                 raise AssertionError(f"Factors {i},{j} are not pairwise balanced: {counts}")
