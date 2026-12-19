@@ -81,3 +81,15 @@ The V2.0.5 benchmark workflow completed successfully on feature-branch commit `f
 These are a reproducible initial reference, not a performance guarantee or comparison with another implementation. `tracemalloc` does not measure total process RSS. The JSON report is retained as the GitHub Actions artifact `v2-0-5-baseline-benchmarks` (artifact ID `17312829793`).
 
 The benchmark harness was subsequently hardened to validate CLI/programmatic inputs and to support valid small-population configurations. Its updated run is included in the current PR verification.
+
+
+## Explicit model-state invariants
+
+The core `Population.validate_state()` diagnostic now checks:
+- Every individual belongs to exactly one extant household.
+- Household member lists contain unique, valid individual IDs; every member points back to the owning household.
+- Household stores and commons/overflow/spoilage ledgers are finite and non-negative (allowing only a tiny floating-point tolerance for household stores).
+- Ages, skills, camp IDs and next-ID counters remain within their valid domains.
+- Household membership is reconciled against extant individuals during demographic updates before extinct-household reserve accounting. This is a defensive repair for inconsistent state and leaves valid state unchanged.
+
+The validator runs after population construction and after demographic updates. Dedicated tests deliberately corrupt each invariant to verify early, informative failure. This is an engineering safeguard; it does not introduce a new demographic or resource-allocation rule.
