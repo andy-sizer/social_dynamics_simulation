@@ -34,7 +34,7 @@ A contract change requires an intentional review, updated tests and documentatio
 | `run_design_condition(base, factors, design_row, design_id, runs)` | Valid factor names, row of matching length with levels 0–2, non-empty ID and positive run count; returns one concatenated annual DataFrame with design and seed metadata. |
 | `ci95(series)` | Numeric observations; NaNs are omitted, infinities and non-numeric values rejected; returns mean and normal-approximation 95% interval (undefined bounds for fewer than two observations). |
 | `paired_block_contrasts(run_df, factors)` | DataFrame containing required run IDs, factor columns and all required outcome columns; returns paired high-minus-low contrasts using seed blocks as independent units. |
-| `summarize(annual, factors)` | Annual DataFrame containing required design/run/seed/year, factor and metric columns; returns run-level and main-effect summaries. |
+| `summarize(annual, factors)` | Annual DataFrame containing required design/run/seed/year, factor and metric columns; returns run-level, main-effect, interaction-surface and paired-contrast tables. |
 | `make_plots(main_effects, out)` | Valid main-effect summary table and writable output path; writes plots without mutating input data. |
 | `main()` | Parses and validates CLI arguments, manifests, checkpoint state and output paths before running the study. |
 
