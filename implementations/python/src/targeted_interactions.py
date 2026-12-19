@@ -4,7 +4,7 @@ Three pre-specified pairs, three background settings, 30 common seed blocks,
 100 years and population 200. One atomic checkpoint per pair/background/cell/seed.
 """
 from __future__ import annotations
-import argparse, copy, hashlib, itertools, json, os, tempfile, traceback
+import argparse, copy, hashlib, itertools, json, math, os, tempfile, traceback
 from pathlib import Path
 import numpy as np
 import pandas as pd
