@@ -128,3 +128,42 @@ def test_run_experiment_rejects_invalid_mutated_run_count():
     cfg.runs = 0
     with pytest.raises(ValueError, match="runs"):
         run_experiment(cfg)
+
+
+def test_targeted_runner_configuration_respects_background_and_pair_overrides():
+    import targeted_interactions as targeted
+    base = Config(population=20, households=4, camps=2, target_population=20)
+    cfg = targeted.cfg_for(base, targeted.PAIRS[0], "scarcity_unpredictable", 1.25, 7.5)
+    assert cfg.resource_abundance == pytest.approx(base.resource_abundance * 1.25)
+    assert cfg.storage_capacity_per_adult == pytest.approx(7.5)
+    assert cfg.predictability == pytest.approx(0.25)
+
+
+def test_targeted_runner_atomic_json_creates_parent_directories(tmp_path):
+    import json
+    import targeted_interactions as targeted
+    path = tmp_path / "nested" / "state.json"
+    targeted.atomic_json(path, {"status": "ok", "count": 2})
+    assert json.loads(path.read_text()) == {"status": "ok", "count": 2}
+
+
+def test_targeted_runner_completes_and_resumes_verified_checkpoints(tmp_path, monkeypatch):
+    import sys
+    import pandas as pd
+    import targeted_interactions as targeted
+    out = tmp_path / "targeted"
+    monkeypatch.setattr(sys, "argv", ["targeted", "--runs", "2", "--years", "1",
+                                      "--population", "20", "--output", str(out)])
+    calls = {"count": 0}
+    def fake_run_one(cfg, seed):
+        calls["count"] += 1
+        return pd.DataFrame([{metric: float(seed % 13) for metric in targeted.sr.METRICS}])
+    monkeypatch.setattr(targeted.V2, "run_one", fake_run_one)
+    targeted.main()
+    assert calls["count"] == 54
+    manifest = __import__("json").loads((out / "manifest.json").read_text())
+    assert manifest["status"] == "complete"
+    assert manifest["completed_simulations"] == 54
+    assert (out / "targeted_interaction_contrasts.csv").exists()
+    targeted.main()
+    assert calls["count"] == 54
