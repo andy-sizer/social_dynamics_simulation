@@ -26,6 +26,7 @@ def _parameters(callable_):
                     "annual_birth_probability", "target_population", "subsistence_need", "seed")),
     (model.Population, ("cfg", "rng")),
     (model.Population.population_size, ("self",)),
+    (model.Population.validate_state, ("self",)),
     (model.Population.decay_overflow, ("self", "spoilage_rate")),
     (model.Population.update_demography, ("self",)),
     (model.gini, ("values",)),
@@ -536,3 +537,61 @@ def test_sensitivity_resume_reproduces_uninterrupted_annual_results(tmp_path, mo
     resumed = pd.read_csv(interrupted / "annual_run_results.csv")
     uninterrupted = pd.read_csv(clean / "annual_run_results.csv")
     pd.testing.assert_frame_equal(resumed, uninterrupted)
+
+
+def test_population_invariants_hold_after_construction_and_demographic_update():
+    cfg = model.Config(population=30, households=6, camps=2, target_population=30)
+    population = model.Population(cfg, np.random.default_rng(700))
+    assert population.validate_state()
+    population.assignments = None
+    population.update_demography()
+    assert population.validate_state()
+
+
+@pytest.mark.parametrize("corruption", [
+    "members_not_list", "duplicate_member", "missing_member", "wrong_owner",
+    "orphan_person", "negative_store", "invalid_camp", "invalid_age",
+    "invalid_skill", "negative_ledger", "invalid_next_id", "invalid_next_household",
+])
+def test_population_invariant_validator_rejects_corrupted_state(corruption):
+    cfg = model.Config(population=4, households=2, camps=1)
+    population = model.Population(cfg, np.random.default_rng(701))
+    household_id = next(iter(population.households))
+    person_id = next(iter(population.people))
+    household = population.households[household_id]
+    person = population.people[person_id]
+    if corruption == "members_not_list":
+        household["members"] = None
+    elif corruption == "duplicate_member":
+        household["members"].append(household["members"][0])
+    elif corruption == "missing_member":
+        household["members"].append(99999)
+    elif corruption == "wrong_owner":
+        person["household"] = 99999
+    elif corruption == "orphan_person":
+        household["members"].remove(person_id)
+    elif corruption == "negative_store":
+        household["store"] = -1.0
+    elif corruption == "invalid_camp":
+        household["camp"] = -1
+    elif corruption == "invalid_age":
+        person["age"] = -1
+    elif corruption == "invalid_skill":
+        person["skill"] = float("nan")
+    elif corruption == "negative_ledger":
+        population.commons_store = -1.0
+    elif corruption == "invalid_next_id":
+        population.next_id = 0
+    elif corruption == "invalid_next_household":
+        population.next_household = 0
+    with pytest.raises(ValueError):
+        population.validate_state()
+
+
+def test_population_invariant_validator_rejects_unhashable_member_ids():
+    cfg = model.Config(population=4, households=2, camps=1)
+    population = model.Population(cfg, np.random.default_rng(702))
+    household_id = next(iter(population.households))
+    population.households[household_id]["members"] = [{}]
+    with pytest.raises(ValueError, match="valid person IDs"):
+        population.validate_state()
