@@ -274,3 +274,23 @@ def test_run_experiment_integrates_replicates_with_documented_seed_schedule():
 def test_sensitivity_design_validator_accepts_plain_nested_sequences():
     design = sensitivity.orthogonal_array(2).tolist()
     assert sensitivity.validate_design(design)
+
+
+def test_benchmark_configuration_supports_small_population_and_validates_inputs():
+    from benchmarks import run_baseline as benchmark
+    cfg = benchmark.build_config(1, 1, 0)
+    assert cfg.population == cfg.households == cfg.camps == cfg.target_population == 1
+    with pytest.raises(ValueError):
+        benchmark.build_config(0, 1, 0)
+    with pytest.raises(ValueError):
+        benchmark.build_config(1, 0, 0)
+    with pytest.raises(ValueError):
+        benchmark.build_config(1, 1, -1)
+
+
+def test_benchmark_measure_runs_a_valid_small_population_smoke_workload():
+    from benchmarks import run_baseline as benchmark
+    result = benchmark.measure(1, 1, 42)
+    assert result["status"] == "complete"
+    assert result["annual_rows"] == 1
+    assert result["final_population"] == 1
