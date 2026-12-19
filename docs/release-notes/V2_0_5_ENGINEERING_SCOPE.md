@@ -155,3 +155,8 @@ Post-merge verification on commit `a946f63870a7900a649b81ef108e82003b41fcad` suc
 ## 14. Frozen-baseline regression check
 
 PR #5 adds an exact seeded-output comparison against the frozen V2.0.4 source commit `f3af834a0f46f137d572e22b5e9e8d96129ea994` for three fixed seeds, plus a Config schema comparison. CI fetches full Git history and loads the baseline source directly from the commit; it is not duplicated in the active source tree. The test is pending CI verification.
+
+
+## 15. Frozen V2.0.4 regression suite merged
+
+PR [#5](https://github.com/andy-sizer/social_dynamics_simulation/pull/5) was squash-merged into `work/v2.0.5` in commit `7305a0f99f9ce8785062cbd93860afb2a30e9ba9`. The pre-merge CI run passed 232 tests, 100% line/branch coverage and compilation; all three exact seeded-output comparisons matched the frozen V2.0.4 source. Post-merge Python CI is pending.
