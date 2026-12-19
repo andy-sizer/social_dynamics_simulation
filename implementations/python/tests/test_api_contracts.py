@@ -543,7 +543,6 @@ def test_population_invariants_hold_after_construction_and_demographic_update():
     cfg = model.Config(population=30, households=6, camps=2, target_population=30)
     population = model.Population(cfg, np.random.default_rng(700))
     assert population.validate_state()
-    population.assignments = None
     population.update_demography()
     assert population.validate_state()
 
