@@ -251,3 +251,35 @@ def test_sensitivity_checkpoint_rejects_non_object_json(tmp_path):
     path.write_text("[]")
     with pytest.raises(ValueError, match="checkpoint must be an object"):
         sensitivity._load_checkpoint(path, "fingerprint", "OA00", 0, 1, 1)
+
+
+def test_config_validate_method_returns_the_validated_instance():
+    cfg = Config(population=10, households=2, camps=1)
+    assert cfg.validate() is cfg
+
+
+def test_zero_need_configuration_is_valid_and_runs_without_consumption():
+    cfg = Config(population=10, households=2, camps=1, years=1,
+                 target_population=10, subsistence_need=0.0)
+    result = run_one(cfg, 23)
+    assert len(result) == 1
+    assert result.loc[0, "food_insecurity_rate"] == 0.0
+
+
+def test_assign_camps_handles_a_valid_population_with_no_households():
+    cfg = Config(population=4, households=2, camps=1)
+    pop = Population(cfg, np.random.default_rng(2))
+    pop.households.clear()
+    camps = assign_camps(pop, cfg, np.random.default_rng(3))
+    assert camps == [[]]
+
+
+def test_extinct_empty_household_with_zero_reserve_is_removed_without_transfer():
+    cfg = Config(population=4, households=2, camps=1)
+    pop = Population(cfg, np.random.default_rng(4))
+    empty_id = next(iter(pop.households))
+    pop.households[empty_id]["members"].clear()
+    pop.households[empty_id]["store"] = 0.0
+    pop._return_extinct_reserves()
+    assert empty_id not in pop.households
+    assert pop.commons_store == 0.0
