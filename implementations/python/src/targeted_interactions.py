@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.stats import t as student_t
+from input_validation import require_number, validate_config
 import importlib.util, sys
 HERE=Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location('v2model', HERE/'social_dynamics.py')
@@ -23,19 +24,40 @@ BACKGROUNDS={
 LEVELS={f:sr.FACTORS[f] for pair in PAIRS for f in pair}
 
 def atomic_json(path,obj):
+ if not isinstance(path, (str, os.PathLike)) or not str(path).strip():
+  raise ValueError("path must be a non-empty filesystem path")
  path=Path(path); path.parent.mkdir(parents=True,exist_ok=True)
  fd,tmp=tempfile.mkstemp(dir=path.parent,prefix=path.name+'.',suffix='.tmp')
- with os.fdopen(fd,'w') as h: json.dump(obj,h,separators=(',',':'),allow_nan=False)
- os.replace(tmp,path)
+ try:
+  with os.fdopen(fd,'w',encoding='utf-8') as h:
+   json.dump(obj,h,separators=(',',':'),allow_nan=False)
+   h.write("\\n")
+  os.replace(tmp,path)
+ except Exception:
+  try: os.unlink(tmp)
+  except FileNotFoundError: pass
+  raise
 
 def cfg_for(base,pair,bg,v1,v2):
+ if not isinstance(base,V2.Config):
+  raise ValueError("base must be a Config instance")
+ validate_config(base)
+ if not isinstance(pair,(tuple,list)) or len(pair)!=2 or tuple(pair) not in PAIRS:
+  raise ValueError("pair must be one of the declared targeted factor pairs")
+ if not isinstance(bg,str) or bg not in BACKGROUNDS:
+  raise ValueError("bg must be a declared background name")
  cfg=copy.deepcopy(base)
  for f,val in BACKGROUNDS[bg].items():
   if f=='resource_abundance_multiplier': cfg.resource_abundance=base.resource_abundance*val
   else: setattr(cfg,f,float(val))
  for f,val in zip(pair,(v1,v2)):
-  if f=='resource_abundance_multiplier': cfg.resource_abundance=base.resource_abundance*float(val)
-  else: setattr(cfg,f,float(val))
+  val=require_number(f"value for {f}",val,minimum=0.0)
+  if not any(math.isclose(val,float(allowed),rel_tol=0.0,abs_tol=1e-12)
+             for allowed in LEVELS[f]):
+   raise ValueError(f"value {val} is not a declared level for factor {f}")
+  if f=='resource_abundance_multiplier': cfg.resource_abundance=base.resource_abundance*val
+  else: setattr(cfg,f,val)
+ validate_config(cfg)
  return cfg
 
 def main():
