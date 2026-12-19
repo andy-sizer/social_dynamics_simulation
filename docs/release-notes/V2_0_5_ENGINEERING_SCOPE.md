@@ -115,3 +115,18 @@ Any acceptance criterion that cannot be met must be explicitly recorded with rat
 ## 9. Change-control rule
 
 Every proposed change must be classified as either (a) engineering-only with demonstrated preservation of scientific semantics, or (b) a scientific/model change. Category (b) is outside V2.0.5 and must be deferred for separate consideration under V2.0.6 or the V3 programme. Preserve V2.0.4 as the immutable comparison baseline.
+
+
+## 10. Progress record — input validation and unit-testing foundation
+
+The combined input-validation and unit-testing change is being developed on feature branch `work/v2.0.5-input-validation-tests` and reviewed in PR [#3](https://github.com/andy-sizer/social_dynamics_simulation/pull/3).
+
+Latest successful CI evidence:
+- 112 tests passed.
+- 100% line coverage across the four production Python modules.
+- 100% branch coverage, with one explicitly documented defensive branch excluded: a complete targeted-interaction study must contain all nine cells; incomplete studies stop before contrast calculation.
+- Python source and test compilation passed.
+
+The implemented validation covers configuration objects, public model inputs, CLI inputs, experiment-runner settings, sensitivity manifests, failure-history files and checkpoint integrity. Tests exercise model demography, resource accounting, sharing/sanctions, reproducibility, experiment design, runner recovery and error paths.
+
+This is the unit-testing and validation foundation, not completion of the entire six-layer programme. Remaining acceptance work includes a systematic public-API contract inventory and tests, property-based tests, broader integration and regression suites, statistical/reproducibility evidence, explicit invariant coverage, restart-equivalence tests, and the documented benchmark/performance pilots. V2.0.5 must not be declared complete until those items have been reviewed and either satisfied or explicitly dispositioned.
