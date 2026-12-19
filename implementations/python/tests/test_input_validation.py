@@ -162,10 +162,10 @@ def test_targeted_runner_completes_and_resumes_verified_checkpoints(tmp_path, mo
     monkeypatch.setattr(sys, "argv", ["targeted", "--runs", "2", "--years", "1",
                                       "--population", "20", "--output", str(out), "--resume"])
     targeted.main()
-    assert calls["count"] == 54
+    assert calls["count"] == 162
     manifest = __import__("json").loads((out / "manifest.json").read_text())
     assert manifest["status"] == "complete"
-    assert manifest["completed_simulations"] == 54
+    assert manifest["completed_simulations"] == 162
     assert (out / "targeted_interaction_contrasts.csv").exists()
     targeted.main()
-    assert calls["count"] == 54
+    assert calls["count"] == 162
