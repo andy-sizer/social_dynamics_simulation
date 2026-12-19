@@ -594,3 +594,41 @@ def test_population_invariant_validator_rejects_unhashable_member_ids():
     population.households[household_id]["members"] = [{}]
     with pytest.raises(ValueError, match="valid person IDs"):
         population.validate_state()
+
+
+def test_benchmark_measure_rejects_wrong_annual_row_count(tmp_path, monkeypatch):
+    monkeypatch.setattr(benchmark, "run_one", lambda cfg, seed: pd.DataFrame())
+    with pytest.raises(RuntimeError, match="Expected 1 annual rows"):
+        benchmark.measure(1, 10, 5)
+
+
+def test_benchmark_measure_rejects_wrong_final_year(monkeypatch):
+    monkeypatch.setattr(benchmark, "run_one",
+                        lambda cfg, seed: pd.DataFrame([{"year": 2}]))
+    with pytest.raises(RuntimeError, match="did not reach"):
+        benchmark.measure(1, 10, 5)
+
+
+def test_benchmark_main_writes_a_validated_small_workload_report(tmp_path, monkeypatch):
+    import json
+    import sys
+    monkeypatch.setattr(benchmark, "HORIZONS", (1,))
+    output = tmp_path / "benchmark.json"
+    monkeypatch.setattr(sys, "argv", ["benchmark", "--population", "1",
+                                      "--repeats", "1", "--seed", "5",
+                                      "--output", str(output)])
+    benchmark.main()
+    report = json.loads(output.read_text())
+    assert report["workload"]["population"] == 1
+    assert report["workload"]["households"] == 1
+    assert report["workload"]["camps"] == 1
+    assert report["summary"][0]["horizon_years"] == 1
+
+
+def test_benchmark_main_rejects_negative_seed_before_running(tmp_path, monkeypatch):
+    import sys
+    monkeypatch.setattr(sys, "argv", ["benchmark", "--seed", "-1",
+                                      "--output", str(tmp_path / "unused.json")])
+    with pytest.raises(SystemExit) as exc:
+        benchmark.main()
+    assert exc.value.code == 2
