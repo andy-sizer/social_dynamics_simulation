@@ -146,8 +146,8 @@ def main() -> None:
         },
         "workload": {
             "population": args.population,
-            "households": max(10, min(40, args.population // 5)),
-            "camps": max(2, min(10, max(10, min(40, args.population // 5)) // 2)),
+            "households": build_config(HORIZONS[0], args.population, args.seed).households,
+            "camps": build_config(HORIZONS[0], args.population, args.seed).camps,
             "seasons_per_year": 4,
             "repeats": args.repeats,
             "base_seed": args.seed,
