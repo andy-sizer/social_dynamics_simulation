@@ -10,6 +10,7 @@ on:
     branches: ["main"]
     paths:
       - "implementations/python/**"
+      - ".github/workflows/python-ci.yml"
 
 permissions:
   contents: read
