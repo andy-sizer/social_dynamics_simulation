@@ -33,7 +33,7 @@ jobs:
         working-directory: implementations/python
         env:
           PYTHONPATH: src
-        run: python -m pytest -q tests
+        run: python -m pytest -q --cov=src --cov-branch --cov-report=term-missing --cov-report=xml tests
       - name: Compile Python source and tests
         working-directory: implementations/python
         run: python -m compileall -q src tests
