@@ -461,7 +461,7 @@ def test_extinct_household_rejects_negative_custodial_reserve():
 def test_demography_applies_age_related_mortality_adjustments():
     cfg = Config(population=2, households=1, camps=1, target_population=2,
                  annual_mortality=0.0, annual_birth_probability=0.0)
-    pop = Population(cfg, np.random.default_rng(52))
+    pop = Population(cfg, np.random.default_rng(1))
     for person in pop.people.values():
         person["age"] = 65
     pop.update_demography()
