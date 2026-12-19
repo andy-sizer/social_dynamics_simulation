@@ -138,4 +138,4 @@ The 10/100/1,000-year benchmark workflow passed on the API-contract feature bran
 
 ## 12. API contract and testing expansion
 
-PR #4 adds a public API contract register, Hypothesis property tests, sensitivity/targeted-runner input hardening, analysis-table validation, integration tests and benchmark input validation. It remains open pending final CI, coverage and benchmark verification.
+PR #4 adds a public API contract register, Hypothesis property tests, sensitivity/targeted-runner input hardening, analysis-table validation, explicit population invariants, restart-equivalence tests, integration/statistical tests and benchmark input validation. The latest coverage-gated CI passed 228 tests with 100.00% line and branch coverage across all five measured modules, and archived coverage reports. The updated 10/100/1,000-year benchmark is being checked before merge.
