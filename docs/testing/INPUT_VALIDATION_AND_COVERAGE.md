@@ -37,7 +37,11 @@ Coverage is one quality measure within this programme, not a replacement for the
 
 ## Current status
 
-- Shared configuration validation and validation of several public model inputs have been introduced.
-- Initial positive and negative unit tests have been added.
-- CI reports both line and branch coverage.
-- Remaining work: extend validation to all experiment/CLI/file/checkpoint boundaries; expand tests across all public functions and failure paths; measure the initial coverage baseline; close uncovered lines and branches; review exclusions; and confirm all six test layers before declaring V2.0.5 complete.
+- Shared configuration validation covers all declared Config fields, field types, finite numeric values, bounds and the households/population relationship. Configs are revalidated at simulation entry points, so invalid post-construction mutation is rejected.
+- Public model boundaries validate seeds, random-number generators, statistic inputs and overflow-decay parameters.
+- The sensitivity and targeted-interaction runners now validate CLI counts/seeds before creating output directories and construct valid small-population configurations at creation time.
+- Sensitivity checkpoints now validate record shape, column schema, annual-year completeness and finite numeric payloads as well as their study fingerprint and payload digest.
+- Unit tests cover valid and invalid configuration, mutated configuration, model inputs, runner CLI rejection, reproducibility, sensitivity checkpoint recovery, and targeted-interaction configuration/checkpoint execution.
+- First successful CI baseline (before the latest checkpoint-hardening and targeted-runner test additions): 65 tests passed; combined statement/branch coverage was 78%. The coverage report showed the targeted-interaction runner as the largest remaining gap. The latest additions still require a fresh CI run before their results can be reported.
+- File-based input validation remains to be completed where applicable; targeted-interaction checkpoint schema validation and broader malformed-persisted-data tests also remain open.
+- Remaining work: obtain a fresh CI result for the latest commit; broaden tests for every public function and failure path; close uncovered lines and branches; review justified exclusions; and confirm all six test layers before declaring V2.0.5 complete.
