@@ -59,8 +59,6 @@ def validate_config(cfg: Any) -> None:
     require_integer("seed", cfg.seed, minimum=0)
     if cfg.households > cfg.population:
         raise ValueError("households cannot exceed population")
-    if cfg.camps > cfg.households:
-        raise ValueError("camps cannot exceed households")
 
     bounded = ("predictability", "concentration", "mobility", "cooperation",
                "sanction_strength", "spoilage_rate",
