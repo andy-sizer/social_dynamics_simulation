@@ -1,0 +1,49 @@
+# V2.0.5 Input Validation and Test Coverage Plan
+
+## Scope
+
+This is one V2.0.5 engineering change: reject invalid data at program boundaries and build a systematic unit-testing foundation. It does not add scientific mechanisms or change intended model behaviour.
+
+Validation must cover:
+- Configuration objects, including field types, finite numeric values, permitted ranges and cross-field constraints.
+- Public model function arguments, including random-number generator and seed inputs.
+- Numeric sequences and derived-statistic inputs.
+- Command-line arguments and output destinations.
+- Experiment-design inputs, checkpoint metadata and persisted result data as those interfaces are brought under test.
+
+Invalid inputs should fail early with clear `ValueError` messages, before simulation state is mutated or expensive work begins. Do not silently coerce malformed values or substitute defaults for invalid user-supplied data.
+
+## Coverage: what “full” means
+
+- **Line coverage:** every executable statement in the in-scope Python modules is executed by at least one test.
+- **Branch coverage:** every decision outcome (true/false, and each relevant alternative) is exercised.
+- **Behavioural assertions:** tests verify results, state changes, accounting invariants, error behaviour and reproducibility. A high coverage percentage alone does not establish correctness.
+
+CI now reports line and branch coverage using pytest-cov. Initially this is measurement-only: no arbitrary threshold is imposed before the current baseline is known.
+
+## Target before V2.0.6
+
+Aim for 100% line and branch coverage of the supported production Python modules and validation helpers, with documented, justified exclusions only for genuinely unreachable defensive code or environment-specific integration boundaries. Test modules and generated code are not included in the production-code denominator.
+
+The six-layer V2.0.5 testing model remains in force:
+1. Unit tests
+2. API contract tests
+3. Property-based tests
+4. Integration tests
+5. Regression tests
+6. Statistical/reproducibility tests
+
+Coverage is one quality measure within this programme, not a replacement for the six layers.
+
+## Current status
+
+- Shared configuration validation covers every declared Config field, field types, finite numeric values, permitted ranges and cross-field constraints. Mutable Config objects are revalidated at model execution boundaries.
+- Public model inputs are checked, including seeds, NumPy random-number generators, statistic inputs and overflow-decay parameters.
+- The core model CLI, sensitivity runner and targeted-interaction runner validate counts, population sizes, seeds and output destinations before expensive work or output creation. Small-population configurations are constructed with internally consistent household and camp counts.
+- Sensitivity checkpoints validate study identity, run metadata, record types, row counts, column schema, annual-year completeness and finite numeric payloads. Resume manifests and failure-history files are also checked.
+- Targeted-interaction checkpoints are integrity-checked; tests cover successful execution and resumption, corrupt checkpoints, failed simulations and incomplete-study status.
+- The test suite now exercises model demography, resource sharing, social sanctions, extinction accounting, CLI entry points, experiment design, sensitivity summaries, plotting, checkpoint recovery, reproducibility and error paths.
+- Latest successful CI verification: **112 tests passed; 100.00% line coverage and 100.00% branch coverage** across all four production Python modules. The compile check also passed.
+- The only coverage exclusion is the defensive missing-cell outcome in targeted interaction contrasts. A complete study is required to contain all nine cells for each pair/background; missing simulations mark the study incomplete and stop before contrast calculation. This logically unreachable branch is explicitly annotated with a narrow no-branch directive and explained in the source. The final CI run confirmed 100% line and branch coverage with that documented exclusion.
+- The latest measured coverage is not a substitute for the six-layer test programme. API contract, property-based, broader integration, regression and statistical/reproducibility testing still need explicit completion and review before V2.0.5 is declared complete.
+- V2.0.4 remains frozen. This work is an engineering change only and does not alter scientific mechanisms or intended model behaviour.

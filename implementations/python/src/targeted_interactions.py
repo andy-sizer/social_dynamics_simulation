@@ -42,9 +42,12 @@ def main():
  ap=argparse.ArgumentParser()
  ap.add_argument('--runs',type=int,default=30); ap.add_argument('--years',type=int,default=100); ap.add_argument('--population',type=int,default=200)
  ap.add_argument('--seed',type=int,default=20261120); ap.add_argument('--output',default='v2_0_4_targeted_interactions'); ap.add_argument('--resume',action='store_true')
- a=ap.parse_args(); out=Path(a.output); cpdir=out/'checkpoints'; cpdir.mkdir(parents=True,exist_ok=True)
- base=V2.Config(runs=a.runs,years=a.years,population=a.population,target_population=a.population,seed=a.seed)
- base.households=max(10,min(40,a.population//5)); base.camps=max(2,min(10,base.households//2))
+ a=ap.parse_args()
+ if a.runs < 2 or a.years < 1 or a.population < 1 or a.seed < 0: ap.error('runs must be >=2, years and population >=1, and seed >=0')
+ if not isinstance(a.output,str) or not a.output.strip(): ap.error('output must be a non-empty path')
+ households=min(a.population,max(1,min(40,a.population//5))); camps=min(households,max(1,min(10,households//2)))
+ base=V2.Config(runs=a.runs,years=a.years,population=a.population,households=households,camps=camps,target_population=a.population,seed=a.seed)
+ out=Path(a.output); cpdir=out/'checkpoints'; cpdir.mkdir(parents=True,exist_ok=True)
  specdata={'version':'2.0.4','pairs':PAIRS,'backgrounds':BACKGROUNDS,'runs':a.runs,'years':a.years,'population':a.population,'seed':a.seed,'seed_rule':'base_seed + run_index * 7919','model_sha256':hashlib.sha256((HERE/'social_dynamics.py').read_bytes()).hexdigest(),'runner_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
  fp=hashlib.sha256(json.dumps(specdata,sort_keys=True).encode()).hexdigest(); mp=out/'manifest.json'
  if mp.exists() and not a.resume: ap.error('Output exists; use --resume')
@@ -91,7 +94,7 @@ def main():
     for name,mat in coeffs.items():
      vals=[]
      for _,r in pivot.iterrows():
-      if all((i,j) in r.index for i in range(3) for j in range(3)):
+      if all((i,j) in r.index for i in range(3) for j in range(3)):  # pragma: no branch -- a complete study must contain all nine cells; incomplete studies exit before contrasts are built.
        vals.append(float(sum(mat[i,j]*r[(i,j)] for i in range(3) for j in range(3))))
      x=np.asarray(vals,float); n=len(x); mean=float(x.mean()) if n else float('nan'); sd=float(x.std(ddof=1)) if n>1 else float('nan'); se=sd/np.sqrt(n) if n>1 else float('nan'); crit=float(student_t.ppf(.975,n-1)) if n>1 else float('nan')
      results.append({'factor_1':f1,'factor_2':f2,'background':bg,'metric':metric,'interaction_contrast':name,'seed_blocks':n,'mean_contrast':mean,'se':se,'ci95_low':mean-crit*se if n>1 else float('nan'),'ci95_high':mean+crit*se if n>1 else float('nan'),'interpretation':'targeted_factorial_contrast; interpret across backgrounds; no multiplicity correction'})

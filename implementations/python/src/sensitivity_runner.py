@@ -308,6 +308,8 @@ def _save_checkpoint(path, frame, fingerprint, design_id, run_index, seed):
 def _load_checkpoint(path, fingerprint, design_id, run_index, seed, years):
     with Path(path).open("r", encoding="utf-8") as handle:
         checkpoint = json.load(handle)
+    if not isinstance(checkpoint, dict):
+        raise ValueError(f"Checkpoint integrity failure in {path}: checkpoint must be an object")
     expected = {
         "format_version": 1,
         "study_fingerprint": fingerprint,
@@ -321,15 +323,28 @@ def _load_checkpoint(path, fingerprint, design_id, run_index, seed, years):
     records = checkpoint.get("records")
     if not isinstance(records, list) or len(records) != years or checkpoint.get("row_count") != years:
         raise ValueError(f"Checkpoint integrity failure in {path}: expected {years} annual rows")
+    if not all(isinstance(record, dict) for record in records):
+        raise ValueError(f"Checkpoint integrity failure in {path}: records must be objects")
     digest = hashlib.sha256(_canonical_json(records).encode("utf-8")).hexdigest()
     if digest != checkpoint.get("payload_sha256"):
         raise ValueError(f"Checkpoint integrity failure in {path}: payload hash mismatch")
     columns = checkpoint.get("columns")
-    if not isinstance(columns, list) or set(columns) != set(records[0]):
+    if (not isinstance(columns, list) or not columns or
+            not all(isinstance(column, str) for column in columns) or
+            len(columns) != len(set(columns)) or
+            any(set(record) != set(columns) for record in records)):
         raise ValueError(f"Checkpoint integrity failure in {path}: column schema mismatch")
     frame = pd.DataFrame.from_records(records, columns=columns)
-    if frame.empty or not np.array_equal(np.sort(frame["year"].to_numpy()), np.arange(1, years + 1)):
+    if "year" not in frame or frame.empty:
+        raise ValueError(f"Checkpoint integrity failure in {path}: annual year field is missing")
+    years_found = pd.to_numeric(frame["year"], errors="coerce").to_numpy()
+    if (not np.isfinite(years_found).all() or
+            not np.equal(years_found, np.floor(years_found)).all() or
+            not np.array_equal(np.sort(years_found.astype(int)), np.arange(1, years + 1))):
         raise ValueError(f"Checkpoint integrity failure in {path}: annual years are incomplete")
+    numeric = frame.select_dtypes(include=[np.number]).to_numpy(dtype=float)
+    if not np.isfinite(numeric).all():
+        raise ValueError(f"Checkpoint integrity failure in {path}: non-finite numeric data")
     return frame
 
 
@@ -355,15 +370,16 @@ def main():
     parser.add_argument("--output", default="v2_0_4_factorial_results")
     parser.add_argument("--resume", action="store_true", help="Resume an existing compatible study from verified checkpoints")
     args = parser.parse_args()
-    if args.runs < 2 or args.years < 1 or args.population < 1:
-        parser.error("runs must be >=2, years and population must be >=1")
+    if args.runs < 2 or args.years < 1 or args.population < 1 or args.seed < 0:
+        parser.error("runs must be >=2, years and population must be >=1, and seed must be >=0")
     if not args.factors or len(args.factors) > 13 or len(set(args.factors)) != len(args.factors):
         parser.error("select between 1 and 13 unique factors")
+    households = min(args.population, max(1, min(40, args.population // 5)))
+    camps = min(households, max(1, min(10, households // 2)))
 
     base = V2.Config(runs=args.runs, years=args.years, population=args.population,
+                     households=households, camps=camps,
                      target_population=args.population, seed=args.seed)
-    base.households = max(10, min(40, args.population // 5))
-    base.camps = max(2, min(10, base.households // 2))
     design = orthogonal_array(len(args.factors))
     validate_design(design)
     out = Path(args.output)
@@ -396,6 +412,8 @@ def main():
             parser.error("--resume requires an existing manifest.json in the output directory")
         with manifest_path.open("r", encoding="utf-8") as handle:
             old_manifest = json.load(handle)
+        if not isinstance(old_manifest, dict):
+            parser.error("Cannot resume: manifest must contain a JSON object")
         if old_manifest.get("study_fingerprint") != fingerprint:
             parser.error("Cannot resume: model, runner, or experiment settings differ from the saved study")
     elif manifest_path.exists():
@@ -429,6 +447,8 @@ def main():
     failures_path = out / "failures.json"
     if args.resume and failures_path.exists():
         failures = json.loads(failures_path.read_text(encoding="utf-8"))
+        if not isinstance(failures, list) or not all(isinstance(item, dict) for item in failures):
+            parser.error("Cannot resume: failures.json must contain a list of failure records")
     else:
         failures = []
     _atomic_json(manifest_path, manifest)
