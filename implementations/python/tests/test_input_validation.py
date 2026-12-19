@@ -161,6 +161,10 @@ def test_targeted_runner_completes_and_resumes_verified_checkpoints(tmp_path, mo
     monkeypatch.setattr(targeted.V2, "run_one", fake_run_one)
     targeted.main()
     assert calls["count"] == 162
+    checkpoint = next((out / "checkpoints").glob("*.json"))
+    checkpoint.write_text("[]")
+    with pytest.raises(RuntimeError, match="Invalid checkpoint"):
+        targeted.main()
     manifest = __import__("json").loads((out / "manifest.json").read_text())
     assert manifest["status"] == "complete"
     assert manifest["completed_simulations"] == 162
@@ -239,3 +243,11 @@ def test_sensitivity_runner_seed_and_interval_helpers_cover_edge_cases(monkeypat
     assert len(frame) == 2
     assert frame["factor_mobility"].tolist() == [0.5, 0.5]
     assert frame["run_seed"].tolist() == [base.seed, base.seed + 7919]
+
+
+def test_sensitivity_checkpoint_rejects_non_object_json(tmp_path):
+    import sensitivity_runner as sensitivity
+    path = tmp_path / "invalid.json"
+    path.write_text("[]")
+    with pytest.raises(ValueError, match="checkpoint must be an object"):
+        sensitivity._load_checkpoint(path, "fingerprint", "OA00", 0, 1, 1)
