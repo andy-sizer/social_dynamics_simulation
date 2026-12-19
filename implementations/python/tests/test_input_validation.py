@@ -283,3 +283,53 @@ def test_extinct_empty_household_with_zero_reserve_is_removed_without_transfer()
     pop._return_extinct_reserves()
     assert empty_id not in pop.households
     assert pop.commons_store == 0.0
+
+
+def test_sensitivity_summary_builds_pairwise_interaction_surfaces():
+    import pandas as pd
+    import sensitivity_runner as sensitivity
+    factors = ["mobility", "cooperation"]
+    rows = []
+    for run_index in range(2):
+        for i, v1 in enumerate(sensitivity.FACTORS[factors[0]]):
+            for j, v2 in enumerate(sensitivity.FACTORS[factors[1]]):
+                if (i, j) == (0, 0):
+                    continue
+                row = {"design_id": f"R{run_index}", "run_index": run_index,
+                       "run_seed": 100 + run_index, "year": 1,
+                       f"factor_{factors[0]}": v1, f"factor_{factors[1]}": v2}
+                for metric_index, metric in enumerate(sensitivity.METRICS):
+                    row[metric] = float(10 + run_index + i + j + metric_index)
+                rows.append(row)
+    run_df, main, interactions, contrasts = sensitivity.summarize(pd.DataFrame(rows), factors)
+    assert len(run_df) == 16
+    assert len(main) == 6
+    assert len(interactions) == 9
+    missing_cell = interactions[(interactions.value_1 == sensitivity.FACTORS["mobility"][0]) &
+                                (interactions.value_2 == sensitivity.FACTORS["cooperation"][0])]
+    assert missing_cell.iloc[0]["n_runs"] == 0
+    assert len(contrasts) == len(factors) * len(sensitivity.METRICS) * 2
+
+
+def test_sensitivity_make_plots_creates_all_metric_outputs(tmp_path):
+    import pandas as pd
+    import sensitivity_runner as sensitivity
+    rows = []
+    for value, level in zip(sensitivity.FACTORS["mobility"], sensitivity.LEVEL_NAMES):
+        row = {"factor": "mobility", "parameter_value": value}
+        for metric in ["household_reserve_gini", "top_10pct_reserve_share",
+                       "food_insecurity_rate", "mean_reserve_per_person",
+                       "population", "overflow_stock"]:
+            row[f"time_mean_{metric}_mean"] = float(value)
+        rows.append(row)
+    sensitivity.make_plots(pd.DataFrame(rows), tmp_path)
+    assert len(list(tmp_path.glob("main_effect_mobility_*.png"))) == 6
+
+
+def test_sensitivity_atomic_json_removes_temporary_file_on_serialization_error(tmp_path):
+    import sensitivity_runner as sensitivity
+    path = tmp_path / "invalid.json"
+    with pytest.raises(TypeError):
+        sensitivity._atomic_json(path, {"not_serializable": object()})
+    assert not path.exists()
+    assert list(tmp_path.iterdir()) == []
