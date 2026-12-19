@@ -208,6 +208,21 @@ def _validate_analysis_frame(frame, required_columns, label):
         raise ValueError(f"{label} is missing required columns: {missing}")
     if frame.empty:
         raise ValueError(f"{label} must not be empty")
+    for column in required_columns:
+        if column in ("design_id", "factor"):
+            if not frame[column].map(lambda value: isinstance(value, str) and bool(value.strip())).all():
+                raise ValueError(f"{label}.{column} must contain non-empty strings")
+            continue
+        try:
+            numeric = pd.to_numeric(frame[column], errors="raise").to_numpy(dtype=float)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{label}.{column} must contain numeric values") from exc
+        if not np.isfinite(numeric).all():
+            raise ValueError(f"{label}.{column} must contain only finite values")
+        if column in ("run_index", "run_seed", "year"):
+            minimum = 1 if column == "year" else 0
+            if np.any(numeric < minimum) or not np.equal(numeric, np.floor(numeric)).all():
+                raise ValueError(f"{label}.{column} must contain integers >= {minimum}")
     return frame
 
 
@@ -225,6 +240,14 @@ def paired_block_contrasts(run_df, factors):
         for metric in METRICS:
             required.extend((f"final_{metric}", f"time_mean_{metric}"))
     _validate_analysis_frame(run_df, required, "run_df")
+    for factor in factors:
+        values = pd.to_numeric(run_df[f"factor_{factor}"], errors="raise").to_numpy(dtype=float)
+        if any(not np.isclose(value, allowed, rtol=0.0, atol=1e-12)
+               for value in values for allowed in []):
+            raise ValueError(f"run_df factor_{factor} contains unsupported values")
+        if not all(any(math.isclose(value, float(allowed), rel_tol=0.0, abs_tol=1e-12)
+                       for allowed in FACTORS[factor]) for value in values):
+            raise ValueError(f"run_df factor_{factor} contains unsupported values")
     rows = []
     for factor in factors:
         col = f"factor_{factor}"
@@ -260,6 +283,11 @@ def summarize(annual, factors):
     factor_cols = [f"factor_{f}" for f in factors]
     required = ["design_id", "run_index", "run_seed", "year", *factor_cols, *METRICS]
     _validate_analysis_frame(annual, required, "annual")
+    for factor in factors:
+        values = pd.to_numeric(annual[f"factor_{factor}"], errors="raise").to_numpy(dtype=float)
+        if not all(any(math.isclose(value, float(allowed), rel_tol=0.0, abs_tol=1e-12)
+                       for allowed in FACTORS[factor]) for value in values):
+            raise ValueError(f"annual factor_{factor} contains unsupported values")
     run_rows = []
     keys = ["design_id", "run_index", "run_seed"] + factor_cols
     for key, group in annual.groupby(keys, dropna=False):
@@ -333,6 +361,16 @@ def make_plots(main_effects, out):
         ]
     ]
     _validate_analysis_frame(main_effects, required, "main_effects")
+    for factor in main_effects["factor"].unique():
+        if factor not in FACTORS:
+            raise ValueError(f"main_effects contains unsupported factor {factor}")
+        values = pd.to_numeric(
+            main_effects.loc[main_effects["factor"] == factor, "parameter_value"],
+            errors="raise"
+        ).to_numpy(dtype=float)
+        if not all(any(math.isclose(value, float(allowed), rel_tol=0.0, abs_tol=1e-12)
+                       for allowed in FACTORS[factor]) for value in values):
+            raise ValueError(f"main_effects contains unsupported levels for {factor}")
     if not isinstance(out, (str, os.PathLike)) or not str(out).strip():
         raise ValueError("out must be a non-empty output directory")
     out = Path(out)
