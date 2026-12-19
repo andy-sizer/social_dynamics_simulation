@@ -438,3 +438,31 @@ def test_sensitivity_plotting_rejects_unsupported_factor_level():
         row[f"time_mean_{metric}_mean"] = 0.5
     with pytest.raises(ValueError, match="unsupported levels"):
         sensitivity.make_plots(pd.DataFrame([row]), "unused")
+
+
+def test_sensitivity_resume_rejects_invalid_json_failure_history(tmp_path, monkeypatch):
+    import sys
+    out = tmp_path / "invalid_failure_history"
+    monkeypatch.setattr(sensitivity, "make_plots", lambda main_effects, output: None)
+    args = ["runner", "--runs", "2", "--years", "1", "--population", "20",
+            "--factors", "mobility", "--output", str(out)]
+    monkeypatch.setattr(sys, "argv", args)
+    sensitivity.main()
+    (out / "failures.json").write_text("{")
+    monkeypatch.setattr(sys, "argv", [*args, "--resume"])
+    with pytest.raises(SystemExit) as exc:
+        sensitivity.main()
+    assert exc.value.code == 2
+
+
+def test_targeted_resume_rejects_manifest_with_wrong_study_fingerprint(tmp_path, monkeypatch):
+    import json
+    import sys
+    out = tmp_path / "wrong_targeted_fingerprint"
+    out.mkdir()
+    (out / "manifest.json").write_text(json.dumps({"fingerprint": "wrong"}))
+    monkeypatch.setattr(sys, "argv", ["runner", "--runs", "2", "--years", "1",
+                                      "--population", "20", "--output", str(out), "--resume"])
+    with pytest.raises(SystemExit) as exc:
+        targeted.main()
+    assert exc.value.code == 2
