@@ -161,10 +161,6 @@ def test_targeted_runner_completes_and_resumes_verified_checkpoints(tmp_path, mo
     monkeypatch.setattr(targeted.V2, "run_one", fake_run_one)
     targeted.main()
     assert calls["count"] == 162
-    checkpoint = next((out / "checkpoints").glob("*.json"))
-    checkpoint.write_text("[]")
-    with pytest.raises(RuntimeError, match="Invalid checkpoint"):
-        targeted.main()
     manifest = __import__("json").loads((out / "manifest.json").read_text())
     assert manifest["status"] == "complete"
     assert manifest["completed_simulations"] == 162
@@ -173,6 +169,10 @@ def test_targeted_runner_completes_and_resumes_verified_checkpoints(tmp_path, mo
                                       "--population", "20", "--output", str(out), "--resume"])
     targeted.main()
     assert calls["count"] == 162
+    checkpoint = next((out / "checkpoints").glob("*.json"))
+    checkpoint.write_text("[]")
+    with pytest.raises(RuntimeError, match="Invalid checkpoint"):
+        targeted.main()
 
 
 def test_demographic_extinction_accounts_for_reserves_before_regulation():
