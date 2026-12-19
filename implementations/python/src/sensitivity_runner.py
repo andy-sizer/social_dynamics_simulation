@@ -200,6 +200,17 @@ def ci95(series):
     return mean, mean - 1.96 * se, mean + 1.96 * se
 
 
+def _validate_analysis_frame(frame, required_columns, label):
+    if not isinstance(frame, pd.DataFrame):
+        raise ValueError(f"{label} must be a pandas DataFrame")
+    missing = sorted(set(required_columns) - set(frame.columns))
+    if missing:
+        raise ValueError(f"{label} is missing required columns: {missing}")
+    if frame.empty:
+        raise ValueError(f"{label} must not be empty")
+    return frame
+
+
 def paired_block_contrasts(run_df, factors):
     """Estimate high-minus-low factor contrasts using common seed blocks.
 
@@ -207,6 +218,13 @@ def paired_block_contrasts(run_df, factors):
     then calculate a paired high-minus-low difference. The independent units
     for uncertainty are seed blocks, not the individual OA rows.
     """
+    factors = _validate_factor_names(factors)
+    required = ["run_index"]
+    for factor in factors:
+        required.append(f"factor_{factor}")
+        for metric in METRICS:
+            required.extend((f"final_{metric}", f"time_mean_{metric}"))
+    _validate_analysis_frame(run_df, required, "run_df")
     rows = []
     for factor in factors:
         col = f"factor_{factor}"
@@ -238,7 +256,10 @@ def paired_block_contrasts(run_df, factors):
 
 
 def summarize(annual, factors):
+    factors = _validate_factor_names(factors)
     factor_cols = [f"factor_{f}" for f in factors]
+    required = ["design_id", "run_index", "run_seed", "year", *factor_cols, *METRICS]
+    _validate_analysis_frame(annual, required, "annual")
     run_rows = []
     keys = ["design_id", "run_index", "run_seed"] + factor_cols
     for key, group in annual.groupby(keys, dropna=False):
@@ -304,6 +325,18 @@ def summarize(annual, factors):
 
 
 def make_plots(main_effects, out):
+    required = ["factor", "parameter_value"] + [
+        f"time_mean_{metric}_mean" for metric in [
+            "household_reserve_gini", "top_10pct_reserve_share",
+            "food_insecurity_rate", "mean_reserve_per_person",
+            "population", "overflow_stock"
+        ]
+    ]
+    _validate_analysis_frame(main_effects, required, "main_effects")
+    if not isinstance(out, (str, os.PathLike)) or not str(out).strip():
+        raise ValueError("out must be a non-empty output directory")
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
     for metric in ["household_reserve_gini", "top_10pct_reserve_share",
                    "food_insecurity_rate", "mean_reserve_per_person",
                    "population", "overflow_stock"]:
