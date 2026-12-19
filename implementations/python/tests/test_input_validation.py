@@ -333,3 +333,61 @@ def test_sensitivity_atomic_json_removes_temporary_file_on_serialization_error(t
         sensitivity._atomic_json(path, {"not_serializable": object()})
     assert not path.exists()
     assert list(tmp_path.iterdir()) == []
+
+
+def test_sensitivity_runner_records_interrupted_study_for_resume(tmp_path, monkeypatch):
+    import sys
+    import sensitivity_runner as sensitivity
+    out = tmp_path / "interrupted"
+    monkeypatch.setattr(sys, "argv", ["runner", "--runs", "2", "--years", "1",
+                                      "--population", "20", "--factors", "mobility",
+                                      "--output", str(out)])
+    monkeypatch.setattr(sensitivity.V2, "run_one",
+                        lambda cfg, seed: (_ for _ in ()).throw(KeyboardInterrupt()))
+    with pytest.raises(SystemExit) as exc:
+        sensitivity.main()
+    assert exc.value.code == 130
+    manifest = __import__("json").loads((out / "manifest.json").read_text())
+    assert manifest["status"] == "interrupted"
+
+
+def test_sensitivity_runner_rejects_non_object_resume_manifest(tmp_path, monkeypatch):
+    import sys
+    import sensitivity_runner as sensitivity
+    out = tmp_path / "bad_manifest"
+    out.mkdir()
+    (out / "manifest.json").write_text("[]")
+    monkeypatch.setattr(sys, "argv", ["runner", "--runs", "2", "--years", "1",
+                                      "--population", "20", "--factors", "mobility",
+                                      "--output", str(out), "--resume"])
+    with pytest.raises(SystemExit) as exc:
+        sensitivity.main()
+    assert exc.value.code == 2
+
+
+def test_sensitivity_output_writer_skips_empty_annual_data(tmp_path):
+    import pandas as pd
+    import sensitivity_runner as sensitivity
+    sensitivity._write_outputs(pd.DataFrame(), ["mobility"], tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_sensitivity_paired_contrasts_skip_missing_low_or_high_levels(monkeypatch):
+    import pandas as pd
+    import sensitivity_runner as sensitivity
+    monkeypatch.setattr(sensitivity, "METRICS", ["population"])
+    frame = pd.DataFrame({
+        "run_index": [0, 1],
+        "factor_mobility": [0.5, 0.5],
+        "final_population": [10.0, 11.0],
+        "time_mean_population": [10.0, 11.0],
+    })
+    result = sensitivity.paired_block_contrasts(frame, ["mobility"])
+    assert result.empty
+
+
+def test_sensitivity_design_validator_rejects_unbalanced_matrix():
+    import numpy as np
+    import sensitivity_runner as sensitivity
+    with pytest.raises(AssertionError, match="not pairwise balanced"):
+        sensitivity.validate_design(np.zeros((27, 2), dtype=int))
