@@ -155,8 +155,6 @@ def seed_for(base_seed, run_index):
 
 def run_design_condition(base, factors, design_row, design_id, runs):
     names = _validate_factor_names(factors)
-    if not isinstance(base, V2.Config):
-        raise ValueError("base must be a Config instance")
     validate_config(base)
     try:
         row = list(design_row)
