@@ -147,3 +147,6 @@ The benchmark was rerun after the population-invariant diagnostic was kept off t
 ## 13. API contracts and testing expansion merged
 
 PR [#4](https://github.com/andy-sizer/social_dynamics_simulation/pull/4) was squash-merged into `work/v2.0.5` in commit `a946f63870a7900a649b81ef108e82003b41fcad`. Pre-merge verification passed 228 tests, 100% line and branch coverage across five modules, Python compilation, and the updated benchmark workflow. Post-merge Python CI and benchmark workflows are pending on the merge commit.
+
+
+Post-merge verification on commit `a946f63870a7900a649b81ef108e82003b41fcad` succeeded: Python CI passed all 228 tests with 100% line and branch coverage, compilation passed and coverage artifacts were uploaded. The 10/100/1,000-year benchmark workflow also passed; post-merge median times were 0.134 s, 1.254 s and 10.579 s respectively (population 200, three repeats). Benchmark artifact ID: `17313124275`.
