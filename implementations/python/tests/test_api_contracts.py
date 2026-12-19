@@ -264,3 +264,8 @@ def test_run_experiment_integrates_replicates_with_documented_seed_schedule():
     assert set(results["run_seed"]) == {987, 987 + 7919, 987 + 2 * 7919}
     assert results.groupby("run_seed")["year"].apply(list).tolist() == [[1, 2]] * 3
     assert np.isfinite(results.select_dtypes(include=[np.number]).to_numpy()).all()
+
+
+def test_sensitivity_design_validator_accepts_plain_nested_sequences():
+    design = sensitivity.orthogonal_array(2).tolist()
+    assert sensitivity.validate_design(design)
