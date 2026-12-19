@@ -247,8 +247,13 @@ def test_sensitivity_analysis_rejects_non_dataframe_and_missing_required_columns
 def test_sensitivity_plotting_rejects_malformed_summary_before_writing(tmp_path):
     with pytest.raises(ValueError, match="missing required columns"):
         sensitivity.make_plots(pd.DataFrame([{"factor": "mobility"}]), tmp_path)
+    valid = {"factor": "mobility", "parameter_value": 0.5}
+    for metric in ["household_reserve_gini", "top_10pct_reserve_share",
+                   "food_insecurity_rate", "mean_reserve_per_person",
+                   "population", "overflow_stock"]:
+        valid[f"time_mean_{metric}_mean"] = 0.5
     with pytest.raises(ValueError, match="output directory"):
-        sensitivity.make_plots(pd.DataFrame([{"factor": "mobility"}]), "")
+        sensitivity.make_plots(pd.DataFrame([valid]), "")
 
 
 def test_orthogonal_array_rejects_boolean_factor_count():
