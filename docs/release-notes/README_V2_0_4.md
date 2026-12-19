@@ -1,8 +1,12 @@
 # Social Dynamics Simulation — V2.0.4
 
-**Status:** completed experimental/statistical release candidate; verification package prepared 2026-12-18  
+**Status:** source baseline merged into `main`; GitHub Actions Python CI passed on 19 December 2026. Formal `v2.0.4` tag/GitHub Release remains to be created and verified.  
 **Base:** V2.0.3 source release  
 **Scope:** statistical inference corrections and a completed multifactorial sensitivity programme. No disaster mechanisms or unrelated social mechanisms were added.
+
+## Repository and verification status
+
+The V2.0.4 source tree is present on `main` following the merge of pull request [#1](https://github.com/andy-sizer/social_dynamics_simulation/pull/1). Merge commit: `f3af834a0f46f137d572e22b5e9e8d96129ea994`. The Python CI workflow completed successfully in run [#21](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50480521370). The formal `v2.0.4` tag/GitHub Release must be treated as pending until created and checked.
 
 ## What changed
 
