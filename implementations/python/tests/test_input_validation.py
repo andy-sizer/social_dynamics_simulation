@@ -113,3 +113,18 @@ def test_targeted_interactions_cli_rejects_invalid_inputs_before_creating_output
         targeted_interactions.main()
     assert exc.value.code == 2
     assert not output.exists()
+
+
+def test_mutated_configuration_is_revalidated_at_simulation_boundary():
+    cfg = Config(population=10, households=2, camps=1)
+    cfg.predictability = 1.5
+    with pytest.raises(ValueError, match="predictability"):
+        run_one(cfg, 17)
+
+
+def test_run_experiment_rejects_invalid_mutated_run_count():
+    from social_dynamics import run_experiment
+    cfg = Config(population=10, households=2, camps=1)
+    cfg.runs = 0
+    with pytest.raises(ValueError, match="runs"):
+        run_experiment(cfg)
