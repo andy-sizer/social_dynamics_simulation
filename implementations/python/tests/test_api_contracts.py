@@ -294,3 +294,36 @@ def test_benchmark_measure_runs_a_valid_small_population_smoke_workload():
     assert result["status"] == "complete"
     assert result["annual_rows"] == 1
     assert result["final_population"] == 1
+
+
+def test_sensitivity_cli_rejects_empty_output_path(tmp_path, monkeypatch):
+    import sys
+    monkeypatch.setattr(sys, "argv", ["runner", "--output", ""])
+    with pytest.raises(SystemExit) as exc:
+        sensitivity.main()
+    assert exc.value.code == 2
+
+
+def test_sensitivity_resume_rejects_malformed_manifest_json(tmp_path, monkeypatch):
+    import sys
+    out = tmp_path / "malformed_manifest"
+    out.mkdir()
+    (out / "manifest.json").write_text("{")
+    monkeypatch.setattr(sys, "argv", ["runner", "--runs", "2", "--years", "1",
+                                      "--population", "20", "--factors", "mobility",
+                                      "--output", str(out), "--resume"])
+    with pytest.raises(SystemExit) as exc:
+        sensitivity.main()
+    assert exc.value.code == 2
+
+
+def test_targeted_resume_rejects_malformed_manifest_json(tmp_path, monkeypatch):
+    import sys
+    out = tmp_path / "malformed_targeted_manifest"
+    out.mkdir()
+    (out / "manifest.json").write_text("{")
+    monkeypatch.setattr(sys, "argv", ["runner", "--runs", "2", "--years", "1",
+                                      "--population", "20", "--output", str(out), "--resume"])
+    with pytest.raises(SystemExit) as exc:
+        targeted.main()
+    assert exc.value.code == 2
