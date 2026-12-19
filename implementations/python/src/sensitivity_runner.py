@@ -125,8 +125,6 @@ def _validate_factor_names(factors):
 
 
 def config_for(base, factors, values):
-    if not isinstance(base, V2.Config):
-        raise ValueError("base must be a Config instance")
     validate_config(base)
     names = _validate_factor_names(factors)
     try:
