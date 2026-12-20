@@ -196,3 +196,11 @@ The earlier text above describing PR #20 and the archive as a "follow-on branch"
 - PR #31 merged at `1a66f58d64b6279d80f454dabe81fc8cf06f7778`: six of 19 CSV/JSON/PNG/DOCX assets were checksummed; 13 raw-byte exports were not authorised.
 - A further 33 Markdown/TXT records are now preserved under `docs/archive/library-snapshots/`, mirroring their original Library subpaths. Together with the current canonical/consolidated records, all 75 Library Markdown/TXT files now have Git destinations.
 - The per-file disposition register has zero Markdown/TXT rows left marked "not yet mapped". Historical snapshots are explicitly labelled; former project-title wording was normalised in the new archival copies. The original Library records remain unchanged.
+
+
+## Verified work through PR #32
+
+- PR #32 merged at `d2c87fc75a30198634d986551ac5c38ac66b859e`: the remaining 33 Library Markdown/TXT records were preserved as labelled archival snapshots, with original Library-relative paths mirrored and former project-title wording normalised.
+- All 75 Markdown/TXT Library files now have canonical/consolidated or archival Git destinations. The original Library records remain unchanged.
+- The first-pass disposition register has no remaining Markdown/TXT file marked unmapped. Non-text assets remain subject to the export/checksum limitations recorded in the asset audits.
+- Current main tree at the PR #32 merge: 196 entries, including 141 tracked file blobs.

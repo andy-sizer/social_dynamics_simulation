@@ -2,13 +2,13 @@
 
 **Date:** 20 December 2026  
 **Workstream:** V2.0.7 documentation governance and migration  
-**Status:** In progress. Thirteen migration PRs (#19–#31) are merged. The Library's 75 Markdown/TXT files now have canonical or archival Git destinations. Eight unique legacy Python source contents from 11 Library entries are archived; seven of ten ZIPs and six of 19 tabular/image/DOCX assets have been inspected. Eight unique legacy Python source contents from 11 Library entries are archived in Git. All 115 Library files have a first-pass disposition; selected content comparisons and historical record migrations are complete. Full content/provenance/checksum reconciliation remains outstanding.
+**Status:** In progress. Fourteen migration PRs (#19–#32) are merged. All 75 Library Markdown/TXT files have canonical or archival Git destinations. The Library's 75 Markdown/TXT files now have canonical or archival Git destinations. Eight unique legacy Python source contents from 11 Library entries are archived; seven of ten ZIPs and six of 19 tabular/image/DOCX assets have been inspected. Eight unique legacy Python source contents from 11 Library entries are archived in Git. All 115 Library files have a first-pass disposition; selected content comparisons and historical record migrations are complete. Full content/provenance/checksum reconciliation remains outstanding.
 
 ## Verified repository state
 
 - Repository: `andy-sizer/social_dynamics_simulation`
 - Default branch: `main`
-- Main commit after PR #31: `1a66f58d64b6279d80f454dabe81fc8cf06f7778`
+- Main commit after PR #32: `d2c87fc75a30198634d986551ac5c38ac66b859e`
 - Current Git tree snapshot: 129 entries, including 93 file blobs.
 - V2.0.6 remains frozen. No model source changes have been made as part of V2.0.7.
 
@@ -29,6 +29,7 @@
 | #29 | Eight unique historical Python source contents archived; exact duplicates documented | `47bf7c10918dd4e8c3413ea87e7d4c65f3bf7c96` |
 | #30 | ZIP asset audit: seven of ten inspected and checksummed | `3dbc279ec77bfd87cfba7ac4a68f864e80be7d13` |
 | #31 | CSV/JSON/image/DOCX audit: six of 19 assets checksummed | `1a66f58d64b6279d80f454dabe81fc8cf06f7778` |
+| #32 | Remaining 33 Markdown/TXT records archived; all 75 text records mapped | `d2c87fc75a30198634d986551ac5c38ac66b859e` |
 
 ## Library inventory and disposition
 
@@ -66,6 +67,12 @@ Six of 19 assets were materialised and checksummed; 13 raw-byte exports were not
 
 All 75 Library Markdown/TXT records now have canonical or archival destinations in Git. Thirty-three additional snapshots are indexed under `docs/archive/library-snapshots/`. Former project-title wording was normalised in the new archival copies. The source Library is unchanged.
 
+## Current text migration result
+
+All 75 Library Markdown/TXT files now have canonical/consolidated or archival destinations in Git. The first-pass disposition register has no remaining Markdown/TXT entries marked unmapped. Eleven Library Python entries are preserved as eight unique historical source contents under `historical-source/`.
+
+The current Git main tree at this update contains 141 tracked file blobs (196 tree entries). This count is not a measure of migration completeness.
+
 ## Remaining work
 
 1. Complete content-level comparison of the remaining Markdown records, particularly V2.0.3/V2.0.4 status, GitHub capability and transfer-procedure records.
@@ -77,7 +84,7 @@ All 75 Library Markdown/TXT records now have canonical or archival destinations 
 
 ## CI and test claims
 
-PRs #19–#31 were documentation/archive-only. The Python CI workflow is path-filtered, so no Python tests are claimed for these changes. V2.0.6's separately verified release checks remain recorded in the release completion record.
+PRs #19–#32 were documentation/archive-only. The Python CI workflow is path-filtered, so no Python tests are claimed for these changes. V2.0.6's separately verified release checks remain recorded in the release completion record.
 
 ## Release boundary
 
