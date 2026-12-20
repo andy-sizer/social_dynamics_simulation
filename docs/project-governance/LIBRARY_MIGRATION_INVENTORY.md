@@ -157,3 +157,11 @@ The earlier text above describing PR #20 and the archive as a "follow-on branch"
 - PR #24 merged at `40b95b0342fef414681fd162deea04141377e781`: added the mandatory Git branch-synchronisation policy and preserved the demographic-regulation level concern as a provisional research note.
 - The recursive Git tree contains 124 entries in total, of which 90 are tracked file blobs; the earlier statement that there were 124 tracked blobs was a counting error and is superseded by this correction.
 - A first-pass, path-by-path disposition of all 115 Library files is now recorded in `docs/project-governance/LIBRARY_FILE_DISPOSITION_REGISTER.md`. This is not yet content/hash equivalence proof; pending items remain explicitly marked.
+
+
+## Verified work through PR #26
+
+- PR #25 merged at `d0758f2b49cafe95f7e99464ca5de00fde818e3a`: first-pass path-by-path dispositions for all 115 Library files; corrected the tree count; linked the register.
+- PR #26 merged at `43fac089de00dc659552ddb56dfefee011a75065`: reconciled repository architecture and document-control authority, migrated the project-structure rules, preserved the full V2.0.4 19 December repository-status Library snapshot as a historical archive, and refined selected file dispositions.
+- Direct content comparisons found that several same-name records are not byte-identical. The Git V3 registers and V2.0.6 scientific review are expanded/reconciled versions; the older Library authority statements are superseded. The repository architecture was expanded to retain the original five principles while reflecting the actual Git structure and Git's canonical authority.
+- At main `43fac089de00dc659552ddb56dfefee011a75065`, the recursive Git tree contains 129 entries, including 93 tracked file blobs. This count will change as migration documents are added; it is a snapshot, not a migration completion metric.
