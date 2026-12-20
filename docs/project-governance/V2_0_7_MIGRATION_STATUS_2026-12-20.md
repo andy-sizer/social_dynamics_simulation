@@ -2,13 +2,13 @@
 
 **Date:** 20 December 2026  
 **Workstream:** V2.0.7 documentation governance and Library migration  
-**Status:** In progress. Fifteen migration PRs (#19–#33) are merged. All 115 Library files have a first-pass Git disposition. All 75 Markdown/TXT records have canonical or archival Git destinations. Non-text asset reconciliation is incomplete.
+**Status:** In progress. Seventeen migration PRs (#19–#35) are merged. All 115 Library files have a first-pass Git disposition. All 75 Markdown/TXT records have canonical or archival Git destinations. Non-text asset reconciliation is incomplete.
 
 ## 1. Verified repository state
 
 - Repository: `andy-sizer/social_dynamics_simulation`
 - Default branch: `main`
-- Main commit used as the baseline for this status update after PR #33: `4a8b9f2150580f31e8ad8da89b80fd9147e849d2`
+- Main commit used as the baseline for this status update after PR #35: `4a8b9f2150580f31e8ad8da89b80fd9147e849d2`
 - Git tree snapshot: 196 entries, including 141 tracked file blobs.
 - V2.0.6 remains frozen. No model source or scientific mechanism changes have been made as part of V2.0.7.
 
@@ -31,6 +31,8 @@
 | #31 | CSV/JSON/image/DOCX audit: six of 19 assets checksummed | `1a66f58d64b6279d80f454dabe81fc8cf06f7778` |
 | #32 | Remaining 33 Markdown/TXT records archived; all 75 text records mapped | `d2c87fc75a30198634d986551ac5c38ac66b859e` |
 | #33 | Migration status corrected and completion of text migration recorded | `4a8b9f2150580f31e8ad8da89b80fd9147e849d2` |
+| #34 | Consolidated V2.0.7 migration status and remaining work | `f9d683bb3ce5fcea5ed64b93d39d745915484389` |
+| #35 | Former project title normalised in five archived Python docstrings; no executable logic changed | `33fc1e679494d7089f79a37351d0cbb2a8dfeec7` |
 
 All fourteen PRs are merged. The mandatory branch-synchronisation policy is documented and was followed: branches were created from the latest main, and main was fetched/rechecked immediately before merge.
 
