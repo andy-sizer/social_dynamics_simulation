@@ -112,3 +112,40 @@ This archive is intentionally historical: old statements about Library publicati
 - PR #19 merged to main at `124402264d8f40beb84e1371e3eab715e072c984` (first governance and research-document migration).
 - PR #20 merged to main at `70e57826bb34fe915f0228caa2049772251fcc82` (V3 master register and decision ledger).
 - PR #21, the V2.0.4 historical project-control archive, is merged at `9379b75608d382439193b34490f05a2912214a80`.
+
+
+## Reconciliation update — 20 December 2026 (after PR #22)
+
+The recursive Library listing has been repeated directly against `/social dynamics`. It returned 151 entries, comprising 36 folders and 115 files, with no pagination remainder. The file-type count remains: 73 Markdown, 11 Python, 10 ZIP, 10 CSV, 5 PNG, 2 JSON, 2 DOCX and 2 TXT.
+
+### Verified Git state
+
+The current repository tree on `main` contains 124 tracked blobs. Main is at `f052a694cb5d536274139c71b3fedd1f3c89916f`. The following migration PRs are all merged:
+
+- PR #19 — initial documentation governance, research direction and corrected V2.0.6 release record; merge `124402264d8f40beb84e1371e3eab715e072c984`.
+- PR #20 — V3 master document register and decision/requirements ledger; merge `70e57826bb34fe915f0228caa2049772251fcc82`.
+- PR #21 — V2.0.4 historical project-management control archive; merge `9379b75608d382439193b34490f05a2912214a80`.
+- PR #22 — migration inventory/progress correction; merged, with current main now at `f052a694cb5d536274139c71b3fedd1f3c89916f`.
+
+The earlier text above describing PR #20 and the archive as a "follow-on branch" is historical sequencing, not current branch state. All four PRs are already in main.
+
+### First-pass disposition by content family
+
+- **Current research and design direction:** canonical Git copies exist under `docs/research-direction/` for the research direction, group/kinship/household emergence, incremental group modelling, group dynamics/stability, initial group composition, geography/terrain/water and V3 design sequence. These are consolidated canonical documents, not necessarily byte-identical copies of every Library note.
+- **V3 governance:** the master register and decision/requirements ledger are in `docs/project-governance/`.
+- **V2.0.4 project-control pack:** all 13 Markdown control records and an archive index are in `docs/archive/v2.0.4/project-management/`, preserved as historical records.
+- **V2.0.6 scientific evidence:** the repository already contains the demographic diagnostics, evidence register, long-horizon study report/addendum and scientific review. These overlap substantively with Library records and require a content-level reconciliation before replacing or duplicating anything.
+- **V2.0.6 working status and discussion records:** several Library records remain historical or contain superseded "active development / pending release" statements. The released baseline is V2.0.6; these records must be archived or reconciled, not copied into current-status locations unchanged.
+- **V1 and earlier V2 code, packages and validation data:** remain Library-held historical assets. Existing Git source and release tags provide some, but not yet a complete per-file equivalence proof.
+- **CSV, JSON, PNG, DOCX, TXT and ZIP assets:** not bulk-imported. Duplicate candidates are visible in the Library tree (including repeated baseline manifests, CSV summaries, validation packages and images); byte-level hashes and archive contents have not yet been compared.
+
+### Outstanding work — not yet complete
+
+1. Produce a path-by-path disposition for all 115 files, identifying the canonical Git path or explicit reason for archival/exclusion.
+2. Compare the remaining Markdown records against the 124-file Git tree, including the root architecture documents and V2.0.3/V2.0.4/V2.0.5/V2.0.6 status histories.
+3. Compare historical Python files with tagged repository source; retain only material not recoverable from Git history or releases.
+4. Inspect ZIP contents and compare repeated CSV/JSON/PNG/DOCX assets by checksum before selecting a storage destination.
+5. Resolve the Library-side stale V2.0.6 release-status record. The Git release record is authoritative; no Library write or deletion has been completed.
+6. Decide whether large datasets belong in Git, Git LFS, or GitHub release artifacts after measuring size and duplication.
+
+**Current conclusion:** the Git migration has made meaningful progress and all four migration PRs are merged, but the Library is not yet fully reconciled. Do not describe the migration as complete or retire/delete the Library.
