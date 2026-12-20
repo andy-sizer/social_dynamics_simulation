@@ -3,7 +3,7 @@
 **Release type:** Scientific-modeling release  
 **Starting point:** V2.0.5 engineering branch, preserving the V2.0.4 scientific model  
 **Working branch:** `work/v2.0.6-scientific-review`  
-**Status:** Research agenda and evidence review drafted; the first measurement-only implementation is under review in PR #11. No demographic or resource-allocation mechanism changes have been made or approved.
+**Status:** Research agenda active. Reserve measurement merged in PR #11; demographic transition diagnostics are under review in PR #12. No demographic or resource-allocation mechanism changes have been approved.
 
 ## 1. Purpose and boundaries
 
@@ -70,8 +70,8 @@ These were confirmatory targeted experiments for three selected pairs, not a com
 
 1. Reproduce the V2.0.5 benchmark workloads from the frozen source and preserve the exact seed schedule.
 2. Retain annual trajectories for every seed, rather than only final benchmark summaries.
-3. Add diagnostic outputs for household count, household-size distribution, person-weighted and household-weighted reserve inequality, top shares, mean reserves, food insecurity, sanctions, overflow and demographic flows. PR #11 begins this work by adding person-weighted per-capita Gini/top share, household-total reserve Gini/top share, and a population-weighted mean reserve per person while retaining legacy household metrics unchanged.
-4. Record regulator-created and regulator-removed individuals separately from births and deaths. If the current output cannot distinguish these events, instrument the model in a clearly versioned scientific change.
+3. Add diagnostic outputs for household count, household-size distribution, person-weighted and household-weighted reserve inequality, top shares, mean reserves, food insecurity, sanctions, overflow and demographic flows. PR #11 merged this measurement work: person-weighted per-capita Gini/top share, household-total reserve Gini/top share, and population-weighted mean reserve per person are now reported while legacy household metrics remain unchanged.
+4. Record regulator-created and regulator-removed individuals separately from births and deaths. PR #12 adds these transition diagnostics, along with household extinctions and population before/after the natural and regulated stages; it is awaiting CI-backed review.
 5. Verify the timing convention: annual outcome rows are recorded before that year's demographic update. Document this when comparing horizon endpoints.
 6. Establish longer-horizon checks (for example 100, 300, 1,000 and 3,000 years) and sufficient independent seed blocks to distinguish convergence from drift or stochastic fluctuation.
 
@@ -157,11 +157,11 @@ This order avoids changing the model before determining whether the current conc
 - The broader V3 programme remains separate.
 
 
-## 6. Initial reserve-measurement implementation under review
+## 6. Reserve-measurement implementation merged
 
 The first V2.0.6 implementation task is measurement-only. It preserves the existing model transition rules and the existing `household_reserve_gini`, `top_10pct_reserve_share` and `mean_reserve_per_person` definitions for comparability.
 
-PR #11 proposes these additional annual fields:
+PR #11 merged these additional annual fields:
 - `person_reserve_gini`: Gini of household reserve per member, repeated once for every person in that household.
 - `household_total_reserve_gini`: Gini across household total custodial reserves.
 - `person_top_10pct_reserve_share`: share held by the top tenth of persons, using the per-capita reserve assigned to each person.
@@ -170,4 +170,15 @@ PR #11 proposes these additional annual fields:
 
 The legacy `mean_reserve_per_person` remains the unweighted mean of household per-capita reserves; it is retained unchanged and should not be interpreted as the population-weighted mean. Commons-store reserves are excluded from household distribution metrics and remain a separately accounted ledger.
 
-These outputs describe reserve distribution, not comprehensive wealth or private property. Unit tests use unequal household sizes to demonstrate why household- and person-weighted Ginis can differ. PR #11 also adjusts the frozen-baseline regression assertion so all V2.0.4 columns must remain exactly identical while allowing additive V2.0.6 measurement fields. The change remains pending CI and review.
+These outputs describe reserve distribution, not comprehensive wealth or private property. Unit tests use unequal household sizes to demonstrate why household- and person-weighted Ginis can differ. PR #11 also adjusts the frozen-baseline regression assertion so all V2.0.4 columns must remain exactly identical while allowing additive V2.0.6 measurement fields. The change merged after corrected CI and review. Post-merge workflows passed.
+
+
+## 7. Demographic transition diagnostics under review
+
+PR #12 adds annual transition fields that distinguish natural demographic events from the artificial population regulator. It records natural births and deaths, population before and after natural change, regulator additions and removals, regulator net change, household extinctions after natural deaths and after regulator removals, regulator-created households, and final household count.
+
+The existing annual economic observations remain pre-demographic-update. The new `demographic_*` fields describe the transition that follows those observations and moves the population into the next year. This distinction is essential when analysing long-run trajectories.
+
+No mortality or birth probabilities, age rules, regulator rules, transition ordering, or random-number calls are changed. Initial CI identified a compatibility issue with test doubles that intentionally return no value from `update_demography()`; this was corrected by attaching transition fields only when a mapping is returned. Corrected PR CI run #50596855211 passed: 237 tests, compilation, and coverage upload; the measured five production modules retained 100% line and branch coverage. PR #12 remains open for review and has not been merged.
+
+The next scientific analysis should use the combined reserve and demographic measurements to quantify regulator dependence and household consolidation before any mechanism change is proposed.
