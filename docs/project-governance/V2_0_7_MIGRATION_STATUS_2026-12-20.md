@@ -3,14 +3,14 @@
 **Initial record:** 20 December 2026  
 **Final reconciliation:** 21 December 2026  
 **Workstream:** V2.0.7 documentation governance and Library migration  
-**Status:** Inventory and disposition reconciliation complete. Seventeen migration PRs (#19–#35) are merged. All 115 Library files have a recorded disposition; all 75 Markdown/TXT and 11 Python entries have canonical, consolidated or historical Git destinations. Sixteen raw-byte-unavailable non-text assets are explicitly retained in the Library, not migrated or deleted.
+**Status:** Inventory and disposition reconciliation complete. Nineteen migration PRs (#19–#37) are merged. All 115 Library files have a recorded disposition; all 75 Markdown/TXT and 11 Python entries have canonical, consolidated or historical Git destinations. Sixteen raw-byte-unavailable non-text assets are explicitly retained in the Library, not migrated or deleted.
 
 ## 1. Verified repository state
 
 - Repository: `andy-sizer/social_dynamics_simulation`
 - Default branch: `main`
-- Main commit used as the baseline for this status update after PR #35: `4a8b9f2150580f31e8ad8da89b80fd9147e849d2`
-- Git tree snapshot: 196 entries, including 141 tracked file blobs.
+- Main commit after PR #37: `3f6180b81ad8089e5ed1fa977cf2c35afc1636f0`
+- Git tree snapshot: 197 entries, including 142 tracked file blobs.
 - V2.0.6 remains frozen. No model source or scientific mechanism changes have been made as part of V2.0.7.
 
 ## 2. Completed and merged migration PRs
@@ -34,8 +34,10 @@
 | #33 | Migration status corrected and completion of text migration recorded | `4a8b9f2150580f31e8ad8da89b80fd9147e849d2` |
 | #34 | Consolidated V2.0.7 migration status and remaining work | `f9d683bb3ce5fcea5ed64b93d39d745915484389` |
 | #35 | Former project title normalised in five archived Python docstrings; no executable logic changed | `33fc1e679494d7089f79a37351d0cbb2a8dfeec7` |
+| #36 | Migration status updated through PR #35 | `951f913834adffb7422785d240c7273e21b19efc` |
+| #37 | Final 115-file reconciliation and final retention disposition for 16 raw-byte-unavailable assets | `3f6180b81ad8089e5ed1fa977cf2c35afc1636f0` |
 
-All fourteen PRs are merged. The mandatory branch-synchronisation policy is documented and was followed: branches were created from the latest main, and main was fetched/rechecked immediately before merge.
+All nineteen PRs #19–#37 are merged. The mandatory branch-synchronisation policy is documented and was followed: branches were created from the latest main, and main was fetched/rechecked immediately before merge.
 
 ## 3. Complete Library inventory and first-pass disposition
 
@@ -51,9 +53,9 @@ The recursive Library listing returned 151 entries: 36 folders and 115 files.
 | JSON | 2 | 1 materialised; the two manifests have identical parsed text, but byte identity is not claimed |
 | PNG | 5 | 1 materialised; duplicate candidate has same size but is not byte-verified |
 | DOCX | 2 | 1 materialised and hashed; duplicate copy has same size but is not byte-verified |
-| **Total** | **115** | **All 115 have a first-pass disposition** |
+| **Total** | **115** | **All 115 have a final recorded disposition** |
 
-The file-by-file register is `docs/project-governance/LIBRARY_FILE_DISPOSITION_REGISTER.md`. It has no remaining Markdown/TXT entries marked "not yet mapped". This is a first-pass disposition, not byte-equivalence certification for every file.
+The file-by-file register is `docs/project-governance/LIBRARY_FILE_DISPOSITION_REGISTER.md`. It has no remaining Markdown/TXT entries marked "not yet mapped". The final reconciliation confirms path coverage and explicit retention decisions; it does not claim byte equivalence for assets that could not be exported.
 
 ## 4. Main content migrated or reconciled
 
@@ -135,3 +137,13 @@ The **16 raw-byte-unavailable assets** (3 ZIP plus 13 tabular/image/document ass
 ### Acceptance boundary
 
 The 115-file inventory and disposition work is complete. Text/source migration is complete at the documented destination level. Binary/data byte migration is intentionally not claimed for the 16 unavailable assets; they are preserved in place with explicit status. The Library remains the retained archive and is not retired by this work.
+
+
+## Final Git integration confirmation — 21 December 2026
+
+- PR #36 merged at `951f913834adffb7422785d240c7273e21b19efc`; it records PRs #34 and #35 and the 17-PR migration history through PR #35.
+- PR #37, `V2.0.7: complete Library-to-Git reconciliation`, merged successfully at `3f6180b81ad8089e5ed1fa977cf2c35afc1636f0`.
+- All 19 migration PRs #19–#37 are merged. No PR #36 gap exists; it is merged.
+- Main now points to `3f6180b81ad8089e5ed1fa977cf2c35afc1636f0`. The recursive tree contains 197 entries, including 142 tracked file blobs.
+- Before PR #37 was merged, main was fetched/rechecked and the feature branch compared as 6 commits ahead and 0 behind. No stale-base merge occurred.
+- PR #37 changed six documentation/audit files only. No Python tests are claimed; the workflow is path-filtered and the changes do not touch model code.

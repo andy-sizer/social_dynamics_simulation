@@ -35,3 +35,13 @@ The **16 raw-byte-unavailable assets** (3 ZIP plus 13 tabular/image/document ass
 ### Acceptance boundary
 
 The 115-file inventory and disposition work is complete. Text/source migration is complete at the documented destination level. Binary/data byte migration is intentionally not claimed for the 16 unavailable assets; they are preserved in place with explicit status. The Library remains the retained archive and is not retired by this work.
+
+
+## Final Git integration confirmation — 21 December 2026
+
+- PR #36 merged at `951f913834adffb7422785d240c7273e21b19efc`; it records PRs #34 and #35 and the 17-PR migration history through PR #35.
+- PR #37, `V2.0.7: complete Library-to-Git reconciliation`, merged successfully at `3f6180b81ad8089e5ed1fa977cf2c35afc1636f0`.
+- All 19 migration PRs #19–#37 are merged. No PR #36 gap exists; it is merged.
+- Main now points to `3f6180b81ad8089e5ed1fa977cf2c35afc1636f0`. The recursive tree contains 197 entries, including 142 tracked file blobs.
+- Before PR #37 was merged, main was fetched/rechecked and the feature branch compared as 6 commits ahead and 0 behind. No stale-base merge occurred.
+- PR #37 changed six documentation/audit files only. No Python tests are claimed; the workflow is path-filtered and the changes do not touch model code.
