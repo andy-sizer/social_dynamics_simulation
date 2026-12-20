@@ -183,3 +183,9 @@ The earlier text above describing PR #20 and the archive as a "follow-on branch"
 
 - PR #29 merged at `47bf7c10918dd4e8c3413ea87e7d4c65f3bf7c96`: eight unique historical Python source contents from 11 Library entries were preserved under `historical-source/`; exact duplicate groups and original paths are recorded.
 - A ZIP asset audit is now prepared for PR #30. Seven of ten ZIPs were materialised and checksummed; three were not exportable through the Library raw-byte route. No ZIP archive has been added to normal Git history.
+
+
+## Verified work through PR #30; tabular/image audit prepared
+
+- PR #30 merged at `3dbc279ec77bfd87cfba7ac4a68f864e80be7d13`: seven ZIPs were inspected and checksummed; three were not exportable. ZIPs remain outside normal Git history.
+- A tabular/image/DOCX audit is prepared for PR #31. Six of 19 assets were successfully materialised and hashed; 13 were not exportable. Parsed-text comparison identified matching baseline manifest and summary copies, but byte identity is not claimed.
