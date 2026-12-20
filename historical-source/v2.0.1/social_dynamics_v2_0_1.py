@@ -1,5 +1,5 @@
 """
-From Hunter-Gatherers to Capitalism — Version 2.0.1 (accounting correction)
+Social Dynamics Simulation — Version 2.0.1 (accounting correction)
 Persistent households, demographic turnover, seasonal storage and sharing norms.
 
 V2 retains the V1 model and adds:

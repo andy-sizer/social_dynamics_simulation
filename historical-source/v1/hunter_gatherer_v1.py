@@ -1,5 +1,5 @@
 """
-From Hunter-Gatherers to Capitalism — Version 1
+Social Dynamics Simulation — Version 1
 A transparent agent-based baseline model.
 
 Purpose

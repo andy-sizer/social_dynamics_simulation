@@ -32,6 +32,6 @@ The V2.0.5 and V2.0.6 Git release trees contain the current unversioned implemen
 ## Preservation notes
 
 - No historical source was executed or adopted as current code during this archive operation.
-- The source text is preserved as read from the Library; historical comments and terminology remain unchanged for provenance.
+- Historical source code comments/docstrings retain their original logic and context, but the former project title phrase has been normalised to the current project name. No executable logic was changed.
 - The active model remains the frozen V2.0.6 release.
 - The remaining binary ZIP bundles still require manifest/content inspection before a storage decision.

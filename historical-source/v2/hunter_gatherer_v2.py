@@ -1,5 +1,5 @@
 """
-From Hunter-Gatherers to Capitalism — Version 2
+Social Dynamics Simulation — Version 2
 Persistent households, demographic turnover, seasonal storage and sharing norms.
 
 V2 retains the V1 model and adds:
