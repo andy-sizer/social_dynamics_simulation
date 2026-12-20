@@ -86,22 +86,24 @@ PRs #19–#33 were documentation/archive/metadata changes. The Python CI workflo
 
 ## 7. Library-side status
 
-**The Library itself has not been modified.** No Library file has been overwritten or deleted. The stale Library-side V2.0.6 release-status record remains unchanged; the corrected Git release record is authoritative. I have not retried the Library write operation that previously produced the repeated error.
+The Library-side document updates are complete and read-back verified. The original 115-file audit scope remains fully reconciled. The live Library now contains 158 entries: 37 folders and 121 files, including six additional current control copies published after the original inventory.
 
-The Library should remain intact as a transitional archive until the remaining non-text assets have verified dispositions and a separate retirement decision is made.
+- The stale V2.0.6 release-completion status was renamed as a dated historical snapshot; a corrected published-release status was uploaded at the canonical filename.
+- The pre-release progress record and two superseded V2.0.6 development-status records were renamed as dated historical snapshots.
+- A current V2.0.6 status record was uploaded, confirming the published release and protected scientific baseline.
+- The Library folder /social dynamics/meta/Git migration was created. The final V2.0.7 reconciliation and migration-inventory records were uploaded there; pre-merge versions remain explicitly labelled snapshots.
+- The corrected V2.0.6 release status, current V2.0.6 status, final reconciliation and final inventory were read back and verified.
+- No original data asset was deleted or moved. The 16 raw-byte-unavailable assets remain unchanged in the Library.
 
 ## 8. Remaining work
 
-1. Obtain a safe raw-byte export route for the 16 non-text assets that could not be materialised.
-2. Decide whether large evidence datasets should be stored as GitHub Release assets, Git LFS or another controlled archive; no release asset upload has been performed in this workflow.
-3. Decide whether to copy the small V2.0.6 paired-contrast CSV and other small source datasets into Git or leave them as Library-backed evidence.
-4. Compare archived legacy Python source against deeper Git history if a full equivalence proof is required.
-5. Update the stale Library-side release-status record only when a safe, verified write route is available.
-6. Do not delete or retire the Library until all binary/data assets have final dispositions and retirement is explicitly approved.
+No blocking Library-to-Git reconciliation task remains. The 16 raw-byte-unavailable non-text assets have an explicit final disposition: retain unchanged in the Library, with byte-level uncertainty recorded. No failed export operation will be retried as part of this migration.
+
+Optional future work, outside this completed migration, includes deeper comparison of legacy Python files against all Git history if full equivalence proof is required. The Library must not be retired or deleted without a separate explicit decision.
 
 ## 9. V2.0.7 release boundary
 
-V2.0.7 is not yet tagged or published. It should not be released until the remaining asset-storage decisions, Library-side record status and final migration acceptance criteria are resolved. V2.0.6 remains unchanged and frozen.
+V2.0.7 is not yet tagged or published. The Library migration and reconciliation acceptance criteria are complete; any V2.0.7 tag or GitHub Release is a separate release decision and has not been performed. V2.0.6 remains unchanged and frozen.
 
 
 ## Final reconciliation addendum — 21 December 2026
@@ -147,3 +149,19 @@ The 115-file inventory and disposition work is complete. Text/source migration i
 - Main now points to `3f6180b81ad8089e5ed1fa977cf2c35afc1636f0`. The recursive tree contains 197 entries, including 142 tracked file blobs.
 - Before PR #37 was merged, main was fetched/rechecked and the feature branch compared as 6 commits ahead and 0 behind. No stale-base merge occurred.
 - PR #37 changed six documentation/audit files only. No Python tests are claimed; the workflow is path-filtered and the changes do not touch model code.
+
+
+## Library-side completion update — 21 December 2026
+
+The original 115-file audit scope remains complete. After publishing the migration control copies, the live Library now contains **158 entries: 37 folders and 121 files**. The six additional files are current control/status copies created after the 115-file baseline inventory; they do not change the original audit denominator or its 115/115 path coverage.
+
+Library-side actions completed and read-back verified:
+
+- Renamed the stale V2.0.6 release-completion status to a dated stale snapshot and uploaded the corrected published-release status at the canonical filename.
+- Renamed the pre-release progress record and two superseded V2.0.6 development-status records as dated historical snapshots.
+- Uploaded a current V2.0.6 status record confirming the published release and preserved scientific baseline.
+- Created the Library folder /social dynamics/meta/Git migration and uploaded the final V2.0.7 reconciliation and migration-inventory control copies.
+- Preserved the two pre-merge reconciliation/inventory copies as explicitly named snapshots; uploaded final post-merge copies with PR #37 and PR #38 merge details.
+- Read back the corrected V2.0.6 release status, current V2.0.6 status, final reconciliation and final migration inventory; headings and expected content were verified.
+
+No original data asset was deleted or moved. Four dated status records were renamed as historical snapshots; six new current control copies were added. All 16 raw-byte-unavailable data assets remain unchanged in the Library.
