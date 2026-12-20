@@ -25,3 +25,6 @@
 - Benchmark artifact and coverage artifact are GitHub Actions artifacts with 90-day retention (scheduled expiry 19 March 2027).
 - 100% coverage is limited to the five measured production modules; it is not proof that all scientific behaviours, all possible configurations or all hypotheses have been tested.
 - Benchmark times are reference measurements on one hosted-runner environment, not guarantees or controlled speedup claims.
+
+
+| OBS-010 | V2.0.6 now has a proposed measurement-only extension separating household- and person-weighted reserve inequality. | PR #11 adds person-weighted per-capita Gini/top share, household-total reserve Gini/top share, and population-weighted mean reserve per person; tests use unequal household sizes and an empty-population edge case. | Measurement clarification without changing demographic, resource-allocation or sharing mechanisms. | Pending CI and review. Metrics cover household custodial reserves; they are not comprehensive wealth, and commons-store reserves are excluded from household distributions. | Verify full CI and frozen V2.0.4 seeded regression; then use these measures in trajectory and regulator experiments. |
