@@ -52,6 +52,25 @@ Existing Git content already includes:
 
 These files should be compared against Library equivalents before any replacement. Existing Git documents should not be overwritten merely because a similarly named Library document exists.
 
+## First-pass transfer completed on the V2.0.7 branch
+
+The following canonical Git documents have been created from the corresponding current Library records or consolidated from them:
+
+- `docs/project-governance/DOCUMENTATION_GOVERNANCE.md`
+- `docs/project-governance/LIBRARY_MIGRATION_INVENTORY.md`
+- `docs/research-direction/SOCIAL_DYNAMICS_RESEARCH_DIRECTION_2026-12-20.md`
+- `docs/research-direction/GROUPS_KINSHIP_AND_HOUSEHOLD_EMERGENCE.md`
+- `docs/research-direction/V2_1_0_INCREMENTAL_GROUP_MODELLING_STRATEGY.md`
+- `docs/research-direction/GROUP_DYNAMICS_AND_STABILITY_RESEARCH_THEME.md`
+- `docs/research-direction/GEOGRAPHY_TERRAIN_AND_WATER_DESIGN_NOTE.md`
+- `docs/research-direction/INITIAL_GROUP_COMPOSITION_PARAMETERS.md`
+- `docs/research-direction/V3_DESIGN_SEQUENCE_CONTEXT.md`
+- `docs/release-notes/V2_0_6_RELEASE_COMPLETION_RECORD.md`
+
+The repository `README.md` and `docs/README.md` have also been updated to identify Git as the intended documentation source of truth and link to governance and the migration index.
+
+The release completion record corrects the stale Library pending-release status: V2.0.6 is published and its tag points to the verified main merge commit. Original Library files have not been deleted or modified.
+
 ## Known limitations of this first pass
 
 - The audit listing is a metadata inventory; not every file's bytes or content have been inspected.
