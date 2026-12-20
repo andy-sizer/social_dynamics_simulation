@@ -39,13 +39,13 @@
 | `/social dynamics/V2/V2.0.4/GITHUB_CONNECTOR_TEST_REPORT_2026-12-19.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
 | `/social dynamics/V2/V2.0.4/GITHUB_FILE_TRANSFER_PROCEDURE_2026-12-19.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
 | `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_simulation_v1.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
-| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v1.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
-| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v2.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
-| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v2_corrected.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v1.py` | text/x-python | Preserved in `historical-source/v1/hunter_gatherer_v1.py`; archival only, not active implementation. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v2.py` | text/x-python | Preserved in `historical-source/v2/hunter_gatherer_v2.py`; archival only, not active implementation. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v2_corrected.py` | text/x-python | Preserved in `historical-source/v2/hunter_gatherer_v2_corrected.py`; archival only, not active implementation. |
 | `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v2_corrected_bundle.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
-| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v2_reviewed(1).py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
-| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v2_reviewed.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
-| `/social dynamics/V2/model/hunter_gatherer_v2_reviewed.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v2_reviewed(1).py` | text/x-python | Preserved in `historical-source/v2/hunter_gatherer_v2_reviewed.py (exact duplicate; alias retained in manifest)`; archival only, not active implementation. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v2_reviewed.py` | text/x-python | Preserved in `historical-source/v2/hunter_gatherer_v2_reviewed.py`; archival only, not active implementation. |
+| `/social dynamics/V2/model/hunter_gatherer_v2_reviewed.py` | text/x-python | Preserved in `historical-source/v2/hunter_gatherer_v2_reviewed.py (exact duplicate; alias retained in manifest)`; archival only, not active implementation. |
 | `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/inequality_over_generations.png` | image/png | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
 | `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/paired_scenario_differences.csv` | text/csv | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
 | `/social dynamics/PROJECT_STRUCTURE.md` | text/markdown | Migrated and reconciled as `docs/project-governance/PROJECT_STRUCTURE_AND_DOCUMENT_CONTROL.md`; old Library authority statements corrected. |
@@ -67,18 +67,18 @@
 | `/social dynamics/V2/V2.0.1/source_bundle_contents/SCIENTIFIC_VALIDATION_PROTOCOL.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
 | `/social dynamics/V2/V2.0.1/source_bundle_contents/SCIENTIFIC_VALIDATION_PROTOCOL_AMENDMENT_V2_0_1.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
 | `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/season_level_results.csv` | text/csv | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
-| `/social dynamics/V2/validation/validation_archive_2026_12_16/sensitivity_runner.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
-| `/social dynamics/V2/V2.0.1/source_bundle_contents/sensitivity_runner.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
-| `/social dynamics/V2/V2.0.1/source_bundle_contents/sensitivity_runner_v2_0_1.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/V2/validation/validation_archive_2026_12_16/sensitivity_runner.py` | text/x-python | Preserved in `historical-source/v2.0.1/sensitivity_runner.py (exact duplicate; alias retained in manifest)`; archival only, not active implementation. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/sensitivity_runner.py` | text/x-python | Preserved in `historical-source/v2.0.1/sensitivity_runner.py`; archival only, not active implementation. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/sensitivity_runner_v2_0_1.py` | text/x-python | Preserved in `historical-source/v2.0.1/sensitivity_runner_v2_0_1.py`; archival only, not active implementation. |
 | `/social dynamics/meta/SOCIAL_DYNAMICS_RESEARCH_DIRECTION_AND_NEXT_STEPS_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
 | `/social dynamics/V2/validation/validation_archive_2026_12_16/Social_Dynamics_Simulation_V2_Validation_Package.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
 | `/social dynamics/V2/V2.0.1/source_bundle_contents/Social_Dynamics_Simulation_V2_Validation_Package.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
-| `/social dynamics/V2/V2.0.1/source_bundle_contents/social_dynamics_v2_0_1.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/social_dynamics_v2_0_1.py` | text/x-python | Preserved in `historical-source/v2.0.1/social_dynamics_v2_0_1.py`; archival only, not active implementation. |
 | `/social dynamics/V2/V2.0.3/Social_Dynamics_V2_0_3_source_package.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
 | `/social dynamics/V2/V2.0.4/Social_Dynamics_V2_0_4_source_package.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
 | `/social dynamics/V2/V2.0.3/TEST_REPORT_V2_0_3.md` | text/markdown | Preserved verbatim as a dated historical test-report snapshot in `docs/archive/v2.0.3/`. |
 | `/social dynamics/V2/V2.0.4/TEST_REPORT_V2_0_4.md` | text/markdown | Likely Git counterpart or related release documentation exists; verify content/version correspondence before closing. |
-| `/social dynamics/V2/V2.0.1/source_bundle_contents/test_v2_0_1_resource_accounting.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/test_v2_0_1_resource_accounting.py` | text/x-python | Preserved in `historical-source/v2.0.1/tests/test_v2_0_1_resource_accounting.py`; archival only, not active implementation. |
 | `/social dynamics/V2/V2.0.1/source_bundle_contents/V2_0_1_APPROVED_CORRECTION_SCOPE_2026-12-17.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
 | `/social dynamics/V2/V2.0.1/source_bundle_contents/V2_0_1_ATTACHMENT_AND_STATIC_REVIEW_STATUS_2026-12-17.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
 | `/social dynamics/V2/V2.0.1/source_bundle_contents/V2_0_1_SOURCE_INSPECTION_AND_IMPLEMENTATION_STATUS_2026-12-17.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
@@ -171,3 +171,15 @@ The following source records were preserved verbatim in Git with archive headers
 - V2.0.3 test report (18 December 2026); retained as historical verification evidence.
 
 The archive preserves provenance without treating outdated status statements as current.
+
+
+## Historical Python source archive — PR #29
+
+The 11 Library Python entries were read and compared by exact text. They contain 8 unique source contents:
+- 3 identical copies of `hunter_gatherer_v2_reviewed.py`;
+- 2 identical copies of `sensitivity_runner.py`;
+- 6 other unique source files.
+
+The 8 unique files are preserved under `historical-source/`, with a manifest listing all original Library paths and duplicate aliases. The V2.0.5 and V2.0.6 release trees were inspected: they contain the active unversioned implementation under `implementations/python/`, not these legacy filenames. This is a filename/tree comparison, not a claim that no equivalent code exists in Git history.
+
+No archived file has been promoted to active source or executed in this migration.
