@@ -24,7 +24,9 @@ The repository is the authoritative, version-controlled home for project documen
 - [V3 design sequence context](research-direction/V3_DESIGN_SEQUENCE_CONTEXT.md)
 
 ## Historical version archives
+- [V2.0.3 test report archive](archive/v2.0.3/TEST_REPORT_V2_0_3_LIBRARY_SNAPSHOT.md)
 - [V2.0.4 project-management control archive](archive/v2.0.4/project-management/README.md)
+- [V2.0.5 pre-development readiness archive](archive/v2.0.5/V2_0_5_PRE_DEVELOPMENT_READINESS_2026-12-19_LIBRARY_SNAPSHOT.md)
 
 ## Existing technical documentation
 Scientific specifications, architecture, API contracts, testing, experiments and technical release notes are organised in their respective subdirectories.
