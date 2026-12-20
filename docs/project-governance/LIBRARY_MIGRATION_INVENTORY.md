@@ -189,3 +189,10 @@ The earlier text above describing PR #20 and the archive as a "follow-on branch"
 
 - PR #30 merged at `3dbc279ec77bfd87cfba7ac4a68f864e80be7d13`: seven ZIPs were inspected and checksummed; three were not exportable. ZIPs remain outside normal Git history.
 - A tabular/image/DOCX audit is prepared for PR #31. Six of 19 assets were successfully materialised and hashed; 13 were not exportable. Parsed-text comparison identified matching baseline manifest and summary copies, but byte identity is not claimed.
+
+
+## Verified work through PR #31; all Library text records mapped
+
+- PR #31 merged at `1a66f58d64b6279d80f454dabe81fc8cf06f7778`: six of 19 CSV/JSON/PNG/DOCX assets were checksummed; 13 raw-byte exports were not authorised.
+- A further 33 Markdown/TXT records are now preserved under `docs/archive/library-snapshots/`, mirroring their original Library subpaths. Together with the current canonical/consolidated records, all 75 Library Markdown/TXT files now have Git destinations.
+- The per-file disposition register has zero Markdown/TXT rows left marked "not yet mapped". Historical snapshots are explicitly labelled; former project-title wording was normalised in the new archival copies. The original Library records remain unchanged.

@@ -27,6 +27,9 @@ The repository is the authoritative, version-controlled home for project documen
 - [Library ZIP asset audit and checksums](archive/asset-audits/LIBRARY_ZIP_ASSET_AUDIT_2026-12-20.md)
 - [Library CSV, JSON, image and DOCX audit](archive/asset-audits/LIBRARY_TABULAR_IMAGE_DOCUMENT_AUDIT_2026-12-20.md)
 
+## Historical Library text snapshots
+- [Archived Library text snapshots index](archive/library-snapshots/README.md)
+
 ## Historical source archives
 - [Legacy Python source archive and duplicate manifest](../historical-source/README.md)
 
