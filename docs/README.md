@@ -4,6 +4,7 @@ The repository is the authoritative, version-controlled home for project documen
 
 ## Governance and migration
 - [Documentation governance](project-governance/DOCUMENTATION_GOVERNANCE.md)
+- [Project structure and document control](project-governance/PROJECT_STRUCTURE_AND_DOCUMENT_CONTROL.md)
 - [Mandatory Git branch synchronisation policy](project-governance/GIT_BRANCH_SYNCHRONISATION_POLICY.md)
 - [Library migration inventory](project-governance/LIBRARY_MIGRATION_INVENTORY.md)
 - [Library file disposition register](project-governance/LIBRARY_FILE_DISPOSITION_REGISTER.md)
