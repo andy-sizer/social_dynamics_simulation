@@ -1,3 +1,19 @@
 # Documentation
 
-Scientific specifications, architecture, API contracts, and technical release notes are organised in the subdirectories here. The Project Library remains authoritative for the wider research record.
+The repository is the authoritative, version-controlled home for project documentation. The ChatGPT Library is a transitional archive during the V2.0.7 migration.
+
+## Governance and migration
+- [Documentation governance](project-governance/DOCUMENTATION_GOVERNANCE.md)
+- [Library migration inventory](project-governance/LIBRARY_MIGRATION_INVENTORY.md)
+
+## Research direction and social model
+- [Social Dynamics research direction](research-direction/SOCIAL_DYNAMICS_RESEARCH_DIRECTION_2026-12-20.md)
+- [Groups, kinship and household emergence](research-direction/GROUPS_KINSHIP_AND_HOUSEHOLD_EMERGENCE.md)
+- [Incremental group modelling strategy](research-direction/V2_1_0_INCREMENTAL_GROUP_MODELLING_STRATEGY.md)
+- [Group dynamics, stability and breakdown](research-direction/GROUP_DYNAMICS_AND_STABILITY_RESEARCH_THEME.md)
+- [Initial group composition parameters](research-direction/INITIAL_GROUP_COMPOSITION_PARAMETERS.md)
+- [Geography, terrain and water](research-direction/GEOGRAPHY_TERRAIN_AND_WATER_DESIGN_NOTE.md)
+- [V3 design sequence context](research-direction/V3_DESIGN_SEQUENCE_CONTEXT.md)
+
+## Existing technical documentation
+Scientific specifications, architecture, API contracts, testing, experiments and technical release notes are organised in their respective subdirectories.

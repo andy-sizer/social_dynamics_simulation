@@ -2,7 +2,7 @@
 
 An agent-based computational research project investigating social evolution, cooperation, resource allocation, and inequality.
 
-This repository contains software implementations, technical architecture, tests, benchmarks, and reproducible computational experiments. The Project Library remains the authoritative home for the wider scientific research record, decisions, evidence register, and project registers.
+This repository contains software implementations, technical architecture, tests, benchmarks, and reproducible computational experiments. Project documentation, scientific decisions, evidence registers and project records are maintained in this repository. The ChatGPT Library is a transitional archive during the V2.0.7 migration; see [documentation governance](docs/project-governance/DOCUMENTATION_GOVERNANCE.md) and the [migration inventory](docs/project-governance/LIBRARY_MIGRATION_INVENTORY.md).
 
 Python is the initial implementation language. The repository is language-neutral; Rust and Julia are placeholders only until profiling or scientific requirements justify implementation.
 
