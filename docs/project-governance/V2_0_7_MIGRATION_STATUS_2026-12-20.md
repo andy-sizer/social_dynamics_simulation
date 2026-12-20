@@ -2,13 +2,13 @@
 
 **Date:** 20 December 2026  
 **Workstream:** V2.0.7 documentation governance and migration  
-**Status:** In progress. Eleven migration PRs (#19–#29) are merged. Eight unique legacy Python source contents from 11 Library entries are archived in Git. All 115 Library files have a first-pass disposition; selected content comparisons and historical record migrations are complete. Full content/provenance/checksum reconciliation remains outstanding.
+**Status:** In progress. Twelve migration PRs (#19–#30) are merged. Eight unique legacy Python source contents from 11 Library entries are archived; seven of ten ZIPs and six of 19 tabular/image/DOCX assets have been inspected. Eight unique legacy Python source contents from 11 Library entries are archived in Git. All 115 Library files have a first-pass disposition; selected content comparisons and historical record migrations are complete. Full content/provenance/checksum reconciliation remains outstanding.
 
 ## Verified repository state
 
 - Repository: `andy-sizer/social_dynamics_simulation`
 - Default branch: `main`
-- Main commit after PR #29: `47bf7c10918dd4e8c3413ea87e7d4c65f3bf7c96`
+- Main commit after PR #30: `3dbc279ec77bfd87cfba7ac4a68f864e80be7d13`
 - Current Git tree snapshot: 129 entries, including 93 file blobs.
 - V2.0.6 remains frozen. No model source changes have been made as part of V2.0.7.
 
@@ -27,6 +27,7 @@
 | #27 | Migration status/inventory updated through PR #26 | `a3ff30be10b53f82bec3dfe8a662cf2e95ea29d4` |
 | #28 | V2.0.3 test report and V2.0.5 readiness/version-control records archived | `d1b359aeec46885f46baabe7f30ff89a11a51382` |
 | #29 | Eight unique historical Python source contents archived; exact duplicates documented | `47bf7c10918dd4e8c3413ea87e7d4c65f3bf7c96` |
+| #30 | ZIP asset audit: seven of ten inspected and checksummed | `3dbc279ec77bfd87cfba7ac4a68f864e80be7d13` |
 
 ## Library inventory and disposition
 
@@ -56,6 +57,10 @@ The 11 Library Python entries have been read and exact-text compared. They conta
 
 Seven of ten Library ZIPs have been materialised and inspected; checksums, member counts and uncompressed sizes are recorded in the ZIP asset audit. Three raw-byte exports were not authorised and remain unresolved. Large experiment archives are not being added to normal Git history.
 
+## CSV/JSON/image/DOCX audit in progress
+
+Six of 19 assets were materialised and checksummed; 13 raw-byte exports were not authorised. Exact parsed-text matches were found for the two baseline manifests and the two baseline summaries, but byte identity is not claimed. The V2.0.6 paired-contrast CSV is a useful small reproducibility asset; remaining data and image decisions are listed in the asset audit.
+
 ## Remaining work
 
 1. Complete content-level comparison of the remaining Markdown records, particularly V2.0.3/V2.0.4 status, GitHub capability and transfer-procedure records.
@@ -67,7 +72,7 @@ Seven of ten Library ZIPs have been materialised and inspected; checksums, membe
 
 ## CI and test claims
 
-PRs #19–#29 were documentation/archive-only. The Python CI workflow is path-filtered, so no Python tests are claimed for these changes. V2.0.6's separately verified release checks remain recorded in the release completion record.
+PRs #19–#30 were documentation/archive-only. The Python CI workflow is path-filtered, so no Python tests are claimed for these changes. V2.0.6's separately verified release checks remain recorded in the release completion record.
 
 ## Release boundary
 
