@@ -1,0 +1,400 @@
+"""
+From Hunter-Gatherers to Capitalism — Version 2
+Persistent households, demographic turnover, seasonal storage and sharing norms.
+
+V2 retains the V1 model and adds:
+- persistent individuals, households and kin relationships;
+- ageing, births and deaths with population regulation;
+- household-managed seasonal food stores;
+- food spoilage and storage capacity;
+- inter-household sharing within temporary camps;
+- a simple anti-hoarding sanction/redistribution rule;
+- explicit prohibition of private land ownership and wealth inheritance.
+
+This is a stylised experimental model, not a reconstruction or prediction.
+Household stores are treated as temporary custodial reserves, not alienable
+private property. When a household becomes extinct, its remaining store returns
+to the camp commons; children do not receive stored wealth from parents.
+
+Run:
+    python hunter_gatherer_v2.py
+Optional:
+    python hunter_gatherer_v2.py --runs 30 --years 100 --population 200
+"""
+
+from __future__ import annotations
+import argparse
+from dataclasses import dataclass
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+
+@dataclass
+class Config:
+    population: int = 200
+    households: int = 40
+    camps: int = 10
+    years: int = 100
+    seasons_per_year: int = 4
+    runs: int = 30
+    resource_abundance: float = 1.65
+    predictability: float = 0.75
+    concentration: float = 0.25
+    mobility: float = 0.50
+    cooperation: float = 0.75
+    sanction_strength: float = 0.50
+    hoarding_threshold: float = 2.0
+    storage_capacity_per_adult: float = 5.0
+    spoilage_rate: float = 0.12
+    skill_variation: float = 0.12
+    cultural_skill_transmission: float = 0.35
+    competitive_effort: float = 0.15
+    annual_mortality: float = 0.025
+    annual_birth_probability: float = 0.035
+    target_population: int = 200
+    subsistence_need: float = 1.0
+    seed: int = 20261120
+
+
+def gini(values):
+    x = np.asarray(values, dtype=float)
+    x = np.clip(x, 0, None)
+    if len(x) == 0 or x.sum() <= 1e-12:
+        return 0.0
+    x = np.sort(x)
+    n = len(x)
+    return float((2 * np.sum(np.arange(1, n + 1) * x) /
+                  (n * x.sum())) - (n + 1) / n)
+
+
+class Population:
+    def __init__(self, cfg, rng):
+        self.cfg = cfg
+        self.rng = rng
+        self.next_id = 0
+        self.next_household = 0
+        self.people = {}
+        self.households = {}
+        # Initial population distributed across persistent kin households.
+        sizes = np.full(cfg.households, cfg.population // cfg.households)
+        sizes[:cfg.population % cfg.households] += 1
+        for size in sizes:
+            hid = self._new_household()
+            for _ in range(int(size)):
+                self._new_person(hid, age=int(rng.integers(18, 55)), skill=None)
+
+    def _new_household(self):
+        hid = self.next_household
+        self.next_household += 1
+        self.households[hid] = {"members": [], "store": 0.0, "camp": 0}
+        return hid
+
+    def _new_person(self, hid, age, skill):
+        pid = self.next_id
+        self.next_id += 1
+        if skill is None:
+            skill = float(self.rng.lognormal(-0.5 * self.cfg.skill_variation**2,
+                                             self.cfg.skill_variation))
+        self.people[pid] = {"age": age, "household": hid, "skill": float(skill)}
+        self.households[hid]["members"].append(pid)
+        return pid
+
+    def population_size(self):
+        return len(self.people)
+
+    def update_demography(self):
+        cfg, rng = self.cfg, self.rng
+        # Mortality rises with age; this is deliberately simple.
+        deaths = []
+        births = []
+        for pid, p in list(self.people.items()):
+            p["age"] += 1
+            age = p["age"]
+            mortality = cfg.annual_mortality
+            if age > 60:
+                mortality += min(0.18, (age - 60) * 0.008)
+            if age < 3:
+                mortality += 0.015
+            if rng.random() < mortality:
+                deaths.append(pid)
+            elif 18 <= age <= 42 and rng.random() < cfg.annual_birth_probability:
+                births.append(pid)
+
+        for pid in deaths:
+            p = self.people.pop(pid)
+            hid = p["household"]
+            if hid in self.households and pid in self.households[hid]["members"]:
+                self.households[hid]["members"].remove(pid)
+
+        # Births are attached to a parent's household; newborns receive no assets.
+        for parent_id in births:
+            if parent_id in self.people:
+                parent = self.people[parent_id]
+                hid = parent["household"]
+                hskill = np.mean([self.people[x]["skill"]
+                                  for x in self.households[hid]["members"]])
+                inherited_culture = (cfg.cultural_skill_transmission * hskill +
+                                     (1 - cfg.cultural_skill_transmission) * 1.0)
+                noise = rng.lognormal(-0.5 * cfg.skill_variation**2,
+                                      cfg.skill_variation)
+                child_skill = max(0.4, inherited_culture * noise)
+                self._new_person(hid, age=0, skill=child_skill)
+
+        # If a household becomes extinct, its custodial food reserve returns
+        # to the camp commons. It is not passed to descendants or another heir.
+        extinct = [hid for hid, h in self.households.items() if not h["members"]]
+        commons_by_camp = {}
+        for hid in extinct:
+            h = self.households.pop(hid)
+            commons_by_camp[h["camp"]] = commons_by_camp.get(h["camp"], 0.0) + h["store"]
+
+        # Regulate population around target with births into existing/new households.
+        # This prevents the model's population from drifting to zero or exploding.
+        while len(self.people) < cfg.target_population:
+            if self.households:
+                hid = int(rng.choice(list(self.households.keys())))
+            else:
+                hid = self._new_household()
+            self._new_person(hid, age=0, skill=None)
+
+        # If population exceeds target, random deaths are applied; this is a
+        # simplifying demographic regulator, not a claim about real societies.
+        if len(self.people) > cfg.target_population:
+            excess = len(self.people) - cfg.target_population
+            for pid in rng.choice(list(self.people.keys()), size=excess, replace=False):
+                p = self.people.pop(int(pid))
+                self.households[p["household"]]["members"].remove(int(pid))
+
+        return commons_by_camp
+
+
+def assign_camps(pop, cfg, rng):
+    hids = list(pop.households.keys())
+    rng.shuffle(hids)
+    camps = np.array_split(np.array(hids, dtype=int), min(cfg.camps, max(1, len(hids))))
+    for ci, group in enumerate(camps):
+        for hid in group:
+            pop.households[int(hid)]["camp"] = ci
+    return [list(map(int, group)) for group in camps]
+
+
+def season_supply(cfg, rng):
+    vol = 0.05 + (1 - cfg.predictability) * 0.55
+    shock = rng.lognormal(-0.5 * vol**2, vol)
+    return cfg.resource_abundance * shock
+
+
+def run_one(cfg, seed):
+    rng = np.random.default_rng(seed)
+    pop = Population(cfg, rng)
+    rows = []
+    for year in range(1, cfg.years + 1):
+        # Camp membership changes with mobility; households remain identifiable.
+        if year == 1 or rng.random() < cfg.mobility:
+            camps = assign_camps(pop, cfg, rng)
+
+        yearly_sanctions = 0
+        yearly_food_insecurity = []
+        yearly_surplus = []
+        for season in range(cfg.seasons_per_year):
+            supply = season_supply(cfg, rng)
+            camp_shocks = rng.lognormal(
+                -0.5 * (cfg.concentration * 0.60)**2,
+                cfg.concentration * 0.60, size=max(1, len(camps)))
+            camp_shocks /= camp_shocks.mean()
+
+            # Spoilage applies to stored food before the new harvest.
+            for h in pop.households.values():
+                h["store"] *= (1.0 - cfg.spoilage_rate)
+
+            for ci, hids in enumerate(camps):
+                active = [hid for hid in hids if hid in pop.households and
+                          len(pop.households[hid]["members"]) > 0]
+                if not active:
+                    continue
+                # Total resource pool depends on camp size and local ecology.
+                camp_people = sum(len(pop.households[hid]["members"]) for hid in active)
+                local_pool = supply * camp_shocks[ci] * camp_people
+                weights = []
+                for hid in active:
+                    members = pop.households[hid]["members"]
+                    avg_skill = np.mean([pop.people[pid]["skill"] for pid in members])
+                    effort = max(0.5, 1 + cfg.competitive_effort * (avg_skill - 1))
+                    weights.append(avg_skill * len(members) * effort)
+                weights = np.asarray(weights, dtype=float)
+                weights = weights / weights.sum()
+                harvests = local_pool * weights
+
+                # Harvest first enters household custodial stores. Capacity is
+                # temporary and scales with adult household size.
+                for hid, harvest in zip(active, harvests):
+                    adults = sum(pop.people[pid]["age"] >= 15
+                                 for pid in pop.households[hid]["members"])
+                    cap = cfg.storage_capacity_per_adult * max(1, adults)
+                    h = pop.households[hid]
+                    h["store"] = min(cap, h["store"] + float(harvest))
+
+                # Sharing: transfer a fraction of stores above immediate needs
+                # to households below need, within each camp.
+                needs = {hid: cfg.subsistence_need *
+                         sum(pop.people[pid]["age"] >= 3
+                             for pid in pop.households[hid]["members"])
+                         for hid in active}
+                total_need = sum(needs.values())
+                if total_need <= 0:
+                    continue
+                available = {hid: pop.households[hid]["store"] for hid in active}
+                donors = {hid: max(0.0, available[hid] - needs[hid])
+                          for hid in active}
+                deficits = {hid: max(0.0, needs[hid] - available[hid])
+                            for hid in active}
+                donor_total, deficit_total = sum(donors.values()), sum(deficits.values())
+                transfer_fraction = cfg.cooperation
+                transfer = min(donor_total * transfer_fraction, deficit_total)
+                if donor_total > 0 and deficit_total > 0 and transfer > 0:
+                    for hid in active:
+                        give = transfer * donors[hid] / donor_total
+                        pop.households[hid]["store"] -= give
+                    for hid in active:
+                        receive = transfer * deficits[hid] / deficit_total
+                        pop.households[hid]["store"] += receive
+
+                # Social sanction: if a household hoards above threshold while
+                # another camp household remains below subsistence, part of
+                # the excess is compulsorily returned to the camp pool.
+                deficits_now = {hid: max(0.0, needs[hid] -
+                                         pop.households[hid]["store"])
+                                for hid in active}
+                if sum(deficits_now.values()) > 1e-9 and cfg.sanction_strength > 0:
+                    hoarders = {}
+                    for hid in active:
+                        adults = max(1, sum(pop.people[pid]["age"] >= 15
+                                            for pid in pop.households[hid]["members"]))
+                        threshold = cfg.hoarding_threshold * adults
+                        excess = max(0.0, pop.households[hid]["store"] - threshold)
+                        hoarders[hid] = excess
+                    sanction_pool = cfg.sanction_strength * sum(hoarders.values())
+                    if sanction_pool > 0:
+                        yearly_sanctions += 1
+                        for hid in active:
+                            pop.households[hid]["store"] -= (
+                                sanction_pool * hoarders[hid] /
+                                max(1e-12, sum(hoarders.values())))
+                        total_def = sum(deficits_now.values())
+                        for hid in active:
+                            pop.households[hid]["store"] += (
+                                sanction_pool * deficits_now[hid] / total_def)
+
+                # Consumption. Remaining food becomes household custodial reserve.
+                for hid in active:
+                    h = pop.households[hid]
+                    need = needs[hid]
+                    consumed = min(h["store"], need)
+                    h["store"] -= consumed
+                    shortfall = max(0.0, need - consumed)
+                    people_count = max(1, sum(pop.people[pid]["age"] >= 3
+                                              for pid in h["members"]))
+                    yearly_food_insecurity.extend([1.0 if shortfall > 1e-9 else 0.0]
+                                                  * people_count)
+                    yearly_surplus.append(h["store"] / people_count)
+
+        # Wealth proxy is the household's end-of-year food reserve per member.
+        household_reserves = []
+        for h in pop.households.values():
+            if h["members"]:
+                household_reserves.append(h["store"] / len(h["members"]))
+        rows.append({
+            "run_seed": seed, "year": year,
+            "population": pop.population_size(),
+            "households": len(pop.households),
+            "household_reserve_gini": gini(household_reserves),
+            "mean_reserve_per_person": float(np.mean(household_reserves)) if household_reserves else 0,
+            "top_10pct_reserve_share": top_share(household_reserves, 0.10),
+            "food_insecurity_rate": float(np.mean(yearly_food_insecurity)) if yearly_food_insecurity else 0,
+            "mean_surplus_per_person": float(np.mean(yearly_surplus)) if yearly_surplus else 0,
+            "sanction_events": yearly_sanctions,
+            "mean_age": float(np.mean([p["age"] for p in pop.people.values()])) if pop.people else 0,
+            "private_land_ownership": 0,
+            "wealth_inheritance": 0
+        })
+        # Demographic update occurs after the year's resource economy.
+        pop.update_demography()
+        # Refresh camp assignment after household extinctions/new households.
+        camps = assign_camps(pop, cfg, rng)
+    return pd.DataFrame(rows)
+
+
+def top_share(values, fraction):
+    x = np.sort(np.asarray(values, dtype=float))
+    if len(x) == 0 or x.sum() <= 1e-12:
+        return 0.0
+    n = max(1, int(np.ceil(len(x) * fraction)))
+    return float(x[-n:].sum() / x.sum())
+
+
+def run_experiment(cfg):
+    return pd.concat([run_one(cfg, cfg.seed + i * 7919)
+                      for i in range(cfg.runs)], ignore_index=True)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--runs", type=int, default=30)
+    parser.add_argument("--years", type=int, default=100)
+    parser.add_argument("--population", type=int, default=200)
+    parser.add_argument("--output", type=str, default="hg_v2_results")
+    args = parser.parse_args()
+    cfg = Config(runs=args.runs, years=args.years, population=args.population,
+                 target_population=args.population)
+    cfg.households = max(10, min(40, args.population // 5))
+    cfg.camps = max(2, min(10, cfg.households // 2))
+    out = Path(args.output)
+    out.mkdir(parents=True, exist_ok=True)
+    df = run_experiment(cfg)
+    summary = df.groupby("year").agg(
+        household_reserve_gini=("household_reserve_gini", "mean"),
+        top_10pct_reserve_share=("top_10pct_reserve_share", "mean"),
+        food_insecurity_rate=("food_insecurity_rate", "mean"),
+        mean_reserve_per_person=("mean_reserve_per_person", "mean"),
+        population=("population", "mean"),
+        sanction_events=("sanction_events", "mean")
+    ).reset_index()
+    df.to_csv(out / "annual_results.csv", index=False)
+    summary.to_csv(out / "annual_summary.csv", index=False)
+
+    fig, ax = plt.subplots(figsize=(9, 5))
+    ax.plot(summary.year, summary.household_reserve_gini,
+            label="Household reserve Gini")
+    ax.plot(summary.year, summary.top_10pct_reserve_share,
+            label="Top 10% share of reserves")
+    ax.set(xlabel="Year", ylabel="Inequality / concentration",
+           title="V2: household reserve inequality over time")
+    ax.set_ylim(0, 1)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(out / "v2_inequality.png", dpi=160)
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(9, 5))
+    ax.plot(summary.year, summary.food_insecurity_rate,
+            label="People below subsistence need")
+    ax.set(xlabel="Year", ylabel="Population proportion",
+           title="V2: food insecurity over time")
+    ax.set_ylim(0, 1)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(out / "v2_food_security.png", dpi=160)
+    plt.close(fig)
+
+    print("Configuration:", cfg)
+    print("\nMean across all runs and years:")
+    print(df[["household_reserve_gini", "top_10pct_reserve_share",
+              "food_insecurity_rate", "mean_reserve_per_person",
+              "sanction_events", "population"]].mean().round(4).to_string())
+    print("\nFiles written to:", out.resolve())
+
+
+if __name__ == "__main__":
+    main()
