@@ -4,6 +4,7 @@ The repository is the authoritative, version-controlled home for project documen
 
 ## Governance and migration
 - [Documentation governance](project-governance/DOCUMENTATION_GOVERNANCE.md)
+- [Mandatory Git branch synchronisation policy](project-governance/GIT_BRANCH_SYNCHRONISATION_POLICY.md)
 - [Library migration inventory](project-governance/LIBRARY_MIGRATION_INVENTORY.md)
 
 ## Project control registers
@@ -12,6 +13,7 @@ The repository is the authoritative, version-controlled home for project documen
 
 ## Research direction and social model
 - [Social Dynamics research direction](research-direction/SOCIAL_DYNAMICS_RESEARCH_DIRECTION_2026-12-20.md)
+- [Demographic regulation: level of intervention](research-direction/DEMOGRAPHIC_REGULATION_LEVEL_DESIGN_NOTE.md)
 - [Groups, kinship and household emergence](research-direction/GROUPS_KINSHIP_AND_HOUSEHOLD_EMERGENCE.md)
 - [Incremental group modelling strategy](research-direction/V2_1_0_INCREMENTAL_GROUP_MODELLING_STRATEGY.md)
 - [Group dynamics, stability and breakdown](research-direction/GROUP_DYNAMICS_AND_STABILITY_RESEARCH_THEME.md)
