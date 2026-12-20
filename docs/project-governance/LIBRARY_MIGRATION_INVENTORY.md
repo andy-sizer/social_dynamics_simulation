@@ -171,3 +171,9 @@ The earlier text above describing PR #20 and the archive as a "follow-on branch"
 
 - PR #27 merged at `a3ff30be10b53f82bec3dfe8a662cf2e95ea29d4`: migration progress record updated through PR #26, including the first-pass file register and current tree count.
 - The next archival batch preserves three substantive historical records from V2.0.3 and V2.0.5 verbatim with clear supersession labels.
+
+
+## Verified work through PR #28
+
+- PR #28 merged at `d1b359aeec46885f46baabe7f30ff89a11a51382`: preserved the V2.0.3 test report and V2.0.5 readiness/version-control decisions as verbatim historical snapshots.
+- The next source-archive batch preserves 8 unique Python source contents from 11 Library entries, recording exact duplicate groups and original paths. This work is on the current feature branch and awaits PR review/merge.
