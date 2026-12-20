@@ -204,3 +204,9 @@ The earlier text above describing PR #20 and the archive as a "follow-on branch"
 - All 75 Markdown/TXT Library files now have canonical/consolidated or archival Git destinations. The original Library records remain unchanged.
 - The first-pass disposition register has no remaining Markdown/TXT file marked unmapped. Non-text assets remain subject to the export/checksum limitations recorded in the asset audits.
 - Current main tree at the PR #32 merge: 196 entries, including 141 tracked file blobs.
+
+
+## Final status update — PR #33
+
+- PR #33 merged at `4a8b9f2150580f31e8ad8da89b80fd9147e849d2`, recording that all 75 Markdown/TXT Library files have canonical/consolidated or archival Git destinations.
+- The current migration status has been rewritten to remove duplicated progress statements and give one consistent count and one explicit Library-side status.
