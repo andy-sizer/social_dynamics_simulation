@@ -6,6 +6,10 @@ The repository is the authoritative, version-controlled home for project documen
 - [Documentation governance](project-governance/DOCUMENTATION_GOVERNANCE.md)
 - [Library migration inventory](project-governance/LIBRARY_MIGRATION_INVENTORY.md)
 
+## Project control registers
+- [V3 master document register](project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md)
+- [V3 decision and requirements ledger](project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md)
+
 ## Research direction and social model
 - [Social Dynamics research direction](research-direction/SOCIAL_DYNAMICS_RESEARCH_DIRECTION_2026-12-20.md)
 - [Groups, kinship and household emergence](research-direction/GROUPS_KINSHIP_AND_HOUSEHOLD_EMERGENCE.md)

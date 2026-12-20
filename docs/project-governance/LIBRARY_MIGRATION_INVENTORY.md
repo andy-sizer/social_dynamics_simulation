@@ -71,6 +71,13 @@ The repository `README.md` and `docs/README.md` have also been updated to identi
 
 The release completion record corrects the stale Library pending-release status: V2.0.6 is published and its tag points to the verified main merge commit. Original Library files have not been deleted or modified.
 
+Two additional high-value V3 control records have now been migrated in the follow-on branch:
+
+- `docs/project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md`
+- `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`
+
+Their authority statements have been corrected: Git is now the canonical home for research records and decisions, while the Library is a transitional archive. A dated migration addendum preserves the history of the original Library documents.
+
 ## Known limitations of this first pass
 
 - The audit listing is a metadata inventory; not every file's bytes or content have been inspected.
