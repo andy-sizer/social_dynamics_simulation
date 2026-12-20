@@ -33,7 +33,9 @@
 | #32 | Remaining 33 Markdown/TXT records archived; all 75 text records mapped | `d2c87fc75a30198634d986551ac5c38ac66b859e` |
 | #33 | Migration status corrected and completion of text migration recorded | `4a8b9f2150580f31e8ad8da89b80fd9147e849d2` |
 | #34 | Consolidated V2.0.7 migration status and remaining work | `f9d683bb3ce5fcea5ed64b93d39d745915484389` |
-| #35 | Former project title normalised in five archived Python docstrings; no executable logic changed | `33fc1e679494d7089f79a37351d0cbb2a8dfeec7` |\n| #36 | Migration status updated through PR #35 | `951f913834adffb7422785d240c7273e21b19efc` |\n| #37 | Final 115-file reconciliation and final retention disposition for 16 raw-byte-unavailable assets | `3f6180b81ad8089e5ed1fa977cf2c35afc1636f0` |
+| #35 | Former project title normalised in five archived Python docstrings; no executable logic changed | `33fc1e679494d7089f79a37351d0cbb2a8dfeec7` |
+| #36 | Migration status updated through PR #35 | `951f913834adffb7422785d240c7273e21b19efc` |
+| #37 | Final 115-file reconciliation and final retention disposition for 16 raw-byte-unavailable assets | `3f6180b81ad8089e5ed1fa977cf2c35afc1636f0` |
 
 All nineteen PRs #19–#37 are merged. The mandatory branch-synchronisation policy is documented and was followed: branches were created from the latest main, and main was fetched/rechecked immediately before merge.
 
