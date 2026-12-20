@@ -53,7 +53,14 @@ def test_seeded_model_outputs_match_immutable_v204_baseline(frozen_v204_model, s
     current_config = current_model.Config(**config)
     baseline_results = frozen_v204_model.run_one(baseline_config, seed)
     current_results = current_model.run_one(current_config, seed)
-    pd.testing.assert_frame_equal(current_results, baseline_results, check_exact=True)
+    # V2.0.6 may add measurement columns, but every frozen V2.0.4
+    # output column must remain exactly unchanged for the same seed.
+    assert set(baseline_results.columns).issubset(current_results.columns)
+    pd.testing.assert_frame_equal(
+        current_results.loc[:, baseline_results.columns],
+        baseline_results,
+        check_exact=True,
+    )
 
 
 def test_current_configuration_schema_matches_frozen_v204_schema(frozen_v204_model):

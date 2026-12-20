@@ -234,6 +234,8 @@ class Population:
 
     def update_demography(self):
         cfg, rng = self.cfg, self.rng
+        population_before = len(self.people)
+        households_before = len(self.households)
         deaths, births = [], []
         for pid, person in list(self.people.items()):
             person["age"] += 1
@@ -274,24 +276,55 @@ class Population:
                     pid for pid in household["members"] if pid in self.people
                 ]
 
+        population_after_natural = len(self.people)
         self._return_extinct_reserves()
+        households_after_natural = len(self.households)
 
         # Artificial population regulator, retained for controlled experiments.
         # It is a numerical stabiliser, not a realistic demographic mechanism.
+        regulator_additions = 0
+        regulator_households_created = 0
         while len(self.people) < cfg.target_population:
             if not self.households:
                 hid = self._new_household()
+                regulator_households_created += 1
             else:
                 hid = int(rng.choice(list(self.households.keys())))
             self._new_person(hid, 0, None)
+            regulator_additions += 1
 
+        regulator_removals = 0
         if len(self.people) > cfg.target_population:
             excess = len(self.people) - cfg.target_population
             for pid in rng.choice(list(self.people.keys()), size=excess, replace=False):
                 person = self.people.pop(int(pid))
                 self.households[person["household"]]["members"].remove(int(pid))
-        self._return_extinct_reserves()
+            regulator_removals = excess
 
+        households_before_regulator_cleanup = len(self.households)
+        self._return_extinct_reserves()
+        households_after = len(self.households)
+
+        # These diagnostics describe this transition only. The annual economic
+        # outcomes already recorded by run_one remain pre-demographic-update.
+        return {
+            "demographic_population_before": population_before,
+            "demographic_natural_births": len(births),
+            "demographic_natural_deaths": len(deaths),
+            "demographic_population_after_natural": population_after_natural,
+            "demographic_regulator_additions": regulator_additions,
+            "demographic_regulator_removals": regulator_removals,
+            "demographic_regulator_net_change": regulator_additions - regulator_removals,
+            "demographic_population_after": len(self.people),
+            "demographic_households_before": households_before,
+            "demographic_household_extinctions_natural": households_before - households_after_natural,
+            "demographic_households_after_natural": households_after_natural,
+            "demographic_regulator_households_created": regulator_households_created,
+            "demographic_household_extinctions_regulator": (
+                households_before_regulator_cleanup - households_after
+            ),
+            "demographic_households_after": households_after,
+        }
 
 
 def assign_camps(pop, cfg, rng):
@@ -316,6 +349,44 @@ def season_supply(cfg, rng):
     vol = 0.05 + (1 - cfg.predictability) * 0.55
     shock = rng.lognormal(-0.5 * vol**2, vol)
     return cfg.resource_abundance * shock
+
+
+def reserve_distribution_metrics(pop):
+    """Return distinct household- and person-level reserve inequality measures.
+
+    Person-level values assign each household member that household's
+    end-of-year reserve per member. Household-total values measure the
+    concentration of total custodial reserves across households. These are
+    separate descriptive measures, not interchangeable wealth measures.
+    """
+    household_per_capita = []
+    household_totals = []
+    person_per_capita = []
+    for household in pop.households.values():
+        members = household["members"]
+        if not members:
+            continue
+        total = float(household["store"])
+        per_capita = total / len(members)
+        household_per_capita.append(per_capita)
+        household_totals.append(total)
+        person_per_capita.extend([per_capita] * len(members))
+
+    population = pop.population_size()
+    return {
+        "household_reserve_gini": gini(household_per_capita),
+        "person_reserve_gini": gini(person_per_capita),
+        "household_total_reserve_gini": gini(household_totals),
+        "top_10pct_reserve_share": top_share(household_per_capita, 0.10),
+        "person_top_10pct_reserve_share": top_share(person_per_capita, 0.10),
+        "household_total_top_10pct_reserve_share": top_share(household_totals, 0.10),
+        "mean_reserve_per_person": (
+            float(np.mean(household_per_capita)) if household_per_capita else 0.0
+        ),
+        "population_weighted_mean_reserve_per_person": (
+            float(sum(household_totals) / population) if population else 0.0
+        ),
+    }
 
 
 def run_one(cfg, seed):
@@ -442,18 +513,14 @@ def run_one(cfg, seed):
                                                   * people_count)
                     yearly_surplus.append(h["store"] / people_count)
 
-        # Wealth proxy is the household's end-of-year food reserve per member.
-        household_reserves = []
-        for h in pop.households.values():
-            if h["members"]:
-                household_reserves.append(h["store"] / len(h["members"]))
+        # Reserve inequality is reported at distinct household and person units.
+        # The legacy household metrics retain their original definitions.
+        reserve_metrics = reserve_distribution_metrics(pop)
         rows.append({
             "run_seed": seed, "year": year,
             "population": pop.population_size(),
             "households": len(pop.households),
-            "household_reserve_gini": gini(household_reserves),
-            "mean_reserve_per_person": float(np.mean(household_reserves)) if household_reserves else 0,
-            "top_10pct_reserve_share": top_share(household_reserves, 0.10),
+            **reserve_metrics,
             "food_insecurity_rate": float(np.mean(yearly_food_insecurity)) if yearly_food_insecurity else 0,
             "mean_post_consumption_reserve_per_person": float(np.mean(yearly_surplus)) if yearly_surplus else 0,
             "sanction_events": yearly_sanctions,
@@ -464,8 +531,14 @@ def run_one(cfg, seed):
             "overflow_added_cumulative": float(pop.overflow_stock + pop.overflow_spoiled_total),
             "overflow_spoiled_cumulative": float(pop.overflow_spoiled_total)
         })
-        # Demographic update occurs after the year's resource economy.
-        pop.update_demography()
+        # Demographic update follows the year's economic measurements.
+        # Existing annual outcomes remain pre-update; these added fields describe
+        # the transition that takes the population into the following year.
+        demographic_flows = pop.update_demography()
+        # Test doubles and compatible Population subclasses may retain the
+        # historical no-return contract; only attach diagnostics when supplied.
+        if demographic_flows is not None:
+            rows[-1].update(demographic_flows)
         # Refresh camp assignment after household extinctions/new households.
         camps = assign_camps(pop, cfg, rng)
     return pd.DataFrame(rows)
