@@ -3,7 +3,7 @@
 **Release type:** Scientific-modeling release  
 **Starting point:** V2.0.5 engineering branch, preserving the V2.0.4 scientific model  
 **Working branch:** `work/v2.0.6-scientific-review`  
-**Status:** Research agenda active. Reserve measurement merged in PR #11; demographic transition diagnostics are under review in PR #12. No demographic or resource-allocation mechanism changes have been approved.
+**Status:** Scientific review completed; release candidate PR #18 is open against `main`. Reserve measurement (PR #11), demographic transition diagnostics (PR #12), and the long-horizon study (PR #15) are merged into `work/v2.0.6`. No demographic or resource-allocation mechanism changes have been approved.
 
 ## 1. Purpose and boundaries
 
@@ -151,9 +151,9 @@ This order avoids changing the model before determining whether the current conc
 ## 5. Scope and status
 
 - V2.0.4 remains frozen and unchanged.
-- V2.0.5 remains an engineering-only release candidate; its engineering work does not change scientific semantics.
+- V2.0.5 is the released engineering-only baseline; its engineering work does not change scientific semantics.
 - This document is a research agenda, not approval to implement every candidate mechanism.
-- No V2.0.6 model code or scientific mechanism has yet been changed.
+- V2.0.6 source changes are limited to additional measurements and demographic diagnostics; no scientific demographic or resource-allocation mechanism has been changed.
 - The broader V3 programme remains separate.
 
 
@@ -179,6 +179,6 @@ PR #12 adds annual transition fields that distinguish natural demographic events
 
 The existing annual economic observations remain pre-demographic-update. The new `demographic_*` fields describe the transition that follows those observations and moves the population into the next year. This distinction is essential when analysing long-run trajectories.
 
-No mortality or birth probabilities, age rules, regulator rules, transition ordering, or random-number calls are changed. Initial CI identified a compatibility issue with test doubles that intentionally return no value from `update_demography()`; this was corrected by attaching transition fields only when a mapping is returned. Corrected PR CI run #50596855211 passed: 237 tests, compilation, and coverage upload; the measured five production modules retained 100% line and branch coverage. PR #12 remains open for review and has not been merged.
+No mortality or birth probabilities, age rules, regulator rules, transition ordering, or random-number calls are changed. Initial CI identified a compatibility issue with test doubles that intentionally return no value from `update_demography()`; this was corrected by attaching transition fields only when a mapping is returned. Corrected PR CI run #50596855211 passed: 237 tests, compilation, and coverage upload; the measured five production modules retained 100% line and branch coverage. PR #12 was merged into `work/v2.0.6` as commit `ca3c94df704394b65daf939a4931ce757bcdb0e6`; its corrected CI passed 237 tests, compilation and coverage upload. PR #6 subsequently merged the completed scientific review documentation as commit `24fd94c7913a8082b17018e6f2596035e1926c3c`.
 
 The next scientific analysis should use the combined reserve and demographic measurements to quantify regulator dependence and household consolidation before any mechanism change is proposed.
