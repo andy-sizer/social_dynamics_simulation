@@ -318,6 +318,44 @@ def season_supply(cfg, rng):
     return cfg.resource_abundance * shock
 
 
+def reserve_distribution_metrics(pop):
+    """Return distinct household- and person-level reserve inequality measures.
+
+    Person-level values assign each household member that household's
+    end-of-year reserve per member. Household-total values measure the
+    concentration of total custodial reserves across households. These are
+    separate descriptive measures, not interchangeable wealth measures.
+    """
+    household_per_capita = []
+    household_totals = []
+    person_per_capita = []
+    for household in pop.households.values():
+        members = household["members"]
+        if not members:
+            continue
+        total = float(household["store"])
+        per_capita = total / len(members)
+        household_per_capita.append(per_capita)
+        household_totals.append(total)
+        person_per_capita.extend([per_capita] * len(members))
+
+    population = pop.population_size()
+    return {
+        "household_reserve_gini": gini(household_per_capita),
+        "person_reserve_gini": gini(person_per_capita),
+        "household_total_reserve_gini": gini(household_totals),
+        "top_10pct_reserve_share": top_share(household_per_capita, 0.10),
+        "person_top_10pct_reserve_share": top_share(person_per_capita, 0.10),
+        "household_total_top_10pct_reserve_share": top_share(household_totals, 0.10),
+        "mean_reserve_per_person": (
+            float(np.mean(household_per_capita)) if household_per_capita else 0.0
+        ),
+        "population_weighted_mean_reserve_per_person": (
+            float(sum(household_totals) / population) if population else 0.0
+        ),
+    }
+
+
 def run_one(cfg, seed):
     validate_config(cfg)
     require_integer("seed", seed, minimum=0)
@@ -442,18 +480,14 @@ def run_one(cfg, seed):
                                                   * people_count)
                     yearly_surplus.append(h["store"] / people_count)
 
-        # Wealth proxy is the household's end-of-year food reserve per member.
-        household_reserves = []
-        for h in pop.households.values():
-            if h["members"]:
-                household_reserves.append(h["store"] / len(h["members"]))
+        # Reserve inequality is reported at distinct household and person units.
+        # The legacy household metrics retain their original definitions.
+        reserve_metrics = reserve_distribution_metrics(pop)
         rows.append({
             "run_seed": seed, "year": year,
             "population": pop.population_size(),
             "households": len(pop.households),
-            "household_reserve_gini": gini(household_reserves),
-            "mean_reserve_per_person": float(np.mean(household_reserves)) if household_reserves else 0,
-            "top_10pct_reserve_share": top_share(household_reserves, 0.10),
+            **reserve_metrics,
             "food_insecurity_rate": float(np.mean(yearly_food_insecurity)) if yearly_food_insecurity else 0,
             "mean_post_consumption_reserve_per_person": float(np.mean(yearly_surplus)) if yearly_surplus else 0,
             "sanction_events": yearly_sanctions,
