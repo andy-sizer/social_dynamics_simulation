@@ -210,3 +210,38 @@ def test_interaction_output_is_explicitly_exploratory():
     import pandas as pd
     frame = pd.DataFrame([{"interpretation": "exploratory_screening_only_aliasing_not_resolved"}])
     assert frame.iloc[0]["interpretation"].startswith("exploratory_screening_only")
+
+
+
+def test_reserve_distribution_metrics_distinguish_household_and_person_weights():
+    cfg = MODEL.Config(population=5, households=2, camps=1, years=1,
+                       target_population=5)
+    pop = MODEL.Population(cfg, np.random.default_rng(11))
+    household_ids = list(pop.households)
+    # Initial household sizes are 3 and 2. Per-capita reserves are 1 and 4.
+    pop.households[household_ids[0]]["store"] = 3.0
+    pop.households[household_ids[1]]["store"] = 8.0
+
+    metrics = MODEL.reserve_distribution_metrics(pop)
+
+    assert metrics["household_reserve_gini"] == pytest.approx(MODEL.gini([1.0, 4.0]))
+    assert metrics["person_reserve_gini"] == pytest.approx(MODEL.gini([1.0, 1.0, 1.0, 4.0, 4.0]))
+    assert metrics["household_total_reserve_gini"] == pytest.approx(MODEL.gini([3.0, 8.0]))
+    assert metrics["population_weighted_mean_reserve_per_person"] == pytest.approx(11.0 / 5.0)
+    assert metrics["household_reserve_gini"] != metrics["person_reserve_gini"]
+
+
+def test_reserve_distribution_metrics_empty_population_are_zero():
+    cfg = MODEL.Config(population=2, households=1, camps=1, years=1,
+                       target_population=2)
+    pop = MODEL.Population(cfg, np.random.default_rng(12))
+    for person_id in list(pop.people):
+        pop.people.pop(person_id)
+    pop.households[next(iter(pop.households))]["members"].clear()
+
+    metrics = MODEL.reserve_distribution_metrics(pop)
+
+    assert metrics["household_reserve_gini"] == 0.0
+    assert metrics["person_reserve_gini"] == 0.0
+    assert metrics["household_total_reserve_gini"] == 0.0
+    assert metrics["population_weighted_mean_reserve_per_person"] == 0.0
