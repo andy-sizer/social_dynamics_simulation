@@ -1,0 +1,90 @@
+# Social Dynamics Simulation V3 — Decision and Requirements Register
+
+**Document ID:** V3-DEC-REG-001  
+**Version:** 1.1  
+**Issue date:** 18 December 2026  
+**Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
+**Location:** `V3/doc/00 Document Register/`  
+**Format:** Markdown (authoritative)
+
+## 1. Purpose and rules
+
+This register is the authoritative ledger for V3 decisions and requirements. It is separate from V3-DOC-007, which controls the wider document inventory, dependencies, publication process, and project-wide document status.
+
+A record is not accepted merely because it appears in a prior assistant-generated draft. Each entry must have a traceable user decision or approved project source. Where exact wording or provenance cannot be recovered, the entry is explicitly qualified. Unknown details remain unknown; they are not filled by inference.
+
+### Status vocabulary
+
+- **CONFIRMED** — explicitly accepted or instructed by the user.
+- **ACCEPTED / IMPLEMENTATION PENDING** — requirement accepted; code/tests not yet verified.
+- **PROPOSED** — suggested, not accepted.
+- **UNRESOLVED** — requires a decision or evidence.
+- **SUPERSEDED** — replaced by a later decision; retained for history.
+- **REJECTED** — explicitly declined.
+- **UNVERIFIED** — prior record indicates a decision may exist, but its source wording or provenance is insufficient to certify it.
+
+## 2. Confirmed decisions and requirements
+
+| ID | Date | Decision / requirement | Status | Rationale and consequences | Source / provenance | Affected documents |
+|---|---|---|---|---|---|---|
+| PROJ-NAME-001 | 18 Dec 2026 | Use **Social Dynamics Simulation** as the sole current project name. Remove former project-title wording from current administrative and descriptive material. Preserve historical source/code content only where changing it would corrupt provenance; describe such material neutrally as an earlier or historical archive. | CONFIRMED | Prevents inconsistent naming while preserving historical provenance. | Explicit user instruction, 18 Dec 2026; entered in project structure record. | PROJECT_STRUCTURE.md; V3-DOC-007; all current project documentation and metadata |
+| V3-ORG-001 | 17 Dec 2026 | Keep V1, V2, and V3 under one `/social dynamics/` project root. | CONFIRMED | Maintains one project identity while preserving separate version lines. | Explicit project organisation decision, 17 Dec 2026. | PROJECT_STRUCTURE.md; folder structure; V3-DOC-007 |
+| V3-ORG-002 | 17 Dec 2026 | Use `doc/` as the V3 documentation directory. | CONFIRMED | Concise, conventional documentation directory. | Explicit user decision, 17 Dec 2026. | V3 folder structure; V3-DOC-007 |
+| V3-ORG-003 | 17 Dec 2026 | Use `src/` as the V3 source-code directory. | CONFIRMED | Keeps source code separate from documentation. | Explicit user decision, 17 Dec 2026. | V3 folder structure; V3-DOC-007 |
+| V3-DOC-001 | 17 Dec 2026 | Markdown is the authoritative documentation format for V3. DOCX and PDF may be generated as optional derivatives; RTF is not the master format. | CONFIRMED | Keeps documentation portable, diffable, and suitable for version control. | Explicit user approval, 17 Dec 2026. | V3-DOC-007; all V3 documentation |
+| PROJ-REPO-001 | 18 Dec 2026 | Adopt the language-neutral GitHub repository layout in `REPOSITORY_ARCHITECTURE.md`. Start with Python; reserve Rust and Julia placeholders rather than creating premature implementations. Apply five principles: (1) one scientific specification, multiple implementations; (2) shared conformance tests; (3) performance benchmarking separate from scientific correctness; (4) language-specific dependency management; (5) add languages only when justified by profiling, deployment needs, or clear scientific/computational benefit. Keep scientific model releases distinct from language-specific implementation releases. | CONFIRMED | Organises the repository around the model rather than one language, supports future implementation comparison, and avoids premature parallel maintenance. GitHub is the authoritative home for source code, research documentation and project decisions. The ChatGPT Library is a transitional archive during the V2.0.7 migration. | Explicit user approval, 18 Dec 2026, in the GitHub migration and repository architecture discussion. | `REPOSITORY_ARCHITECTURE.md`; `PROJECT_STRUCTURE.md`; V2/V3 software governance; GitHub README and repository layout |
+| LOC-01 | 16 Dec 2026 | Give each Individual an independent `Individual.location_id`, distinct from `Household.location_id` (usual/registered location) and `Camp.location_id` (current camp). The three locations may differ during travel, hunting, trade, visits, and other movement. Require LOC01–LOC08 tests. | ACCEPTED / IMPLEMENTATION PENDING | Prevents individual movement from being incorrectly constrained to household or camp location. Implementation and tests must be demonstrated before completion is claimed. | Accepted 16 Dec 2026; recovered project decision summary. Original detailed text should be retained if recovered. | V3 architecture, entity/location model, API contracts, tests, research protocol |
+| API-01 | 16 Dec 2026 (accepted requirement; exact original timestamp to be verified) | Every public module interface must have a contract and automated tests covering validation, outputs, state changes, errors, resource accounting, event recording, and seeded reproducibility. | ACCEPTED / IMPLEMENTATION PENDING | Makes module behaviour explicit and testable; all public interfaces must satisfy the contract before release. | Recovered project decision summary; detailed wording should be checked against original source record. | Architecture/module specifications, source interfaces, test suite, release gates |
+| G11 | 16 Dec 2026 | G11 is a mandatory Phase 1 release gate. API-01 and G11 are mandatory; implementation and tests remain outstanding until verified. | ACCEPTED / IMPLEMENTATION PENDING | Prevents Phase 1 acceptance without the required interface contracts and release controls. Full original G11 wording must be recovered before detailed subcriteria are asserted. | Accepted 16 Dec 2026; recovered project decision summary. | Phase 1 plan, validation/test plan, release governance, V3-DOC-007 |
+| EXP-01 | 17 Dec 2026 (exact decision date to be checked against source conversation) | Use multifactorial factorial or fractional-factorial experiments to estimate main effects and interactions. One-factor-at-a-time experiments alone are insufficient for the main sensitivity programme. | CONFIRMED PROJECT REQUIREMENT | Enables interaction analysis and avoids interpreting isolated one-factor effects as a complete sensitivity assessment. | Explicit correction and acceptance in V3 experimental programme discussions. | Scientific protocol, parameter register, sensitivity runner, analysis plan |
+| EXP-02 | 17 Dec 2026 (exact decision date to be checked against source conversation) | Study resource abundance jointly with interacting factors where implemented, including predictability, heterogeneity/concentration, monopolizability, mobility, and storage-related conditions. | CONFIRMED DESIGN REQUIREMENT | Resource abundance cannot be interpreted independently of ecological and social conditions that alter access, concentration, and buffering. | Explicit project experimental-design requirement. Factor implementation must be checked before scheduling runs. | Scientific protocol, parameter register, experimental runner, analysis |
+| PRES-01 | 16–17 Dec 2026 (exact initial acceptance date to be verified) | Preserve V1 and V2 as distinct version histories; develop V3 separately. Do not silently alter or overwrite V1/V2 material during V3 work. | CONFIRMED | Protects reproducibility, provenance, and comparability across model generations. | Explicit project constraint, repeatedly confirmed in project discussions. | Project structure, source control, archive policy, V3-DOC-007 |
+
+## 3. Explicitly not accepted / not yet established
+
+The following topics have appeared in planning discussions, but the recovered record does not establish formal acceptance as implemented V3 mechanisms. They must not be recorded as confirmed design decisions until the original decision or a new explicit approval is available.
+
+| Topic | Current status | Rule |
+|---|---|---|
+| Disaster mechanisms such as famine, earthquake, drought, epidemic, or other shocks | UNRESOLVED as a V3 implementation decision | Treat as research/scenario proposals until separately specified and accepted. A sensitivity runner cannot simulate mechanisms absent from the model. |
+| Demographic mechanisms including births, deaths, disease, warfare, and migration | Proposed design scope; exact acceptance status not verified here | Do not claim implemented or fully approved from this register alone. |
+| Interest groups, knowledge transmission, private productive property, inheritance, geography, trade, money, wheel, domestication, slavery, or caste | Research/design topics; acceptance status must be checked individually | Keep as proposals or research questions unless a source decision is located. |
+| Any additional entries referred to in an unpublished V3-DOC-007 v0.3 draft as “nine V3 design decisions” | UNVERIFIED | Exact nine identifiers and source wording were not recovered. No guessed entries are inserted. |
+
+## 4. Required fields for every future entry
+
+Every new decision or requirement must include:
+
+1. Unique stable ID.
+2. Decision date (and acceptance date if different).
+3. Exact decision or requirement wording.
+4. Status using the vocabulary in Section 1.
+5. Rationale and expected consequences.
+6. Source conversation, user instruction, approved document, or evidence reference.
+7. Affected documents, modules, interfaces, tests, and experiments.
+8. Implementation status and verification evidence, where applicable.
+9. Supersedes / superseded-by links, if applicable.
+10. Register update date and editor/change record.
+
+If any required provenance field is unavailable, record `UNVERIFIED` and leave the matter open. Never invent a date, rationale, source, or acceptance.
+
+## 5. Change log
+
+| Version | Date | Change |
+|---|---|---|
+| 1.1 | 18 Dec 2026 | Adds confirmed project-wide decision PROJ-REPO-001 for the GitHub multi-implementation repository architecture. |
+| 1.0 | 18 Dec 2026 | First Library-published authoritative ledger. Carries forward confirmed decisions and requirements supported by recovered project records; explicitly quarantines unverified or merely proposed topics. |
+
+## 6. Open register-maintenance actions
+
+| Action ID | Action | Status |
+|---|---|---|
+| REG-ACT-001 | Recover original decision records for any additional decisions previously described as the “nine V3 design decisions”; add only after exact provenance is verified. | OPEN |
+| REG-ACT-002 | Recover exact original API-01 and G11 wording and attach source references. | OPEN |
+| REG-ACT-003 | Verify exact acceptance dates for EXP-01, EXP-02, and PRES-01 against source conversations. | OPEN |
+| REG-ACT-004 | For each proposed V3 mechanism, record a separate accepted/rejected/unresolved decision before implementation. | OPEN |
+| REG-ACT-005 | Update V3-DOC-007 and affected technical documents whenever this register changes. | CONTINUOUS |
+
+## 7. Git migration addendum — 20 December 2026
+
+This Git copy is the canonical controlled decision ledger under the V2.0.7 documentation-governance workstream. The Library copy is retained as historical provenance and is not to be independently edited. Any prior statement that the Library remains authoritative for research and project decisions is superseded.
