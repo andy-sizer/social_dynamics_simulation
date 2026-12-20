@@ -19,5 +19,8 @@ The repository is the authoritative, version-controlled home for project documen
 - [Geography, terrain and water](research-direction/GEOGRAPHY_TERRAIN_AND_WATER_DESIGN_NOTE.md)
 - [V3 design sequence context](research-direction/V3_DESIGN_SEQUENCE_CONTEXT.md)
 
+## Historical version archives
+- [V2.0.4 project-management control archive](archive/v2.0.4/project-management/README.md)
+
 ## Existing technical documentation
 Scientific specifications, architecture, API contracts, testing, experiments and technical release notes are organised in their respective subdirectories.
