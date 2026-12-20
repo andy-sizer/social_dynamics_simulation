@@ -111,4 +111,4 @@ This archive is intentionally historical: old statements about Library publicati
 
 - PR #19 merged to main at `124402264d8f40beb84e1371e3eab715e072c984` (first governance and research-document migration).
 - PR #20 merged to main at `70e57826bb34fe915f0228caa2049772251fcc82` (V3 master register and decision ledger).
-- PR #21 is the V2.0.4 historical project-control archive and is pending review at the time of this inventory update.
+- PR #21, the V2.0.4 historical project-control archive, is merged at `9379b75608d382439193b34490f05a2912214a80`.
