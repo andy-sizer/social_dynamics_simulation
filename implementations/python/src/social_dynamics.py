@@ -535,7 +535,10 @@ def run_one(cfg, seed):
         # Existing annual outcomes remain pre-update; these added fields describe
         # the transition that takes the population into the following year.
         demographic_flows = pop.update_demography()
-        rows[-1].update(demographic_flows)
+        # Test doubles and compatible Population subclasses may retain the
+        # historical no-return contract; only attach diagnostics when supplied.
+        if demographic_flows is not None:
+            rows[-1].update(demographic_flows)
         # Refresh camp assignment after household extinctions/new households.
         camps = assign_camps(pop, cfg, rng)
     return pd.DataFrame(rows)
