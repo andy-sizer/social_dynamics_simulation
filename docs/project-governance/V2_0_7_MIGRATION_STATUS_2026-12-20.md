@@ -2,13 +2,13 @@
 
 **Date:** 20 December 2026  
 **Workstream:** V2.0.7 documentation governance and migration  
-**Status:** In progress. Nine migration PRs (#19–#27) are merged. All 115 Library files have a first-pass disposition; selected content comparisons and historical record migrations are complete. Full content/provenance/checksum reconciliation remains outstanding.
+**Status:** In progress. Ten migration PRs (#19–#28) are merged; an archival source-code batch is prepared for PR #29. All 115 Library files have a first-pass disposition; selected content comparisons and historical record migrations are complete. Full content/provenance/checksum reconciliation remains outstanding.
 
 ## Verified repository state
 
 - Repository: `andy-sizer/social_dynamics_simulation`
 - Default branch: `main`
-- Main commit after PR #27: `a3ff30be10b53f82bec3dfe8a662cf2e95ea29d4`
+- Main commit after PR #28: `d1b359aeec46885f46baabe7f30ff89a11a51382`
 - Current Git tree snapshot: 129 entries, including 93 file blobs.
 - V2.0.6 remains frozen. No model source changes have been made as part of V2.0.7.
 
@@ -25,6 +25,7 @@
 | #25 | First-pass path-by-path disposition for all 115 Library files | `d0758f2b49cafe95f7e99464ca5de00fde818e3a` |
 | #26 | Reconciled project architecture, project structure/document control and historical V2.0.4 status snapshot | `43fac089de00dc659552ddb56dfefee011a75065` |
 | #27 | Migration status/inventory updated through PR #26 | `a3ff30be10b53f82bec3dfe8a662cf2e95ea29d4` |
+| #28 | V2.0.3 test report and V2.0.5 readiness/version-control records archived | `d1b359aeec46885f46baabe7f30ff89a11a51382` |
 
 ## Library inventory and disposition
 
@@ -46,6 +47,10 @@ The file-by-file first-pass disposition is in `docs/project-governance/LIBRARY_F
 
 Historical status documents are explicitly marked as snapshots; they do not override current Git tags, releases or controlled records.
 
+## Historical Python source archive in progress
+
+The 11 Library Python entries have been read and exact-text compared. They contain 8 unique contents; three reviewed-model copies and two sensitivity-runner copies are exact duplicates. The eight unique files are being preserved under `historical-source/` with original Library paths and duplicate aliases recorded in a manifest. This is archival only; no old source is active or executed.
+
 ## Remaining work
 
 1. Complete content-level comparison of the remaining Markdown records, particularly V2.0.3/V2.0.4 status, GitHub capability and transfer-procedure records.
@@ -57,7 +62,7 @@ Historical status documents are explicitly marked as snapshots; they do not over
 
 ## CI and test claims
 
-PRs #19–#27 were documentation-only. The Python CI workflow is path-filtered, so no Python tests are claimed for these changes. V2.0.6's separately verified release checks remain recorded in the release completion record.
+PRs #19–#28 were documentation/archive-only. The Python CI workflow is path-filtered, so no Python tests are claimed for these changes. V2.0.6's separately verified release checks remain recorded in the release completion record.
 
 ## Release boundary
 
