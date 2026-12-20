@@ -42,3 +42,16 @@ The preliminary experiment used five replicates per OA row. The full screening a
 ## Scope
 
 No disaster mechanisms were introduced. V2.0.3 and earlier releases were not modified by the V2.0.4 work.
+
+
+## Hosted GitHub Actions verification — 19 December 2026
+
+The local test result above is distinct from the repository-side CI execution. After the V2.0.4 source files were committed, GitHub Actions Python CI run #21 completed successfully:
+
+- Run ID: `50480521370`
+- Source commit: `d3ebb969217053bf687b088a3d8922b407306274`
+- Workflow: Python CI
+- Conclusion: **success**
+- Run: https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50480521370
+
+The workflow installed the declared requirements, ran `python -m pytest -q tests` with `PYTHONPATH=src`, and compiled `src` and `tests` using `compileall`. This is hosted software verification; it does not rerun or replace the three scientific experiment programmes described above.
