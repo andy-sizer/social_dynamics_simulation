@@ -23,6 +23,9 @@ The repository is the authoritative, version-controlled home for project documen
 - [Geography, terrain and water](research-direction/GEOGRAPHY_TERRAIN_AND_WATER_DESIGN_NOTE.md)
 - [V3 design sequence context](research-direction/V3_DESIGN_SEQUENCE_CONTEXT.md)
 
+## Historical source archives
+- [Legacy Python source archive and duplicate manifest](../historical-source/README.md)
+
 ## Historical version archives
 - [V2.0.3 test report archive](archive/v2.0.3/TEST_REPORT_V2_0_3_LIBRARY_SNAPSHOT.md)
 - [V2.0.4 project-management control archive](archive/v2.0.4/project-management/README.md)
