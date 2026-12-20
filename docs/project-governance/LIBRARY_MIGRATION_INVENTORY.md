@@ -120,7 +120,7 @@ The recursive Library listing has been repeated directly against `/social dynami
 
 ### Verified Git state
 
-The current repository tree on `main` contains 124 tracked blobs. Main is at `f052a694cb5d536274139c71b3fedd1f3c89916f`. The following migration PRs are all merged:
+The current repository tree on `main` contains 90 tracked files (124 total tree entries). Main is at `f052a694cb5d536274139c71b3fedd1f3c89916f`. The following migration PRs are all merged:
 
 - PR #19 — initial documentation governance, research direction and corrected V2.0.6 release record; merge `124402264d8f40beb84e1371e3eab715e072c984`.
 - PR #20 — V3 master document register and decision/requirements ledger; merge `70e57826bb34fe915f0228caa2049772251fcc82`.
@@ -149,3 +149,11 @@ The earlier text above describing PR #20 and the archive as a "follow-on branch"
 6. Decide whether large datasets belong in Git, Git LFS, or GitHub release artifacts after measuring size and duplication.
 
 **Current conclusion:** the Git migration has made meaningful progress and all four migration PRs are merged, but the Library is not yet fully reconciled. Do not describe the migration as complete or retire/delete the Library.
+
+
+## Additional verified migration work — PRs #23 and #24
+
+- PR #23 merged at `eb89a08e44f38c46adb7310f4d010693d121a77c`: corrected migration progress/inventory, recorded PR #22 completion and removed obsolete pending work.
+- PR #24 merged at `40b95b0342fef414681fd162deea04141377e781`: added the mandatory Git branch-synchronisation policy and preserved the demographic-regulation level concern as a provisional research note.
+- The recursive Git tree contains 124 entries in total, of which 90 are tracked file blobs; the earlier statement that there were 124 tracked blobs was a counting error and is superseded by this correction.
+- A first-pass, path-by-path disposition of all 115 Library files is now recorded in `docs/project-governance/LIBRARY_FILE_DISPOSITION_REGISTER.md`. This is not yet content/hash equivalence proof; pending items remain explicitly marked.
