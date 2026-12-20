@@ -76,7 +76,7 @@
 | `/social dynamics/V2/V2.0.1/source_bundle_contents/social_dynamics_v2_0_1.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
 | `/social dynamics/V2/V2.0.3/Social_Dynamics_V2_0_3_source_package.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
 | `/social dynamics/V2/V2.0.4/Social_Dynamics_V2_0_4_source_package.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
-| `/social dynamics/V2/V2.0.3/TEST_REPORT_V2_0_3.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.3/TEST_REPORT_V2_0_3.md` | text/markdown | Preserved verbatim as a dated historical test-report snapshot in `docs/archive/v2.0.3/`. |
 | `/social dynamics/V2/V2.0.4/TEST_REPORT_V2_0_4.md` | text/markdown | Likely Git counterpart or related release documentation exists; verify content/version correspondence before closing. |
 | `/social dynamics/V2/V2.0.1/source_bundle_contents/test_v2_0_1_resource_accounting.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
 | `/social dynamics/V2/V2.0.1/source_bundle_contents/V2_0_1_APPROVED_CORRECTION_SCOPE_2026-12-17.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
@@ -97,8 +97,8 @@
 | `/social dynamics/V2/V2.0.4/V2_0_4_REPOSITORY_BASELINE_EXECUTION_STATUS_2026-12-18.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
 | `/social dynamics/V2/V2.0.4/V2_0_4_REPOSITORY_BASELINE_EXECUTION_STATUS_2026-12-19.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
 | `/social dynamics/V2/V2.0.4/V2_0_4_REPOSITORY_RELEASE_STATUS_2026-12-19.md` | text/markdown | Full Library snapshot preserved in `docs/archive/v2.0.4/project-management/V2_0_4_REPOSITORY_RELEASE_STATUS_2026-12-19_LIBRARY_SNAPSHOT.md`; its pending-tag claims are historical and superseded. |
-| `/social dynamics/V2/V2.0.5/V2_0_5_PRE_DEVELOPMENT_READINESS.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
-| `/social dynamics/V2/V2.0.4/V2_0_5_VERSION_CONTROL_DECISION_2026-12-18.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.5/V2_0_5_PRE_DEVELOPMENT_READINESS.md` | text/markdown | Preserved verbatim as a dated historical snapshot in `docs/archive/v2.0.5/`; readiness/tag-pending statements are superseded. |
+| `/social dynamics/V2/V2.0.4/V2_0_5_VERSION_CONTROL_DECISION_2026-12-18.md` | text/markdown | Preserved verbatim as a dated historical snapshot in `docs/archive/v2.0.5/`; its V2.0.4 tag-pending status is superseded. |
 | `/social dynamics/V2/V2.0.6/V2_0_6_DEVELOPMENT_STATUS_2026-12-20.md` | text/markdown | Historical status/incident record; superseded by final release state. Preserve only as dated archive if needed; do not use as current status. |
 | `/social dynamics/V2/V2.0.6/V2_0_6_DEVELOPMENT_STATUS_UPDATE_2026-12-20.md` | text/markdown | Historical status/incident record; superseded by final release state. Preserve only as dated archive if needed; do not use as current status. |
 | `/social dynamics/V2/V2.0.6/V2_0_6_GIT_WORKFLOW_CORRECTION_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
@@ -160,3 +160,14 @@ Selected same-name comparisons were performed against Library file contents and 
 - V2.0.6 long-horizon scientific review: the Git version is substantially expanded. The Library version's key findings are retained within the more detailed Git review; no model change is implied.
 
 These are selected content comparisons, not yet a full line-by-line audit of every Markdown record.
+
+
+## Additional historical records archived — PR #28
+
+The following source records were preserved verbatim in Git with archive headers identifying them as historical snapshots:
+
+- V2.0.5 pre-development readiness (19 December 2026); its pending tag/branch and readiness statements are superseded by later releases.
+- V2.0.5 version-control decision (18 December 2026); preserves the approved freeze/version boundary and the then-current baseline plan, while marking old repository-status claims as historical.
+- V2.0.3 test report (18 December 2026); retained as historical verification evidence.
+
+The archive preserves provenance without treating outdated status statements as current.
