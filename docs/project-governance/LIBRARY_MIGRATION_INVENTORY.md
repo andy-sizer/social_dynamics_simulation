@@ -165,3 +165,9 @@ The earlier text above describing PR #20 and the archive as a "follow-on branch"
 - PR #26 merged at `43fac089de00dc659552ddb56dfefee011a75065`: reconciled repository architecture and document-control authority, migrated the project-structure rules, preserved the full V2.0.4 19 December repository-status Library snapshot as a historical archive, and refined selected file dispositions.
 - Direct content comparisons found that several same-name records are not byte-identical. The Git V3 registers and V2.0.6 scientific review are expanded/reconciled versions; the older Library authority statements are superseded. The repository architecture was expanded to retain the original five principles while reflecting the actual Git structure and Git's canonical authority.
 - At main `43fac089de00dc659552ddb56dfefee011a75065`, the recursive Git tree contains 129 entries, including 93 tracked file blobs. This count will change as migration documents are added; it is a snapshot, not a migration completion metric.
+
+
+## Verified work through PR #27
+
+- PR #27 merged at `a3ff30be10b53f82bec3dfe8a662cf2e95ea29d4`: migration progress record updated through PR #26, including the first-pass file register and current tree count.
+- PR #28 is the next archival batch: three substantive historical records from V2.0.3 and V2.0.5 are preserved verbatim with clear supersession labels.
