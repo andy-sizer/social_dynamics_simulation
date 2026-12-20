@@ -2,14 +2,14 @@
 
 **Date:** 20 December 2026  
 **Workstream:** V2.0.7 documentation governance and migration  
-**Status:** In progress. Four migration PRs are merged; path-by-path reconciliation of the 151-entry Library remains outstanding.
+**Status:** In progress. Six migration PRs are merged; a first-pass file-by-file disposition now covers all 115 Library files. Content, provenance and checksum verification remain incomplete.
 
 ## Verified repository state
 
 - Repository: `andy-sizer/social_dynamics_simulation`
 - Default branch: `main`
-- Current main commit at this update: `f052a694cb5d536274139c71b3fedd1f3c89916f`
-- V2.0.6 release baseline remains frozen. No model source changes have been made as part of the V2.0.7 documentation migration.
+- Main commit after PR #24: `40b95b0342fef414681fd162deea04141377e781`
+- V2.0.6 release baseline remains frozen. No model source changes have been made as part of V2.0.7.
 
 ## Completed and merged migration PRs
 
@@ -18,41 +18,50 @@
 | #19 | Documentation governance, initial inventory, current research/design records and corrected V2.0.6 release completion record | `124402264d8f40beb84e1371e3eab715e072c984` |
 | #20 | V3 master document register and decision/requirements ledger | `70e57826bb34fe915f0228caa2049772251fcc82` |
 | #21 | V2.0.4 historical project-management control archive (13 records plus index) | `9379b75608d382439193b34490f05a2912214a80` |
-| #22 | Migration inventory/progress correction | merged; current main `f052a694cb5d536274139c71b3fedd1f3c89916f` |
+| #22 | Migration inventory/progress correction | merged before PR #23 |
+| #23 | Corrected inventory/progress, verified PR #22 history and Library/Git scope | `eb89a08e44f38c46adb7310f4d010693d121a77c` |
+| #24 | Mandatory branch-synchronisation policy and demographic-regulation design note | `40b95b0342fef414681fd162deea04141377e781` |
 
-All four PRs are merged. There is no remaining PR #21 review/merge task.
+All six PRs are merged. The mandatory workflow policy is now documented: fetch/pull the latest target branch before PR/merge, resolve conflicts, run relevant checks, and re-check the target immediately before merging.
 
-## Library inventory
+## Library inventory and first-pass disposition
 
-A fresh recursive listing of `/social dynamics` returned 151 entries: 36 folders and 115 files. File types: 73 Markdown, 11 Python, 10 ZIP, 10 CSV, 5 PNG, 2 JSON, 2 DOCX and 2 TXT.
+A fresh recursive listing returned 151 entries: 36 folders and 115 files. File types: 73 Markdown, 11 Python, 10 ZIP, 10 CSV, 5 PNG, 2 JSON, 2 DOCX and 2 TXT.
 
-The repository tree contains 124 tracked blobs at the current main commit. The count difference is not itself a migration metric: Git includes source, tests and workflows not in the Library, while the Library contains folders, duplicates and historical/binary assets.
+The Git tree API returned 124 total tree entries, comprising 90 tracked file blobs and directory entries. An earlier inventory statement incorrectly described 124 as the number of file blobs; this has been corrected.
 
-## What has been migrated or reconciled
+The new `docs/project-governance/LIBRARY_FILE_DISPOSITION_REGISTER.md` lists all 115 Library file paths and gives each a first-pass disposition. This is a useful audit map, not yet proof of content equivalence. It distinguishes:
+- migrated/consolidated documents;
+- same-name Git counterparts needing content comparison;
+- historical/superseded status records;
+- historical Python sources needing comparison with tags/releases;
+- data and binary assets needing content inspection and checksums;
+- Markdown records still requiring an explicit canonical destination decision.
+
+## What has been migrated or preserved
 
 - Documentation governance and Git-as-authoritative-source guidance.
 - Current research direction and consolidated group, kinship, household, stability, geography and initial-composition design notes.
 - V3 master document register and decision/requirements ledger.
-- Thirteen V2.0.4 historical project-control records plus an archive index.
-- V2.0.6 release completion record corrected in Git to reflect the published tag/release.
+- Thirteen V2.0.4 historical project-control records plus archive index.
+- Corrected V2.0.6 release completion record in Git.
+- Mandatory branch-synchronisation policy.
+- Provisional demographic-regulation level design note.
 - README and documentation index links.
 
-Existing Git scientific-model records cover the V2.0.6 demographic diagnostics, evidence register, long-horizon study and scientific review. Library versions need content-level comparison before any replacement or duplicate import.
+## Remaining work
+
+1. Complete content-level comparison of all same-name Markdown counterparts and resolve every "pending" Markdown item in the disposition register.
+2. Compare historical Python files against Git tags/releases and retain provenance for any source not recoverable from Git.
+3. Inspect ZIP contents and manifests; compare duplicate CSV/JSON/PNG/DOCX assets by checksums.
+4. Choose storage for large datasets (Git, Git LFS, release assets or retained archive) based on measured size and duplication.
+5. Update the stale Library-side V2.0.6 release-status record if a safe, verified Library write route is available. No Library writes or deletions have been completed.
+6. Keep the Library intact as a transitional archive until reconciliation is complete and retirement is explicitly approved.
 
 ## CI and test claims
 
-The migration PRs were documentation-only. The Python CI workflow is path-filtered, so these PRs did not trigger the Python test suite. No tests are claimed for those documentation-only PRs. V2.0.6's separately verified release checks remain recorded in its release completion document.
-
-## Outstanding work
-
-1. Assign a path-by-path disposition to every one of the 115 Library files.
-2. Compare all remaining Markdown records with the current Git tree; migrate missing authoritative records and archive superseded status notes.
-3. Compare historical Python sources with Git tags/releases to prove recoverability.
-4. Inspect ZIP contents and checksum duplicate candidates, including repeated manifests, CSVs, validation archives and images.
-5. Decide storage for data/binary assets (Git, Git LFS or release assets) based on content, size and duplication.
-6. Update the stale Library-side V2.0.6 release-status record if the Library write path can be safely verified; no Library writes or deletions have been completed.
-7. Keep the Library intact as a transitional archive until reconciliation is complete and retirement is explicitly approved.
+PRs #19–#24 are documentation-only. The Python CI workflow is path-filtered, so no Python tests are claimed for these changes. V2.0.6's separately verified release checks remain recorded in the release completion record.
 
 ## Release boundary
 
-V2.0.7 is the documentation/governance migration workstream. It must not alter the frozen V2.0.6 model. Do not tag or publish V2.0.7 until the migration scope and completion criteria have been met and the final checks are recorded.
+V2.0.7 remains an active documentation/governance migration workstream. Do not tag or publish V2.0.7 until content/provenance reconciliation, binary/data decisions, final checks and release records are complete. V2.0.6 remains unchanged and frozen.
