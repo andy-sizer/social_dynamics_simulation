@@ -1,0 +1,149 @@
+# Library file disposition register — first pass
+
+**Date:** 20 December 2026  
+**Source:** ChatGPT Library `/social dynamics`  
+**Scope:** All 115 files from the recursive listing. This is a path-by-path first-pass disposition, not a checksum/content-equivalence certification.
+
+## Interpretation
+
+- **Migrated/consolidated** means a canonical Git document has been created from the source or its substantive content has been consolidated into a canonical record. It does not imply byte-identical content.
+- **Same-name counterpart** means a Git path with the same basename exists; source content and provenance still need comparison.
+- **Historical/superseded** means the Library record reflects an intermediate status or incident state and must not be copied as current status.
+- **Pending** means no import or deletion is authorised until content, checksums, or archive contents are inspected.
+- No Library item has been deleted or modified.
+
+## File-level register
+
+| Library path | Type | First-pass disposition |
+|---|---|---|
+| `/social dynamics/V2/V2.0.4/01_PROJECT_SCOPE_AND_OBJECTIVES.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.4/02_PROJECT_PLAN_AND_MILESTONES.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.4/03_REQUIREMENTS_AND_TRACEABILITY.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.4/04_EXPERIMENT_PROTOCOL.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.4/05_STATISTICAL_ANALYSIS_PLAN.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.4/06_RISK_AND_ISSUE_REGISTER.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.4/07_CHANGE_AND_CONFIGURATION_CONTROL.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.4/08_TEST_AND_QUALITY_ASSURANCE_PLAN.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.4/09_RELEASE_ACCEPTANCE_AND_SIGNOFF.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.4/10_DOCUMENT_REGISTER_AND_PUBLICATION_MAP.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.4/11_PROVENANCE_AND_EVIDENCE_REGISTER.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.4/12_OUTSTANDING_ACTIONS_AND_LESSONS_LEARNED.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/annual_results.csv` | text/csv | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/baseline_manifest.json` | application/json | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/baseline_validation/baseline_run_2026_12_16/baseline_manifest.json` | application/json | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/baseline_summary.csv` | text/csv | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/baseline_validation/baseline_run_2026_12_16/baseline_summary.csv` | text/csv | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/V2.0.4/GIT_WORKFLOW_CAPABILITY_ASSESSMENT_2026-12-18.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.4/GIT_WORKFLOW_CAPABILITY_ASSESSMENT_2026-12-19.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.4/GITHUB_ACTIONS_SMOKE_TEST_STATUS_2026-12-19.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.4/GITHUB_CONNECTOR_TEST_REPORT_2026-12-19.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.4/GITHUB_FILE_TRANSFER_PROCEDURE_2026-12-19.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_simulation_v1.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v1.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v2.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v2_corrected.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v2_corrected_bundle.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v2_reviewed(1).py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/hunter_gatherer_v2_reviewed.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/V2/model/hunter_gatherer_v2_reviewed.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/inequality_over_generations.png` | image/png | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/paired_scenario_differences.csv` | text/csv | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/PROJECT_STRUCTURE.md` | text/markdown | Likely Git counterpart or related release documentation exists; verify content/version correspondence before closing. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/README_SENSITIVITY_RUNNER.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/validation/validation_archive_2026_12_16/README_SENSITIVITY_RUNNER.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/README_V2_0_1.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.3/README_V2_0_3.md` | text/markdown | Likely Git counterpart or related release documentation exists; verify content/version correspondence before closing. |
+| `/social dynamics/V2/V2.0.4/README_V2_0_4.md` | text/markdown | Likely Git counterpart or related release documentation exists; verify content/version correspondence before closing. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/README_V2_corrected.txt` | text/plain | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/REPOSITORY_ARCHITECTURE.md` | text/markdown | Likely Git counterpart or related release documentation exists; verify content/version correspondence before closing. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/scenario_annual_results.csv` | text/csv | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/scenario_comparisons.csv` | text/csv | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/results/scenario_comparisons.png` | image/png | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/scenario_comparisons.png` | image/png | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/scenario_summary.csv` | text/csv | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/SCIENTIFIC_VALIDATION_PROTOCOL.docx` | application/vnd.openxmlformats-officedocument.wordprocessingml.document | Historical document asset; inspect contents and compare duplicate copies before selecting an archive destination. |
+| `/social dynamics/V2/validation/validation_archive_2026_12_16/SCIENTIFIC_VALIDATION_PROTOCOL.docx` | application/vnd.openxmlformats-officedocument.wordprocessingml.document | Historical document asset; inspect contents and compare duplicate copies before selecting an archive destination. |
+| `/social dynamics/V2/validation/validation_archive_2026_12_16/SCIENTIFIC_VALIDATION_PROTOCOL.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/SCIENTIFIC_VALIDATION_PROTOCOL.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/SCIENTIFIC_VALIDATION_PROTOCOL_AMENDMENT_V2_0_1.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/season_level_results.csv` | text/csv | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/validation/validation_archive_2026_12_16/sensitivity_runner.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/sensitivity_runner.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/sensitivity_runner_v2_0_1.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/meta/SOCIAL_DYNAMICS_RESEARCH_DIRECTION_AND_NEXT_STEPS_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/validation/validation_archive_2026_12_16/Social_Dynamics_Simulation_V2_Validation_Package.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/Social_Dynamics_Simulation_V2_Validation_Package.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/social_dynamics_v2_0_1.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/V2/V2.0.3/Social_Dynamics_V2_0_3_source_package.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/V2.0.4/Social_Dynamics_V2_0_4_source_package.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/V2.0.3/TEST_REPORT_V2_0_3.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.4/TEST_REPORT_V2_0_4.md` | text/markdown | Likely Git counterpart or related release documentation exists; verify content/version correspondence before closing. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/test_v2_0_1_resource_accounting.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/V2_0_1_APPROVED_CORRECTION_SCOPE_2026-12-17.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/V2_0_1_ATTACHMENT_AND_STATIC_REVIEW_STATUS_2026-12-17.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/V2_0_1_SOURCE_INSPECTION_AND_IMPLEMENTATION_STATUS_2026-12-17.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/V2_0_1_SOURCE_RETRIEVAL_STATUS_2026-12-17.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/V2_0_1_SOURCE_RETRIEVAL_STATUS_UPDATE_2026-12-17.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.3/V2_0_3_54_run_verification_evidence.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/V2_0_3_RELEASE_RECOVERY_CONTROL_2026-12-18.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.3/V2_0_3_RELEASE_STATUS_2026-12-18.md` | text/markdown | Likely Git counterpart or related release documentation exists; verify content/version correspondence before closing. |
+| `/social dynamics/V2/V2.0.4/V2_0_4_ANALYSIS_REPORT.md` | text/markdown | Likely Git counterpart or related release documentation exists; verify content/version correspondence before closing. |
+| `/social dynamics/V2/V2.0.4/V2_0_4_DECISION_REGISTER.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.4/V2_0_4_DOCUMENTATION_AUDIT_2026-12-19.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.4/V2_0_4_DOCUMENTATION_PUBLICATION_ADDENDUM_2026-12-18.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.4/V2_0_4_experiment_evidence.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/V2.0.4/V2_0_4_project_management_control_pack.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/V2.0.4/V2_0_4_RELEASE_STATUS_2026-12-18.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.4/V2_0_4_REPOSITORY_BASELINE_EXECUTION_STATUS_2026-12-18.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.4/V2_0_4_REPOSITORY_BASELINE_EXECUTION_STATUS_2026-12-19.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.4/V2_0_4_REPOSITORY_RELEASE_STATUS_2026-12-19.md` | text/markdown | Same-name Git file exists at docs/release-notes/V2_0_4_REPOSITORY_RELEASE_STATUS_2026-12-19.md; content equivalence not yet verified. |
+| `/social dynamics/V2/V2.0.5/V2_0_5_PRE_DEVELOPMENT_READINESS.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.4/V2_0_5_VERSION_CONTROL_DECISION_2026-12-18.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.6/V2_0_6_DEVELOPMENT_STATUS_2026-12-20.md` | text/markdown | Historical status/incident record; superseded by final release state. Preserve only as dated archive if needed; do not use as current status. |
+| `/social dynamics/V2/V2.0.6/V2_0_6_DEVELOPMENT_STATUS_UPDATE_2026-12-20.md` | text/markdown | Historical status/incident record; superseded by final release state. Preserve only as dated archive if needed; do not use as current status. |
+| `/social dynamics/V2/V2.0.6/V2_0_6_GIT_WORKFLOW_CORRECTION_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.6/V2_0_6_GROUPS_KINSHIP_HOUSEHOLD_EMERGENCE_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.6/V2_0_6_HOUSEHOLD_FAMILY_UNIT_DESIGN_NOTE_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.6/V2_0_6_LONG_HORIZON_PAIRED_CONTRASTS.csv` | text/csv | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/V2.0.6/V2_0_6_LONG_HORIZON_SCIENTIFIC_REVIEW_2026-12-20.md` | text/markdown | Git scientific-model counterpart exists; content/provenance equivalence check still required. |
+| `/social dynamics/V2/V2.0.6/V2_0_6_LONG_HORIZON_STUDY_ANALYSIS_2026-12-20.md` | text/markdown | Git scientific-model counterpart exists; content/provenance equivalence check still required. |
+| `/social dynamics/V2/V2.0.6/V2_0_6_LONG_HORIZON_STUDY_DATA.zip` | application/zip | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/V2.0.6/V2_0_6_PR15_CONFLICT_RECHECK_2026-12-20.md` | text/markdown | Historical status/incident record; superseded by final release state. Preserve only as dated archive if needed; do not use as current status. |
+| `/social dynamics/V2/V2.0.6/V2_0_6_PR15_MERGE_COMPLETION_2026-12-20.md` | text/markdown | Historical status/incident record; superseded by final release state. Preserve only as dated archive if needed; do not use as current status. |
+| `/social dynamics/V2/V2.0.6/V2_0_6_PR15_MERGE_INVESTIGATION_2026-12-20.md` | text/markdown | Historical status/incident record; superseded by final release state. Preserve only as dated archive if needed; do not use as current status. |
+| `/social dynamics/V2/V2.0.6/V2_0_6_PROGRESS_CHECK_2026-12-20.md` | text/markdown | Historical status/incident record; superseded by final release state. Preserve only as dated archive if needed; do not use as current status. |
+| `/social dynamics/V2/V2.0.6/V2_0_6_REGULATOR_LEVEL_DESIGN_CONCERN_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.6/V2_0_6_RELEASE_COMPLETION_PROGRESS_2026-12-20.md` | text/markdown | Historical status/incident record; superseded by final release state. Preserve only as dated archive if needed; do not use as current status. |
+| `/social dynamics/V2/V2.0.6/V2_0_6_RELEASE_COMPLETION_STATUS_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.6/V2_0_6_RESEARCH_PROGRESS_ADDENDUM_2026-12-20.md` | text/markdown | Substantive evidence overlaps Git scientific-model report/addendum; compare content before deciding whether to archive separately. |
+| `/social dynamics/V2/V2.1.0/V2_1_0_INCREMENTAL_GROUP_MODELLING_STRATEGY_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/V2_42_CELL_FACTORIAL_REANALYSIS.csv` | text/csv | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/validation/V2_ARCHIVE_COMPARISON_AND_TEST_CONFIGURATION_AUDIT_2026-12-17.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/V2_FOLLOW_ON_AUDIT_2026-12-18.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V2/V2_FOLLOW_ON_STATUS_2026-12-18.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/v2_food_security.png` | image/png | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/v2_inequality.png` | image/png | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V3/doc/00 Document Register/V3-DEC-REG-001_Decision_and_Requirements_Register.md` | text/markdown | Same-name Git file exists at docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md; content equivalence not yet verified. |
+| `/social dynamics/V3/doc/00 Document Register/V3-DOC-007_Master_Decision_Requirements_Document_Register.md` | text/markdown | Same-name Git file exists at docs/project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md; content equivalence not yet verified. |
+| `/social dynamics/V3/design/V3_GEOGRAPHY_TERRAIN_AND_WATER_DESIGN_NOTE_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V3/design/V3_INITIAL_GROUP_COMPOSITION_PARAMETER_NOTE_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V3/design/V3_NEXT_STEPS_AND_DESIGN_SEQUENCE_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V3/design/V3_RESEARCH_THEME_GROUP_DYNAMICS_AND_STABILITY_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/VALIDATION_REPORT.txt` | text/plain | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
+| `/social dynamics/V2/V2.0.1/source_bundle_contents/ZIP_ARCHIVE_AUDIT_2026-12-17.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
+
+## Immediate priorities
+
+1. Confirm content equivalence for same-name Markdown counterparts, especially architecture and scientific-review records.
+2. Review the historical V2.0.6 progress/status records and retain only material not already preserved in final release history.
+3. Compare historical Python source to Git tags and release assets.
+4. Inspect ZIP manifests and internal file lists before any binary import.
+5. Hash duplicate CSV/JSON/PNG/DOCX candidates and distinguish identical copies from different versions.
+6. Select a storage strategy for large experiment datasets; avoid putting duplicate ZIP bundles into normal Git history.
+
+## Snapshot facts
+
+- Library listing: 115 files; 151 total entries including folders.
+- Git main commit at register creation: `40b95b0342fef414681fd162deea04141377e781`.
+- Git tree: 90 tracked blobs.
+- No CI claim is made for this register; it is documentation-only.
