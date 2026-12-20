@@ -1,18 +1,18 @@
 # V2.0.7 Library-to-Git Migration — Progress Record
 
 **Date:** 20 December 2026  
-**Workstream:** V2.0.7 documentation governance and migration  
-**Status:** In progress. Fourteen migration PRs (#19–#32) are merged. All 75 Library Markdown/TXT files have canonical or archival Git destinations. The Library's 75 Markdown/TXT files now have canonical or archival Git destinations. Eight unique legacy Python source contents from 11 Library entries are archived; seven of ten ZIPs and six of 19 tabular/image/DOCX assets have been inspected. Eight unique legacy Python source contents from 11 Library entries are archived in Git. All 115 Library files have a first-pass disposition; selected content comparisons and historical record migrations are complete. Full content/provenance/checksum reconciliation remains outstanding.
+**Workstream:** V2.0.7 documentation governance and Library migration  
+**Status:** In progress. Fourteen migration PRs (#19–#33) are merged. All 115 Library files have a first-pass Git disposition. All 75 Markdown/TXT records have canonical or archival Git destinations. Non-text asset reconciliation is incomplete.
 
-## Verified repository state
+## 1. Verified repository state
 
 - Repository: `andy-sizer/social_dynamics_simulation`
 - Default branch: `main`
-- Main commit after PR #32: `d2c87fc75a30198634d986551ac5c38ac66b859e`
-- Current Git tree snapshot: 129 entries, including 93 file blobs.
-- V2.0.6 remains frozen. No model source changes have been made as part of V2.0.7.
+- Main commit after PR #33: `4a8b9f2150580f31e8ad8da89b80fd9147e849d2`
+- Git tree snapshot: 196 entries, including 141 tracked file blobs.
+- V2.0.6 remains frozen. No model source or scientific mechanism changes have been made as part of V2.0.7.
 
-## Completed and merged migration PRs
+## 2. Completed and merged migration PRs
 
 | PR | Scope | Merge commit |
 |---|---|---|
@@ -30,62 +30,70 @@
 | #30 | ZIP asset audit: seven of ten inspected and checksummed | `3dbc279ec77bfd87cfba7ac4a68f864e80be7d13` |
 | #31 | CSV/JSON/image/DOCX audit: six of 19 assets checksummed | `1a66f58d64b6279d80f454dabe81fc8cf06f7778` |
 | #32 | Remaining 33 Markdown/TXT records archived; all 75 text records mapped | `d2c87fc75a30198634d986551ac5c38ac66b859e` |
+| #33 | Migration status corrected and completion of text migration recorded | `4a8b9f2150580f31e8ad8da89b80fd9147e849d2` |
 
-## Library inventory and disposition
+All fourteen PRs are merged. The mandatory branch-synchronisation policy is documented and was followed: branches were created from the latest main, and main was fetched/rechecked immediately before merge.
 
-A recursive listing returned 151 entries: 36 folders and 115 files (73 Markdown, 11 Python, 10 ZIP, 10 CSV, 5 PNG, 2 JSON, 2 DOCX and 2 TXT).
+## 3. Complete Library inventory and first-pass disposition
 
-The file-by-file first-pass disposition is in `docs/project-governance/LIBRARY_FILE_DISPOSITION_REGISTER.md`. It is not a claim of complete content equivalence. Selected content comparisons have identified:
-- expanded Git versions of the V3 registers and V2.0.6 scientific review;
-- old Library authority statements that must not be restored;
-- a full historical V2.0.4 repository-status snapshot now archived;
-- the project structure and software architecture documents reconciled with current Git authority and layout.
+The recursive Library listing returned 151 entries: 36 folders and 115 files.
 
-## Historical records preserved
+| File type | Library files | Current Git disposition |
+|---|---:|---|
+| Markdown | 73 | All have canonical, consolidated or historical-archive destinations |
+| TXT | 2 | Both preserved as historical text snapshots |
+| Python | 11 | 8 unique source contents archived; exact duplicate groups and original paths recorded |
+| ZIP | 10 | 7 inspected/checksummed; 3 could not be exported as raw bytes |
+| CSV | 10 | 3 successfully materialised and checksummed; remaining raw exports not available |
+| JSON | 2 | 1 materialised; the two manifests have identical parsed text, but byte identity is not claimed |
+| PNG | 5 | 1 materialised; duplicate candidate has same size but is not byte-verified |
+| DOCX | 2 | 1 materialised and hashed; duplicate copy has same size but is not byte-verified |
+| **Total** | **115** | **All 115 have a first-pass disposition** |
 
-- V2.0.4 project-management control pack: 13 records plus index.
-- V2.0.4 repository/release status snapshot dated 19 December 2026.
-- V2.0.3 test report snapshot.
-- V2.0.5 pre-development readiness snapshot.
-- V2.0.5 version-control decision snapshot.
+The file-by-file register is `docs/project-governance/LIBRARY_FILE_DISPOSITION_REGISTER.md`. It has no remaining Markdown/TXT entries marked "not yet mapped". This is a first-pass disposition, not byte-equivalence certification for every file.
 
-Historical status documents are explicitly marked as snapshots; they do not override current Git tags, releases or controlled records.
+## 4. Main content migrated or reconciled
 
-## Historical Python source archive in progress
+- Documentation governance and Git-as-authoritative-source guidance.
+- Current research direction and consolidated group, kinship, household, stability, geography and initial-composition design notes.
+- V3 master document register and decision/requirements ledger.
+- Mandatory Git branch-synchronisation policy.
+- Provisional demographic-regulation level design note.
+- Project structure/document control and expanded repository architecture.
+- Thirteen V2.0.4 historical project-management control records plus index.
+- Historical V2.0.3 and V2.0.5 test/readiness/version-control records.
+- Historical V2.0.4 repository status and remaining Library Markdown/TXT records, retained under `docs/archive/library-snapshots/`.
+- Eight unique historical Python source files under `historical-source/`, with 11 original Library entries and exact duplicate groups recorded.
+- ZIP and tabular/image/document audit reports with SHA-256 values where raw bytes were available.
 
-The 11 Library Python entries have been read and exact-text compared. They contain 8 unique contents; three reviewed-model copies and two sensitivity-runner copies are exact duplicates. The eight unique files are being preserved under `historical-source/` with original Library paths and duplicate aliases recorded in a manifest. This is archival only; no old source is active or executed.
+## 5. Asset audit findings and limitations
 
-## ZIP asset audit in progress
+- Seven of ten ZIP files were materialised and inspected. The three unexportable files remain unresolved; failed materialisations were not retried.
+- Six of 19 CSV/JSON/PNG/DOCX files were materialised and hashed. Thirteen raw-byte exports were not authorised; failed operations were not retried.
+- The V2.0.4 experiment ZIP contains 3,393 files and expands to about 166 MB. Large ZIP evidence packages should not be committed to ordinary Git history.
+- The V2.0.6 paired-contrast CSV is a useful small reproducibility asset; its raw content is retained in the Library and its SHA-256 is recorded in the asset audit. It has not yet been copied into Git.
+- The V2.0.6 study data ZIP remains an evidence asset; preserve it via a controlled archive or release asset rather than normal Git.
+- The V2.0.5 and V2.0.6 release trees were inspected. The 11 legacy Python entries contain eight unique contents; the exact legacy filenames are not present in those two release trees. This does not assert that no equivalent logic exists elsewhere in Git history.
 
-Seven of ten Library ZIPs have been materialised and inspected; checksums, member counts and uncompressed sizes are recorded in the ZIP asset audit. Three raw-byte exports were not authorised and remain unresolved. Large experiment archives are not being added to normal Git history.
+## 6. CI and test claims
 
-## CSV/JSON/image/DOCX audit in progress
+PRs #19–#33 were documentation/archive/metadata changes. The Python CI workflow is path-filtered, so no Python tests are claimed for these PRs. V2.0.6's separately verified release checks (237 tests, 100% line/branch coverage, compilation and coverage artifact) remain recorded in the V2.0.6 release completion record.
 
-Six of 19 assets were materialised and checksummed; 13 raw-byte exports were not authorised. Exact parsed-text matches were found for the two baseline manifests and the two baseline summaries, but byte identity is not claimed. The V2.0.6 paired-contrast CSV is a useful small reproducibility asset; remaining data and image decisions are listed in the asset audit.
+## 7. Library-side status
 
-## Markdown/TXT migration status
+**The Library itself has not been modified.** No Library file has been overwritten or deleted. The stale Library-side V2.0.6 release-status record remains unchanged; the corrected Git release record is authoritative. I have not retried the Library write operation that previously produced the repeated error.
 
-All 75 Library Markdown/TXT records now have canonical or archival destinations in Git. Thirty-three additional snapshots are indexed under `docs/archive/library-snapshots/`. Former project-title wording was normalised in the new archival copies. The source Library is unchanged.
+The Library should remain intact as a transitional archive until the remaining non-text assets have verified dispositions and a separate retirement decision is made.
 
-## Current text migration result
+## 8. Remaining work
 
-All 75 Library Markdown/TXT files now have canonical/consolidated or archival destinations in Git. The first-pass disposition register has no remaining Markdown/TXT entries marked unmapped. Eleven Library Python entries are preserved as eight unique historical source contents under `historical-source/`.
+1. Obtain a safe raw-byte export route for the 16 non-text assets that could not be materialised.
+2. Decide whether large evidence datasets should be stored as GitHub Release assets, Git LFS or another controlled archive; no release asset upload has been performed in this workflow.
+3. Decide whether to copy the small V2.0.6 paired-contrast CSV and other small source datasets into Git or leave them as Library-backed evidence.
+4. Compare archived legacy Python source against deeper Git history if a full equivalence proof is required.
+5. Update the stale Library-side release-status record only when a safe, verified write route is available.
+6. Do not delete or retire the Library until all binary/data assets have final dispositions and retirement is explicitly approved.
 
-The current Git main tree at this update contains 141 tracked file blobs (196 tree entries). This count is not a measure of migration completeness.
+## 9. V2.0.7 release boundary
 
-## Remaining work
-
-1. Complete content-level comparison of the remaining Markdown records, particularly V2.0.3/V2.0.4 status, GitHub capability and transfer-procedure records.
-2. Compare historical Python sources against Git tags/releases and preserve provenance for any source not recoverable from Git.
-3. Inspect ZIP contents/manifests and compare duplicate CSV/JSON/PNG/DOCX assets by checksums.
-4. Decide storage for large datasets (Git, Git LFS, release assets or retained archive) based on measured size and duplication.
-5. Update the stale Library-side V2.0.6 release-status record only if a safe, verified Library write route can be used. No Library files have been changed or deleted.
-6. Keep the Library intact until all dispositions and any retirement decision are complete.
-
-## CI and test claims
-
-PRs #19–#32 were documentation/archive-only. The Python CI workflow is path-filtered, so no Python tests are claimed for these changes. V2.0.6's separately verified release checks remain recorded in the release completion record.
-
-## Release boundary
-
-V2.0.7 remains an active documentation/governance migration workstream. Do not tag or publish it until remaining content/provenance reconciliation, binary/data decisions, final checks and release records are complete. V2.0.6 remains unchanged and frozen.
+V2.0.7 is not yet tagged or published. It should not be released until the remaining asset-storage decisions, Library-side record status and final migration acceptance criteria are resolved. V2.0.6 remains unchanged and frozen.
