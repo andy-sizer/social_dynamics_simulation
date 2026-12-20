@@ -6,8 +6,9 @@ Versioned scientific specifications and model descriptions belong here. Cross-re
 
 - [V2.0.6 Research Agenda](V2_0_6_RESEARCH_AGENDA.md) — proposed work programme, hypotheses, experimental priorities and release criteria.
 - [V2.0.6 Evidence Register](V2_0_6_EVIDENCE_REGISTER.md) — initial observations from V2.0.4 statistical work and V2.0.5 test/benchmark evidence.
+- [V2.0.6 Long-Horizon Study Report](V2_0_6_LONG_HORIZON_STUDY_REPORT.md) — replicated 1,000-year regulator-target experiments, reserve inequality trajectories, demographic flows, uncertainty and interpretation safeguards.
 
-These are research-planning documents, not approval to change the scientific model. V2.0.4 remains frozen; V2.0.5 is engineering-only; V2.0.6 is the next scientific-modelling release.
+These are research-planning and evidence documents, not approval to change the scientific model. V2.0.4 remains frozen; V2.0.5 is engineering-only; V2.0.6 is the current scientific measurement and experimentation release.
 
 ## V2.0.6 development notes
 
