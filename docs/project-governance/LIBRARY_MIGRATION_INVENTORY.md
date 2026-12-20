@@ -7,7 +7,7 @@
 
 ## Audit snapshot
 
-The Library listing returned **151 entries** beneath the project root, including folders and files. The collection spans V1, V2 (including V2.0.1, V2.0.3, V2.0.4, V2.0.5, V2.0.6 and V2.1.0 planning), V3 design/documentation, and meta/project-architecture records. It contains both current Markdown documents and historical code, spreadsheets, images, ZIP archives and large result datasets.
+The Library listing returned **151 entries** beneath the project root: **36 folders and 115 files**. File types: 73 Markdown, 11 Python, 10 ZIP, 10 CSV, 5 PNG, 2 JSON, 2 DOCX and 2 TXT. The collection spans V1, V2 (including V2.0.1, V2.0.3, V2.0.4, V2.0.5, V2.0.6 and V2.1.0 planning), V3 design/documentation, and meta/project-architecture records. It contains both current Markdown documents and historical code, spreadsheets, images, ZIP archives and large result datasets.
 
 The Git repository at the start of this workstream was confirmed at main commit `5f32c1d8ef680013196834907aced7cd614878de`, the V2.0.6 release merge commit. Its existing structure already contains Python source, tests, workflows, benchmarks, V2.0.6 scientific reports, API/testing documentation and repository architecture.
 
@@ -78,6 +78,12 @@ Two additional high-value V3 control records have now been migrated in the follo
 
 Their authority statements have been corrected: Git is now the canonical home for research records and decisions, while the Library is a transitional archive. A dated migration addendum preserves the history of the original Library documents.
 
+## V2.0.4 project-control archive transferred
+
+Thirteen historical Markdown records from the V2.0.4 project-management control pack have been copied into `docs/archive/v2.0.4/project-management/`, preserving their original substantive text and appending a dated archive note. The set includes scope, plan, requirements/traceability, experiment protocol, statistical analysis plan, risk/issues, change/configuration control, QA, release acceptance, document register, provenance/evidence, outstanding actions/lessons, and the V2.0.4 decision register. The archive README explains the historical status and links to current governance.
+
+This archive is intentionally historical: old statements about Library publication or pending release administration must not be interpreted as current status. V2.0.4 remains frozen.
+
 ## Known limitations of this first pass
 
 - The audit listing is a metadata inventory; not every file's bytes or content have been inspected.
@@ -99,3 +105,10 @@ Their authority statements have been corrected: Git is now the canonical home fo
 ## Status
 
 **In progress.** This file is the initial audit baseline, not a claim of complete migration.
+
+
+## Verified merge history
+
+- PR #19 merged to main at `124402264d8f40beb84e1371e3eab715e072c984` (first governance and research-document migration).
+- PR #20 merged to main at `70e57826bb34fe915f0228caa2049772251fcc82` (V3 master register and decision ledger).
+- PR #21 is the V2.0.4 historical project-control archive and is pending review at the time of this inventory update.
