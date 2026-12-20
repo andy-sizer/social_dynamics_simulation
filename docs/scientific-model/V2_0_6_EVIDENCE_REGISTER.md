@@ -38,7 +38,8 @@
 - An earlier CI attempt exposed a compatibility issue with test doubles whose `update_demography()` intentionally returns `None`. The implementation was corrected to preserve that contract; the corrected PR run passed.
 - PR #15 merged into `work/v2.0.6` using a normal merge commit `36b4e86ce9fe2c07dc403117adc1e83955fbe7c0`. The merged study adds the runner, workflow and report; it does not change model mechanisms.
 - PR #17 merged development into the scientific-review branch at `8cf065887e95ff37657fdeb0fa61b494ee9afe79` before the present review documentation was added.
-- PR #6 remains an open draft targeting `work/v2.0.6`, not `main`.
+- PR #6 was merged into `work/v2.0.6` on 20 December 2026 as merge commit `24fd94c7913a8082b17018e6f2596035e1926c3c`.
+- Release PR #18 (`work/v2.0.6` → `main`) is open; its Python CI run #50611599380 passed 237 tests, compilation, 100% line/branch coverage across the five measured modules, and coverage artifact upload (artifact 17359853486).
 
 ## New evidence from the completed long-horizon scientific review — 20 December 2026
 
