@@ -3,7 +3,7 @@
 **Release type:** Scientific-modeling release  
 **Starting point:** V2.0.5 engineering branch, preserving the V2.0.4 scientific model  
 **Working branch:** `work/v2.0.6-scientific-review`  
-**Status:** Research agenda and evidence review drafted; no V2.0.6 scientific mechanism changes have been made or approved.
+**Status:** Research agenda and evidence review drafted; the first measurement-only implementation is under review in PR #11. No demographic or resource-allocation mechanism changes have been made or approved.
 
 ## 1. Purpose and boundaries
 
@@ -70,7 +70,7 @@ These were confirmatory targeted experiments for three selected pairs, not a com
 
 1. Reproduce the V2.0.5 benchmark workloads from the frozen source and preserve the exact seed schedule.
 2. Retain annual trajectories for every seed, rather than only final benchmark summaries.
-3. Add diagnostic outputs for household count, household-size distribution, person-weighted and household-weighted reserve inequality, top shares, mean reserves, food insecurity, sanctions, overflow and demographic flows.
+3. Add diagnostic outputs for household count, household-size distribution, person-weighted and household-weighted reserve inequality, top shares, mean reserves, food insecurity, sanctions, overflow and demographic flows. PR #11 begins this work by adding person-weighted per-capita Gini/top share, household-total reserve Gini/top share, and a population-weighted mean reserve per person while retaining legacy household metrics unchanged.
 4. Record regulator-created and regulator-removed individuals separately from births and deaths. If the current output cannot distinguish these events, instrument the model in a clearly versioned scientific change.
 5. Verify the timing convention: annual outcome rows are recorded before that year's demographic update. Document this when comparing horizon endpoints.
 6. Establish longer-horizon checks (for example 100, 300, 1,000 and 3,000 years) and sufficient independent seed blocks to distinguish convergence from drift or stochastic fluctuation.
@@ -155,3 +155,19 @@ This order avoids changing the model before determining whether the current conc
 - This document is a research agenda, not approval to implement every candidate mechanism.
 - No V2.0.6 model code or scientific mechanism has yet been changed.
 - The broader V3 programme remains separate.
+
+
+## 6. Initial reserve-measurement implementation under review
+
+The first V2.0.6 implementation task is measurement-only. It preserves the existing model transition rules and the existing `household_reserve_gini`, `top_10pct_reserve_share` and `mean_reserve_per_person` definitions for comparability.
+
+PR #11 proposes these additional annual fields:
+- `person_reserve_gini`: Gini of household reserve per member, repeated once for every person in that household.
+- `household_total_reserve_gini`: Gini across household total custodial reserves.
+- `person_top_10pct_reserve_share`: share held by the top tenth of persons, using the per-capita reserve assigned to each person.
+- `household_total_top_10pct_reserve_share`: share of all household custodial reserves held by the top tenth of households ranked by total reserve.
+- `population_weighted_mean_reserve_per_person`: total household custodial reserves divided by population.
+
+The legacy `mean_reserve_per_person` remains the unweighted mean of household per-capita reserves; it is retained unchanged and should not be interpreted as the population-weighted mean. Commons-store reserves are excluded from household distribution metrics and remain a separately accounted ledger.
+
+These outputs describe reserve distribution, not comprehensive wealth or private property. Unit tests use unequal household sizes to demonstrate why household- and person-weighted Ginis can differ. PR #11 also adjusts the frozen-baseline regression assertion so all V2.0.4 columns must remain exactly identical while allowing additive V2.0.6 measurement fields. The change remains pending CI and review.
