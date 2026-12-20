@@ -1,5 +1,5 @@
 """
-From Hunter-Gatherers to Capitalism — Version 2 (corrected)
+Social Dynamics Simulation — Version 2 (corrected)
 
 Persistent individuals and households, seasonal food storage, demographic turnover,
 camp mobility, sharing and a stylised anti-hoarding sanction.
