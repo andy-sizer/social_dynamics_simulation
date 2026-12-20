@@ -1,6 +1,6 @@
 # V2.0.6 demographic transition diagnostics
 
-**Status:** Initial instrumentation under CI review. No demographic mechanism changes are proposed by this change.
+**Status:** Merged in PR #12 and included in the V2.0.6 release candidate PR #18. Corrected PR CI passed 237 tests, compilation and coverage upload; the release PR CI also passed 237 tests and compilation, with 100% line and branch coverage across the five measured production modules. No demographic mechanism changes are proposed by this instrumentation.
 
 ## Purpose
 
