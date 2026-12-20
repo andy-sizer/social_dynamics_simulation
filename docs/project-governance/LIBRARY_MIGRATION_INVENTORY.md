@@ -210,3 +210,9 @@ The earlier text above describing PR #20 and the archive as a "follow-on branch"
 
 - PR #33 merged at `4a8b9f2150580f31e8ad8da89b80fd9147e849d2`, recording that all 75 Markdown/TXT Library files have canonical/consolidated or archival Git destinations.
 - The current migration status has been rewritten to remove duplicated progress statements and give one consistent count and one explicit Library-side status.
+
+
+## Verified work through PR #35
+
+- PR #34 merged at `f9d683bb3ce5fcea5ed64b93d39d745915484389`: consolidated the V2.0.7 status and explicit remaining-work list.
+- PR #35 merged at `33fc1e679494d7089f79a37351d0cbb2a8dfeec7`: normalised the former project-title phrase in five archived Python docstrings and updated the archive manifest. No executable logic, RNG calls or model rules changed.
