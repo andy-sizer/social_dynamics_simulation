@@ -177,3 +177,9 @@ The earlier text above describing PR #20 and the archive as a "follow-on branch"
 
 - PR #28 merged at `d1b359aeec46885f46baabe7f30ff89a11a51382`: preserved the V2.0.3 test report and V2.0.5 readiness/version-control decisions as verbatim historical snapshots.
 - The next source-archive batch preserves 8 unique Python source contents from 11 Library entries, recording exact duplicate groups and original paths. This work is on the current feature branch and awaits PR review/merge.
+
+
+## Verified work through PR #29 and ZIP audit preparation
+
+- PR #29 merged at `47bf7c10918dd4e8c3413ea87e7d4c65f3bf7c96`: eight unique historical Python source contents from 11 Library entries were preserved under `historical-source/`; exact duplicate groups and original paths are recorded.
+- A ZIP asset audit is now prepared for PR #30. Seven of ten ZIPs were materialised and checksummed; three were not exportable through the Library raw-byte route. No ZIP archive has been added to normal Git history.
