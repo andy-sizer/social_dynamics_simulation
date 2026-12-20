@@ -245,3 +245,55 @@ def test_reserve_distribution_metrics_empty_population_are_zero():
     assert metrics["person_reserve_gini"] == 0.0
     assert metrics["household_total_reserve_gini"] == 0.0
     assert metrics["population_weighted_mean_reserve_per_person"] == 0.0
+
+
+
+def test_demographic_diagnostics_separate_natural_change_from_regulator_additions():
+    cfg = MODEL.Config(population=20, households=4, camps=2, years=1,
+                       annual_mortality=0.0, annual_birth_probability=0.0,
+                       target_population=25)
+    pop = MODEL.Population(cfg, np.random.default_rng(31))
+
+    flows = pop.update_demography()
+
+    assert flows["demographic_population_before"] == 20
+    assert flows["demographic_natural_births"] == 0
+    assert flows["demographic_natural_deaths"] == 0
+    assert flows["demographic_population_after_natural"] == 20
+    assert flows["demographic_regulator_additions"] == 5
+    assert flows["demographic_regulator_removals"] == 0
+    assert flows["demographic_regulator_net_change"] == 5
+    assert flows["demographic_population_after"] == 25
+    assert flows["demographic_household_extinctions_natural"] == 0
+
+
+def test_demographic_diagnostics_record_natural_extinction_and_regulator_replacement():
+    cfg = MODEL.Config(population=20, households=4, camps=2, years=1,
+                       annual_mortality=1.0, annual_birth_probability=0.0,
+                       target_population=20)
+    pop = MODEL.Population(cfg, np.random.default_rng(32))
+
+    flows = pop.update_demography()
+
+    assert flows["demographic_natural_deaths"] == 20
+    assert flows["demographic_natural_births"] == 0
+    assert flows["demographic_population_after_natural"] == 0
+    assert flows["demographic_household_extinctions_natural"] == 4
+    assert flows["demographic_regulator_additions"] == 20
+    assert flows["demographic_population_after"] == 20
+    assert flows["demographic_regulator_households_created"] == 1
+    assert flows["demographic_households_after"] == 1
+
+
+def test_run_one_labels_demographic_flows_as_following_transition():
+    cfg = MODEL.Config(population=20, households=4, camps=2, years=3,
+                       annual_mortality=0.0, annual_birth_probability=0.0,
+                       target_population=20)
+    result = MODEL.run_one(cfg, seed=33)
+
+    assert len(result) == 3
+    assert (result["population"] == 20).all()
+    assert (result["demographic_population_before"] == result["population"]).all()
+    assert (result["demographic_population_after"] == 20).all()
+    assert (result["demographic_regulator_additions"] == 0).all()
+    assert (result["demographic_regulator_removals"] == 0).all()
