@@ -27,4 +27,16 @@
 - Benchmark times are reference measurements on one hosted-runner environment, not guarantees or controlled speedup claims.
 
 
-| OBS-010 | V2.0.6 now has a proposed measurement-only extension separating household- and person-weighted reserve inequality. | PR #11 adds person-weighted per-capita Gini/top share, household-total reserve Gini/top share, and population-weighted mean reserve per person; tests use unequal household sizes and an empty-population edge case. | Measurement clarification without changing demographic, resource-allocation or sharing mechanisms. | Pending CI and review. Metrics cover household custodial reserves; they are not comprehensive wealth, and commons-store reserves are excluded from household distributions. | Verify full CI and frozen V2.0.4 seeded regression; then use these measures in trajectory and regulator experiments. |
+| OBS-010 | V2.0.6 now has a proposed measurement-only extension separating household- and person-weighted reserve inequality. | PR #11 adds person-weighted per-capita Gini/top share, household-total reserve Gini/top share, and population-weighted mean reserve per person; tests use unequal household sizes and an empty-population edge case. | Measurement clarification without changing demographic, resource-allocation or sharing mechanisms. | Merged in PR #11 after CI and review. Metrics cover household custodial reserves; they are not comprehensive wealth, and commons-store reserves are excluded from household distributions. | Verify full CI and frozen V2.0.4 seeded regression; then use these measures in trajectory and regulator experiments. |
+
+
+| OBS-011 | V2.0.6 now instruments the annual demographic transition separately from the annual economic observation. | PR #12 adds natural births/deaths, regulator additions/removals, population before/after natural change and regulation, household extinctions at both stages, regulator-created households, and final household count. Corrected PR CI run #50596855211 passed 237 tests and compilation. | Makes the regulator's contribution observable without changing the demographic mechanism. | Economic rows remain pre-demographic-update; demographic fields describe the following transition. Instrumentation does not establish that the regulator is realistic or desirable. PR #12 remains open and unmerged. | After review/merge, analyse replicated long-horizon trajectories and quantify regulator/household-consolidation contributions before proposing mechanism changes. |
+
+
+## Updated verification record — 20 December 2026
+
+- PR #11 merged as commit `e83bb2115f51cfa2422e20285d53dc094fba0d22`; reserve-measurement additions are part of `work/v2.0.6`.
+- PR #12 corrected head commit: `eaffe063efbb12eb750a25001568fab6be03e113`.
+- Corrected PR CI run #50596855211: success; 237 tests passed in 32.27 seconds; Python compilation passed; coverage upload succeeded. The five measured production modules retained 100% line and branch coverage.
+- An earlier CI attempt exposed a compatibility issue with test doubles whose `update_demography()` intentionally returns `None`. The implementation was corrected to preserve that contract; the corrected PR run passed.
+- PR #12 is open, non-draft and mergeable, but has not been merged.
