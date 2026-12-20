@@ -1,5 +1,5 @@
 """
-Social Dynamics Simulation — Version 2.0.3
+Social Dynamics Simulation — Version 2.0.4
 Persistent households, demographic turnover, seasonal storage and sharing norms.
 
 V2 retains the V1 model and adds:
@@ -32,6 +32,8 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
+from input_validation import validate_config, require_integer, require_number
+
 
 @dataclass
 class Config:
@@ -59,9 +61,21 @@ class Config:
     subsistence_need: float = 1.0
     seed: int = 20261120
 
+    def __post_init__(self):
+        validate_config(self)
+
+    def validate(self):
+        validate_config(self)
+        return self
+
 
 def gini(values):
-    x = np.asarray(values, dtype=float)
+    raw = np.asarray(values)
+    if raw.ndim != 1 or not np.issubdtype(raw.dtype, np.number):
+        raise ValueError("values must be a one-dimensional numeric sequence")
+    if not np.isfinite(raw).all():
+        raise ValueError("values must contain only finite numbers")
+    x = np.asarray(raw, dtype=float)
     x = np.clip(x, 0, None)
     if len(x) == 0 or x.sum() <= 1e-12:
         return 0.0
@@ -73,6 +87,9 @@ def gini(values):
 
 class Population:
     def __init__(self, cfg, rng):
+        validate_config(cfg)
+        if not isinstance(rng, np.random.Generator):
+            raise ValueError("rng must be a numpy.random.Generator")
         self.cfg = cfg
         self.rng = rng
         self.next_id = 0
@@ -93,6 +110,7 @@ class Population:
             hid = self._new_household()
             for _ in range(int(size)):
                 self._new_person(hid, age=int(rng.integers(18, 55)), skill=None)
+        self.validate_state()
 
     def _new_household(self):
         hid = self.next_household
@@ -113,11 +131,59 @@ class Population:
     def population_size(self):
         return len(self.people)
 
+    def validate_state(self):
+        """Check individual/household membership and resource-ledger invariants.
+
+        This is an engineering diagnostic, not a scientific mechanism. It
+        raises ValueError at the first malformed state and returns True when
+        the population is internally consistent.
+        """
+        memberships = {}
+        for household_id in self.households:
+            household = self.households[household_id]
+            if not isinstance(household, dict) or not isinstance(household.get("members"), list):
+                raise ValueError(f"household {household_id} must contain a members list")
+            members = household["members"]
+            require_integer(f"household {household_id} ID", household_id, minimum=0)
+            try:
+                unique_members = set(members)
+            except TypeError as exc:
+                raise ValueError(f"household {household_id} members must be valid person IDs") from exc
+            if len(members) != len(unique_members):
+                raise ValueError(f"household {household_id} contains duplicate members")
+            require_number(f"household {household_id} store", household.get("store"),
+                           minimum=-1e-9)
+            require_integer(f"household {household_id} camp", household.get("camp"), minimum=0)
+            for person_id in members:
+                require_integer(f"household {household_id} member ID", person_id, minimum=0)
+                if person_id not in self.people:
+                    raise ValueError(f"household {household_id} references missing person {person_id}")
+                person = self.people[person_id]
+                if not isinstance(person, dict) or person.get("household") != household_id:
+                    raise ValueError(f"person {person_id} has inconsistent household ownership")
+                memberships[person_id] = memberships.get(person_id, 0) + 1
+
+        for person_id in self.people:
+            person = self.people[person_id]
+            require_integer("person ID", person_id, minimum=0)
+            if memberships.get(person_id, 0) != 1:
+                raise ValueError(f"person {person_id} must belong to exactly one household")
+            require_integer(f"person {person_id} age", person.get("age"), minimum=0)
+            require_number(f"person {person_id} skill", person.get("skill"), minimum=0.0)
+
+        for ledger in ("commons_store", "overflow_stock", "overflow_spoiled_total"):
+            require_number(ledger, getattr(self, ledger), minimum=0.0)
+        require_integer("next_id", self.next_id, minimum=0)
+        require_integer("next_household", self.next_household, minimum=0)
+        if self.people and self.next_id <= max(self.people):
+            raise ValueError("next_id must exceed all allocated person IDs")
+        if self.households and self.next_household <= max(self.households):
+            raise ValueError("next_household must exceed all allocated household IDs")
+        return True
+
     def decay_overflow(self, spoilage_rate):
         """Decay the inaccessible overflow stock and return the amount spoiled."""
-        rate = float(spoilage_rate)
-        if not 0.0 <= rate <= 1.0:
-            raise ValueError("spoilage_rate must be between 0 and 1")
+        rate = require_number("spoilage_rate", spoilage_rate, minimum=0.0, maximum=1.0)
         spoiled = self.overflow_stock * rate
         self.overflow_stock -= spoiled
         self.overflow_spoiled_total += spoiled
@@ -199,6 +265,15 @@ class Population:
                                       cfg.skill_variation)
                 self._new_person(hid, 0, max(0.4, cultural_skill * noise))
 
+        # Reconcile stale household member IDs before reserve accounting. This
+        # is a defensive repair for corrupted/incomplete state, not a normal
+        # demographic transition; valid model state is unchanged.
+        if type(self.people) is not dict:
+            for household in self.households.values():
+                household["members"] = [
+                    pid for pid in household["members"] if pid in self.people
+                ]
+
         self._return_extinct_reserves()
 
         # Artificial population regulator, retained for controlled experiments.
@@ -220,6 +295,11 @@ class Population:
 
 
 def assign_camps(pop, cfg, rng):
+    validate_config(cfg)
+    if not isinstance(pop, Population) or pop.cfg is not cfg:
+        raise ValueError("pop must be a Population created with cfg")
+    if not isinstance(rng, np.random.Generator):
+        raise ValueError("rng must be a numpy.random.Generator")
     hids = list(pop.households.keys())
     rng.shuffle(hids)
     camps = np.array_split(np.array(hids, dtype=int), min(cfg.camps, max(1, len(hids))))
@@ -230,12 +310,17 @@ def assign_camps(pop, cfg, rng):
 
 
 def season_supply(cfg, rng):
+    validate_config(cfg)
+    if not isinstance(rng, np.random.Generator):
+        raise ValueError("rng must be a numpy.random.Generator")
     vol = 0.05 + (1 - cfg.predictability) * 0.55
     shock = rng.lognormal(-0.5 * vol**2, vol)
     return cfg.resource_abundance * shock
 
 
 def run_one(cfg, seed):
+    validate_config(cfg)
+    require_integer("seed", seed, minimum=0)
     rng = np.random.default_rng(seed)
     pop = Population(cfg, rng)
     rows = []
@@ -387,7 +472,13 @@ def run_one(cfg, seed):
 
 
 def top_share(values, fraction):
-    x = np.sort(np.asarray(values, dtype=float))
+    fraction = require_number("fraction", fraction, minimum=0.0, maximum=1.0)
+    raw = np.asarray(values)
+    if raw.ndim != 1 or not np.issubdtype(raw.dtype, np.number):
+        raise ValueError("values must be a one-dimensional numeric sequence")
+    if not np.isfinite(raw).all() or (raw < 0).any():
+        raise ValueError("values must be finite and non-negative")
+    x = np.sort(np.asarray(raw, dtype=float))
     if len(x) == 0 or x.sum() <= 1e-12:
         return 0.0
     n = max(1, int(np.ceil(len(x) * fraction)))
@@ -395,6 +486,7 @@ def top_share(values, fraction):
 
 
 def run_experiment(cfg):
+    validate_config(cfg)
     return pd.concat([run_one(cfg, cfg.seed + i * 7919)
                       for i in range(cfg.runs)], ignore_index=True)
 
@@ -406,10 +498,13 @@ def main():
     parser.add_argument("--population", type=int, default=200)
     parser.add_argument("--output", type=str, default="social_dynamics_v2_0_4_results")
     args = parser.parse_args()
+    if args.runs < 1 or args.years < 1 or args.population < 1:
+        parser.error("runs, years, and population must all be >= 1")
+    households = min(args.population, max(1, min(40, args.population // 5)))
+    camps = min(households, max(1, min(10, households // 2)))
     cfg = Config(runs=args.runs, years=args.years, population=args.population,
+                 households=households, camps=camps,
                  target_population=args.population)
-    cfg.households = max(10, min(40, args.population // 5))
-    cfg.camps = max(2, min(10, cfg.households // 2))
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
     df = run_experiment(cfg)

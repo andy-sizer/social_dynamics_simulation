@@ -32,6 +32,8 @@ import pandas as pd
 from scipy.stats import t as student_t
 import matplotlib.pyplot as plt
 
+from input_validation import require_integer, require_number, validate_config
+
 MODEL_FILE = Path(__file__).with_name("social_dynamics.py")
 SPEC = importlib.util.spec_from_file_location("v2_0_4_model", MODEL_FILE)
 if SPEC is None or SPEC.loader is None:
@@ -79,7 +81,8 @@ def projective_columns():
 
 def orthogonal_array(n_factors):
     """Return 27 rows with pairwise-orthogonal 3-level assignments."""
-    if not 1 <= n_factors <= 13:
+    n_factors = require_integer("n_factors", n_factors, minimum=1)
+    if n_factors > 13:
         raise ValueError("The OA(27,13,3,2) supports between 1 and 13 factors")
     rows = list(itertools.product(range(3), repeat=3))
     cols = projective_columns()[:n_factors]
@@ -90,35 +93,84 @@ def orthogonal_array(n_factors):
 
 
 def validate_design(design):
-    """Raise if any pair fails to contain all nine level combinations equally."""
-    n_rows, n_cols = design.shape
+    """Validate the shape, levels and pairwise balance of an OA design."""
+    array = np.asarray(design)
+    if array.ndim != 2 or not 1 <= array.shape[1] <= 13 or array.shape[0] != 27:
+        raise ValueError("design must be a 27-row matrix with 1 to 13 factors")
+    if not np.issubdtype(array.dtype, np.integer) or np.any((array < 0) | (array > 2)):
+        raise ValueError("design levels must be integers in {0, 1, 2}")
+    n_rows, n_cols = array.shape
     for i in range(n_cols):
         for j in range(i + 1, n_cols):
             counts = np.zeros((3, 3), dtype=int)
-            for a, b in design[:, [i, j]]:
+            for a, b in array[:, [i, j]]:
                 counts[a, b] += 1
             if not np.all(counts == n_rows // 9):
                 raise AssertionError(f"Factors {i},{j} are not pairwise balanced: {counts}")
     return True
 
 
+def _validate_factor_names(factors):
+    if isinstance(factors, (str, bytes)):
+        raise ValueError("factors must be a sequence of supported factor names")
+    try:
+        names = list(factors)
+    except TypeError as exc:
+        raise ValueError("factors must be a sequence of supported factor names") from exc
+    if not names or any(not isinstance(name, str) or name not in FACTORS for name in names):
+        raise ValueError("factors contains an unknown or empty factor selection")
+    if len(set(names)) != len(names):
+        raise ValueError("factors must not contain duplicates")
+    return names
+
+
 def config_for(base, factors, values):
+    validate_config(base)
+    names = _validate_factor_names(factors)
+    try:
+        levels = list(values)
+    except TypeError as exc:
+        raise ValueError("values must be a sequence matching factors") from exc
+    if len(names) != len(levels):
+        raise ValueError("factors and values must have equal lengths")
     cfg = copy.deepcopy(base)
-    for factor, level in zip(factors, values):
+    for factor, level in zip(names, levels):
+        level = require_number(f"values[{factor}]", level, minimum=0.0)
+        if not any(math.isclose(level, float(allowed), rel_tol=0.0, abs_tol=1e-12)
+                   for allowed in FACTORS[factor]):
+            raise ValueError(f"value {level} is not a declared level for factor {factor}")
         if factor == "resource_abundance_multiplier":
             cfg.resource_abundance = base.resource_abundance * float(level)
         else:
             setattr(cfg, factor, float(level))
+    validate_config(cfg)
     return cfg
 
 
 def seed_for(base_seed, run_index):
-    return int(base_seed + run_index * 7919)
+    base_seed = require_integer("base_seed", base_seed, minimum=0)
+    run_index = require_integer("run_index", run_index, minimum=0)
+    return base_seed + run_index * 7919
 
 
 def run_design_condition(base, factors, design_row, design_id, runs):
-    values = [FACTORS[f][int(level)] for f, level in zip(factors, design_row)]
-    cfg = config_for(base, factors, values)
+    names = _validate_factor_names(factors)
+    validate_config(base)
+    try:
+        row = list(design_row)
+    except TypeError as exc:
+        raise ValueError("design_row must match factors") from exc
+    if len(row) != len(names):
+        raise ValueError("design_row and factors must have equal lengths")
+    levels = [require_integer(f"design_row[{i}]", level, minimum=0)
+              for i, level in enumerate(row)]
+    if any(level > 2 for level in levels):
+        raise ValueError("design_row levels must be in {0, 1, 2}")
+    if not isinstance(design_id, str) or not design_id.strip():
+        raise ValueError("design_id must be a non-empty string")
+    runs = require_integer("runs", runs, minimum=1)
+    values = [FACTORS[f][level] for f, level in zip(names, levels)]
+    cfg = config_for(base, names, values)
     frames = []
     for run_index in range(runs):
         seed = seed_for(base.seed, run_index)
@@ -126,7 +178,7 @@ def run_design_condition(base, factors, design_row, design_id, runs):
         frame["design_id"] = design_id
         frame["run_index"] = run_index
         frame["run_seed"] = seed
-        for factor, value, level in zip(factors, values, design_row):
+        for factor, value, level in zip(names, values, levels):
             frame[f"factor_{factor}"] = float(value)
             frame[f"level_{factor}"] = LEVEL_NAMES[int(level)]
         frames.append(frame)
@@ -134,13 +186,44 @@ def run_design_condition(base, factors, design_row, design_id, runs):
 
 
 def ci95(series):
-    x = pd.Series(series).dropna().astype(float)
+    try:
+        x = pd.Series(series).dropna().astype(float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("series must contain numeric observations") from exc
+    if not np.isfinite(x.to_numpy(dtype=float)).all():
+        raise ValueError("series must contain only finite observations or NaN")
     n = len(x)
     if n < 2:
         return (float(x.mean()) if n else math.nan, math.nan, math.nan)
     mean = float(x.mean())
     se = float(x.std(ddof=1) / math.sqrt(n))
     return mean, mean - 1.96 * se, mean + 1.96 * se
+
+
+def _validate_analysis_frame(frame, required_columns, label):
+    if not isinstance(frame, pd.DataFrame):
+        raise ValueError(f"{label} must be a pandas DataFrame")
+    missing = sorted(set(required_columns) - set(frame.columns))
+    if missing:
+        raise ValueError(f"{label} is missing required columns: {missing}")
+    if frame.empty:
+        raise ValueError(f"{label} must not be empty")
+    for column in required_columns:
+        if column in ("design_id", "factor"):
+            if not frame[column].map(lambda value: isinstance(value, str) and bool(value.strip())).all():
+                raise ValueError(f"{label}.{column} must contain non-empty strings")
+            continue
+        try:
+            numeric = pd.to_numeric(frame[column], errors="raise").to_numpy(dtype=float)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"{label}.{column} must contain numeric values") from exc
+        if not np.isfinite(numeric).all():
+            raise ValueError(f"{label}.{column} must contain only finite values")
+        if column in ("run_index", "run_seed", "year"):
+            minimum = 1 if column == "year" else 0
+            if np.any(numeric < minimum) or not np.equal(numeric, np.floor(numeric)).all():
+                raise ValueError(f"{label}.{column} must contain integers >= {minimum}")
+    return frame
 
 
 def paired_block_contrasts(run_df, factors):
@@ -150,6 +233,18 @@ def paired_block_contrasts(run_df, factors):
     then calculate a paired high-minus-low difference. The independent units
     for uncertainty are seed blocks, not the individual OA rows.
     """
+    factors = _validate_factor_names(factors)
+    required = ["run_index"]
+    for factor in factors:
+        required.append(f"factor_{factor}")
+        for metric in METRICS:
+            required.extend((f"final_{metric}", f"time_mean_{metric}"))
+    _validate_analysis_frame(run_df, required, "run_df")
+    for factor in factors:
+        values = pd.to_numeric(run_df[f"factor_{factor}"], errors="raise").to_numpy(dtype=float)
+        if not all(any(math.isclose(value, float(allowed), rel_tol=0.0, abs_tol=1e-12)
+                       for allowed in FACTORS[factor]) for value in values):
+            raise ValueError(f"run_df factor_{factor} contains unsupported values")
     rows = []
     for factor in factors:
         col = f"factor_{factor}"
@@ -181,7 +276,15 @@ def paired_block_contrasts(run_df, factors):
 
 
 def summarize(annual, factors):
+    factors = _validate_factor_names(factors)
     factor_cols = [f"factor_{f}" for f in factors]
+    required = ["design_id", "run_index", "run_seed", "year", *factor_cols, *METRICS]
+    _validate_analysis_frame(annual, required, "annual")
+    for factor in factors:
+        values = pd.to_numeric(annual[f"factor_{factor}"], errors="raise").to_numpy(dtype=float)
+        if not all(any(math.isclose(value, float(allowed), rel_tol=0.0, abs_tol=1e-12)
+                       for allowed in FACTORS[factor]) for value in values):
+            raise ValueError(f"annual factor_{factor} contains unsupported values")
     run_rows = []
     keys = ["design_id", "run_index", "run_seed"] + factor_cols
     for key, group in annual.groupby(keys, dropna=False):
@@ -247,6 +350,28 @@ def summarize(annual, factors):
 
 
 def make_plots(main_effects, out):
+    required = ["factor", "parameter_value"] + [
+        f"time_mean_{metric}_mean" for metric in [
+            "household_reserve_gini", "top_10pct_reserve_share",
+            "food_insecurity_rate", "mean_reserve_per_person",
+            "population", "overflow_stock"
+        ]
+    ]
+    _validate_analysis_frame(main_effects, required, "main_effects")
+    for factor in main_effects["factor"].unique():
+        if factor not in FACTORS:
+            raise ValueError(f"main_effects contains unsupported factor {factor}")
+        values = pd.to_numeric(
+            main_effects.loc[main_effects["factor"] == factor, "parameter_value"],
+            errors="raise"
+        ).to_numpy(dtype=float)
+        if not all(any(math.isclose(value, float(allowed), rel_tol=0.0, abs_tol=1e-12)
+                       for allowed in FACTORS[factor]) for value in values):
+            raise ValueError(f"main_effects contains unsupported levels for {factor}")
+    if not isinstance(out, (str, os.PathLike)) or not str(out).strip():
+        raise ValueError("out must be a non-empty output directory")
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
     for metric in ["household_reserve_gini", "top_10pct_reserve_share",
                    "food_insecurity_rate", "mean_reserve_per_person",
                    "population", "overflow_stock"]:
@@ -308,6 +433,8 @@ def _save_checkpoint(path, frame, fingerprint, design_id, run_index, seed):
 def _load_checkpoint(path, fingerprint, design_id, run_index, seed, years):
     with Path(path).open("r", encoding="utf-8") as handle:
         checkpoint = json.load(handle)
+    if not isinstance(checkpoint, dict):
+        raise ValueError(f"Checkpoint integrity failure in {path}: checkpoint must be an object")
     expected = {
         "format_version": 1,
         "study_fingerprint": fingerprint,
@@ -321,15 +448,28 @@ def _load_checkpoint(path, fingerprint, design_id, run_index, seed, years):
     records = checkpoint.get("records")
     if not isinstance(records, list) or len(records) != years or checkpoint.get("row_count") != years:
         raise ValueError(f"Checkpoint integrity failure in {path}: expected {years} annual rows")
+    if not all(isinstance(record, dict) for record in records):
+        raise ValueError(f"Checkpoint integrity failure in {path}: records must be objects")
     digest = hashlib.sha256(_canonical_json(records).encode("utf-8")).hexdigest()
     if digest != checkpoint.get("payload_sha256"):
         raise ValueError(f"Checkpoint integrity failure in {path}: payload hash mismatch")
     columns = checkpoint.get("columns")
-    if not isinstance(columns, list) or set(columns) != set(records[0]):
+    if (not isinstance(columns, list) or not columns or
+            not all(isinstance(column, str) for column in columns) or
+            len(columns) != len(set(columns)) or
+            any(set(record) != set(columns) for record in records)):
         raise ValueError(f"Checkpoint integrity failure in {path}: column schema mismatch")
     frame = pd.DataFrame.from_records(records, columns=columns)
-    if frame.empty or not np.array_equal(np.sort(frame["year"].to_numpy()), np.arange(1, years + 1)):
+    if "year" not in frame or frame.empty:
+        raise ValueError(f"Checkpoint integrity failure in {path}: annual year field is missing")
+    years_found = pd.to_numeric(frame["year"], errors="coerce").to_numpy()
+    if (not np.isfinite(years_found).all() or
+            not np.equal(years_found, np.floor(years_found)).all() or
+            not np.array_equal(np.sort(years_found.astype(int)), np.arange(1, years + 1))):
         raise ValueError(f"Checkpoint integrity failure in {path}: annual years are incomplete")
+    numeric = frame.select_dtypes(include=[np.number]).to_numpy(dtype=float)
+    if not np.isfinite(numeric).all():
+        raise ValueError(f"Checkpoint integrity failure in {path}: non-finite numeric data")
     return frame
 
 
@@ -355,15 +495,18 @@ def main():
     parser.add_argument("--output", default="v2_0_4_factorial_results")
     parser.add_argument("--resume", action="store_true", help="Resume an existing compatible study from verified checkpoints")
     args = parser.parse_args()
-    if args.runs < 2 or args.years < 1 or args.population < 1:
-        parser.error("runs must be >=2, years and population must be >=1")
+    if args.runs < 2 or args.years < 1 or args.population < 1 or args.seed < 0:
+        parser.error("runs must be >=2, years and population must be >=1, and seed must be >=0")
     if not args.factors or len(args.factors) > 13 or len(set(args.factors)) != len(args.factors):
         parser.error("select between 1 and 13 unique factors")
+    if not isinstance(args.output, str) or not args.output.strip():
+        parser.error("output must be a non-empty directory path")
+    households = min(args.population, max(1, min(40, args.population // 5)))
+    camps = min(households, max(1, min(10, households // 2)))
 
     base = V2.Config(runs=args.runs, years=args.years, population=args.population,
+                     households=households, camps=camps,
                      target_population=args.population, seed=args.seed)
-    base.households = max(10, min(40, args.population // 5))
-    base.camps = max(2, min(10, base.households // 2))
     design = orthogonal_array(len(args.factors))
     validate_design(design)
     out = Path(args.output)
@@ -394,8 +537,13 @@ def main():
     if args.resume:
         if not manifest_path.exists():
             parser.error("--resume requires an existing manifest.json in the output directory")
-        with manifest_path.open("r", encoding="utf-8") as handle:
-            old_manifest = json.load(handle)
+        try:
+            with manifest_path.open("r", encoding="utf-8") as handle:
+                old_manifest = json.load(handle)
+        except (OSError, json.JSONDecodeError) as exc:
+            parser.error(f"Cannot resume: manifest.json is unreadable or invalid JSON ({exc})")
+        if not isinstance(old_manifest, dict):
+            parser.error("Cannot resume: manifest must contain a JSON object")
         if old_manifest.get("study_fingerprint") != fingerprint:
             parser.error("Cannot resume: model, runner, or experiment settings differ from the saved study")
     elif manifest_path.exists():
@@ -428,7 +576,12 @@ def main():
         manifest["resume_count"] = 0
     failures_path = out / "failures.json"
     if args.resume and failures_path.exists():
-        failures = json.loads(failures_path.read_text(encoding="utf-8"))
+        try:
+            failures = json.loads(failures_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            parser.error(f"Cannot resume: failures.json is unreadable or invalid JSON ({exc})")
+        if not isinstance(failures, list) or not all(isinstance(item, dict) for item in failures):
+            parser.error("Cannot resume: failures.json must contain a list of failure records")
     else:
         failures = []
     _atomic_json(manifest_path, manifest)
