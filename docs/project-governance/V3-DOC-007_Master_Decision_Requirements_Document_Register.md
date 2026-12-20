@@ -1,0 +1,154 @@
+# V3-DOC-007 — Master Decision, Requirements and Document Register
+
+**Project:** Social Dynamics Simulation  
+**Document ID:** V3-DOC-007  
+**Title:** Master Decision, Requirements and Document-Control Register  
+**Version:** 0.5 (repository architecture decision recorded)  
+**Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
+**Issue date:** 18 December 2026  
+**Authority:** Project-level control document for V3  
+**Authoritative format:** Markdown
+
+## 1. Purpose and authority
+
+This document is the central control index for Social Dynamics Simulation V3. It connects the decision register, requirements, design constraints, document inventory, change control, verification obligations, and publication workflow.
+
+It replaces neither the scientific protocol nor technical specifications. Those documents define their own subject matter; this register records their controlling status, dependencies, and required updates.
+
+This is the first controlled reconstruction. The original Library copy is retained as migration provenance. A V3-DOC-007 v0.3 working draft was previously reconstructed in conversation but was not approved, exported, or published. Its unverified contents are not silently treated as accepted decisions.
+
+## 2. Source-of-truth rules
+
+1. This Markdown file in the Git repository is the master control index for V3.
+2. The separate **V3 Decision and Requirements Register** in the Git repository is the authoritative ledger of individual decisions and requirements.
+3. A decision is accepted only where the decision ledger records it as `CONFIRMED` and gives a traceable source.
+4. Proposed, unresolved, inferred, or unverified matters must never be presented as accepted.
+5. If exact wording, identifier, date, rationale, or provenance cannot be recovered, mark the field `UNVERIFIED` and do not reconstruct it by guesswork.
+6. V1 and V2 are protected historical/versioned lines. V3 work must not silently alter their source, outputs, or records.
+7. Markdown is authoritative for V3 documentation. DOCX/PDF are optional derivatives; RTF is not the master format.
+8. Every substantive change to a V3 document must update this register and the decision ledger where relevant.
+
+## 3. Confirmed project controls
+
+| Control ID | Control | Status | Evidence / qualification |
+|---|---|---|---|
+| PROJ-NAME-001 | The sole current project name is **Social Dynamics Simulation**. Current administrative and descriptive materials must not use former project titles. Historical source provenance may be preserved; administrative descriptions use neutral archive wording. | CONFIRMED | Explicit user instruction, 18 Dec 2026; recorded in `/social dynamics/PROJECT_STRUCTURE.md`. |
+| V3-ORG-001 | Keep V1, V2, and V3 under the single `social dynamics` project root. | CONFIRMED | Project organisation decision, 17 Dec 2026. |
+| V3-ORG-002 | Use `doc/` as the V3 documentation root. | CONFIRMED | Explicit project organisation decision, 17 Dec 2026. |
+| V3-ORG-003 | Use `src/` as the V3 source-code root. | CONFIRMED | Explicit project organisation decision, 17 Dec 2026. |
+| V3-DOC-001 | Markdown is the authoritative V3 documentation format; DOCX/PDF may be derivatives; RTF is not the master. | CONFIRMED | Explicit user approval, 17 Dec 2026. |
+| PROJ-REPO-001 | Adopt the project-wide language-neutral GitHub repository architecture: Python first, Rust/Julia reserved; apply five principles and separate scientific model from implementation versioning. | CONFIRMED | Explicit user approval, 18 Dec 2026; details in `/social dynamics/REPOSITORY_ARCHITECTURE.md` and V3-DEC-REG-001. |
+
+## 4. Confirmed design and engineering requirements
+
+| ID | Requirement | Status | Provenance / implementation note |
+|---|---|---|---|
+| LOC-01 | Every Individual has an independent `Individual.location_id`. It is distinct from `Household.location_id` (usual/registered location) and `Camp.location_id` (current camp). These locations may differ during travel, hunting, trade, visits, or other movement. | ACCEPTED; implementation pending verification | Accepted 16 Dec 2026. LOC01–LOC08 tests are required. Exact original decision text is not reproduced here beyond the recovered requirement. |
+| API-01 | Every public module interface must have an explicit contract and automated tests covering validation, outputs, state changes, errors, resource accounting, event recording, and seeded reproducibility. | ACCEPTED; implementation pending | Accepted requirement in V3 design context. Do not mark complete until interfaces and tests are inspected and pass. |
+| G11 | G11 is a mandatory Phase 1 release gate. API-01 and G11 are mandatory; implementation and tests remain outstanding until demonstrated. | ACCEPTED; implementation pending | Accepted 16 Dec 2026. Preserve G11's original detailed wording only when recovered from its source record; do not invent omitted subclauses. |
+| EXP-01 | Sensitivity and experimental work must use multifactorial factorial or fractional-factorial designs to estimate main effects and interactions; one-factor-at-a-time alone is insufficient. | ACCEPTED PROJECT REQUIREMENT | Explicit project decision. The design must document factors, levels, aliasing/resolution, replication, random seeds, analysis, and limitations. |
+| EXP-02 | Resource abundance must be studied jointly with relevant interacting dimensions, including predictability, heterogeneity/concentration, monopolizability, mobility, and storage where implemented. | ACCEPTED DESIGN REQUIREMENT | Explicitly established in V3 experimental programme context. Do not treat unimplemented mechanisms as executable factors. |
+| PRES-01 | Preserve V1 and V2 as distinct version histories; V3 is a separate development line. | CONFIRMED | Explicit project constraint. No silent modification or replacement of V1/V2 material. |
+
+## 5. Experimental design controls
+
+All experiment plans must:
+
+- distinguish implemented factors from proposed mechanisms that do not yet exist in code;
+- specify factor definitions, units, levels, plausible ranges, and evidence;
+- state whether the design is full factorial, fractional factorial, screening, response-surface, or another justified design;
+- identify estimable main effects and interactions, alias structure, and any confounding;
+- use the simulation run, not annual observations, as the independent replication unit;
+- specify replication, seed strategy, common-random-number use, and treatment of stochastic streams;
+- retain exact configurations, source hashes, run-level outputs, manifests, logs, and analysis scripts;
+- report effect sizes and uncertainty, multiplicity handling, and limitations;
+- distinguish exploratory screening from confirmatory experiments;
+- avoid Sobol or other variance-based indices unless the design, parameter distributions, dependence assumptions, and model domain justify them.
+
+The illustrative six-factor/64-condition/30-replication example mentioned in prior planning is not a binding design or an approved run specification.
+
+## 6. Requirements status and implementation gates
+
+Accepted requirements do not become implemented merely by being recorded. Each implementation claim must cite source files, tests, and execution evidence.
+
+| Requirement | Current controlled status |
+|---|---|
+| LOC-01 and LOC01–LOC08 tests | Accepted; implementation and test execution not verified by this register issue |
+| API-01 interface contracts and automated tests | Accepted; implementation and test execution not verified |
+| G11 Phase 1 release gate | Accepted; completion not verified |
+| Multifactorial runner and analysis | Required; each version's implementation and validation must be separately evidenced |
+| V1/V2 preservation | Ongoing invariant; verify before any operation that could affect those lines |
+
+A failed or unrun test must be reported as failed or not run, never implied to have passed.
+
+## 7. V3 document inventory and publication map
+
+The eight numbered subject areas are retained as the planned document-control structure. Their folder presence does not prove that a document exists. On 18 December 2026 the folders were found empty before this repair; the two control documents below are the first records being published through this repair.
+
+| Area | Intended contents | Library location | Status at issue |
+|---|---|---|---|
+| 00 Document Register | DOC-007, decision/requirements ledger, document inventory and change history | `V3/doc/00 Document Register/` | DOC-007 and decision ledger created in this repair |
+| 01 Scientific Foundations | Literature review, evidence register, competing explanations, falsification tests | `V3/doc/01 Scientific Foundations/` | Folder retained; substantive documents not verified |
+| 02 Preparatory Design | Research questions, scope, conceptual model, feature comparison | `V3/doc/02 Preparatory Design/` | Folder retained; substantive documents not verified |
+| 03 Architecture and Modules | Architecture, module specifications, API contracts | `V3/doc/03 Architecture and Modules/` | Folder retained; substantive documents not verified |
+| 04 Parameters and Experiments | Parameter register, factorial designs, sensitivity plans | `V3/doc/04 Parameters and Experiments/` | Folder retained; substantive documents not verified |
+| 05 Validation and Testing | Test strategy, validation evidence, benchmark results | `V3/doc/05 Validation and Testing/` | Folder retained; substantive documents not verified |
+| 06 Releases and Governance | Release gates, governance, change control, publication records | `V3/doc/06 Releases and Governance/` | Folder retained; substantive documents not verified |
+| 07 Research References | Bibliography, source library, annotated references | `V3/doc/07 Research References/` | Folder retained; substantive documents not verified |
+
+The `V3/src/` directory is reserved for source code. Documentation must not be stored there.
+
+## 8. Change-control procedure
+
+For every substantive project decision or document change:
+
+1. Assign a unique stable ID before recording the decision.
+2. Record the decision date, exact decision, status, rationale, source conversation or evidence, consequences, and affected documents.
+3. Classify it as `CONFIRMED`, `PROPOSED`, `UNRESOLVED`, `REJECTED`, or `SUPERSEDED`.
+4. Update the decision ledger and this master register in the same publication cycle.
+5. Update every affected document's change history and cross-reference.
+6. Preserve superseded entries; do not erase history.
+7. If provenance is missing, mark `UNVERIFIED` and ask for evidence rather than infer.
+8. Before upload, validate identifiers, links, paths, version numbers, and consistency across records.
+9. After upload, read the exact Library copies back and compare them with the intended content.
+10. Record publication status and verification date here.
+
+## 9. End-of-discussion document-control gate
+
+At the end of each substantive project discussion, perform and report the following:
+
+- identify every new decision, changed requirement, correction, and unresolved question;
+- update the decision ledger and affected project documents;
+- update this register's document inventory, version, and change history;
+- export Markdown masters;
+- upload to the correct V3 Library folder;
+- read back and verify each uploaded file;
+- report each item as `UPDATED AND VERIFIED`, `NOT UPDATED` with a reason, or `NOT APPLICABLE`;
+- do not state that project documentation is up to date while any required update remains outstanding.
+
+This is a mandatory workflow control, not an optional reminder.
+
+## 10. Outstanding actions at issue
+
+| Action ID | Action | Status |
+|---|---|---|
+| ACT-001 | Recover exact original source wording and full provenance for any decisions beyond the confirmed entries in the decision ledger. | OPEN; no inferred entries permitted |
+| ACT-002 | Verify LOC01–LOC08 tests and API-01 contracts/tests against actual V3 source when available. | OPEN |
+| ACT-003 | Verify G11 detailed release criteria against its original accepted source record. | OPEN |
+| ACT-004 | Populate the remaining seven subject-area document sets from reviewed, approved source material. | OPEN |
+| ACT-005 | Maintain this inventory and decision ledger on every substantive V3 change. | CONTINUOUS |
+
+## 11. Project-wide software architecture cross-reference
+
+The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, recorded in this decision ledger and specified in `docs/architecture/REPOSITORY_ARCHITECTURE.md`. The Git repository is the authoritative home for source code, scientific documentation, decisions, requirements, evidence registers and project records. The ChatGPT Library is a transitional archive during the V2.0.7 migration; it is not an independent writable source of truth.
+
+## 12. Version history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.5 | 18 Dec 2026 | Records confirmed project-wide repository architecture decision PROJ-REPO-001 and cross-reference to the authoritative standalone design document. |
+| 0.4 | 18 Dec 2026 | First Library-published controlled reconstruction. Establishes source-of-truth rules, confirmed requirements, document map, change-control and end-of-discussion publication gate. Prior v0.3 was an unpublished working draft and is not represented as approved. |
+
+## 13. Git migration addendum — 20 December 2026
+
+The source document was originally maintained in the ChatGPT Library. Under the V2.0.7 documentation-governance decision, this Git copy is the canonical controlled version. The Library copy is retained as historical migration provenance and must not be independently edited. This addendum supersedes any earlier statement in this document that placed authoritative project records in the Library.
