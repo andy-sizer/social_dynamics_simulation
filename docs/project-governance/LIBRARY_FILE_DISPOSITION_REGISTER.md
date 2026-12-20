@@ -48,14 +48,14 @@
 | `/social dynamics/V2/model/hunter_gatherer_v2_reviewed.py` | text/x-python | Historical Python source; compare against Git tags/releases and checksums before importing. |
 | `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/inequality_over_generations.png` | image/png | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
 | `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/paired_scenario_differences.csv` | text/csv | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
-| `/social dynamics/PROJECT_STRUCTURE.md` | text/markdown | Likely Git counterpart or related release documentation exists; verify content/version correspondence before closing. |
+| `/social dynamics/PROJECT_STRUCTURE.md` | text/markdown | Migrated and reconciled as `docs/project-governance/PROJECT_STRUCTURE_AND_DOCUMENT_CONTROL.md`; old Library authority statements corrected. |
 | `/social dynamics/V2/V2.0.1/source_bundle_contents/README_SENSITIVITY_RUNNER.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
 | `/social dynamics/V2/validation/validation_archive_2026_12_16/README_SENSITIVITY_RUNNER.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
 | `/social dynamics/V2/V2.0.1/source_bundle_contents/README_V2_0_1.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
 | `/social dynamics/V2/V2.0.3/README_V2_0_3.md` | text/markdown | Likely Git counterpart or related release documentation exists; verify content/version correspondence before closing. |
 | `/social dynamics/V2/V2.0.4/README_V2_0_4.md` | text/markdown | Likely Git counterpart or related release documentation exists; verify content/version correspondence before closing. |
 | `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/README_V2_corrected.txt` | text/plain | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
-| `/social dynamics/REPOSITORY_ARCHITECTURE.md` | text/markdown | Likely Git counterpart or related release documentation exists; verify content/version correspondence before closing. |
+| `/social dynamics/REPOSITORY_ARCHITECTURE.md` | text/markdown | Reconciled into `docs/architecture/REPOSITORY_ARCHITECTURE.md`; key principles retained, repository layout and authority updated. Not byte-identical. |
 | `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/scenario_annual_results.csv` | text/csv | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
 | `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/scenario_comparisons.csv` | text/csv | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
 | `/social dynamics/V2/results/scenario_comparisons.png` | image/png | Historical/data/binary asset; inspect contents and checksums, then choose Git/LFS/release-asset/archive destination. |
@@ -96,7 +96,7 @@
 | `/social dynamics/V2/V2.0.4/V2_0_4_RELEASE_STATUS_2026-12-18.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
 | `/social dynamics/V2/V2.0.4/V2_0_4_REPOSITORY_BASELINE_EXECUTION_STATUS_2026-12-18.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
 | `/social dynamics/V2/V2.0.4/V2_0_4_REPOSITORY_BASELINE_EXECUTION_STATUS_2026-12-19.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
-| `/social dynamics/V2/V2.0.4/V2_0_4_REPOSITORY_RELEASE_STATUS_2026-12-19.md` | text/markdown | Same-name Git file exists at docs/release-notes/V2_0_4_REPOSITORY_RELEASE_STATUS_2026-12-19.md; content equivalence not yet verified. |
+| `/social dynamics/V2/V2.0.4/V2_0_4_REPOSITORY_RELEASE_STATUS_2026-12-19.md` | text/markdown | Full Library snapshot preserved in `docs/archive/v2.0.4/project-management/V2_0_4_REPOSITORY_RELEASE_STATUS_2026-12-19_LIBRARY_SNAPSHOT.md`; its pending-tag claims are historical and superseded. |
 | `/social dynamics/V2/V2.0.5/V2_0_5_PRE_DEVELOPMENT_READINESS.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
 | `/social dynamics/V2/V2.0.4/V2_0_5_VERSION_CONTROL_DECISION_2026-12-18.md` | text/markdown | Markdown record not yet mapped to a canonical Git document; inspect content and decide migrate, consolidate or archive. |
 | `/social dynamics/V2/V2.0.6/V2_0_6_DEVELOPMENT_STATUS_2026-12-20.md` | text/markdown | Historical status/incident record; superseded by final release state. Preserve only as dated archive if needed; do not use as current status. |
@@ -147,3 +147,16 @@
 - Git main commit at register creation: `40b95b0342fef414681fd162deea04141377e781`.
 - Git tree: 90 tracked blobs.
 - No CI claim is made for this register; it is documentation-only.
+
+
+## Content comparison results — 20 December 2026
+
+Selected same-name comparisons were performed against Library file contents and the corresponding Git files:
+
+- `REPOSITORY_ARCHITECTURE.md`: not identical. The Library copy described the Library as authoritative for project decisions and showed an earlier repository layout. The Git architecture has now been expanded and corrected to make Git canonical and describe the actual repository structure.
+- `PROJECT_STRUCTURE.md`: no same-name Git counterpart existed. Its project identity, version separation, V3 document-control and publication principles have been adapted into `docs/project-governance/PROJECT_STRUCTURE_AND_DOCUMENT_CONTROL.md`, with the storage-authority and path map corrected for the Git migration.
+- `V2_0_4_REPOSITORY_RELEASE_STATUS_2026-12-19.md`: the Git counterpart was shorter than the Library source. The full Library snapshot is now preserved in the V2.0.4 archive, explicitly marked historical; later release records supersede its pending-tag and pending-branch statements.
+- V3 decision and master registers: Git versions are expanded/reconciled versions. The Library versions contain stale statements that the Library remains authoritative; those statements are not restored.
+- V2.0.6 long-horizon scientific review: the Git version is substantially expanded. The Library version's key findings are retained within the more detailed Git review; no model change is implied.
+
+These are selected content comparisons, not yet a full line-by-line audit of every Markdown record.
