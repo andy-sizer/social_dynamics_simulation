@@ -23,6 +23,9 @@ The repository is the authoritative, version-controlled home for project documen
 - [Geography, terrain and water](research-direction/GEOGRAPHY_TERRAIN_AND_WATER_DESIGN_NOTE.md)
 - [V3 design sequence context](research-direction/V3_DESIGN_SEQUENCE_CONTEXT.md)
 
+## Asset audits
+- [Library ZIP asset audit and checksums](archive/asset-audits/LIBRARY_ZIP_ASSET_AUDIT_2026-12-20.md)
+
 ## Historical source archives
 - [Legacy Python source archive and duplicate manifest](../historical-source/README.md)
 
