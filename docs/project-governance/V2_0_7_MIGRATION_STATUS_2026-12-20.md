@@ -2,13 +2,13 @@
 
 **Date:** 20 December 2026  
 **Workstream:** V2.0.7 documentation governance and Library migration  
-**Status:** In progress. Fourteen migration PRs (#19–#33) are merged. All 115 Library files have a first-pass Git disposition. All 75 Markdown/TXT records have canonical or archival Git destinations. Non-text asset reconciliation is incomplete.
+**Status:** In progress. Fifteen migration PRs (#19–#33) are merged. All 115 Library files have a first-pass Git disposition. All 75 Markdown/TXT records have canonical or archival Git destinations. Non-text asset reconciliation is incomplete.
 
 ## 1. Verified repository state
 
 - Repository: `andy-sizer/social_dynamics_simulation`
 - Default branch: `main`
-- Main commit after PR #33: `4a8b9f2150580f31e8ad8da89b80fd9147e849d2`
+- Main commit used as the baseline for this status update after PR #33: `4a8b9f2150580f31e8ad8da89b80fd9147e849d2`
 - Git tree snapshot: 196 entries, including 141 tracked file blobs.
 - V2.0.6 remains frozen. No model source or scientific mechanism changes have been made as part of V2.0.7.
 
