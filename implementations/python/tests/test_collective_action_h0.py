@@ -13,6 +13,7 @@ from collective_action_h0 import (
     DistributionInput,
     EpisodeInput,
     H0Scenario,
+    H0Ledger,
     InterestClaimInput,
     InterestGroupInput,
     InterestMembershipInput,
@@ -423,6 +424,17 @@ def test_summary_counts_records_and_missing_distribution_coverage():
     assert summary.episode_count == 2
     assert summary.episodes_without_groups == 1
     assert summary.episodes_without_distribution_records == 1
+
+
+def test_direct_ledger_construction_validates_and_canonicalises():
+    source = H0Scenario(actor_ids=("z", "a"))
+    ledger = H0Ledger(scenario=source)
+    assert ledger.scenario.actor_ids == ("a", "z")
+    assert source.actor_ids == ("z", "a")
+
+    invalid = H0Scenario(actor_ids=["a"])
+    with pytest.raises(ValueError, match="actor_ids must be a tuple"):
+        H0Ledger(scenario=invalid)
 
 
 def test_summary_rejects_non_ledger():
