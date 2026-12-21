@@ -1,6 +1,6 @@
 # API-01 — V3 Explicit-Input Collective-Action H0 Contract 001
 
-**Status:** Draft proposal for review; not an accepted API or implementation authorisation  
+**Status:** Accepted implementation baseline through PR #49; provisional field/signature choices and unresolved operational conventions remain subject to the implementation status record  
 **Proposed module:** `implementations/python/src/collective_action_h0.py`  
 **Design source:** `docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md`  
 **Scope:** Validate, preserve and describe scenario-supplied interest-group and collective-action records. No endogenous behaviour.
