@@ -70,16 +70,20 @@ These are deterministic data-layer engineering measurements from the GitHub Acti
 
 The new isolation test verifies that H0 build/summary operations leave the four exercised existing V3 registries unchanged. This is a focused read-only isolation check, not proof of isolation from every current or future module. Passing CI does not close the remaining obligations in section 4, especially formal status/event consistency, quantitative commitment-to-delivery reconciliation, exhaustive property generation and broader integration coverage. The full Repository Python CI passed on the code/test PR head `e2a9d108fd4d390354ce027a20428a0c67b0edff`. A subsequent status-document-only commit does not alter the tested Python source or tests. The implementation remains a prototype pending review of representation choices and outstanding contract/test coverage. The latest source/test commits have been pushed to the PR branch; their CI results must be checked before treating the changes as verified. No local test execution is claimed.
 
-## 6. Further synthetic-scenario coverage added
+## 6. Further synthetic-scenario and property coverage added
 
-Test-only commit `0bc6003bc50937be23f73433e7a26eae7998aec3` adds four focused fixtures:
+Follow-on test commits 0bc6003bc50937be23f73433e7a26eae7998aec3, 8c75136475b68bd38166480239fe2199f8614633 and 078e0f3e809dc32f7bb22e606a54180c7a064116 add:
 - A persistent interest group with no collective-action episode.
 - A partial contribution explicitly linked to a commitment, preserving expected and delivered quantities separately.
 - A successful outcome represented separately from unequal stakeholder distribution records.
 - Overlapping interest groups with conflicting actor-level claims, preserved without automatic resolution.
+- Cross-community participants drawn from two distinct existing communities, with existing affiliations unchanged.
+- A commitment with no delivery, preserved as a promise only.
+- A generated property test rejecting unknown commitment references.
 
-These tests address additional stipulated representational scenarios; they do not complete the full twelve-scenario fixture set. CI for this commit is pending and must pass before these additions are counted as verified.
+The accepted twelve-scenario matrix now has focused test functions addressing all twelve scenarios. This does not yet mean the full acceptance suite is complete: expected-output assertions and cross-scenario consistency still need a final audit. The test matrix was updated to clarify that episode status/event consistency is deferred until a controlled vocabulary and transition policy are approved.
 
+The test file was subsequently formatted against Ruff 0.14.10. Latest test/source commit is 54decb9df9928bfd2d8d67bc6bff1cbdc5140ad3; the H0 workflow configuration was restored after a temporary formatting-diagnostic step in commit dee84487e43706de80bc6de2b89271dd3964e005. CI for that latest PR head is pending; the historical results in section 5 must not be attributed to these newer tests until the new runs pass.
 ## 7. Non-goals and isolation
 
 - No RNG is used.
