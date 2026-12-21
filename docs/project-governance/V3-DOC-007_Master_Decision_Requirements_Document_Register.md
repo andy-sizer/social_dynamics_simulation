@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.17 (API-03 contract added; latest CI pending)  
+**Version:** 0.18 (API-03 scope clarified; latest CI pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 18 December 2026  
 **Authority:** Project-level control document for V3  
@@ -275,3 +275,8 @@ The test matrix now inventories 55 Phase 1 tests: 22 group-registry/diagnostics,
 ### 14.12 API-03 scenario-runner contract — 21 December 2026
 
 Added docs/api-contracts/V3_SYNTHETIC_AFFILIATION_SCENARIO_API_CONTRACT_001.md to satisfy API-01 documentation expectations for the public scenario catalogue and runner. The contract specifies immutable scenario/result records, deterministic order, stipulated scenario semantics, optional policy handling, no external state mutation, API-01 applicability and scientific limitations. AFF-SYN-011 is added as the contract conformance gate. CI is pending on the latest branch head.
+
+
+### 14.13 Counterexample scope clarification — 21 December 2026
+
+The fission-fusion and sparse-network scenarios are explicitly documented as dyadic proxies. They do not yet simulate multiple individuals, party rosters, group membership intervals, network density or switching events. A separate multi-individual network fixture remains future work. This prevents the scenario labels from overstating what the current code represents.
