@@ -2,7 +2,7 @@ name: V3 Relationship Episode CI
 
 on:
   push:
-    branches: ["v3/**", "v3.0.1", "v3.0.1/**"]
+    branches: ["v3/**", "v3.0.1", "v3.0.1/**", "v3.0.1-*"]
     paths:
       - "implementations/python/src/social_relationship_episodes.py"
       - "implementations/python/tests/test_social_relationship_episodes.py"

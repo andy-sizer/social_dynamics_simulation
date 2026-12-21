@@ -142,7 +142,7 @@ def test_new_episode_can_start_at_previous_half_open_end():
     ledger.end_episode(1, 4, "source-end")
     next_episode = ledger.start_episode("b", "a", "kinship", 4, "source-2")
     assert next_episode.episode_id == 2
-    assert ledger.active_at(3) == ()
+    assert ledger.active_at(3) == (ledger.episodes[0],)
     assert ledger.active_at(4) == (next_episode,)
 
 
@@ -151,8 +151,9 @@ def test_active_at_uses_half_open_intervals_and_is_sorted():
     first = ledger.start_episode("a", "b", "kinship", 0, "s1")
     second = ledger.start_episode("a", "c", "care", 1, "s2", directed=True)
     ledger.end_episode(first.episode_id, 3, "s3")
-    assert ledger.active_at(0) == (first,)
-    assert ledger.active_at(1) == (first, second)
+    closed_first = ledger.episodes[0]
+    assert ledger.active_at(0) == (closed_first,)
+    assert ledger.active_at(1) == (closed_first, second)
     assert ledger.active_at(3) == (second,)
 
 
