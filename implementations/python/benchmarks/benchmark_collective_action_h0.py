@@ -210,9 +210,7 @@ def benchmark_size(size: int, repeats: int) -> dict[str, int | float]:
         "ledger_build_median_seconds": median_seconds(
             lambda: build_h0_ledger(scenario), repeats
         ),
-        "summary_median_seconds": median_seconds(
-            lambda: summarise_h0(ledger), repeats
-        ),
+        "summary_median_seconds": median_seconds(lambda: summarise_h0(ledger), repeats),
         "build_peak_traced_bytes": peak_build_bytes(scenario),
         "summary_episode_count": summary.episode_count,
     }
