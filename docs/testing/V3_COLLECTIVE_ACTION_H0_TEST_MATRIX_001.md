@@ -73,7 +73,7 @@ PR #50 now contains focused tests for the following stipulated scenarios:
 - H0-SYN-007: a commitment with no delivery is preserved as a promise only, with no contribution inferred.
 - H0-SYN-010 and H0-SYN-011: outcome status and distribution records remain separate; unequal and unknown distribution can be represented.
 
-Focused tests now exercise all twelve stipulated scenarios. This is not yet a completed, independently reviewed twelve-fixture acceptance suite: the expected-output assertions and cross-scenario consistency still require a final audit, and CI for the latest additions must pass.
+Focused tests now exercise all twelve stipulated scenarios. This is not yet a completed, independently reviewed twelve-fixture acceptance suite: the expected-output assertions and cross-scenario consistency still require a final audit. The latest additions have passed the focused H0 CI run for PR head `df5df730ffd823777656bbe0f551e2f5234c37a8` (73 tests; 95.32% line/branch coverage), but that CI pass does not close the audit.
 
 ## 4. Property-based tests
 
@@ -122,3 +122,8 @@ These additions strengthen the implemented slice; they do not close every refere
 The eventual focused H0 module should meet the project's applicable line and branch coverage policy. Coverage is necessary engineering evidence, not proof of conceptual completeness or scientific validity. API-01 contract, property-based, integration, regression and deterministic/reproducibility layers are separate obligations.
 
 No test is marked passed by this matrix. Execution evidence must identify the exact source/test commit and completed CI run.
+
+
+### 7.2 Latest execution evidence (22 December 2026)
+
+The focused H0 workflow for PR #50 head `df5df730ffd823777656bbe0f551e2f5234c37a8` passed all 73 tests, Ruff lint/format checks, compilation and the non-gating scale benchmark (workflow run [50875018199](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50875018199)). H0 line/branch coverage was 95.32%. This confirms execution of the current focused suite, not closure of every matrix row or the remaining expected-output/cross-scenario audit. Repository Python CI also passed 495 tests on the same head (run [50875018126](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50875018126)); its 100% coverage gate applies only to the explicitly selected V2.0.5 modules.
