@@ -133,3 +133,10 @@ An early prototype review led to two useful refinements:
 2. Returned records are immutable snapshots; state changes replace stored records. Failed operations are tested for state/event-log atomicity.
 
 These results establish engineering consistency for this small vertical slice. They do not validate a social theory, identify causal mechanisms, or show that the synthetic schedule resembles a real population. The next feedback step is to challenge the conceptual assumptions and introduce behavioural mechanisms only after they have explicit scientific hypotheses.
+
+
+## 12. Next scientific-design task
+
+Review the candidate affiliation hypotheses in V3_GROUP_AFFILIATION_MECHANISM_HYPOTHESES_2026-12-21.md. The first behavioural prototype should be a replaceable policy experiment, not a universal group-formation algorithm. Compare explicit-membership baseline with a small number of candidate signals (recurrent association, cooperation, care, ecological coordination and kinship as one signal), and design synthetic counterexamples before choosing an initial mechanism.
+
+Do not implement a candidate as part of the scientific model until its inputs, time window, transition rule, expected observable consequences and falsification tests are explicit and the user has approved the mechanism. The purpose of the next code increment is to compare alternative policies using the same event and diagnostics infrastructure.
