@@ -184,4 +184,4 @@ Planned deliverables:
 - updated decision/document register;
 - post-test status snapshot.
 
-**Current state:** this document is a workplan only. No multi-individual fixture code, tests, CI run, empirical validation, or scientific mechanism has yet been delivered by this phase. Phase 1 PR #41 remains a separate draft dependency and must not be merged without the user's review/approval.
+**Implementation update — 21 December 2026:** An initial executable party-schedule slice has now been added on the Phase 2 branch: five deterministic multi-individual registry fixtures, party-size/presence/roster-turnover diagnostics, an API-04 contract, test-matrix rows, and an expanded V3 prototype CI workflow. The focused GitHub Actions run is pending on the current branch head. This first slice exercises group/party separation and party-roster dynamics; it does not yet implement a general social-tie network, interaction-event evidence, automatic affiliation inference, fission/merger, or any species-calibrated mechanism. Phase 1 PR #41 remains a separate draft dependency and must not be merged without the user's review/approval.
