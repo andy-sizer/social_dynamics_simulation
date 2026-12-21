@@ -21,7 +21,7 @@ The next prototype should exercise the distinction already present in the data m
 5. Can a high rate of party co-participation occur without implying that the party is itself a persistent community?
 6. Can diagnostics show the difference between stable membership, changing party composition, and sparse observed association?
 
-These are structural and measurement questions, not claims about the frequency of any pattern in nature.
+These are structural and measurement questions, not claims about the frequency of any pattern in nature. The first executable increment covers explicit group/party schedules and party rosters; a general social-tie network remains a separate design and implementation task.
 
 ## 3. Scope boundary
 
@@ -59,14 +59,14 @@ The first fixture set should include at least the following distinct multi-indiv
 
 **Expected structural result:** party rosters and party composition change while persistent community membership remains continuous.
 
-### S2 — Sparse social network with substantial time alone
+### S2 — Sparse party participation with substantial time outside parties
 
 - One persistent community with at least five individuals.
 - Only a small subset repeatedly shares parties.
 - Other individuals appear in parties rarely or not at all during the observation window.
 - The fixture explicitly records the observation schedule; absence from a party is not automatically treated as a negative social interaction.
 
-**Expected structural result:** sparse party co-participation and time alone can coexist with explicit persistent membership. The fixture does not claim that unobserved people have no social ties.
+**Expected structural result:** sparse recorded party co-participation and time outside parties can coexist with explicit persistent membership. This fixture does not instantiate a general dyadic social-tie network and does not claim that unobserved people have no social ties.
 
 ### S3 — Cross-group party and outsider participation
 
