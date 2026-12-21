@@ -72,3 +72,30 @@ The first Python vertical slice has 16 registry tests and 6 synthetic-diagnostic
 ## API-01 applicability
 
 Resource accounting and seeded RNG reproducibility are explicitly marked not applicable to this deterministic registry because it has no resource transactions and no stochastic operations. If those capabilities are introduced, API-01 contracts and tests must be extended before the new interfaces are accepted.
+
+
+## Affiliation experiment harness — additional tests
+
+Implementation: implementations/python/src/social_affiliation_experiments.py
+
+| ID | Layer | Scenario | Expected result / invariant |
+|---|---|---|---|
+| AFF-UT-001 | Unit/API | Record opportunity for valid dyad | canonical dyad and tick retained |
+| AFF-UT-002 | Unit/API | Reverse order of dyad IDs | same canonical pair |
+| AFF-UT-003 | Unit/API | Blank IDs or self-pair | ValueError; no event appended |
+| AFF-UT-004 | Unit/API | Negative, boolean or non-integer tick | ValueError |
+| AFF-UT-005 | Unit/API | Positive association at matching opportunity | observation recorded |
+| AFF-UT-006 | Unit/API | Negative association at matching opportunity | explicit non-association retained |
+| AFF-UT-007 | Unit/API | Association without same-pair/same-tick opportunity | ValueError |
+| AFF-UT-008 | Unit/API | Non-boolean association value | ValueError |
+| AFF-UT-009 | Unit/API | Evidence summary | association count/rate use opportunity denominator |
+| AFF-UT-010 | Policy | H0 explicit-membership baseline | never infers affiliation |
+| AFF-UT-011 | Policy | H1 recurrent association below opportunity minimum | ineligible; score zero |
+| AFF-UT-012 | Policy | H1 threshold met | candidate dyadic evidence only |
+| AFF-UT-013 | Policy | Invalid H1 configuration | ValueError |
+| AFF-UT-014 | Comparison | Multiple replaceable policies | stable policy and pair ordering |
+| AFF-SCI-001 | Scientific diagnostic | High rate but insufficient observation opportunities | does not pass minimum-evidence screen |
+| AFF-SCI-002 | Scientific diagnostic | Repeated association with adequate opportunities | candidate score reported without creating group membership |
+| AFF-SCI-003 | Scientific diagnostic | Explicit negative observations | denominator includes observed non-association |
+
+The focused V3 Affiliation Experiment CI runs the module tests, enforces 100% line/branch coverage for this module, and compiles the source/tests. These tests validate software behaviour only. H1 is a screening hypothesis, not an accepted affiliation mechanism or empirically validated measure.
