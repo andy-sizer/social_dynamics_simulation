@@ -6,12 +6,24 @@ on:
     paths:
       - "implementations/python/src/collective_action_h0.py"
       - "implementations/python/tests/test_collective_action_h0.py"
+      - "docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md"
+      - "docs/api-contracts/V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md"
+      - "docs/testing/V3_COLLECTIVE_ACTION_H0_TEST_MATRIX_001.md"
+      - "docs/testing/V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md"
+      - "docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md"
+      - "docs/project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md"
       - ".github/workflows/v3-collective-action-h0-ci.yml"
   push:
     branches: ["v3.0.1"]
     paths:
       - "implementations/python/src/collective_action_h0.py"
       - "implementations/python/tests/test_collective_action_h0.py"
+      - "docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md"
+      - "docs/api-contracts/V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md"
+      - "docs/testing/V3_COLLECTIVE_ACTION_H0_TEST_MATRIX_001.md"
+      - "docs/testing/V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md"
+      - "docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md"
+      - "docs/project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md"
       - ".github/workflows/v3-collective-action-h0-ci.yml"
 
 permissions:
