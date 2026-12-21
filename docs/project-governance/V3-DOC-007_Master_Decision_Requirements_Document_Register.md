@@ -344,3 +344,12 @@ Added API-06 as a representational data-layer prototype. The new `social_relatio
 Added API-06 contract, design note, test matrix and a dedicated GitHub Actions workflow. The first full-repository run exposed two incorrect test expectations concerning immutable episode snapshots and half-open intervals; both tests were corrected before integration. The corrected focused workflow passed on commit `32e939d7928fb7c044a104b3153b9301df7c116d` (run `50745505937`): 39 tests passed, 100% line coverage (101 statements) and 100% branch coverage (24 branches), with compilation passing. Repository Python CI passed on the same commit (run `50745505753`): 390 tests passed, existing 100% line/branch coverage gates passed, and compilation passed.
 
 The work remains a proposed engineering representation, not an accepted scientific relationship model. Evidence reliability, uncertainty, disagreement, sampling effort, observer effects, interval uncertainty and relationship-type ontology remain open research/design questions. Property-based and cross-module integration testing remain subsequent gates. V2.0.6 remains unchanged.
+
+
+## 14.20 Observation measurement evidence — 21 December 2026
+
+Added API-07 as an experimental measurement/provenance layer in `social_observation_evidence.py`. Each immutable report retains a canonical dyad, construct, explicit present/absent/unknown status, observer, method, protocol, half-open sampling window, source reference, optional effort value/unit, and optional event-time uncertainty interval.
+
+The module surfaces conflicting present/absent reports for matching dyad/construct/protocol/method/window keys and reports pairwise agreement/disagreement counts across distinct observers. Unknown reports are excluded from positive/negative comparison. It does not calculate observer reliability coefficients, rank observers, adjudicate disagreement, normalise effort, infer relationships, or convert interaction records into relationship episodes. Event-time uncertainty is an interval, not a probability distribution.
+
+The implementation is an early measurement-quality slice. Property-based and cross-module integration rows are specified in the test matrix but are not claimed as implemented. Focused CI will be used to verify the executable unit/API tests and full line/branch coverage before integration. The API contract and test matrix explicitly mark scientific calibration and empirical validity as outstanding.

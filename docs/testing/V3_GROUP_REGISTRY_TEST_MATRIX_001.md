@@ -153,3 +153,37 @@ Implementation: `implementations/python/src/social_group_scenarios.py` and `soci
 | GR-SYN-010 | Unit/API | Individual party presence | Explicit true/false sampled presence; no claim of isolation |
 | GR-SYN-011 | Unit/API | Invalid/descending ticks and duplicate IDs | ValueError; diagnostics remain pure |
 | GR-SYN-012 | API-01 | Public fixture/diagnostic interfaces | Contract, validation, deterministic output and no-mutation guarantees covered |
+
+
+## API-07 observation measurement evidence
+
+Implementation: `implementations/python/src/social_observation_evidence.py`.
+
+| ID | Layer | Scenario | Expected result / invariant |
+|---|---|---|---|
+| OBS-UT-001 | Unit/API | Valid dyadic report | canonical pair, provenance and immutable record retained |
+| OBS-UT-002 | Unit/API | Blank IDs/construct/observer/method/protocol/source or self-pair | ValueError; ledger unchanged |
+| OBS-UT-003 | Unit/API | Unknown status code | ValueError; ledger unchanged |
+| OBS-UT-004 | Unit/API | Invalid/empty sampling interval or invalid tick type | ValueError; ledger unchanged |
+| OBS-UT-005 | Unit/API | Missing/reversed/out-of-window event-time bound | ValueError; ledger unchanged |
+| OBS-UT-006 | Unit/API | Valid exact or uncertain event time | both inclusive bounds retained within half-open sample window |
+| OBS-UT-007 | Unit/API | Effort value without unit or unit without value | ValueError |
+| OBS-UT-008 | Unit/API | Non-finite, non-positive or boolean effort | ValueError |
+| OBS-UT-009 | Unit/API | Duplicate observer/comparison key | ValueError; state unchanged |
+| OBS-UT-010 | Unit/API | Independent observer reports | both retained as separate immutable reports |
+| OBS-UT-011 | Measurement | Present/absent/unknown reports for same key | conflict preserves present and absent observer sets; unknown excluded |
+| OBS-UT-012 | Measurement | Different method/protocol/window | reports not silently compared |
+| OBS-UT-013 | Measurement | Replicated reports by distinct observers | pairwise agreement/disagreement counts; no reliability score |
+| OBS-UT-014 | Measurement | Repeated report by same observer | not counted as independent comparison |
+| OBS-UT-015 | Measurement | Missing report vs explicit absent report | missing is not converted to absence |
+| OBS-UT-016 | API-01 | Failed write and immutable snapshots | state unchanged and records immutable |
+| OBS-PB-001 | Property | Random status/provenance combinations | unknown never contributes to present/absent conflict |
+| OBS-PB-002 | Property | Random report ordering | deterministic conflict and replicate summaries |
+| OBS-INT-001 | Integration | Interaction and observation ledgers | no automatic conversion or inferred relationship |
+| OBS-INT-002 | Integration | Observation uncertainty and relationship episodes | uncertainty metadata does not silently narrow/close an episode |
+| OBS-SCI-001 | Scientific diagnostic | Unequal effort across samples | effort remains visible; no unvalidated normalisation |
+| OBS-SCI-002 | Scientific diagnostic | Observer disagreement | disagreement is surfaced, not resolved by majority vote |
+| OBS-SCI-003 | Scientific diagnostic | Different methods/protocols | comparisons remain stratified |
+| OBS-SCI-004 | Scientific diagnostic | Uncertain event timing | interval retained without invented probability distribution |
+
+The executable unit/API tests exercise the validation and summary paths. Property-based and cross-module integration rows are planned gates, not claimed as implemented. Focused CI enforces full line/branch coverage for the current module. These tests establish software behaviour, not empirical observer validity.
