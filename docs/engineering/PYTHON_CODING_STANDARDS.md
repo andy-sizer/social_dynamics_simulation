@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-ENG-PY-001  
-**Status:** Adopted project standard; automated enforcement applies to V3 Python modules  
+**Status:** Adopted project standard; automated enforcement applies to V3 Python modules and tests  
 **Applies to:** New and actively maintained V3 Python source and tests  
 **Python target:** CPython 3.13  
 **Last updated:** 21 December 2026
@@ -44,20 +44,20 @@ Run from the repository root:
 
 ```bash
 python -m pip install -r implementations/python/requirements-dev.txt
-ruff check implementations/python/src/social_*.py implementations/python/tests/test_social_*.py
-ruff format --check implementations/python/src/social_*.py implementations/python/tests/test_social_*.py
+ruff check implementations/python/src implementations/python/tests
+ruff format --check implementations/python/src implementations/python/tests
 ```
 
 To apply formatting locally:
 
 ```bash
-ruff check --fix implementations/python/src/social_*.py implementations/python/tests/test_social_*.py
-ruff format implementations/python/src/social_*.py implementations/python/tests/test_social_*.py
+ruff check --fix implementations/python/src implementations/python/tests
+ruff format implementations/python/src implementations/python/tests
 ```
 
 Review every automatic fix and resulting diff. Do not use broad automatic fixes as a substitute for understanding a possible semantic change.
 
-The focused GitHub Actions workflow runs these checks for changes to the V3 Python source/tests, Ruff configuration, or the workflow itself. New V3 modules matching the project naming convention are included automatically. The legacy V2 module excluded in `pyproject.toml` is not reformatted.
+The focused GitHub Actions workflow runs these checks over all Python files in the V3 source and test directories. The root Ruff configuration explicitly excludes the frozen legacy module `implementations/python/src/social_dynamics.py`; `force-exclude` ensures that exclusion also applies when a directory or explicit path is passed. Other V3 Python modules and tests are not silently omitted because of their filenames.
 
 ## 4. Naming, layout and imports
 

@@ -3,9 +3,9 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.28 (Python coding standards adopted; Ruff tooling and CI added)  
+**Version:** 0.29 (Ruff scope and CI corrections)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
-**Issue date:** 18 December 2026  
+**Issue date:** 21 December 2026  
 **Authority:** Project-level control document for V3  
 **Authoritative format:** Markdown
 
@@ -365,10 +365,12 @@ Controlled implementation artefacts:
 | Artefact | Repository path | Status |
 |---|---|---|
 | Python Coding Standards | docs/engineering/PYTHON_CODING_STANDARDS.md | Adopted; detailed rules and scope |
-| Ruff configuration | pyproject.toml | Added; 88-character line length, Python 3.13 target, E4/E7/E9/F/I rules, formatter settings |
+| Ruff configuration | pyproject.toml | Added; 88-character line length, Python 3.13 target, E4/E7/E9/F/I rules, formatter settings, source-root discovery and enforced legacy-file exclusion |
 | Development requirements | implementations/python/requirements-dev.txt | Added; Ruff pinned separately from runtime requirements |
-| Python Code Quality workflow | .github/workflows/python-quality.yml | Added; lint and format checks for V3 source/tests |
+| Python Code Quality workflow | .github/workflows/python-quality.yml | Added; lint and format checks over all Python files in the source and test directories |
 
-The initial automated scope is V3 modules and tests using the social_*.py and test_social_*.py naming patterns. The legacy V2 simulation module implementations/python/src/social_dynamics.py is excluded from formatting/lint scope to avoid incidental changes to frozen historical code. No strict static type checker is yet configured; adoption of mypy or Pyright is deferred until the annotation policy and current API surface have matured. CI execution and any baseline cleanup remain pending until workflow results are inspected.
+The automated scope covers all Python files under `implementations/python/src/` and `implementations/python/tests/`. The legacy V2 simulation module `implementations/python/src/social_dynamics.py` is excluded explicitly, including when Ruff is invoked on the containing directory. This avoids incidental changes to frozen historical code without relying on filename patterns that could omit other V3 modules or tests.
+
+The first CI run exposed import-order issues, two unused local assignments, and an exclusion that was not being applied to an explicitly named legacy file. The branch correction adds source-root discovery, enforces the legacy exclusion, expands lint/format coverage to both directories, and removes the two unused test assignments. The corrected CI run remains pending; no pass is claimed.
 
 This change is engineering governance only; it does not alter scientific model rules or runtime behaviour. V1/V2 source and scientific baselines remain unchanged.

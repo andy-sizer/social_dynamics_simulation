@@ -1,6 +1,7 @@
 """API and invariant tests for the provisional V3 group registry."""
-import pytest
 from dataclasses import FrozenInstanceError
+
+import pytest
 from hypothesis import given, strategies as st
 
 from social_groups import GroupRegistry
@@ -43,7 +44,7 @@ def test_group_creation_and_duplicate_and_time_validation():
 
 def test_group_join_leave_rejoin_and_half_open_query():
     registry = populated()
-    first = registry.join_group("i1", "g1", 1, "birth")
+    registry.join_group("i1", "g1", 1, "birth")
     assert registry.group_members("g1", 0) == ()
     assert registry.group_members("g1", 1) == ("i1",)
     registry.leave_group("i1", "g1", 3, "departure")
@@ -132,7 +133,7 @@ def test_party_validation_and_atomic_close():
         registry.create_party("", 0)
     with pytest.raises(ValueError):
         registry.create_party("p", True)
-    party = registry.create_party("p", 0)
+    registry.create_party("p", 0)
     with pytest.raises(ValueError, match="already exists"):
         registry.create_party("p", 1)
     with pytest.raises(ValueError, match="unknown individual"):

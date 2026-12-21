@@ -2,6 +2,8 @@
 [tool.ruff]
 target-version = "py313"
 line-length = 88
+src = ["implementations/python/src"]
+force-exclude = true
 exclude = [
     "implementations/python/src/social_dynamics.py",
 ]

@@ -35,7 +35,7 @@ jobs:
           cache-dependency-path: implementations/python/requirements-dev.txt
       - name: Install development dependencies
         run: python -m pip install -r implementations/python/requirements-dev.txt
-      - name: Lint V3 Python source and tests
-        run: ruff check implementations/python/src/social_*.py implementations/python/tests/test_social_*.py
-      - name: Check V3 Python formatting
-        run: ruff format --check implementations/python/src/social_*.py implementations/python/tests/test_social_*.py
+      - name: Lint all Python source and tests
+        run: ruff check implementations/python/src implementations/python/tests
+      - name: Check formatting for all Python source and tests
+        run: ruff format --check implementations/python/src implementations/python/tests
