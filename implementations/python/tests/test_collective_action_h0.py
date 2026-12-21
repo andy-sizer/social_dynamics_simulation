@@ -654,6 +654,7 @@ def test_property_explicit_zero_distribution_is_not_missing_or_unknown(value):
     assert stored.status == "OBSERVED"
     assert summarise_h0(ledger).episodes_without_distribution_records == 1
 
+
 def test_synthetic_persistent_interest_group_can_exist_without_action():
     data = scenario()
     group_only = replace(
@@ -671,6 +672,7 @@ def test_synthetic_persistent_interest_group_can_exist_without_action():
     assert ledger.scenario.episodes == ()
 
 
+
 def test_synthetic_partial_delivery_preserves_promise_and_actual_separately():
     data = scenario()
     linked = replace(data.contributions[0], commitment_id="k1")
@@ -681,6 +683,7 @@ def test_synthetic_partial_delivery_preserves_promise_and_actual_separately():
     assert contribution.value == 2
     assert contribution.delivery_status == "PARTIAL"
     assert contribution.commitment_id == commitment.commitment_id
+
 
 
 def test_synthetic_success_and_unequal_distribution_are_separate_records():
@@ -707,6 +710,7 @@ def test_synthetic_success_and_unequal_distribution_are_separate_records():
         item.stakeholder_id: item.value
         for item in ledger.scenario.distributions
     } == {"a1": 1, "a2": 3}
+
 
 
 def test_synthetic_overlapping_groups_and_conflicting_claims_are_preserved():
@@ -738,6 +742,7 @@ def test_synthetic_overlapping_groups_and_conflicting_claims_are_preserved():
         "competing allocation",
     }
 
+
 @given(
     st.text(min_size=1)
     .filter(str.strip)
@@ -748,6 +753,7 @@ def test_property_unknown_commitment_references_are_rejected(commitment_id):
     contribution = replace(data.contributions[0], commitment_id=commitment_id)
     with pytest.raises(ValueError, match="unknown ID"):
         validate_scenario(replace(data, contributions=(contribution,)))
+
 
 
 def test_synthetic_cross_community_participants_keep_existing_affiliations():
@@ -773,6 +779,7 @@ def test_synthetic_cross_community_participants_keep_existing_affiliations():
     assert {item.actor_id for item in ledger.scenario.participation} == {"a1", "a2"}
     assert groups.group_memberships == before
 
+
 def test_synthetic_commitment_without_delivery_preserves_promise_only():
     data = scenario()
     ledger = build_h0_ledger(
@@ -786,4 +793,5 @@ def test_synthetic_commitment_without_delivery_preserves_promise_only():
     )
     assert ledger.scenario.commitments == data.commitments
     assert ledger.scenario.contributions == ()
+
 
