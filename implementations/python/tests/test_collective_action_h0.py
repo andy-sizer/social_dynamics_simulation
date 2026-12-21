@@ -243,15 +243,17 @@ def test_property_episode_terminal_boundary_is_valid_for_outcome_and_event(tick_
 
 
 @given(st.integers(min_value=0, max_value=10_000))
-def test_property_half_open_contribution_excludes_episode_end(end_tick):
+def test_property_half_open_contribution_excludes_episode_end(offset):
     data = scenario()
-    episode = replace(data.episodes[0], end_tick=end_tick + 1)
+    end_tick = offset + 3
+    episode = replace(data.episodes[0], end_tick=end_tick)
     contribution = replace(data.contributions[0], tick=end_tick)
-    validate_scenario(
-        replace(
-            data, episodes=(episode, data.episodes[1]), contributions=(contribution,)
+    with pytest.raises(ValueError, match="outside episode"):
+        validate_scenario(
+            replace(
+                data, episodes=(episode, data.episodes[1]), contributions=(contribution,)
+            )
         )
-    )
 
 
 @pytest.mark.parametrize("value", [True, float("inf"), float("nan"), "3"])
