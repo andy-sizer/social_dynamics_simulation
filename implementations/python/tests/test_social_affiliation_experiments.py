@@ -111,3 +111,23 @@ def test_event_ledgers_expose_immutable_tuple_snapshots():
     assert isinstance(experiment.observations, tuple)
     assert len(experiment.opportunities) == 1
     assert len(experiment.observations) == 1
+
+ 
+def test_duplicate_opportunity_for_pair_and_tick_rejected():
+    experiment = AffiliationExperiment()
+    experiment.record_opportunity("a", "b", 1)
+    with pytest.raises(ValueError):
+        experiment.record_opportunity("b", "a", 1)
+
+
+def test_duplicate_association_observation_for_opportunity_rejected():
+    experiment = AffiliationExperiment()
+    experiment.record_opportunity("a", "b", 1)
+    experiment.record_association("a", "b", 1)
+    with pytest.raises(ValueError):
+        experiment.record_association("b", "a", 1, False)
+
+
+def test_invalid_threshold_type_rejected():
+    with pytest.raises(ValueError):
+        RecurrentAssociationPolicy(candidate_threshold="0.5")
