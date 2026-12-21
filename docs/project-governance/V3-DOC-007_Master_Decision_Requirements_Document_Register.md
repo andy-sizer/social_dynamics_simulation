@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.5 (repository architecture decision recorded)  
+**Version:** 0.6 (V3 group-foundation workstream initiated)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 18 December 2026  
 **Authority:** Project-level control document for V3  
@@ -146,9 +146,44 @@ The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, r
 
 | Version | Date | Change |
 |---|---|---|
+| 0.6 | 21 Dec 2026 | Records the Phase 1 group-foundation workstream, draft conceptual/lifecycle/API/test documents, and early Python prototype/diagnostics in draft PR #41. These are working proposals, not newly accepted scientific decisions. |
 | 0.5 | 18 Dec 2026 | Records confirmed project-wide repository architecture decision PROJ-REPO-001 and cross-reference to the authoritative standalone design document. |
 | 0.4 | 18 Dec 2026 | First Library-published controlled reconstruction. Establishes source-of-truth rules, confirmed requirements, document map, change-control and end-of-discussion publication gate. Prior v0.3 was an unpublished working draft and is not represented as approved. |
 
 ## 13. Git migration addendum — 20 December 2026
 
 The source document was originally maintained in the ChatGPT Library. Under the V2.0.7 documentation-governance decision, this Git copy is the canonical controlled version. The Library copy is retained as historical migration provenance and must not be independently edited. This addendum supersedes any earlier statement in this document that placed authoritative project records in the Library.
+
+
+## 14. V3 Phase 1 group-foundation workstream — 21 December 2026
+
+The next V3 workstream is the design and early implementation of social-group foundations. Its priority is to represent how affiliations persist and change independently of temporary parties, households, kinship and location. The conceptual model and lifecycle semantics remain working proposals pending user review.
+
+### 14.1 Controlled working documents
+
+| Document | Location | Status |
+|---|---|---|
+| V3 Phase 1 Group Foundations Workplan | docs/research-direction/V3_PHASE_1_GROUP_FOUNDATION_WORKPLAN_2026-12-21.md | Working plan |
+| Social Organisation Glossary and Boundary Specification | docs/research-direction/V3_SOCIAL_ORGANISATION_GLOSSARY_AND_BOUNDARIES_2026-12-21.md | Draft for review |
+| Conceptual Entity–Relationship Model | docs/research-direction/V3_CONCEPTUAL_ENTITY_RELATIONSHIP_MODEL_2026-12-21.md | Working proposal |
+| Group and Membership Lifecycle Rules | docs/research-direction/V3_GROUP_AND_MEMBERSHIP_LIFECYCLE_RULES_2026-12-21.md | Provisional operational proposal |
+| Group Registry API Contract 001 | docs/api-contracts/V3_GROUP_REGISTRY_API_CONTRACT_001.md | Draft API-01 contract |
+| Group Registry Test Matrix 001 | docs/testing/V3_GROUP_REGISTRY_TEST_MATRIX_001.md | Draft verification matrix |
+
+### 14.2 Early implementation probe
+
+The first executable vertical slice is an in-memory Python registry for individuals, persistent social groups, time-bounded group membership, temporary parties and party membership. A separate diagnostics module derives group-size histories, party composition/affiliation profiles and membership durations. Synthetic schedules test persistent community identity with changing parties, cross-group parties and participants without persistent group affiliation.
+
+Source and tests:
+- implementations/python/src/social_groups.py
+- implementations/python/src/social_group_diagnostics.py
+- implementations/python/tests/test_social_groups.py
+- implementations/python/tests/test_social_group_diagnostics.py
+
+The prototype is a design probe. It does not infer affiliation, implement fission/merger, or introduce demographic, ecological, reproductive, care, resource or inequality mechanisms. It does not change V2.0.6.
+
+### 14.3 Review and release status
+
+Draft PR #41 targets main. The conceptual schema, lifecycle rules, multiple-membership policy, and diagnostic interpretation remain subject to review. No new scientific decisions are marked CONFIRMED by this workstream. The decision ledger records the conceptual model and lifecycle as PROPOSED, simultaneous membership policy as UNRESOLVED, and automatic group inference/fission/merger as DEFERRED.
+
+CI/test execution evidence must be recorded against the exact commit reviewed; draft status and successful engineering tests do not constitute scientific validation or approval to merge.
