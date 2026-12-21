@@ -309,6 +309,26 @@ Do not assume or implement at this stage:
 
 Institutionalisation, durable political power, inter-group coercion/conflict and the emergence of stratification should be specified as later research modules with their own hypotheses and tests.
 
+## 11.1 Future research question: reproductive strategies and group emergence
+
+**Status: recorded for possible later investigation only. Not approved for implementation.**
+
+A further hypothesis has been raised for the research roadmap: reproductive strategies may materially influence the emergence, composition, persistence and boundaries of social groups. Investigating this may require modelling sex- and gender-related dimensions, but these concepts must not be collapsed into a single variable or assumed to have universal effects.
+
+If this topic is revisited, the research should first distinguish:
+- biological reproductive roles and constraints relevant to the population being modelled;
+- mating and pair-bonding systems, parental investment and caregiving arrangements;
+- social gender categories, identities, roles and culturally variable expectations, where supported by the evidence and relevant to the model;
+- kinship, descent, residence, inheritance and resource-transfer rules;
+- reproductive timing, fertility, birth spacing, offspring dependency, mortality and demographic structure;
+- variation within populations and across ecological and historical contexts.
+
+The model should not assume a binary or fixed set of social gender roles as a universal rule, nor infer social behaviour directly from reproductive biology. Candidate mechanisms should be grounded in comparative evidence and framed as testable alternatives. They may affect cooperation, coalition formation, household composition, mobility, intergenerational support, conflict, care and access to resources through different pathways.
+
+A future study should ask whether reproductive and caregiving constraints change the relative benefits, costs and risks of group membership, and whether these effects interact with ecology, demography, kinship, residence patterns and resource distribution. It should also test counterexamples in which similar reproductive conditions produce different social arrangements.
+
+For now, this is a research question to retain for a later roadmap review. It does not change the H0 implementation, approve gender or reproductive variables, or authorise a behavioural mechanism.
+
 ## 12. Decisions required before API design or implementation
 
 1. Is an interest group always a persistent organisation, or can the same construct represent short-lived organised groups? If both, which lifecycle states distinguish them?
