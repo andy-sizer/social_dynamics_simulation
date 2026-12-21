@@ -107,13 +107,34 @@ def test_turnover_reports_partial_and_full_roster_overlap():
     ) == (1 / 3, 0.0)
 
 
-def test_turnover_handles_one_empty_roster_and_both_empty():
+def test_turnover_reports_both_empty_rosters_as_undefined():
     registry = GroupRegistry()
     registry.create_party("p", 0)
-    assert party_roster_turnover(registry, "p", (0, 1, 2)) == (
-        # Both rosters are empty at every sample.
-        type(party_roster_turnover(registry, "p", (0, 1, 2))[0])(0, 1, None),
-        type(party_roster_turnover(registry, "p", (0, 1, 2))[1])(1, 2, None),
+    assert tuple(
+        item.jaccard_similarity
+        for item in party_roster_turnover(registry, "p", (0, 1, 2))
+    ) == (None, None)
+
+
+def test_turnover_reports_one_empty_roster_as_zero():
+    registry = GroupRegistry()
+    registry.add_individual("i1")
+    registry.create_party("p", 0)
+    registry.join_party("i1", "p", 0)
+    registry.leave_party("i1", "p", 1)
+    registry.close_party("p", 1)
+    assert party_roster_turnover(registry, "p", (0, 1))[0].jaccard_similarity == 0.0
+
+
+def test_turnover_reports_identical_nonempty_rosters_as_one():
+    registry = build_scenario("changing-parties-persistent-community")
+    assert party_roster_turnover(registry, "party-1", (1, 1))[0].jaccard_similarity == 1.0
+
+
+def test_unknown_person_is_reported_as_not_in_a_recorded_party():
+    registry = build_scenario("sparse-party-participation")
+    assert individual_party_presence(registry, ("unregistered",), (1, 2)) == (
+        ("unregistered", ((1, False), (2, False))),
     )
 
 
