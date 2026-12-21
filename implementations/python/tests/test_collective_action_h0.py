@@ -250,7 +250,11 @@ def test_property_half_open_contribution_excludes_episode_end(offset):
     contribution = replace(data.contributions[0], tick=end_tick)
     with pytest.raises(ValueError, match="outside episode"):
         validate_scenario(
-            replace(data, episodes=(episode, data.episodes[1]), contributions=(contribution,))
+            replace(
+                data,
+                episodes=(episode, data.episodes[1]),
+                contributions=(contribution,),
+            )
         )
 
 
