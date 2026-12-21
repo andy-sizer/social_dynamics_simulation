@@ -410,9 +410,11 @@ The H0 design, API contract and test matrix were reviewed and merged by the user
 
 | Document | Repository path | Status |
 |---|---|---|
-| Explicit-Input Collective-Action Baseline H0 Design 001 | docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md | Draft design proposal; no schema, API or implementation approved |
-| Collective-Action H0 API Contract 001 | docs/api-contracts/V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md | Draft API-01 proposal; review required |
-| Collective-Action H0 Test Matrix 001 | docs/testing/V3_COLLECTIVE_ACTION_H0_TEST_MATRIX_001.md | Draft verification plan; no tests executed |
+| Explicit-Input Collective-Action Baseline H0 Design 001 | docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md | Accepted H0 representation baseline for deterministic implementation; no endogenous mechanism approved |
+| Collective-Action H0 API Contract 001 | docs/api-contracts/V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md | Accepted implementation baseline; unresolved operational conventions remain documented |
+| Collective-Action H0 Test Matrix 001 | docs/testing/V3_COLLECTIVE_ACTION_H0_TEST_MATRIX_001.md | Accepted verification baseline; implementation and verification in progress |
+
+| Collective-Action H0 Implementation Status 001 | docs/testing/V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md | Tracks implementation scope, operational choices, verification evidence and outstanding obligations |
 
 ### 16.2 Initial deterministic implementation — PR #50
 
