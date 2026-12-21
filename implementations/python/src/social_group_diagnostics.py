@@ -94,7 +94,7 @@ def party_affiliation_profile(
 def membership_durations(
     registry: GroupRegistry, group_id: str, through_tick: int
 ) -> tuple[tuple[str, int], ...]:
-    """Return each recorded membership duration through an observation tick."""
+    """Return (person, start, observed_end, duration) for each membership episode."""
     through_tick = _tick(through_tick)
     if group_id not in {group.group_id for group in registry.groups}:
         raise ValueError("unknown group")
@@ -105,5 +105,5 @@ def membership_durations(
         if through_tick < item.start_tick:
             raise ValueError("observation tick precedes a membership start")
         end = min(item.end_tick, through_tick) if item.end_tick is not None else through_tick
-        durations.append((item.individual_id, end - item.start_tick))
+        durations.append((item.individual_id, item.start_tick, end, end - item.start_tick))
     return tuple(durations)
