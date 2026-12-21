@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.8 (API-01 applicability and membership identity recorded)  
+**Version:** 0.9 (candidate affiliation hypotheses added)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 18 December 2026  
 **Authority:** Project-level control document for V3  
@@ -146,7 +146,7 @@ The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, r
 
 | Version | Date | Change |
 |---|---|---|
-| 0.8 | 21 Dec 2026 | Adds the API-01 applicability mapping, clarifies that resource accounting and seeded reproducibility are not applicable to the deterministic registry, and records registry-local membership episode IDs and event provenance. |
+| 0.9 | 21 Dec 2026 | Adds the candidate group-affiliation mechanism hypotheses document to the controlled V3 research workstream; all candidate mechanisms remain unapproved. |\n| 0.8 | 21 Dec 2026 | Adds the API-01 applicability mapping, clarifies that resource accounting and seeded reproducibility are not applicable to the deterministic registry, and records registry-local membership episode IDs and event provenance. |
 | 0.7 | 21 Dec 2026 | Records the first successful V3 prototype validation checkpoint: 22 tests, 100% line and branch coverage for the prototype modules, compile checks, and successful deterministic example execution at the documented commit. |
 | 0.6 | 21 Dec 2026 | Records the Phase 1 group-foundation workstream, draft conceptual/lifecycle/API/test documents, and early Python prototype/diagnostics in draft PR #41. These are working proposals, not newly accepted scientific decisions. |
 | 0.5 | 18 Dec 2026 | Records confirmed project-wide repository architecture decision PROJ-REPO-001 and cross-reference to the authoritative standalone design document. |
@@ -171,6 +171,7 @@ The next V3 workstream is the design and early implementation of social-group fo
 | Group and Membership Lifecycle Rules | docs/research-direction/V3_GROUP_AND_MEMBERSHIP_LIFECYCLE_RULES_2026-12-21.md | Provisional operational proposal |
 | Group Registry API Contract 001 | docs/api-contracts/V3_GROUP_REGISTRY_API_CONTRACT_001.md | Draft API-01 contract |
 | Group Registry Test Matrix 001 | docs/testing/V3_GROUP_REGISTRY_TEST_MATRIX_001.md | Draft verification matrix |
+| Candidate Group-Affiliation Mechanism Hypotheses | docs/research-direction/V3_GROUP_AFFILIATION_MECHANISM_HYPOTHESES_2026-12-21.md | Research hypotheses only; no mechanism approved |
 
 ### 14.2 Early implementation probe
 
