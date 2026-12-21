@@ -210,4 +210,4 @@ No observation window means missing observation. A partial window without a code
 
 API-05 contract, deterministic ledger implementation, focused unit/API tests, separate CI workflow, design note and test matrix. Verification must report coverage and any limitations. Observer identity, sampling effort, reliability, contextual subtypes, temporal decay and inferential relationship models are deferred to later scientific review.
 
-**Implementation status — 21 December 2026:** API-05 and its initial Python implementation/tests/workflow have been authored on the Phase 2 branch. CI is pending. No scientific affiliation or relationship-strength mechanism is accepted.
+**Implementation and verification status — 21 December 2026:** API-05 and its initial Python implementation/tests/workflow are committed on the Phase 2 branch. Focused CI passed on commit `866a732128ad5126979896482729454312ff98f6` (run `50726138023`): 32 tests passed; 100% line and branch coverage; source/test compilation passed. No scientific affiliation or relationship-strength mechanism is accepted.

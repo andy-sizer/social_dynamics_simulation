@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.23 (typed interaction evidence layer added; verification pending)  
+**Version:** 0.24 (API-05 interaction evidence CI passed)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 18 December 2026  
 **Authority:** Project-level control document for V3  
@@ -306,4 +306,4 @@ Added API-05, a deterministic append-only dyadic interaction evidence ledger, de
 
 **Interpretation limits:** missing windows, partial windows and complete windows without coded events are distinct. A complete empty window means only that no event in the current codebook was recorded during that observation window. It does not mean no relationship exists. Events do not create or modify social groups, memberships or parties. No tie-strength score, affiliation inference, species calibration, causal mechanism, sampling-effort correction or observer-reliability model is accepted.
 
-The implementation and focused CI remain pending verification. PR #42 remains draft and unmerged; PR #41 remains a separate draft dependency. V2.0.6 is unchanged.
+Focused CI passed on commit `866a732128ad5126979896482729454312ff98f6`: run `50726138023`, 32 tests passed, 100% line and branch coverage (80 statements, 20 branches), and source/test compilation passed. PR #42 remains draft and unmerged; PR #41 remains a separate draft dependency. V2.0.6 is unchanged.
