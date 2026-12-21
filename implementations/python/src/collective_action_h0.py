@@ -196,6 +196,8 @@ def _require_numeric(value: Optional[Numeric], field: str) -> None:
         return
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{field} must be a finite number or None")
+    if isinstance(value, int):
+        return
     if not isfinite(value):
         raise ValueError(f"{field} must be a finite number")
 
