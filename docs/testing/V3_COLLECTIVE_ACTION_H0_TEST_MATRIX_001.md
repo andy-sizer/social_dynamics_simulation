@@ -26,7 +26,7 @@ The matrix tests whether the proposed H0 data layer validates, preserves and des
 | H0-UT-012 | Episode | Group exists with no episodes | Accept |
 | H0-UT-013 | Episode | Episode terminates before execution | Preserve as valid failed/withdrawn attempt |
 | H0-UT-014 | Episode | Missing intermediate event | Do not infer that stage occurred |
-| H0-UT-015 | Episode | Declared status conflicts with event history | Reject or return documented consistency error |
+| H0-UT-015 | Episode | Declared status conflicts with event history | Deferred until a controlled status vocabulary and transition policy are approved; currently preserve opaque labels without semantic consistency inference |
 | H0-UT-016 | Event order | Same-tick events have explicit unique sequence | Accept in supplied sequence |
 | H0-UT-017 | Event order | Same-tick events lack required sequence or have duplicate sequence | Reject |
 | H0-UT-018 | Time | Boolean, negative, non-integer tick | Reject |
@@ -59,6 +59,20 @@ The matrix tests whether the proposed H0 data layer validates, preserves and des
 | H0-SYN-010 | Successful action, unequal distribution | Outcome success and distributional differences are separate |
 | H0-SYN-011 | Outcome known, distribution unknown | Outcome retained; distribution coverage marked unknown |
 | H0-SYN-012 | Overlapping groups and conflicting claims | Multiple memberships/claims preserved without automatic resolution |
+
+### 3.1 Synthetic fixture execution status
+
+PR #50 now contains focused tests for the following stipulated scenarios:
+- H0-SYN-001: persistent interest group without an action episode.
+- H0-SYN-002: ad hoc episode without a group link.
+- H0-SYN-003: participants drawn from two distinct existing communities; existing affiliations remain unchanged.
+- H0-SYN-004 and H0-SYN-005: membership and participation remain independent, including abstention and non-member participation.
+- H0-SYN-006: early failed episode without inferred execution or contribution.
+- H0-SYN-008: partial contribution remains distinct from the linked commitment's expected quantity.
+- H0-SYN-009 and H0-SYN-012: multiple claims and overlapping groups are retained without automatic conflict resolution.
+- H0-SYN-010 and H0-SYN-011: outcome status and distribution records remain separate; unequal and unknown distribution can be represented.
+
+This is evidence of focused coverage of these cases, not yet a completed, independently reviewed twelve-fixture acceptance suite. H0-SYN-007 (commitment with no delivery) still needs a dedicated isolated fixture, and each fixture needs an explicit expected-output assertion before the suite can be declared complete.
 
 ## 4. Property-based tests
 
