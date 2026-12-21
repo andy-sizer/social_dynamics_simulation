@@ -99,3 +99,8 @@ Implementation: implementations/python/src/social_affiliation_experiments.py
 | AFF-SCI-003 | Scientific diagnostic | Explicit negative observations | denominator includes observed non-association |
 
 The focused V3 Affiliation Experiment CI runs the module tests, enforces 100% line/branch coverage for this module, and compiles the source/tests. These tests validate software behaviour only. H1 is a screening hypothesis, not an accepted affiliation mechanism or empirically validated measure.
+
+ 
+| AFF-UT-015 | Unit/API | Duplicate opportunity for same dyad/tick | ValueError; ledger unchanged |
+| AFF-UT-016 | Unit/API | Duplicate association observation for one opportunity | ValueError; ledger unchanged |
+| AFF-UT-017 | Unit/API | Invalid threshold type | ValueError rather than leaked TypeError |
