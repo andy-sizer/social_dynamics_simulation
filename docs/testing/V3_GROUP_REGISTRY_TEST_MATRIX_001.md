@@ -28,6 +28,9 @@
 | GR-UT-021 | Unit/API | Leave party then close party | succeeds; group affiliation unchanged |
 | GR-UT-022 | Unit/API | Event sequence | strictly increasing; exactly one per successful transition |
 | GR-UT-023 | Unit/API | Failed operation | logical state and event log unchanged |
+| GR-UT-024 | Unit/API | Attempt to mutate returned entity/membership/event record | immutable snapshot rejects mutation |
+| GR-UT-025 | Unit/API | Failed group join | entities, memberships and event log unchanged |
+| GR-UT-026 | Unit/API | Repeated same-tick transitions | deterministic sequence order preserved |
 | GR-PB-001 | Property | Random valid join/leave/rejoin sequences | interval validity and no duplicate overlap |
 | GR-PB-002 | Property | Random operation sequences incl. invalid actions | invariants always hold; failures atomic |
 | GR-PB-003 | Property | Query any tick | returned members equal active intervals at tick |
@@ -61,4 +64,4 @@
 
 ## Current executable coverage
 
-The first Python vertical slice has 13 registry tests and a separate synthetic-diagnostics test module. The V3 workflow runs pytest with line and branch coverage reporting and compiles the prototype. Coverage is a diagnostic, not yet a release threshold; the immediate target is to close uncovered branches and expand lifecycle/property tests before adding behavioural rules.
+The first Python vertical slice has 15 registry tests and 6 synthetic-diagnostics tests. The V3 workflow runs pytest with line and branch coverage reporting and compiles the prototype. The focused CI job enforces 100% line and branch coverage for both prototype modules. This is an engineering coverage gate, not scientific validation.
