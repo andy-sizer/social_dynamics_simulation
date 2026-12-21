@@ -2,21 +2,27 @@ name: V3 Python Prototype CI
 
 on:
   push:
-    branches: ["v3/**"]
+    branches: ["v3/**", "v3.0.1", "v3.0.1/**"]
     paths:
       - "implementations/python/src/social_groups.py"
       - "implementations/python/src/social_group_diagnostics.py"
+      - "implementations/python/src/social_group_scenarios.py"
+      - "implementations/python/src/social_group_schedule_diagnostics.py"
       - "implementations/python/tests/test_social_groups.py"
       - "implementations/python/tests/test_social_group_diagnostics.py"
+      - "implementations/python/tests/test_social_group_scenarios.py"
       - "implementations/python/examples/**"
       - ".github/workflows/v3-python-prototype.yml"
   pull_request:
-    branches: ["main"]
+    branches: ["main", "v3.0.1", "v3/**"]
     paths:
       - "implementations/python/src/social_groups.py"
       - "implementations/python/src/social_group_diagnostics.py"
+      - "implementations/python/src/social_group_scenarios.py"
+      - "implementations/python/src/social_group_schedule_diagnostics.py"
       - "implementations/python/tests/test_social_groups.py"
       - "implementations/python/tests/test_social_group_diagnostics.py"
+      - "implementations/python/tests/test_social_group_scenarios.py"
       - "implementations/python/examples/**"
       - ".github/workflows/v3-python-prototype.yml"
 
@@ -35,15 +41,15 @@ jobs:
           python-version: "3.13"
       - name: Install focused test dependencies
         run: python -m pip install pytest pytest-cov hypothesis
-      - name: Run V3 group registry tests
+      - name: Run V3 group registry and schedule tests
         env:
           PYTHONPATH: implementations/python/src
         run: |
-          python -m pytest -q --cov=social_groups --cov=social_group_diagnostics --cov-branch --cov-fail-under=100 --cov-report=term-missing implementations/python/tests/test_social_groups.py implementations/python/tests/test_social_group_diagnostics.py
+          python -m pytest -q --cov=social_groups --cov=social_group_diagnostics --cov=social_group_scenarios --cov=social_group_schedule_diagnostics --cov-branch --cov-fail-under=100 --cov-report=term-missing implementations/python/tests/test_social_groups.py implementations/python/tests/test_social_group_diagnostics.py implementations/python/tests/test_social_group_scenarios.py
       - name: Compile prototype and tests
         run: |
-          python -m compileall -q implementations/python/src/social_groups.py implementations/python/src/social_group_diagnostics.py
-          python -m compileall -q implementations/python/tests/test_social_groups.py implementations/python/tests/test_social_group_diagnostics.py
+          python -m compileall -q implementations/python/src/social_groups.py implementations/python/src/social_group_diagnostics.py implementations/python/src/social_group_scenarios.py implementations/python/src/social_group_schedule_diagnostics.py
+          python -m compileall -q implementations/python/tests/test_social_groups.py implementations/python/tests/test_social_group_diagnostics.py implementations/python/tests/test_social_group_scenarios.py
           python -m compileall -q implementations/python/examples
       - name: Run deterministic example probe
         env:
