@@ -168,6 +168,11 @@ class H0Ledger:
 
     scenario: H0Scenario
 
+    def __post_init__(self) -> None:
+        """Enforce validation and canonicalisation for every construction path."""
+        validate_scenario(self.scenario)
+        object.__setattr__(self, "scenario", _canonicalise_scenario(self.scenario))
+
 
 def _require_id(value: str, field: str) -> None:
     if not isinstance(value, str) or not value.strip():
@@ -441,10 +446,9 @@ def validate_scenario(scenario: H0Scenario) -> None:
         _require_optional_text(item.provenance, "distribution.provenance")
 
 
-def build_h0_ledger(scenario: H0Scenario) -> H0Ledger:
-    """Validate and return a detached, immutable, deterministically ordered ledger."""
-    validate_scenario(scenario)
-    ordered = H0Scenario(
+def _canonicalise_scenario(scenario: H0Scenario) -> H0Scenario:
+    """Return a detached scenario with all unordered collections canonicalised."""
+    return H0Scenario(
         actor_ids=tuple(sorted(scenario.actor_ids)),
         interest_groups=tuple(
             sorted(scenario.interest_groups, key=lambda x: x.group_id)
@@ -508,8 +512,10 @@ def build_h0_ledger(scenario: H0Scenario) -> H0Ledger:
             )
         ),
     )
-    return H0Ledger(scenario=ordered)
 
+def build_h0_ledger(scenario: H0Scenario) -> H0Ledger:
+    """Validate and return a detached, immutable, deterministically ordered ledger."""
+    return H0Ledger(scenario=scenario)
 
 def summarise_h0(ledger: H0Ledger) -> H0Summary:
     """Return descriptive counts and explicit coverage gaps; infer no causes."""
