@@ -14,7 +14,10 @@ on:
     branches: ["main"]
     paths:
       - "implementations/python/src/social_groups.py"
+      - "implementations/python/src/social_group_diagnostics.py"
       - "implementations/python/tests/test_social_groups.py"
+      - "implementations/python/tests/test_social_group_diagnostics.py"
+      - "implementations/python/examples/**"
       - ".github/workflows/v3-python-prototype.yml"
 
 permissions:
