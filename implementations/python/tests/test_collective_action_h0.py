@@ -331,3 +331,82 @@ def test_validation_failure_returns_no_ledger_and_does_not_mutate_input():
             )
         )
     assert data == before
+
+
+
+def test_wrong_record_type_is_rejected_with_field_name():
+    with pytest.raises(ValueError, match="interest_groups contains an invalid record type"):
+        validate_scenario(H0Scenario(interest_groups=("not-a-record",)))
+
+
+def test_malformed_claim_actor_position_is_rejected():
+    data = scenario()
+    invalid = replace(data.claims[0], actor_positions=(("a1",),))
+    with pytest.raises(ValueError, match="actor positions"):
+        validate_scenario(replace(data, claims=(invalid,)))
+
+
+def test_open_participation_cannot_outlive_a_closed_episode():
+    data = scenario()
+    invalid = replace(data.participation[0], end_tick=None)
+    with pytest.raises(ValueError, match="outside episode"):
+        validate_scenario(replace(data, participation=(invalid,)))
+
+
+def test_contribution_tick_uses_half_open_episode_interval():
+    data = scenario()
+    invalid = replace(data.contributions[0], tick=8)
+    with pytest.raises(ValueError, match="outside episode"):
+        validate_scenario(replace(data, contributions=(invalid,)))
+
+
+def test_distinct_contribution_units_are_preserved_without_aggregation():
+    data = scenario()
+    second = replace(
+        data.contributions[0],
+        contribution_id="d2",
+        contribution_type="food",
+        value=3,
+        unit="kg",
+    )
+    ledger = build_h0_ledger(replace(data, contributions=(data.contributions[0], second)))
+    assert {(item.value, item.unit) for item in ledger.scenario.contributions} == {
+        (2, "hours"),
+        (3, "kg"),
+    }
+
+
+def test_explicit_zero_distribution_differs_from_unknown_and_missing():
+    data = scenario()
+    zero = replace(
+        data.distributions[0],
+        distribution_id="z-zero",
+        stakeholder_id="a1",
+        status="OBSERVED",
+        value=0,
+        unit="units",
+    )
+    ledger = build_h0_ledger(replace(data, distributions=(data.distributions[0], zero)))
+    records = {item.distribution_id: item for item in ledger.scenario.distributions}
+    assert records["z1"].value is None
+    assert records["z1"].status == "UNKNOWN"
+    assert records["z-zero"].value == 0
+    assert records["z-zero"].status == "OBSERVED"
+
+
+def test_member_without_participation_is_not_inferred_as_participant():
+    data = scenario()
+    no_participation = replace(data, participation=())
+    ledger = build_h0_ledger(no_participation)
+    assert ledger.scenario.memberships
+    assert ledger.scenario.participation == ()
+
+
+def test_failed_early_episode_can_exist_without_events_or_contributions():
+    failed = EpisodeInput(
+        "failed", "attempted coordination", 0, 2, declared_status="FAILED_EARLY"
+    )
+    ledger = build_h0_ledger(H0Scenario(episodes=(failed,)))
+    assert ledger.scenario.episodes == (failed,)
+    assert ledger.scenario.coordination_events == ()
+    assert ledger.scenario.contributions == ()
