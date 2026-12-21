@@ -122,7 +122,7 @@ A draft PR (#41) is open against main. The prototype and its rules remain provis
 
 ## 11. Engineering feedback loop — validation checkpoint
 
-At commit a347375b7310fe6651c1c825dcf74f180868123d, the V3-focused GitHub Actions workflow completed successfully:
+At code commit 1110268df7203d1dd33d2f876958f744fe68fe5c (the latest tested code revision before the subsequent documentation-only updates), the V3-focused GitHub Actions workflow completed successfully:
 - 22 tests passed across the registry and diagnostics suites.
 - 100% line coverage and 100% branch coverage across the two prototype modules.
 - Python source, tests and example compiled successfully.
