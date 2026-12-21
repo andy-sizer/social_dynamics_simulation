@@ -235,9 +235,27 @@ def validate_scenario(scenario: H0Scenario) -> None:
         "outcomes",
         "distributions",
     )
+    record_types = {
+        "interest_groups": InterestGroupInput,
+        "memberships": InterestMembershipInput,
+        "claims": InterestClaimInput,
+        "episodes": EpisodeInput,
+        "participation": ParticipationInput,
+        "commitments": CommitmentInput,
+        "contributions": ContributionInput,
+        "coordination_events": CoordinationEventInput,
+        "outcomes": OutcomeInput,
+        "distributions": DistributionInput,
+    }
     for name in collection_names:
-        if not isinstance(getattr(scenario, name), tuple):
+        records = getattr(scenario, name)
+        if not isinstance(records, tuple):
             raise ValueError(f"{name} must be a tuple")
+        expected_type = record_types.get(name)
+        if expected_type is not None and any(
+            not isinstance(record, expected_type) for record in records
+        ):
+            raise ValueError(f"{name} contains an invalid record type")
 
     actors: set[str] = set()
     for actor_id in scenario.actor_ids:
@@ -276,7 +294,10 @@ def validate_scenario(scenario: H0Scenario) -> None:
         if not isinstance(claim.actor_positions, tuple):
             raise ValueError("claim.actor_positions must be a tuple")
         seen_positions: set[str] = set()
-        for actor_id, position in claim.actor_positions:
+        for position_record in claim.actor_positions:
+            if not isinstance(position_record, tuple) or len(position_record) != 2:
+                raise ValueError("claim actor positions must be (actor_id, position) tuples")
+            actor_id, position = position_record
             _require_reference(actor_id, actors, "claim.actor_id")
             _require_id(position, "claim.position")
             if actor_id in seen_positions:
@@ -292,10 +313,10 @@ def validate_scenario(scenario: H0Scenario) -> None:
         _require_optional_text(episode.provenance, "episode.provenance")
         if not isinstance(episode.related_group_ids, tuple):
             raise ValueError("episode.related_group_ids must be a tuple")
-        if len(set(episode.related_group_ids)) != len(episode.related_group_ids):
-            raise ValueError("episode.related_group_ids contains duplicates")
         for group_id in episode.related_group_ids:
             _require_reference(group_id, groups, "episode.related_group_id")
+        if len(set(episode.related_group_ids)) != len(episode.related_group_ids):
+            raise ValueError("episode.related_group_ids contains duplicates")
 
     for item in scenario.participation:
         _require_reference(item.episode_id, episodes, "participation.episode_id")
@@ -305,7 +326,7 @@ def validate_scenario(scenario: H0Scenario) -> None:
         episode = episode_by_id[item.episode_id]
         if item.start_tick < episode.start_tick or (
             episode.end_tick is not None
-            and (item.end_tick or item.start_tick) > episode.end_tick
+            and (item.end_tick is None or item.end_tick > episode.end_tick)
         ):
             raise ValueError("participation interval falls outside episode interval")
         _require_optional_text(item.role_label, "participation.role_label")
@@ -331,6 +352,11 @@ def validate_scenario(scenario: H0Scenario) -> None:
         _require_id(item.contribution_type, "contribution.type")
         _require_id(item.delivery_status, "contribution.delivery_status")
         _require_tick(item.tick, "contribution.tick")
+        episode = episode_by_id[item.episode_id]
+        if item.tick < episode.start_tick or (
+            episode.end_tick is not None and item.tick >= episode.end_tick
+        ):
+            raise ValueError("contribution tick falls outside episode interval")
         _require_numeric(item.value, "contribution.value")
         if item.value is not None:
             _require_id(item.unit, "contribution.unit")
