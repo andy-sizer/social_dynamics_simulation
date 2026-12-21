@@ -48,6 +48,10 @@ def test_persistent_community_can_coexist_with_changing_parties():
 
 def test_party_diagnostic_separates_cross_group_pairs_and_outsiders():
     registry = fission_fusion_probe()
+    same_group = party_affiliation_profile(registry, "party-1", 1)
+    assert same_group["shared_group_pairs"] == 1
+    assert same_group["separate_group_pairs"] == 0
+    assert same_group["outsider_pairs"] == 0
     profile = party_affiliation_profile(registry, "party-4", 4)
     assert profile["participants"] == ("i1", "i5", "i6")
     assert profile["outsiders"] == ("i6",)
