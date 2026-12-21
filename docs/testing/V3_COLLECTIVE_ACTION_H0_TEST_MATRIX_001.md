@@ -136,3 +136,22 @@ The implementation uses one shared positive-duration interval validator for memb
 
 
 Direct construction of `H0Ledger` is included in the public API boundary: invalid scenarios must be rejected and valid scenarios must be detached and canonicalised. The regression test `test_direct_ledger_construction_validates_and_canonicalises` covers both behaviours.
+
+
+### 7.4 Explicit synthetic-scenario assertion mapping
+
+| Scenario | Focused test assertion |
+|---|---|
+| H0-SYN-001 | `test_synthetic_persistent_interest_group_can_exist_without_action` |
+| H0-SYN-002 | `test_valid_scenario_and_ad_hoc_episode_are_accepted` |
+| H0-SYN-003 | `test_synthetic_cross_community_participants_keep_existing_affiliations` |
+| H0-SYN-004 | `test_member_without_participation_is_not_inferred_as_participant` |
+| H0-SYN-005 | `test_non_member_can_participate_and_membership_does_not_imply_participation` |
+| H0-SYN-006 | `test_failed_early_episode_can_exist_without_events_or_contributions` |
+| H0-SYN-007 | `test_synthetic_commitment_without_delivery_preserves_promise_only` |
+| H0-SYN-008 | `test_synthetic_partial_delivery_preserves_promise_and_actual_separately` |
+| H0-SYN-009 / H0-SYN-012 | `test_synthetic_overlapping_groups_and_conflicting_claims_are_preserved` |
+| H0-SYN-010 | `test_synthetic_success_and_unequal_distribution_are_separate_records` |
+| H0-SYN-011 | `test_synthetic_known_outcome_with_unknown_distribution_stays_unknown` |
+
+This mapping identifies focused function-level assertions; it does not replace review of the complete expected outputs, property families or integration obligations.
