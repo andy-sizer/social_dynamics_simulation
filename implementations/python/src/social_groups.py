@@ -6,11 +6,11 @@ behavioural/scientific mechanisms.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Optional
 
 
-@dataclass
+@dataclass(frozen=True)
 class SocialGroup:
     group_id: str
     created_tick: int
@@ -18,7 +18,7 @@ class SocialGroup:
     dissolved_tick: Optional[int] = None
 
 
-@dataclass
+@dataclass(frozen=True)
 class GroupMembership:
     individual_id: str
     group_id: str
@@ -27,7 +27,7 @@ class GroupMembership:
     reason: Optional[str] = None
 
 
-@dataclass
+@dataclass(frozen=True)
 class Party:
     party_id: str
     created_tick: int
@@ -36,7 +36,7 @@ class Party:
     closed_tick: Optional[int] = None
 
 
-@dataclass
+@dataclass(frozen=True)
 class PartyMembership:
     individual_id: str
     party_id: str
@@ -188,10 +188,12 @@ class GroupRegistry:
             raise ValueError("no active group membership")
         if tick <= membership.start_tick:
             raise ValueError("membership end must be after its start")
-        membership.end_tick = tick
+        index = self._group_memberships.index(membership)
+        closed = replace(membership, end_tick=tick)
+        self._group_memberships[index] = closed
         self._record("MEMBER_LEFT", tick, individual_id=individual_id,
                      group_id=group_id, reason=reason)
-        return membership
+        return closed
 
     def group_members(self, group_id: str, tick: int) -> tuple[str, ...]:
         group_id = self._require_id("group_id", group_id)
@@ -219,10 +221,10 @@ class GroupRegistry:
             raise ValueError("dissolution cannot precede group creation")
         if self.group_members(group_id, tick):
             raise ValueError("cannot dissolve a group with active members")
-        group.status = "DISSOLVED"
-        group.dissolved_tick = tick
+        dissolved = replace(group, status="DISSOLVED", dissolved_tick=tick)
+        self._groups[group_id] = dissolved
         self._record("GROUP_DISSOLVED", tick, group_id=group_id)
-        return group
+        return dissolved
 
     def create_party(
         self, party_id: str, tick: int, activity: Optional[str] = None
@@ -283,10 +285,12 @@ class GroupRegistry:
             raise ValueError("no active party membership")
         if tick <= membership.start_tick:
             raise ValueError("party membership end must be after its start")
-        membership.end_tick = tick
+        index = self._party_memberships.index(membership)
+        closed = replace(membership, end_tick=tick)
+        self._party_memberships[index] = closed
         self._record("PARTY_MEMBER_LEFT", tick, individual_id=individual_id,
                      party_id=party_id)
-        return membership
+        return closed
 
     def close_party(self, party_id: str, tick: int) -> Party:
         party_id = self._require_id("party_id", party_id)
@@ -302,7 +306,7 @@ class GroupRegistry:
         if any(item.party_id == party_id and item.end_tick is None
                for item in self._party_memberships):
             raise ValueError("cannot close a party with active participants")
-        party.status = "CLOSED"
-        party.closed_tick = tick
+        closed = replace(party, status="CLOSED", closed_tick=tick)
+        self._parties[party_id] = closed
         self._record("PARTY_CLOSED", tick, party_id=party_id)
-        return party
+        return closed
