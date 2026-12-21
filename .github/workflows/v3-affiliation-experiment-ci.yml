@@ -2,7 +2,7 @@ name: V3 Affiliation Experiment CI
 
 on:
   push:
-    branches: ["v3/**", "v3.0.1", "v3.0.1/**"]
+    branches: ["v3/**", "v3.0.1", "v3.0.1/**", "v3.0.1-*"]
     paths:
       - "implementations/python/src/social_affiliation_experiments.py"
       - "implementations/python/tests/test_social_affiliation_experiments.py"

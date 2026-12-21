@@ -176,3 +176,15 @@ def test_duplicate_association_observation_for_opportunity_rejected():
     experiment.record_association("a", "b", 1)
     with pytest.raises(ValueError):
         experiment.record_association("b", "a", 1, False)
+
+
+def test_sufficient_observations_below_threshold_are_not_candidates():
+    experiment = AffiliationExperiment()
+    for tick in range(3):
+        experiment.record_opportunity("a", "b", tick)
+        experiment.record_association("a", "b", tick, False)
+    policy = RecurrentAssociationPolicy(minimum_opportunities=3, candidate_threshold=0.6)
+    assessment = experiment.compare((policy,))[0][1][0]
+    assert assessment.score == 0.0
+    assert assessment.candidate is False
+    assert "below screening threshold" in assessment.rationale
