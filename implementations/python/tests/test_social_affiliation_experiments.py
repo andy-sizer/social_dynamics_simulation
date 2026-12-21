@@ -101,3 +101,13 @@ def test_policy_comparison_preserves_policy_and_pair_order():
         "H0-explicit-membership", "H1-recurrent-association"
     ]
     assert [item.pair for item in results[1][1]] == [("a", "b"), ("a", "c")]
+
+
+def test_event_ledgers_expose_immutable_tuple_snapshots():
+    experiment = AffiliationExperiment()
+    experiment.record_opportunity("a", "b", 1)
+    experiment.record_association("a", "b", 1)
+    assert isinstance(experiment.opportunities, tuple)
+    assert isinstance(experiment.observations, tuple)
+    assert len(experiment.opportunities) == 1
+    assert len(experiment.observations) == 1
