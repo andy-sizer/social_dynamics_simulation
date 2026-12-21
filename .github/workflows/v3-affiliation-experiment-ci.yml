@@ -1,8 +1,16 @@
 name: V3 Affiliation Experiment CI
 
 on:
+  push:
+    branches: ["v3/**", "v3.0.1", "v3.0.1/**", "v3.0.1-*"]
+    paths:
+      - "implementations/python/src/social_affiliation_experiments.py"
+      - "implementations/python/tests/test_social_affiliation_experiments.py"
+      - ".github/workflows/v3-affiliation-experiment-ci.yml"
+      - "docs/api-contracts/V3_AFFILIATION_EXPERIMENT_API_CONTRACT_001.md"
+      - "docs/testing/V3_GROUP_REGISTRY_TEST_MATRIX_001.md"
   pull_request:
-    branches: ["main"]
+    branches: ["main", "v3.0.1", "v3/**"]
     paths:
       - "implementations/python/src/social_affiliation_experiments.py"
       - "implementations/python/tests/test_social_affiliation_experiments.py"

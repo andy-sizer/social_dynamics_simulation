@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.25 (Phase 2 schedule and API-05 focused CI passed)  
+**Version:** 0.26 (Issue #43 missing-observation denominator correction in verification)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 18 December 2026  
 **Authority:** Project-level control document for V3  
@@ -312,3 +312,10 @@ Focused CI passed on commit `866a732128ad5126979896482729454312ff98f6`: run `507
 **Phase 2 schedule verification:** V3 Python Prototype CI passed on code/test commit `866a732128ad5126979896482729454312ff98f6` (run `50726145769`): 44 tests passed, 100% line coverage (360 statements) and 100% branch coverage (110 branches) across the four registry/diagnostic/schedule modules; compilation and deterministic example passed.
 
 **API-05 verification:** V3 Interaction Evidence CI passed on the same code/test commit (run `50726138023`): 32 tests passed, 100% line coverage (80 statements) and 100% branch coverage (20 branches); compilation passed. Commit `88b69a0e2707cac2be3205539e99c9910bf9db24` records the API-05 result; this register update records the Phase 2 schedule result. These are focused module-level checks, not a repository-wide regression run.
+
+
+## 14.17 Missing-observation semantics in affiliation evidence — 21 December 2026
+
+GitHub Issue #43 is being addressed on development branch `v3.0.1-issue-43-observation-denominator`, based on integration head `e23db1893802dd10e1db149d4793aae5ef8e2a26`. The implementation separates total encounter opportunities, explicit observation count, positive association count, association rate and observation coverage. Association rate is calculated only over explicit observations; zero observations yield an undefined rate (`None`) and zero coverage. The H1 screening policy now requires the configured minimum number of observed opportunities, not merely recorded opportunities. Missing observations therefore cannot be interpreted as negative evidence or satisfy the evidence threshold.
+
+Updated API-02, the affiliation test matrix, the focused affiliation workflow and Python CI branch triggers. Added tests for mixed positive/negative/missing observations, zero observations, insufficient observed sample size and below-threshold association. Focused V3 Affiliation Experiment CI passed on commit `d1968d922adc23b8a074089749f231e2b661bd79` (run `50742419317`), including the 100% line/branch coverage gate and compilation. Repository Python CI run `50742419381` was still in progress at the time of this register update; its outcome is not yet verified. The change has not yet been merged into `v3.0.1`. H1 remains an experimental screening hypothesis, not an empirically validated affiliation mechanism. V2.0.6 remains unchanged.
