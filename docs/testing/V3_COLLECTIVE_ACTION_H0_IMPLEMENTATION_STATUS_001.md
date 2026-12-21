@@ -70,6 +70,16 @@ These are deterministic data-layer engineering measurements from the GitHub Acti
 
 The new isolation test verifies that H0 build/summary operations leave the four exercised existing V3 registries unchanged. This is a focused read-only isolation check, not proof of isolation from every current or future module. Passing CI does not close the remaining obligations in section 4, especially formal status/event consistency, quantitative commitment-to-delivery reconciliation, exhaustive property generation and broader integration coverage. The full Repository Python CI passed on the code/test PR head `e2a9d108fd4d390354ce027a20428a0c67b0edff`. A subsequent status-document-only commit does not alter the tested Python source or tests. The implementation remains a prototype pending review of representation choices and outstanding contract/test coverage. The latest source/test commits have been pushed to the PR branch; their CI results must be checked before treating the changes as verified. No local test execution is claimed.
 
+## 6. Further synthetic-scenario coverage added
+
+Test-only commit `0bc6003bc50937be23f73433e7a26eae7998aec3` adds four focused fixtures:
+- A persistent interest group with no collective-action episode.
+- A partial contribution explicitly linked to a commitment, preserving expected and delivered quantities separately.
+- A successful outcome represented separately from unequal stakeholder distribution records.
+- Overlapping interest groups with conflicting actor-level claims, preserved without automatic resolution.
+
+These tests address additional stipulated representational scenarios; they do not complete the full twelve-scenario fixture set. CI for this commit is pending and must pass before these additions are counted as verified.
+
 ## 6. Non-goals and isolation
 
 - No RNG is used.
