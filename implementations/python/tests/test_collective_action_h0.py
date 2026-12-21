@@ -743,11 +743,7 @@ def test_synthetic_overlapping_groups_and_conflicting_claims_are_preserved():
     }
 
 
-@given(
-    st.text(min_size=1)
-    .filter(str.strip)
-    .filter(lambda value: value != "k1")
-)
+@given(st.text(min_size=1).filter(str.strip).filter(lambda value: value != "k1"))
 def test_property_unknown_commitment_references_are_rejected(commitment_id):
     data = scenario()
     contribution = replace(data.contributions[0], commitment_id=commitment_id)
