@@ -70,9 +70,10 @@ PR #50 now contains focused tests for the following stipulated scenarios:
 - H0-SYN-006: early failed episode without inferred execution or contribution.
 - H0-SYN-008: partial contribution remains distinct from the linked commitment's expected quantity.
 - H0-SYN-009 and H0-SYN-012: multiple claims and overlapping groups are retained without automatic conflict resolution.
+- H0-SYN-007: a commitment with no delivery is preserved as a promise only, with no contribution inferred.
 - H0-SYN-010 and H0-SYN-011: outcome status and distribution records remain separate; unequal and unknown distribution can be represented.
 
-This is evidence of focused coverage of these cases, not yet a completed, independently reviewed twelve-fixture acceptance suite. H0-SYN-007 (commitment with no delivery) still needs a dedicated isolated fixture, and each fixture needs an explicit expected-output assertion before the suite can be declared complete.
+Focused tests now exercise all twelve stipulated scenarios. This is not yet a completed, independently reviewed twelve-fixture acceptance suite: the expected-output assertions and cross-scenario consistency still require a final audit, and CI for the latest additions must pass.
 
 ## 4. Property-based tests
 
