@@ -476,7 +476,6 @@ def test_failed_early_episode_can_exist_without_events_or_contributions():
     assert ledger.scenario.contributions == ()
 
 
-
 def test_h0_build_and_summary_do_not_mutate_existing_v3_registries():
     groups = GroupRegistry()
     groups.add_individual("a1")
@@ -494,8 +493,16 @@ def test_h0_build_and_summary_do_not_mutate_existing_v3_registries():
 
     observations = ObservationEvidenceLedger()
     observations.record(
-        "a1", "a2", "cooperation", "present", "observer-1", "direct",
-        "protocol-1", 1, 2, "report-1",
+        "a1",
+        "a2",
+        "cooperation",
+        "present",
+        "observer-1",
+        "direct",
+        "protocol-1",
+        1,
+        2,
+        "report-1",
     )
 
     before = (
@@ -530,7 +537,11 @@ def test_h0_build_and_summary_do_not_mutate_existing_v3_registries():
     assert after == before
 
 
-@given(st.text(min_size=1).filter(str.strip).filter(lambda value: value not in {"a1", "a2"}))
+@given(
+    st.text(min_size=1)
+    .filter(str.strip)
+    .filter(lambda value: value not in {"a1", "a2"})
+)
 def test_property_unknown_actor_references_are_always_rejected(actor_id):
     data = scenario()
     invalid = replace(data.memberships[0], actor_id=actor_id)
