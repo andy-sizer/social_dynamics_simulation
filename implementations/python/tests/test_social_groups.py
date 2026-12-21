@@ -49,7 +49,7 @@ def test_group_join_leave_rejoin_and_half_open_query():
     assert registry.group_members("g1", 2) == ("i1",)
     assert registry.group_members("g1", 3) == ()
     second = registry.join_group("i1", "g1", 4, "return")
-    assert first.end_tick == 3
+    assert registry.group_memberships[0].end_tick == 3
     assert second.start_tick == 4
     assert len(registry.group_memberships) == 2
     assert [e.event_type for e in registry.events] == [
@@ -155,7 +155,7 @@ def test_party_validation_and_atomic_close():
         registry.close_party("p", 5)
     with pytest.raises(ValueError, match="closed party"):
         registry.join_party("i2", "p", 5)
-    assert party.closed_tick == 4
+    assert registry.parties[0].closed_tick == 4
 
 
 def test_party_leave_without_membership_and_close_unknown():
