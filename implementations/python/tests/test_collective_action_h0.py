@@ -287,6 +287,60 @@ def test_build_is_deterministic_for_permuted_unordered_inputs():
     assert build_h0_ledger(data) == build_h0_ledger(permuted)
 
 
+def test_nested_unordered_fields_are_canonicalised():
+    data = scenario()
+    second_group = InterestGroupInput("g2", "another claim")
+    claim = replace(
+        data.claims[0],
+        actor_positions=(("a2", "oppose"), ("a1", "support")),
+    )
+    episode = replace(data.episodes[0], related_group_ids=("g2", "g1"))
+    event = replace(data.coordination_events[0], actor_ids=("a2", "a1"))
+    expanded = replace(
+        data,
+        interest_groups=data.interest_groups + (second_group,),
+        claims=(claim,),
+        episodes=(episode, data.episodes[1]),
+        coordination_events=(event,),
+    )
+    permuted = replace(
+        expanded,
+        claims=(replace(claim, actor_positions=tuple(reversed(claim.actor_positions))),),
+        episodes=(
+            replace(episode, related_group_ids=tuple(reversed(episode.related_group_ids))),
+            data.episodes[1],
+        ),
+        coordination_events=(
+            replace(event, actor_ids=tuple(reversed(event.actor_ids))),
+        ),
+    )
+    left = build_h0_ledger(expanded)
+    right = build_h0_ledger(permuted)
+    assert left == right
+    assert left.scenario.episodes[0].related_group_ids == ("g1", "g2")
+    assert left.scenario.claims[0].actor_positions == (
+        ("a1", "support"),
+        ("a2", "oppose"),
+    )
+    assert left.scenario.coordination_events[0].actor_ids == ("a1", "a2")
+
+
+def test_coordination_event_rejects_duplicate_actor_ids():
+    data = scenario()
+    event = replace(data.coordination_events[0], actor_ids=("a1", "a1"))
+    with pytest.raises(ValueError, match="actor_ids contains duplicates"):
+        validate_scenario(replace(data, coordination_events=(event,)))
+
+
+def test_very_large_integer_measurements_are_valid_finite_numbers():
+    data = scenario()
+    large_value = 10**1000
+    commitment = replace(
+        data.commitments[0], expected_value=large_value, unit="units"
+    )
+    validate_scenario(replace(data, commitments=(commitment,)))
+
+
 def test_summary_counts_records_and_missing_distribution_coverage():
     summary = summarise_h0(build_h0_ledger(scenario()))
     assert summary.actor_count == 2
