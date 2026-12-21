@@ -5,7 +5,7 @@
 
 ## Purpose
 
-Represent observer reports without collapsing missingness, disagreement, sampling effort or temporal uncertainty into a single confidence score. Reports are evidence records, not ground truth.
+Represent observer reports without collapsing missingness, disagreement, sampling effort or temporal uncertainty into a single confidence score. Reports are evidence records, not ground truth. API-07 complements API-05 but is a separate ledger: reports are not automatically converted into API-05 binary interaction codes.
 
 ## Record semantics
 
@@ -36,7 +36,8 @@ Represent observer reports without collapsing missingness, disagreement, samplin
 7. Effort values with different units or protocols are not normalised or compared.
 8. Event-time bounds represent uncertainty, not a probability distribution.
 9. No relationship, affiliation, group membership, causal mechanism or tie strength is inferred.
-10. The API is deterministic and has no RNG/resource transactions; those API-01 obligations are not applicable.
+10. API-07 does not calculate exposure-normalised interaction rates and does not change API-05's binary tick-level observation unit.
+11. The API is deterministic and has no RNG/resource transactions; those API-01 obligations are not applicable.
 
 ## Next validation gates
 
