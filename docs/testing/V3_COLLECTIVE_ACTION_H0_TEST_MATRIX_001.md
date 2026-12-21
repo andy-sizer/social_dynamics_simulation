@@ -1,6 +1,6 @@
 # V3 H0 Explicit-Input Collective-Action — Test Matrix 001
 
-**Status:** Draft verification proposal; no implementation or test execution claimed  
+**Status:** Accepted verification baseline through PR #49; implementation and verification are in progress under PR #50  
 **Related design:** `V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md`  
 **Related contract:** `V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md`
 
