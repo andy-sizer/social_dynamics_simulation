@@ -51,7 +51,7 @@ def test_rare_cooperation_is_not_detected_due_to_minimum_opportunities():
     assert result.agrees_with_stipulated_affiliation is False
 
 
-def test_kinship_alone_does_not_make_h1_candidate():
+def test_kinship_does_not_prevent_candidate_but_is_not_sufficient():
     result = run_counterexample_scenarios()[2]
     assert result.scenario.kinship is True
     assert result.assessment.candidate is True
