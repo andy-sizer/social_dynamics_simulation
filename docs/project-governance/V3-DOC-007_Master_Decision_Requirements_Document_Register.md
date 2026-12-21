@@ -423,3 +423,10 @@ Draft PR #50, [Implement deterministic explicit-input collective-action H0](http
 The implementation is deliberately a data representation only. It does not infer group formation, mobilisation, participation, coordination, leadership, enforcement or success; it does not create a resource pool or modify existing registries or V1/V2 state. The exact implementation choices and known incomplete test-matrix obligations are documented in `docs/testing/V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md`.
 
 PR #50 remains a draft. CI must be reviewed on the final head commit before merge. Do not treat a successful focused test suite as completion of the full test matrix or as scientific validation.
+
+
+### 16.3 Branch synchronization — PR #51 — 22 December 2026
+
+PR #51, [Sync v3.0.1 into H0 implementation branch](https://github.com/andy-sizer/social_dynamics_simulation/pull/51), has been merged into `v3.0.1-collective-action-h0-implementation` using merge commit `32625e71fc6fe00221395d1d395684f36fef4da9`. The feature branch now contains the current `v3.0.1` integration tip and is reported as 101 commits ahead, zero behind.
+
+PR #50 remains open and in draft against `v3.0.1`; it has not been merged. Its head is the PR #51 merge commit. Ruff, repository Python CI and H0 CI were running on that exact head at the time of this update. Promotion remains gated on those results and review of the documented incomplete H0 acceptance obligations. PR #51 completes only branch synchronization; it does not constitute acceptance of the H0 implementation.
