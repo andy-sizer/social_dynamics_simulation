@@ -208,8 +208,11 @@ def test_contribution_commitment_link_must_match_episode_and_actor(commitment):
     linked = replace(data.contributions[0], commitment_id="other")
     with pytest.raises(ValueError, match="different"):
         validate_scenario(
-            replace(data, commitments=data.commitments + (commitment,),
-                    contributions=(linked,))
+            replace(
+                data,
+                commitments=data.commitments + (commitment,),
+                contributions=(linked,),
+            )
         )
 
 
@@ -229,9 +232,13 @@ def test_property_episode_terminal_boundary_is_valid_for_outcome_and_event(tick_
     outcome = replace(data.outcomes[0], tick=terminal)
     distribution = replace(data.distributions[0], tick=terminal)
     validate_scenario(
-        replace(data, episodes=(episode, data.episodes[1]),
-                coordination_events=(event,), outcomes=(outcome,),
-                distributions=(distribution,))
+        replace(
+            data,
+            episodes=(episode, data.episodes[1]),
+            coordination_events=(event,),
+            outcomes=(outcome,),
+            distributions=(distribution,),
+        )
     )
 
 
@@ -241,8 +248,9 @@ def test_property_half_open_contribution_excludes_episode_end(end_tick):
     episode = replace(data.episodes[0], end_tick=end_tick + 1)
     contribution = replace(data.contributions[0], tick=end_tick)
     validate_scenario(
-        replace(data, episodes=(episode, data.episodes[1]),
-                contributions=(contribution,))
+        replace(
+            data, episodes=(episode, data.episodes[1]), contributions=(contribution,)
+        )
     )
 
 
