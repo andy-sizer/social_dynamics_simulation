@@ -118,3 +118,17 @@ The latest H0 benchmark medians were:
 | 5,000 | 41,000 | 29.966 ms | 62.671 ms | 0.102 ms | 2,777,712 bytes |
 
 These remain data-layer measurements, not long-horizon simulation benchmarks. The PR is still a draft and has not been merged. The feature branch is two commits behind `v3.0.1`; `main` is an ancestor of `v3.0.1` and contains no unique commits to bring into this feature branch. The required integration-branch sync is prepared as [PR #51](https://github.com/andy-sizer/social_dynamics_simulation/pull/51), from `v3.0.1` into `v3.0.1-collective-action-h0-implementation`; it changes only the research-design document. PR #51 is open and currently mergeable, awaiting the user's merge. PR #50 remains a draft and has not been merged. Re-run CI after PR #51 is merged and the H0 branch is up to date.
+
+
+## 10. Branch synchronization completed — 22 December 2026
+
+PR #51, [Sync v3.0.1 into H0 implementation branch](https://github.com/andy-sizer/social_dynamics_simulation/pull/51), was merged into `v3.0.1-collective-action-h0-implementation` using a merge commit. The merge commit is `32625e71fc6fe00221395d1d395684f36fef4da9`. This brings the latest `v3.0.1` research-design changes into the H0 implementation branch. The merge did not change the target branch of PR #50 and did not merge PR #50.
+
+A fresh comparison now reports the H0 implementation branch as **101 commits ahead and zero commits behind** `v3.0.1`; the merge base is the current `v3.0.1` tip `eb78b2ccf6193ef2da5556cac7a4b7d2ac909dfd`. Thus the requested branch synchronization is complete.
+
+PR #50 remains open and in draft. Its current head is the PR #51 merge commit above. A fresh PR fetch reports `mergeable: true`. Three checks were running on that exact head when this record was refreshed:
+- Ruff: [run 50894506317](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50894506317)
+- Repository Python tests: [run 50894506348](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50894506348)
+- H0 contract/tests/benchmark: [run 50894506258](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50894506258)
+
+These checks must complete successfully before PR #50 is considered ready for promotion. The remaining acceptance gaps in section 4 are unchanged; a green CI run does not close them. No merge or promotion of PR #50 is recorded here.
