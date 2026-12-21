@@ -5,7 +5,7 @@
 **Implementation branch:** `v3.0.1-collective-action-h0-implementation`  
 **Pull request:** [#50 — Implement deterministic explicit-input collective-action H0](https://github.com/andy-sizer/social_dynamics_simulation/pull/50)  
 **Baseline commit:** `b73fc0b1bdcf5e1f75ff106ff85188f1733de50d` (PR #49 merge)  
-**Latest implementation commit:** `b9cdde45f237b14cac7989aef8a5a117b37bd281`
+**Latest implementation commits:** `09b2f9f34be10904f1c86e43004237baf16132a0` (source) and `305c0f55dd7838d182bb1821fb5b622f4e22f68c` (tests; documentation refresh pending CI)
 
 ## 1. Approved scope
 
@@ -41,9 +41,9 @@ These are implementation-level conventions, not causal or institutional assumpti
 The initial implementation does not yet close every row of the approved test matrix:
 
 - A formal episode status/event transition consistency policy is not implemented because the accepted design does not define a status vocabulary or state machine.
-- Commitment-to-delivery linkage and partial delivery reconciliation are not yet modelled as explicit linked records.
-- Comprehensive property-based generation for all references, event sequences, contribution units, missingness and atomicity is not complete.
-- Cross-module integration tests proving read-only isolation against existing group/party, relationship and observation registries remain outstanding.
+- Contributions now support an optional explicit `commitment_id`; validation requires the linked commitment to exist and match the contribution's episode and actor. This records a declared relationship only. Quantitative reconciliation of promised versus delivered amounts, partial-delivery arithmetic, and multiple-delivery aggregation remain unresolved and are not inferred.
+- Property-based coverage has been extended for episode terminal-boundary records and half-open contribution timing, alongside the existing generated checks. The full reference-family, malformed-input, missingness and atomicity matrix is still not exhaustive.
+- A focused integration test snapshots and verifies four existing V3 registries (group/party, relationship, interaction evidence and observation evidence). Broader cross-module and public-interface integration coverage remains outstanding.
 - The current tests do not establish empirical validity or validate any causal mechanism.
 
 These gaps must remain visible; they must not be represented as passing requirements. The first four are candidates for subsequent contract clarification or implementation work, not grounds to invent causal rules in H0.
@@ -68,7 +68,7 @@ The H0 benchmark completed at 100, 1,000 and 5,000 actors (three repetitions):
 
 These are deterministic data-layer engineering measurements from the GitHub Actions runner, not simulation runtime benchmarks. They suggest approximately input-proportional validation/build scaling over the measured range; they do not establish asymptotic behaviour or predict whole-simulation performance. No long-horizon or population-scale social simulation experiment has been executed, so no emergent behavioural patterns or empirical validity conclusions can be drawn.
 
-The new isolation test verifies that H0 build/summary operations leave the four exercised existing V3 registries unchanged. This is a focused read-only isolation check, not proof of isolation from every current or future module. Passing CI does not close the remaining obligations in section 4, especially formal status/event consistency, commitment-to-delivery reconciliation, exhaustive property generation and broader integration coverage. The implementation remains a prototype pending review of representation choices and outstanding contract/test coverage. No local test execution is claimed.
+The new isolation test verifies that H0 build/summary operations leave the four exercised existing V3 registries unchanged. This is a focused read-only isolation check, not proof of isolation from every current or future module. Passing CI does not close the remaining obligations in section 4, especially formal status/event consistency, commitment-to-delivery reconciliation, exhaustive property generation and broader integration coverage. The implementation remains a prototype pending review of representation choices and outstanding contract/test coverage. The latest source/test commits have been pushed to the PR branch; their CI results must be checked before treating the changes as verified. No local test execution is claimed.
 
 ## 6. Non-goals and isolation
 
