@@ -64,3 +64,8 @@ With the default H1 screen (minimum three opportunities; association rate at lea
 | Sparse social tie | 5 | 1 | 0.20 | No | Yes | False negative |
 
 These outputs are mechanically implied by the stipulated scenario sequences and current H1 threshold. They are not empirical rates or estimates of real social systems. The test suite confirms 12 scenarios/API tests and 100% line and branch coverage for the scenario runner.
+
+
+## Scope clarification
+
+The current fission-fusion and sparse-network cases are dyadic counterexample proxies only. They encode intermittent pairwise association and stipulated context labels; they do not yet instantiate multiple individuals, explicit party rosters, overlapping parties, group membership intervals, network density, or party switching events. The names describe the conceptual challenge each proxy is intended to flag, not a claim that the full social structure has been simulated. A later multi-individual network fixture is required before those cases can be treated as structural fission-fusion or sparse-network tests.
