@@ -2,7 +2,7 @@ name: V3 Python Prototype CI
 
 on:
   push:
-    branches: ["v3/**"]
+    branches: ["v3/**", "v3.0.1", "v3.0.1/**"]
     paths:
       - "implementations/python/src/social_groups.py"
       - "implementations/python/src/social_group_diagnostics.py"
@@ -14,7 +14,7 @@ on:
       - "implementations/python/examples/**"
       - ".github/workflows/v3-python-prototype.yml"
   pull_request:
-    branches: ["main", "v3/phase-1-social-group-foundation"]
+    branches: ["main", "v3.0.1", "v3/**"]
     paths:
       - "implementations/python/src/social_groups.py"
       - "implementations/python/src/social_group_diagnostics.py"
