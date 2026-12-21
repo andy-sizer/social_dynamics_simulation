@@ -333,7 +333,6 @@ def test_validation_failure_returns_no_ledger_and_does_not_mutate_input():
     assert data == before
 
 
-
 def test_wrong_record_type_is_rejected_with_field_name():
     with pytest.raises(
         ValueError, match="interest_groups contains an invalid record type"
