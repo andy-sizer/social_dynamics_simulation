@@ -43,6 +43,11 @@
 | GR-SCI-004 | Scientific diagnostic | Alternative affiliation thresholds (future) | conclusions reported with threshold sensitivity |
 | GR-PERF-001 | Performance | Registry operations at increasing N memberships/events | time/memory scaling measured; no premature target |
 | GR-API-001 | API-01 gate | Every exported public symbol has documented signature and contract tests | no uncontracted public API |
+| GR-SCI-005 | Scientific diagnostic | Persistent group with changing party composition | group size series remains stable while party membership changes |
+| GR-SCI-006 | Scientific diagnostic | Mixed party with two group affiliations and one outsider | profile distinguishes shared-group, separate-group and outsider pairs |
+| GR-SCI-007 | Scientific diagnostic | Active membership at observation horizon | duration is right-censored at the observation tick |
+| GR-SCI-008 | Scientific diagnostic | Membership ends after observation horizon | duration is clipped to the observation horizon |
+| GR-SCI-009 | Scientific diagnostic | Individual with no group affiliation | solitary/outsider state remains representable without forced membership |
 
 ## Test execution policy
 
@@ -52,3 +57,8 @@
 - Scientific diagnostics test representational capability and expose emergent behaviour for review; they are not pass/fail claims about nature.
 - Performance tests report measurements and scaling; they do not gate scientific validity.
 - Record Python version, dependency versions, commit SHA and test command with results.
+
+
+## Current executable coverage
+
+The first Python vertical slice has 13 registry tests and a separate synthetic-diagnostics test module. The V3 workflow runs pytest with line and branch coverage reporting and compiles the prototype. Coverage is a diagnostic, not yet a release threshold; the immediate target is to close uncovered branches and expand lifecycle/property tests before adding behavioural rules.
