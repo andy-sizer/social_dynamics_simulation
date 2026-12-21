@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.35 (explicit-input collective-action baseline design drafted)  
+**Version:** 0.36 (H0 API contract and test matrix drafted)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 21 December 2026  
 **Authority:** Project-level control document for V3  
@@ -148,6 +148,7 @@ The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, r
 
 | Version | Date | Change |
 |---|---|---|
+| 0.36 | 21 Dec 2026 | Adds draft API-01 contract and test matrix for H0, alongside the explicit-input baseline design; all remain proposals, with no implementation authorised. |
 | 0.35 | 21 Dec 2026 | Records the merged interest-group/collective-action research design (PR #48; issue #47 closed) and adds a draft H0 explicit-input baseline design; no schema, causal mechanism or implementation is approved. |
 | 0.34 | 21 Dec 2026 | Opens the interest-group and collective-action research-design workstream; adds a draft research design and records that no causal mechanism or institutional form is approved. |
 | 0.28 | 21 Dec 2026 | Adopts Python coding standards (PEP 8/20/257/484/526/585/604), adds Ruff configuration, development requirements and focused quality CI. Verification pending on branch v3.0.1-python-standards. |
@@ -410,3 +411,5 @@ The H0 note is a draft proposal only. Its entity boundaries, record categories, 
 | Document | Repository path | Status |
 |---|---|---|
 | Explicit-Input Collective-Action Baseline H0 Design 001 | docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md | Draft design proposal; no schema, API or implementation approved |
+| Collective-Action H0 API Contract 001 | docs/api-contracts/V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md | Draft API-01 proposal; review required |
+| Collective-Action H0 Test Matrix 001 | docs/testing/V3_COLLECTIVE_ACTION_H0_TEST_MATRIX_001.md | Draft verification plan; no tests executed |
