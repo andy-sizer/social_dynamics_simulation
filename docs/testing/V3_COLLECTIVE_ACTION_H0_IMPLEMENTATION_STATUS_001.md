@@ -53,7 +53,7 @@ GitHub Actions is configured to run:
 - Python compilation checks.
 - Existing repository Python CI and V3 Python quality checks where their change filters apply.
 
-CI results are pending or being corrected during this draft PR. No successful test result is claimed in this status document. Update this section only with run URLs, exact commit SHAs, test counts and coverage values verified from completed workflow runs.
+On implementation commit `223ade920ab69aa118068ef7d1c28921cb7b3db6`, the focused H0 workflow passed (run [50775145226](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50775145226)): 44 tests passed; 313 statements, 96 branches, 93.89% combined coverage; Ruff lint and formatting passed; source and test compilation passed. Python Code Quality passed on the same commit (runs [50775145110](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50775145110) and [50775137539](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50775137539)). Repository-wide Python CI is still running and is not yet claimed as passed. The focused suite covers the implemented slice only; the incomplete obligations above remain open.
 
 ## 6. Non-goals and isolation
 
