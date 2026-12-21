@@ -1,7 +1,7 @@
 """Non-gating scale benchmark for the deterministic H0 ledger.
 
 Run from the repository root with:
-    PYTHONPATH=implementations/python/src python benchmarks/benchmark_collective_action_h0.py
+    PYTHONPATH=implementations/python/src python implementations/python/benchmarks/benchmark_collective_action_h0.py
 
 The script measures validation, ledger construction, summary generation and
 peak traced allocation separately. Results are descriptive engineering
@@ -13,9 +13,9 @@ from __future__ import annotations
 import argparse
 import csv
 import statistics
+import sys
 import time
 import tracemalloc
-from dataclasses import asdict
 from pathlib import Path
 from typing import Callable
 
@@ -117,7 +117,7 @@ def make_scenario(size: int) -> H0Scenario:
         CoordinationEventInput(
             f"event-{index:07d}",
             episodes[index % episode_count].episode_id,
-            1,
+            index // episode_count + 1,
             1,
             "RECORDED",
             (actor_ids[index],),
@@ -234,8 +234,8 @@ def main() -> None:
         parser.error("sizes and repeats must be positive integers")
 
     results = [benchmark_size(size, args.repeats) for size in args.sizes]
-    columns = list(asdict(results[0]).keys()) if False else list(results[0])
-    writer = csv.DictWriter(__import__("sys").stdout, fieldnames=columns)
+    columns = list(results[0])
+    writer = csv.DictWriter(sys.stdout, fieldnames=columns)
     writer.writeheader()
     writer.writerows(results)
     if args.csv:
