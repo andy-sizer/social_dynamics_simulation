@@ -1,4 +1,5 @@
 """API and invariant tests for the provisional V3 group registry."""
+
 from dataclasses import FrozenInstanceError
 
 import pytest
@@ -56,7 +57,10 @@ def test_group_join_leave_rejoin_and_half_open_query():
     assert second.start_tick == 4
     assert len(registry.group_memberships) == 2
     assert [e.event_type for e in registry.events] == [
-        "GROUP_CREATED", "MEMBER_JOINED", "MEMBER_LEFT", "MEMBER_JOINED"
+        "GROUP_CREATED",
+        "MEMBER_JOINED",
+        "MEMBER_LEFT",
+        "MEMBER_JOINED",
     ]
 
 
@@ -186,8 +190,11 @@ def test_multiple_group_memberships_are_representable():
     assert registry.group_members("g2", 1) == ("i1",)
 
 
-@given(st.lists(st.integers(min_value=1, max_value=100), min_size=1,
-                max_size=20, unique=True).map(sorted))
+@given(
+    st.lists(
+        st.integers(min_value=1, max_value=100), min_size=1, max_size=20, unique=True
+    ).map(sorted)
+)
 def test_generated_join_leave_sequences_preserve_membership_interval_invariants(ticks):
     registry = populated()
     for index, start in enumerate(ticks):

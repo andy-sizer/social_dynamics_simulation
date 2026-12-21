@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -57,25 +59,27 @@ jobs:
             implementations/python/tests/test_social_interaction_evidence.py \
             implementations/python/tests/test_social_observation_evidence.py \
             implementations/python/tests/test_social_relationship_episodes.py
-      - name: Diagnose group-test formatting
-        run: ruff format --diff implementations/python/tests/test_social_groups.py || true
-      - name: Check V3 Python formatting
+      - name: Check formatting of changed V3 Python files
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
         run: |
-          ruff format --check \
-            implementations/python/src/social_affiliation_experiments.py \
-            implementations/python/src/social_affiliation_scenarios.py \
-            implementations/python/src/social_group_diagnostics.py \
-            implementations/python/src/social_group_scenarios.py \
-            implementations/python/src/social_group_schedule_diagnostics.py \
-            implementations/python/src/social_groups.py \
-            implementations/python/src/social_interaction_evidence.py \
-            implementations/python/src/social_observation_evidence.py \
-            implementations/python/src/social_relationship_episodes.py \
-            implementations/python/tests/test_social_affiliation_experiments.py \
-            implementations/python/tests/test_social_affiliation_scenarios.py \
-            implementations/python/tests/test_social_group_diagnostics.py \
-            implementations/python/tests/test_social_group_scenarios.py \
-            implementations/python/tests/test_social_groups.py \
-            implementations/python/tests/test_social_interaction_evidence.py \
-            implementations/python/tests/test_social_observation_evidence.py \
-            implementations/python/tests/test_social_relationship_episodes.py
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            base="$BASE_SHA"
+          else
+            base="$BEFORE_SHA"
+          fi
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            git fetch --no-tags origin v3.0.1
+            base="origin/v3.0.1"
+          fi
+          mapfile -t files < <(git diff --name-only "$base" "$HEAD_SHA" -- \
+            'implementations/python/src/*.py' \
+            'implementations/python/tests/*.py')
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No V3 Python files changed; skipping formatting check."
+            exit 0
+          fi
+          ruff format --check "${files[@]}"
