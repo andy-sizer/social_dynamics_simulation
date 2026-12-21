@@ -513,9 +513,11 @@ def _canonicalise_scenario(scenario: H0Scenario) -> H0Scenario:
         ),
     )
 
+
 def build_h0_ledger(scenario: H0Scenario) -> H0Ledger:
     """Validate and return a detached, immutable, deterministically ordered ledger."""
     return H0Ledger(scenario=scenario)
+
 
 def summarise_h0(ledger: H0Ledger) -> H0Summary:
     """Return descriptive counts and explicit coverage gaps; infer no causes."""
