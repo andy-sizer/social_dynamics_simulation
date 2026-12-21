@@ -49,3 +49,17 @@ No automatic affiliation inference, network thresholds, group fission/merger, ki
 ## 6. Acceptance criteria
 
 This draft can be accepted only after entity and lifecycle definitions are reviewed; unresolved policy choices are recorded; implementation and test behaviour match this contract; API-01 coverage is demonstrated by test output; and scientific review confirms that the data model does not force a particular social organisation.
+
+
+## 7. Descriptive diagnostics API (prototype extension)
+
+Module: implementations/python/src/social_group_diagnostics.py
+
+| Function | Contract |
+|---|---|
+| group_size_series(registry, group_id, ticks) | Return tick/count pairs in caller-supplied order using authoritative membership intervals. |
+| party_members_at(registry, party_id, tick) | Return sorted active party participants. |
+| party_affiliation_profile(registry, party_id, tick) | Return participant affiliations, outsiders, shared-group pairs, separate-group pairs and outsider pairs. |
+| membership_durations(registry, group_id, through_tick) | Return observed membership durations, censoring active intervals at the observation horizon and clipping closed intervals to that horizon. |
+
+Diagnostics are descriptive summaries of recorded state, not inferred social affiliation or validated scientific indicators. Their category definitions and interpretation require scientific review. The synthetic fission-fusion schedule is a representational test only.
