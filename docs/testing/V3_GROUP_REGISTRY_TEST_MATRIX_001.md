@@ -66,7 +66,7 @@
 
 ## Current executable coverage
 
-The first Python vertical slice has 16 registry tests and 6 synthetic-diagnostics tests (22 total). The V3 workflow runs pytest with line and branch coverage reporting and compiles the prototype. The focused CI job enforces 100% line and branch coverage for both prototype modules, runs the deterministic example, and compiles source, tests and examples. This is an engineering coverage gate, not scientific validation.
+The current Phase 1 Python slices contain 43 tests: 16 registry tests, 6 synthetic-diagnostics tests, and 21 affiliation-experiment tests. The V3 registry CI validates the registry/diagnostics slice, compiles its source/tests and runs the deterministic example. The dedicated affiliation CI validates the affiliation module, enforces 100% line and branch coverage, and compiles its source/tests. The isolated focused affiliation run independently confirmed 21 passing tests and 100% line/branch coverage. Repository Python CI also runs the existing V2 regression suite. These are engineering verification gates, not scientific validation.
 
 
 ## API-01 applicability
