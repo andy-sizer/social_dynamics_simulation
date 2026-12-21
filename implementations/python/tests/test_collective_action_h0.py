@@ -22,7 +22,6 @@ from collective_action_h0 import (
     summarise_h0,
     validate_scenario,
 )
-
 from social_groups import GroupRegistry
 from social_interaction_evidence import SocialInteractionEvidence
 from social_observation_evidence import ObservationEvidenceLedger
