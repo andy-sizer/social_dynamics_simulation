@@ -22,7 +22,7 @@ The experiment ledger does not modify group membership. This prevents a dyadic s
 
 ## Deliberate limitations
 
-The H1 ratio is not a probability of affiliation, a validated social-tie measure, or an estimate of group membership. It currently omits time decay, observation effort variation, missingness, directed interactions, interaction quality, spatial exposure differences, and uncertainty. Multiple association observations at one opportunity are retained in the ledger; the simple ratio counts observed associated events and therefore requires a future event-cardinality/measurement policy before empirical use.
+The H1 ratio is not a probability of affiliation, a validated social-tie measure, or an estimate of group membership. It currently omits time decay, observation effort variation, missingness, directed interactions, interaction quality, spatial exposure differences, and uncertainty. The ledger enforces at most one opportunity and one association observation per dyad per tick, preventing duplicate records from inflating the rate. Missing association observations remain possible and are not silently converted into negative observations.
 
 No group formation, fission, merger, persistence or dissolution is inferred. No species-specific rule is encoded. No claims about chimpanzees, gorillas, orangutans or humans are validated by this software.
 
@@ -33,7 +33,7 @@ The initial tests check:
 - high apparent rate with insufficient opportunity;
 - explicit negative association observations;
 - dyad ordering invariance;
-- invalid event schedules and policy configurations;
+- invalid and duplicate event schedules and policy configurations;
 - baseline versus candidate policy separation.
 
 These are software-behaviour tests, not empirical validation.
