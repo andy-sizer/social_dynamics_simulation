@@ -94,6 +94,16 @@ Property-based tests must use bounded, reproducible strategies and retain failin
 
 ## 7. Coverage and completion policy
 
+### 7.1 Additional H0 implementation tests added during PR #50
+
+- Explicit contribution-to-commitment reference resolves and matches actor and episode.
+- Unknown commitment references and cross-actor/cross-episode links are rejected.
+- Generated episode-end boundary cases accept coordination, outcome and distribution records at the terminal tick.
+- Generated half-open contribution cases reject a contribution at the episode end tick.
+- Existing cross-module snapshot test verifies no mutation of group/party, relationship, interaction-evidence or observation-evidence registries.
+
+These additions strengthen the implemented slice; they do not close every reference-family, property-based, integration or twelve-fixture obligation above.
+
 The eventual focused H0 module should meet the project's applicable line and branch coverage policy. Coverage is necessary engineering evidence, not proof of conceptual completeness or scientific validity. API-01 contract, property-based, integration, regression and deterministic/reproducibility layers are separate obligations.
 
 No test is marked passed by this matrix. Execution evidence must identify the exact source/test commit and completed CI run.
