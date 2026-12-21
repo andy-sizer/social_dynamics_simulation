@@ -57,6 +57,8 @@ jobs:
             implementations/python/tests/test_social_interaction_evidence.py \
             implementations/python/tests/test_social_observation_evidence.py \
             implementations/python/tests/test_social_relationship_episodes.py
+      - name: Diagnose group-test formatting
+        run: ruff format --diff implementations/python/tests/test_social_groups.py || true
       - name: Check V3 Python formatting
         run: |
           ruff format --check \
