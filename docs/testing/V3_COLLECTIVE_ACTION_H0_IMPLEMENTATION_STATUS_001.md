@@ -4,7 +4,8 @@
 **Target integration branch:** `v3.0.1`  
 **Implementation branch:** `v3.0.1-collective-action-h0-implementation`  
 **Pull request:** [#50 — Implement deterministic explicit-input collective-action H0](https://github.com/andy-sizer/social_dynamics_simulation/pull/50)  
-**Baseline commit:** `b73fc0b1bdcf5e1f75ff106ff85188f1733de50d` (PR #49 merge)
+**Baseline commit:** `b73fc0b1bdcf5e1f75ff106ff85188f1733de50d` (PR #49 merge)  
+**Latest verified implementation commit:** `734f5c5dd9b4227136817a82671fc1fff3a1a5ae`
 
 ## 1. Approved scope
 
@@ -35,7 +36,7 @@ These are implementation-level conventions, not causal or institutional assumpti
 
 ## 4. Known incomplete contract/test-matrix obligations
 
-The initial slice does not yet close every row of the approved test matrix:
+The initial implementation does not yet close every row of the approved test matrix:
 
 - A formal episode status/event transition consistency policy is not implemented because the accepted design does not define a status vocabulary or state machine.
 - Commitment-to-delivery linkage and partial delivery reconciliation are not yet modelled as explicit linked records.
@@ -43,19 +44,19 @@ The initial slice does not yet close every row of the approved test matrix:
 - Cross-module integration tests proving read-only isolation against existing group/party, relationship and observation registries remain outstanding.
 - The current tests do not establish empirical validity or validate any causal mechanism.
 
-These gaps must remain visible; they must not be represented as passing requirements.
+These gaps must remain visible; they must not be represented as passing requirements. The first four are candidates for subsequent contract clarification or implementation work, not grounds to invent causal rules in H0.
 
 ## 5. Verification status
 
-GitHub Actions is configured to run:
-- Ruff lint and formatting checks on the H0 source and test files.
-- Focused pytest with branch coverage.
-- Python compilation checks.
-- Existing repository Python CI and V3 Python quality checks where their change filters apply.
+All three GitHub Actions workflows completed successfully on the latest implementation commit `734f5c5dd9b4227136817a82671fc1fff3a1a5ae`:
 
-On the current implementation commit `cf0958aaed9461fdc1124523f9ccca897e844c59`, the focused H0 workflow passed (run [50775882819](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50775882819)): 52 tests passed; 324 statements, 102 branches, 94.60% combined coverage; Ruff lint and formatting passed; source and test compilation passed. Python Code Quality also passed on this commit (runs [50775882855](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50775882855) and [50775874926](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50775874926)).
+- [Repository Python CI — run 50776160902](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50776160902): tests and Python compilation completed successfully.
+- [Python Code Quality — run 50776160921](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50776160921): Ruff lint and formatting checks passed.
+- [V3 Collective Action H0 CI — run 50776161662](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50776161662): focused H0 lint/format, API and property tests, and compilation passed.
 
-Repository-wide Python CI for this latest commit is still running. An earlier repository-wide run on commit `223ade920ab69aa118068ef7d1c28921cb7b3db6` passed 466 tests with 100% line and branch coverage (719 statements, 272 branches), but that run predates the latest validation and test refinements and is not a substitute for the current run. The focused H0 suite covers the implemented slice only; the incomplete obligations above remain open.
+The current workflow results establish a clean automated run for the PR head. The earlier focused run on commit `cf0958aaed9461fdc1124523f9ccca897e844c59` recorded 52 tests and 94.60% combined line/branch coverage; those numerical coverage figures are historical and are not asserted for the current head. No local test execution is claimed.
+
+Passing CI does not close the incomplete obligations in section 4. The implementation remains a prototype pending review of the representation choices and the outstanding contract/test coverage.
 
 ## 6. Non-goals and isolation
 
