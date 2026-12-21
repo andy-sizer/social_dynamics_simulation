@@ -126,3 +126,24 @@ Implementation: implementations/python/src/social_affiliation_scenarios.py
 These scenarios use stipulated labels only. They test the failure modes of the association-only screen; they are not empirical validation.
 
 | AFF-SYN-011 | API-03 gate | Scenario records, catalogue and runner match documented API-03 contract | signatures, immutability, deterministic order and no registry mutation verified |
+
+
+
+## Multi-individual schedule prototype — API-04
+
+Implementation: `implementations/python/src/social_group_scenarios.py` and `social_group_schedule_diagnostics.py`.
+
+| ID | Layer | Scenario | Expected result / invariant |
+|---|---|---|---|
+| GR-SYN-001 | Unit/API | Stable scenario catalogue | Five IDs in deterministic order |
+| GR-SYN-002 | Unit/API | Invalid/unknown scenario ID | ValueError; no registry returned |
+| GR-SYN-003 | Integration | Persistent community with changing parties | Group membership remains stable across party roster changes |
+| GR-SYN-004 | Integration | Sparse party participation | People can remain outside recorded parties while retaining group membership |
+| GR-SYN-005 | Integration | Cross-group party with outsider | Party composition does not alter group memberships |
+| GR-SYN-006 | Integration | Persistent affiliation with rare party overlap | Low party overlap does not close group membership |
+| GR-SYN-007 | Integration | Repeated party without group membership | Repeated co-participation does not create a social group |
+| GR-SYN-008 | Unit/API | Party size series | Correct half-open interval counts at sampled ticks |
+| GR-SYN-009 | Unit/API | Party roster turnover | Jaccard similarity correctly distinguishes identical, partial, disjoint and empty rosters |
+| GR-SYN-010 | Unit/API | Individual party presence | Explicit true/false sampled presence; no claim of isolation |
+| GR-SYN-011 | Unit/API | Invalid/descending ticks and duplicate IDs | ValueError; diagnostics remain pure |
+| GR-SYN-012 | API-01 | Public fixture/diagnostic interfaces | Contract, validation, deterministic output and no-mutation guarantees covered |
