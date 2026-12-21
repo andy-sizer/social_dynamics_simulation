@@ -42,6 +42,7 @@ The matrix tests whether the proposed H0 data layer validates, preserves and des
 | H0-UT-028 | Atomicity | Invalid record occurs late in input | No partial ledger returned |
 | H0-UT-029 | Isolation | H0 construction and summary | Existing group/party/relationship/observation registries unchanged |
 | H0-UT-030 | Summary | Output collection ordering | Stable documented ordering |
+| H0-UT-031 | Ledger constructor | Direct construction with invalid or unordered scenario | Reject invalid input; validate and canonicalise valid input |
 
 ## 3. Synthetic representational scenarios
 
@@ -132,3 +133,6 @@ The focused H0 workflow for PR #50 head `df5df730ffd823777656bbe0f551e2f5234c37a
 ### 7.3 Provisional interval convention clarification
 
 The implementation uses one shared positive-duration interval validator for memberships, claims, episodes and participation. Zero-duration intervals are rejected. The API contract and this matrix now state that implementation convention explicitly while keeping it provisional for review; it is not treated as an approved substantive model rule.
+
+
+Direct construction of `H0Ledger` is included in the public API boundary: invalid scenarios must be rejected and valid scenarios must be detached and canonicalised. The regression test `test_direct_ledger_construction_validates_and_canonicalises` covers both behaviours.
