@@ -63,3 +63,27 @@ Module: implementations/python/src/social_group_diagnostics.py
 | membership_durations(registry, group_id, through_tick) | Return membership ID, person, membership start, observed end and duration for each episode; censor active intervals and clip closed intervals to the observation horizon. |
 
 Diagnostics are descriptive summaries of recorded state, not inferred social affiliation or validated scientific indicators. Their category definitions and interpretation require scientific review. The synthetic fission-fusion schedule is a representational test only.
+
+
+## 8. Public read-only surface and API-01 applicability
+
+Read-only registry properties:
+- events: immutable tuple of sequenced RegistryEvent records.
+- groups: immutable tuple of SocialGroup records, ordered by group ID.
+- group_memberships: immutable tuple of GroupMembership episodes in creation order.
+- parties: immutable tuple of Party records, ordered by party ID.
+- party_memberships: immutable tuple of PartyMembership episodes in creation order.
+
+Public record types are immutable dataclasses. GroupMembership carries a registry-local membership_id; PartyMembership carries a registry-local party_membership_id. These IDs are monotonic within one registry instance and remain attached to join/leave events. They are not globally unique across simulation runs; cross-run identity is deferred to persistence/run metadata.
+
+| API-01 obligation | Prototype treatment |
+|---|---|
+| Input validation | Implemented and tested for IDs, ticks, state and temporal constraints. |
+| Outputs | Implemented; immutable records, deterministic tuples and diagnostic summaries. |
+| State changes | Implemented for explicit group/party creation, join, leave, close and dissolution. |
+| Error behaviour | ValueError contract; failed operations are tested for atomicity. |
+| Resource accounting | Not applicable: this registry does not allocate, transfer, consume or store model resources. |
+| Event recording | Implemented for lifecycle transitions; each event has sequence, tick and relevant entity/membership IDs. Setup-time add_individual is not a demographic event. |
+| Seeded reproducibility | Not applicable to this deterministic data layer; no RNG is used. A future stochastic mechanism must define and test RNG ownership and seeded replay at its own API boundary. |
+
+This applicability table prevents the absence of resource or stochastic mechanisms from being mistaken for missing tests. If either capability is later added, this contract and its test matrix must be revised before implementation is treated as complete.
