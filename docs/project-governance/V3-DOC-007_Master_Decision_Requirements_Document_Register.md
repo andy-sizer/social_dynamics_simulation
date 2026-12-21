@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.31 (V3-only Ruff allow-list and workflow syntax correction)  
+**Version:** 0.32 (Python coding standards implementation and CI verification)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 21 December 2026  
 **Authority:** Project-level control document for V3  
@@ -373,6 +373,6 @@ The first CI run exposed import-order issues and unused assignments. The first c
 
 The corrected policy is an explicit allow-list of current V3 modules and their associated V3 tests. V2 source, V2 runners, and V2 regression/validation tests are excluded. Any new V3 Python module or test must be added to the allow-list in the same change. The allow-list currently covers the group registry, group diagnostics/scenarios, affiliation, interaction evidence, observation evidence and relationship episode code/tests.
 
-The V3 test import-order issue identified in the current group-registry test is corrected. CI must pass on the final branch head before the coding-standard work is considered complete. No merge into `v3.0.1` or `main` is implied by this record.
+The V3 group-registry test import-order and formatting findings are corrected. Ruff lint and changed-file formatting passed on branch commit `225117b7a98680923ced2e626b0bb75cf68bcd5b` (Python Code Quality run `50754346650`). Full Python CI passed on the same commit (run `50754346627`), including the repository test suite, compilation and existing coverage gates. The formatter checks only changed V3 Python files; the lint workflow continues to use the explicit V3 allow-list. The coding-standard implementation is ready for integration into `v3.0.1`. This engineering-governance change does not alter scientific model rules or runtime behaviour. V1/V2 source and scientific baselines remain unchanged.
 
 This is an engineering-governance change only; it does not alter scientific model rules or runtime behaviour. V1/V2 source and scientific baselines remain unchanged.

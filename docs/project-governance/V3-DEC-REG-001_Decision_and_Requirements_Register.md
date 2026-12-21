@@ -78,7 +78,7 @@ If any required provenance field is unavailable, record `UNVERIFIED` and leave t
 
 | Version | Date | Change |
 |---|---|---|
-| 1.4 | 21 Dec 2026 | Records confirmed Python coding standards decision V3-PY-STD-001; adopts Ruff-based lint, import sorting and formatting for V3 Python code. |
+| 1.5 | 21 Dec 2026 | Records implementation and CI verification of V3-PY-STD-001: Ruff lint, changed-file formatting and full Python CI passed on the same V3 standards branch commit. |
 | 1.3 | 21 Dec 2026 | Adds candidate group-affiliation mechanisms as research hypotheses only; no causal mechanism is approved. |
 | 1.2 | 21 Dec 2026 | Records the V3 group/party conceptual model and lifecycle rules as proposals, explicitly leaves concurrent group-membership policy unresolved, and records automatic inference/fission/merger as deferred. No new scientific decision is marked confirmed. |
 | 1.1 | 18 Dec 2026 | Adds confirmed project-wide decision PROJ-REPO-001 for the GitHub multi-implementation repository architecture. |
