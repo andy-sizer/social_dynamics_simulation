@@ -4,6 +4,7 @@ This module stores and describes scenario-supplied records. It does not infer
 interests, group formation, participation, coordination, contributions, or
 outcomes, and it does not mutate any simulation registry.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -222,9 +223,17 @@ def validate_scenario(scenario: H0Scenario) -> None:
         raise ValueError("scenario must be an H0Scenario")
 
     collection_names = (
-        "actor_ids", "interest_groups", "memberships", "claims", "episodes",
-        "participation", "commitments", "contributions", "coordination_events",
-        "outcomes", "distributions",
+        "actor_ids",
+        "interest_groups",
+        "memberships",
+        "claims",
+        "episodes",
+        "participation",
+        "commitments",
+        "contributions",
+        "coordination_events",
+        "outcomes",
+        "distributions",
     )
     for name in collection_names:
         if not isinstance(getattr(scenario, name), tuple):
@@ -333,7 +342,11 @@ def validate_scenario(scenario: H0Scenario) -> None:
     for item in scenario.coordination_events:
         _require_reference(item.episode_id, episodes, "event.episode_id")
         _require_tick(item.tick, "event.tick")
-        if isinstance(item.sequence, bool) or not isinstance(item.sequence, int) or item.sequence < 1:
+        if (
+            isinstance(item.sequence, bool)
+            or not isinstance(item.sequence, int)
+            or item.sequence < 1
+        ):
             raise ValueError("event.sequence must be a positive integer")
         _require_id(item.event_type, "event.event_type")
         episode = episode_by_id[item.episode_id]
@@ -388,30 +401,57 @@ def build_h0_ledger(scenario: H0Scenario) -> H0Ledger:
     validate_scenario(scenario)
     ordered = H0Scenario(
         actor_ids=tuple(sorted(scenario.actor_ids)),
-        interest_groups=tuple(sorted(scenario.interest_groups, key=lambda x: x.group_id)),
-        memberships=tuple(sorted(
-            scenario.memberships,
-            key=lambda x: (x.group_id, x.actor_id, x.start_tick, x.membership_id),
-        )),
+        interest_groups=tuple(
+            sorted(scenario.interest_groups, key=lambda x: x.group_id)
+        ),
+        memberships=tuple(
+            sorted(
+                scenario.memberships,
+                key=lambda x: (x.group_id, x.actor_id, x.start_tick, x.membership_id),
+            )
+        ),
         claims=tuple(sorted(scenario.claims, key=lambda x: x.claim_id)),
         episodes=tuple(sorted(scenario.episodes, key=lambda x: x.episode_id)),
-        participation=tuple(sorted(
-            scenario.participation,
-            key=lambda x: (x.episode_id, x.actor_id, x.start_tick, x.participation_id),
-        )),
+        participation=tuple(
+            sorted(
+                scenario.participation,
+                key=lambda x: (
+                    x.episode_id,
+                    x.actor_id,
+                    x.start_tick,
+                    x.participation_id,
+                ),
+            )
+        ),
         commitments=tuple(sorted(scenario.commitments, key=lambda x: x.commitment_id)),
-        contributions=tuple(sorted(
-            scenario.contributions, key=lambda x: (x.episode_id, x.tick, x.contribution_id)
-        )),
-        coordination_events=tuple(sorted(
-            scenario.coordination_events,
-            key=lambda x: (x.episode_id, x.tick, x.sequence, x.event_id),
-        )),
-        outcomes=tuple(sorted(scenario.outcomes, key=lambda x: (x.episode_id, x.tick, x.outcome_id))),
-        distributions=tuple(sorted(
-            scenario.distributions,
-            key=lambda x: (x.episode_id, x.tick, x.stakeholder_id, x.distribution_id),
-        )),
+        contributions=tuple(
+            sorted(
+                scenario.contributions,
+                key=lambda x: (x.episode_id, x.tick, x.contribution_id),
+            )
+        ),
+        coordination_events=tuple(
+            sorted(
+                scenario.coordination_events,
+                key=lambda x: (x.episode_id, x.tick, x.sequence, x.event_id),
+            )
+        ),
+        outcomes=tuple(
+            sorted(
+                scenario.outcomes, key=lambda x: (x.episode_id, x.tick, x.outcome_id)
+            )
+        ),
+        distributions=tuple(
+            sorted(
+                scenario.distributions,
+                key=lambda x: (
+                    x.episode_id,
+                    x.tick,
+                    x.stakeholder_id,
+                    x.distribution_id,
+                ),
+            )
+        ),
     )
     return H0Ledger(scenario=ordered)
 
@@ -422,9 +462,7 @@ def summarise_h0(ledger: H0Ledger) -> H0Summary:
         raise ValueError("ledger must be an H0Ledger")
     scenario = ledger.scenario
     episode_ids = {item.episode_id for item in scenario.episodes}
-    episodes_with_distribution = {
-        item.episode_id for item in scenario.distributions
-    }
+    episodes_with_distribution = {item.episode_id for item in scenario.distributions}
     return H0Summary(
         actor_count=len(scenario.actor_ids),
         interest_group_count=len(scenario.interest_groups),
