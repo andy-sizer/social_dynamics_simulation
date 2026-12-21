@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.24 (API-05 interaction evidence CI passed)  
+**Version:** 0.25 (Phase 2 schedule and API-05 focused CI passed)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 18 December 2026  
 **Authority:** Project-level control document for V3  
@@ -307,3 +307,8 @@ Added API-05, a deterministic append-only dyadic interaction evidence ledger, de
 **Interpretation limits:** missing windows, partial windows and complete windows without coded events are distinct. A complete empty window means only that no event in the current codebook was recorded during that observation window. It does not mean no relationship exists. Events do not create or modify social groups, memberships or parties. No tie-strength score, affiliation inference, species calibration, causal mechanism, sampling-effort correction or observer-reliability model is accepted.
 
 Focused CI passed on commit `866a732128ad5126979896482729454312ff98f6`: run `50726138023`, 32 tests passed, 100% line and branch coverage (80 statements, 20 branches), and source/test compilation passed. PR #42 remains draft and unmerged; PR #41 remains a separate draft dependency. V2.0.6 is unchanged.
+
+
+**Phase 2 schedule verification:** V3 Python Prototype CI passed on code/test commit `866a732128ad5126979896482729454312ff98f6` (run `50726145769`): 44 tests passed, 100% line coverage (360 statements) and 100% branch coverage (110 branches) across the four registry/diagnostic/schedule modules; compilation and deterministic example passed.
+
+**API-05 verification:** V3 Interaction Evidence CI passed on the same code/test commit (run `50726138023`): 32 tests passed, 100% line coverage (80 statements) and 100% branch coverage (20 branches); compilation passed. Commit `88b69a0e2707cac2be3205539e99c9910bf9db24` records the API-05 result; this register update records the Phase 2 schedule result. These are focused module-level checks, not a repository-wide regression run.
