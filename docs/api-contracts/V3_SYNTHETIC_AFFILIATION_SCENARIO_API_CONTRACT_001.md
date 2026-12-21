@@ -55,3 +55,8 @@ These are logical counterexamples, not claims about the frequency or typicality 
 - The runner does not create, close, infer or mutate group memberships.
 
 See AFF-SYN-001 through AFF-SYN-010 in the V3 test matrix. The dedicated CI workflow enforces 100% line and branch coverage for this module. The test gate validates implementation behaviour, not scientific validity.
+
+
+## 6. Scope clarification
+
+The fission-fusion and sparse-network entries are dyadic proxies, not multi-individual network simulations. They do not create parties, group membership intervals, party rosters, network density measures, or switching events. Their purpose is to expose a limitation of dyadic H1 screening. Structural tests require a separate multi-individual network/party fixture and contract.
