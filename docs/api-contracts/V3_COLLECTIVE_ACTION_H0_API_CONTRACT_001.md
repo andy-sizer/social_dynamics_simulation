@@ -60,7 +60,7 @@ The API may instead use a single constructor plus pure validation/summary functi
 
 - Model time is a non-negative integer tick; booleans are invalid.
 - Candidate intervals are half-open `[start_tick, end_tick)`; null end denotes active.
-- End tick cannot precede start tick; zero-duration membership/participation requires an explicit policy decision.
+- End tick must be strictly after start tick. The current prototype applies this positive-duration rule to every interval-bearing record (membership, claim, episode and participation); zero-duration intervals are rejected. This is a provisional representation choice pending review before promotion, not an accepted domain rule.
 - Event ticks must be within the declared episode interval, subject to a documented rule for boundary events.
 - Same-tick events require explicit sequence ordering. Input array order alone is not an accepted implicit order unless the contract expressly adopts it.
 
