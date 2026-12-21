@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.15 (synthetic affiliation counterexamples added; CI pending)  
+**Version:** 0.16 (six counterexamples and 55-test inventory recorded; latest CI pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 18 December 2026  
 **Authority:** Project-level control document for V3  
@@ -146,7 +146,7 @@ The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, r
 
 | Version | Date | Change |
 |---|---|---|
-| 0.15 | 21 Dec 2026 | Adds six synthetic affiliation counterexamples, a deterministic scenario runner, focused CI, and AFF-SYN-001–010 matrix entries; verification pending. |\n| 0.14 | 21 Dec 2026 | Updates the V3 test matrix to 43 total Phase 1 tests (22 registry/diagnostics plus 21 affiliation); all three CI workflows passed on code head ede8a363db2759ff984bb804ed381646da589fde. |\n| 0.13 | 21 Dec 2026 | Records successful V3 registry CI, dedicated affiliation CI and repository Python CI on code head ede8a363db2759ff984bb804ed381646da589fde; 21 affiliation tests at 100% line/branch coverage; PR #41 remains draft/unmerged. |\n| 0.11 | 21 Dec 2026 | Adds the replaceable affiliation experiment harness, dedicated focused CI, and AFF test matrix; CI evidence pending on the resulting PR head. |\n| 0.10 | 21 Dec 2026 | Records successful V3 and repository Python CI runs on the latest PR head 37dcd7287de521c70c23528223e249181164e454; PR #41 remains draft and unmerged. |
+| 0.16 | 21 Dec 2026 | Records six synthetic counterexamples, deterministic H1 confusion outcomes, and 55 Phase 1 tests (22 registry/diagnostics + 21 affiliation + 12 scenario); final CI pending on latest test/document head. |\n| 0.15 | 21 Dec 2026 | Adds six synthetic affiliation counterexamples, a deterministic scenario runner, focused CI, and AFF-SYN-001–010 matrix entries; verification pending. |\n| 0.14 | 21 Dec 2026 | Updates the V3 test matrix to 43 total Phase 1 tests (22 registry/diagnostics plus 21 affiliation); all three CI workflows passed on code head ede8a363db2759ff984bb804ed381646da589fde. |\n| 0.13 | 21 Dec 2026 | Records successful V3 registry CI, dedicated affiliation CI and repository Python CI on code head ede8a363db2759ff984bb804ed381646da589fde; 21 affiliation tests at 100% line/branch coverage; PR #41 remains draft/unmerged. |\n| 0.11 | 21 Dec 2026 | Adds the replaceable affiliation experiment harness, dedicated focused CI, and AFF test matrix; CI evidence pending on the resulting PR head. |\n| 0.10 | 21 Dec 2026 | Records successful V3 and repository Python CI runs on the latest PR head 37dcd7287de521c70c23528223e249181164e454; PR #41 remains draft and unmerged. |
 | 0.9 | 21 Dec 2026 | Adds the candidate group-affiliation mechanism hypotheses document to the controlled V3 research workstream; all candidate mechanisms remain unapproved. |
 | 0.8 | 21 Dec 2026 | Adds the API-01 applicability mapping, clarifies that resource accounting and seeded reproducibility are not applicable to the deterministic registry, and records registry-local membership episode IDs and event provenance. |
 | 0.7 | 21 Dec 2026 | Records the first successful V3 prototype validation checkpoint: 22 tests, 100% line and branch coverage for the prototype modules, compile checks, and successful deterministic example execution at the documented commit. |
@@ -263,3 +263,10 @@ PR #41 remains open, draft, mergeable and unmerged. Engineering checks are green
 Added a deterministic scenario runner and six stipulated counterexamples covering frequent incidental association, rare cooperation, kinship without affiliation, strong non-kin relationship, fission-fusion party switching, and sparse social ties. The runner compares H1's dyadic association screen with separately stipulated scenario conditions; it does not feed context labels into H1 and does not change group membership.
 
 The counterexamples intentionally expose likely false-positive and false-negative cases under the current association-only rule. They are software/scientific diagnostics, not empirical data or evidence about any particular species. A dedicated CI workflow enforces 100% line and branch coverage for the scenario runner. AFF-SYN-001–010 are added to the test matrix. Verification is pending against the resulting code head.
+
+ 
+### 14.11 H1 counterexample results and test inventory — 21 December 2026
+
+The scenario runner produces six deterministic diagnostics under the default H1 threshold: two false positives (frequent incidental association; kinship without persistent affiliation), one agreement (strong non-kin relationship), and three false negatives (rare cooperation; fission-fusion party switching; sparse meaningful tie). These outcomes demonstrate that the current association-only screen is too narrow to stand in for persistent affiliation. They do not establish empirical prevalence or validate alternative mechanisms.
+
+The test matrix now inventories 55 Phase 1 tests: 22 group-registry/diagnostics, 21 affiliation-evidence, and 12 synthetic-counterexample tests. The scenario runner has a dedicated 100% line/branch coverage gate. Latest CI must be checked against the final code head after the test-name clarification and documentation updates.
