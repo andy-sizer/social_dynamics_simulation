@@ -48,3 +48,19 @@ The false positives and false negatives are therefore diagnostic warnings agains
 6. Seek empirical comparative datasets only after operational definitions and sampling requirements are clear.
 
 No scientific mechanism is accepted by this document.
+
+ 
+## Observed H1 counterexample outputs
+
+With the default H1 screen (minimum three opportunities; association rate at least 0.6), the six synthetic cases produce:
+
+| Scenario | Opportunities | Associations | Rate | H1 candidate? | Stipulated persistent affiliation? | Diagnostic |
+|---|---:|---:|---:|---:|---:|---|
+| Frequent incidental association | 5 | 5 | 1.00 | Yes | No | False positive |
+| Rare cooperation | 2 | 1 | 0.50 | No | Yes | False negative |
+| Kinship without affiliation | 4 | 3 | 0.75 | Yes | No | False positive; H1 does not use kinship |
+| Strong non-kin relationship | 4 | 3 | 0.75 | Yes | Yes | Agreement |
+| Fission-fusion party switching | 5 | 2 | 0.40 | No | Yes | False negative |
+| Sparse social tie | 5 | 1 | 0.20 | No | Yes | False negative |
+
+These outputs are mechanically implied by the stipulated scenario sequences and current H1 threshold. They are not empirical rates or estimates of real social systems. The test suite confirms 12 scenarios/API tests and 100% line and branch coverage for the scenario runner.
