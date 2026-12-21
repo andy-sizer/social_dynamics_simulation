@@ -19,7 +19,7 @@ The matrix tests whether the proposed H0 data layer validates, preserves and des
 | H0-UT-005 | References | Ad hoc episode has no group reference | Accept |
 | H0-UT-006 | Membership | Valid half-open membership interval | Accept; active at start, inactive at end |
 | H0-UT-007 | Membership | End before start | Reject |
-| H0-UT-008 | Membership | Zero-duration interval | Apply explicit approved policy; unresolved until specified |
+| H0-UT-008 | Membership | Zero-duration interval | Rejected by the prototype's provisional positive-duration interval rule; confirm before promotion |
 | H0-UT-009 | Participation | Non-member participates in an episode | Accept |
 | H0-UT-010 | Participation | Member has no participation record | Accept |
 | H0-UT-011 | Participation | Membership is present but no participation input exists | Do not infer participation |
@@ -127,3 +127,8 @@ No test is marked passed by this matrix. Execution evidence must identify the ex
 ### 7.2 Latest execution evidence (22 December 2026)
 
 The focused H0 workflow for PR #50 head `df5df730ffd823777656bbe0f551e2f5234c37a8` passed all 73 tests, Ruff lint/format checks, compilation and the non-gating scale benchmark (workflow run [50875018199](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50875018199)). H0 line/branch coverage was 95.32%. This confirms execution of the current focused suite, not closure of every matrix row or the remaining expected-output/cross-scenario audit. Repository Python CI also passed 495 tests on the same head (run [50875018126](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50875018126)); its 100% coverage gate applies only to the explicitly selected V2.0.5 modules.
+
+
+### 7.3 Provisional interval convention clarification
+
+The implementation uses one shared positive-duration interval validator for memberships, claims, episodes and participation. Zero-duration intervals are rejected. The API contract and this matrix now state that implementation convention explicitly while keeping it provisional for review; it is not treated as an approved substantive model rule.
