@@ -26,7 +26,7 @@ The minimum proposed record families are:
 | EpisodeInput | episode_id, objective, issue_ref, related_group_ids, start_tick, end_tick, declared_status, provenance | Ad hoc episodes may have no group reference |
 | ParticipationInput | episode_id, actor_id, participation_status, role_label, start_tick, end_tick, provenance | Explicit record; membership is not a precondition |
 | CommitmentInput | commitment_id, episode_id, actor_id, description, expected_value, unit, due_tick, status, provenance | Promise/intent only; not delivery |
-| ContributionInput | contribution_id, episode_id, actor_id, contribution_type, value, unit, tick, delivery_status, provenance | Typed; incompatible units remain separate |
+| ContributionInput | contribution_id, episode_id, actor_id, contribution_type, value, unit, tick, delivery_status, provenance, optional commitment_id | Typed; incompatible units remain separate; an explicit commitment link must resolve to the same actor and episode; no fulfilment is inferred |
 | CoordinationEventInput | event_id, episode_id, sequence, tick, event_type, actor_ids, details, provenance | Explicitly ordered event history |
 | OutcomeInput | episode_id, outcome_status, objective_result, tick, evidence_ref | Kept separate from distribution |
 | DistributionInput | episode_id, stakeholder_id, effect_type, value, unit, status, tick, provenance | Missing/unknown effects are not zero |
@@ -66,7 +66,8 @@ The API may instead use a single constructor plus pure validation/summary functi
 
 ### 4.3 Episode status and events
 
-- Declared episode status and supplied event history must be mutually consistent.
+- A formal consistency check between declared episode status and supplied event history is deferred: the accepted baseline does not define a controlled status vocabulary or transition policy.
+- Until that policy is separately approved, status and event labels are opaque non-empty strings; H0 validates their representation and timing only, not semantic agreement.
 - Missing intermediate events do not prove that a stage occurred.
 - An episode can terminate before execution.
 - A failed or withdrawn episode remains in the ledger.
@@ -77,6 +78,8 @@ The exact status vocabulary and transition constraints remain open. The contract
 ### 4.4 Commitments, contributions and distribution
 
 - Commitments and delivered contributions are distinct record types.
+- A contribution may explicitly reference one commitment; if supplied, the reference must resolve and match the same actor and episode.
+- The link is declarative only. H0 does not infer fulfilment, reconcile promised and delivered quantities, or allocate partial delivery across commitments.
 - Partial, absent, disputed and unknown delivery statuses remain distinguishable.
 - Quantified contributions require a value and declared unit; non-quantified contributions may be qualitative.
 - No implicit unit conversion or cross-type summation.
@@ -102,7 +105,7 @@ The final implementation must document and test:
 - unresolved references;
 - invalid intervals and event ordering;
 - unknown status/type values where a controlled vocabulary has been approved; otherwise malformed/empty labels;
-- inconsistent episode status/event history once a status/event consistency policy has been approved;
+- inconsistent episode status/event history only after a controlled vocabulary and transition policy have been approved;
 - incompatible or missing contribution units;
 - invalid distribution values;
 - attempted mutation of immutable outputs.
