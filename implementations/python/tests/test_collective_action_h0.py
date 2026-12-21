@@ -305,9 +305,13 @@ def test_nested_unordered_fields_are_canonicalised():
     )
     permuted = replace(
         expanded,
-        claims=(replace(claim, actor_positions=tuple(reversed(claim.actor_positions))),),
+        claims=(
+            replace(claim, actor_positions=tuple(reversed(claim.actor_positions))),
+        ),
         episodes=(
-            replace(episode, related_group_ids=tuple(reversed(episode.related_group_ids))),
+            replace(
+                episode, related_group_ids=tuple(reversed(episode.related_group_ids))
+            ),
             data.episodes[1],
         ),
         coordination_events=(
@@ -335,9 +339,7 @@ def test_coordination_event_rejects_duplicate_actor_ids():
 def test_very_large_integer_measurements_are_valid_finite_numbers():
     data = scenario()
     large_value = 10**1000
-    commitment = replace(
-        data.commitments[0], expected_value=large_value, unit="units"
-    )
+    commitment = replace(data.commitments[0], expected_value=large_value, unit="units")
     validate_scenario(replace(data, commitments=(commitment,)))
 
 
