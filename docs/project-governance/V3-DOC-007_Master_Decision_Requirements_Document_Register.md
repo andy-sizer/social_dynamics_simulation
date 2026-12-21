@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.12 (API-02 contract added; CI pending)  
+**Version:** 0.13 (all three CI workflows passed on verified code head)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 18 December 2026  
 **Authority:** Project-level control document for V3  
@@ -146,7 +146,7 @@ The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, r
 
 | Version | Date | Change |
 |---|---|---|
-| 0.12 | 21 Dec 2026 | Adds API-02 contract for the affiliation experiment harness and records the strengthened one-opportunity/one-observation-per-dyad/tick invariant; focused and repository CI pending on the code head. |\n| 0.11 | 21 Dec 2026 | Adds the replaceable affiliation experiment harness, dedicated focused CI, and AFF test matrix; CI evidence pending on the resulting PR head. |\n| 0.10 | 21 Dec 2026 | Records successful V3 and repository Python CI runs on the latest PR head 37dcd7287de521c70c23528223e249181164e454; PR #41 remains draft and unmerged. |
+| 0.13 | 21 Dec 2026 | Records successful V3 registry CI, dedicated affiliation CI and repository Python CI on code head ede8a363db2759ff984bb804ed381646da589fde; 21 affiliation tests at 100% line/branch coverage; PR #41 remains draft/unmerged. |\n| 0.11 | 21 Dec 2026 | Adds the replaceable affiliation experiment harness, dedicated focused CI, and AFF test matrix; CI evidence pending on the resulting PR head. |\n| 0.10 | 21 Dec 2026 | Records successful V3 and repository Python CI runs on the latest PR head 37dcd7287de521c70c23528223e249181164e454; PR #41 remains draft and unmerged. |
 | 0.9 | 21 Dec 2026 | Adds the candidate group-affiliation mechanism hypotheses document to the controlled V3 research workstream; all candidate mechanisms remain unapproved. |
 | 0.8 | 21 Dec 2026 | Adds the API-01 applicability mapping, clarifies that resource accounting and seeded reproducibility are not applicable to the deterministic registry, and records registry-local membership episode IDs and event provenance. |
 | 0.7 | 21 Dec 2026 | Records the first successful V3 prototype validation checkpoint: 22 tests, 100% line and branch coverage for the prototype modules, compile checks, and successful deterministic example execution at the documented commit. |
@@ -244,3 +244,15 @@ The affiliation experiment module now has a separate API-02 contract at docs/api
 Evidence cardinality is constrained: at most one opportunity and one association observation per canonical dyad per tick. An opportunity with no observation remains missing data; it is not treated as a negative association. An explicit false observation is retained as a negative. Invalid policy threshold types raise ValueError. The test matrix now includes AFF-UT-001 through AFF-UT-017 and AFF-SCI-001 through AFF-SCI-003.
 
 A local isolated test run against the current module/test content completed 21 tests with 100% line and branch coverage. The GitHub V3 registry workflow passed on the code head; the dedicated affiliation CI and repository Python regression CI were still running at the time of this register update. Final status must be refreshed against the completed workflow runs.
+
+
+### 14.9 Completed engineering verification — 21 December 2026
+
+All three GitHub Actions workflows completed successfully against code head ede8a363db2759ff984bb804ed381646da589fde:
+- V3 Python Prototype CI run 50723161731 — success.
+- V3 Affiliation Experiment CI run 50723161729 — success.
+- Repository Python CI run 50723161736 — success, including the existing repository Python regression suite.
+
+The isolated focused affiliation test run also completed 21 tests with 100% line and branch coverage for social_affiliation_experiments.py. The dedicated CI enforces that same coverage threshold and compiles the module/tests. The V3 registry workflow passed its tests, compilation and deterministic example. The code verified by these workflows is unchanged by subsequent documentation-only commits.
+
+PR #41 remains open, draft, mergeable and unmerged. Engineering checks are green; this does not approve the scientific H1 mechanism or the draft group model. The conceptual and scientific decisions remain subject to review.
