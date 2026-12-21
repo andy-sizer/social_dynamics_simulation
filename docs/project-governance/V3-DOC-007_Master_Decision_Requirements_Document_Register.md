@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.11 (affiliation experiment harness added; CI pending)  
+**Version:** 0.12 (API-02 contract added; CI pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 18 December 2026  
 **Authority:** Project-level control document for V3  
@@ -146,7 +146,7 @@ The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, r
 
 | Version | Date | Change |
 |---|---|---|
-| 0.11 | 21 Dec 2026 | Adds the replaceable affiliation experiment harness, dedicated focused CI, and AFF test matrix; CI evidence pending on the resulting PR head. |\n| 0.10 | 21 Dec 2026 | Records successful V3 and repository Python CI runs on the latest PR head 37dcd7287de521c70c23528223e249181164e454; PR #41 remains draft and unmerged. |
+| 0.12 | 21 Dec 2026 | Adds API-02 contract for the affiliation experiment harness and records the strengthened one-opportunity/one-observation-per-dyad/tick invariant; focused and repository CI pending on the code head. |\n| 0.11 | 21 Dec 2026 | Adds the replaceable affiliation experiment harness, dedicated focused CI, and AFF test matrix; CI evidence pending on the resulting PR head. |\n| 0.10 | 21 Dec 2026 | Records successful V3 and repository Python CI runs on the latest PR head 37dcd7287de521c70c23528223e249181164e454; PR #41 remains draft and unmerged. |
 | 0.9 | 21 Dec 2026 | Adds the candidate group-affiliation mechanism hypotheses document to the controlled V3 research workstream; all candidate mechanisms remain unapproved. |
 | 0.8 | 21 Dec 2026 | Adds the API-01 applicability mapping, clarifies that resource accounting and seeded reproducibility are not applicable to the deterministic registry, and records registry-local membership episode IDs and event provenance. |
 | 0.7 | 21 Dec 2026 | Records the first successful V3 prototype validation checkpoint: 22 tests, 100% line and branch coverage for the prototype modules, compile checks, and successful deterministic example execution at the documented commit. |
@@ -173,7 +173,7 @@ The next V3 workstream is the design and early implementation of social-group fo
 | Group and Membership Lifecycle Rules | docs/research-direction/V3_GROUP_AND_MEMBERSHIP_LIFECYCLE_RULES_2026-12-21.md | Provisional operational proposal |
 | Group Registry API Contract 001 | docs/api-contracts/V3_GROUP_REGISTRY_API_CONTRACT_001.md | Draft API-01 contract |
 | Group Registry Test Matrix 001 | docs/testing/V3_GROUP_REGISTRY_TEST_MATRIX_001.md | Draft verification matrix |
-| Candidate Group-Affiliation Mechanism Hypotheses | docs/research-direction/V3_GROUP_AFFILIATION_MECHANISM_HYPOTHESES_2026-12-21.md | Research hypotheses only; no mechanism approved |
+| Candidate Group-Affiliation Mechanism Hypotheses | docs/research-direction/V3_GROUP_AFFILIATION_MECHANISM_HYPOTHESES_2026-12-21.md | Research hypotheses only; no mechanism approved |\n| Affiliation Experiment Harness 001 | docs/research-direction/V3_AFFILIATION_EXPERIMENT_HARNESS_001.md | Experimental engineering probe; H1 unapproved |\n| Affiliation Experiment API-02 Contract 001 | docs/api-contracts/V3_AFFILIATION_EXPERIMENT_API_CONTRACT_001.md | Draft API contract; verification pending |
 
 ### 14.2 Early implementation probe
 
@@ -235,3 +235,12 @@ Encounter opportunities and observed association (including observed non-associa
 The harness does not infer persistent group membership or mutate the registry. H1 is not a probability of affiliation, validated social-tie measure, or accepted scientific mechanism. Its limitations include sampling effort, repeated observations per opportunity, temporal decay, missingness, directedness, interaction quality, spatial exposure and uncertainty. These issues are documented for subsequent research.
 
 A dedicated V3 Affiliation Experiment CI workflow runs its focused tests, enforces 100% line and branch coverage for the new module, and compiles source/tests. The expanded test matrix records AFF-UT-001 through AFF-UT-014 and AFF-SCI-001 through AFF-SCI-003. CI evidence must be attached to the exact resulting PR head before this increment is described as verified.
+
+
+### 14.8 API-02 and evidence-quality refinements — 21 December 2026
+
+The affiliation experiment module now has a separate API-02 contract at docs/api-contracts/V3_AFFILIATION_EXPERIMENT_API_CONTRACT_001.md. It specifies public records and operations, validation, deterministic outputs, failure behaviour, API-01 applicability and explicit scientific exclusions.
+
+Evidence cardinality is constrained: at most one opportunity and one association observation per canonical dyad per tick. An opportunity with no observation remains missing data; it is not treated as a negative association. An explicit false observation is retained as a negative. Invalid policy threshold types raise ValueError. The test matrix now includes AFF-UT-001 through AFF-UT-017 and AFF-SCI-001 through AFF-SCI-003.
+
+A local isolated test run against the current module/test content completed 21 tests with 100% line and branch coverage. The GitHub V3 registry workflow passed on the code head; the dedicated affiliation CI and repository Python regression CI were still running at the time of this register update. Final status must be refreshed against the completed workflow runs.
