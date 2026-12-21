@@ -165,8 +165,6 @@ class GroupRegistry:
             raise ValueError("unknown group")
         if group.status != "ACTIVE":
             raise ValueError("cannot join a dissolved group")
-        if tick < group.created_tick:
-            raise ValueError("membership cannot precede group creation")
         if self._active_group_membership(individual_id, group_id):
             raise ValueError("individual already has active group membership")
         membership = GroupMembership(individual_id, group_id, tick, reason=reason)
@@ -217,8 +215,6 @@ class GroupRegistry:
             raise ValueError("unknown group")
         if group.status != "ACTIVE":
             raise ValueError("group is already dissolved")
-        if tick < group.created_tick:
-            raise ValueError("dissolution cannot precede group creation")
         if self.group_members(group_id, tick):
             raise ValueError("cannot dissolve a group with active members")
         dissolved = replace(group, status="DISSOLVED", dissolved_tick=tick)
@@ -263,8 +259,6 @@ class GroupRegistry:
             raise ValueError("unknown party")
         if party.status != "ACTIVE":
             raise ValueError("cannot join a closed party")
-        if tick < party.created_tick:
-            raise ValueError("party membership cannot precede party creation")
         if self._active_party_membership(individual_id, party_id):
             raise ValueError("individual already participates in this party")
         membership = PartyMembership(individual_id, party_id, tick)
@@ -301,8 +295,6 @@ class GroupRegistry:
             raise ValueError("unknown party")
         if party.status != "ACTIVE":
             raise ValueError("party is already closed")
-        if tick < party.created_tick:
-            raise ValueError("party closure cannot precede creation")
         if any(item.party_id == party_id and item.end_tick is None
                for item in self._party_memberships):
             raise ValueError("cannot close a party with active participants")
