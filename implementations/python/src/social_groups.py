@@ -20,6 +20,7 @@ class SocialGroup:
 
 @dataclass(frozen=True)
 class GroupMembership:
+    membership_id: int
     individual_id: str
     group_id: str
     start_tick: int
@@ -38,6 +39,7 @@ class Party:
 
 @dataclass(frozen=True)
 class PartyMembership:
+    party_membership_id: int
     individual_id: str
     party_id: str
     start_tick: int
@@ -52,6 +54,8 @@ class RegistryEvent:
     individual_id: Optional[str] = None
     group_id: Optional[str] = None
     party_id: Optional[str] = None
+    membership_id: Optional[int] = None
+    party_membership_id: Optional[int] = None
     reason: Optional[str] = None
 
 
@@ -69,6 +73,8 @@ class GroupRegistry:
         self._parties: dict[str, Party] = {}
         self._party_memberships: list[PartyMembership] = []
         self._events: list[RegistryEvent] = []
+        self._next_membership_id = 1
+        self._next_party_membership_id = 1
 
     @property
     def events(self) -> tuple[RegistryEvent, ...]:
@@ -111,6 +117,8 @@ class GroupRegistry:
         individual_id: Optional[str] = None,
         group_id: Optional[str] = None,
         party_id: Optional[str] = None,
+        membership_id: Optional[int] = None,
+        party_membership_id: Optional[int] = None,
         reason: Optional[str] = None,
     ) -> None:
         self._events.append(RegistryEvent(
@@ -120,6 +128,8 @@ class GroupRegistry:
             individual_id=individual_id,
             group_id=group_id,
             party_id=party_id,
+            membership_id=membership_id,
+            party_membership_id=party_membership_id,
             reason=reason,
         ))
 
@@ -167,10 +177,12 @@ class GroupRegistry:
             raise ValueError("cannot join a dissolved group")
         if self._active_group_membership(individual_id, group_id):
             raise ValueError("individual already has active group membership")
-        membership = GroupMembership(individual_id, group_id, tick, reason=reason)
+        membership = GroupMembership(self._next_membership_id, individual_id, group_id, tick, reason=reason)
+        self._next_membership_id += 1
         self._group_memberships.append(membership)
         self._record("MEMBER_JOINED", tick, individual_id=individual_id,
-                     group_id=group_id, reason=reason)
+                     group_id=group_id, membership_id=membership.membership_id,
+                     reason=reason)
         return membership
 
     def leave_group(
@@ -190,7 +202,8 @@ class GroupRegistry:
         closed = replace(membership, end_tick=tick)
         self._group_memberships[index] = closed
         self._record("MEMBER_LEFT", tick, individual_id=individual_id,
-                     group_id=group_id, reason=reason)
+                     group_id=group_id, membership_id=closed.membership_id,
+                     reason=reason)
         return closed
 
     def group_members(self, group_id: str, tick: int) -> tuple[str, ...]:
@@ -261,10 +274,11 @@ class GroupRegistry:
             raise ValueError("cannot join a closed party")
         if self._active_party_membership(individual_id, party_id):
             raise ValueError("individual already participates in this party")
-        membership = PartyMembership(individual_id, party_id, tick)
+        membership = PartyMembership(self._next_party_membership_id, individual_id, party_id, tick)
+        self._next_party_membership_id += 1
         self._party_memberships.append(membership)
         self._record("PARTY_MEMBER_JOINED", tick, individual_id=individual_id,
-                     party_id=party_id)
+                     party_id=party_id, party_membership_id=membership.party_membership_id)
         return membership
 
     def leave_party(
@@ -283,7 +297,7 @@ class GroupRegistry:
         closed = replace(membership, end_tick=tick)
         self._party_memberships[index] = closed
         self._record("PARTY_MEMBER_LEFT", tick, individual_id=individual_id,
-                     party_id=party_id)
+                     party_id=party_id, party_membership_id=closed.party_membership_id)
         return closed
 
     def close_party(self, party_id: str, tick: int) -> Party:
