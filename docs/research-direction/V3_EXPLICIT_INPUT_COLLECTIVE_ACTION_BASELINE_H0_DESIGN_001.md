@@ -96,10 +96,11 @@ Keep separate records for:
 - expected amount/effort and unit, if quantified;
 - delivery status;
 - actual delivered amount/effort and unit, if known;
+- optional explicit link from a delivered contribution to the commitment it addresses, where the scenario supplies that relation;
 - timing and provenance;
 - non-quantified contribution description where quantification is not meaningful.
 
-A commitment may be unmet, partially met, withdrawn, disputed or unknown. Non-delivery is not automatically defection: inability, changed circumstances, disagreement, exclusion and missing observation are distinct possible explanations and are not adjudicated by H0.
+A commitment may be unmet, partially met, withdrawn, disputed or unknown. An explicit contribution-to-commitment reference records a supplied relationship only; it does not itself establish fulfilment or provide a reconciliation rule. Non-delivery is not automatically defection: inability, changed circumstances, disagreement, exclusion and missing observation are distinct possible explanations and are not adjudicated by H0.
 
 ### 4.6 Coordination and episode events
 
