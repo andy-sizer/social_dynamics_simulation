@@ -1,0 +1,286 @@
+"""Contract, isolation, determinism and invariant tests for H0."""
+
+from dataclasses import FrozenInstanceError, replace
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+
+from collective_action_h0 import (
+    CommitmentInput,
+    ContributionInput,
+    CoordinationEventInput,
+    DistributionInput,
+    EpisodeInput,
+    H0Scenario,
+    InterestClaimInput,
+    InterestGroupInput,
+    InterestMembershipInput,
+    OutcomeInput,
+    ParticipationInput,
+    build_h0_ledger,
+    summarise_h0,
+    validate_scenario,
+)
+
+
+def scenario() -> H0Scenario:
+    return H0Scenario(
+        actor_ids=("a1", "a2"),
+        interest_groups=(InterestGroupInput("g1", "shared claim"),),
+        memberships=(InterestMembershipInput("m1", "g1", "a1", 1, 5),),
+        claims=(InterestClaimInput(
+            "c1", "g1", "water access", 0, actor_positions=(("a1", "support"),)
+        ),),
+        episodes=(EpisodeInput(
+            "e1", "repair a channel", 2, 8, related_group_ids=("g1",)
+        ), EpisodeInput("e2", "ad hoc task", 0)),
+        participation=(ParticipationInput("p1", "e1", "a2", "ACTIVE", 3),),
+        commitments=(CommitmentInput(
+            "k1", "e1", "a1", "provide labour", "PROMISED", 4, "hours"
+        ),),
+        contributions=(ContributionInput(
+            "d1", "e1", "a1", "labour", "PARTIAL", 4, 2, "hours"
+        ),),
+        coordination_events=(CoordinationEventInput(
+            "x1", "e1", 1, 3, "ASSEMBLED", ("a1", "a2")
+        ),),
+        outcomes=(OutcomeInput("o1", "e1", "SUCCESS", 7),),
+        distributions=(DistributionInput(
+            "z1", "e1", "a2", "benefit", "UNKNOWN", 7
+        ),),
+    )
+
+
+def test_valid_scenario_and_ad_hoc_episode_are_accepted():
+    validate_scenario(scenario())
+    ledger = build_h0_ledger(scenario())
+    assert len(ledger.scenario.episodes) == 2
+    assert ledger.scenario.episodes[1].related_group_ids == ()
+
+
+def test_non_member_can_participate_and_membership_does_not_imply_participation():
+    data = scenario()
+    assert data.participation[0].actor_id == "a2"
+    assert data.memberships[0].actor_id == "a1"
+    assert data.participation[0].actor_id not in {
+        item.actor_id for item in data.memberships
+    }
+
+
+@pytest.mark.parametrize("actor_ids", [("",), (" ",), ("a", "a"), (None,)])
+def test_actor_ids_must_be_nonempty_and_unique(actor_ids):
+    with pytest.raises(ValueError):
+        validate_scenario(H0Scenario(actor_ids=actor_ids))
+
+
+@pytest.mark.parametrize("collection", ["interest_groups", "memberships", "claims",
+                                         "episodes", "participation", "commitments",
+                                         "contributions", "coordination_events",
+                                         "outcomes", "distributions"])
+def test_record_identifiers_must_be_unique(collection):
+    data = scenario()
+    records = getattr(data, collection)
+    if not records:
+        pytest.skip("fixture collection unexpectedly empty")
+    duplicate = replace(records[0])
+    with pytest.raises(ValueError, match="duplicate"):
+        validate_scenario(replace(data, **{collection: records + (duplicate,)}))
+
+
+def test_membership_rejects_unknown_actor_or_group():
+    data = scenario()
+    with pytest.raises(ValueError, match="unknown ID"):
+        validate_scenario(replace(
+            data, memberships=(replace(data.memberships[0], actor_id="missing"),)
+        ))
+    with pytest.raises(ValueError, match="unknown ID"):
+        validate_scenario(replace(
+            data, memberships=(replace(data.memberships[0], group_id="missing"),)
+        ))
+
+
+def test_episode_can_reference_no_group_but_rejects_unknown_group():
+    data = scenario()
+    validate_scenario(replace(data, episodes=(data.episodes[1],)))
+    with pytest.raises(ValueError, match="unknown ID"):
+        validate_scenario(replace(
+            data, episodes=(replace(data.episodes[0], related_group_ids=("missing",)),)
+        ))
+
+
+@pytest.mark.parametrize("start,end", [(2, 2), (3, 2), (-1, 4), (True, 4), (1, 2.5)])
+def test_invalid_membership_intervals_are_rejected(start, end):
+    data = scenario()
+    item = replace(data.memberships[0], start_tick=start, end_tick=end)
+    with pytest.raises(ValueError):
+        validate_scenario(replace(data, memberships=(item,)))
+
+
+def test_claim_actor_positions_are_explicit_and_validated():
+    data = scenario()
+    with pytest.raises(ValueError, match="unknown ID"):
+        validate_scenario(replace(
+            data, claims=(replace(
+                data.claims[0], actor_positions=(("unknown", "support"),)
+            ),)
+        ))
+    with pytest.raises(ValueError, match="duplicate actor position"):
+        validate_scenario(replace(
+            data, claims=(replace(
+                data.claims[0],
+                actor_positions=(("a1", "support"), ("a1", "oppose")),
+            ),)
+        ))
+
+
+def test_episode_status_and_event_type_are_preserved_without_causal_inference():
+    data = scenario()
+    failed = replace(data.episodes[0], declared_status="FAILED_BEFORE_EXECUTION")
+    ledger = build_h0_ledger(replace(data, episodes=(failed, data.episodes[1])))
+    assert ledger.scenario.episodes[0].declared_status == "FAILED_BEFORE_EXECUTION"
+
+
+def test_participation_interval_must_be_within_episode():
+    data = scenario()
+    invalid = replace(data.participation[0], start_tick=1)
+    with pytest.raises(ValueError, match="outside episode"):
+        validate_scenario(replace(data, participation=(invalid,)))
+
+
+def test_commitment_is_not_delivery_and_numeric_unit_rules_apply():
+    data = scenario()
+    assert data.commitments and not data.contributions == ()
+    invalid = replace(data.commitments[0], expected_value=3, unit=None)
+    with pytest.raises(ValueError, match="unit"):
+        validate_scenario(replace(data, commitments=(invalid,)))
+
+
+@pytest.mark.parametrize("value", [True, float("inf"), float("nan"), "3"])
+def test_nonfinite_or_non_numeric_contributions_are_rejected(value):
+    data = scenario()
+    invalid = replace(data.contributions[0], value=value)
+    with pytest.raises(ValueError):
+        validate_scenario(replace(data, contributions=(invalid,)))
+
+
+def test_qualitative_contribution_can_omit_value_and_unit():
+    data = scenario()
+    item = replace(data.contributions[0], value=None, unit=None)
+    validate_scenario(replace(data, contributions=(item,)))
+
+
+def test_event_same_tick_sequence_must_be_unique_and_positive():
+    data = scenario()
+    second = replace(data.coordination_events[0], event_id="x2")
+    with pytest.raises(ValueError, match="duplicate event sequence"):
+        validate_scenario(replace(data, coordination_events=(data.coordination_events[0], second)))
+    with pytest.raises(ValueError, match="positive integer"):
+        validate_scenario(replace(
+            data, coordination_events=(replace(data.coordination_events[0], sequence=0),)
+        ))
+
+
+def test_event_must_fall_within_episode_and_actor_references_resolve():
+    data = scenario()
+    with pytest.raises(ValueError, match="outside episode"):
+        validate_scenario(replace(
+            data, coordination_events=(replace(data.coordination_events[0], tick=9),)
+        ))
+    with pytest.raises(ValueError, match="unknown ID"):
+        validate_scenario(replace(
+            data, coordination_events=(replace(
+                data.coordination_events[0], actor_ids=("missing",)
+            ),)
+        ))
+
+
+def test_outcome_and_distribution_ticks_are_validated():
+    data = scenario()
+    with pytest.raises(ValueError, match="outside episode"):
+        validate_scenario(replace(
+            data, outcomes=(replace(data.outcomes[0], tick=9),)
+        ))
+    with pytest.raises(ValueError, match="outside episode"):
+        validate_scenario(replace(
+            data, distributions=(replace(data.distributions[0], tick=9),)
+        ))
+
+
+def test_distribution_unknown_is_not_converted_to_zero():
+    data = scenario()
+    ledger = build_h0_ledger(data)
+    record = ledger.scenario.distributions[0]
+    assert record.status == "UNKNOWN"
+    assert record.value is None
+
+
+def test_collections_must_be_tuples():
+    with pytest.raises(ValueError, match="must be a tuple"):
+        validate_scenario(H0Scenario(actor_ids=["a1"]))
+
+
+def test_ledger_is_detached_sorted_and_records_are_frozen():
+    data = H0Scenario(
+        actor_ids=("z", "a"),
+        interest_groups=(InterestGroupInput("z-group", "z"), InterestGroupInput("a-group", "a")),
+    )
+    ledger = build_h0_ledger(data)
+    assert ledger.scenario.actor_ids == ("a", "z")
+    assert tuple(item.group_id for item in ledger.scenario.interest_groups) == (
+        "a-group", "z-group"
+    )
+    with pytest.raises(FrozenInstanceError):
+        ledger.scenario.interest_groups[0].description = "changed"
+
+
+def test_build_is_deterministic_for_permuted_unordered_inputs():
+    data = scenario()
+    permuted = replace(
+        data,
+        actor_ids=tuple(reversed(data.actor_ids)),
+        interest_groups=tuple(reversed(data.interest_groups)),
+        episodes=tuple(reversed(data.episodes)),
+    )
+    assert build_h0_ledger(data) == build_h0_ledger(permuted)
+
+
+def test_summary_counts_records_and_missing_distribution_coverage():
+    summary = summarise_h0(build_h0_ledger(scenario()))
+    assert summary.actor_count == 2
+    assert summary.interest_group_count == 1
+    assert summary.episode_count == 2
+    assert summary.episodes_without_groups == 1
+    assert summary.episodes_without_distribution_records == 1
+
+
+def test_summary_rejects_non_ledger():
+    with pytest.raises(ValueError, match="H0Ledger"):
+        summarise_h0(object())
+
+
+@given(st.lists(st.text(min_size=1).filter(str.strip), unique=True, max_size=20))
+def test_property_actor_id_permutations_have_canonical_order(actor_ids):
+    ledger = build_h0_ledger(H0Scenario(actor_ids=tuple(actor_ids)))
+    assert ledger.scenario.actor_ids == tuple(sorted(actor_ids))
+
+
+@given(st.integers(min_value=0, max_value=10_000))
+def test_property_valid_positive_membership_intervals_are_preserved(start):
+    data = scenario()
+    item = replace(data.memberships[0], start_tick=start, end_tick=start + 1)
+    ledger = build_h0_ledger(replace(data, memberships=(item,)))
+    assert ledger.scenario.memberships[0].end_tick == start + 1
+
+
+def test_validation_failure_returns_no_ledger_and_does_not_mutate_input():
+    data = scenario()
+    before = data
+    with pytest.raises(ValueError):
+        build_h0_ledger(replace(
+            data,
+            memberships=data.memberships + (
+                replace(data.memberships[0], membership_id="bad", actor_id="missing"),
+            ),
+        ))
+    assert data == before
