@@ -118,3 +118,18 @@ The initial definitions and boundary glossary have been drafted. The first conce
 To obtain early feedback rather than defer implementation, a Python registry prototype has been added under implementations/python/src, with tests under implementations/python/tests. A second diagnostics module derives group-size histories, party participants, party-to-group affiliation profiles and membership durations from the explicit records. Synthetic schedules exercise a persistent community with changing parties, a cross-group party and a participant with no persistent group affiliation.
 
 A draft PR (#41) is open against main. The prototype and its rules remain provisional. V2.0.6 is unchanged. The immediate engineering task is to complete the CI/test review, improve uncovered branches and validate failure atomicity. The immediate scientific task is to inspect whether the diagnostics genuinely distinguish persistent affiliation from temporary association, and whether the synthetic schedules expose missing concepts.
+
+
+## 11. Engineering feedback loop — validation checkpoint
+
+At commit a347375b7310fe6651c1c825dcf74f180868123d, the V3-focused GitHub Actions workflow completed successfully:
+- 22 tests passed across the registry and diagnostics suites.
+- 100% line coverage and 100% branch coverage across the two prototype modules.
+- Python source, tests and example compiled successfully.
+- The deterministic group-dynamics probe executed successfully and emitted the expected group-size and party-affiliation summaries.
+
+An early prototype review led to two useful refinements:
+1. Membership episodes now have stable, monotonic IDs, and join/leave events carry those IDs. Diagnostics retain episode identity, start, observed end and duration, so rejoining does not collapse separate affiliation episodes.
+2. Returned records are immutable snapshots; state changes replace stored records. Failed operations are tested for state/event-log atomicity.
+
+These results establish engineering consistency for this small vertical slice. They do not validate a social theory, identify causal mechanisms, or show that the synthetic schedule resembles a real population. The next feedback step is to challenge the conceptual assumptions and introduce behavioural mechanisms only after they have explicit scientific hypotheses.
