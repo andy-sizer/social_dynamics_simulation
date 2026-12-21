@@ -104,3 +104,23 @@ The focused V3 Affiliation Experiment CI runs the module tests, enforces 100% li
 | AFF-UT-015 | Unit/API | Duplicate opportunity for same dyad/tick | ValueError; ledger unchanged |
 | AFF-UT-016 | Unit/API | Duplicate association observation for one opportunity | ValueError; ledger unchanged |
 | AFF-UT-017 | Unit/API | Invalid threshold type | ValueError rather than leaked TypeError |
+
+ 
+## Synthetic affiliation counterexamples
+
+Implementation: implementations/python/src/social_affiliation_scenarios.py
+
+| ID | Layer | Scenario | Expected diagnostic |
+|---|---|---|---|
+| AFF-SYN-001 | Scientific diagnostic | Frequent incidental association without cooperation | H1 may flag a false positive |
+| AFF-SYN-002 | Scientific diagnostic | Rare encounters with reciprocal cooperation | H1 may miss a meaningful tie due to minimum opportunity rule |
+| AFF-SYN-003 | Scientific diagnostic | Kinship without persistent affiliation | Kinship alone must not be treated as sufficient |
+| AFF-SYN-004 | Scientific diagnostic | Strong non-kin relationship | Kinship is not necessary for a meaningful tie |
+| AFF-SYN-005 | Scientific diagnostic | Persistent community tie with party switching | Party co-participation is not equivalent to community affiliation |
+| AFF-SYN-006 | Scientific diagnostic | Sparse network with one meaningful tie | Cohesive group structure is not required to represent a tie |
+| AFF-SYN-007 | Unit/API | Scenario catalog and stable identifiers | Six unique deterministic scenarios |
+| AFF-SYN-008 | Unit/API | Default policy runner | One stable result per scenario |
+| AFF-SYN-009 | Unit/API | Custom threshold policy | Screening result changes without changing stipulated scenario facts |
+| AFF-SYN-010 | Unit/API | Frozen scenario records | Mutation rejected |
+
+These scenarios use stipulated labels only. They test the failure modes of the association-only screen; they are not empirical validation.
