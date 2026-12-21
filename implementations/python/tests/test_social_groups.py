@@ -223,7 +223,8 @@ def test_failed_group_operations_leave_registry_state_and_events_unchanged():
     with pytest.raises(ValueError, match="unknown group"):
         registry.join_group("i1", "missing", 1)
     assert (registry.groups, registry.group_memberships, registry.events) == before
-    registry.join_group("i1", "g1", 1)
+    first = registry.join_group("i1", "g1", 1)
+    assert first.membership_id == 1
     before = (registry.groups, registry.group_memberships, registry.events)
     with pytest.raises(ValueError, match="already has active"):
         registry.join_group("i1", "g1", 2)
