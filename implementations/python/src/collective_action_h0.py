@@ -296,7 +296,9 @@ def validate_scenario(scenario: H0Scenario) -> None:
         seen_positions: set[str] = set()
         for position_record in claim.actor_positions:
             if not isinstance(position_record, tuple) or len(position_record) != 2:
-                raise ValueError("claim actor positions must be (actor_id, position) tuples")
+                raise ValueError(
+                    "claim actor positions must be (actor_id, position) tuples"
+                )
             actor_id, position = position_record
             _require_reference(actor_id, actors, "claim.actor_id")
             _require_id(position, "claim.position")
