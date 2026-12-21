@@ -141,6 +141,8 @@ def test_party_validation_and_atomic_close():
     with pytest.raises(ValueError, match="precede party"):
         registry.join_party("i1", "p", 0)
     registry.join_party("i1", "p", 1)
+    with pytest.raises(ValueError, match="after its start"):
+        registry.leave_party("i1", "p", 1)
     with pytest.raises(ValueError, match="already participates"):
         registry.join_party("i1", "p", 2)
     before_events = registry.events
@@ -148,8 +150,6 @@ def test_party_validation_and_atomic_close():
         registry.close_party("p", 2)
     assert registry.events == before_events
     registry.leave_party("i1", "p", 3)
-    with pytest.raises(ValueError, match="after its start"):
-        registry.leave_party("i1", "p", 3)
     registry.close_party("p", 4)
     with pytest.raises(ValueError, match="already closed"):
         registry.close_party("p", 5)
