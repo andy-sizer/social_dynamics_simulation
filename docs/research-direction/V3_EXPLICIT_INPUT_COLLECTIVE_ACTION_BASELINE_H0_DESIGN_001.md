@@ -15,7 +15,7 @@ H0 does not explain why an interest group forms, why an actor participates, how 
 
 The immediate purpose is to establish the minimum conceptual and event semantics needed to describe both successful and unsuccessful collective action without overloading the existing social-group, party, household, relationship or observation records.
 
-This is a design proposal, not an implementation authorisation.
+The conceptual H0 boundary was accepted through PR #49 as the basis for a deterministic explicit-input implementation. The exact schema/API choices and prototype remain subject to review; no endogenous mechanism is authorised.
 
 ## 2. Governing principles
 
