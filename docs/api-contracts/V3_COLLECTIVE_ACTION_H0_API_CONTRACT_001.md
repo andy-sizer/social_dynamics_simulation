@@ -1,6 +1,6 @@
 # API-01 — V3 Explicit-Input Collective-Action H0 Contract 001
 
-**Status:** Accepted implementation baseline through PR #49; provisional field/signature choices and unresolved operational conventions remain subject to the implementation status record  
+**Status:** Draft API under implementation review; PR #49 accepted the conceptual H0 baseline, but exact fields, signatures and unresolved operational conventions remain provisional  
 **Proposed module:** `implementations/python/src/collective_action_h0.py`  
 **Design source:** `docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md`  
 **Scope:** Validate, preserve and describe scenario-supplied interest-group and collective-action records. No endogenous behaviour.
@@ -11,7 +11,7 @@ This contract proposes a deterministic data-layer boundary for H0. It does not i
 
 The proposed module is separate from `social_groups.py`. The existing registry remains responsible for persistent SocialGroup and Party affiliation. H0 records interest-group organisation and bounded collective-action episodes; it must not mutate the group/party registry.
 
-All names and signatures below are provisional. Review of the H0 design note and this contract is required before implementation.
+All names and signatures below remain provisional. PR #49 accepted the conceptual H0 boundary as the basis for implementation; this contract and the implementation choices must be reconciled before the prototype is promoted.
 
 ## 2. Proposed immutable input records
 
@@ -37,7 +37,7 @@ The final record fields, optionality and whether any records should be combined 
 
 | Operation | Proposed contract |
 |---|---|
-| `validate_scenario(scenario)` | Validate types, identifiers, references, intervals, ordering, status vocabularies and cross-record consistency. Return a deterministic validation result or raise the documented validation exception. No mutation. |
+| `validate_scenario(scenario)` | Validate types, identifiers, references, intervals and ordering. Validate status vocabularies or status/event consistency only where a vocabulary and policy have been approved; until then, labels remain opaque non-empty strings and those semantic checks remain open. Return a deterministic validation result or raise the documented validation exception. No mutation. |
 | `build_h0_ledger(scenario)` | Accept a valid scenario and return an immutable, normalised ledger preserving all supplied records and provenance. Reject invalid input before constructing a partial result. |
 | `summarise_h0(ledger)` | Return deterministic descriptive counts and coverage diagnostics only. No causal or behavioural inference. |
 | Read-only record properties | Return immutable snapshots in documented deterministic order. Caller mutation must not alter the ledger. |
@@ -101,8 +101,8 @@ The final implementation must document and test:
 - duplicate IDs;
 - unresolved references;
 - invalid intervals and event ordering;
-- unknown status/type values;
-- inconsistent episode status/event history;
+- unknown status/type values where a controlled vocabulary has been approved; otherwise malformed/empty labels;
+- inconsistent episode status/event history once a status/event consistency policy has been approved;
 - incompatible or missing contribution units;
 - invalid distribution values;
 - attempted mutation of immutable outputs.
@@ -131,12 +131,12 @@ Errors should identify the offending record/field and fail before returning a pa
 
 ## 8. Acceptance gates
 
-Before implementation:
-1. Review and accept the H0 conceptual boundaries.
-2. Resolve required record families and actor scope.
-3. Resolve status/event ordering and interval semantics.
+Before promotion of this prototype into the integration branch:
+1. Confirm that the implementation remains within the H0 conceptual boundaries accepted through PR #49.
+2. Review the provisional record families, fields and individual-actor scope.
+3. Resolve or explicitly defer status/event consistency and interval-boundary semantics.
 4. Approve the exact public API and error policy.
-5. Approve the test matrix and deterministic fixtures.
-6. Verify that no existing module is being overloaded and no V1/V2 source is affected.
+5. Complete the applicable test-matrix obligations, or explicitly record which remain deferred.
+6. Verify read-only integration boundaries and that no V1/V2 source or frozen behaviour is affected.
 
-Implementation then requires API-01 tests, property-based validation of identifiers/intervals/event ordering, integration tests for read-only boundaries, regression tests and reproducible fixture output. Passing software tests does not establish empirical validity of any collective-action theory.
+The current PR #50 prototype is under review against these gates. Passing CI for the implemented slice does not mean the full API contract or test matrix is complete. Passing software tests does not establish empirical validity of any collective-action theory.
