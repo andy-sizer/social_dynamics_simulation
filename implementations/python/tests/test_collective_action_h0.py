@@ -6,6 +6,11 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from social_groups import GroupRegistry
+from social_interaction_evidence import SocialInteractionEvidence
+from social_observation_evidence import ObservationEvidenceLedger
+from social_relationship_episodes import RelationshipEpisodeLedger
+
 from collective_action_h0 import (
     CommitmentInput,
     ContributionInput,
@@ -469,3 +474,103 @@ def test_failed_early_episode_can_exist_without_events_or_contributions():
     assert ledger.scenario.episodes == (failed,)
     assert ledger.scenario.coordination_events == ()
     assert ledger.scenario.contributions == ()
+
+
+
+def test_h0_build_and_summary_do_not_mutate_existing_v3_registries():
+    groups = GroupRegistry()
+    groups.add_individual("a1")
+    groups.add_individual("a2")
+    groups.create_group("existing-group", 0)
+    groups.join_group("a1", "existing-group", 1)
+    groups.create_party("existing-party", 1)
+
+    relationships = RelationshipEpisodeLedger()
+    relationships.start_episode("a1", "a2", "cooperation", 1, "evidence-1")
+
+    interactions = SocialInteractionEvidence()
+    interactions.record_window("a1", "a2", 1, complete=True)
+    interactions.record_interaction("a1", "a2", 1, "cooperation")
+
+    observations = ObservationEvidenceLedger()
+    observations.record(
+        "a1", "a2", "cooperation", "present", "observer-1", "direct",
+        "protocol-1", 1, 2, "report-1",
+    )
+
+    before = (
+        groups.groups,
+        groups.group_memberships,
+        groups.parties,
+        groups.party_memberships,
+        groups.events,
+        relationships.episodes,
+        relationships.events,
+        interactions.windows,
+        interactions.events,
+        observations.reports,
+    )
+
+    ledger = build_h0_ledger(scenario())
+    summary = summarise_h0(ledger)
+
+    after = (
+        groups.groups,
+        groups.group_memberships,
+        groups.parties,
+        groups.party_memberships,
+        groups.events,
+        relationships.episodes,
+        relationships.events,
+        interactions.windows,
+        interactions.events,
+        observations.reports,
+    )
+    assert summary.episode_count == 2
+    assert after == before
+
+
+@given(st.text(min_size=1).filter(str.strip).filter(lambda value: value not in {"a1", "a2"}))
+def test_property_unknown_actor_references_are_always_rejected(actor_id):
+    data = scenario()
+    invalid = replace(data.memberships[0], actor_id=actor_id)
+    with pytest.raises(ValueError, match="unknown ID"):
+        validate_scenario(replace(data, memberships=(invalid,)))
+
+
+@given(st.integers(min_value=1, max_value=10_000))
+def test_property_duplicate_event_sequence_at_same_tick_is_rejected(sequence):
+    data = scenario()
+    first = replace(data.coordination_events[0], sequence=sequence)
+    second = replace(first, event_id="second-event")
+    with pytest.raises(ValueError, match="duplicate event sequence"):
+        validate_scenario(replace(data, coordination_events=(first, second)))
+
+
+@given(
+    st.integers(min_value=0, max_value=10**9),
+    st.text(min_size=1).filter(str.strip),
+)
+def test_property_typed_contribution_value_and_unit_are_preserved(value, unit):
+    data = scenario()
+    contribution = replace(data.contributions[0], value=value, unit=unit)
+    ledger = build_h0_ledger(replace(data, contributions=(contribution,)))
+    stored = ledger.scenario.contributions[0]
+    assert stored.value == value
+    assert stored.unit == unit
+
+
+@given(st.integers(min_value=0, max_value=10**9))
+def test_property_explicit_zero_distribution_is_not_missing_or_unknown(value):
+    data = scenario()
+    explicit = replace(
+        data.distributions[0],
+        status="OBSERVED",
+        value=value,
+        unit="units",
+    )
+    ledger = build_h0_ledger(replace(data, distributions=(explicit,)))
+    stored = ledger.scenario.distributions[0]
+    assert stored.value == value
+    assert stored.status == "OBSERVED"
+    assert summarise_h0(ledger).episodes_without_distribution_records == 1
