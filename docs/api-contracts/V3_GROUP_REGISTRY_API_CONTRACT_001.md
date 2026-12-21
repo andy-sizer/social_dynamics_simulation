@@ -60,6 +60,6 @@ Module: implementations/python/src/social_group_diagnostics.py
 | group_size_series(registry, group_id, ticks) | Return tick/count pairs in caller-supplied order using authoritative membership intervals. |
 | party_members_at(registry, party_id, tick) | Return sorted active party participants. |
 | party_affiliation_profile(registry, party_id, tick) | Return participant affiliations, outsiders, shared-group pairs, separate-group pairs and outsider pairs. |
-| membership_durations(registry, group_id, through_tick) | Return observed membership durations, censoring active intervals at the observation horizon and clipping closed intervals to that horizon. |
+| membership_durations(registry, group_id, through_tick) | Return person, membership start, observed end and duration for each episode; censor active intervals and clip closed intervals to the observation horizon. |
 
 Diagnostics are descriptive summaries of recorded state, not inferred social affiliation or validated scientific indicators. Their category definitions and interpretation require scientific review. The synthetic fission-fusion schedule is a representational test only.
