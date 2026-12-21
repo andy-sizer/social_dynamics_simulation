@@ -228,3 +228,19 @@ def test_failed_group_operations_leave_registry_state_and_events_unchanged():
     with pytest.raises(ValueError, match="already has active"):
         registry.join_group("i1", "g1", 2)
     assert (registry.groups, registry.group_memberships, registry.events) == before
+
+
+def test_membership_episode_ids_are_unique_and_logged():
+    registry = populated()
+    first = registry.join_group("i1", "g1", 1)
+    second = registry.join_group("i2", "g1", 1)
+    assert (first.membership_id, second.membership_id) == (1, 2)
+    assert registry.events[-2].membership_id == first.membership_id
+    assert registry.events[-1].membership_id == second.membership_id
+
+    registry.create_party("p1", 1)
+    party_first = registry.join_party("i1", "p1", 2)
+    party_second = registry.join_party("i2", "p1", 2)
+    assert (party_first.party_membership_id, party_second.party_membership_id) == (1, 2)
+    assert registry.events[-2].party_membership_id == party_first.party_membership_id
+    assert registry.events[-1].party_membership_id == party_second.party_membership_id
