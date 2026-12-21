@@ -1,0 +1,51 @@
+# API-01 — V3 Group Registry Contract (Draft 001)
+
+**Status:** Draft contract for the first Python vertical slice; not yet an accepted full V3 API.
+**Module:** implementations/python/src/social_groups.py
+**Contract scope:** explicit group and party records; no social-group inference or behavioural mechanism.
+
+## 1. Public operations
+
+| Operation | Inputs | Success result | Errors / side effects |
+|---|---|---|---|
+| GroupRegistry() | none | empty registry | no side effects outside instance |
+| add_individual(individual_id) | non-empty unique ID | None | ValueError for blank/duplicate ID; no mutation |
+| create_group(group_id, tick) | unique non-empty ID; non-negative tick | group record | ValueError for duplicate ID/invalid tick |
+| join_group(individual_id, group_id, tick, reason) | existing individual, active group, valid tick, optional reason | membership record | ValueError for unknown ID, dissolved group, invalid time, duplicate active membership, or time regression |
+| leave_group(individual_id, group_id, tick, reason) | active membership and valid tick | closed membership | ValueError if no active membership or tick precedes start |
+| group_members(group_id, tick) | known group; non-negative tick | sorted tuple of member IDs | ValueError for unknown group/invalid tick |
+| create_party(party_id, tick, activity) | unique ID; valid tick | party record | ValueError for duplicate ID/invalid tick |
+| join_party(individual_id, party_id, tick) | known individual and active party | party membership | ValueError for unknown ID, closed party, duplicate active membership, invalid time |
+| leave_party(individual_id, party_id, tick) | active party membership | closed party membership | ValueError for no active membership or invalid time |
+| close_party(party_id, tick) | active party with no active participants | closed party | ValueError if unknown/closed/participants remain |
+| dissolve_group(group_id, tick) | active group with no active members | dissolved group | ValueError if unknown/closed/members remain |
+
+## 2. Data and temporal guarantees
+
+- IDs are caller-supplied non-empty strings in the prototype; production ID generation remains open.
+- Model time is a non-negative integer tick; booleans are invalid despite Python's bool/int relationship.
+- Intervals are half-open [start_tick, end_tick); null end denotes active.
+- Multiple concurrent affiliations to different groups are representable.
+- Duplicate active affiliation to the same group is rejected.
+- Party and group membership are independent.
+- Member query returns a deterministic sorted tuple.
+- Events are append-only and sequenced. Failed calls leave records and events unchanged.
+- The registry has no RNG and no hidden stochastic behaviour; seeded reproducibility belongs to simulation orchestration.
+
+## 3. Event contract
+
+Each successful state transition appends one event with sequence number (strictly increasing), event type, tick, relevant entity IDs, and optional reason/activity metadata. No event is emitted for a rejected operation. The prototype does not yet define serialisation, persistence, concurrency, rollback across processes or cross-run identity.
+
+## 4. API-01 test obligations
+
+Each public operation requires tests for valid inputs and exact return contract; invalid/missing/unknown identifiers; boundary ticks and invalid types; expected state transition and event payload; duplicate/repeated operation; temporal regression; atomic failure (state and event log unchanged); deterministic query ordering; seeded simulation integration once an RNG-driven process exists.
+
+Property-based tests should generate valid and invalid lifecycle sequences and assert invariants after every successful operation. Integration tests should combine group membership, party participation and temporary absence without conflating them.
+
+## 5. Explicit exclusions
+
+No automatic affiliation inference, network thresholds, group fission/merger, kinship, households, camp movement, reproduction, care, ecological drivers, resource pooling or inequality mechanisms. Those require separate scientific specification and acceptance.
+
+## 6. Acceptance criteria
+
+This draft can be accepted only after entity and lifecycle definitions are reviewed; unresolved policy choices are recorded; implementation and test behaviour match this contract; API-01 coverage is demonstrated by test output; and scientific review confirms that the data model does not force a particular social organisation.
