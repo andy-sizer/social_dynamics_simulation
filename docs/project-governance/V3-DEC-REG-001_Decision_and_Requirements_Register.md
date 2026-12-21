@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 1.3  
+**Version:** 1.4  
 **Issue date:** 18 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -38,6 +38,7 @@ A record is not accepted merely because it appears in a prior assistant-generate
 | G11 | 16 Dec 2026 | G11 is a mandatory Phase 1 release gate. API-01 and G11 are mandatory; implementation and tests remain outstanding until verified. | ACCEPTED / IMPLEMENTATION PENDING | Prevents Phase 1 acceptance without the required interface contracts and release controls. Full original G11 wording must be recovered before detailed subcriteria are asserted. | Accepted 16 Dec 2026; recovered project decision summary. | Phase 1 plan, validation/test plan, release governance, V3-DOC-007 |
 | EXP-01 | 17 Dec 2026 (exact decision date to be checked against source conversation) | Use multifactorial factorial or fractional-factorial experiments to estimate main effects and interactions. One-factor-at-a-time experiments alone are insufficient for the main sensitivity programme. | CONFIRMED PROJECT REQUIREMENT | Enables interaction analysis and avoids interpreting isolated one-factor effects as a complete sensitivity assessment. | Explicit correction and acceptance in V3 experimental programme discussions. | Scientific protocol, parameter register, sensitivity runner, analysis plan |
 | EXP-02 | 17 Dec 2026 (exact decision date to be checked against source conversation) | Study resource abundance jointly with interacting factors where implemented, including predictability, heterogeneity/concentration, monopolizability, mobility, and storage-related conditions. | CONFIRMED DESIGN REQUIREMENT | Resource abundance cannot be interpreted independently of ecological and social conditions that alter access, concentration, and buffering. | Explicit project experimental-design requirement. Factor implementation must be checked before scheduling runs. | Scientific protocol, parameter register, experimental runner, analysis |
+| V3-PY-STD-001 | 21 Dec 2026 | Adopt PEP 8 style and PEP 20 design principles, supplemented by PEP 257 docstrings, PEP 484/526 annotations and PEP 585/604 typing syntax. Use Ruff for linting, import sorting and formatting, with automated CI enforcement for V3 Python code. | CONFIRMED | Establishes a consistent, readable, testable Python engineering baseline while preserving frozen V1/V2 source. Static type-checker enforcement is deferred pending a defined policy. | Explicit user approval, 21 Dec 2026, in the Python coding standards discussion. | docs/engineering/PYTHON_CODING_STANDARDS.md; pyproject.toml; implementations/python/requirements-dev.txt; .github/workflows/python-quality.yml; V3-DOC-007 |
 | PRES-01 | 16–17 Dec 2026 (exact initial acceptance date to be verified) | Preserve V1 and V2 as distinct version histories; develop V3 separately. Do not silently alter or overwrite V1/V2 material during V3 work. | CONFIRMED | Protects reproducibility, provenance, and comparability across model generations. | Explicit project constraint, repeatedly confirmed in project discussions. | Project structure, source control, archive policy, V3-DOC-007 |
 
 ## 3. Explicitly not accepted / not yet established
@@ -77,6 +78,7 @@ If any required provenance field is unavailable, record `UNVERIFIED` and leave t
 
 | Version | Date | Change |
 |---|---|---|
+| 1.4 | 21 Dec 2026 | Records confirmed Python coding standards decision V3-PY-STD-001; adopts Ruff-based lint, import sorting and formatting for V3 Python code. |
 | 1.3 | 21 Dec 2026 | Adds candidate group-affiliation mechanisms as research hypotheses only; no causal mechanism is approved. |
 | 1.2 | 21 Dec 2026 | Records the V3 group/party conceptual model and lifecycle rules as proposals, explicitly leaves concurrent group-membership policy unresolved, and records automatic inference/fission/merger as deferred. No new scientific decision is marked confirmed. |
 | 1.1 | 18 Dec 2026 | Adds confirmed project-wide decision PROJ-REPO-001 for the GitHub multi-implementation repository architecture. |

@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.27 (API-06 explicit relationship episode ledger added as a draft contract and implementation)  
+**Version:** 0.28 (Python coding standards adopted; Ruff tooling and CI added)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 18 December 2026  
 **Authority:** Project-level control document for V3  
@@ -148,6 +148,7 @@ The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, r
 
 | Version | Date | Change |
 |---|---|---|
+| 0.28 | 21 Dec 2026 | Adopts Python coding standards (PEP 8/20/257/484/526/585/604), adds Ruff configuration, development requirements and focused quality CI. Verification pending on branch v3.0.1-python-standards. |
 | 0.27 | 21 Dec 2026 | Adds API-06 explicit relationship episode ledger, draft contract/design note/test matrix and focused CI; 39 focused tests at 100% line/branch coverage and 390 repository tests passed. |
 | 0.16 | 21 Dec 2026 | Records six synthetic counterexamples, deterministic H1 confusion outcomes, and 55 Phase 1 tests (22 registry/diagnostics + 21 affiliation + 12 scenario); final CI pending on latest test/document head. |\n| 0.15 | 21 Dec 2026 | Adds six synthetic affiliation counterexamples, a deterministic scenario runner, focused CI, and AFF-SYN-001–010 matrix entries; verification pending. |\n| 0.14 | 21 Dec 2026 | Updates the V3 test matrix to 43 total Phase 1 tests (22 registry/diagnostics plus 21 affiliation); all three CI workflows passed on code head ede8a363db2759ff984bb804ed381646da589fde. |\n| 0.13 | 21 Dec 2026 | Records successful V3 registry CI, dedicated affiliation CI and repository Python CI on code head ede8a363db2759ff984bb804ed381646da589fde; 21 affiliation tests at 100% line/branch coverage; PR #41 remains draft/unmerged. |\n| 0.11 | 21 Dec 2026 | Adds the replaceable affiliation experiment harness, dedicated focused CI, and AFF test matrix; CI evidence pending on the resulting PR head. |\n| 0.10 | 21 Dec 2026 | Records successful V3 and repository Python CI runs on the latest PR head 37dcd7287de521c70c23528223e249181164e454; PR #41 remains draft and unmerged. |
 | 0.9 | 21 Dec 2026 | Adds the candidate group-affiliation mechanism hypotheses document to the controlled V3 research workstream; all candidate mechanisms remain unapproved. |
@@ -353,3 +354,21 @@ Added API-07 as an experimental measurement/provenance layer in `social_observat
 The module surfaces conflicting present/absent reports for matching dyad/construct/protocol/method/window keys and reports pairwise agreement/disagreement counts across distinct observers. Unknown reports are excluded from positive/negative comparison. It does not calculate observer reliability coefficients, rank observers, adjudicate disagreement, normalise effort, infer relationships, or convert interaction records into relationship episodes. Event-time uncertainty is an interval, not a probability distribution.
 
 The implementation is an early measurement-quality slice. Property-based and cross-module integration rows are specified in the test matrix but are not claimed as implemented. Focused CI will be used to verify the executable unit/API tests and full line/branch coverage before integration. The API contract and test matrix explicitly mark scientific calibration and empirical validity as outstanding.
+
+
+## 14.21 Python coding standards — 21 December 2026
+
+The user explicitly approved adoption and implementation of the Python coding standards. The adopted baseline is PEP 8 style, PEP 20 design philosophy, PEP 257 docstrings, PEP 484/526 annotations, and modern PEP 585/604 typing syntax, targeting Python 3.13.
+
+Controlled implementation artefacts:
+
+| Artefact | Repository path | Status |
+|---|---|---|
+| Python Coding Standards | docs/engineering/PYTHON_CODING_STANDARDS.md | Adopted; detailed rules and scope |
+| Ruff configuration | pyproject.toml | Added; 88-character line length, Python 3.13 target, E4/E7/E9/F/I rules, formatter settings |
+| Development requirements | implementations/python/requirements-dev.txt | Added; Ruff pinned separately from runtime requirements |
+| Python Code Quality workflow | .github/workflows/python-quality.yml | Added; lint and format checks for V3 source/tests |
+
+The initial automated scope is V3 modules and tests using the social_*.py and test_social_*.py naming patterns. The legacy V2 simulation module implementations/python/src/social_dynamics.py is excluded from formatting/lint scope to avoid incidental changes to frozen historical code. No strict static type checker is yet configured; adoption of mypy or Pyright is deferred until the annotation policy and current API surface have matured. CI execution and any baseline cleanup remain pending until workflow results are inspected.
+
+This change is engineering governance only; it does not alter scientific model rules or runtime behaviour. V1/V2 source and scientific baselines remain unchanged.

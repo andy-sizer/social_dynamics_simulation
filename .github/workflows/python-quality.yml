@@ -1,0 +1,41 @@
+name: Python Code Quality
+
+on:
+  push:
+    branches: ["main", "v3.0.1", "v3.0.1-*", "v3.0.1/**"]
+    paths:
+      - "implementations/python/src/**"
+      - "implementations/python/tests/**"
+      - "implementations/python/requirements-dev.txt"
+      - "pyproject.toml"
+      - ".github/workflows/python-quality.yml"
+  pull_request:
+    branches: ["main", "v3.0.1"]
+    paths:
+      - "implementations/python/src/**"
+      - "implementations/python/tests/**"
+      - "implementations/python/requirements-dev.txt"
+      - "pyproject.toml"
+      - ".github/workflows/python-quality.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ruff:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: implementations/python/requirements-dev.txt
+      - name: Install development dependencies
+        run: python -m pip install -r implementations/python/requirements-dev.txt
+      - name: Lint V3 Python source and tests
+        run: ruff check implementations/python/src/social_*.py implementations/python/tests/test_social_*.py
+      - name: Check V3 Python formatting
+        run: ruff format --check implementations/python/src/social_*.py implementations/python/tests/test_social_*.py
