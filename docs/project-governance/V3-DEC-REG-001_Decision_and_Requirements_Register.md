@@ -50,6 +50,10 @@ The following topics have appeared in planning discussions, but the recovered re
 | Demographic mechanisms including births, deaths, disease, warfare, and migration | Proposed design scope; exact acceptance status not verified here | Do not claim implemented or fully approved from this register alone. |
 | Interest groups, knowledge transmission, private productive property, inheritance, geography, trade, money, wheel, domestication, slavery, or caste | Research/design topics; acceptance status must be checked individually | Keep as proposals or research questions unless a source decision is located. |
 | Any additional entries referred to in an unpublished V3-DOC-007 v0.3 draft as “nine V3 design decisions” | UNVERIFIED | Exact nine identifiers and source wording were not recovered. No guessed entries are inserted. |
+| V3 social-group / party entity model and separation from household, kinship, location and encounter | PROPOSED — working conceptual model, 21 Dec 2026 | Review the entity/relationship proposal; do not treat its schema or cardinalities as accepted until explicitly approved. |
+| V3 group and membership lifecycle rules, including half-open intervals and explicit join/leave events | PROPOSED — prototype contract, 21 Dec 2026 | The Python vertical slice is an engineering probe. Its event ordering and lifecycle constraints require review before becoming scientific rules. |
+| Multiple simultaneous persistent-group memberships | UNRESOLVED | The prototype can represent them; scenario-level social theory and policy remain open. |
+| Automatic group inference, fission and merger mechanisms | DEFERRED / PROPOSED | Not implemented in the first vertical slice. Require separate evidence, operational definitions and explicit approval. |
 
 ## 4. Required fields for every future entry
 
@@ -72,6 +76,7 @@ If any required provenance field is unavailable, record `UNVERIFIED` and leave t
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2 | 21 Dec 2026 | Records the V3 group/party conceptual model and lifecycle rules as proposals, explicitly leaves concurrent group-membership policy unresolved, and records automatic inference/fission/merger as deferred. No new scientific decision is marked confirmed. |
 | 1.1 | 18 Dec 2026 | Adds confirmed project-wide decision PROJ-REPO-001 for the GitHub multi-implementation repository architecture. |
 | 1.0 | 18 Dec 2026 | First Library-published authoritative ledger. Carries forward confirmed decisions and requirements supported by recovered project records; explicitly quarantines unverified or merely proposed topics. |
 
