@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.19 (all four CI workflows passed; 55-test inventory verified)  
+**Version:** 0.20 (Phase 2 multi-individual workplan registered)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 18 December 2026  
 **Authority:** Project-level control document for V3  
@@ -291,3 +291,10 @@ All four GitHub Actions workflows passed against source/test head ac02bd4ad5474b
 - Repository Python CI run 50723959386 — success, including repository regression tests.
 
 The verified Phase 1 test inventory is 55 tests: 22 registry/diagnostics, 21 affiliation-evidence, and 12 synthetic counterexample tests. The latest PR head is later than the verified code head only because of documentation/register/PR-description changes; source and tests are unchanged. The fission-fusion and sparse-network cases are explicitly labelled dyadic proxies, not full structural simulations. No empirical validation is claimed.
+
+
+### 14.15 Phase 2 multi-individual network and party workplan — 21 December 2026
+
+Added `docs/research-direction/V3_PHASE_2_MULTI_INDIVIDUAL_NETWORK_WORKPLAN_001.md` on branch `v3/phase-2-multi-individual-network-design` (draft PR #42, stacked on Phase 1 PR #41). The workplan defines five multi-individual synthetic archetypes: persistent community with changing parties; sparse party participation and time alone; cross-group and outsider party participation; persistent affiliation with rare party overlap; and repeated party co-participation without persistent group membership.
+
+The document specifies event semantics, candidate descriptive diagnostics, API/test/CI expectations, review gates and interpretation safeguards. It is a planning document only: no Phase 2 executable fixtures, tests, CI, empirical validation or scientific mechanisms have yet been delivered. Phase 1 PR #41 remains draft/unmerged; PR #42 is also draft/unmerged and depends on it. V2.0.6 remains unchanged.
