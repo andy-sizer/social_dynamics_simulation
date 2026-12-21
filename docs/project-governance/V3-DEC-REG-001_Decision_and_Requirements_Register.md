@@ -78,8 +78,8 @@ If any required provenance field is unavailable, record `UNVERIFIED` and leave t
 ## 5. Change log
 
 | Version | Date | Change |
-| 1.7 | 21 Dec 2026 | Records V3-PRIORITY-IGCA-001: the interest-group and collective-action research workstream is the next V3 priority; no mechanism or implementation is thereby approved. |
 |---|---|---|
+| 1.7 | 21 Dec 2026 | Records V3-PRIORITY-IGCA-001: the interest-group and collective-action research workstream is the next V3 priority; no mechanism or implementation is thereby approved. |
 | 1.6 | 21 Dec 2026 | Records direct integration of V3-PY-STD-001 into `v3.0.1` and successful post-merge Python Code Quality, repository-wide Python CI and V3 Python Prototype CI on merge commit `6499e62f4fc28f24d3fbc88c629dfd2f37f27b0c`. |
 | 1.5 | 21 Dec 2026 | Records implementation and CI verification of V3-PY-STD-001: Ruff lint, changed-file formatting and full Python CI passed on the same V3 standards branch commit. |
 | 1.3 | 21 Dec 2026 | Adds candidate group-affiliation mechanisms as research hypotheses only; no causal mechanism is approved. |
