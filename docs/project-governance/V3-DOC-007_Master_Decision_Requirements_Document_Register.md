@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.29 (Ruff scope and CI corrections)  
+**Version:** 0.30 (V3-only Ruff allow-list)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 21 December 2026  
 **Authority:** Project-level control document for V3  
@@ -364,13 +364,15 @@ Controlled implementation artefacts:
 
 | Artefact | Repository path | Status |
 |---|---|---|
-| Python Coding Standards | docs/engineering/PYTHON_CODING_STANDARDS.md | Adopted; detailed rules and scope |
-| Ruff configuration | pyproject.toml | Added; 88-character line length, Python 3.13 target, E4/E7/E9/F/I rules, formatter settings, source-root discovery and enforced legacy-file exclusion |
+| Python Coding Standards | docs/engineering/PYTHON_CODING_STANDARDS.md | Adopted; scope and workflow documented |
+| Ruff configuration | pyproject.toml | Added; Python 3.13 target, 88-character line length, E4/E7/E9/F/I rules, formatter settings and explicit legacy exclusion |
 | Development requirements | implementations/python/requirements-dev.txt | Added; Ruff pinned separately from runtime requirements |
-| Python Code Quality workflow | .github/workflows/python-quality.yml | Added; lint and format checks over all Python files in the source and test directories |
+| Python Code Quality workflow | .github/workflows/python-quality.yml | Added; checks an explicit allow-list of V3 modules and tests |
 
-The automated scope covers all Python files under `implementations/python/src/` and `implementations/python/tests/`. The legacy V2 simulation module `implementations/python/src/social_dynamics.py` is excluded explicitly, including when Ruff is invoked on the containing directory. This avoids incidental changes to frozen historical code without relying on filename patterns that could omit other V3 modules or tests.
+The first CI run exposed import-order issues and unused assignments. The first correction then widened the Ruff invocation to entire shared source/test directories, causing a second run to report 89 findings, predominantly in V2-specific code and tests. This was an incorrect scope expansion, not a reason to modify frozen V2 material.
 
-The first CI run exposed import-order issues, two unused local assignments, and an exclusion that was not being applied to an explicitly named legacy file. The branch correction adds source-root discovery, enforces the legacy exclusion, expands lint/format coverage to both directories, and removes the two unused test assignments. The corrected CI run remains pending; no pass is claimed.
+The corrected policy is an explicit allow-list of current V3 modules and their associated V3 tests. V2 source, V2 runners, and V2 regression/validation tests are excluded. Any new V3 Python module or test must be added to the allow-list in the same change. The allow-list currently covers the group registry, group diagnostics/scenarios, affiliation, interaction evidence, observation evidence and relationship episode code/tests.
 
-This change is engineering governance only; it does not alter scientific model rules or runtime behaviour. V1/V2 source and scientific baselines remain unchanged.
+The V3 test import-order issue identified in the current group-registry test is corrected. CI must pass on the final branch head before the coding-standard work is considered complete. No merge into `v3.0.1` or `main` is implied by this record.
+
+This is an engineering-governance change only; it does not alter scientific model rules or runtime behaviour. V1/V2 source and scientific baselines remain unchanged.

@@ -44,15 +44,13 @@ Run from the repository root:
 
 ```bash
 python -m pip install -r implementations/python/requirements-dev.txt
-ruff check implementations/python/src implementations/python/tests
-ruff format --check implementations/python/src implementations/python/tests
+See the explicit current V3 file allow-list in `.github/workflows/python-quality.yml`. Run the same `ruff check` and `ruff format --check` commands against that list locally; do not pass the entire shared source or test directories.
 ```
 
 To apply formatting locally:
 
 ```bash
-ruff check --fix implementations/python/src implementations/python/tests
-ruff format implementations/python/src implementations/python/tests
+Apply `ruff check --fix` and `ruff format` only to the V3 files being changed. Review every automatic fix and resulting diff.
 ```
 
 Review every automatic fix and resulting diff. Do not use broad automatic fixes as a substitute for understanding a possible semantic change.
@@ -133,4 +131,4 @@ For local development, install the development requirements, run Ruff checks, ru
 
 ## 10. Adoption record
 
-The user explicitly approved adoption and implementation of the proposed Python standards on 21 December 2026. Ruff configuration and focused CI enforcement are being introduced in the V3 integration workflow. The initial scope deliberately excludes frozen V1/V2 source and does not claim that a strict type checker is active.
+The user explicitly approved adoption and implementation of the proposed Python standards on 21 December 2026. Ruff configuration and focused CI enforcement are being introduced on the V3 development branch. The allow-list is intentionally limited to V3 source and tests; successful CI verification is still required before this work is considered complete. The initial scope deliberately excludes frozen V1/V2 source and does not claim that a strict type checker is active.
