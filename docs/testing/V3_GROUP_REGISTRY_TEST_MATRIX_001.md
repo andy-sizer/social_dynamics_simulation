@@ -1,0 +1,54 @@
+# V3 Group Registry — Test Matrix 001
+
+**Status:** Draft verification plan linked to API-01 Draft 001.
+**Implementation:** implementations/python/src/social_groups.py
+
+| ID | Layer | Scenario | Expected result / invariant |
+|---|---|---|---|
+| GR-UT-001 | Unit/API | Add unique individual | accepted; ID appears once |
+| GR-UT-002 | Unit/API | Blank or duplicate individual ID | ValueError; state unchanged |
+| GR-UT-003 | Unit/API | Create group with valid tick | ACTIVE group and one event |
+| GR-UT-004 | Unit/API | Duplicate group ID / invalid tick | ValueError; no event |
+| GR-UT-005 | Unit/API | Join known person to active group | open membership; MEMBER_JOINED |
+| GR-UT-006 | Unit/API | Unknown person or group | ValueError; state unchanged |
+| GR-UT-007 | Unit/API | Join dissolved group | ValueError; state unchanged |
+| GR-UT-008 | Unit/API | Duplicate active membership | ValueError; state unchanged |
+| GR-UT-009 | Unit/API | Leave active membership | end tick set; MEMBER_LEFT |
+| GR-UT-010 | Unit/API | Leave without active membership | ValueError; state unchanged |
+| GR-UT-011 | Unit/API | End tick before start | ValueError; state unchanged |
+| GR-UT-012 | Unit/API | Rejoin after leaving | second interval; no history erased |
+| GR-UT-013 | Unit/API | Query at start/end boundary | half-open interval semantics |
+| GR-UT-014 | Unit/API | Group members query | sorted deterministic tuple |
+| GR-UT-015 | Unit/API | Dissolve empty group | DISSOLVED; one event |
+| GR-UT-016 | Unit/API | Dissolve with active members | ValueError; state unchanged |
+| GR-UT-017 | Unit/API | Create and join party | party and party membership recorded |
+| GR-UT-018 | Unit/API | Party contains individuals from different groups | allowed; group memberships unchanged |
+| GR-UT-019 | Unit/API | Outsider joins party | allowed without group membership |
+| GR-UT-020 | Unit/API | Close party with active participants | ValueError; state unchanged |
+| GR-UT-021 | Unit/API | Leave party then close party | succeeds; group affiliation unchanged |
+| GR-UT-022 | Unit/API | Event sequence | strictly increasing; exactly one per successful transition |
+| GR-UT-023 | Unit/API | Failed operation | logical state and event log unchanged |
+| GR-PB-001 | Property | Random valid join/leave/rejoin sequences | interval validity and no duplicate overlap |
+| GR-PB-002 | Property | Random operation sequences incl. invalid actions | invariants always hold; failures atomic |
+| GR-PB-003 | Property | Query any tick | returned members equal active intervals at tick |
+| GR-PB-004 | Property | Permute insertion order | query output stable and sorted |
+| GR-INT-001 | Integration | One persistent group, changing parties | party changes do not close group membership |
+| GR-INT-002 | Integration | Individual spends interval alone | no forced group or party membership |
+| GR-INT-003 | Integration | Visitor joins group party | party participation does not create affiliation |
+| GR-INT-004 | Integration | Individual changes household/location (future adapter) | group membership unchanged unless explicit event says otherwise |
+| GR-REG-001 | Regression | Repeated seeded scenario after orchestration added | identical event sequence and summaries |
+| GR-SCI-001 | Scientific diagnostic | Fission-fusion synthetic schedule | persistent community coexists with changing party composition |
+| GR-SCI-002 | Scientific diagnostic | Sparse/solitary synthetic schedule | long periods without group/party membership are representable |
+| GR-SCI-003 | Scientific diagnostic | Membership turnover | continuity and turnover reported separately |
+| GR-SCI-004 | Scientific diagnostic | Alternative affiliation thresholds (future) | conclusions reported with threshold sensitivity |
+| GR-PERF-001 | Performance | Registry operations at increasing N memberships/events | time/memory scaling measured; no premature target |
+| GR-API-001 | API-01 gate | Every exported public symbol has documented signature and contract tests | no uncontracted public API |
+
+## Test execution policy
+
+- Unit and API tests run on every change to the module.
+- Property tests use bounded examples in CI and a larger scheduled profile for deeper exploration.
+- Integration tests use deterministic synthetic schedules.
+- Scientific diagnostics test representational capability and expose emergent behaviour for review; they are not pass/fail claims about nature.
+- Performance tests report measurements and scaling; they do not gate scientific validity.
+- Record Python version, dependency versions, commit SHA and test command with results.
