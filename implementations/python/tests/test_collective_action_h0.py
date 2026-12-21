@@ -6,11 +6,6 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from social_groups import GroupRegistry
-from social_interaction_evidence import SocialInteractionEvidence
-from social_observation_evidence import ObservationEvidenceLedger
-from social_relationship_episodes import RelationshipEpisodeLedger
-
 from collective_action_h0 import (
     CommitmentInput,
     ContributionInput,
@@ -27,6 +22,11 @@ from collective_action_h0 import (
     summarise_h0,
     validate_scenario,
 )
+
+from social_groups import GroupRegistry
+from social_interaction_evidence import SocialInteractionEvidence
+from social_observation_evidence import ObservationEvidenceLedger
+from social_relationship_episodes import RelationshipEpisodeLedger
 
 
 def scenario() -> H0Scenario:
