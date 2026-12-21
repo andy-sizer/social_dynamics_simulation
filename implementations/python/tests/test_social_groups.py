@@ -1,5 +1,6 @@
 """API and invariant tests for the provisional V3 group registry."""
 import pytest
+from dataclasses import FrozenInstanceError
 from hypothesis import given, strategies as st
 
 from social_groups import GroupRegistry
@@ -198,3 +199,32 @@ def test_generated_join_leave_sequences_preserve_membership_interval_invariants(
         assert membership.end_tick is not None
         assert membership.end_tick > membership.start_tick
     assert registry.group_members("g1", 10**6) == ()
+
+
+def test_returned_records_are_immutable_snapshots():
+    registry = populated()
+    group = registry.groups[0]
+    with pytest.raises(FrozenInstanceError):
+        group.status = "DISSOLVED"
+    membership = registry.join_group("i1", "g1", 1)
+    with pytest.raises(FrozenInstanceError):
+        membership.end_tick = 2
+    event = registry.events[-1]
+    with pytest.raises(FrozenInstanceError):
+        event.event_type = "ALTERED"
+    closed = registry.leave_group("i1", "g1", 2)
+    assert closed.end_tick == 2
+    assert registry.group_memberships[0].end_tick == 2
+
+
+def test_failed_group_operations_leave_registry_state_and_events_unchanged():
+    registry = populated()
+    before = (registry.groups, registry.group_memberships, registry.events)
+    with pytest.raises(ValueError, match="unknown group"):
+        registry.join_group("i1", "missing", 1)
+    assert (registry.groups, registry.group_memberships, registry.events) == before
+    registry.join_group("i1", "g1", 1)
+    before = (registry.groups, registry.group_memberships, registry.events)
+    with pytest.raises(ValueError, match="already has active"):
+        registry.join_group("i1", "g1", 2)
+    assert (registry.groups, registry.group_memberships, registry.events) == before
