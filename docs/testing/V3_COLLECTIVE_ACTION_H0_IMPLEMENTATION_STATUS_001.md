@@ -5,7 +5,7 @@
 **Implementation branch:** `v3.0.1-collective-action-h0-implementation`  
 **Pull request:** [#50 — Implement deterministic explicit-input collective-action H0](https://github.com/andy-sizer/social_dynamics_simulation/pull/50)  
 **Baseline commit:** `b73fc0b1bdcf5e1f75ff106ff85188f1733de50d` (PR #49 merge)  
-**Latest PR head:** `df5df730ffd823777656bbe0f551e2f5234c37a8`; source, tests and all three CI workflows verified for this exact head.
+**Latest source/test head:** `1b3cfbb3276ee27bbe8ad0740cfe90ca3c8cac33`; source, tests and all three CI workflows verified for this exact head.
 
 ## 1. Approved scope
 
@@ -52,9 +52,9 @@ These gaps must remain visible; they must not be represented as passing requirem
 
 Latest verification is green for PR head `6dbfd776a0bede3b909a7969902840637249caad` (CI checks the synthetic PR merge candidate `49f0f5a458951dcf6a5a01080159edf0d733bb3d`):
 
-- [V3 Collective Action H0 CI — run 50875018199](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50870151117): Ruff lint and formatting passed; **73 H0 tests passed** in 4.17 seconds; H0 line/branch coverage is **95.32%** (337 statements, 112 branches; 10 statements and 11 branch paths remain uncovered); benchmark and compilation passed.
-- [Python Code Quality — run 50875018190](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50870150892): passed.
-- [Repository Python CI — run 50875018126](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50870150954): **495 passed** in 34.92 seconds; compilation and coverage-artifact upload passed; selected V2.0.5 modules retained **100.00% line and branch coverage** (719 statements, 272 branches).
+- [V3 Collective Action H0 CI — run 50879387383](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50870151117): Ruff lint and formatting passed; **75 H0 tests passed** in 2.96 seconds; H0 line/branch coverage is **95.35%** (337 statements, 112 branches; 10 statements and 11 branch paths remain uncovered); benchmark and compilation passed.
+- [Python Code Quality — run 50879387680](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50870150892): passed.
+- [Repository Python CI — run 50879387439](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50870150954): **497 passed** in 46.87 seconds; compilation and coverage-artifact upload passed; selected V2.0.5 modules retained **100.00% line and branch coverage** (719 statements, 272 branches).
 
 The full Python CI coverage command measures `benchmarks.run_baseline` explicitly rather than the entire `benchmarks` package. It preserves the V2.0.5 coverage gate while excluding the separate V3 H0 benchmark from that selected-module calculation. A coverage warning notes that `social_dynamics` was imported before measurement; do not interpret the 100% figure as whole-repository coverage.
 
@@ -62,9 +62,9 @@ The H0 benchmark completed at 100, 1,000 and 5,000 actors (three repetitions):
 
 | Actors | Input records | Validation median | Ledger-build median | Summary median | Peak traced allocation |
 |---:|---:|---:|---:|---:|---:|
-| 100 | 820 | 0.785 ms | 1.645 ms | 0.008 ms | 37,360 bytes |
-| 1,000 | 8,200 | 7.482 ms | 24.934 ms | 0.032 ms | 381,688 bytes |
-| 5,000 | 41,000 | 46.407 ms | 90.663 ms | 0.141 ms | 2,777,440 bytes |
+| 100 | 820 | 0.594 ms | 1.274 ms | 0.012 ms | 37,800 bytes |
+| 1,000 | 8,200 | 5.317 ms | 11.161 ms | 0.024 ms | 382,128 bytes |
+| 5,000 | 41,000 | 29.966 ms | 62.671 ms | 0.102 ms | 2,777,712 bytes |
 
 These are deterministic data-layer engineering measurements from the GitHub Actions runner, not simulation runtime benchmarks. Validation/build times rise approximately in proportion to input size over this limited range; the 5,000-actor build takes about 54 times the 100-actor build for 50 times as many records. This is a useful scaling sanity check, not an asymptotic claim or a forecast of whole-simulation performance. No long-horizon or population-scale social simulation experiment has been executed, so no emergent behavioural patterns or empirical validity conclusions can be drawn.
 
@@ -97,3 +97,24 @@ Ruff formatting diagnostics identified spacing and comprehension-layout differen
 The implementation-status record was refreshed against PR head `df5df730ffd823777656bbe0f551e2f5234c37a8` after the documentation update commit. All three workflows for that exact head completed successfully: H0 CI run [50875018199](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50875018199), Python CI run [50875018126](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50875018126), and Code Quality run [50875018190](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50875018190). The H0 run reports 73 passed, 95.32% line/branch coverage, Ruff and compilation success, and a successful benchmark. Repository Python CI reports 495 passed and 100% line/branch coverage for the explicitly selected V2.0.5 modules. The refreshed benchmark medians are recorded in section 5.
 
 The PR was initially reported as not mergeable while GitHub was recalculating its merge state. A subsequent fresh PR fetch reports `mergeable: true`. The comparison shows `v3.0.1` contains two commits not yet in this feature branch, both affecting the interest-group research-design document; `main` is an ancestor of the feature branch and has no unique commits to bring across. The feature branch has not been updated from `v3.0.1` yet. Recheck branch synchronization before final promotion. No merge has been performed.
+
+
+## 9. Constructor-boundary review and final verification refresh — 22 December 2026
+
+A final API-boundary review found that callers could instantiate the public frozen `H0Ledger` dataclass directly, bypassing the validation and canonical ordering guaranteed by `build_h0_ledger()`. The implementation now enforces validation and canonicalisation in `H0Ledger.__post_init__`; the builder delegates to that single construction path. Regression test `test_direct_ledger_construction_validates_and_canonicalises` verifies that direct construction rejects an invalid scenario and canonicalises a valid unordered one without mutating its input.
+
+The synthetic matrix now explicitly maps each of the twelve stipulated scenarios to its focused assertion. A dedicated H0-SYN-011 test verifies that a known successful outcome does not convert an unknown distribution into a known value. The API contract now states the direct-constructor invariant. The positive-duration interval rule is also documented consistently as a provisional implementation convention, pending review before promotion.
+
+All three workflows passed for source/test head `1b3cfbb3276ee27bbe8ad0740cfe90ca3c8cac33`:
+- H0 CI [run 50879387383](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50879387383): Ruff and formatting passed; **75 tests passed**; line/branch coverage **95.35%**; benchmark and compilation passed.
+- Python Code Quality [run 50879387680](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50879387680): passed.
+- Repository Python CI [run 50879387439](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50879387439): **497 tests passed** in 46.87 seconds; compilation and coverage artifact upload passed; selected V2.0.5 modules retained **100% line and branch coverage**. The existing coverage warning about `social_dynamics` being imported before measurement remains; the 100% figure is not whole-repository coverage.
+
+The latest H0 benchmark medians were:
+| Actors | Input records | Validation median | Ledger-build median | Summary median | Peak traced allocation |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 820 | 0.594 ms | 1.274 ms | 0.012 ms | 37,800 bytes |
+| 1,000 | 8,200 | 5.317 ms | 11.161 ms | 0.024 ms | 382,128 bytes |
+| 5,000 | 41,000 | 29.966 ms | 62.671 ms | 0.102 ms | 2,777,712 bytes |
+
+These remain data-layer measurements, not long-horizon simulation benchmarks. The PR is still a draft and has not been merged. The feature branch is two commits behind `v3.0.1`; `main` is an ancestor of `v3.0.1` and contains no unique commits to bring into this feature branch. GitHub currently reports the PR as mergeable, but the preferred branch-sync sequence should still be completed before promotion.
