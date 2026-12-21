@@ -701,14 +701,12 @@ def test_synthetic_success_and_unequal_distribution_are_separate_records():
         value=3,
         unit="shares",
     )
-    ledger = build_h0_ledger(
-        replace(data, distributions=(first, second))
-    )
+    ledger = build_h0_ledger(replace(data, distributions=(first, second)))
     assert ledger.scenario.outcomes[0].outcome_status == "SUCCESS"
-    assert {item.stakeholder_id: item.value for item in ledger.scenario.distributions} == {
-        "a1": 1,
-        "a2": 3,
-    }
+    assert {
+        item.stakeholder_id: item.value
+        for item in ledger.scenario.distributions
+    } == {"a1": 1, "a2": 3}
 
 
 def test_synthetic_overlapping_groups_and_conflicting_claims_are_preserved():
