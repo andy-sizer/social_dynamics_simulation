@@ -5,7 +5,7 @@
 **Implementation branch:** `v3.0.1-collective-action-h0-implementation`  
 **Pull request:** [#50 — Implement deterministic explicit-input collective-action H0](https://github.com/andy-sizer/social_dynamics_simulation/pull/50)  
 **Baseline commit:** `b73fc0b1bdcf5e1f75ff106ff85188f1733de50d` (PR #49 merge)  
-**Latest verified implementation commit:** `1f81c2038ef99d96fe67621abbde68b4601abe73`
+**Latest implementation commit:** `b9cdde45f237b14cac7989aef8a5a117b37bd281`
 
 ## 1. Approved scope
 
@@ -48,17 +48,25 @@ These gaps must remain visible; they must not be represented as passing requirem
 
 ## 5. Verification status
 
-All three GitHub Actions workflows completed successfully for PR #50 at head commit `1f81c2038ef99d96fe67621abbde68b4601abe73`:
+Latest H0-specific verification is green at implementation commit `b9cdde45f237b14cac7989aef8a5a117b37bd281`:
 
-- [Repository Python CI — run 50789361640](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50789361640): **477 passed** in 33.42 seconds; Python compilation passed. The selected V2.0.5 modules reported 100.00% line and 100.00% branch coverage (719 statements, 272 branches). This is coverage of the listed modules, not a claim about the whole repository or H0.
-- [Python Code Quality — run 50789361496](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50789361496): Ruff lint and formatting checks passed.
-- [V3 Collective Action H0 CI — run 50789361487](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50789361487): focused H0 lint/format, API and property tests, and compilation passed. **55 H0 tests passed** in 3.48 seconds; H0 line/branch coverage was **94.47%** (328 statements, 106 branches; 11 statements and 11 branch paths not covered).
+- [V3 Collective Action H0 CI — run 50814268811](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50814268811): Ruff lint/format, focused API/property tests, benchmark and compilation all passed. **60 H0 tests passed** in 3.35 seconds. H0 line/branch coverage is **94.47%** (328 statements, 106 branches; 11 statements and 11 branch paths remain uncovered).
+- [Python Code Quality — run 50814268977](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50814268977): passed.
+- Full [Repository Python CI — run 50814268872](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50814268872) and the corresponding push-triggered run 50814258065 were still in progress at the time of this document update. A preceding run, [50813892967](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50813892967), passed all 477 tests with 100.00% line and branch coverage after the coverage target was corrected, but it predates the latest five test additions.
 
-The full Python CI run emitted a coverage warning that `social_dynamics` had been imported before coverage measurement. The selected measured modules still reported 100% line and branch coverage; the warning should be investigated before interpreting the figure as comprehensive repository coverage.
+The full Python CI coverage command now measures `benchmarks.run_baseline` explicitly rather than the entire `benchmarks` package. This prevents the V3-only H0 benchmark from being treated as uncovered V2.0.5 code while preserving the 100% V2.0.5 line/branch coverage gate. The earlier failure was a coverage-scope collision, not a failing test or a defect in V2.0.5.
 
-These durations are CI test-suite execution times, not simulation runtime benchmarks. A separate non-gating benchmark harness has now been added at `implementations/python/benchmarks/benchmark_collective_action_h0.py`; the focused workflow runs it at 100, 1,000 and 5,000 actors (three repetitions) and reports validation/build/summary medians plus peak traced allocation. Results are engineering measurements of the H0 data layer only, not simulation runtime or model-behaviour evidence. The workflow run containing these measurements is pending. No long-horizon or population-scale social simulation experiment has been executed, so no emergent behavioural patterns or empirical validity conclusions can be drawn.
+The H0 benchmark completed at 100, 1,000 and 5,000 actors (three repetitions):
 
-Passing CI does not close the incomplete obligations in section 4. In particular, comprehensive property-based coverage and cross-module read-only isolation tests remain outstanding. The implementation remains a prototype pending review of the representation choices and outstanding contract/test coverage. No local test execution is claimed.
+| Actors | Input records | Validation median | Ledger-build median | Summary median | Peak traced allocation |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 820 | 0.72 ms | 1.43 ms | 0.007 ms | 37,360 bytes |
+| 1,000 | 8,200 | 6.76 ms | 14.91 ms | 0.032 ms | 381,688 bytes |
+| 5,000 | 41,000 | 40.23 ms | 83.40 ms | 0.135 ms | 2,777,440 bytes |
+
+These are deterministic data-layer engineering measurements from the GitHub Actions runner, not simulation runtime benchmarks. They suggest approximately input-proportional validation/build scaling over the measured range; they do not establish asymptotic behaviour or predict whole-simulation performance. No long-horizon or population-scale social simulation experiment has been executed, so no emergent behavioural patterns or empirical validity conclusions can be drawn.
+
+The new isolation test verifies that H0 build/summary operations leave the four exercised existing V3 registries unchanged. This is a focused read-only isolation check, not proof of isolation from every current or future module. Passing CI does not close the remaining obligations in section 4, especially formal status/event consistency, commitment-to-delivery reconciliation, exhaustive property generation and broader integration coverage. The implementation remains a prototype pending review of representation choices and outstanding contract/test coverage. No local test execution is claimed.
 
 ## 6. Non-goals and isolation
 
