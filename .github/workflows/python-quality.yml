@@ -37,6 +37,9 @@ jobs:
         run: python -m pip install -r implementations/python/requirements-dev.txt
       # Explicit allow-list: current V3 modules and their V3 tests only.
       # Add every new V3 Python module/test here when it is introduced.
+      - name: Diagnose remaining import ordering
+        run: |
+          ruff check --select I --fix --diff implementations/python/tests/test_social_groups.py || true
       - name: Lint V3 Python source and tests
         run: |
           ruff check \
