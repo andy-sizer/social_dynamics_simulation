@@ -7,7 +7,7 @@ outcomes, and it does not mutate any simulation registry.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import isfinite
 from typing import Optional, TypeAlias
 
@@ -390,6 +390,8 @@ def validate_scenario(scenario: H0Scenario) -> None:
             raise ValueError("event.actor_ids must be a tuple")
         for actor_id in item.actor_ids:
             _require_reference(actor_id, actors, "event.actor_id")
+        if len(set(item.actor_ids)) != len(item.actor_ids):
+            raise ValueError("event.actor_ids contains duplicates")
         _require_optional_text(item.details, "event.details")
         _require_optional_text(item.provenance, "event.provenance")
 
@@ -438,8 +440,17 @@ def build_h0_ledger(scenario: H0Scenario) -> H0Ledger:
                 key=lambda x: (x.group_id, x.actor_id, x.start_tick, x.membership_id),
             )
         ),
-        claims=tuple(sorted(scenario.claims, key=lambda x: x.claim_id)),
-        episodes=tuple(sorted(scenario.episodes, key=lambda x: x.episode_id)),
+        claims=tuple(
+            replace(
+                item,
+                actor_positions=tuple(sorted(item.actor_positions, key=lambda x: x[0])),
+            )
+            for item in sorted(scenario.claims, key=lambda x: x.claim_id)
+        ),
+        episodes=tuple(
+            replace(item, related_group_ids=tuple(sorted(item.related_group_ids)))
+            for item in sorted(scenario.episodes, key=lambda x: x.episode_id)
+        ),
         participation=tuple(
             sorted(
                 scenario.participation,
@@ -459,7 +470,8 @@ def build_h0_ledger(scenario: H0Scenario) -> H0Ledger:
             )
         ),
         coordination_events=tuple(
-            sorted(
+            replace(item, actor_ids=tuple(sorted(item.actor_ids)))
+            for item in sorted(
                 scenario.coordination_events,
                 key=lambda x: (x.episode_id, x.tick, x.sequence, x.event_id),
             )
