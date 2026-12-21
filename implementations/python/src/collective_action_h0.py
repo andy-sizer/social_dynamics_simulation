@@ -90,6 +90,7 @@ class ContributionInput:
     value: Optional[Numeric] = None
     unit: Optional[str] = None
     provenance: Optional[str] = None
+    commitment_id: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -350,9 +351,19 @@ def validate_scenario(scenario: H0Scenario) -> None:
             _require_tick(item.due_tick, "commitment.due_tick")
         _require_optional_text(item.provenance, "commitment.provenance")
 
+    commitment_by_id = {item.commitment_id: item for item in scenario.commitments}
     for item in scenario.contributions:
         _require_reference(item.episode_id, episodes, "contribution.episode_id")
         _require_reference(item.actor_id, actors, "contribution.actor_id")
+        if item.commitment_id is not None:
+            _require_reference(
+                item.commitment_id, set(commitment_by_id), "contribution.commitment_id"
+            )
+            commitment = commitment_by_id[item.commitment_id]
+            if commitment.episode_id != item.episode_id:
+                raise ValueError("contribution commitment belongs to a different episode")
+            if commitment.actor_id != item.actor_id:
+                raise ValueError("contribution commitment belongs to a different actor")
         _require_id(item.contribution_type, "contribution.type")
         _require_id(item.delivery_status, "contribution.delivery_status")
         _require_tick(item.tick, "contribution.tick")
