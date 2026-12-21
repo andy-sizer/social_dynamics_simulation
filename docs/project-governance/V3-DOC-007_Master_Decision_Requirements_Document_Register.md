@@ -427,6 +427,9 @@ PR #50 remains a draft. CI must be reviewed on the final head commit before merg
 
 ### 16.3 Branch synchronization — PR #51 — 22 December 2026
 
-PR #51, [Sync v3.0.1 into H0 implementation branch](https://github.com/andy-sizer/social_dynamics_simulation/pull/51), has been merged into `v3.0.1-collective-action-h0-implementation` using merge commit `32625e71fc6fe00221395d1d395684f36fef4da9`. The feature branch now contains the current `v3.0.1` integration tip and is reported as 101 commits ahead, zero behind.
+PR #51, [Sync v3.0.1 into H0 implementation branch](https://github.com/andy-sizer/social_dynamics_simulation/pull/51), has been merged into `v3.0.1-collective-action-h0-implementation` using merge commit `32625e71fc6fe00221395d1d395684f36fef4da9`. The feature branch now contains the current `v3.0.1` integration tip and is reported as 104 commits ahead, zero behind.
 
 PR #50 remains open and in draft against `v3.0.1`; it has not been merged. Its head is the PR #51 merge commit. Ruff, repository Python CI and H0 CI were running on that exact head at the time of this update. Promotion remains gated on those results and review of the documented incomplete H0 acceptance obligations. PR #51 completes only branch synchronization; it does not constitute acceptance of the H0 implementation.
+
+
+**Verification refresh, 22 December 2026:** the exact documentation head `105841284413a28a37be066b6a1f800db41fa8a6` passed Ruff (run `50894691613`), H0 CI (run `50894691616`, 75 tests and 95.35% line/branch coverage) and repository Python CI (run `50894691684`, 497 tests and 100% line/branch coverage for the selected V2.0.5 modules). The current branch comparison after three follow-on documentation commits is 104 commits ahead and zero behind `v3.0.1`. PR #50 remains draft and unmerged.
