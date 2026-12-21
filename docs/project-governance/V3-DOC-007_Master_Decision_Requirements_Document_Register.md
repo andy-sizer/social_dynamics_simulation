@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.30 (V3-only Ruff allow-list)  
+**Version:** 0.31 (V3-only Ruff allow-list and workflow syntax correction)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 21 December 2026  
 **Authority:** Project-level control document for V3  
