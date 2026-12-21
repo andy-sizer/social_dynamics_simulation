@@ -5,7 +5,7 @@
 **Implementation branch:** `v3.0.1-collective-action-h0-implementation`  
 **Pull request:** [#50 — Implement deterministic explicit-input collective-action H0](https://github.com/andy-sizer/social_dynamics_simulation/pull/50)  
 **Baseline commit:** `b73fc0b1bdcf5e1f75ff106ff85188f1733de50d` (PR #49 merge)  
-**Latest verified source/test state:** source commit `09b2f9f34be10904f1c86e43004237baf16132a0`; test commit `d1a3e0eaf7e6b23e31fc5ceafba9343f8a3106a2`; subsequent documentation/workflow commits are on the same PR branch.
+**Latest PR head:** `6dbfd776a0bede3b909a7969902840637249caad`; latest source/test and workflow state verified by the three CI runs listed below.
 
 ## 1. Approved scope
 
@@ -50,26 +50,25 @@ These gaps must remain visible; they must not be represented as passing requirem
 
 ## 5. Verification status
 
-Latest H0-specific verification is green at PR head `e2a9d108fd4d390354ce027a20428a0c67b0edff` (the H0 workflow ran against this exact PR merge candidate):
+Latest verification is green for PR head `6dbfd776a0bede3b909a7969902840637249caad` (CI checks the synthetic PR merge candidate `49f0f5a458951dcf6a5a01080159edf0d733bb3d`):
 
-- [V3 Collective Action H0 CI — run 50845524210](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50845524210): Ruff lint/format, focused API/property tests, benchmark and compilation all passed. **66 H0 tests passed** in 4.52 seconds. H0 line/branch coverage is **95.32%** (337 statements, 112 branches; 10 statements and 11 branch paths remain uncovered).
-- [Python Code Quality — run 50845516831](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50845516831): passed.
-- Full [Repository Python CI — run 50845524229](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50845524229): **488 passed** in 26.57 seconds; compilation and coverage-artifact upload passed; the selected V2.0.5 modules retained **100.00% line and branch coverage** (719 statements, 272 branches).
+- [V3 Collective Action H0 CI — run 50870151117](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50870151117): Ruff lint and formatting passed; **73 H0 tests passed** in 3.53 seconds; H0 line/branch coverage is **95.32%** (337 statements, 112 branches; 10 statements and 11 branch paths remain uncovered); benchmark and compilation passed.
+- [Python Code Quality — run 50870150892](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50870150892): passed.
+- [Repository Python CI — run 50870150954](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50870150954): **495 passed** in 31.51 seconds; compilation and coverage-artifact upload passed; selected V2.0.5 modules retained **100.00% line and branch coverage** (719 statements, 272 branches).
 
-The full Python CI coverage command measures `benchmarks.run_baseline` explicitly rather than the entire `benchmarks` package. This prevents the V3-only H0 benchmark from being treated as uncovered V2.0.5 code while preserving the 100% V2.0.5 line/branch coverage gate. The earlier failure was a coverage-scope collision, not a failing test or a defect in V2.0.5.
+The full Python CI coverage command measures `benchmarks.run_baseline` explicitly rather than the entire `benchmarks` package. It preserves the V2.0.5 coverage gate while excluding the separate V3 H0 benchmark from that selected-module calculation. A coverage warning notes that `social_dynamics` was imported before measurement; do not interpret the 100% figure as whole-repository coverage.
 
 The H0 benchmark completed at 100, 1,000 and 5,000 actors (three repetitions):
 
 | Actors | Input records | Validation median | Ledger-build median | Summary median | Peak traced allocation |
 |---:|---:|---:|---:|---:|---:|
-| 100 | 820 | 0.98 ms | 1.95 ms | 0.015 ms | 37,360 bytes |
-| 1,000 | 8,200 | 9.53 ms | 22.74 ms | 0.037 ms | 381,688 bytes |
-| 5,000 | 41,000 | 50.69 ms | 102.68 ms | 0.163 ms | 2,777,440 bytes |
+| 100 | 820 | 0.741 ms | 1.466 ms | 0.007 ms | 37,360 bytes |
+| 1,000 | 8,200 | 7.328 ms | 18.284 ms | 0.043 ms | 381,688 bytes |
+| 5,000 | 41,000 | 38.254 ms | 78.815 ms | 0.135 ms | 2,777,440 bytes |
 
-These are deterministic data-layer engineering measurements from the GitHub Actions runner, not simulation runtime benchmarks. They suggest approximately input-proportional validation/build scaling over the measured range; they do not establish asymptotic behaviour or predict whole-simulation performance. No long-horizon or population-scale social simulation experiment has been executed, so no emergent behavioural patterns or empirical validity conclusions can be drawn.
+These are deterministic data-layer engineering measurements from the GitHub Actions runner, not simulation runtime benchmarks. Validation/build times rise approximately in proportion to input size over this limited range; the 5,000-actor build takes about 54 times the 100-actor build for 50 times as many records. This is a useful scaling sanity check, not an asymptotic claim or a forecast of whole-simulation performance. No long-horizon or population-scale social simulation experiment has been executed, so no emergent behavioural patterns or empirical validity conclusions can be drawn.
 
-The new isolation test verifies that H0 build/summary operations leave the four exercised existing V3 registries unchanged. This is a focused read-only isolation check, not proof of isolation from every current or future module. Passing CI does not close the remaining obligations in section 4, especially formal status/event consistency, quantitative commitment-to-delivery reconciliation, exhaustive property generation and broader integration coverage. The full Repository Python CI passed on the code/test PR head `e2a9d108fd4d390354ce027a20428a0c67b0edff`. A subsequent status-document-only commit does not alter the tested Python source or tests. The implementation remains a prototype pending review of representation choices and outstanding contract/test coverage. The latest source/test commits have been pushed to the PR branch; their CI results must be checked before treating the changes as verified. No local test execution is claimed.
-
+The new focused tests now cover the twelve stipulated synthetic scenarios at function level, but expected-output assertions and cross-scenario consistency still require final audit. The focused registry-isolation test exercises four existing V3 registries; it is not proof of isolation from every current or future module. Passing CI does not close the remaining obligations in section 4, especially formal status/event consistency, quantitative commitment-to-delivery reconciliation, exhaustive property generation and broader integration coverage. Ruff formatting was corrected in commit `e5d36b09cd135dd752d0f02798c3cfbd97ae81aa`; the temporary diagnostic workflow step was removed in final workflow-restoration commit `6dbfd776a0bede3b909a7969902840637249caad`. No local test execution is claimed.
 ## 6. Further synthetic-scenario and property coverage added
 
 Follow-on test commits 0bc6003bc50937be23f73433e7a26eae7998aec3, 8c75136475b68bd38166480239fe2199f8614633 and 078e0f3e809dc32f7bb22e606a54180c7a064116 add:
@@ -83,7 +82,7 @@ Follow-on test commits 0bc6003bc50937be23f73433e7a26eae7998aec3, 8c75136475b68bd
 
 The accepted twelve-scenario matrix now has focused test functions addressing all twelve scenarios. This does not yet mean the full acceptance suite is complete: expected-output assertions and cross-scenario consistency still need a final audit. The test matrix was updated to clarify that episode status/event consistency is deferred until a controlled vocabulary and transition policy are approved.
 
-Ruff formatting diagnostics identified spacing and comprehension-layout differences in the added test file; these have been corrected in test/source commit 04effb2183219d9af9a74086964ab2881a0020bd. The H0 workflow configuration was restored after a temporary formatting-diagnostic step in commit dee84487e43706de80bc6de2b89271dd3964e005. CI for the corrected latest PR head is pending; the historical results in section 5 must not be attributed to these newer tests until the new runs pass.
+Ruff formatting diagnostics identified spacing and comprehension-layout differences in the added test file. These were corrected in commit `e5d36b09cd135dd752d0f02798c3cfbd97ae81aa`; the temporary diagnostic workflow step was removed in commit `6dbfd776a0bede3b909a7969902840637249caad`. All three CI workflows for this latest PR head have now passed; see section 5.
 ## 7. Non-goals and isolation
 
 - No RNG is used.
