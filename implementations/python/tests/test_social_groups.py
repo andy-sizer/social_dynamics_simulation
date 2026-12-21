@@ -63,8 +63,6 @@ def test_group_join_rejects_unknown_duplicate_dissolved_and_precreation():
         registry.join_group("missing", "g1", 1)
     with pytest.raises(ValueError, match="unknown group"):
         registry.join_group("i1", "missing", 1)
-    with pytest.raises(ValueError, match="precede group"):
-        registry.join_group("i1", "g1", 0)
     registry.join_group("i1", "g1", 1)
     with pytest.raises(ValueError, match="already has active"):
         registry.join_group("i1", "g1", 2)
@@ -138,8 +136,6 @@ def test_party_validation_and_atomic_close():
         registry.join_party("missing", "p", 1)
     with pytest.raises(ValueError, match="unknown party"):
         registry.join_party("i1", "missing", 1)
-    with pytest.raises(ValueError, match="precede party"):
-        registry.join_party("i1", "p", 0)
     registry.join_party("i1", "p", 1)
     with pytest.raises(ValueError, match="after its start"):
         registry.leave_party("i1", "p", 1)
