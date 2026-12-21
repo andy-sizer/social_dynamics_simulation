@@ -773,3 +773,17 @@ def test_synthetic_cross_community_participants_keep_existing_affiliations():
     assert {item.actor_id for item in ledger.scenario.participation} == {"a1", "a2"}
     assert groups.group_memberships == before
 
+def test_synthetic_commitment_without_delivery_preserves_promise_only():
+    data = scenario()
+    ledger = build_h0_ledger(
+        replace(
+            data,
+            contributions=(),
+            coordination_events=(),
+            outcomes=(),
+            distributions=(),
+        )
+    )
+    assert ledger.scenario.commitments == data.commitments
+    assert ledger.scenario.contributions == ()
+
