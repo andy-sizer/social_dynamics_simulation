@@ -404,7 +404,7 @@ The interest-group and collective-action research design was integrated into `v3
 
 The next design increment is the explicit-input H0 control representation, documented in `docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md`. H0 supplies organisation, claims, episodes, participation, commitments, contributions, coordination events and outcomes as scenario inputs. It does not infer group formation, mobilisation, participation, leadership, enforcement or success.
 
-The H0 note is a draft proposal only. Its entity boundaries, record categories, event/status vocabulary, time-ordering rules, validation invariants and test fixtures require review. No public API, schema, state machine, behavioural rule or implementation is approved. The next gate is cross-checking the proposed boundaries against existing V3 modules, followed by an API-01 contract and test matrix for user review before coding.
+The H0 design, API contract and test matrix were reviewed and merged by the user in PR #49 (merge commit `b73fc0b1bdcf5e1f75ff106ff85188f1733de50d`). They now authorise implementation of the explicit-input H0 representation only. They do not authorise endogenous mechanisms or institutional/behavioural rules. A first deterministic Python implementation is under review in draft PR #50; its operational conventions and incomplete contract obligations are recorded in `docs/testing/V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md`.
 
 ### 16.1 Controlled working document
 
@@ -413,3 +413,11 @@ The H0 note is a draft proposal only. Its entity boundaries, record categories, 
 | Explicit-Input Collective-Action Baseline H0 Design 001 | docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md | Draft design proposal; no schema, API or implementation approved |
 | Collective-Action H0 API Contract 001 | docs/api-contracts/V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md | Draft API-01 proposal; review required |
 | Collective-Action H0 Test Matrix 001 | docs/testing/V3_COLLECTIVE_ACTION_H0_TEST_MATRIX_001.md | Draft verification plan; no tests executed |
+
+### 16.2 Initial deterministic implementation — PR #50
+
+Draft PR #50, [Implement deterministic explicit-input collective-action H0](https://github.com/andy-sizer/social_dynamics_simulation/pull/50), is open against `v3.0.1` on branch `v3.0.1-collective-action-h0-implementation`. It adds the Python H0 data layer, immutable input records, validation, canonical ledger construction, descriptive summaries, focused tests and a dedicated CI workflow.
+
+The implementation is deliberately a data representation only. It does not infer group formation, mobilisation, participation, coordination, leadership, enforcement or success; it does not create a resource pool or modify existing registries or V1/V2 state. The exact implementation choices and known incomplete test-matrix obligations are documented in `docs/testing/V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md`.
+
+PR #50 remains a draft. CI must be reviewed on the final head commit before merge. Do not treat a successful focused test suite as completion of the full test matrix or as scientific validation.
