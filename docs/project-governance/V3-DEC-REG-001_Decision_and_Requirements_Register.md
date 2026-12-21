@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 1.2  
+**Version:** 1.3  
 **Issue date:** 18 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -54,6 +54,7 @@ The following topics have appeared in planning discussions, but the recovered re
 | V3 group and membership lifecycle rules, including half-open intervals and explicit join/leave events | PROPOSED — prototype contract, 21 Dec 2026 | The Python vertical slice is an engineering probe. Its event ordering and lifecycle constraints require review before becoming scientific rules. |
 | Multiple simultaneous persistent-group memberships | UNRESOLVED | The prototype can represent them; scenario-level social theory and policy remain open. |
 | Automatic group inference, fission and merger mechanisms | DEFERRED / PROPOSED | Not implemented in the first vertical slice. Require separate evidence, operational definitions and explicit approval. |
+| Candidate group-affiliation mechanisms (recurrent association, cooperation, care, collective defence, ecology and kinship as a signal) | PROPOSED research hypotheses, 21 Dec 2026 | Compare alternatives; do not implement or describe any as accepted causal mechanism without separate review and approval. |
 
 ## 4. Required fields for every future entry
 
@@ -76,7 +77,7 @@ If any required provenance field is unavailable, record `UNVERIFIED` and leave t
 
 | Version | Date | Change |
 |---|---|---|
-| 1.2 | 21 Dec 2026 | Records the V3 group/party conceptual model and lifecycle rules as proposals, explicitly leaves concurrent group-membership policy unresolved, and records automatic inference/fission/merger as deferred. No new scientific decision is marked confirmed. |
+| 1.3 | 21 Dec 2026 | Adds candidate group-affiliation mechanisms as research hypotheses only; no causal mechanism is approved. |\n| 1.2 | 21 Dec 2026 | Records the V3 group/party conceptual model and lifecycle rules as proposals, explicitly leaves concurrent group-membership policy unresolved, and records automatic inference/fission/merger as deferred. No new scientific decision is marked confirmed. |
 | 1.1 | 18 Dec 2026 | Adds confirmed project-wide decision PROJ-REPO-001 for the GitHub multi-implementation repository architecture. |
 | 1.0 | 18 Dec 2026 | First Library-published authoritative ledger. Carries forward confirmed decisions and requirements supported by recovered project records; explicitly quarantines unverified or merely proposed topics. |
 
