@@ -1,11 +1,11 @@
 """API and invariant tests for the provisional V3 group registry."""
 from dataclasses import FrozenInstanceError
 
-from hypothesis import given, strategies as st
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from social_groups import GroupRegistry
-
 
 
 def populated():
