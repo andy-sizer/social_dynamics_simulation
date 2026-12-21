@@ -95,7 +95,7 @@ These are candidate rules, not accepted demographic mechanisms.
 7. Party membership does not create group membership.
 8. Leaving a group does not erase history.
 9. Invalid operations are side-effect free.
-10. Derived group size equals the count of active membership intervals at the queried tick.
+10. Derived group size equals the count of active membership intervals at the queried tick.\n11. Registry event ticks are globally non-decreasing; sequence numbers strictly increase, and same-tick events retain deterministic call order.\n12. Public entity, membership and event records are immutable snapshots; state transitions replace stored records rather than exposing mutable internal state.
 
 ## 9. Scientific review questions
 
