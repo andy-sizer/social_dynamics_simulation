@@ -127,7 +127,11 @@ class AffiliationExperiment:
         return tuple(self._observations)
 
     def record_opportunity(self, first: str, second: str, tick: int) -> None:
-        self._opportunities.append(EncounterOpportunity(_pair(first, second), _tick(tick)))
+        pair = _pair(first, second)
+        tick = _tick(tick)
+        if any(item.pair == pair and item.tick == tick for item in self._opportunities):
+            raise ValueError("duplicate opportunity for this pair and tick")
+        self._opportunities.append(EncounterOpportunity(pair, tick))
 
     def record_association(self, first: str, second: str, tick: int,
                            associated: bool = True) -> None:
@@ -138,6 +142,8 @@ class AffiliationExperiment:
         if not any(item.pair == pair and item.tick == tick
                    for item in self._opportunities):
             raise ValueError("association observation requires a matching opportunity")
+        if any(item.pair == pair and item.tick == tick for item in self._observations):
+            raise ValueError("only one association observation is allowed per opportunity")
         self._observations.append(AssociationObservation(pair, tick, associated))
 
     def evidence(self) -> tuple[PairEvidence, ...]:
