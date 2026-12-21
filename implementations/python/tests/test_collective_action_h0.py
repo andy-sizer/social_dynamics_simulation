@@ -335,7 +335,9 @@ def test_validation_failure_returns_no_ledger_and_does_not_mutate_input():
 
 
 def test_wrong_record_type_is_rejected_with_field_name():
-    with pytest.raises(ValueError, match="interest_groups contains an invalid record type"):
+    with pytest.raises(
+        ValueError, match="interest_groups contains an invalid record type"
+    ):
         validate_scenario(H0Scenario(interest_groups=("not-a-record",)))
 
 
@@ -369,7 +371,9 @@ def test_distinct_contribution_units_are_preserved_without_aggregation():
         value=3,
         unit="kg",
     )
-    ledger = build_h0_ledger(replace(data, contributions=(data.contributions[0], second)))
+    ledger = build_h0_ledger(
+        replace(data, contributions=(data.contributions[0], second))
+    )
     assert {(item.value, item.unit) for item in ledger.scenario.contributions} == {
         (2, "hours"),
         (3, "kg"),
