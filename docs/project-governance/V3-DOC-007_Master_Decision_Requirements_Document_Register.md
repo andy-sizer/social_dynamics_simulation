@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.9 (candidate affiliation hypotheses added)  
+**Version:** 0.10 (latest PR-head CI verification recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 18 December 2026  
 **Authority:** Project-level control document for V3  
@@ -146,6 +146,7 @@ The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, r
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10 | 21 Dec 2026 | Records successful V3 and repository Python CI runs on the latest PR head 37dcd7287de521c70c23528223e249181164e454; PR #41 remains draft and unmerged. |
 | 0.9 | 21 Dec 2026 | Adds the candidate group-affiliation mechanism hypotheses document to the controlled V3 research workstream; all candidate mechanisms remain unapproved. |
 | 0.8 | 21 Dec 2026 | Adds the API-01 applicability mapping, clarifies that resource accounting and seeded reproducibility are not applicable to the deterministic registry, and records registry-local membership episode IDs and event provenance. |
 | 0.7 | 21 Dec 2026 | Records the first successful V3 prototype validation checkpoint: 22 tests, 100% line and branch coverage for the prototype modules, compile checks, and successful deterministic example execution at the documented commit. |
@@ -209,3 +210,14 @@ This is engineering verification of the current data-layer prototype only. It is
 The draft contract now maps API-01 obligations explicitly. Input validation, outputs, state transitions, error behaviour and event recording are implemented and tested. Resource accounting and seeded reproducibility are marked not applicable because this deterministic registry has no resource transactions or RNG; any later addition must extend the contract and tests. Setup-time individual registration is not represented as a birth event.
 
 Group-membership and party-membership episodes have separate monotonic integer IDs within a registry instance. Join/leave events retain those IDs, and diagnostics preserve the episode identity and observation interval. These are registry-local IDs; globally persistent identity across saved runs remains a later persistence design question.
+
+
+### 14.6 Latest PR-head verification — 21 December 2026
+
+The latest draft PR head at this checkpoint is 37dcd7287de521c70c23528223e249181164e454. Both workflows completed successfully on that exact head:
+- V3 Python Prototype CI run 50721905305 — success.
+- Repository Python CI run 50721905336 — success, including the existing V2 Python suite.
+
+The latest completed V3 code validation remains code revision 1110268df7203d1dd33d2f876958f744fe68fe5c: 22 tests passed, 100% line and branch coverage for the two prototype modules, compilation passed, and the deterministic example ran successfully. The intervening commits to the verified PR head are documentation/register changes.
+
+PR #41 remains open, draft, mergeable and unmerged. These checks verify the current engineering prototype and repository regression gate; they do not approve the scientific proposals or constitute empirical validation.
