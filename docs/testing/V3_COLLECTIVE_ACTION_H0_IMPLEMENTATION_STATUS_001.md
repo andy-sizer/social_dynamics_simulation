@@ -18,8 +18,10 @@ PR #49 was reviewed and merged by the user. The merged H0 design, API contract a
 - Validation of identifiers, uniqueness, references, non-negative integer ticks, half-open intervals, finite numeric values, typed quantities and event sequence uniqueness.
 - Immutable ledger construction with canonical ordering.
 - Deterministic descriptive summary counts and explicit missing-distribution coverage counts.
-- Focused unit/API and Hypothesis property tests.
-- Dedicated GitHub Actions workflow for Ruff, focused tests, branch coverage and compilation.\n- Non-gating deterministic scale benchmark for validation, ledger construction, summary generation and peak traced Python allocation at configurable actor counts.
+- Focused unit/API and Hypothesis property tests, including generated checks for unknown actor references, duplicate same-tick event sequences, typed contribution values/units, and explicit distribution values.
+- A cross-module isolation test snapshots the existing group/party, relationship, interaction-evidence and observation-evidence registries before and after H0 ledger construction and summary generation; it verifies that those registries remain unchanged.
+- Dedicated GitHub Actions workflow for Ruff, focused tests, branch coverage and compilation.
+- Non-gating deterministic scale benchmark for validation, ledger construction, summary generation and peak traced Python allocation at configurable actor counts.
 
 ## 3. Representation choices made explicit for review
 
