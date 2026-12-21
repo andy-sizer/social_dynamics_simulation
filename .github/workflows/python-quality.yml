@@ -82,4 +82,4 @@ jobs:
             echo "No V3 Python files changed; skipping formatting check."
             exit 0
           fi
-          ruff format --check --diff "${files[@]}"
+          ruff format --check "${files[@]}"
