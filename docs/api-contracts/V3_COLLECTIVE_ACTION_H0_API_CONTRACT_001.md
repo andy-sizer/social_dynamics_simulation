@@ -92,6 +92,7 @@ The exact status vocabulary and transition constraints remain open. The contract
 - Validation and summaries are deterministic for identical input.
 - No random-number generator is accepted or used by H0.
 - Input objects are not mutated.
+- Every public `H0Ledger` construction path validates its scenario and stores a detached, canonically ordered snapshot; direct construction must not bypass validation or ordering.
 - The immutable ledger is not affected by later caller mutation of input containers.
 - Invalid construction leaves no externally visible partial ledger.
 - Output ordering is explicitly defined for every collection.
