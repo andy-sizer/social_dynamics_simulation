@@ -102,8 +102,8 @@ def membership_durations(
     for item in registry.group_memberships:
         if item.group_id != group_id:
             continue
-        end = item.end_tick if item.end_tick is not None else through_tick
-        if through_tick < item.start_tick or end < item.start_tick:
+        if through_tick < item.start_tick:
             raise ValueError("observation tick precedes a membership start")
+        end = min(item.end_tick, through_tick) if item.end_tick is not None else through_tick
         durations.append((item.individual_id, end - item.start_tick))
     return tuple(durations)
