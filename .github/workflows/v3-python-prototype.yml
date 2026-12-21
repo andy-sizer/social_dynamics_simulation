@@ -35,7 +35,7 @@ jobs:
         env:
           PYTHONPATH: implementations/python/src
         run: |
-          python -m pytest -q --cov=social_groups --cov=social_group_diagnostics --cov-branch --cov-report=term-missing implementations/python/tests/test_social_groups.py implementations/python/tests/test_social_group_diagnostics.py
+          python -m pytest -q --cov=social_groups --cov=social_group_diagnostics --cov-branch --cov-fail-under=100 --cov-report=term-missing implementations/python/tests/test_social_groups.py implementations/python/tests/test_social_group_diagnostics.py
       - name: Compile prototype and tests
         run: |
           python -m compileall -q implementations/python/src/social_groups.py implementations/python/src/social_group_diagnostics.py
