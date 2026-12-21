@@ -653,3 +653,90 @@ def test_property_explicit_zero_distribution_is_not_missing_or_unknown(value):
     assert stored.value == value
     assert stored.status == "OBSERVED"
     assert summarise_h0(ledger).episodes_without_distribution_records == 1
+
+def test_synthetic_persistent_interest_group_can_exist_without_action():
+    data = scenario()
+    group_only = replace(
+        data,
+        episodes=(),
+        participation=(),
+        commitments=(),
+        contributions=(),
+        coordination_events=(),
+        outcomes=(),
+        distributions=(),
+    )
+    ledger = build_h0_ledger(group_only)
+    assert len(ledger.scenario.interest_groups) == 1
+    assert ledger.scenario.episodes == ()
+
+
+def test_synthetic_partial_delivery_preserves_promise_and_actual_separately():
+    data = scenario()
+    linked = replace(data.contributions[0], commitment_id="k1")
+    ledger = build_h0_ledger(replace(data, contributions=(linked,)))
+    commitment = ledger.scenario.commitments[0]
+    contribution = ledger.scenario.contributions[0]
+    assert commitment.expected_value == 4
+    assert contribution.value == 2
+    assert contribution.delivery_status == "PARTIAL"
+    assert contribution.commitment_id == commitment.commitment_id
+
+
+def test_synthetic_success_and_unequal_distribution_are_separate_records():
+    data = scenario()
+    first = replace(
+        data.distributions[0],
+        distribution_id="dist-a1",
+        stakeholder_id="a1",
+        status="OBSERVED",
+        value=1,
+        unit="shares",
+    )
+    second = replace(
+        data.distributions[0],
+        distribution_id="dist-a2",
+        stakeholder_id="a2",
+        status="OBSERVED",
+        value=3,
+        unit="shares",
+    )
+    ledger = build_h0_ledger(
+        replace(data, distributions=(first, second))
+    )
+    assert ledger.scenario.outcomes[0].outcome_status == "SUCCESS"
+    assert {item.stakeholder_id: item.value for item in ledger.scenario.distributions} == {
+        "a1": 1,
+        "a2": 3,
+    }
+
+
+def test_synthetic_overlapping_groups_and_conflicting_claims_are_preserved():
+    data = scenario()
+    second_group = InterestGroupInput("g2", "overlapping interest")
+    second_membership = InterestMembershipInput("m2", "g2", "a1", 2, 6)
+    first_claim = replace(
+        data.claims[0],
+        actor_positions=(("a1", "support"),),
+    )
+    second_claim = InterestClaimInput(
+        "c2",
+        "g2",
+        "competing allocation",
+        0,
+        actor_positions=(("a1", "oppose"),),
+    )
+    ledger = build_h0_ledger(
+        replace(
+            data,
+            interest_groups=data.interest_groups + (second_group,),
+            memberships=data.memberships + (second_membership,),
+            claims=(first_claim, second_claim),
+        )
+    )
+    assert {item.group_id for item in ledger.scenario.memberships} == {"g1", "g2"}
+    assert {item.description for item in ledger.scenario.claims} == {
+        "water access",
+        "competing allocation",
+    }
+
