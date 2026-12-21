@@ -22,15 +22,15 @@
 
 ## 2. Data and temporal guarantees
 
-- IDs are caller-supplied non-empty strings in the prototype; production ID generation remains open.
+- Individual, group and party IDs are caller-supplied non-empty strings. Membership episodes receive monotonic integer IDs in separate group-membership and party-membership namespaces. Production/global ID strategy remains open.
 - Model time is a non-negative integer tick; booleans are invalid despite Python's bool/int relationship.
 - Intervals are half-open [start_tick, end_tick); null end denotes active.
 - Multiple concurrent affiliations to different groups are representable.
 - Duplicate active affiliation to the same group is rejected.
 - Party and group membership are independent.
 - Member query returns a deterministic sorted tuple.
-- Events are append-only and sequenced. Failed calls leave records and events unchanged.
-- The registry has no RNG and no hidden stochastic behaviour; seeded reproducibility belongs to simulation orchestration.
+- Events are append-only and sequenced. Join/leave events carry the stable membership episode ID. Failed calls leave records, ID counters and events unchanged.
+- add_individual is setup-time registration, not a simulated birth/entry event; it has no tick argument and emits no event. Demographic event semantics are deferred.\n- The registry has no RNG and no hidden stochastic behaviour; seeded reproducibility belongs to simulation orchestration.
 
 ## 3. Event contract
 
@@ -60,6 +60,6 @@ Module: implementations/python/src/social_group_diagnostics.py
 | group_size_series(registry, group_id, ticks) | Return tick/count pairs in caller-supplied order using authoritative membership intervals. |
 | party_members_at(registry, party_id, tick) | Return sorted active party participants. |
 | party_affiliation_profile(registry, party_id, tick) | Return participant affiliations, outsiders, shared-group pairs, separate-group pairs and outsider pairs. |
-| membership_durations(registry, group_id, through_tick) | Return person, membership start, observed end and duration for each episode; censor active intervals and clip closed intervals to the observation horizon. |
+| membership_durations(registry, group_id, through_tick) | Return membership ID, person, membership start, observed end and duration for each episode; censor active intervals and clip closed intervals to the observation horizon. |
 
 Diagnostics are descriptive summaries of recorded state, not inferred social affiliation or validated scientific indicators. Their category definitions and interpretation require scientific review. The synthetic fission-fusion schedule is a representational test only.
