@@ -361,7 +361,9 @@ def validate_scenario(scenario: H0Scenario) -> None:
             )
             commitment = commitment_by_id[item.commitment_id]
             if commitment.episode_id != item.episode_id:
-                raise ValueError("contribution commitment belongs to a different episode")
+                raise ValueError(
+                    "contribution commitment belongs to a different episode"
+                )
             if commitment.actor_id != item.actor_id:
                 raise ValueError("contribution commitment belongs to a different actor")
         _require_id(item.contribution_type, "contribution.type")
