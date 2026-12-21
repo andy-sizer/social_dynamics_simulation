@@ -83,6 +83,8 @@ def test_group_leave_rejects_missing_and_nonpositive_interval():
 
 def test_group_dissolution_requires_empty_and_is_historical():
     registry = populated()
+    with pytest.raises(ValueError, match="unknown group"):
+        registry.dissolve_group("missing", 0)
     registry.join_group("i1", "g1", 1)
     with pytest.raises(ValueError, match="active members"):
         registry.dissolve_group("g1", 2)
