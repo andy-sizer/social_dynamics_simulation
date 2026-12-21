@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.6 (V3 group-foundation workstream initiated)  
+**Version:** 0.7 (prototype validation checkpoint recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 18 December 2026  
 **Authority:** Project-level control document for V3  
@@ -146,7 +146,7 @@ The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, r
 
 | Version | Date | Change |
 |---|---|---|
-| 0.6 | 21 Dec 2026 | Records the Phase 1 group-foundation workstream, draft conceptual/lifecycle/API/test documents, and early Python prototype/diagnostics in draft PR #41. These are working proposals, not newly accepted scientific decisions. |
+| 0.7 | 21 Dec 2026 | Records the first successful V3 prototype validation checkpoint: 22 tests, 100% line and branch coverage for the prototype modules, compile checks, and successful deterministic example execution at the documented commit. |\n| 0.6 | 21 Dec 2026 | Records the Phase 1 group-foundation workstream, draft conceptual/lifecycle/API/test documents, and early Python prototype/diagnostics in draft PR #41. These are working proposals, not newly accepted scientific decisions. |
 | 0.5 | 18 Dec 2026 | Records confirmed project-wide repository architecture decision PROJ-REPO-001 and cross-reference to the authoritative standalone design document. |
 | 0.4 | 18 Dec 2026 | First Library-published controlled reconstruction. Establishes source-of-truth rules, confirmed requirements, document map, change-control and end-of-discussion publication gate. Prior v0.3 was an unpublished working draft and is not represented as approved. |
 
@@ -187,3 +187,14 @@ The prototype is a design probe. It does not infer affiliation, implement fissio
 Draft PR #41 targets main. The conceptual schema, lifecycle rules, multiple-membership policy, and diagnostic interpretation remain subject to review. No new scientific decisions are marked CONFIRMED by this workstream. The decision ledger records the conceptual model and lifecycle as PROPOSED, simultaneous membership policy as UNRESOLVED, and automatic group inference/fission/merger as DEFERRED.
 
 CI/test execution evidence must be recorded against the exact commit reviewed; draft status and successful engineering tests do not constitute scientific validation or approval to merge.
+
+
+### 14.4 Engineering validation checkpoint — 21 December 2026
+
+At commit a347375b7310fe6651c1c825dcf74f180868123d, the V3 Python Prototype CI workflow completed successfully:
+- 22 tests passed.
+- Both prototype modules achieved 100% line and branch coverage.
+- Source, tests and example compiled successfully.
+- The deterministic example probe executed successfully.
+
+This is engineering verification of the current data-layer prototype only. It is not scientific validation and does not make the draft entity model or lifecycle semantics accepted decisions. PR #41 remains a draft review item. The separate repository Python CI for the existing V2 modules is being monitored independently; V2.0.6 source and scientific rules remain unchanged.
