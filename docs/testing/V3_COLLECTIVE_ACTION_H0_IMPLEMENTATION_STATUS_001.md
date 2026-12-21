@@ -5,7 +5,7 @@
 **Implementation branch:** `v3.0.1-collective-action-h0-implementation`  
 **Pull request:** [#50 — Implement deterministic explicit-input collective-action H0](https://github.com/andy-sizer/social_dynamics_simulation/pull/50)  
 **Baseline commit:** `b73fc0b1bdcf5e1f75ff106ff85188f1733de50d` (PR #49 merge)  
-**Latest verified implementation commit:** `734f5c5dd9b4227136817a82671fc1fff3a1a5ae`
+**Latest verified implementation commit:** `1f81c2038ef99d96fe67621abbde68b4601abe73`
 
 ## 1. Approved scope
 
@@ -48,15 +48,17 @@ These gaps must remain visible; they must not be represented as passing requirem
 
 ## 5. Verification status
 
-All three GitHub Actions workflows completed successfully on the latest implementation commit `734f5c5dd9b4227136817a82671fc1fff3a1a5ae`:
+All three GitHub Actions workflows completed successfully for PR #50 at head commit `1f81c2038ef99d96fe67621abbde68b4601abe73`:
 
-- [Repository Python CI — run 50776160902](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50776160902): tests and Python compilation completed successfully.
-- [Python Code Quality — run 50776160921](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50776160921): Ruff lint and formatting checks passed.
-- [V3 Collective Action H0 CI — run 50776161662](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50776161662): focused H0 lint/format, API and property tests, and compilation passed.
+- [Repository Python CI — run 50789361640](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50789361640): **477 passed** in 33.42 seconds; Python compilation passed. The selected V2.0.5 modules reported 100.00% line and 100.00% branch coverage (719 statements, 272 branches). This is coverage of the listed modules, not a claim about the whole repository or H0.
+- [Python Code Quality — run 50789361496](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50789361496): Ruff lint and formatting checks passed.
+- [V3 Collective Action H0 CI — run 50789361487](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50789361487): focused H0 lint/format, API and property tests, and compilation passed. **55 H0 tests passed** in 3.48 seconds; H0 line/branch coverage was **94.47%** (328 statements, 106 branches; 11 statements and 11 branch paths not covered).
 
-The current workflow results establish a clean automated run for the PR head. The earlier focused run on commit `cf0958aaed9461fdc1124523f9ccca897e844c59` recorded 52 tests and 94.60% combined line/branch coverage; those numerical coverage figures are historical and are not asserted for the current head. No local test execution is claimed.
+The full Python CI run emitted a coverage warning that `social_dynamics` had been imported before coverage measurement. The selected measured modules still reported 100% line and branch coverage; the warning should be investigated before interpreting the figure as comprehensive repository coverage.
 
-Passing CI does not close the incomplete obligations in section 4. The implementation remains a prototype pending review of the representation choices and the outstanding contract/test coverage.
+These durations are CI test-suite execution times, not simulation runtime benchmarks. The workflows did not execute long-horizon or population-scale social simulation experiments and therefore provide no evidence about model performance, emergent behavioural patterns, or empirical validity.
+
+Passing CI does not close the incomplete obligations in section 4. In particular, comprehensive property-based coverage and cross-module read-only isolation tests remain outstanding. The implementation remains a prototype pending review of the representation choices and outstanding contract/test coverage. No local test execution is claimed.
 
 ## 6. Non-goals and isolation
 
