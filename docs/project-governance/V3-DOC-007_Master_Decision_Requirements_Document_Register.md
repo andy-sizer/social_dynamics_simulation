@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.22 (Phase 2 party-schedule slice verified by focused CI)  
+**Version:** 0.23 (typed interaction evidence layer added; verification pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 18 December 2026  
 **Authority:** Project-level control document for V3  
@@ -298,3 +298,12 @@ The verified Phase 1 test inventory is 55 tests: 22 registry/diagnostics, 21 aff
 Added `docs/research-direction/V3_PHASE_2_MULTI_INDIVIDUAL_NETWORK_WORKPLAN_001.md` on branch `v3/phase-2-multi-individual-network-design` (draft PR #42, stacked on Phase 1 PR #41). The workplan defines five multi-individual synthetic archetypes: persistent community with changing parties; sparse party participation and time alone; cross-group and outsider party participation; persistent affiliation with rare party overlap; and repeated party co-participation without persistent group membership.
 
 The document specifies event semantics, candidate descriptive diagnostics, API/test/CI expectations, review gates and interpretation safeguards. An initial executable slice is committed: five deterministic multi-individual group/party schedule fixtures, party-size/presence/roster-turnover diagnostics, API-04, expanded test-matrix rows and an updated V3 prototype CI workflow. The focused workflow passed on code/test head `00d0b34f4047cfbc8847304fdadac4785df70020` (push run `50725157706`; PR run `50725164869`); subsequent head `dca3e8d7a3cb4fd3f121a49ac74764f7dde7c68f` contains documentation/register changes only. The workflow enforces 100% line and branch coverage across the four registry/diagnostic/fixture modules. This is a party-schedule slice, not a general social-tie network or empirical/scientific affiliation mechanism. Phase 1 PR #41 remains draft/unmerged; PR #42 is also draft/unmerged and depends on it. V2.0.6 remains unchanged.
+
+
+## 14.16 Typed interaction evidence — 21 December 2026
+
+Added API-05, a deterministic append-only dyadic interaction evidence ledger, design note, test matrix and dedicated CI workflow on the Phase 2 branch. The ledger records complete/partial observation windows and directed events in five separate codebook categories: cooperation, care, conflict, avoidance and neutral association. It preserves event direction while supporting descriptive undirected pair/type counts.
+
+**Interpretation limits:** missing windows, partial windows and complete windows without coded events are distinct. A complete empty window means only that no event in the current codebook was recorded during that observation window. It does not mean no relationship exists. Events do not create or modify social groups, memberships or parties. No tie-strength score, affiliation inference, species calibration, causal mechanism, sampling-effort correction or observer-reliability model is accepted.
+
+The implementation and focused CI remain pending verification. PR #42 remains draft and unmerged; PR #41 remains a separate draft dependency. V2.0.6 is unchanged.

@@ -185,3 +185,29 @@ Planned deliverables:
 - post-test status snapshot.
 
 **Implementation update — 21 December 2026:** An initial executable party-schedule slice has now been added on the Phase 2 branch: five deterministic multi-individual registry fixtures, party-size/presence/roster-turnover diagnostics, an API-04 contract, test-matrix rows, and an expanded V3 prototype CI workflow. The focused GitHub Actions run is pending on the current branch head. This first slice exercises group/party separation and party-roster dynamics; it does not yet implement a general social-tie network, interaction-event evidence, automatic affiliation inference, fission/merger, or any species-calibrated mechanism. Phase 1 PR #41 remains a separate draft dependency and must not be merged without the user's review/approval.
+
+
+## 11. Typed interaction evidence — next executable increment
+
+The party-schedule prototype is not a social-network model. The next increment therefore introduces a separate observation/event ledger without changing the group registry or party schedule APIs.
+
+### 11.1 Required distinctions
+
+- An **observation window** records that a dyad was observed at a tick and whether coverage was complete or partial.
+- An **interaction event** records a directed actor-to-target event, time and typed category.
+- A **relationship** remains a temporally extended construct and is not inferred by this increment.
+- **Community membership** and **party participation** remain independent state histories.
+
+### 11.2 Initial codebook
+
+Cooperation, care, conflict, avoidance and neutral association are separate event types. They are not collapsed into positive/negative valence or a single sociality score. Categories may overlap in real behaviour; the initial API permits multiple types per dyad/tick.
+
+### 11.3 Missingness and completeness
+
+No observation window means missing observation. A partial window without a coded event is unknown. A complete window without a coded event means only that no event from the current codebook was recorded in that window. It is not evidence that the dyad has no relationship.
+
+### 11.4 Deliverables
+
+API-05 contract, deterministic ledger implementation, focused unit/API tests, separate CI workflow, design note and test matrix. Verification must report coverage and any limitations. Observer identity, sampling effort, reliability, contextual subtypes, temporal decay and inferential relationship models are deferred to later scientific review.
+
+**Implementation status — 21 December 2026:** API-05 and its initial Python implementation/tests/workflow have been authored on the Phase 2 branch. CI is pending. No scientific affiliation or relationship-strength mechanism is accepted.
