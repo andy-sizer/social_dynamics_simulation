@@ -88,7 +88,7 @@ Implementation: implementations/python/src/social_affiliation_experiments.py
 | AFF-UT-006 | Unit/API | Negative association at matching opportunity | explicit non-association retained |
 | AFF-UT-007 | Unit/API | Association without same-pair/same-tick opportunity | ValueError |
 | AFF-UT-008 | Unit/API | Non-boolean association value | ValueError |
-| AFF-UT-009 | Unit/API | Evidence summary | association count/rate use opportunity denominator |
+| AFF-UT-009 | Unit/API | Evidence summary | association rate uses observed opportunities only; coverage reports observation_count / opportunity_count |
 | AFF-UT-010 | Policy | H0 explicit-membership baseline | never infers affiliation |
 | AFF-UT-011 | Policy | H1 recurrent association below opportunity minimum | ineligible; score zero |
 | AFF-UT-012 | Policy | H1 threshold met | candidate dyadic evidence only |
@@ -106,6 +106,12 @@ The focused V3 Affiliation Experiment CI runs the module tests, enforces 100% li
 | AFF-UT-017 | Unit/API | Invalid threshold type | ValueError rather than leaked TypeError |
 
  
+| AFF-UT-018 | Unit/API | Missing opportunities in a dyad | excluded from association-rate denominator; included in opportunity_count |
+| AFF-UT-019 | Unit/API | Mixed observed positive/negative and missing opportunities | rate uses only explicit observations; coverage exposes missingness |
+| AFF-UT-020 | Unit/API | Zero observed opportunities | association_rate is None; observation_coverage is 0.0 |
+| AFF-UT-021 | Policy | Many opportunities but fewer than minimum observed opportunities | H1 remains ineligible; missingness cannot satisfy evidence minimum |
+| AFF-UT-022 | Policy | Zero observations | no candidate; rationale identifies missing evidence, not negative association |
+
 ## Synthetic affiliation counterexamples
 
 Implementation: implementations/python/src/social_affiliation_scenarios.py

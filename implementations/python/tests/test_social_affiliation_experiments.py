@@ -18,22 +18,49 @@ def populated():
     return experiment
 
 
-def test_pair_order_is_normalised_and_evidence_is_opportunity_adjusted():
+def test_pair_order_is_normalised_and_evidence_is_observation_adjusted():
     evidence = populated().evidence()
     assert evidence[0].pair == ("a", "b")
     assert evidence[0].opportunity_count == 4
+    assert evidence[0].observation_count == 4
     assert evidence[0].association_count == 3
     assert evidence[0].association_rate == 0.75
+    assert evidence[0].observation_coverage == 1.0
     assert evidence[1].pair == ("a", "c")
     assert evidence[1].association_rate == 1.0
 
 
-def test_non_association_is_recorded_as_an_observation():
+def test_non_association_is_an_explicit_negative_observation():
     experiment = AffiliationExperiment()
     experiment.record_opportunity("a", "b", 0)
     experiment.record_association("a", "b", 0, False)
-    assert experiment.evidence()[0].association_rate == 0.0
+    item = experiment.evidence()[0]
+    assert item.association_rate == 0.0
+    assert item.observation_count == 1
     assert len(experiment.observations) == 1
+
+
+def test_missing_observations_are_excluded_from_rate_and_reported_in_coverage():
+    experiment = AffiliationExperiment()
+    for tick in range(4):
+        experiment.record_opportunity("a", "b", tick)
+    experiment.record_association("a", "b", 0, True)
+    experiment.record_association("a", "b", 2, False)
+    item = experiment.evidence()[0]
+    assert item.opportunity_count == 4
+    assert item.observation_count == 2
+    assert item.association_count == 1
+    assert item.association_rate == 0.5
+    assert item.observation_coverage == 0.5
+
+
+def test_zero_observations_produce_undefined_rate_and_zero_coverage():
+    experiment = AffiliationExperiment()
+    experiment.record_opportunity("a", "b", 0)
+    item = experiment.evidence()[0]
+    assert item.association_rate is None
+    assert item.observation_count == 0
+    assert item.observation_coverage == 0.0
 
 
 def test_association_requires_same_pair_and_tick_opportunity():
@@ -70,7 +97,7 @@ def test_baseline_does_not_infer_affiliation():
     assert all(not item.candidate and item.score == 0.0 for item in result[0][1])
 
 
-def test_recurrent_policy_requires_minimum_opportunities():
+def test_recurrent_policy_requires_minimum_observed_opportunities():
     experiment = populated()
     policy = RecurrentAssociationPolicy(minimum_opportunities=3, candidate_threshold=0.6)
     assessments = dict(experiment.compare((policy,)))[policy.name]
@@ -80,11 +107,34 @@ def test_recurrent_policy_requires_minimum_opportunities():
     assert assessments[1].score == 0.0
 
 
+def test_missing_observations_cannot_create_a_candidate():
+    experiment = AffiliationExperiment()
+    for tick in range(5):
+        experiment.record_opportunity("a", "b", tick)
+    experiment.record_association("a", "b", 0, True)
+    policy = RecurrentAssociationPolicy(minimum_opportunities=3)
+    assessment = experiment.compare((policy,))[0][1][0]
+    assert assessment.candidate is False
+    assert assessment.score == 0.0
+    assert "Insufficient observed" in assessment.rationale
+
+
+def test_zero_observations_are_not_classified_as_zero_association():
+    experiment = AffiliationExperiment()
+    experiment.record_opportunity("a", "b", 0)
+    policy = RecurrentAssociationPolicy(minimum_opportunities=1)
+    assessment = experiment.compare((policy,))[0][1][0]
+    assert assessment.candidate is False
+    assert assessment.score == 0.0
+    assert "missing data are not negative" in assessment.rationale
+
+
 @pytest.mark.parametrize("kwargs", [
     {"minimum_opportunities": 0},
     {"minimum_opportunities": True},
     {"candidate_threshold": -0.1},
     {"candidate_threshold": 1.1},
+    {"candidate_threshold": "0.5"},
 ])
 def test_policy_configuration_validation(kwargs):
     with pytest.raises(ValueError):
@@ -112,7 +162,7 @@ def test_event_ledgers_expose_immutable_tuple_snapshots():
     assert len(experiment.opportunities) == 1
     assert len(experiment.observations) == 1
 
- 
+
 def test_duplicate_opportunity_for_pair_and_tick_rejected():
     experiment = AffiliationExperiment()
     experiment.record_opportunity("a", "b", 1)
@@ -126,8 +176,3 @@ def test_duplicate_association_observation_for_opportunity_rejected():
     experiment.record_association("a", "b", 1)
     with pytest.raises(ValueError):
         experiment.record_association("b", "a", 1, False)
-
-
-def test_invalid_threshold_type_rejected():
-    with pytest.raises(ValueError):
-        RecurrentAssociationPolicy(candidate_threshold="0.5")

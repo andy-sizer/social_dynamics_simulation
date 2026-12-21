@@ -1,8 +1,7 @@
 """Experimental evidence ledger and replaceable affiliation policies.
 
-This module deliberately stops before changing persistent group membership.
-Encounter opportunity and observed association are recorded separately.
-Policy scores are hypotheses for comparison, not validated social facts.
+Encounter opportunities and observed associations are distinct. Missing
+observations are never silently treated as negative evidence.
 """
 from __future__ import annotations
 
@@ -44,8 +43,10 @@ class AssociationObservation:
 class PairEvidence:
     pair: Pair
     opportunity_count: int
+    observation_count: int
     association_count: int
-    association_rate: float
+    association_rate: float | None
+    observation_coverage: float
 
 
 @dataclass(frozen=True)
@@ -76,12 +77,13 @@ class ExplicitMembershipBaseline:
 
 
 class RecurrentAssociationPolicy:
-    """H1 screening candidate using association conditional on opportunity.
+    """H1 screening candidate using association conditional on observation.
 
-    This deliberately simple ratio is a probe, not a calibrated probability.
-    It does not account for sampling bias, directionality, time decay, or
-    alternative forms of interaction.
+    minimum_opportunities is retained as the public parameter name for
+    compatibility; eligibility is based on observed opportunities, not all
+    opportunities. This is a screening statistic, not a validated measure.
     """
+
     name = "H1-recurrent-association"
 
     def __init__(self, *, minimum_opportunities: int = 3,
@@ -98,15 +100,19 @@ class RecurrentAssociationPolicy:
         self.candidate_threshold = float(candidate_threshold)
 
     def assess(self, evidence: PairEvidence) -> AffiliationAssessment:
-        eligible = evidence.opportunity_count >= self.minimum_opportunities
-        candidate = eligible and evidence.association_rate >= self.candidate_threshold
-        rationale = (
-            "Threshold met; candidate dyadic evidence only, not group membership."
-            if candidate else
-            "Insufficient opportunity or association rate below screening threshold."
-        )
+        eligible = evidence.observation_count >= self.minimum_opportunities
+        rate = evidence.association_rate
+        candidate = eligible and rate is not None and rate >= self.candidate_threshold
+        if evidence.observation_count == 0:
+            rationale = "No observed association evidence; missing data are not negative evidence."
+        elif candidate:
+            rationale = "Threshold met; candidate dyadic evidence only, not group membership."
+        elif not eligible:
+            rationale = "Insufficient observed opportunities for screening."
+        else:
+            rationale = "Observed association rate below screening threshold."
         return AffiliationAssessment(
-            evidence.pair, evidence.association_rate if eligible else 0.0,
+            evidence.pair, rate if eligible and rate is not None else 0.0,
             candidate, rationale,
         )
 
@@ -153,8 +159,12 @@ class AffiliationExperiment:
             opportunities = [item for item in self._opportunities if item.pair == pair]
             observed = [item for item in self._observations if item.pair == pair]
             count = sum(item.associated for item in observed)
+            opportunity_count = len(opportunities)
+            observation_count = len(observed)
+            rate = count / observation_count if observation_count else None
+            coverage = observation_count / opportunity_count
             result.append(PairEvidence(
-                pair, len(opportunities), count, count / len(opportunities),
+                pair, opportunity_count, observation_count, count, rate, coverage,
             ))
         return tuple(result)
 
