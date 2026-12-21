@@ -83,7 +83,7 @@ Follow-on test commits 0bc6003bc50937be23f73433e7a26eae7998aec3, 8c75136475b68bd
 
 The accepted twelve-scenario matrix now has focused test functions addressing all twelve scenarios. This does not yet mean the full acceptance suite is complete: expected-output assertions and cross-scenario consistency still need a final audit. The test matrix was updated to clarify that episode status/event consistency is deferred until a controlled vocabulary and transition policy are approved.
 
-The test file was subsequently formatted against Ruff 0.14.10. Latest test/source commit is 54decb9df9928bfd2d8d67bc6bff1cbdc5140ad3; the H0 workflow configuration was restored after a temporary formatting-diagnostic step in commit dee84487e43706de80bc6de2b89271dd3964e005. CI for that latest PR head is pending; the historical results in section 5 must not be attributed to these newer tests until the new runs pass.
+Ruff formatting diagnostics identified spacing and comprehension-layout differences in the added test file; these have been corrected in test/source commit 04effb2183219d9af9a74086964ab2881a0020bd. The H0 workflow configuration was restored after a temporary formatting-diagnostic step in commit dee84487e43706de80bc6de2b89271dd3964e005. CI for the corrected latest PR head is pending; the historical results in section 5 must not be attributed to these newer tests until the new runs pass.
 ## 7. Non-goals and isolation
 
 - No RNG is used.
