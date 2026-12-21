@@ -189,6 +189,63 @@ def test_commitment_is_not_delivery_and_numeric_unit_rules_apply():
         validate_scenario(replace(data, commitments=(invalid,)))
 
 
+def test_contribution_can_explicitly_link_to_matching_commitment():
+    data = scenario()
+    linked = replace(data.contributions[0], commitment_id="k1")
+    ledger = build_h0_ledger(replace(data, contributions=(linked,)))
+    assert ledger.scenario.contributions[0].commitment_id == "k1"
+
+
+@pytest.mark.parametrize(
+    "commitment",
+    [
+        CommitmentInput("other", "e2", "a1", "different episode", "PROMISED"),
+        CommitmentInput("other", "e1", "a2", "different actor", "PROMISED"),
+    ],
+)
+def test_contribution_commitment_link_must_match_episode_and_actor(commitment):
+    data = scenario()
+    linked = replace(data.contributions[0], commitment_id="other")
+    with pytest.raises(ValueError, match="different"):
+        validate_scenario(
+            replace(data, commitments=data.commitments + (commitment,),
+                    contributions=(linked,))
+        )
+
+
+def test_contribution_rejects_unknown_commitment_reference():
+    data = scenario()
+    linked = replace(data.contributions[0], commitment_id="missing")
+    with pytest.raises(ValueError, match="unknown ID"):
+        validate_scenario(replace(data, contributions=(linked,)))
+
+
+@given(st.integers(min_value=0, max_value=10_000))
+def test_property_episode_terminal_boundary_is_valid_for_outcome_and_event(tick_offset):
+    data = scenario()
+    episode = replace(data.episodes[0], end_tick=10 + tick_offset)
+    terminal = episode.end_tick
+    event = replace(data.coordination_events[0], tick=terminal)
+    outcome = replace(data.outcomes[0], tick=terminal)
+    distribution = replace(data.distributions[0], tick=terminal)
+    validate_scenario(
+        replace(data, episodes=(episode, data.episodes[1]),
+                coordination_events=(event,), outcomes=(outcome,),
+                distributions=(distribution,))
+    )
+
+
+@given(st.integers(min_value=0, max_value=10_000))
+def test_property_half_open_contribution_excludes_episode_end(end_tick):
+    data = scenario()
+    episode = replace(data.episodes[0], end_tick=end_tick + 1)
+    contribution = replace(data.contributions[0], tick=end_tick)
+    validate_scenario(
+        replace(data, episodes=(episode, data.episodes[1]),
+                contributions=(contribution,))
+    )
+
+
 @pytest.mark.parametrize("value", [True, float("inf"), float("nan"), "3"])
 def test_nonfinite_or_non_numeric_contributions_are_rejected(value):
     data = scenario()
