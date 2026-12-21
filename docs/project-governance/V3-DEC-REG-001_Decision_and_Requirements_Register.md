@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 1.7  
+**Version:** 1.9  
 **Issue date:** 21 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -51,6 +51,7 @@ The following topics have appeared in planning discussions, but the recovered re
 | Disaster mechanisms such as famine, earthquake, drought, epidemic, or other shocks | UNRESOLVED as a V3 implementation decision | Treat as research/scenario proposals until separately specified and accepted. A sensitivity runner cannot simulate mechanisms absent from the model. |
 | Demographic mechanisms including births, deaths, disease, warfare, and migration | Proposed design scope; exact acceptance status not verified here | Do not claim implemented or fully approved from this register alone. |
 | Interest groups and collective action | Research/design workstream approved as the next V3 priority; no causal mechanism or implementation approved | The priority is confirmed by V3-PRIORITY-IGCA-001. Candidate mechanisms, schemas and institutional forms remain proposals pending separate review and approval. |
+| Explicit-input collective-action baseline (H0) | PROPOSED — draft representation design, 21 Dec 2026 | `V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md` proposes an input-supplied control representation only. Entity boundaries, event vocabulary, validation rules, API and implementation remain subject to review; no mechanism is approved. |
 | Any additional entries referred to in an unpublished V3-DOC-007 v0.3 draft as “nine V3 design decisions” | UNVERIFIED | Exact nine identifiers and source wording were not recovered. No guessed entries are inserted. |
 | V3 social-group / party entity model and separation from household, kinship, location and encounter | PROPOSED — working conceptual model, 21 Dec 2026 | Review the entity/relationship proposal; do not treat its schema or cardinalities as accepted until explicitly approved. |
 | V3 group and membership lifecycle rules, including half-open intervals and explicit join/leave events | PROPOSED — prototype contract, 21 Dec 2026 | The Python vertical slice is an engineering probe. Its event ordering and lifecycle constraints require review before becoming scientific rules. |
@@ -79,6 +80,8 @@ If any required provenance field is unavailable, record `UNVERIFIED` and leave t
 
 | Version | Date | Change |
 |---|---|---|
+| 1.9 | 21 Dec 2026 | Adds draft H0 API-01 contract and test matrix as review proposals; no API, schema, mechanism or implementation is approved. |
+| 1.8 | 21 Dec 2026 | Adds H0 as a PROPOSED explicit-input representation design only; records the H0 design note and keeps all schemas, APIs, mechanisms and implementation unapproved. |
 | 1.7 | 21 Dec 2026 | Records V3-PRIORITY-IGCA-001: the interest-group and collective-action research workstream is the next V3 priority; no mechanism or implementation is thereby approved. |
 | 1.6 | 21 Dec 2026 | Records direct integration of V3-PY-STD-001 into `v3.0.1` and successful post-merge Python Code Quality, repository-wide Python CI and V3 Python Prototype CI on merge commit `6499e62f4fc28f24d3fbc88c629dfd2f37f27b0c`. |
 | 1.5 | 21 Dec 2026 | Records implementation and CI verification of V3-PY-STD-001: Ruff lint, changed-file formatting and full Python CI passed on the same V3 standards branch commit. |

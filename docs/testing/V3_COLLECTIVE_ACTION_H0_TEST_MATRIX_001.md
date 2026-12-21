@@ -1,0 +1,99 @@
+# V3 H0 Explicit-Input Collective-Action — Test Matrix 001
+
+**Status:** Draft verification proposal; no implementation or test execution claimed  
+**Related design:** `V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md`  
+**Related contract:** `V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md`
+
+## 1. Verification scope
+
+The matrix tests whether the proposed H0 data layer validates, preserves and describes explicitly supplied records. It does not test or validate causal mechanisms. Fixtures are stipulated data, not empirical observations.
+
+## 2. Unit and API contract tests
+
+| Test ID | Area | Case | Expected result |
+|---|---|---|---|
+| H0-UT-001 | IDs | Empty/whitespace actor, group, episode or record ID | Reject with field-specific error |
+| H0-UT-002 | IDs | Duplicate ID within one record namespace | Reject; no partial ledger |
+| H0-UT-003 | References | Membership references unknown actor/group | Reject |
+| H0-UT-004 | References | Episode references unknown interest group | Reject |
+| H0-UT-005 | References | Ad hoc episode has no group reference | Accept |
+| H0-UT-006 | Membership | Valid half-open membership interval | Accept; active at start, inactive at end |
+| H0-UT-007 | Membership | End before start | Reject |
+| H0-UT-008 | Membership | Zero-duration interval | Apply explicit approved policy; unresolved until specified |
+| H0-UT-009 | Participation | Non-member participates in an episode | Accept |
+| H0-UT-010 | Participation | Member has no participation record | Accept |
+| H0-UT-011 | Participation | Membership is present but no participation input exists | Do not infer participation |
+| H0-UT-012 | Episode | Group exists with no episodes | Accept |
+| H0-UT-013 | Episode | Episode terminates before execution | Preserve as valid failed/withdrawn attempt |
+| H0-UT-014 | Episode | Missing intermediate event | Do not infer that stage occurred |
+| H0-UT-015 | Episode | Declared status conflicts with event history | Reject or return documented consistency error |
+| H0-UT-016 | Event order | Same-tick events have explicit unique sequence | Accept in supplied sequence |
+| H0-UT-017 | Event order | Same-tick events lack required sequence or have duplicate sequence | Reject |
+| H0-UT-018 | Time | Boolean, negative, non-integer tick | Reject |
+| H0-UT-019 | Commitment | Commitment exists but no delivery record | Preserve promise only; do not infer delivery |
+| H0-UT-020 | Contribution | Partial delivery | Preserve expected and actual values separately |
+| H0-UT-021 | Contribution | Incompatible units | Reject aggregation; preserve separate typed values |
+| H0-UT-022 | Contribution | Unknown delivery | Preserve as unknown, not zero |
+| H0-UT-023 | Distribution | Missing actor/stakeholder distribution | Preserve missingness; do not infer equality |
+| H0-UT-024 | Distribution | Explicit zero effect | Preserve as zero, distinct from unknown |
+| H0-UT-025 | Determinism | Same scenario validated/replayed repeatedly | Identical deterministic outputs |
+| H0-UT-026 | Immutability | Caller mutates source containers after ledger creation | Ledger remains unchanged |
+| H0-UT-027 | Immutability | Caller attempts to mutate exposed records/collections | Mutation rejected or impossible |
+| H0-UT-028 | Atomicity | Invalid record occurs late in input | No partial ledger returned |
+| H0-UT-029 | Isolation | H0 construction and summary | Existing group/party/relationship/observation registries unchanged |
+| H0-UT-030 | Summary | Output collection ordering | Stable documented ordering |
+
+## 3. Synthetic representational scenarios
+
+| Test ID | Scenario | Required diagnostic |
+|---|---|---|
+| H0-SYN-001 | Persistent interest group, no collective action | Group exists; zero episodes; no synthetic episode generated |
+| H0-SYN-002 | Ad hoc action without interest group | Episode accepted with no group membership or group link |
+| H0-SYN-003 | Cross-community participants | Participants retain their pre-existing SocialGroup affiliations |
+| H0-SYN-004 | Member abstains | Membership remains; no participation is inferred |
+| H0-SYN-005 | Non-member participates | Participation is represented without forced membership |
+| H0-SYN-006 | Mobilisation fails early | Failed episode retained; no execution/contribution inferred |
+| H0-SYN-007 | Commitment not delivered | Promise and non-delivery are distinct; motive remains unspecified |
+| H0-SYN-008 | Partial contribution | Expected and delivered quantities/status remain distinct |
+| H0-SYN-009 | Heterogeneous interests | Conflicting actor-level claims/positions can coexist |
+| H0-SYN-010 | Successful action, unequal distribution | Outcome success and distributional differences are separate |
+| H0-SYN-011 | Outcome known, distribution unknown | Outcome retained; distribution coverage marked unknown |
+| H0-SYN-012 | Overlapping groups and conflicting claims | Multiple memberships/claims preserved without automatic resolution |
+
+## 4. Property-based tests
+
+Proposed property-based families:
+- generated unique/duplicate identifiers and unresolved references;
+- generated valid and invalid half-open intervals;
+- generated event sequences with same-tick ordering and temporal regressions;
+- generated mixtures of membership and participation to prove independence;
+- generated typed contribution values to ensure incompatible units are not aggregated;
+- generated missing/zero/positive/negative distribution statuses to preserve semantic distinctions;
+- generated invalid late records to test atomic construction;
+- generated permutations of unordered input collections to verify canonical deterministic output where input order is not semantically meaningful.
+
+Property-based tests must use bounded, reproducible strategies and retain failing examples/seeds. They supplement, not replace, the fixed synthetic scenarios.
+
+## 5. Integration and regression tests
+
+- H0 can reference known Individual IDs without changing the group/party registry.
+- H0 construction does not add or close SocialGroup/Party memberships.
+- H0 does not write to relationship, interaction or observation ledgers.
+- H0 does not mutate V2 model state or import V2 as a substitute resource API.
+- Existing V3 registry, affiliation, interaction, relationship and observation test suites remain green.
+- Repeated H0 fixture runs produce identical records and summaries.
+
+## 6. Scientific interpretation safeguards
+
+- No test may treat a stipulated fixture as empirical validation.
+- No test may infer motivation from non-participation or non-delivery.
+- No test may infer trust, norms, leadership, authority or enforcement.
+- No test may treat absent records as negative observations unless the fixture explicitly defines complete coverage.
+- No summary may convert heterogeneous contribution units into one total without a reviewed conversion model.
+- No success measure may substitute for distributional analysis.
+
+## 7. Coverage and completion policy
+
+The eventual focused H0 module should meet the project's applicable line and branch coverage policy. Coverage is necessary engineering evidence, not proof of conceptual completeness or scientific validity. API-01 contract, property-based, integration, regression and deterministic/reproducibility layers are separate obligations.
+
+No test is marked passed by this matrix. Execution evidence must identify the exact source/test commit and completed CI run.
