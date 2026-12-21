@@ -738,3 +738,38 @@ def test_synthetic_overlapping_groups_and_conflicting_claims_are_preserved():
         "competing allocation",
     }
 
+@given(
+    st.text(min_size=1)
+    .filter(str.strip)
+    .filter(lambda value: value != "k1")
+)
+def test_property_unknown_commitment_references_are_rejected(commitment_id):
+    data = scenario()
+    contribution = replace(data.contributions[0], commitment_id=commitment_id)
+    with pytest.raises(ValueError, match="unknown ID"):
+        validate_scenario(replace(data, contributions=(contribution,)))
+
+
+def test_synthetic_cross_community_participants_keep_existing_affiliations():
+    groups = GroupRegistry()
+    groups.add_individual("a1")
+    groups.add_individual("a2")
+    groups.create_group("community-a", 0)
+    groups.create_group("community-b", 0)
+    groups.join_group("a1", "community-a", 1)
+    groups.join_group("a2", "community-b", 1)
+    before = groups.group_memberships
+
+    data = scenario()
+    cross_community = replace(
+        data,
+        participation=(
+            ParticipationInput("p-a1", "e1", "a1", "ACTIVE", 3, 8),
+            ParticipationInput("p-a2", "e1", "a2", "ACTIVE", 3, 8),
+        ),
+    )
+    ledger = build_h0_ledger(cross_community)
+
+    assert {item.actor_id for item in ledger.scenario.participation} == {"a1", "a2"}
+    assert groups.group_memberships == before
+
