@@ -109,3 +109,12 @@ This workplan does not authorise changes to V2.0.6 or other historical baselines
 ## 9. Immediate next task
 
 Prepare a concise **V3 social-organisation glossary and boundary specification** covering group/community, party, household, kin group, camp/settlement, membership, social tie and encounter. Use concrete edge cases, including chimpanzee-style fission-fusion association and relatively solitary social arrangements, to test whether the definitions are coherent without hard-coding species-specific templates.
+
+
+## 10. Progress update — 21 December 2026
+
+The initial definitions and boundary glossary have been drafted. The first conceptual entity/relationship model and provisional group/party lifecycle rules have also been written. API-01 Draft 001 and Test Matrix 001 now describe the executable vertical slice.
+
+To obtain early feedback rather than defer implementation, a Python registry prototype has been added under implementations/python/src, with tests under implementations/python/tests. A second diagnostics module derives group-size histories, party participants, party-to-group affiliation profiles and membership durations from the explicit records. Synthetic schedules exercise a persistent community with changing parties, a cross-group party and a participant with no persistent group affiliation.
+
+A draft PR (#41) is open against main. The prototype and its rules remain provisional. V2.0.6 is unchanged. The immediate engineering task is to complete the CI/test review, improve uncovered branches and validate failure atomicity. The immediate scientific task is to inspect whether the diagnostics genuinely distinguish persistent affiliation from temporary association, and whether the synthetic schedules expose missing concepts.
