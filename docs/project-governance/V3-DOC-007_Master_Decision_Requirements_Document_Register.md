@@ -181,7 +181,7 @@ Source and tests:
 - implementations/python/tests/test_social_groups.py
 - implementations/python/tests/test_social_group_diagnostics.py
 
-The prototype is a design probe. It does not infer affiliation, implement fission/merger, or introduce demographic, ecological, reproductive, care, resource or inequality mechanisms. It does not change V2.0.6.
+The prototype is a design probe. It uses immutable records and stable membership-episode IDs carried by lifecycle events. It does not infer affiliation, implement fission/merger, or introduce demographic, ecological, reproductive, care, resource or inequality mechanisms. It does not change V2.0.6.
 
 ### 14.3 Review and release status
 
@@ -192,10 +192,17 @@ CI/test execution evidence must be recorded against the exact commit reviewed; d
 
 ### 14.4 Engineering validation checkpoint — 21 December 2026
 
-At commit a347375b7310fe6651c1c825dcf74f180868123d, the V3 Python Prototype CI workflow completed successfully:
+At code commit 1110268df7203d1dd33d2f876958f744fe68fe5c (the latest tested code revision before subsequent documentation-only updates), the V3 Python Prototype CI workflow completed successfully:
 - 22 tests passed.
 - Both prototype modules achieved 100% line and branch coverage.
 - Source, tests and example compiled successfully.
 - The deterministic example probe executed successfully.
 
 This is engineering verification of the current data-layer prototype only. It is not scientific validation and does not make the draft entity model or lifecycle semantics accepted decisions. PR #41 remains a draft review item. The separate repository Python CI for the existing V2 modules is being monitored independently; V2.0.6 source and scientific rules remain unchanged.
+
+
+### 14.5 API-01 applicability and membership identity
+
+The draft contract now maps API-01 obligations explicitly. Input validation, outputs, state transitions, error behaviour and event recording are implemented and tested. Resource accounting and seeded reproducibility are marked not applicable because this deterministic registry has no resource transactions or RNG; any later addition must extend the contract and tests. Setup-time individual registration is not represented as a birth event.
+
+Group-membership and party-membership episodes have separate monotonic integer IDs within a registry instance. Join/leave events retain those IDs, and diagnostics preserve the episode identity and observation interval. These are registry-local IDs; globally persistent identity across saved runs remains a later persistence design question.
