@@ -721,6 +721,14 @@ def test_synthetic_success_and_unequal_distribution_are_separate_records():
     } == {"a1": 1, "a2": 3}
 
 
+def test_synthetic_known_outcome_with_unknown_distribution_stays_unknown():
+    data = scenario()
+    ledger = build_h0_ledger(data)
+    assert ledger.scenario.outcomes[0].outcome_status == "SUCCESS"
+    assert ledger.scenario.distributions[0].status == "UNKNOWN"
+    assert ledger.scenario.distributions[0].value is None
+
+
 def test_synthetic_overlapping_groups_and_conflicting_claims_are_preserved():
     data = scenario()
     second_group = InterestGroupInput("g2", "overlapping interest")
