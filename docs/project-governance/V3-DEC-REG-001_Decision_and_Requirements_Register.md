@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 1.8  
+**Version:** 1.9  
 **Issue date:** 21 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -80,6 +80,7 @@ If any required provenance field is unavailable, record `UNVERIFIED` and leave t
 
 | Version | Date | Change |
 |---|---|---|
+| 1.9 | 21 Dec 2026 | Adds draft H0 API-01 contract and test matrix as review proposals; no API, schema, mechanism or implementation is approved. |
 | 1.8 | 21 Dec 2026 | Adds H0 as a PROPOSED explicit-input representation design only; records the H0 design note and keeps all schemas, APIs, mechanisms and implementation unapproved. |
 | 1.7 | 21 Dec 2026 | Records V3-PRIORITY-IGCA-001: the interest-group and collective-action research workstream is the next V3 priority; no mechanism or implementation is thereby approved. |
 | 1.6 | 21 Dec 2026 | Records direct integration of V3-PY-STD-001 into `v3.0.1` and successful post-merge Python Code Quality, repository-wide Python CI and V3 Python Prototype CI on merge commit `6499e62f4fc28f24d3fbc88c629dfd2f37f27b0c`. |
