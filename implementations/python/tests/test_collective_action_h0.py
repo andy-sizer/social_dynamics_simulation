@@ -38,7 +38,7 @@ def scenario() -> H0Scenario:
             EpisodeInput("e1", "repair a channel", 2, 8, related_group_ids=("g1",)),
             EpisodeInput("e2", "ad hoc task", 0),
         ),
-        participation=(ParticipationInput("p1", "e1", "a2", "ACTIVE", 3),),
+        participation=(ParticipationInput("p1", "e1", "a2", "ACTIVE", 3, 8),),
         commitments=(
             CommitmentInput("k1", "e1", "a1", "provide labour", "PROMISED", 4, "hours"),
         ),
