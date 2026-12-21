@@ -31,7 +31,8 @@
 | GR-UT-024 | Unit/API | Attempt to mutate returned entity/membership/event record | immutable snapshot rejects mutation |
 | GR-UT-025 | Unit/API | Failed group join | entities, memberships and event log unchanged |
 | GR-UT-026 | Unit/API | Repeated same-tick transitions | deterministic sequence order preserved |
-| GR-UT-027 | Unit/API | Membership episode creation and transition | unique membership IDs are retained in join/leave event provenance |\n| GR-UT-028 | Unit/API | Rejected membership operation | membership ID counter is not consumed by a failed operation |
+| GR-UT-027 | Unit/API | Membership episode creation and transition | unique membership IDs are retained in join/leave event provenance |
+| GR-UT-028 | Unit/API | Rejected membership operation | membership ID counter is not consumed by a failed operation |
 | GR-PB-001 | Property | Random valid join/leave/rejoin sequences | interval validity and no duplicate overlap |
 | GR-PB-002 | Property | Random operation sequences incl. invalid actions | invariants always hold; failures atomic |
 | GR-PB-003 | Property | Query any tick | returned members equal active intervals at tick |
