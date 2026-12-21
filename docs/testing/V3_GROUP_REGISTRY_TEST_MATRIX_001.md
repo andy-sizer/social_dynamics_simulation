@@ -124,3 +124,5 @@ Implementation: implementations/python/src/social_affiliation_scenarios.py
 | AFF-SYN-010 | Unit/API | Frozen scenario records | Mutation rejected |
 
 These scenarios use stipulated labels only. They test the failure modes of the association-only screen; they are not empirical validation.
+
+| AFF-SYN-011 | API-03 gate | Scenario records, catalogue and runner match documented API-03 contract | signatures, immutability, deterministic order and no registry mutation verified |
