@@ -80,7 +80,7 @@ Test-only commit `0bc6003bc50937be23f73433e7a26eae7998aec3` adds four focused fi
 
 These tests address additional stipulated representational scenarios; they do not complete the full twelve-scenario fixture set. CI for this commit is pending and must pass before these additions are counted as verified.
 
-## 6. Non-goals and isolation
+## 7. Non-goals and isolation
 
 - No RNG is used.
 - No resource pool or resource-accounting API is introduced.
