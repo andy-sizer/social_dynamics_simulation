@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.18 (API-03 scope clarified; latest CI pending)  
+**Version:** 0.19 (all four CI workflows passed; 55-test inventory verified)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 18 December 2026  
 **Authority:** Project-level control document for V3  
@@ -280,3 +280,14 @@ Added docs/api-contracts/V3_SYNTHETIC_AFFILIATION_SCENARIO_API_CONTRACT_001.md t
 ### 14.13 Counterexample scope clarification — 21 December 2026
 
 The fission-fusion and sparse-network scenarios are explicitly documented as dyadic proxies. They do not yet simulate multiple individuals, party rosters, group membership intervals, network density or switching events. A separate multi-individual network fixture remains future work. This prevents the scenario labels from overstating what the current code represents.
+
+
+### 14.14 Completed synthetic counterexample verification — 21 December 2026
+
+All four GitHub Actions workflows passed against source/test head ac02bd4ad5474b263d6430dc4b751c926dcb5bd8:
+- V3 Python Prototype CI run 50723959447 — success.
+- V3 Affiliation Experiment CI run 50723959376 — success.
+- V3 Affiliation Scenario CI run 50723959399 — success; 12 tests passed, 100% line and branch coverage, compilation passed.
+- Repository Python CI run 50723959386 — success, including repository regression tests.
+
+The verified Phase 1 test inventory is 55 tests: 22 registry/diagnostics, 21 affiliation-evidence, and 12 synthetic counterexample tests. The latest PR head is later than the verified code head only because of documentation/register/PR-description changes; source and tests are unchanged. The fission-fusion and sparse-network cases are explicitly labelled dyadic proxies, not full structural simulations. No empirical validation is claimed.
