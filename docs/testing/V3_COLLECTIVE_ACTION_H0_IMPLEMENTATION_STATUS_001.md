@@ -132,3 +132,22 @@ PR #50 remains open and in draft. Its current head is the PR #51 merge commit ab
 - H0 contract/tests/benchmark: [run 50894506258](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50894506258)
 
 These checks must complete successfully before PR #50 is considered ready for promotion. The remaining acceptance gaps in section 4 are unchanged; a green CI run does not close them. No merge or promotion of PR #50 is recorded here.
+
+
+## 11. Current-head verification after branch sync — 22 December 2026
+
+The documentation head `105841284413a28a37be066b6a1f800db41fa8a6` passed all three workflows:
+- H0 CI [run 50894691616]: Ruff and formatting passed; **75 tests passed**; line/branch coverage **95.35%**; benchmark and compilation passed.
+- Python Code Quality [run 50894691613]: passed.
+- Repository Python CI [run 50894691684]: **497 tests passed** in 28.58 seconds; compilation and coverage-artifact upload passed; selected V2.0.5 modules retained **100% line and branch coverage**. The existing warning that `social_dynamics` was imported before coverage measurement remains; this is not whole-repository coverage.
+
+Benchmark medians on that head:
+| Actors | Input records | Validation median | Ledger-build median | Summary median | Peak traced allocation |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 820 | 1.856 ms | 3.789 ms | 0.030 ms | 37,800 bytes |
+| 1,000 | 8,200 | 9.451 ms | 18.438 ms | 0.037 ms | 382,128 bytes |
+| 5,000 | 41,000 | 51.253 ms | 106.316 ms | 0.191 ms | 2,777,712 bytes |
+
+These are data-layer measurements only. They do not represent whole-simulation runtime or long-horizon model behaviour.
+
+Following the three documentation commits that recorded the sync and its governance status, the current branch comparison is **104 commits ahead and zero behind** `v3.0.1`, with merge base `eb78b2ccf6193ef2da5556cac7a4b7d2ac909dfd`. PR #50 remains open, draft and mergeable; it has not been merged. The 104-commit count includes the H0 implementation history and the three subsequent documentation commits.
