@@ -19,7 +19,7 @@ PR #49 was reviewed and merged by the user. The merged H0 design, API contract a
 - Immutable ledger construction with canonical ordering.
 - Deterministic descriptive summary counts and explicit missing-distribution coverage counts.
 - Focused unit/API and Hypothesis property tests.
-- Dedicated GitHub Actions workflow for Ruff, focused tests, branch coverage and compilation.
+- Dedicated GitHub Actions workflow for Ruff, focused tests, branch coverage and compilation.\n- Non-gating deterministic scale benchmark for validation, ledger construction, summary generation and peak traced Python allocation at configurable actor counts.
 
 ## 3. Representation choices made explicit for review
 
@@ -56,7 +56,7 @@ All three GitHub Actions workflows completed successfully for PR #50 at head com
 
 The full Python CI run emitted a coverage warning that `social_dynamics` had been imported before coverage measurement. The selected measured modules still reported 100% line and branch coverage; the warning should be investigated before interpreting the figure as comprehensive repository coverage.
 
-These durations are CI test-suite execution times, not simulation runtime benchmarks. The workflows did not execute long-horizon or population-scale social simulation experiments and therefore provide no evidence about model performance, emergent behavioural patterns, or empirical validity.
+These durations are CI test-suite execution times, not simulation runtime benchmarks. A separate non-gating benchmark harness has now been added at `implementations/python/benchmarks/benchmark_collective_action_h0.py`; the focused workflow runs it at 100, 1,000 and 5,000 actors (three repetitions) and reports validation/build/summary medians plus peak traced allocation. Results are engineering measurements of the H0 data layer only, not simulation runtime or model-behaviour evidence. The workflow run containing these measurements is pending. No long-horizon or population-scale social simulation experiment has been executed, so no emergent behavioural patterns or empirical validity conclusions can be drawn.
 
 Passing CI does not close the incomplete obligations in section 4. In particular, comprehensive property-based coverage and cross-module read-only isolation tests remain outstanding. The implementation remains a prototype pending review of the representation choices and outstanding contract/test coverage. No local test execution is claimed.
 
