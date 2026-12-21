@@ -63,12 +63,12 @@ def test_party_diagnostic_separates_cross_group_pairs_and_outsiders():
 def test_membership_durations_use_observation_horizon():
     registry = fission_fusion_probe()
     assert membership_durations(registry, "community-A", 5) == (
-        ("i1", 0, 5, 5), ("i2", 0, 5, 5),
-        ("i3", 0, 5, 5), ("i4", 0, 5, 5)
+        (1, "i1", 0, 5, 5), (2, "i2", 0, 5, 5),
+        (3, "i3", 0, 5, 5), (4, "i4", 0, 5, 5)
     )
     registry.leave_group("i4", "community-A", 6)
-    assert membership_durations(registry, "community-A", 10)[-1] == ("i4", 0, 6, 6)
-    assert membership_durations(registry, "community-A", 3)[-1] == ("i4", 0, 3, 3)
+    assert membership_durations(registry, "community-A", 10)[-1] == (4, "i4", 0, 6, 6)
+    assert membership_durations(registry, "community-A", 3)[-1] == (4, "i4", 0, 3, 3)
 
 
 def test_diagnostics_reject_unknown_entities_and_invalid_ticks():
