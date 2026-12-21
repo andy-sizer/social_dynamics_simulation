@@ -5,7 +5,7 @@
 **Implementation branch:** `v3.0.1-collective-action-h0-implementation`  
 **Pull request:** [#50 — Implement deterministic explicit-input collective-action H0](https://github.com/andy-sizer/social_dynamics_simulation/pull/50)  
 **Baseline commit:** `b73fc0b1bdcf5e1f75ff106ff85188f1733de50d` (PR #49 merge)  
-**Latest implementation head:** `e2a9d108fd4d390354ce027a20428a0c67b0edff`
+**Latest verified source/test state:** source commit `09b2f9f34be10904f1c86e43004237baf16132a0`; test commit `d1a3e0eaf7e6b23e31fc5ceafba9343f8a3106a2`; subsequent documentation/workflow commits are on the same PR branch.
 
 ## 1. Approved scope
 
@@ -54,9 +54,9 @@ Latest H0-specific verification is green at PR head `e2a9d108fd4d390354ce027a204
 
 - [V3 Collective Action H0 CI — run 50845524210](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50845524210): Ruff lint/format, focused API/property tests, benchmark and compilation all passed. **66 H0 tests passed** in 4.52 seconds. H0 line/branch coverage is **95.32%** (337 statements, 112 branches; 10 statements and 11 branch paths remain uncovered).
 - [Python Code Quality — run 50845516831](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50845516831): passed.
-- Full [Repository Python CI — run 50814268872](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50814268872) and corresponding push-triggered run [50814258065](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50814258065): **482 passed** in 33.46 seconds; compilation passed; the selected V2.0.5 modules retained **100.00% line and branch coverage** (719 statements, 272 branches).
+- Full [Repository Python CI — run 50845524229](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50845524229): **488 passed** in 26.57 seconds; compilation and coverage-artifact upload passed; the selected V2.0.5 modules retained **100.00% line and branch coverage** (719 statements, 272 branches).
 
-The full Python CI coverage command now measures `benchmarks.run_baseline` explicitly rather than the entire `benchmarks` package. This prevents the V3-only H0 benchmark from being treated as uncovered V2.0.5 code while preserving the 100% V2.0.5 line/branch coverage gate. The earlier failure was a coverage-scope collision, not a failing test or a defect in V2.0.5.
+The full Python CI coverage command measures `benchmarks.run_baseline` explicitly rather than the entire `benchmarks` package. This prevents the V3-only H0 benchmark from being treated as uncovered V2.0.5 code while preserving the 100% V2.0.5 line/branch coverage gate. The earlier failure was a coverage-scope collision, not a failing test or a defect in V2.0.5.
 
 The H0 benchmark completed at 100, 1,000 and 5,000 actors (three repetitions):
 
@@ -68,7 +68,7 @@ The H0 benchmark completed at 100, 1,000 and 5,000 actors (three repetitions):
 
 These are deterministic data-layer engineering measurements from the GitHub Actions runner, not simulation runtime benchmarks. They suggest approximately input-proportional validation/build scaling over the measured range; they do not establish asymptotic behaviour or predict whole-simulation performance. No long-horizon or population-scale social simulation experiment has been executed, so no emergent behavioural patterns or empirical validity conclusions can be drawn.
 
-The new isolation test verifies that H0 build/summary operations leave the four exercised existing V3 registries unchanged. This is a focused read-only isolation check, not proof of isolation from every current or future module. Passing CI does not close the remaining obligations in section 4, especially formal status/event consistency, quantitative commitment-to-delivery reconciliation, exhaustive property generation and broader integration coverage. The full Repository Python CI for the latest documentation head is still running; its result will be recorded when complete. The implementation remains a prototype pending review of representation choices and outstanding contract/test coverage. The latest source/test commits have been pushed to the PR branch; their CI results must be checked before treating the changes as verified. No local test execution is claimed.
+The new isolation test verifies that H0 build/summary operations leave the four exercised existing V3 registries unchanged. This is a focused read-only isolation check, not proof of isolation from every current or future module. Passing CI does not close the remaining obligations in section 4, especially formal status/event consistency, quantitative commitment-to-delivery reconciliation, exhaustive property generation and broader integration coverage. The full Repository Python CI passed on the code/test PR head `e2a9d108fd4d390354ce027a20428a0c67b0edff`. A subsequent status-document-only commit does not alter the tested Python source or tests. The implementation remains a prototype pending review of representation choices and outstanding contract/test coverage. The latest source/test commits have been pushed to the PR branch; their CI results must be checked before treating the changes as verified. No local test execution is claimed.
 
 ## 6. Non-goals and isolation
 
