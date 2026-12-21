@@ -118,7 +118,9 @@ def test_membership_rejects_unknown_actor_or_group():
 
 def test_episode_can_reference_no_group_but_rejects_unknown_group():
     data = scenario()
-    validate_scenario(H0Scenario(actor_ids=data.actor_ids, episodes=(data.episodes[1],)))
+    validate_scenario(
+        H0Scenario(actor_ids=data.actor_ids, episodes=(data.episodes[1],))
+    )
     with pytest.raises(ValueError, match="unknown ID"):
         validate_scenario(
             replace(
