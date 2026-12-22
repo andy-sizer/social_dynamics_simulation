@@ -144,3 +144,15 @@ Before promotion of this prototype into the integration branch:
 6. Verify read-only integration boundaries and that no V1/V2 source or frozen behaviour is affected.
 
 The current PR #50 prototype is under review against these gates. Passing CI for the implemented slice does not mean the full API contract or test matrix is complete. Passing software tests does not establish empirical validity of any collective-action theory.
+
+
+## 9. V3.0.1 acceptance disposition — 22 December 2026
+
+The user has approved the V3.0.1 scientific boundary as a bounded deterministic explicit-input representation. The following contract matters are explicitly deferred beyond this release and are not implicit approvals of domain rules:
+
+- Episode status/event consistency: no controlled vocabulary or transition state machine is defined; labels remain opaque non-empty strings.
+- Commitment-to-delivery reconciliation: an optional commitment link is referential only and must resolve to the same actor and episode. Partial-delivery allocation, multiple deliveries and quantitative reconciliation remain outside scope.
+- Zero-duration intervals: the current implementation rejects them under its positive-duration half-open interval convention. This is a prototype constraint only, not a universal scientific rule.
+- Terminal-boundary records: coordination, outcome and distribution records may be placed at the episode end tick. This is a representation convention only.
+
+Targeted property-based and integration coverage is documented in the test matrix. Passing tests establish only the specified software properties and do not validate causal or empirical claims.
