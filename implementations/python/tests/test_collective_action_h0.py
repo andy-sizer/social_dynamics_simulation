@@ -69,9 +69,7 @@ def test_non_member_can_participate_and_membership_does_not_imply_participation(
     data = scenario()
     ledger = build_h0_ledger(data)
     membership_actor_ids = {item.actor_id for item in ledger.scenario.memberships}
-    participation_actor_ids = {
-        item.actor_id for item in ledger.scenario.participation
-    }
+    participation_actor_ids = {item.actor_id for item in ledger.scenario.participation}
     assert membership_actor_ids == {"a1"}
     assert "a2" in participation_actor_ids
     assert "a2" not in membership_actor_ids
@@ -760,9 +758,7 @@ def test_synthetic_overlapping_groups_and_conflicting_claims_are_preserved():
         "water access",
         "competing allocation",
     }
-    positions = {
-        item.claim_id: dict(item.actor_positions) for item in ledger.scenario.claims
-    }
+    positions = {item.claim_id: dict(item.actor_positions) for item in ledger.scenario.claims}
     assert positions["c1"]["a1"] == "support"
     assert positions["c2"]["a1"] == "oppose"
 
