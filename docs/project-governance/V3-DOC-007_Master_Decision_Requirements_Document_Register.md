@@ -3,9 +3,9 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.36 (H0 API contract and test matrix drafted)  
+**Version:** 0.37 (V3.0.1 scientific conclusion draft added)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
-**Issue date:** 21 December 2026  
+**Issue date:** 22 December 2026  
 **Authority:** Project-level control document for V3  
 **Authoritative format:** Markdown
 
@@ -404,12 +404,75 @@ The interest-group and collective-action research design was integrated into `v3
 
 The next design increment is the explicit-input H0 control representation, documented in `docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md`. H0 supplies organisation, claims, episodes, participation, commitments, contributions, coordination events and outcomes as scenario inputs. It does not infer group formation, mobilisation, participation, leadership, enforcement or success.
 
-The H0 note is a draft proposal only. Its entity boundaries, record categories, event/status vocabulary, time-ordering rules, validation invariants and test fixtures require review. No public API, schema, state machine, behavioural rule or implementation is approved. The next gate is cross-checking the proposed boundaries against existing V3 modules, followed by an API-01 contract and test matrix for user review before coding.
+The H0 design, API contract and test matrix were reviewed and merged by the user in PR #49 (merge commit `b73fc0b1bdcf5e1f75ff106ff85188f1733de50d`). They now authorise implementation of the explicit-input H0 representation only. They do not authorise endogenous mechanisms or institutional/behavioural rules. A first deterministic Python implementation is under review in draft PR #50; its operational conventions and incomplete contract obligations are recorded in `docs/testing/V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md`.
 
 ### 16.1 Controlled working document
 
 | Document | Repository path | Status |
 |---|---|---|
-| Explicit-Input Collective-Action Baseline H0 Design 001 | docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md | Draft design proposal; no schema, API or implementation approved |
-| Collective-Action H0 API Contract 001 | docs/api-contracts/V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md | Draft API-01 proposal; review required |
-| Collective-Action H0 Test Matrix 001 | docs/testing/V3_COLLECTIVE_ACTION_H0_TEST_MATRIX_001.md | Draft verification plan; no tests executed |
+| Explicit-Input Collective-Action Baseline H0 Design 001 | docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md | Accepted H0 representation baseline for deterministic implementation; no endogenous mechanism approved |
+| Collective-Action H0 API Contract 001 | docs/api-contracts/V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md | Accepted implementation baseline; unresolved operational conventions remain documented |
+| Collective-Action H0 Test Matrix 001 | docs/testing/V3_COLLECTIVE_ACTION_H0_TEST_MATRIX_001.md | Accepted verification baseline; implementation and verification in progress |
+
+| Collective-Action H0 Implementation Status 001 | docs/testing/V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md | Tracks implementation scope, operational choices, verification evidence and outstanding obligations |
+
+### 16.2 Initial deterministic implementation — PR #50
+
+Draft PR #50, [Implement deterministic explicit-input collective-action H0](https://github.com/andy-sizer/social_dynamics_simulation/pull/50), is open against `v3.0.1` on branch `v3.0.1-collective-action-h0-implementation`. It adds the Python H0 data layer, immutable input records, validation, canonical ledger construction, descriptive summaries, focused tests and a dedicated CI workflow.
+
+The implementation is deliberately a data representation only. It does not infer group formation, mobilisation, participation, coordination, leadership, enforcement or success; it does not create a resource pool or modify existing registries or V1/V2 state. The exact implementation choices and known incomplete test-matrix obligations are documented in `docs/testing/V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md`.
+
+PR #50 remains a draft. CI must be reviewed on the final head commit before merge. Do not treat a successful focused test suite as completion of the full test matrix or as scientific validation.
+
+
+### 16.3 Branch synchronization — PR #51 — 22 December 2026
+
+PR #51, [Sync v3.0.1 into H0 implementation branch](https://github.com/andy-sizer/social_dynamics_simulation/pull/51), has been merged into `v3.0.1-collective-action-h0-implementation` using merge commit `32625e71fc6fe00221395d1d395684f36fef4da9`. The feature branch now contains the current `v3.0.1` integration tip and is reported as 104 commits ahead, zero behind.
+
+PR #50 remains open and in draft against `v3.0.1`; it has not been merged. Its head is the PR #51 merge commit. Ruff, repository Python CI and H0 CI were running on that exact head at the time of this update. Promotion remains gated on those results and review of the documented incomplete H0 acceptance obligations. PR #51 completes only branch synchronization; it does not constitute acceptance of the H0 implementation.
+
+
+**Verification refresh, 22 December 2026:** the exact documentation head `105841284413a28a37be066b6a1f800db41fa8a6` passed Ruff (run `50894691613`), H0 CI (run `50894691616`, 75 tests and 95.35% line/branch coverage) and repository Python CI (run `50894691684`, 497 tests and 100% line/branch coverage for the selected V2.0.5 modules). The current branch comparison after three follow-on documentation commits is 104 commits ahead and zero behind `v3.0.1`. PR #50 remains draft and unmerged.
+
+### 16.4 Scientific findings, conclusions and limitations — 22 December 2026
+
+A draft scientific close-out assessment has been added:
+
+| Document | Repository path | Status |
+|---|---|---|
+| V3.0.1 Scientific Findings, Conclusions and Limitations 001 | docs/release/V3_0_1_SCIENTIFIC_FINDINGS_CONCLUSIONS_LIMITATIONS_001.md | Draft; user review and acceptance required before release closure |
+
+The document distinguishes representational findings from causal or empirical findings. It concludes that H0 establishes a deterministic explicit-input baseline capable of preserving specified distinctions among interest-group membership, participation, commitments, contributions, outcomes and distribution. It does not explain group emergence or collective-action behaviour and does not validate a social-science theory.
+
+The draft uses the exact current PR #50 head `63ba8c5b3d2eeb7fa199e715fce79939cbae688d` and records all three passing workflows, the 75-test H0 result, 95.35% H0 line/branch coverage, 497 repository tests, and the latest data-layer benchmark. Coverage scope and benchmark limitations are stated explicitly.
+
+The H0 implementation-status document has been refreshed with the same evidence and a list of acceptance dispositions still required. No unresolved convention is marked as an accepted scientific rule. PR #50 remains draft and unmerged. The user retains final authority over release completion and tagging.
+
+
+### 16.5 Final H0 verification refresh — 22 December 2026
+
+The latest PR #50 head at this register update is `070a1b284ef488e8f85f56e4ec65bfa82f387df5`. All three workflows passed: H0 CI run `50964697594` (75 tests; 95.35% line/branch coverage), Python Code Quality run `50964697440`, and repository Python CI run `50964697439` (497 tests in 28.09 seconds; 100% line/branch coverage for explicitly selected V2.0.5 modules). The scientific conclusion draft and this register's close-out references are present. PR #50 remains draft and unmerged; the user retains release completion and tagging authority.
+
+
+### 16.6 Synthetic-scenario assertion audit and final CI — 22 December 2026
+
+The H0 test-matrix document now records completion of a code-level audit of all twelve stipulated synthetic scenario mappings. Two weak assertions were strengthened: H0-SYN-005 now validates the built ledger, and H0-SYN-009/H0-SYN-012 now verify that conflicting actor positions are preserved. The remaining ten scenario mappings were reviewed against their focused test functions. This is representational software verification, not empirical validation.
+
+The strengthened test code on head `ad2e5723b46ef33907f757df1db78626cd96c56c` passed H0 CI (75 tests; 95.35% line/branch coverage), Python Code Quality, and repository Python CI (497 tests; 100% line/branch coverage for explicitly selected V2.0.5 modules). Broader property-based and integration limitations and unresolved H0 semantics remain open. PR #50 remains draft and unmerged.
+
+
+### 16.7 Approved V3.0.1 boundary and refreshed close-out evidence — 22 December 2026
+
+The user has approved V3.0.1 as a bounded representational release, not an explanatory model release. The authoritative decision is recorded as V3-REL-BOUNDARY-001 in V3-DEC-REG-001.
+
+The scientific close-out assessment, H0 implementation status, test matrix and API contract have been refreshed. They now:
+- record the latest PR #50 head and exact passing CI evidence;
+- record completion of the code-level assertion audit for all twelve stipulated synthetic scenarios;
+- describe the targeted property-based test families and four-registry integration isolation test without claiming exhaustive coverage;
+- explicitly defer episode status/event transition semantics and quantitative commitment-to-delivery reconciliation;
+- retain positive-duration intervals and episode-end terminal records as implementation conventions only, not universal scientific rules;
+- distinguish the bounded H0 representational contribution from empirical or causal validation.
+
+Latest PR #50 head at this update: `94d8b339f51cc3fd50e30aa801992d8a6c047c3e`. H0 CI run `50966228491` passed 75 tests with 95.35% line/branch coverage; Python Code Quality run `50966228518` passed; repository Python CI run `50966228669` passed 497 tests. The repository's 100% coverage gate applies to explicitly selected V2.0.5 modules, not the whole repository.
+
+PR #50 remains open, draft and unmerged. The feature branch is 124 commits ahead and zero behind `v3.0.1` at the latest comparison. Final integration-branch CI and frozen V1/V2 baseline checks remain required after merge. No tag has been created; the user retains merge and release/tagging authority.

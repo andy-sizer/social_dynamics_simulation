@@ -1,8 +1,8 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 1.9  
-**Issue date:** 21 December 2026  
+**Version:** 2.2  
+**Issue date:** 22 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
 **Format:** Markdown (authoritative)
@@ -40,6 +40,8 @@ A record is not accepted merely because it appears in a prior assistant-generate
 | EXP-02 | 17 Dec 2026 (exact decision date to be checked against source conversation) | Study resource abundance jointly with interacting factors where implemented, including predictability, heterogeneity/concentration, monopolizability, mobility, and storage-related conditions. | CONFIRMED DESIGN REQUIREMENT | Resource abundance cannot be interpreted independently of ecological and social conditions that alter access, concentration, and buffering. | Explicit project experimental-design requirement. Factor implementation must be checked before scheduling runs. | Scientific protocol, parameter register, experimental runner, analysis |
 | V3-PY-STD-001 | 21 Dec 2026 | Adopt PEP 8 style and PEP 20 design principles, supplemented by PEP 257 docstrings, PEP 484/526 annotations and PEP 585/604 typing syntax. Use Ruff for linting, import sorting and formatting, with automated CI enforcement for V3 Python code. Because V2 and V3 currently share Python source/test directories, the CI gate uses an explicit allow-list of V3 modules and tests; new V3 files must be added to that list. V2 runners and regression/validation tests remain outside the gate to preserve the frozen baseline. | CONFIRMED | Establishes a consistent, readable, testable Python engineering baseline while preserving frozen V1/V2 source. Static type-checker enforcement is deferred pending a defined policy. | Explicit user approval, 21 Dec 2026, in the Python coding standards discussion. | docs/engineering/PYTHON_CODING_STANDARDS.md; pyproject.toml; implementations/python/requirements-dev.txt; .github/workflows/python-quality.yml; V3-DOC-007 |
 | V3-PRIORITY-IGCA-001 | 21 Dec 2026 | Prioritise research design for interest groups and collective action as the next V3 development workstream. This authorises conceptual research and design only; it does not approve any causal mechanism, data schema, institution, leadership form, hierarchy, enforcement system or implementation. | CONFIRMED — workstream priority only | Separates organised pursuit of shared/overlapping stakes and collective action from persistent community affiliation and temporary parties; requires competing hypotheses and falsification before implementation. | Explicit user approval, 21 Dec 2026, in the Social Dynamics Simulation project discussion; detailed working design in `docs/research-direction/V3_INTEREST_GROUPS_AND_COLLECTIVE_ACTION_RESEARCH_DESIGN_001.md`. | V3-DOC-007; V3 interest-group research design; future glossary, API contracts, tests and experiments |
+| V3-H0-BASELINE-001 | 21 Dec 2026 | Accept the explicit-input collective-action H0 design, API contract and test matrix as the baseline for a deterministic representational implementation. H0 may validate, preserve and describe scenario-supplied interest-group and collective-action records only; it must not infer endogenous behaviour or introduce institutions, leadership, hierarchy, enforcement or a resource pool. | ACCEPTED / IMPLEMENTATION IN PROGRESS | Establishes a neutral control representation while keeping causal explanations separate and separately gated. | User review and merge of PR #49 into `v3.0.1`, merge commit `b73fc0b1bdcf5e1f75ff106ff85188f1733de50d`, 21 Dec 2026. | H0 design, API contract, test matrix, `collective_action_h0.py`, focused tests, V3-DOC-007 |
+| V3-H0-SYNC-001 | 22 Dec 2026 | Synchronise the H0 implementation branch with the current `v3.0.1` integration branch before considering PR #50 for promotion. | COMPLETED — PR #51 merged | Preserves the approved integration-branch research-design additions in the H0 feature branch without merging the H0 implementation itself. | PR #51 merged using merge commit `32625e71fc6fe00221395d1d395684f36fef4da9`; current comparison is 104 commits ahead, zero behind. | H0 implementation status; PR #50 verification and promotion gate |
 | PRES-01 | 16–17 Dec 2026 (exact initial acceptance date to be verified) | Preserve V1 and V2 as distinct version histories; develop V3 separately. Do not silently alter or overwrite V1/V2 material during V3 work. | CONFIRMED | Protects reproducibility, provenance, and comparability across model generations. | Explicit project constraint, repeatedly confirmed in project discussions. | Project structure, source control, archive policy, V3-DOC-007 |
 
 ## 3. Explicitly not accepted / not yet established
@@ -51,7 +53,7 @@ The following topics have appeared in planning discussions, but the recovered re
 | Disaster mechanisms such as famine, earthquake, drought, epidemic, or other shocks | UNRESOLVED as a V3 implementation decision | Treat as research/scenario proposals until separately specified and accepted. A sensitivity runner cannot simulate mechanisms absent from the model. |
 | Demographic mechanisms including births, deaths, disease, warfare, and migration | Proposed design scope; exact acceptance status not verified here | Do not claim implemented or fully approved from this register alone. |
 | Interest groups and collective action | Research/design workstream approved as the next V3 priority; no causal mechanism or implementation approved | The priority is confirmed by V3-PRIORITY-IGCA-001. Candidate mechanisms, schemas and institutional forms remain proposals pending separate review and approval. |
-| Explicit-input collective-action baseline (H0) | PROPOSED — draft representation design, 21 Dec 2026 | `V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md` proposes an input-supplied control representation only. Entity boundaries, event vocabulary, validation rules, API and implementation remain subject to review; no mechanism is approved. |
+| Endogenous collective-action mechanisms (H1+) | PROPOSED / NOT APPROVED | H0 approval authorises only explicit-input representation. Group formation, mobilisation, participation, coordination, leadership, hierarchy, enforcement, resource pooling and success mechanisms require separate research, decisions and approval. |
 | Any additional entries referred to in an unpublished V3-DOC-007 v0.3 draft as “nine V3 design decisions” | UNVERIFIED | Exact nine identifiers and source wording were not recovered. No guessed entries are inserted. |
 | V3 social-group / party entity model and separation from household, kinship, location and encounter | PROPOSED — working conceptual model, 21 Dec 2026 | Review the entity/relationship proposal; do not treat its schema or cardinalities as accepted until explicitly approved. |
 | V3 group and membership lifecycle rules, including half-open intervals and explicit join/leave events | PROPOSED — prototype contract, 21 Dec 2026 | The Python vertical slice is an engineering probe. Its event ordering and lifecycle constraints require review before becoming scientific rules. |
@@ -80,7 +82,7 @@ If any required provenance field is unavailable, record `UNVERIFIED` and leave t
 
 | Version | Date | Change |
 |---|---|---|
-| 1.9 | 21 Dec 2026 | Adds draft H0 API-01 contract and test matrix as review proposals; no API, schema, mechanism or implementation is approved. |
+| 2.0 | 21 Dec 2026 | Records user approval of the H0 design/API/test baseline through merged PR #49; authorises deterministic explicit-input representation implementation only. Endogenous mechanisms remain unapproved; initial implementation is under review in PR #50. |
 | 1.8 | 21 Dec 2026 | Adds H0 as a PROPOSED explicit-input representation design only; records the H0 design note and keeps all schemas, APIs, mechanisms and implementation unapproved. |
 | 1.7 | 21 Dec 2026 | Records V3-PRIORITY-IGCA-001: the interest-group and collective-action research workstream is the next V3 priority; no mechanism or implementation is thereby approved. |
 | 1.6 | 21 Dec 2026 | Records direct integration of V3-PY-STD-001 into `v3.0.1` and successful post-merge Python Code Quality, repository-wide Python CI and V3 Python Prototype CI on merge commit `6499e62f4fc28f24d3fbc88c629dfd2f37f27b0c`. |
@@ -103,3 +105,43 @@ If any required provenance field is unavailable, record `UNVERIFIED` and leave t
 ## 7. Git migration addendum — 20 December 2026
 
 This Git copy is the canonical controlled decision ledger under the V2.0.7 documentation-governance workstream. The Library copy is retained as historical provenance and is not to be independently edited. Any prior statement that the Library remains authoritative for research and project decisions is superseded.
+
+
+## 8. V3.0.1 scientific close-out record — 22 December 2026
+
+A draft scientific findings/conclusions/limitations document has been added at `docs/release/V3_0_1_SCIENTIFIC_FINDINGS_CONCLUSIONS_LIMITATIONS_001.md`. It is a draft assessment, not a new accepted scientific decision. It records the bounded contribution of H0 as a deterministic explicit-input representation and explicitly states that no endogenous group-emergence or collective-action theory has been tested or empirically validated by V3.0.1.
+
+The document records the current PR #50 CI evidence (75 H0 tests, 95.35% H0 line/branch coverage; 497 repository tests; 100% coverage for explicitly selected V2.0.5 modules) and the latest H0 data-layer benchmark. These figures are scoped to the named tests/modules and must not be represented as whole-repository coverage or whole-simulation performance.
+
+No unresolved H0 convention is promoted to a scientific rule by this documentation update. Episode status/event consistency, quantitative commitment-to-delivery reconciliation, zero-duration interval meaning, and the terminal-boundary event convention remain subject to explicit acceptance or deferral. Broader property-based and integration coverage limitations remain visible.
+
+**Status:** DRAFT / USER REVIEW REQUIRED. This entry does not mark V3.0.1 complete, approve PR #50 for merge, or authorise a release tag.
+
+
+## 9. Change log addition
+
+| Version | Date | Change |
+|---|---|---|
+| 2.1 | 22 Dec 2026 | Adds a draft scientific close-out record for V3.0.1, with evidence scope and unresolved H0 acceptance dispositions. No new scientific mechanism or convention is accepted by this update. |
+
+
+### Latest verification refresh — 22 December 2026
+
+On latest PR #50 head `070a1b284ef488e8f85f56e4ec65bfa82f387df5`, H0 CI run `50964697594` passed (75 tests; 95.35% line/branch coverage), Python Code Quality run `50964697440` passed, and repository Python CI run `50964697439` passed (497 tests in 28.09 seconds; 100% line/branch coverage for explicitly selected V2.0.5 modules). These figures do not establish whole-repository coverage or scientific validity. PR #50 remains draft and unmerged.
+
+
+## 10. V3.0.1 scientific release boundary — 22 December 2026
+
+| ID | Date | Decision / requirement | Status | Rationale and consequences | Source / provenance | Affected documents |
+|---|---|---|---|---|---|---|
+| V3-REL-BOUNDARY-001 | 22 Dec 2026 | V3.0.1 is a bounded representational release. Its collective-action H0 contribution is a deterministic explicit-input representation and must not be presented as an explanatory model of group emergence, cooperation, collective action or inequality. Endogenous formation/persistence/dissolution, environmental response, reproductive/caregiving mechanisms, institutional emergence and causal mechanisms remain outside V3.0.1 and require separate research, design and approval. | CONFIRMED | Prevents the release from making scientific claims beyond its implementation and evidence. H0 is assessed on representation, deterministic validation, explicit missingness and bounded isolation; no empirical or causal validation is claimed. | Explicit user approval of the V3.0.1 boundary in the project discussion, 22 Dec 2026. | Scientific conclusion; H0 design/API/test matrix/implementation status; V3-DOC-007; release checklist |
+
+This decision approves the release boundary only. It does not approve the provisional H0 interval or terminal-boundary conventions as general scientific rules, nor does it approve a status/event ontology or commitment-delivery reconciliation. Those matters are explicitly deferred or retained as implementation conventions only, as documented in the H0 API contract and scientific conclusion.
+
+### Latest evidence — 22 December 2026
+
+PR #50 head `94d8b339f51cc3fd50e30aa801992d8a6c047c3e` passed H0 CI run `50966228491` (75 tests; 95.35% line/branch coverage), Python Code Quality run `50966228518`, and repository Python CI run `50966228669` (497 tests; 100% coverage for explicitly selected V2.0.5 modules only). These results do not establish whole-repository coverage or scientific validity. PR #50 remains draft and unmerged.
+
+| Version | Date | Change |
+|---|---|---|
+| 2.2 | 22 Dec 2026 | Records confirmed V3.0.1 bounded scientific release boundary and clarifies that unresolved H0 operational conventions remain deferred rather than accepted as scientific rules. |

@@ -2,7 +2,7 @@
 
 **Document ID:** V3-RD-IGCA-H0-001  
 **Date:** 21 December 2026  
-**Status:** Draft design proposal for review; no entity schema, public API or causal mechanism is approved  
+**Status:** Accepted H0 representation baseline for deterministic implementation; no endogenous causal mechanism is approved  
 **Parent design:** `V3_INTEREST_GROUPS_AND_COLLECTIVE_ACTION_RESEARCH_DESIGN_001.md`  
 **Integration baseline:** `v3.0.1` (PR #48 merged at `da18e2e3a636724baf7ba06e58df05e0adf026a8`)  
 **Scope:** Explicit-input control representation only
@@ -15,7 +15,7 @@ H0 does not explain why an interest group forms, why an actor participates, how 
 
 The immediate purpose is to establish the minimum conceptual and event semantics needed to describe both successful and unsuccessful collective action without overloading the existing social-group, party, household, relationship or observation records.
 
-This is a design proposal, not an implementation authorisation.
+The conceptual H0 boundary was accepted through PR #49 as the basis for a deterministic explicit-input implementation. The exact schema/API choices and prototype remain subject to review; no endogenous mechanism is authorised.
 
 ## 2. Governing principles
 
@@ -96,10 +96,11 @@ Keep separate records for:
 - expected amount/effort and unit, if quantified;
 - delivery status;
 - actual delivered amount/effort and unit, if known;
+- optional explicit link from a delivered contribution to the commitment it addresses, where the scenario supplies that relation;
 - timing and provenance;
 - non-quantified contribution description where quantification is not meaningful.
 
-A commitment may be unmet, partially met, withdrawn, disputed or unknown. Non-delivery is not automatically defection: inability, changed circumstances, disagreement, exclusion and missing observation are distinct possible explanations and are not adjudicated by H0.
+A commitment may be unmet, partially met, withdrawn, disputed or unknown. An explicit contribution-to-commitment reference records a supplied relationship only; it does not itself establish fulfilment or provide a reconciliation rule. Non-delivery is not automatically defection: inability, changed circumstances, disagreement, exclusion and missing observation are distinct possible explanations and are not adjudicated by H0.
 
 ### 4.6 Coordination and episode events
 
@@ -201,16 +202,13 @@ Every rate must declare its denominator and observation coverage. Do not treat m
 
 Any eventual cross-module API must state which module owns each fact and which records are merely references or derived views.
 
-## 10. Review gates and next steps
+## 10. Approval and implementation status
 
-1. Review this conceptual boundary and the proposed minimum record categories.
-2. Resolve the actor scope for membership (individuals only in H0; organisational membership deferred).
-3. Agree the status/event vocabulary and time-ordering semantics.
-4. Check the proposed records against the current V3 group, party, relationship, observation and resource APIs.
-5. Draft an API-01 contract and test matrix with explicit validation, outputs, state changes, errors, event recording and reproducibility obligations.
-6. Present the contract and fixtures for review before coding.
-7. Only after explicit approval may a deterministic H0 representation prototype be implemented.
-8. Endogenous mechanisms H1–H8 remain separately gated and must not be inferred from approval of H0.
+The user reviewed and merged PR #49 into `v3.0.1` (merge commit `b73fc0b1bdcf5e1f75ff106ff85188f1733de50d`). This accepts the H0 conceptual boundary, API-01 implementation baseline and verification matrix as the basis for a deterministic explicit-input representation.
+
+The first Python implementation is under review in PR #50. Several operational details were intentionally left open by the design and are recorded as implementation choices in `docs/testing/V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md`. They must be reviewed before promotion. The remaining open questions below are not silently resolved by the merge.
+
+Endogenous mechanisms H1–H8 remain separately gated and must not be inferred from approval of H0.
 
 ## 11. Open questions
 
@@ -227,13 +225,10 @@ Any eventual cross-module API must state which module owns each fact and which r
 
 ## 12. Decision status
 
-This note proposes an explicit-input baseline as a neutral representational control. It does not approve:
-- an interest-group entity schema or persistence strategy;
-- a membership policy beyond the provisional fixture scope;
-- an episode state machine;
-- a contribution ontology or unit-conversion system;
-- any causal mechanism for group formation, mobilisation, participation or success;
-- any institutional, leadership, authority, rule or enforcement arrangement;
-- implementation.
+This note defines the accepted explicit-input H0 baseline as a neutral representational control. It authorises a deterministic data-layer implementation that validates, preserves and describes scenario-supplied records. It does not approve:
+- endogenous group formation, mobilisation, participation, coordination or success mechanisms;
+- an institutional, leadership, authority, rule or enforcement arrangement;
+- a resource pool or resource-accounting mechanism;
+- any inference from membership to participation, commitment to delivery, or missing data to zero/equality.
 
-The next user decision is review of the conceptual boundaries and unresolved questions above. Any accepted decision must be recorded separately in V3-DEC-REG-001.
+The operational schema choices and incomplete verification obligations are tracked in `V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md`. Any further scientific or institutional decision must be recorded separately in V3-DEC-REG-001.
