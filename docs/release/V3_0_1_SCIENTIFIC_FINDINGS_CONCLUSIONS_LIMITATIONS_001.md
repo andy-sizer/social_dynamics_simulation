@@ -256,3 +256,12 @@ These are H0 data-layer measurements only, not whole-simulation performance or l
 - The scientific conclusion document is a draft and has been refreshed against this evidence.
 - Final integration-branch CI and frozen V1/V2 baseline checks remain required after PR #50 is merged.
 - No release tag has been created. The user retains release/tagging authority.
+
+
+## 14. Verification refresh for the completed close-out documentation — 22 December 2026
+
+The documentation head `bdd8f4d2b49d9f64776a6ffd1d1211e26c01b3eb` passed H0 CI (run `50970480541`: 75 tests; 95.35% line/branch coverage; lint, format, benchmark and compilation passed), Python Code Quality (run `50970480635`) and repository Python CI (run `50970480668`: 497 tests in 26.44 seconds; 100% line/branch coverage for explicitly selected V2.0.5 modules only). The known pre-import coverage warning remains, and the 100% result is not whole-repository coverage.
+
+The benchmark on that head measured validation/ledger-build/summary medians of 0.987/1.934/0.009 ms at 100 actors, 9.391/19.104/0.037 ms at 1,000 actors, and 52.571/101.159/0.165 ms at 5,000 actors. Peak traced allocation was 37,800, 382,128 and 2,777,712 bytes respectively. These measurements concern the H0 data layer only.
+
+The user-approved V3.0.1 boundary remains representational. The scientific conclusion remains a draft pending user review; PR #50 remains draft and unmerged. Passing CI is engineering evidence, not empirical validation.
