@@ -3,9 +3,9 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.36 (H0 API contract and test matrix drafted)  
+**Version:** 0.37 (V3.0.1 scientific conclusion draft added)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
-**Issue date:** 21 December 2026  
+**Issue date:** 22 December 2026  
 **Authority:** Project-level control document for V3  
 **Authoritative format:** Markdown
 
@@ -433,3 +433,17 @@ PR #50 remains open and in draft against `v3.0.1`; it has not been merged. Its h
 
 
 **Verification refresh, 22 December 2026:** the exact documentation head `105841284413a28a37be066b6a1f800db41fa8a6` passed Ruff (run `50894691613`), H0 CI (run `50894691616`, 75 tests and 95.35% line/branch coverage) and repository Python CI (run `50894691684`, 497 tests and 100% line/branch coverage for the selected V2.0.5 modules). The current branch comparison after three follow-on documentation commits is 104 commits ahead and zero behind `v3.0.1`. PR #50 remains draft and unmerged.
+
+### 16.4 Scientific findings, conclusions and limitations — 22 December 2026
+
+A draft scientific close-out assessment has been added:
+
+| Document | Repository path | Status |
+|---|---|---|
+| V3.0.1 Scientific Findings, Conclusions and Limitations 001 | docs/release/V3_0_1_SCIENTIFIC_FINDINGS_CONCLUSIONS_LIMITATIONS_001.md | Draft; user review and acceptance required before release closure |
+
+The document distinguishes representational findings from causal or empirical findings. It concludes that H0 establishes a deterministic explicit-input baseline capable of preserving specified distinctions among interest-group membership, participation, commitments, contributions, outcomes and distribution. It does not explain group emergence or collective-action behaviour and does not validate a social-science theory.
+
+The draft uses the exact current PR #50 head `63ba8c5b3d2eeb7fa199e715fce79939cbae688d` and records all three passing workflows, the 75-test H0 result, 95.35% H0 line/branch coverage, 497 repository tests, and the latest data-layer benchmark. Coverage scope and benchmark limitations are stated explicitly.
+
+The H0 implementation-status document has been refreshed with the same evidence and a list of acceptance dispositions still required. No unresolved convention is marked as an accepted scientific rule. PR #50 remains draft and unmerged. The user retains final authority over release completion and tagging.
