@@ -274,3 +274,12 @@ The latest documentation head `fdfc0930f56595fe1266229143f80b6be4ff00be` passed 
 The latest benchmark measured validation/ledger-build/summary medians of 1.206/2.508/0.012 ms at 100 actors, 9.589/13.868/0.032 ms at 1,000 actors, and 39.772/76.382/0.133 ms at 5,000 actors. Peak traced allocations were 37,800, 382,128 and 2,777,712 bytes. These are H0 data-layer measurements only.
 
 The approved scientific boundary remains representational. This conclusion is a draft for user review; it does not claim empirical or causal validation. PR #50 remains draft and unmerged.
+
+
+## 16. Implementation integration — 22 December 2026
+
+The H0 implementation was merged into the V3.0.1 integration branch by PR #50, merge commit `c2ee77f9e0738abad7cb8887fda41b444bea5bfd`. This confirms integration of the bounded deterministic explicit-input representation; it does not expand the scientific scope or establish empirical validity.
+
+On the merge commit, H0 CI passed (75 tests; 95.35% line/branch coverage; benchmark and compilation passed) and Python Code Quality passed. Repository Python CI was still running at the time of this update. Final integration-branch verification and frozen V1/V2 baseline checks remain release gates.
+
+The scientific findings and conclusions in this document remain a draft pending user review and acceptance. V3.0.1 is not yet declared closed; no release tag has been created.
