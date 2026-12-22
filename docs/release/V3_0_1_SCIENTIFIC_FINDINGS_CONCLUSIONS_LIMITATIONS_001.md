@@ -265,3 +265,12 @@ The documentation head `bdd8f4d2b49d9f64776a6ffd1d1211e26c01b3eb` passed H0 CI (
 The benchmark on that head measured validation/ledger-build/summary medians of 0.987/1.934/0.009 ms at 100 actors, 9.391/19.104/0.037 ms at 1,000 actors, and 52.571/101.159/0.165 ms at 5,000 actors. Peak traced allocation was 37,800, 382,128 and 2,777,712 bytes respectively. These measurements concern the H0 data layer only.
 
 The user-approved V3.0.1 boundary remains representational. The scientific conclusion remains a draft pending user review; PR #50 remains draft and unmerged. Passing CI is engineering evidence, not empirical validation.
+
+
+## 15. Final exact-head verification — 22 December 2026
+
+The latest documentation head `fdfc0930f56595fe1266229143f80b6be4ff00be` passed H0 CI (run `50970777024`: 75 tests; 95.35% line/branch coverage; lint, format, benchmark and compilation passed), Python Code Quality (run `50970776897`) and repository Python CI (run `50970776983`: 497 tests in 26.80 seconds; 100% line/branch coverage for explicitly selected V2.0.5 modules only). The known pre-import coverage warning remains.
+
+The latest benchmark measured validation/ledger-build/summary medians of 1.206/2.508/0.012 ms at 100 actors, 9.589/13.868/0.032 ms at 1,000 actors, and 39.772/76.382/0.133 ms at 5,000 actors. Peak traced allocations were 37,800, 382,128 and 2,777,712 bytes. These are H0 data-layer measurements only.
+
+The approved scientific boundary remains representational. This conclusion is a draft for user review; it does not claim empirical or causal validation. PR #50 remains draft and unmerged.
