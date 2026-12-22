@@ -123,3 +123,8 @@ No unresolved H0 convention is promoted to a scientific rule by this documentati
 | Version | Date | Change |
 |---|---|---|
 | 2.1 | 22 Dec 2026 | Adds a draft scientific close-out record for V3.0.1, with evidence scope and unresolved H0 acceptance dispositions. No new scientific mechanism or convention is accepted by this update. |
+
+
+### Latest verification refresh — 22 December 2026
+
+On latest PR #50 head `070a1b284ef488e8f85f56e4ec65bfa82f387df5`, H0 CI run `50964697594` passed (75 tests; 95.35% line/branch coverage), Python Code Quality run `50964697440` passed, and repository Python CI run `50964697439` passed (497 tests in 28.09 seconds; 100% line/branch coverage for explicitly selected V2.0.5 modules). These figures do not establish whole-repository coverage or scientific validity. PR #50 remains draft and unmerged.
