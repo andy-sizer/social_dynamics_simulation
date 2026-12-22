@@ -459,3 +459,20 @@ The latest PR #50 head at this register update is `070a1b284ef488e8f85f56e4ec65b
 The H0 test-matrix document now records completion of a code-level audit of all twelve stipulated synthetic scenario mappings. Two weak assertions were strengthened: H0-SYN-005 now validates the built ledger, and H0-SYN-009/H0-SYN-012 now verify that conflicting actor positions are preserved. The remaining ten scenario mappings were reviewed against their focused test functions. This is representational software verification, not empirical validation.
 
 The strengthened test code on head `ad2e5723b46ef33907f757df1db78626cd96c56c` passed H0 CI (75 tests; 95.35% line/branch coverage), Python Code Quality, and repository Python CI (497 tests; 100% line/branch coverage for explicitly selected V2.0.5 modules). Broader property-based and integration limitations and unresolved H0 semantics remain open. PR #50 remains draft and unmerged.
+
+
+### 16.7 Approved V3.0.1 boundary and refreshed close-out evidence — 22 December 2026
+
+The user has approved V3.0.1 as a bounded representational release, not an explanatory model release. The authoritative decision is recorded as V3-REL-BOUNDARY-001 in V3-DEC-REG-001.
+
+The scientific close-out assessment, H0 implementation status, test matrix and API contract have been refreshed. They now:
+- record the latest PR #50 head and exact passing CI evidence;
+- record completion of the code-level assertion audit for all twelve stipulated synthetic scenarios;
+- describe the targeted property-based test families and four-registry integration isolation test without claiming exhaustive coverage;
+- explicitly defer episode status/event transition semantics and quantitative commitment-to-delivery reconciliation;
+- retain positive-duration intervals and episode-end terminal records as implementation conventions only, not universal scientific rules;
+- distinguish the bounded H0 representational contribution from empirical or causal validation.
+
+Latest PR #50 head at this update: `94d8b339f51cc3fd50e30aa801992d8a6c047c3e`. H0 CI run `50966228491` passed 75 tests with 95.35% line/branch coverage; Python Code Quality run `50966228518` passed; repository Python CI run `50966228669` passed 497 tests. The repository's 100% coverage gate applies to explicitly selected V2.0.5 modules, not the whole repository.
+
+PR #50 remains open, draft and unmerged. The feature branch is 124 commits ahead and zero behind `v3.0.1` at the latest comparison. Final integration-branch CI and frozen V1/V2 baseline checks remain required after merge. No tag has been created; the user retains merge and release/tagging authority.
