@@ -1,8 +1,8 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 2.0  
-**Issue date:** 21 December 2026  
+**Version:** 2.1  
+**Issue date:** 22 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
 **Format:** Markdown (authoritative)
@@ -105,3 +105,21 @@ If any required provenance field is unavailable, record `UNVERIFIED` and leave t
 ## 7. Git migration addendum — 20 December 2026
 
 This Git copy is the canonical controlled decision ledger under the V2.0.7 documentation-governance workstream. The Library copy is retained as historical provenance and is not to be independently edited. Any prior statement that the Library remains authoritative for research and project decisions is superseded.
+
+
+## 8. V3.0.1 scientific close-out record — 22 December 2026
+
+A draft scientific findings/conclusions/limitations document has been added at `docs/release/V3_0_1_SCIENTIFIC_FINDINGS_CONCLUSIONS_LIMITATIONS_001.md`. It is a draft assessment, not a new accepted scientific decision. It records the bounded contribution of H0 as a deterministic explicit-input representation and explicitly states that no endogenous group-emergence or collective-action theory has been tested or empirically validated by V3.0.1.
+
+The document records the current PR #50 CI evidence (75 H0 tests, 95.35% H0 line/branch coverage; 497 repository tests; 100% coverage for explicitly selected V2.0.5 modules) and the latest H0 data-layer benchmark. These figures are scoped to the named tests/modules and must not be represented as whole-repository coverage or whole-simulation performance.
+
+No unresolved H0 convention is promoted to a scientific rule by this documentation update. Episode status/event consistency, quantitative commitment-to-delivery reconciliation, zero-duration interval meaning, and the terminal-boundary event convention remain subject to explicit acceptance or deferral. Broader property-based and integration coverage limitations remain visible.
+
+**Status:** DRAFT / USER REVIEW REQUIRED. This entry does not mark V3.0.1 complete, approve PR #50 for merge, or authorise a release tag.
+
+
+## 9. Change log addition
+
+| Version | Date | Change |
+|---|---|---|
+| 2.1 | 22 Dec 2026 | Adds a draft scientific close-out record for V3.0.1, with evidence scope and unresolved H0 acceptance dispositions. No new scientific mechanism or convention is accepted by this update. |
