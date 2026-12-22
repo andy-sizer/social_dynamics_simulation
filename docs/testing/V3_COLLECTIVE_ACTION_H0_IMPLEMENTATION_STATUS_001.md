@@ -255,3 +255,48 @@ Latest H0 benchmark on this head:
 | 5,000 | 41,000 | 50.342 ms | 100.799 ms | 0.161 ms | 2,777,712 bytes |
 
 The broader property-based test families remain targeted rather than exhaustive. The focused integration test still covers four named registry/evidence areas, not every V3 module. The unresolved status/event, commitment/delivery, zero-duration interval and terminal-boundary conventions remain subject to explicit disposition. PR #50 remains open, draft and unmerged.
+
+
+
+## 16. Bounded release acceptance assessment — 22 December 2026
+
+The user has explicitly approved the scientific boundary for V3.0.1: this is a bounded representational release, not an explanatory model release. H0 is assessed only as a deterministic explicit-input representation. Endogenous group formation, persistence, dissolution, mobilisation, cooperation, environmental response, reproductive/caregiving mechanisms, institutional emergence and causal explanations are outside this release and are not authorised by this boundary decision.
+
+### 16.1 Disposition of unresolved H0 semantics
+
+The following are explicitly deferred, not silently resolved:
+
+1. **Episode status/event consistency:** deferred beyond V3.0.1. Labels remain opaque non-empty strings; no controlled vocabulary, state machine or semantic transition inference is introduced.
+2. **Commitment-to-delivery reconciliation:** deferred beyond V3.0.1. An optional commitment reference is referential only and must match actor and episode; no promised-versus-delivered arithmetic, partial allocation or multiple-delivery reconciliation is inferred.
+3. **Zero-duration intervals:** the implementation rejects them under its positive-duration half-open interval convention. This is retained as a prototype/API constraint for this release only, not accepted as a universal scientific or domain rule.
+4. **Episode terminal-boundary records:** the implementation permits coordination, outcome and distribution records at the episode end tick. This remains a documented representation convention, not a general claim about the temporal ontology of collective action.
+5. **Property-based coverage:** targeted generated properties are present for actor-ID canonicalisation, interval validity, terminal-boundary records, half-open contribution timing, unknown actor references, duplicate same-tick event sequences, typed contribution values/units, explicit zero distribution and unknown commitment references. This is bounded evidence, not exhaustive property coverage.
+6. **Cross-module isolation:** the integration test verifies no mutation of the group/party, relationship, interaction-evidence and observation-evidence registries. It does not establish universal isolation from every current or future module.
+
+The twelve stipulated synthetic scenarios have now had a code-level assertion audit. The two weak assertions previously identified were strengthened; the other ten mappings were reviewed. This closes the stated synthetic-scenario assertion audit, not empirical validation.
+
+### 16.2 Latest exact-head verification
+
+PR #50 head `94d8b339f51cc3fd50e30aa801992d8a6c047c3e` was freshly checked. All three workflows completed successfully:
+
+- H0 CI run [50966228491](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50966228491): Ruff and formatting passed; **75 tests passed**; line/branch coverage **95.35%**; benchmark and compilation passed.
+- Python Code Quality run [50966228518](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50966228518): passed.
+- Repository Python CI run [50966228669](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50966228669): **497 tests passed**; compilation and coverage artifact upload passed; explicitly selected V2.0.5 modules retained 100% line and branch coverage. The pre-import coverage warning remains; this is not whole-repository coverage.
+
+Latest H0 benchmark (Python 3.13.18; three repetitions):
+
+| Actors | Input records | Validation median | Ledger-build median | Summary median | Peak traced allocation |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 820 | 0.746 ms | 1.469 ms | 0.007 ms | 37,800 bytes |
+| 1,000 | 8,200 | 7.076 ms | 15.224 ms | 0.033 ms | 382,128 bytes |
+| 5,000 | 41,000 | 40.323 ms | 85.538 ms | 0.135 ms | 2,777,712 bytes |
+
+These are H0 data-layer measurements only, not whole-simulation performance or long-horizon results.
+
+### 16.3 Current integration and release state
+
+- PR #50 remains open, draft and unmerged; the user retains merge authority.
+- The implementation branch is **124 commits ahead and zero behind** `v3.0.1`; merge base is `eb78b2ccf6193ef2da5556cac7a4b7d2ac909dfd`.
+- The scientific conclusion document is a draft and has been refreshed against this evidence.
+- Final integration-branch CI and frozen V1/V2 baseline checks remain required after PR #50 is merged.
+- No release tag has been created. The user retains release/tagging authority.
