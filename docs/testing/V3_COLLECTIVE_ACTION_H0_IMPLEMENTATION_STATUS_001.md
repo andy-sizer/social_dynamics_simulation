@@ -319,3 +319,22 @@ H0 benchmark medians on this head:
 | 5,000 | 41,000 | 52.571 ms | 101.159 ms | 0.165 ms | 2,777,712 bytes |
 
 These remain data-layer measurements, not whole-simulation performance or long-horizon scientific evidence. PR #50 remains open, draft and unmerged. The PR is mergeable after checks completed. No release tag has been created.
+
+
+## Final exact-head verification — 22 December 2026
+
+The latest PR #50 head after the close-out documentation updates is `fdfc0930f56595fe1266229143f80b6be4ff00be`. All three workflows passed:
+
+- H0 CI run [50970777024](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50970777024): **75 tests passed**, **95.35% line/branch coverage**, lint, formatting, benchmark and compilation passed.
+- Python Code Quality run [50970776897](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50970776897): passed.
+- Repository Python CI run [50970776983](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50970776983): **497 tests passed** in 26.80 seconds; compilation and coverage-artifact upload passed; explicitly selected V2.0.5 modules retained 100% line and branch coverage. The known pre-import warning remains; this is not whole-repository coverage.
+
+H0 benchmark medians on this head:
+
+| Actors | Input records | Validation median | Ledger-build median | Summary median | Peak traced allocation |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 820 | 1.206 ms | 2.508 ms | 0.012 ms | 37,800 bytes |
+| 1,000 | 8,200 | 9.589 ms | 13.868 ms | 0.032 ms | 382,128 bytes |
+| 5,000 | 41,000 | 39.772 ms | 76.382 ms | 0.133 ms | 2,777,712 bytes |
+
+The benchmark remains a data-layer engineering measurement only. PR #50 is open, draft, unmerged and mergeable. The branch is 132 commits ahead and zero behind `v3.0.1`; merge base remains `eb78b2ccf6193ef2da5556cac7a4b7d2ac909dfd`. No tag has been created. Final integration-branch verification and frozen V1/V2 baseline checks remain required after merge.
