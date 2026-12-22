@@ -452,3 +452,10 @@ The H0 implementation-status document has been refreshed with the same evidence 
 ### 16.5 Final H0 verification refresh — 22 December 2026
 
 The latest PR #50 head at this register update is `070a1b284ef488e8f85f56e4ec65bfa82f387df5`. All three workflows passed: H0 CI run `50964697594` (75 tests; 95.35% line/branch coverage), Python Code Quality run `50964697440`, and repository Python CI run `50964697439` (497 tests in 28.09 seconds; 100% line/branch coverage for explicitly selected V2.0.5 modules). The scientific conclusion draft and this register's close-out references are present. PR #50 remains draft and unmerged; the user retains release completion and tagging authority.
+
+
+### 16.6 Synthetic-scenario assertion audit and final CI — 22 December 2026
+
+The H0 test-matrix document now records completion of a code-level audit of all twelve stipulated synthetic scenario mappings. Two weak assertions were strengthened: H0-SYN-005 now validates the built ledger, and H0-SYN-009/H0-SYN-012 now verify that conflicting actor positions are preserved. The remaining ten scenario mappings were reviewed against their focused test functions. This is representational software verification, not empirical validation.
+
+The strengthened test code on head `ad2e5723b46ef33907f757df1db78626cd96c56c` passed H0 CI (75 tests; 95.35% line/branch coverage), Python Code Quality, and repository Python CI (497 tests; 100% line/branch coverage for explicitly selected V2.0.5 modules). Broader property-based and integration limitations and unresolved H0 semantics remain open. PR #50 remains draft and unmerged.
