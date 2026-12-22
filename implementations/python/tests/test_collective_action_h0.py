@@ -67,11 +67,14 @@ def test_valid_scenario_and_ad_hoc_episode_are_accepted():
 
 def test_non_member_can_participate_and_membership_does_not_imply_participation():
     data = scenario()
-    assert data.participation[0].actor_id == "a2"
-    assert data.memberships[0].actor_id == "a1"
-    assert data.participation[0].actor_id not in {
-        item.actor_id for item in data.memberships
+    ledger = build_h0_ledger(data)
+    membership_actor_ids = {item.actor_id for item in ledger.scenario.memberships}
+    participation_actor_ids = {
+        item.actor_id for item in ledger.scenario.participation
     }
+    assert membership_actor_ids == {"a1"}
+    assert "a2" in participation_actor_ids
+    assert "a2" not in membership_actor_ids
 
 
 @pytest.mark.parametrize("actor_ids", [("",), (" ",), ("a", "a"), (None,)])
@@ -757,6 +760,11 @@ def test_synthetic_overlapping_groups_and_conflicting_claims_are_preserved():
         "water access",
         "competing allocation",
     }
+    positions = {
+        item.claim_id: dict(item.actor_positions) for item in ledger.scenario.claims
+    }
+    assert positions["c1"]["a1"] == "support"
+    assert positions["c2"]["a1"] == "oppose"
 
 
 @given(st.text(min_size=1).filter(str.strip).filter(lambda value: value != "k1"))
