@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 2.1  
+**Version:** 2.2  
 **Issue date:** 22 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -128,3 +128,20 @@ No unresolved H0 convention is promoted to a scientific rule by this documentati
 ### Latest verification refresh — 22 December 2026
 
 On latest PR #50 head `070a1b284ef488e8f85f56e4ec65bfa82f387df5`, H0 CI run `50964697594` passed (75 tests; 95.35% line/branch coverage), Python Code Quality run `50964697440` passed, and repository Python CI run `50964697439` passed (497 tests in 28.09 seconds; 100% line/branch coverage for explicitly selected V2.0.5 modules). These figures do not establish whole-repository coverage or scientific validity. PR #50 remains draft and unmerged.
+
+
+## 10. V3.0.1 scientific release boundary — 22 December 2026
+
+| ID | Date | Decision / requirement | Status | Rationale and consequences | Source / provenance | Affected documents |
+|---|---|---|---|---|---|---|
+| V3-REL-BOUNDARY-001 | 22 Dec 2026 | V3.0.1 is a bounded representational release. Its collective-action H0 contribution is a deterministic explicit-input representation and must not be presented as an explanatory model of group emergence, cooperation, collective action or inequality. Endogenous formation/persistence/dissolution, environmental response, reproductive/caregiving mechanisms, institutional emergence and causal mechanisms remain outside V3.0.1 and require separate research, design and approval. | CONFIRMED | Prevents the release from making scientific claims beyond its implementation and evidence. H0 is assessed on representation, deterministic validation, explicit missingness and bounded isolation; no empirical or causal validation is claimed. | Explicit user approval of the V3.0.1 boundary in the project discussion, 22 Dec 2026. | Scientific conclusion; H0 design/API/test matrix/implementation status; V3-DOC-007; release checklist |
+
+This decision approves the release boundary only. It does not approve the provisional H0 interval or terminal-boundary conventions as general scientific rules, nor does it approve a status/event ontology or commitment-delivery reconciliation. Those matters are explicitly deferred or retained as implementation conventions only, as documented in the H0 API contract and scientific conclusion.
+
+### Latest evidence — 22 December 2026
+
+PR #50 head `94d8b339f51cc3fd50e30aa801992d8a6c047c3e` passed H0 CI run `50966228491` (75 tests; 95.35% line/branch coverage), Python Code Quality run `50966228518`, and repository Python CI run `50966228669` (497 tests; 100% coverage for explicitly selected V2.0.5 modules only). These results do not establish whole-repository coverage or scientific validity. PR #50 remains draft and unmerged.
+
+| Version | Date | Change |
+|---|---|---|
+| 2.2 | 22 Dec 2026 | Records confirmed V3.0.1 bounded scientific release boundary and clarifies that unresolved H0 operational conventions remain deferred rather than accepted as scientific rules. |
