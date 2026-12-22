@@ -759,8 +759,7 @@ def test_synthetic_overlapping_groups_and_conflicting_claims_are_preserved():
         "competing allocation",
     }
     positions = {
-        item.claim_id: dict(item.actor_positions)
-        for item in ledger.scenario.claims
+        item.claim_id: dict(item.actor_positions) for item in ledger.scenario.claims
     }
     assert positions["c1"]["a1"] == "support"
     assert positions["c2"]["a1"] == "oppose"
