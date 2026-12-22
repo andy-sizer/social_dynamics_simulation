@@ -213,3 +213,21 @@ The twelve synthetic scenarios have focused test functions, but the complete exp
 PR #50 remains open, draft and unmerged. The branch is 108 commits ahead and zero behind `v3.0.1` at this comparison; merge base is `eb78b2ccf6193ef2da5556cac7a4b7d2ac909dfd`. The current branch head and exact CI evidence are recorded above. The user retains authority to approve completion and create the release tag.
 
 The release remains open until the H0 dispositions are agreed, the final test-matrix audit is complete or explicitly scoped/deferred, PR #50 is merged, final CI and frozen V1/V2 baseline checks pass on the integration branch, and governance/release documentation is complete.
+
+
+## 14. Final verification after scientific close-out documentation — 22 December 2026
+
+The latest PR #50 head at this check is `070a1b284ef488e8f85f56e4ec65bfa82f387df5`. All three workflows for this exact head have completed successfully:
+- H0 CI [run 50964697594]: Ruff and formatting passed; **75 tests passed**; line/branch coverage **95.35%**; benchmark and compilation passed.
+- Python Code Quality [run 50964697440]: passed.
+- Repository Python CI [run 50964697439]: **497 tests passed** in 28.09 seconds; compilation and coverage artifact upload passed; explicitly selected V2.0.5 modules retained **100% line and branch coverage**. The existing warning that `social_dynamics` was imported before measurement remains; the 100% figure is not whole-repository coverage.
+
+The H0 benchmark on this exact head reported:
+
+| Actors | Input records | Validation median | Ledger-build median | Summary median | Peak traced allocation |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 820 | 0.776 ms | 1.591 ms | 0.008 ms | 37,800 bytes |
+| 1,000 | 8,200 | 7.082 ms | 22.452 ms | 0.033 ms | 382,128 bytes |
+| 5,000 | 41,000 | 40.146 ms | 83.378 ms | 0.128 ms | 2,777,712 bytes |
+
+The scientific conclusion draft and both governance-register updates are present on this branch. The full scientific conclusion remains draft and requires user acceptance. No scientific hypothesis is claimed as tested or empirically validated. The outstanding H0 acceptance dispositions and twelve-scenario expected-output/cross-scenario audit in section 13 remain open. PR #50 remains open, draft and unmerged; no tag has been created.
