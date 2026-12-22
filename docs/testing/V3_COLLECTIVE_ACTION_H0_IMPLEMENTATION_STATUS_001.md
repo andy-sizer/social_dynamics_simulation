@@ -231,3 +231,27 @@ The H0 benchmark on this exact head reported:
 | 5,000 | 41,000 | 40.146 ms | 83.378 ms | 0.128 ms | 2,777,712 bytes |
 
 The scientific conclusion draft and both governance-register updates are present on this branch. The full scientific conclusion remains draft and requires user acceptance. No scientific hypothesis is claimed as tested or empirically validated. The outstanding H0 acceptance dispositions and twelve-scenario expected-output/cross-scenario audit in section 13 remain open. PR #50 remains open, draft and unmerged; no tag has been created.
+
+
+## 15. Synthetic-scenario assertion audit and final test refresh — 22 December 2026
+
+A code-level review of the twelve synthetic scenario mappings found two weak assertions:
+- H0-SYN-005 checked only the raw fixture relationship and did not build the ledger. The test now calls `build_h0_ledger` and asserts that the stored membership actor set is `{"a1"}`, that `"a2"` participates, and that `"a2"` is not a member.
+- H0-SYN-009/H0-SYN-012 checked the existence of two claims and overlapping memberships but did not assert that conflicting actor positions were preserved. The test now explicitly verifies that actor `a1` is recorded as `support` on one claim and `oppose` on the other.
+
+The other ten scenario mappings were reviewed against their focused test functions. The scenario assertion audit is now complete for the stipulated fixtures. This is a software-representation check only; it is not empirical validation.
+
+The exact latest test/workflow head is `ad2e5723b46ef33907f757df1db78626cd96c56c`. All three workflows passed:
+- H0 CI [run 50965902003]: Ruff and formatting passed; **75 tests passed** in 4.60 seconds; line/branch coverage **95.35%**; benchmark and compilation passed.
+- Python Code Quality [run 50965902022]: passed.
+- Repository Python CI [run 50965902116]: **497 tests passed** in 46.34 seconds; compilation and coverage artifact upload passed; explicitly selected V2.0.5 modules retained **100% line and branch coverage**. The existing `social_dynamics` pre-import coverage warning remains; the 100% figure is not whole-repository coverage.
+
+Latest H0 benchmark on this head:
+
+| Actors | Input records | Validation median | Ledger-build median | Summary median | Peak traced allocation |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 820 | 1.818 ms | 3.579 ms | 0.009 ms | 37,800 bytes |
+| 1,000 | 8,200 | 11.933 ms | 18.764 ms | 0.037 ms | 382,128 bytes |
+| 5,000 | 41,000 | 50.342 ms | 100.799 ms | 0.161 ms | 2,777,712 bytes |
+
+The broader property-based test families remain targeted rather than exhaustive. The focused integration test still covers four named registry/evidence areas, not every V3 module. The unresolved status/event, commitment/delivery, zero-duration interval and terminal-boundary conventions remain subject to explicit disposition. PR #50 remains open, draft and unmerged.
