@@ -476,3 +476,10 @@ The scientific close-out assessment, H0 implementation status, test matrix and A
 Latest PR #50 head at this update: `94d8b339f51cc3fd50e30aa801992d8a6c047c3e`. H0 CI run `50966228491` passed 75 tests with 95.35% line/branch coverage; Python Code Quality run `50966228518` passed; repository Python CI run `50966228669` passed 497 tests. The repository's 100% coverage gate applies to explicitly selected V2.0.5 modules, not the whole repository.
 
 PR #50 remains open, draft and unmerged. The feature branch is 124 commits ahead and zero behind `v3.0.1` at the latest comparison. Final integration-branch CI and frozen V1/V2 baseline checks remain required after merge. No tag has been created; the user retains merge and release/tagging authority.
+
+
+### 16.8 H0 implementation integrated — 22 December 2026
+
+PR #50 was merged into `v3.0.1` at `c2ee77f9e0738abad7cb8887fda41b444bea5bfd`. The deterministic explicit-input H0 implementation and its design/API/test/implementation documentation are now integrated. This is not release closure.
+
+H0 CI and Python Code Quality passed on the merge commit. Repository Python CI was running at this update. The scientific conclusion remains draft pending user review; final integration CI and frozen V1/V2 baseline checks remain required. No V3.0.1 tag or release has been created.
