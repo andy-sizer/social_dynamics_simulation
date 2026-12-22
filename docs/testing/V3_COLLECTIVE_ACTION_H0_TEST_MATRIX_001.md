@@ -74,7 +74,7 @@ PR #50 now contains focused tests for the following stipulated scenarios:
 - H0-SYN-007: a commitment with no delivery is preserved as a promise only, with no contribution inferred.
 - H0-SYN-010 and H0-SYN-011: outcome status and distribution records remain separate; unequal and unknown distribution can be represented.
 
-Focused tests now exercise all twelve stipulated scenarios. This is not yet a completed, independently reviewed twelve-fixture acceptance suite: the expected-output assertions and cross-scenario consistency still require a final audit. The latest additions have passed the focused H0 CI run for PR head `df5df730ffd823777656bbe0f551e2f5234c37a8` (73 tests; 95.32% line/branch coverage), but that CI pass does not close the audit.
+Focused tests exercise all twelve stipulated scenarios. A code-level expected-output and cross-scenario consistency review was completed on 22 December 2026. It identified two weak assertions, both strengthened: H0-SYN-005 now builds and validates the ledger before asserting that a non-member participant remains distinct from the membership set; H0-SYN-009/H0-SYN-012 now assert that opposing actor positions on overlapping-group claims are preserved explicitly. The full twelve-scenario mapping is therefore present and its key representational assertions have been reviewed. This remains a synthetic software acceptance check, not empirical validation. The strengthened test file passed H0 CI on head `ad2e5723b46ef33907f757df1db78626cd96c56c` (75 tests; 95.35% line/branch coverage).
 
 ## 4. Property-based tests
 
@@ -155,3 +155,12 @@ Direct construction of `H0Ledger` is included in the public API boundary: invali
 | H0-SYN-011 | `test_synthetic_known_outcome_with_unknown_distribution_stays_unknown` |
 
 This mapping identifies focused function-level assertions; it does not replace review of the complete expected outputs, property families or integration obligations.
+
+
+## 8. Scenario assertion audit — 22 December 2026
+
+The twelve scenario-to-test mappings were checked against the actual test functions. The H0-SYN-005 test originally asserted only the raw fixture relationship and did not build the ledger; it now calls `build_h0_ledger` and checks the stored membership and participation actor sets. The combined H0-SYN-009/H0-SYN-012 test originally checked the presence of two claims and group IDs but did not assert the opposing actor positions; it now verifies that the same actor's `support` and `oppose` positions are both retained under separate claims. The other ten scenario mappings were reviewed and their focused assertions were found to match their stated representational purpose.
+
+This closes the code-level scenario assertion audit for the stipulated fixtures. It does not turn those fixtures into empirical evidence, and it does not close the separate broader property-based or cross-module integration limitations recorded in the implementation-status document.
+
+The strengthened tests passed on PR #50 head `ad2e5723b46ef33907f757df1db78626cd96c56c`: H0 CI run `50965902003`, 75 passed, 95.35% line/branch coverage; Python Code Quality run `50965902022`; repository Python CI run `50965902116`, 497 passed.
