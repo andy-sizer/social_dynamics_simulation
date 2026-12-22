@@ -176,3 +176,40 @@ These are acceptance and representation decisions, not a request to add causal m
 ### Release close-out sequence
 
 After the above review, obtain user acceptance, move PR #50 out of draft, merge it into `v3.0.1`, rerun and verify all applicable CI on the resulting integration-branch head, check frozen V1/V2 baselines, update governance and release documentation, and create the `v3.0.1` release tag. Until then, V3.0.1 is not closed.
+
+
+## 13. Scientific close-out assessment and current-head verification — 22 December 2026
+
+A draft scientific conclusion document has been added at `docs/release/V3_0_1_SCIENTIFIC_FINDINGS_CONCLUSIONS_LIMITATIONS_001.md`. It distinguishes the scientific contribution of the deterministic explicit-input representation from empirical or causal claims. Its central conclusion is deliberately bounded: V3.0.1 establishes a tested representational baseline; it does not explain group emergence, cooperation, collective-action success or inequality dynamics, and it provides no empirical support for or against those theories.
+
+The document is explicitly draft and requires user review. It is not evidence that the release is complete or accepted.
+
+The current PR #50 head is `63ba8c5b3d2eeb7fa199e715fce79939cbae688d`. All three workflows on this exact head completed successfully:
+- H0 CI [run 50963710590]: Ruff and formatting passed; **75 tests passed**; line/branch coverage **95.35%**; benchmark and compilation passed.
+- Python Code Quality [run 50963710621]: passed.
+- Repository Python CI [run 50963710601]: **497 tests passed** in 45.93 seconds; compilation and coverage-artifact upload passed; explicitly selected V2.0.5 modules retained **100% line and branch coverage** (719 statements, 272 branches). A coverage warning states that `social_dynamics` was imported before measurement; the 100% figure is not whole-repository coverage.
+
+The latest H0 benchmark on this exact head reported:
+
+| Actors | Input records | Validation median | Ledger-build median | Summary median | Peak traced allocation |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 820 | 0.971 ms | 1.940 ms | 0.009 ms | 37,800 bytes |
+| 1,000 | 8,200 | 9.781 ms | 26.936 ms | 0.038 ms | 382,128 bytes |
+| 5,000 | 41,000 | 49.645 ms | 99.335 ms | 0.160 ms | 2,777,712 bytes |
+
+These are H0 data-layer engineering measurements only. They are not whole-simulation performance or long-horizon scientific results.
+
+### 13.1 Acceptance disposition still required
+
+The scientific conclusion draft records the following matters as open rather than silently converting implementation choices into scientific rules:
+1. Episode status/event transition consistency: defer until a controlled vocabulary and transition policy are justified and approved.
+2. Quantitative commitment-to-delivery reconciliation: defer until partial, multiple, disputed and late-delivery semantics are defined.
+3. Positive-duration interval rule: treat as a prototype constraint only until zero-duration interval meaning is decided.
+4. Terminal-boundary event convention: confirm or revise consistently across API contract, implementation and tests.
+5. Broader property-based coverage and cross-module integration: decide whether the current targeted coverage is sufficient for this bounded release, and record the remaining limits.
+
+The twelve synthetic scenarios have focused test functions, but the complete expected-output and cross-scenario consistency audit remains outstanding. Property-based coverage is targeted, not exhaustive. The existing isolation test covers four named V3 registries/evidence areas, not every module.
+
+PR #50 remains open, draft and unmerged. The branch is 108 commits ahead and zero behind `v3.0.1` at this comparison; merge base is `eb78b2ccf6193ef2da5556cac7a4b7d2ac909dfd`. The current branch head and exact CI evidence are recorded above. The user retains authority to approve completion and create the release tag.
+
+The release remains open until the H0 dispositions are agreed, the final test-matrix audit is complete or explicitly scoped/deferred, PR #50 is merged, final CI and frozen V1/V2 baseline checks pass on the integration branch, and governance/release documentation is complete.
