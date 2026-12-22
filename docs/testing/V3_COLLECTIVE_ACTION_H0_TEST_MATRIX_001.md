@@ -164,3 +164,28 @@ The twelve scenario-to-test mappings were checked against the actual test functi
 This closes the code-level scenario assertion audit for the stipulated fixtures. It does not turn those fixtures into empirical evidence, and it does not close the separate broader property-based or cross-module integration limitations recorded in the implementation-status document.
 
 The strengthened tests passed on PR #50 head `ad2e5723b46ef33907f757df1db78626cd96c56c`: H0 CI run `50965902003`, 75 passed, 95.35% line/branch coverage; Python Code Quality run `50965902022`; repository Python CI run `50965902116`, 497 passed.
+
+
+
+## 9. Bounded verification assessment — 22 December 2026
+
+The user-approved V3.0.1 boundary is a deterministic explicit-input representational baseline. It does not require exhaustive property-space enumeration or universal proof of cross-module isolation, but the remaining limitations must be stated and must not be described as completed coverage.
+
+Targeted Hypothesis properties in the current implementation cover:
+- canonical ordering under actor-ID input permutations;
+- valid positive-duration membership intervals;
+- episode-end terminal-boundary outcomes/events;
+- half-open contribution timing;
+- rejection of unknown actor references;
+- rejection of duplicate same-tick event sequences;
+- preservation of typed contribution values and units;
+- distinction between explicit zero distribution and missing/unknown distribution;
+- rejection of unknown commitment references.
+
+The twelve stipulated synthetic scenario mappings have been reviewed against their focused assertions. H0-SYN-005 now validates the built ledger and verifies non-member participation; H0-SYN-009/H0-SYN-012 verify conflicting positions are both preserved. The other ten mappings were reviewed. The scenario assertion audit is complete.
+
+The focused integration test checks read-only isolation against four named registry/evidence areas: group/party, relationship, interaction evidence and observation evidence. It is not a universal integration proof.
+
+On PR #50 head `94d8b339f51cc3fd50e30aa801992d8a6c047c3e`, H0 CI run [50966228491](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50966228491) passed **75 tests** with **95.35% line/branch coverage**, lint, formatting, benchmark and compilation. Python Code Quality run [50966228518](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50966228518) passed. Repository Python CI run [50966228669](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/50966228669) passed **497 tests**; its 100% coverage gate applies only to explicitly selected V2.0.5 modules, not the whole repository.
+
+These results are sufficient evidence for the bounded representation claims in the scientific conclusion, subject to final user review. They do not establish empirical validity, causal mechanisms, exhaustive property coverage or universal integration isolation.
