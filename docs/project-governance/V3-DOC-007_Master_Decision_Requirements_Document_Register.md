@@ -497,3 +497,56 @@ The PR diff contains no V1 or V2 model-source changes. The repository Python CI 
 The latest integration documentation head `659d799f5abd4bcfe7d7a5c063ccc5dd72af1093` also passed H0 CI run `50971546919` (75 tests; 95.35% line/branch coverage; lint, formatting, benchmark and compilation passed).
 
 PR #50 is merged. V3.0.1 is not yet declared closed: the scientific conclusion remains draft pending user review, and the final release-record review remains. No V3.0.1 tag or release has been created; the user retains tagging and publication authority.
+
+
+## 16.9 Multi-level, multi-timescale architecture — approved V3.0.2 requirement — 22 December 2026
+
+The user has approved **V3-ARCH-TIME-001** as an architectural requirement and included it in V3.0.2 scope. The authoritative decision is recorded in V3-DEC-REG-001.
+
+The architecture must treat the following as independent dimensions:
+
+1. **Organisational levels:** individuals, relationships, groups, communities, populations and wider social systems, with explicit and justified links among levels.
+2. **Temporal processes:** interactions, individual life histories, relationship and group persistence, demographic change, cultural transmission, environmental change and longer-run social transformation. Each process must have an appropriate temporal representation; no organisational level is assigned one universal time unit or update frequency.
+
+The design must explicitly specify process time units and temporal resolution, event timing and ordering, update schedules, cross-level coupling, aggregation/disaggregation, persistence across time, and how observations are recorded when processes operate at different rates. It must examine synchronisation, aliasing, missed or duplicated events, boundary effects, causal ordering, reproducibility and computational cost.
+
+Fixed-step, event-driven and hybrid advancement are candidates for comparative evaluation. No one approach is selected by this requirement. Any optimisation that skips or batches updates must demonstrate that it does not materially change outcomes for the processes concerned, or quantify and disclose the approximation.
+
+### Approved V3.0.2 research and design agenda
+
+Before committing to a detailed implementation, conduct a focused comparative review of relevant precedents, including:
+
+- Mathieu, Morvan and Picault (2018), “Multi-level agent-based simulations: Four design patterns” — explicit coupling between organisational levels and design patterns.
+- Brugière, Nguyen-Ngoc and Drogoul (2022), “Handling multiple levels in agent-based models of complex socio-environmental systems: A comprehensive review” — terminology, coupling approaches and limitations.
+- Sun et al. (2026), “Multi-level agent-based modelling of social-ecological systems: Bridging the gap between the micro and macro levels” — intermediate levels and micro–macro linkage.
+- Silverman et al. (2013), “When Demography Met Social Simulation: A Tale of Two Modelling Approaches” — demographic and behavioural integration across individuals, households and populations.
+- Fogarty, Creanza and Feldman (2013), “The role of cultural transmission in human demographic change: an age-structured model” — age structure and cultural/demographic feedback.
+- ArchMatNet and relevant Paleolithic cultural-transmission/local-extinction models — spatial groups, camps, mobility, social networks, innovation, learning, exchange and archaeological-scale outputs.
+- Nguyen, Howick and Megiddo (2024), “A framework for conceptualising hybrid system dynamics and agent-based simulation models” — hybrid simulation concepts and coupling.
+- The social-protocell hypothesis simulation and the 2025 Neolithic expansion model — examples to assess reproductive/demographic, cultural, spatial and generational temporal treatment.
+
+For each selected study, record: model purpose and domain; organisational levels and entities; temporal units and advancement mechanism; event scheduling and update order; cross-level coupling; demography and overlapping generations; cultural transmission and persistence; environmental feedback; spatial/mobility treatment; outputs and archaeological observables; uncertainty and validation; scaling/performance; assumptions and limitations; and what is conceptually reusable or inappropriate for SDS. Distinguish design precedent from empirical support and from a mechanism approved for SDS.
+
+The review should compare at least fixed-step, event-driven and hybrid strategies, including conditions under which each is valid, sources of temporal artefact, reproducibility implications and performance trade-offs. Recommend a design only after the comparison.
+
+### Scope boundaries
+
+This requirement does not approve replaying a particular 65,000-year history, nor any specific starting date, calibration target or historical trajectory. It does not approve births, mortality, migration, reproductive strategies, gender roles, language, trade, warfare, institutions, cultural-learning rules or other substantive mechanisms merely because they appear in precedent models. Each mechanism remains subject to its own evidence review, operational definition and explicit approval. The multi-level/multi-timescale architecture is a structural requirement, not a causal theory.
+
+### Expected V3.0.2 outputs
+
+1. Annotated comparative literature matrix and evidence/reference register.
+2. Organisational-level and cross-level coupling specification.
+3. Temporal-process inventory with units, resolutions, event types, update rules and persistence semantics.
+4. Comparative time-advancement assessment and justified recommendation.
+5. Architecture diagrams and interface/data-flow specification.
+6. Reproducibility, validation, temporal-resolution sensitivity and performance test plan.
+7. Explicit list of unresolved choices and mechanisms requiring separate approval.
+
+**Status:** Approved requirement and V3.0.2 scope item. Detailed architecture and implementation remain pending comparative review and subsequent design approval.
+
+### Change history
+
+| Date | Change | Status |
+|---|---|---|
+| 22 Dec 2026 | Adds V3-ARCH-TIME-001 and the approved V3.0.2 multi-level/multi-timescale architecture requirement, literature-review agenda, scope boundaries and expected outputs. | CONFIRMED |
