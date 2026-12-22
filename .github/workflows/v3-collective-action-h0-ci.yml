@@ -45,6 +45,7 @@ jobs:
       - name: Check formatting and lint
         run: |
           ruff check implementations/python/src/collective_action_h0.py implementations/python/tests/test_collective_action_h0.py implementations/python/benchmarks/benchmark_collective_action_h0.py
+          ruff format --diff implementations/python/tests/test_collective_action_h0.py || true
           ruff format --check implementations/python/src/collective_action_h0.py implementations/python/tests/test_collective_action_h0.py implementations/python/benchmarks/benchmark_collective_action_h0.py
       - name: Run H0 API and property tests
         env:
