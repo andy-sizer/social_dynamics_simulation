@@ -352,3 +352,17 @@ Post-merge checks on the merge commit:
 - Repository Python CI: still running at the time this note was written (run 50971318869).
 
 PR #50 is closed and merged. This is implementation integration, not final V3.0.1 release closure. The scientific conclusion remains a draft pending user review. Final post-merge CI, frozen V1/V2 baseline verification, and release-document review remain required. No V3.0.1 tag or release has been created.
+
+
+## Final post-merge verification and baseline scope — 22 December 2026
+
+PR #50 merge commit `c2ee77f9e0738abad7cb8887fda41b444bea5bfd` passed all post-merge checks:
+- H0 CI run `50971318475`: 75 tests passed; 95.35% line/branch coverage; benchmark and compilation passed.
+- Python Code Quality / Ruff run `50971318466`: passed.
+- Repository Python CI run `50971318869`: 497 tests passed in 48.66 seconds; compilation and coverage-artifact upload passed; explicitly selected V2.0.5 modules retained 100% line and branch coverage. The known pre-import coverage warning remains; this is not whole-repository coverage.
+
+The PR diff contains no V1 or V2 model-source changes. The repository Python CI provides V2 regression evidence as stated above. V1 source preservation is established by the changed-file comparison; this should not be described as an independent V1 test run.
+
+The latest integration documentation head `659d799f5abd4bcfe7d7a5c063ccc5dd72af1093` also passed H0 CI run `50971546919` (75 tests; 95.35% line/branch coverage; lint, formatting, benchmark and compilation passed).
+
+PR #50 is merged. V3.0.1 is not yet declared closed: the scientific conclusion remains draft pending user review, and the final release-record review remains. No V3.0.1 tag or release has been created; the user retains tagging and publication authority.
