@@ -338,3 +338,17 @@ H0 benchmark medians on this head:
 | 5,000 | 41,000 | 39.772 ms | 76.382 ms | 0.133 ms | 2,777,712 bytes |
 
 The benchmark remains a data-layer engineering measurement only. PR #50 is open, draft, unmerged and mergeable. The branch is 132 commits ahead and zero behind `v3.0.1`; merge base remains `eb78b2ccf6193ef2da5556cac7a4b7d2ac909dfd`. No tag has been created. Final integration-branch verification and frozen V1/V2 baseline checks remain required after merge.
+
+
+## 19. H0 implementation merged into V3.0.1 — 22 December 2026
+
+PR #50 was merged into `v3.0.1` at `c2ee77f9e0738abad7cb8887fda41b444bea5bfd`. The merge commit has the expected two parents: the prior integration head `eb78b2ccf6193ef2da5556cac7a4b7d2ac909dfd` and the accepted H0 implementation/documentation head `6b2494567ed35a09f481ab7a5e004004039b31da`.
+
+The PR event history records the move from draft to ready-for-review and the merge under the repository account `andy-sizer`. The PR description was refreshed to reflect the approved bounded release boundary, explicit deferrals and latest pre-merge CI evidence.
+
+Post-merge checks on the merge commit:
+- Python Code Quality / Ruff: passed (run 50971318466).
+- H0 CI: passed (run 50971318475; 75 tests; 95.35% line/branch coverage; benchmark and compilation passed).
+- Repository Python CI: still running at the time this note was written (run 50971318869).
+
+PR #50 is closed and merged. This is implementation integration, not final V3.0.1 release closure. The scientific conclusion remains a draft pending user review. Final post-merge CI, frozen V1/V2 baseline verification, and release-document review remain required. No V3.0.1 tag or release has been created.
