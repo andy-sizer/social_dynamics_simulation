@@ -151,3 +151,28 @@ Benchmark medians on that head:
 These are data-layer measurements only. They do not represent whole-simulation runtime or long-horizon model behaviour.
 
 Following the three documentation commits that recorded the sync and its governance status, the current branch comparison is **104 commits ahead and zero behind** `v3.0.1`, with merge base `eb78b2ccf6193ef2da5556cac7a4b7d2ac909dfd`. PR #50 remains open, draft and mergeable; it has not been merged. The 104-commit count includes the H0 implementation history and the three subsequent documentation commits.
+
+
+## 12. V3.0.1 close-out assessment — 22 December 2026
+
+A fresh PR fetch confirms PR #50 remains open, draft and mergeable, with head `c92edfa4046e8dae4de9062a5047cdc5a93a9e5a`. It has not been merged. The implementation branch comparison is 107 commits ahead and zero behind `v3.0.1`, with merge base `eb78b2ccf6193ef2da5556cac7a4b7d2ac909dfd`.
+
+The exact latest head passed all three workflows:
+- Ruff: run `50895297616`, passed.
+- H0 contract/tests/benchmark: run `50895297534`, passed; 75 tests, 95.35% line/branch coverage, benchmark and compilation passed.
+- Repository Python CI: run `50895297507`, passed; 497 tests in 32.30 seconds; compilation and coverage artifact upload passed; explicitly selected V2.0.5 modules retained 100% line and branch coverage.
+
+### Remaining H0 acceptance work before PR #50 promotion
+
+1. Resolve or explicitly defer episode status/event transition consistency; current labels are opaque strings because no approved vocabulary or transition policy exists.
+2. Review and resolve or explicitly defer commitment-to-delivery semantics, including partial delivery and multiple deliveries. The current optional commitment link is referential only and does not reconcile quantities.
+3. Complete broader property-based coverage across references, event sequences, units, missingness and invalid/atomic construction.
+4. Strengthen cross-module integration tests proving read-only isolation from group/party, relationship and observation registries.
+5. Explicitly approve or defer the provisional positive-duration interval and terminal-boundary event conventions.
+6. Reconcile the API contract, implementation status and test matrix; mark each obligation complete or formally deferred with rationale.
+
+These are acceptance and representation decisions, not a request to add causal mechanisms. Do not introduce endogenous group formation, leadership, hierarchy, enforcement, resource accounting, or changes to V1/V2 as part of this close-out.
+
+### Release close-out sequence
+
+After the above review, obtain user acceptance, move PR #50 out of draft, merge it into `v3.0.1`, rerun and verify all applicable CI on the resulting integration-branch head, check frozen V1/V2 baselines, update governance and release documentation, and create the `v3.0.1` release tag. Until then, V3.0.1 is not closed.
