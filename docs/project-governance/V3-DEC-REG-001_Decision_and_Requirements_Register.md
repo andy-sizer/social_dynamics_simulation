@@ -145,3 +145,10 @@ PR #50 head `94d8b339f51cc3fd50e30aa801992d8a6c047c3e` passed H0 CI run `5096622
 | Version | Date | Change |
 |---|---|---|
 | 2.2 | 22 Dec 2026 | Records confirmed V3.0.1 bounded scientific release boundary and clarifies that unresolved H0 operational conventions remain deferred rather than accepted as scientific rules. |
+
+
+## 11. H0 implementation integration — 22 December 2026
+
+PR #50 was merged into `v3.0.1` at `c2ee77f9e0738abad7cb8887fda41b444bea5bfd`. This implements the previously confirmed V3-REL-BOUNDARY-001 as a deterministic explicit-input representation only. The merge does not authorise endogenous group formation, environmental response, reproductive/caregiving mechanisms, institutions or other causal mechanisms.
+
+H0 CI passed on the merge commit (75 tests; 95.35% line/branch coverage), and Python Code Quality passed. Repository Python CI was running at the time of this entry. Final integration verification and frozen V1/V2 baseline checks remain release gates. The scientific conclusion remains draft pending user review; no release tag has been created.
