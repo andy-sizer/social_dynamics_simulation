@@ -143,3 +143,16 @@ Before the repeatability assertion was added, PR #59 had fresh green checks on c
 ### S10 interpretation boundary — 23 December 2026
 
 The user confirmed that S10 is to remain a **scheduler-correctness test**. It verifies observable tie-breaking behaviour under equal-time, equal-priority/equal-stage conditions and checks repeatability; it is not a scientific-model decision. The scheduler's execution order must not silently determine how genuinely simultaneous social decisions or interactions are represented. Such model semantics (sequential, stochastic, collective, or another justified treatment) require separate scientific design and approval. S10 does not establish that registration order is fair, realistic, or the appropriate universal rule.
+
+
+### Further deliberation — dimensions of simultaneous interaction — 23 December 2026
+
+The earlier provisional list of six approaches mixed properties, temporal assumptions and mechanisms. For clearer future design work, distinguish:
+
+- **Temporal status:** known order; genuine concurrency at the chosen resolution; unknown order; or a reciprocal process unfolding over an interval.
+- **Dependency:** independent/commutative; dependent but jointly resolvable; order-sensitive; or reciprocal. Commutativity is a property to test, not a mechanism.
+- **Resolution mechanism:** deterministic sequence; seeded random sequence; batch/collective resolution; explicit rule/constraint; probabilistic joint allocation; or temporal refinement/deferral.
+
+These dimensions are not mutually exclusive. A batch resolution may apply a rule, and randomisation may be used only among equally eligible outcomes. A shared scheduler timestamp alone cannot establish genuine concurrency. Each interaction type must state its temporal resolution, dependencies and rationale for any selected mechanism.
+
+This is a conceptual framework for continued deliberation, not a complete taxonomy or accepted model policy. No universal resolution rule or implementation is approved. S10 remains a scheduler-correctness test only.
