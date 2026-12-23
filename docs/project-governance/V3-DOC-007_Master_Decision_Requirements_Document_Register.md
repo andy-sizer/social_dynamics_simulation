@@ -835,3 +835,14 @@ The synthesis records 19 examinations spanning population, migration and geograp
 The five-phase synthesis covers candidate entities/relationships; processes/conditions; state changes and cross-level feedback; temporal organisation; and the distinction between externally specified inputs, endogenous mechanisms, emergent properties, derived outputs and unresolved hypotheses. It provides a provisional conceptual map and identifies later decisions without making them.
 
 **Status:** research-only. No final ontology, architecture, mechanism, scheduler, parameter or implementation approved. Existing V3-ARCH-TIME-001 remains in force. No scheduler prototype PR merge or release is authorised by this entry.
+
+
+## V3.0.2 logging and event observability requirement — 23 December 2026
+
+**Technical proposal:** `docs/architecture/V3_0_2_LOGGING_OBSERVABILITY_REQUIREMENT_PROPOSAL_001.md`.
+
+**Public explanation:** `docs/public/V3_0_2_LOGGING_REQUIREMENT_EXPLAINED.md`.
+
+The user requires all significant simulation events to be loggable, configurable recording of all or a selected subset, and minimal performance impact when recording is disabled. The proposal treats logging as a cross-cutting architectural concern and records candidate event catalogue, structured records, selection, disabled-path performance, reproducibility and verification requirements.
+
+**Status:** user requirement received and recorded for formalisation. No particular implementation, output format, buffering strategy or numerical performance threshold approved.
