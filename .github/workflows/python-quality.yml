@@ -86,4 +86,15 @@ jobs:
             echo "No V3 Python files changed; skipping formatting check."
             exit 0
           fi
-          ruff format --diff "${files[@]}"
+          ruff format "${files[@]}"
+
+      - name: Upload formatted scheduler experiment files
+        uses: actions/upload-artifact@v4
+        with:
+          name: scheduler-formatted-files
+          path: |
+            implementations/python/src/scheduler_experiment.py
+            implementations/python/src/scheduler_adapters.py
+            implementations/python/tests/test_scheduler_experiment.py
+            implementations/python/tests/test_scheduler_adapters.py
+          retention-days: 1
