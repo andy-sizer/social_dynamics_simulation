@@ -337,3 +337,49 @@ This is a descriptive comparison of the current prototypes and their public APIs
 ### S10 scope clarification — 23 December 2026
 
 The user confirmed that **S10 remains a scheduler-correctness test only**. Its purpose is to expose and verify each prototype's behaviour when activities share the same scheduled time and equal priority/stage, including the effect of registration/insertion order and repeatability. S10 does not prescribe the scientifically appropriate treatment of simultaneous social decisions or interactions in the future SDS model. Those rules must be designed separately for each substantive model process where relevant. No general social-interaction ordering policy is implied by the scheduler test.
+
+
+## Deliberation note — classifying simultaneous social interactions — 23 December 2026
+
+The initial six-item list mixed distinct analytical dimensions. It is therefore refined here as a **provisional framework for deliberation**, not a closed taxonomy or an approved model rule.
+
+### A. Temporal status: what does “same time” mean?
+
+1. **Known temporal order:** evidence or model assumptions establish that one action precedes another, even if both were previously placed in one coarse time bucket.
+2. **Genuine concurrency:** actions occur within the model's temporal resolution without a meaningful causal precedence.
+3. **Unknown order:** actions may have occurred in sequence, but available evidence does not establish which came first.
+4. **Coupled or reciprocal process:** actions and responses unfold together over an interval; representing them as isolated instantaneous events may be misleading.
+
+Equal scheduler timestamps are not sufficient to distinguish these cases. The model's temporal resolution and evidence assumptions must be stated.
+
+### B. Dependency: how do the actions relate?
+
+- **Independent / commutative:** applying the actions in either order produces the same relevant state and outcome. Commutativity is a property to test, not itself a resolution mechanism.
+- **Dependent but order-insensitive under a defined joint rule:** actions interact, but a batch or joint rule can resolve them without inventing a sequence.
+- **Order-sensitive:** the first action can change the conditions or options available to the next.
+- **Reciprocal / jointly endogenous:** each action changes the other's meaning or outcome, potentially requiring a process-level rather than event-by-event representation.
+
+### C. Resolution mechanism: what does the model do?
+
+Candidate mechanisms include:
+1. **Deterministic sequential execution**, where a justified precedence rule exists.
+2. **Randomised sequential execution**, using an explicit, reproducible randomisation rule where no precedence is justified and sequential interaction is nevertheless required.
+3. **Batch / collective resolution**, where all relevant claims or actions are gathered and jointly evaluated.
+4. **Rule- or constraint-based resolution**, applying a documented social, institutional, physical or resource rule.
+5. **Probabilistic joint allocation**, where uncertainty is represented directly rather than by an arbitrary event order.
+6. **Temporal refinement or deferral**, where the model resolves a known sequence at finer resolution, or waits for a process boundary/information state that makes resolution meaningful.
+
+These mechanisms can be combined. For example, a batch of claims may be evaluated under an explicit rule, with probabilistic allocation among equally eligible claimants.
+
+### D. Proposed analysis sequence for each interaction type
+
+1. Define the substantive interaction and the state it can change.
+2. Establish the temporal status: ordered, genuinely concurrent, unknown-order, or reciprocal.
+3. Determine dependencies and test whether order changes the outcome.
+4. Identify plausible resolution mechanisms and the evidence or assumptions supporting each.
+5. Specify what is recorded for reproducibility and later sensitivity analysis.
+6. Compare alternatives where the evidence does not identify one uniquely.
+
+This avoids treating scheduler tie-breaking as social causation. It also avoids assuming that every interaction must use one universal resolution policy.
+
+**Status:** conceptual clarification for deliberation only. No taxonomy is declared exhaustive; no default, scientific rule, architecture, parameterisation or implementation is approved. S10 remains strictly a scheduler-correctness test.
