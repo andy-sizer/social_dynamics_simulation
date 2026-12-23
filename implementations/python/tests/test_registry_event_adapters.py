@@ -1,4 +1,5 @@
 """Contract tests for pure explicit registry-event adapters."""
+
 from dataclasses import FrozenInstanceError, replace
 
 import pytest
@@ -24,7 +25,10 @@ def test_group_adapter_maps_all_registry_event_types_and_preserves_sequence():
     registry.close_party("p1", 5)
 
     records = adapt_group_registry_events(
-        registry.events, run_id="run-a", producer_stream_id="groups-1", time_unit="tick"
+        registry.events,
+        run_id="run-a",
+        producer_stream_id="groups-1",
+        time_unit="tick",
     )
     assert [record.event_type_id for record in records] == [
         "sds.registry.group.created",
@@ -48,8 +52,11 @@ def test_relationship_adapter_uses_episode_direction_and_preserves_end_evidence(
     ledger.end_episode(1, 4, "source-end")
 
     records = adapt_relationship_events(
-        ledger.events, ledger.episodes,
-        run_id="run-a", producer_stream_id="relationships-1", time_unit="tick",
+        ledger.events,
+        ledger.episodes,
+        run_id="run-a",
+        producer_stream_id="relationships-1",
+        time_unit="tick",
     )
     assert [record.event_type_id for record in records] == [
         "sds.registry.relationship.started",
@@ -70,20 +77,31 @@ def test_adapters_are_pure_and_return_immutable_records():
     registry.create_group("g1", 0)
     before = registry.events
     records = adapt_group_registry_events(
-        registry.events, run_id="r", producer_stream_id="s", time_unit="tick"
+        registry.events,
+        run_id="r",
+        producer_stream_id="s",
+        time_unit="tick",
     )
     assert registry.events == before
     with pytest.raises(FrozenInstanceError):
         records[0].producer_sequence = 99
 
 
-@pytest.mark.parametrize("run_id,stream,time_unit", [
-    ("", "s", "tick"), ("r", "", "tick"), ("r", "s", ""),
-])
+@pytest.mark.parametrize(
+    "run_id,stream,time_unit",
+    [
+        ("", "s", "tick"),
+        ("r", "", "tick"),
+        ("r", "s", ""),
+    ],
+)
 def test_group_adapter_requires_caller_supplied_context(run_id, stream, time_unit):
     with pytest.raises(ValueError, match="non-empty"):
         adapt_group_registry_events(
-            (), run_id=run_id, producer_stream_id=stream, time_unit=time_unit
+            (),
+            run_id=run_id,
+            producer_stream_id=stream,
+            time_unit=time_unit,
         )
 
 
@@ -94,7 +112,10 @@ def test_adapter_rejects_non_increasing_sequence():
     bad = (registry.events[0], replace(registry.events[1], sequence=1))
     with pytest.raises(ValueError, match="strictly increasing"):
         adapt_group_registry_events(
-            bad, run_id="r", producer_stream_id="s", time_unit="tick"
+            bad,
+            run_id="r",
+            producer_stream_id="s",
+            time_unit="tick",
         )
 
 
@@ -104,12 +125,19 @@ def test_relationship_adapter_rejects_missing_or_mismatched_episode():
     event = ledger.events[0]
     with pytest.raises(ValueError, match="missing relationship episode"):
         adapt_relationship_events(
-            (event,), (), run_id="r", producer_stream_id="s", time_unit="tick"
+            (event,),
+            (),
+            run_id="r",
+            producer_stream_id="s",
+            time_unit="tick",
         )
     with pytest.raises(ValueError, match="does not match"):
         adapt_relationship_events(
-            (replace(event, source_id="x"),), ledger.episodes,
-            run_id="r", producer_stream_id="s", time_unit="tick",
+            (replace(event, source_id="x"),),
+            ledger.episodes,
+            run_id="r",
+            producer_stream_id="s",
+            time_unit="tick",
         )
 
 
@@ -119,7 +147,11 @@ def test_relationship_adapter_rejects_unknown_event_type():
     event = replace(ledger.events[0], event_type="UNRECOGNISED")
     with pytest.raises(ValueError, match="unsupported relationship event"):
         adapt_relationship_events(
-            (event,), ledger.episodes, run_id="r", producer_stream_id="s", time_unit="tick"
+            (event,),
+            ledger.episodes,
+            run_id="r",
+            producer_stream_id="s",
+            time_unit="tick",
         )
 
 
@@ -129,11 +161,17 @@ def test_distinct_streams_have_no_cross_stream_sequence_or_ordering():
     relationships = RelationshipEpisodeLedger()
     relationships.start_episode("a", "b", "kinship", 1, "source")
     group_record = adapt_group_registry_events(
-        groups.events, run_id="r", producer_stream_id="groups", time_unit="tick"
+        groups.events,
+        run_id="r",
+        producer_stream_id="groups",
+        time_unit="tick",
     )[0]
     relationship_record = adapt_relationship_events(
-        relationships.events, relationships.episodes,
-        run_id="r", producer_stream_id="relationships", time_unit="tick",
+        relationships.events,
+        relationships.episodes,
+        run_id="r",
+        producer_stream_id="relationships",
+        time_unit="tick",
     )[0]
     assert group_record.simulation_time == relationship_record.simulation_time
     assert group_record.event_id[1] != relationship_record.event_id[1]
