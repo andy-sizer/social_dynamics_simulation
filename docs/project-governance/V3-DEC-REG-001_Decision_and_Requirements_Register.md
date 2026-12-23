@@ -1,8 +1,8 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 2.3  
-**Issue date:** 22 December 2026  
+**Version:** 2.4  
+**Issue date:** 23 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
 **Format:** Markdown (authoritative)
@@ -352,3 +352,40 @@ The review identified and documented six consistency points: separate record cla
 The source review distinguishes explicit registry state transitions, externally supplied relationship/interaction evidence, H0 scenario inputs, derived observations/assessments and software diagnostics. No endogenous social-process event generator was identified in the reviewed V3 domain modules. Existing registry event strings are not yet approved stable catalogue identifiers. H0 coordination-event inputs remain scenario-supplied evidence.
 
 No event taxonomy, recording default, user-interface arrangement or implementation is approved by this inventory.
+
+
+## V3-LOG-CATALOGUE-001 — Initial user-facing event-log scope
+
+**Recorded:** 23 December 2026  
+**Status:** CONFIRMED — initial scope direction; technical catalogue/schema remains subject to review.
+
+The user explicitly approved including the ten existing explicit registry transitions in the first user-facing event history:
+- group created, member joined, member left, group dissolved;
+- party created, party member joined, party member left, party closed;
+- relationship episode started and ended.
+
+These records must be labelled explicit registry state changes, not endogenous social-behaviour events. H0 supplied evidence, observations, derived summaries and diagnostics remain separately classified.
+
+**Technical records:**  
+- `docs/architecture/V3_0_2_INITIAL_EXPLICIT_REGISTRY_EVENT_CATALOGUE_PROPOSAL_001.md` (V3-ARCH-EVENT-CATALOGUE-INITIAL-001)  
+- `docs/architecture/V3_0_2_PYTHON_SOURCE_SCOPE_AUDIT_FOR_EVENT_CATALOGUE_001.md` (V3-ARCH-EVENT-SOURCE-AUDIT-001)  
+- `docs/public/V3_0_2_FIRST_EVENT_LOG_EXPLAINED_001.md`
+
+Approval covers scope direction only. It does not approve the final schema, run/stream identity contract, storage, UI, recording defaults or runtime implementation.
+
+## V3-LOG-ORDER-001 — Do not impose arbitrary event order
+
+**Recorded:** 23 December 2026  
+**Status:** CONFIRMED — semantic ordering principle.
+
+The user explicitly instructed that the event log must not impose an arbitrary order. Events at the same simulation tick from different producer streams remain unordered relative to each other unless the model/source establishes a defensible relation. Preserve producer-local sequence separately. Any stable order required for rendering or serialization is presentation/serialization metadata only and must not be represented as model chronology, execution order or causality.
+
+**Technical record:** `docs/architecture/V3_0_2_INITIAL_EVENT_LOG_ORDERING_AND_IDENTITY_CONTRACT_001.md` (V3-ARCH-EVENT-ORDER-ID-001).
+
+This decision does not select a scheduler, add a global sequence, or define a universal social-interaction ordering policy.
+
+## Change log addendum — 23 December 2026
+
+| Version | Date | Change |
+|---|---|---|
+| 2.4 | 23 Dec 2026 | Records confirmed initial event-log scope and the user's explicit no-arbitrary-order rule. Technical schema, event identity details and implementation remain gated. |
