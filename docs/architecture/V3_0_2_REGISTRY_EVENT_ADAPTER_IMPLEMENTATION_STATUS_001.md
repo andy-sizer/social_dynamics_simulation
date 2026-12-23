@@ -127,3 +127,12 @@ The workflow definition contains one job, `common-scheduler-harness`, configured
 The workflow file was read directly from the PR branch and its contents are available for review. No obvious command-level error can be inferred from the empty-step job record. The exact GitHub-side failure remains unknown because the job annotation/message is not exposed by the connected interface and the user reports that the GitHub UI itself gives no detail. We should not alter the workflow speculatively. The next useful diagnostic would be a fresh, deliberately minimal workflow/job on the same branch (checkout only, no external prototype checkouts or dependencies) to determine whether runner provisioning works for this repository; that should be a separate diagnostic change, not mixed into the adapter implementation.
 
 PR #59 remains open, draft, mergeable and unmerged at the time of this note. No code changes, workflow changes, merge, tag or release were made during this investigation. GitHub documentation updated and read back; the ChatGPT Library copy remains not updated due recurring upload errors.
+
+
+## Minimal runner-startup diagnostic added — 24 December 2026
+
+At the user's request, a separate minimal workflow was added at `.github/workflows/v3-runner-startup-diagnostic.yml` on this PR branch. It has two triggers: manual `workflow_dispatch`, and a push to this branch when this workflow file changes. Its single job uses `ubuntu-latest`, checks out only the repository with `actions/checkout@v4`, prints a success marker, and reports the Python version. It deliberately omits prototype checkouts, dependency installation, Ruff, pytest and project-specific commands.
+
+The workflow file was committed as **`d08993afcac320ffb5411376b0cab35883cc9b9d`**. Immediate queries of GitHub Actions runs for that commit returned no runs for either `push` or `pull_request`. Therefore the diagnostic workflow is committed, but **its execution has not yet been observed**; no pass/fail conclusion is possible. The next step is to check whether GitHub creates the push-triggered run, or dispatch it manually if the connected GitHub actions interface exposes that operation.
+
+This diagnostic does not modify the common scheduler harness workflow or adapter implementation. PR #59 remains open, draft and unmerged. No merge, tag or release was made.
