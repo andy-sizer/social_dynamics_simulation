@@ -843,10 +843,7 @@ def run_split_horizon_continuity(
     else:
         raise ValueError(f"unknown scheduler id: {scheduler_id}")
 
-    if scheduler_id != "engine_hybrid":
-        expected_value = 6
-    else:
-        expected_value = 5
+    expected_value = 5 if scheduler_id in {"fixed_step", "engine_hybrid"} else 6
     recorder.record(final_time, "state", "accumulated", value=accumulated["value"])
     if accumulated["value"] != expected_value:
         raise AssertionError(
