@@ -1,4 +1,5 @@
 """Contract tests for the engine-level hybrid scheduler."""
+
 from dataclasses import dataclass
 
 import pytest
@@ -81,7 +82,7 @@ def test_time_advance_processes_run_in_registration_order():
     engine.register(First())
     engine.register(Second())
     engine.run_until(1)
-    assert trace == ["first"]
+    assert trace == ["first", "second"]
 
 
 def test_registration_closes_after_run_begins():
@@ -111,3 +112,17 @@ def test_process_failure_is_fail_stop():
     assert engine.failed is True
     with pytest.raises(RuntimeError, match="after process or event failure"):
         engine.run_until(2)
+
+def test_time_advance_process_cannot_schedule_event_inside_interval_already_being_advanced():
+    engine = EngineHybrid()
+
+    class SchedulingProcess:
+        name = "scheduler"
+
+        def advance(self, context):
+            engine.schedule_at(context.start_time + 0.5, lambda handle, time: None)
+
+    engine.register(SchedulingProcess())
+    with pytest.raises(ValueError, match="active advancement endpoint"):
+        engine.run_until(1)
+    assert engine.failed is True
