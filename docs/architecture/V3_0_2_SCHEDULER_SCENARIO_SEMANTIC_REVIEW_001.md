@@ -156,3 +156,18 @@ The earlier provisional list of six approaches mixed properties, temporal assump
 These dimensions are not mutually exclusive. A batch resolution may apply a rule, and randomisation may be used only among equally eligible outcomes. A shared scheduler timestamp alone cannot establish genuine concurrency. Each interaction type must state its temporal resolution, dependencies and rationale for any selected mechanism.
 
 This is a conceptual framework for continued deliberation, not a complete taxonomy or accepted model policy. No universal resolution rule or implementation is approved. S10 remains a scheduler-correctness test only.
+
+### Conceptual stress test of the simultaneity framework — 23 December 2026
+
+Six contrasting situations were used to test the provisional three-axis framework: independent movement; households approaching a resource site; competing claims on a limited resource; reciprocal negotiation; group decision-making; and two groups sharing a capacity-constrained passage or meeting place.
+
+The framework classified these cases usefully, but the test exposed refinements required before it can become a design checklist:
+
+- Permit **partial ordering**: some events can have known precedence while others remain concurrent or unordered; a total sequence should not be forced.
+- Represent **overlapping intervals** as well as point events. Negotiation, occupancy and other interactions may persist and overlap without sharing identical start/end times.
+- Treat dependency as **state- and context-dependent**. Actions that are independent when resources are abundant may become order-sensitive when capacity or remaining stock is constrained.
+- Separate **execution mechanism** from **substantive resolution rule**. Batch execution alone does not determine allocation; it may require an explicit rule, probability model, negotiation process or constraint.
+- Distinguish **concurrent individual inputs** from a subsequent collective decision or aggregation event.
+- Keep evaluation criteria such as fairness, efficiency, legitimacy and distributional effects separate from scheduler mechanisms.
+
+This is an initial conceptual stress test, not empirical validation. It suggests that the framework is useful but not yet a final or exhaustive taxonomy. No universal interaction policy or implementation is approved. S10 remains strictly a scheduler-correctness test.
