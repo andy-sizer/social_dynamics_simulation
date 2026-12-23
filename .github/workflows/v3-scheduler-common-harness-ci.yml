@@ -27,6 +27,31 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Check out fixed-step prototype
+        uses: actions/checkout@v4
+        with:
+          ref: v3.0.2-fixed-step-abm-prototype
+          path: prototypes/fixed-step
+      - name: Check out event scheduler prototype
+        uses: actions/checkout@v4
+        with:
+          ref: v3.0.2-mason-event-scheduler-prototype
+          path: prototypes/mason-event
+      - name: Check out process DES prototype
+        uses: actions/checkout@v4
+        with:
+          ref: v3.0.2-simpy-process-des-prototype
+          path: prototypes/simpy-process
+      - name: Check out Mesa hybrid prototype
+        uses: actions/checkout@v4
+        with:
+          ref: v3.0.2-mesa-hybrid-abm-prototype
+          path: prototypes/mesa-hybrid
+      - name: Check out engine hybrid prototype
+        uses: actions/checkout@v4
+        with:
+          ref: v3.0.2-anylogic-engine-hybrid-prototype
+          path: prototypes/engine-hybrid
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -37,7 +62,7 @@ jobs:
         run: ruff check implementations/python/src/scheduler_experiment.py implementations/python/tests/test_scheduler_experiment.py implementations/python/src/scheduler_adapters.py implementations/python/tests/test_scheduler_adapters.py
       - name: Run common harness contract tests
         env:
-          PYTHONPATH: implementations/python/src
+          PYTHONPATH: implementations/python/src:prototypes/fixed-step/implementations/python/src:prototypes/mason-event/implementations/python/src:prototypes/simpy-process/implementations/python/src:prototypes/mesa-hybrid/implementations/python/src:prototypes/engine-hybrid/implementations/python/src
         run: python -m pytest -q implementations/python/tests/test_scheduler_experiment.py implementations/python/tests/test_scheduler_adapters.py
       - name: Compile source and tests
         run: |
