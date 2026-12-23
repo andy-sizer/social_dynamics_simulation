@@ -813,3 +813,14 @@ The examination considers how groups emerge, grow, divide, combine, persist and 
 Distinguish membership change, relationship change, organisational change and identity change. Transitions may be gradual, reversible, overlapping and asynchronous; initiation, trigger, process, completion and after-effects need not coincide. Environmental harshness and scarcity have no predetermined effect on cohesion. Group transitions should not be inferred directly from indirect archaeological or historical indicators without qualification.
 
 **Status:** conceptual examination only. No group lifecycle, transition mechanism, group ontology, parameter, architecture or implementation approved. No universal formation-growth-maturity-decline-death sequence is assumed.
+
+
+## 16.25 Consolidated social-evolution research examinations — 23 December 2026
+
+**Technical research synthesis:** `docs/architecture/V3_0_2_SOCIAL_EVOLUTION_RESEARCH_EXAMINATIONS_001.md`.
+
+**Public explanation:** `docs/public/V3_0_2_SOCIAL_EVOLUTION_RESEARCH_EXAMINATIONS_EXPLAINED.md`.
+
+The synthesis records 19 examinations spanning population, migration and geography; environment and resources; subsistence and technology; property; institutions and governance; communication and culture; demography and generations; collective action; hierarchy and inequality; political organisation; security and warfare; disease and disasters; settlement and infrastructure; exchange and money; justice; social transformation; archaeological evidence; validation; and experimental design.
+
+**Status:** research-only consolidation. No new mechanism, ontology, parameter, scheduler, architecture or implementation approved. This record is separate from the scheduler correctness experiment and does not change PR #59's status. Public-facing explanation is maintained alongside the technical record, consistent with the project's documentation principle under discussion; this entry does not by itself approve a universal documentation governance policy.
