@@ -550,3 +550,14 @@ This requirement does not approve replaying a particular 65,000-year history, no
 | Date | Change | Status |
 |---|---|---|
 | 22 Dec 2026 | Adds V3-ARCH-TIME-001 and the approved V3.0.2 multi-level/multi-timescale architecture requirement, literature-review agenda, scope boundaries and expected outputs. | CONFIRMED |
+
+
+## 16.10 Initial comparative review — V3.0.2 multi-level and multi-timescale architecture — 23 December 2026
+
+The initial literature comparison and time-advancement assessment are recorded in `docs/architecture/V3_0_2_MULTILEVEL_MULTITIMESCALE_COMPARATIVE_REVIEW_001.md` (V3-ARCH-REVIEW-001).
+
+The review covers multi-level ABM design patterns and reviews; demographic ABM; age-structured cultural transmission; ArchMatNet; Paleolithic local-extinction/cultural-diversity modelling; hybrid simulation conceptualisation; the social-protocell hypothesis simulation; and Neolithic expansion examples using generation-based and annual/overlapping-generation time.
+
+The report compares fixed-step, event-driven and hybrid time advancement, and distinguishes process time, scheduler time and observation time. It deliberately selects no scheduler and approves no substantive social mechanism. A hybrid scheduler is identified only as a candidate for further deliberation; fixed-step and event-driven approaches remain open.
+
+**Status:** Research steps 1 and 2 completed at an initial comparative level. User deliberation is the next gate. Detailed architecture, scheduler selection and implementation remain pending.
