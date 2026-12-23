@@ -207,3 +207,15 @@ S05 now exercises native cancellation and rescheduling on Prototypes 2, 4 and 5;
 ### S05 and S06 execution results
 
 GitHub Actions run **51306373704** passed: Ruff lint, **38 combined catalogue/adapter tests**, and compilation. S05 cancellation/rescheduling passed on Prototypes 2, 4 and 5. S06 long-inactive-interval trace passed on Prototypes 2–5. The separate engine-hybrid CI run **51306336726** passed after the engine was adjusted to skip empty integration boundaries when no time-advance process is registered. These results verify scenario traces and contracts; they do not establish relative runtime or memory performance.
+
+
+## 15. Additional common scenario adapters — S01 and S07–S09
+
+The common harness has now been extended beyond S02–S06:
+
+- **S01 regular activity** has native adapters for all five prototypes. Each records three regular observations at model times 0, 1 and 2. P1 completes its third activation as interval [2,3), so its final boundary is 3; the other implementations finish at time 2. P5 uses three one-off callbacks on a regular grid because it exposes interval advancement and one-off events, not a recurring discrete-event convenience method. The common trace is identical, while mapping notes preserve these differences.
+- **S07 multiple activity rates** has native adapters for P2 and P3 only. Two activities run at intervals 1 and 2. Their same-time order at t=2 differs because P2 uses explicit priorities and P3 uses process-resumption insertion order; the scenario-specific expected traces preserve that difference.
+- **S08 process suspension and event waiting** exercises P3 timeout suspension followed by a single-fire event wait and value delivery.
+- **S09 positive-time advancement and zero-time events** exercises P5 interval advancement split by discrete events, including an event at an integration boundary.
+
+The additional adapter tests have been committed, but CI for this latest extension has not yet been observed as passing. The previous S02–S06 run **51306373704** passed 38 catalogue/adapter tests. The next verification gate is the full expanded suite. No performance benchmark or scheduler-selection decision has been made.
