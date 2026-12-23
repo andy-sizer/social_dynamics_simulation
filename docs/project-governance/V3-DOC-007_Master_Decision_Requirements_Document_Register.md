@@ -758,3 +758,11 @@ The initial six-item discussion list was refined because it mixed properties, te
 These dimensions can combine. Equal scheduler timestamps do not establish genuine concurrency. Each substantive interaction should eventually be assessed on its own temporal assumptions, dependencies, evidence and plausible resolution mechanisms; no universal rule is presumed.
 
 **Status:** deliberation only. No exhaustive taxonomy, default, scientific rule, architecture, parameterisation or implementation is approved. S10 remains strictly a scheduler-correctness test. The detailed note is recorded in the scheduler methods/results report and semantic review; the decision register records the unresolved status.
+
+### 16.28 Conceptual stress test — simultaneous interaction framework — 23 December 2026
+
+Six contrasting examples were used to test the provisional framework: independent movement; households approaching a resource site; competing claims on a limited resource; reciprocal negotiation; group decision-making; and shared use of a capacity-constrained passage or meeting place.
+
+The framework proved useful as an organising structure, but the test exposed refinements: (1) allow partial ordering rather than forcing a total event sequence; (2) represent overlapping duration-bearing interactions as well as point events; (3) treat dependency as state- and context-dependent; (4) separate execution mechanism from substantive allocation/decision rules; (5) distinguish concurrent individual inputs from a later collective outcome; and (6) keep fairness, efficiency, legitimacy and distributional consequences as evaluation criteria rather than scheduler mechanisms.
+
+**Status:** initial conceptual stress test completed; framework remains provisional and non-exhaustive. The examples are not empirical validation. No universal policy, scientific mechanism, architecture, parameterisation or implementation is approved. S10 remains strictly a scheduler-correctness test. Detailed cases and analysis are recorded in the scheduler methods/results report and semantic review.
