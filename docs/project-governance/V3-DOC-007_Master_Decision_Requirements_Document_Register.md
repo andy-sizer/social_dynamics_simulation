@@ -714,8 +714,13 @@ Following review of the S01–S09 semantic coverage and the user's explicit appr
 
 - **S10 — Equal-priority/equal-stage tie-breaking:** all five scheduler prototypes are tested with equal priority/stage values and deliberately reversed registration/insertion order. Native secondary ordering is observed and preserved, not normalised.
 - **S14 — Split run-horizon continuity:** all five prototypes are tested using one uninterrupted run to horizon 5 and two adjacent runs [0, 2] then [2, 5]. Observable trace, final time and accumulated state are compared. P5 internal interval segmentation is not compared; accumulated state and discrete-event observations are.
-- **Implementation branch:** `v3.0.2-scheduler-s10-s14-correctness`.
-- **Pull request:** [#58 — V3.0.2 scheduler correctness scenarios S10 and S14](https://github.com/andy-sizer/social_dynamics_simulation/pull/58), draft and unmerged, targeting `v3.0.1`.
+- **Implementation branch:** `v3.0.2-scheduler-s10-s14-ci-refresh`.
+- **Pull request:** [#59 — V3.0.2 scheduler correctness scenarios S10 and S14](https://github.com/andy-sizer/social_dynamics_simulation/pull/59), draft and unmerged, targeting `v3.0.1`. PR #58 was closed and superseded.
 - **Related documents:** `V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` and `V3_0_2_SCHEDULER_SCENARIO_SEMANTIC_REVIEW_001.md`.
 
-**Verification status at this update:** PR CI has been triggered and is pending. Implementation is not accepted until the dedicated harness, repository Python CI and Code Quality checks pass. No performance benchmark, scorecard, evaluation weights/thresholds or scheduler winner is authorised by this work.
+**Verification status at this update:** S10/S14 scenario tests passed in common harness run `51313260714`; H0 contract run `51313260866` and general Python CI run `51313260735` also passed. Code Quality run `51313260731` passed lint but failed strict formatting on three scheduler files. Formatting corrections have since been committed; fresh complete CI is pending. No performance benchmark, scorecard, evaluation weights/thresholds or scheduler winner is authorised by this work.
+
+
+### 16.23 S10/S14 formatting correction and verification follow-up — 23 December 2026
+
+The first replacement-PR CI on PR #59 found three scheduler files requiring Ruff formatting. The three files have now been updated with formatting-only changes on `v3.0.2-scheduler-s10-s14-ci-refresh`. The initial scenario, H0 and general Python test suites passed; a fresh full CI run is required to close the formatting issue. PR #59 remains draft and unmerged. No performance benchmark or scheduler-selection decision has been made.
