@@ -719,9 +719,7 @@ def run_equal_tie_breaking(scheduler_id: str) -> ScenarioRun:
     else:
         raise ValueError(f"unknown scheduler id: {scheduler_id}")
 
-    return ScenarioRun(
-        scheduler_id, "S10", final_time, recorder.snapshot(), note
-    )
+    return ScenarioRun(scheduler_id, "S10", final_time, recorder.snapshot(), note)
 
 
 def expected_equal_tie_breaking_trace() -> tuple[TraceRecord, ...]:
@@ -849,6 +847,4 @@ def run_split_horizon_continuity(
         raise AssertionError(
             f"{scheduler_id} accumulated {accumulated['value']}, expected {expected_value}"
         )
-    return ScenarioRun(
-        scheduler_id, "S14", final_time, recorder.snapshot(), note
-    )
+    return ScenarioRun(scheduler_id, "S14", final_time, recorder.snapshot(), note)
