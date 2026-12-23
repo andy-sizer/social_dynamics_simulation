@@ -218,3 +218,12 @@ Group transitions should not be assumed to follow a fixed lifecycle. Formation m
 Distinguish membership, relationship, organisational and identity change. Transitions may be gradual, reversible, overlapping and asynchronous; initiation, trigger, process, completion and after-effects need not coincide. Scarcity and environmental harshness have no predetermined effect on cohesion. Evidence of settlement change, material similarity or exchange is indirect and does not alone establish group identity or transition.
 
 **Status:** conceptual examination only; no group lifecycle, transition mechanism, group ontology, parameter, architecture or implementation approved.
+
+
+## Consolidated research examinations — 23 December 2026
+
+A new consolidated cross-domain research synthesis is recorded in `docs/architecture/V3_0_2_SOCIAL_EVOLUTION_RESEARCH_EXAMINATIONS_001.md`; a public-facing explanation is recorded in `docs/public/V3_0_2_SOCIAL_EVOLUTION_RESEARCH_EXAMINATIONS_EXPLAINED.md`. The scope spans population and geography; resources and environment; subsistence, technology and labour; property; institutions and governance; communication and culture; demography; collective action; inequality and hierarchy; political organisation; security and shocks; settlement; exchange; justice; historical transformation; evidence and validation; and experimental design.
+
+The synthesis reinforces the need to distinguish levels and units, multiple temporal processes, aggregate and emergent properties, cross-level feedback, evidence and interpretation, and proposed mechanisms from approved decisions. It does not extend scheduler scenarios S01–S14 or change their correctness status.
+
+**Status:** conceptual research only; no new scheduler behaviour, scientific mechanism, model ontology, parameter or implementation approved.
