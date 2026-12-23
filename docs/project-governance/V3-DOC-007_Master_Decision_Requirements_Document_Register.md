@@ -677,3 +677,10 @@ The common harness branch now includes native adapters and tests for:
 - **S09 positive-time advancement/zero-time events:** P5 only.
 
 CI verification for this latest extension is pending. The previously verified S02–S06 harness run `51306373704` passed 38 combined tests. No performance benchmark or final evaluation criteria have been set. Unsupported capabilities remain explicit rather than being emulated by the shared harness.
+
+
+## 16.18 Expanded scheduler harness verification and integration findings — 23 December 2026
+
+The common scheduler harness branch now has a full expanded-suite result for S01–S09. GitHub Actions run `51308303608` passed Ruff lint, 58 combined catalogue/adapter tests and compilation on commit `05b55561e398b76085132c6e99c51b24995e99a5`. Scenario applicability: S01 and S03 across all five prototypes; S02 and S04 across P2–P5; S05 across P2/P4/P5; S06 across P2–P5; S07 across P2/P3; S08 on P3; S09 on P5.
+
+The PR also triggered two repository-wide workflow failures requiring integration remediation: Python CI run `51308303650` failed during adapter-test collection because the generic test environment does not include prototype source paths; Python Code Quality run `51308303698` failed Ruff formatting on four new scheduler experiment files (the existing lint allow-list passed). Do not treat the overall PR as green until these are corrected and rerun. No performance benchmark, evaluation weights/thresholds, or scheduler selection has been introduced. PRs #52–#57 remain unmerged.
