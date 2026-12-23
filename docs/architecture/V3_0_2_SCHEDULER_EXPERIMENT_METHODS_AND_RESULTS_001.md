@@ -249,3 +249,27 @@ An initial source-and-test review is recorded in `docs/architecture/V3_0_2_SCHED
 ### Fresh full PR CI verification — 23 December 2026
 
 A fresh complete GitHub Actions run has now passed on the current PR #57 head `cf134e1af67a28bafd9a6f1dd43682c7c69b84b2`. All four checks are green: common scheduler harness run `51311547728` (**58 passed**); H0 contract run `51311547749` (**75 passed**, 95.35% measured coverage against its configured threshold); general Python CI run `51311547801` (**497 passed**, 100.00% line and branch coverage for the existing V2 target); and Python Code Quality run `51311547890` (Ruff lint and strict `ruff format --check` passed). This resolves the earlier adapter-import and formatting integration failures, and the prior `action_required` gap is superseded by fresh successful runs on the current PR head. PR #57 remains draft and unmerged. No scheduler performance benchmark or selection has been made.
+
+
+## 17. Correctness extension: S10 and S14 — 23 December 2026
+
+Following deliberation, the user authorised implementation of two additional correctness scenarios before performance benchmarking.
+
+### S10 — equal-priority/equal-stage tie-breaking
+
+All five prototypes receive three simultaneous activities in deliberately reversed registration/insertion order, with every priority or stage equal. The scenario records the native secondary ordering rule rather than imposing a common order:
+- P1: equal stage, then process registration order.
+- P2: equal priority, then event insertion sequence.
+- P3: same-time process resumption/insertion sequence.
+- P4: equal stage, then process registration sequence.
+- P5: equal priority, then event insertion sequence.
+
+The expected trace is intentionally scheduler-native. This scenario complements S03, which supplied distinct ordering values and therefore did not expose secondary tie-breaking.
+
+### S14 — split run-horizon continuity
+
+Each prototype is run from the same initial state to total horizon 5 in two forms: one uninterrupted run, and adjacent runs over [0, 2] and [2, 5]. The test compares observable activation/event traces, final model time and accumulated state. P5's internal positive-time interval segmentation is deliberately not compared; only the accumulated result and discrete event trace are compared.
+
+Implementation is on branch `v3.0.2-scheduler-s10-s14-correctness`, draft PR [#58](https://github.com/andy-sizer/social_dynamics_simulation/pull/58), targeting `v3.0.1`. The first full PR CI run is pending at the time of this report update. No acceptance claim is made until the run completes.
+
+These scenarios address two specific gaps in the S01–S09 semantic review. They do not certify general scheduler correctness, add performance criteria, or select a scheduler. No benchmark or scheduler-selection decision has been made.
