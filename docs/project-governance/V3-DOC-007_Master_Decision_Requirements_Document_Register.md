@@ -701,3 +701,8 @@ The temporary formatter auto-commit workflow was subsequently removed and strict
 - **Coverage gaps:** Equal-priority/equal-stage tie-breaking, zero-time event chains, split run-horizon continuity, broader multi-rate behaviour, multiple event waiters/pre-triggered events, cancellation at callback lifecycle boundaries, and cross-prototype failure/recovery traces.
 - **Candidate scenarios:** S10–S14 are proposed for deliberation only; no additional scenario implementation is approved by this review.
 - **Status:** Initial semantic review completed. The next gate is deliberation on whether to add correctness scenarios before performance benchmarking. No scheduler, scorecard, weights, thresholds or winner has been selected.
+
+
+## 16.21 Fresh full PR CI verification — 23 December 2026
+
+Fresh GitHub Actions checks are all green on current PR #57 head `cf134e1af67a28bafd9a6f1dd43682c7c69b84b2`: common scheduler harness run `51311547728` — 58 passed; H0 contract run `51311547749` — 75 passed (95.35% coverage against its configured threshold); general Python CI run `51311547801` — 497 passed, 100.00% line and branch coverage for the existing V2 target; Python Code Quality run `51311547890` — Ruff lint and strict format check passed. The prior adapter import/test collection failure and scheduler Ruff formatting failure are resolved. The previous `action_required` status is superseded by successful runs on the current head. PR #57 remains draft/unmerged. No scheduler performance comparison or selection has occurred.
