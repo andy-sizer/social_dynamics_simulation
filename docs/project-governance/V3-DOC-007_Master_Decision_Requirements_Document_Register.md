@@ -630,3 +630,8 @@ GitHub Actions run `51304183179` passed: lint, 12 contract tests and compilation
 ### S03 first executable adapter — 23 December 2026
 
 Added native adapters for all five prototypes and an exact common observable trace test for same-time ordering. The common harness CI workflow now includes adapter tests. Latest CI run is pending; do not record S03 acceptance until it passes.
+
+
+### S03 cross-scheduler CI result — 23 December 2026
+
+GitHub Actions run `51305037049` passed: lint, 19 combined harness/adapter tests and compilation. The same-time ordering adapter ran against all five prototype branches and produced the common expected trace. Prototype 1's interval-boundary final time remains explicitly distinct from the other prototypes' final time. No performance comparison has been made.
