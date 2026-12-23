@@ -389,3 +389,18 @@ This decision does not select a scheduler, add a global sequence, or define a un
 | Version | Date | Change |
 |---|---|---|
 | 2.4 | 23 Dec 2026 | Records confirmed initial event-log scope and the user's explicit no-arbitrary-order rule. Technical schema, event identity details and implementation remain gated. |
+
+
+## V3-ARCH-EVENT-ADAPTER-IMPL-STATUS-001 — Initial adapter implementation status
+
+**Recorded:** 23 December 2026  
+**Status:** IMPLEMENTED IN PR BRANCH; VERIFICATION PENDING.
+
+The user approved the adapter provisions: caller-supplied `run_id` and distinct `producer_stream_id` per registry instance; relationship direction resolved from the associated `RelationshipEpisode` without changing the source API. The initial pure adapters and contract tests are now committed in PR #59:
+- `implementations/python/src/registry_event_adapters.py`
+- `implementations/python/tests/test_registry_event_adapters.py`
+- `.github/workflows/v3-registry-event-adapters-ci.yml`
+
+The adapter retains producer-local sequence and does not impose cross-stream order. Formatting has been corrected and the adapter files added to the Python quality workflow allow-list. Earlier CI runs failed, but job logs were unavailable; no passing test claim is made. Latest branch comparison is 218 commits ahead and zero behind `v3.0.1`; PR #59 remains open/draft and is not merged. No logging storage/UI or scheduler integration is implemented.
+
+**Implementation status record:** `docs/architecture/V3_0_2_REGISTRY_EVENT_ADAPTER_IMPLEMENTATION_STATUS_001.md`.
