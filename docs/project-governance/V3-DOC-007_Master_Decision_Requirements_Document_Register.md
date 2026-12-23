@@ -603,3 +603,20 @@ A technical report for both internal use and external readers is a required deli
 ### 16.12.1 Explicit confirmation — 23 December 2026
 
 The user explicitly confirmed the four controls in V3-ARCH-SCHED-EXP-001 and the public-facing methods and results report. This ratifies the experimental protocol. It does not predefine final evaluation criteria, thresholds or a preferred implementation. Results are to be collected before final deliberation.
+
+
+## 16.13 Prototype 4 — Mesa-style hybrid ABM — 23 December 2026
+
+- **Document:** `docs/architecture/V3_0_2_MESA_HYBRID_ABM_PROTOTYPE_001.md` (V3-ARCH-SCHED-P4-001).
+- **Implementation:** `implementations/python/src/hybrid_abm.py`.
+- **Tests:** `implementations/python/tests/test_hybrid_abm.py`.
+- **CI:** `.github/workflows/v3-mesa-hybrid-abm-prototype-ci.yml`.
+- **Branch:** `v3.0.2-mesa-hybrid-abm-prototype`; draft PR #55 targets `v3.0.1`.
+- **Status:** Initial implementation and contract tests committed; CI pending. No benchmark or scheduler-selection conclusion.
+
+## 16.14 Public methods and results report — scheduler experiment — 23 December 2026
+
+- **Document:** `docs/architecture/V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` (V3-ARCH-SCHED-REPORT-001).
+- **Purpose:** Living external-audience account of the five approaches, experimental method, implementation status, results, limitations and eventual decision rationale.
+- **Status:** Updated to record Prototype 4 initial implementation. Prototype 1, Prototype 2 and Prototype 3 contract CI passed; Prototype 4 CI pending. No comparative performance results or scheduler-selection decision.
+- **Maintenance:** Update as each prototype and experiment is completed; distinguish planned work, measured results, observations and interpretation.
