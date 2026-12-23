@@ -192,3 +192,8 @@ GitHub Actions run **51305410377** passed: Ruff lint, **24 combined catalogue/ad
 ### S04 mixed regular/irregular workload added
 
 A third common workload combines regular activity at times 0 and 1 with irregular events at 0.5 and 1.5. Native adapters are implemented for Prototypes 2–5: recurring plus one-off events; independent generator processes; recurring staged processes plus irregular events; and positive-time advancement split by discrete events. Prototype 1 is excluded because the irregular times are not on its fixed tick grid. Combined CI is pending; no S04 passing result is claimed yet.
+
+
+### S04 mixed regular/irregular execution result
+
+GitHub Actions run **51305974417** passed: Ruff lint, **29 combined catalogue/adapter tests**, and compilation. S03 passed across all five implementations; S02 and S04 passed across Prototypes 2–5. The fixed-step scheduler remains excluded from the off-grid irregular scenarios. The adapter traces match the common expected outputs, while each mapping note records the native process/event representation. No performance measurements have been taken.
