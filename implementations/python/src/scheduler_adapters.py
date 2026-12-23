@@ -41,7 +41,7 @@ def run_same_time_ordering(scheduler_id: str) -> ScenarioRun:
             scheduler.register(Process(name, stage))
         scheduler.run(1)
         final_time = scheduler.tick
-        note = "Stage numbers define the intended order; registration is deliberately reversed."
+        note = "Stage numbers define the intended order; registration is deliberately reversed. The scheduler completes interval [0, 1), so its boundary time is 1 although the activation trace is at tick 0."
 
     elif scheduler_id == "mason_event":
         scheduler = EventScheduler()
