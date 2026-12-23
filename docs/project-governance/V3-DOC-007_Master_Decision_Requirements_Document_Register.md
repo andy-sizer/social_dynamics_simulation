@@ -620,3 +620,8 @@ The user explicitly confirmed the four controls in V3-ARCH-SCHED-EXP-001 and the
 - **Purpose:** Living external-audience account of the five approaches, experimental method, implementation status, results, limitations and eventual decision rationale.
 - **Status:** Updated to record all five initial prototypes and the common harness foundation. Prototypes 1–5 contract CI passed; harness CI pending. No comparative performance results or scheduler-selection decision.
 - **Maintenance:** Update as each adapter, scenario and experiment is completed; distinguish planned work, measured results, observations and interpretation.
+
+
+### Common harness foundation CI result — 23 December 2026
+
+GitHub Actions run `51304183179` passed: lint, 12 contract tests and compilation. This verifies the scenario catalogue and trace schema only; executable adapters and shared workloads remain outstanding.
