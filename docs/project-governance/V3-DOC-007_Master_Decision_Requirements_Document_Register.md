@@ -640,3 +640,8 @@ GitHub Actions run `51305037049` passed: lint, 19 combined harness/adapter tests
 ### S02 irregular-event adapters — 23 December 2026
 
 Added native adapters for Prototypes 2–5 using event times 0.5, 1.75 and 2.0. Prototype 1 is excluded rather than given an artificial polling/quantisation workaround. Combined CI pending; acceptance not yet recorded.
+
+
+### S02 and S03 combined CI result — 23 December 2026
+
+GitHub Actions run `51305410377` passed: lint, 24 combined catalogue/adapter tests and compilation. S03 passed across all five prototypes; S02 passed across Prototypes 2–5. No performance comparison has been conducted.
