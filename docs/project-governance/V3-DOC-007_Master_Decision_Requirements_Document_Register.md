@@ -691,3 +691,13 @@ The PR also triggered two repository-wide workflow failures requiring integratio
 The common harness integration issues were addressed. Scheduler adapter/catalogue tests are excluded from the generic V2 Python coverage job because their dedicated workflow checks out the five prototype source trees; the common harness remains responsible for those tests. Python CI run `51310745268` passed 497 tests with 100.00% line and branch coverage for its existing coverage target. Python Code Quality run `51310745267` passed Ruff lint and formatting; the formatted scheduler files were committed as `fba8fb66a1ad6e6c4d8ea0e592660d0a14a68df4`. Common harness run `51310745441` and H0 CI run `51310745370` also passed.
 
 The temporary formatter auto-commit workflow was subsequently removed and strict read-only formatting checks restored in commit `8e115145810be816a80852247814676713e31e87`. GitHub marked subsequent bot-triggered PR workflow runs as `action_required`, so no fresh run on that exact workflow-restoration commit is claimed. The formatted files themselves passed `ruff format --check` in run `51310745267`. PR #57 remains draft/unmerged; no performance benchmark or scheduler-selection decision has been made.
+
+
+## 16.20 Initial scheduler scenario semantic review — 23 December 2026
+
+- **Document:** `docs/architecture/V3_0_2_SCHEDULER_SCENARIO_SEMANTIC_REVIEW_001.md` (V3-ARCH-SCHED-SEM-REVIEW-001).
+- **Scope:** Source-and-test review of the S01–S09 adapters and the five prototype scheduler implementations.
+- **Finding:** No correctness defect was identified in the reviewed scenario paths. This is not a general correctness certification; the review records important uncovered cases.
+- **Coverage gaps:** Equal-priority/equal-stage tie-breaking, zero-time event chains, split run-horizon continuity, broader multi-rate behaviour, multiple event waiters/pre-triggered events, cancellation at callback lifecycle boundaries, and cross-prototype failure/recovery traces.
+- **Candidate scenarios:** S10–S14 are proposed for deliberation only; no additional scenario implementation is approved by this review.
+- **Status:** Initial semantic review completed. The next gate is deliberation on whether to add correctness scenarios before performance benchmarking. No scheduler, scorecard, weights, thresholds or winner has been selected.
