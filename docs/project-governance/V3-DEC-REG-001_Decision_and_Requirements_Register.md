@@ -404,3 +404,8 @@ The user approved the adapter provisions: caller-supplied `run_id` and distinct 
 The adapter retains producer-local sequence and does not impose cross-stream order. Formatting has been corrected and the adapter files added to the Python quality workflow allow-list. Earlier CI runs failed, but job logs were unavailable; no passing test claim is made. Latest branch comparison is 218 commits ahead and zero behind `v3.0.1`; PR #59 remains open/draft and is not merged. No logging storage/UI or scheduler integration is implemented.
 
 **Implementation status record:** `docs/architecture/V3_0_2_REGISTRY_EVENT_ADAPTER_IMPLEMENTATION_STATUS_001.md`.
+
+
+## V3-ARCH-EVENT-ADAPTER-IMPL-STATUS-001 — Latest CI status correction (23 December 2026)
+
+Fresh Actions runs on head `9ca0a3fc7d60dc140fbf715b9a4a8f41866811fe` reported failure for the focused adapter workflow (51377480662), Python Code Quality (51377480548), Python CI (51377480563), H0 CI (51377480567) and scheduler harness CI (51377480676). The queried jobs exposed no step records and their logs could not be retrieved (404). Therefore the failures cannot be attributed to adapter source/tests; neither can any tests be claimed as passed. The exact cause remains an Actions startup/reporting issue or otherwise unresolved. PR #59 remains open/draft, mergeable, unmerged; no release was made.
