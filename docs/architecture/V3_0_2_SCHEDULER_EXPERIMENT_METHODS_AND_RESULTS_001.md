@@ -52,11 +52,11 @@ The user has explicitly chosen not to predefine final evaluation criteria, weigh
 
 | Prototype | Approach | Implementation status | Results status |
 |---|---|---|---|
-| 1 | Conventional fixed-step ABM | Initial Python implementation and contract tests committed on a feature branch | Automated contract CI passed; no performance benchmark yet |
-| 2 | MASON-style event scheduler | Not started | None |
-| 3 | SimPy-style process-based discrete-event simulation | Not started | None |
-| 4 | Mesa-style hybrid ABM | Not started | None |
-| 5 | AnyLogic-style engine-level hybrid | Not started | None |
+| 1 | Conventional fixed-step ABM | Initial Python implementation, contract tests and CI committed; draft PR #52 | CI passed; no performance benchmark |
+| 2 | MASON-style event scheduler | Initial priority-queue implementation, contract tests and CI committed; draft PR #53 | 22 contract tests and CI passed; no performance benchmark |
+| 3 | SimPy-style process-based discrete-event simulation | Initial generator-process implementation, contract tests and CI committed; draft PR #54 | 16 contract tests and CI passed; no performance benchmark |
+| 4 | Mesa-style hybrid ABM | Initial recurring-process plus irregular-event implementation, contract tests and CI committed; draft PR #55 | 9 contract tests and CI passed; no performance benchmark |
+| 5 | AnyLogic-style engine-level hybrid | Initial time-advance plus zero-duration-event implementation, contract tests and CI committed; draft PR #56 | 10 contract tests and CI passed; no performance benchmark |
 
 ## 5. Prototype 1 — initial implementation
 
