@@ -151,7 +151,8 @@ class EngineHybrid:
         try:
             while self._now < until_time:
                 next_event_time = self._queue[0][0] if self._queue else until_time
-                next_time = min(until_time, self._next_integration_time, next_event_time)
+                next_integration = self._next_integration_time if self._processes else until_time
+                next_time = min(until_time, next_integration, next_event_time)
                 if next_time > self._now:
                     context = AdvanceContext(self._now, next_time)
                     self._advancing_until = next_time
