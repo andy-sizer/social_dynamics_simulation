@@ -125,3 +125,35 @@ Implementation acceptance will require separate API-01 contracts, tests, integra
 | Date | Change | Status |
 |---|---|---|
 | 22 Dec 2026 | Initial issue recording approved V3-ARCH-TIME-001 and the V3.0.2 comparative research agenda. | APPROVED SCOPE; DESIGN PENDING |
+
+
+## 11. Approved scheduler implementation experiment — V3.0.2
+
+**Decision:** The user has approved five experimental scheduler prototypes, to be implemented and studied in the following order, from the currently assessed easiest to most difficult:
+
+1. **Conventional fixed-step ABM:** global clock and staged/ordered activation; establishes the baseline.
+2. **MASON-style event scheduler:** priority queue, one-off and recurring events, cancellation/rescheduling, and explicit deterministic ordering.
+3. **SimPy-style process-based discrete-event simulation:** suspended/resumed processes and event/time-out yielding.
+4. **Mesa-style hybrid ABM:** recurring model/agent updates combined with irregular scheduled events.
+5. **AnyLogic-style engine-level hybrid:** explicit distinction between time-advancing steps and zero-duration event execution, with synchronous/asynchronous or mixed process execution where needed.
+
+This ordering is the approved experimental sequence, not a claim that each prototype will be equally small or that the eventual production design must follow one of these frameworks literally.
+
+### Experimental controls
+
+- Use common scenario definitions, input data, process descriptions and comparable output/reporting interfaces wherever that can be done without forcing the prototypes to share a scheduler implementation.
+- Keep each scheduler implementation genuine and independently inspectable; common harness code must not conceal scheduler-specific behaviour.
+- Establish and test intended process semantics before interpreting performance measurements.
+- Record implementation choices, limitations, anomalies and observed trade-offs as they arise.
+- Do not predefine a weighted scorecard, thresholds, winner, or final evaluation criteria in this approval. Collect the evidence first; deliberate on criteria and interpretation after the results are available.
+- Preserve the possibility that two complementary implementations may be justified for different process or experimental needs. This is an allowed outcome, not a presumption.
+
+### Required documentation deliverable
+
+Create and maintain a technical report suitable for both project use and an external technical audience. It must describe the five implementation approaches, their actual implementations and assumptions, the shared experimental harness and scenarios, the evaluation process, results, limitations and the reasoning behind the eventual recommendation. The report should distinguish planned methods from completed work and measured results from interpretation. It should be updated throughout the exercise, not reconstructed only at the end.
+
+### Approval boundary
+
+This approval authorises the five scheduler experiments and their supporting harness, tests and documentation within V3.0.2. It does not select a final scheduler, approve a final scorecard or evaluation thresholds, establish that one scheduler is superior, or approve substantive social mechanisms or a particular historical simulation. Any final choice—including adoption of one or two implementations—requires a later evidence-based decision.
+
+**Status:** CONFIRMED WORKSTREAM; implementation and results pending.
