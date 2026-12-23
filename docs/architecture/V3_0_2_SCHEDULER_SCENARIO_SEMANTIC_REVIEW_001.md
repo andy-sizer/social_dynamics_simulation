@@ -115,3 +115,27 @@ The user has raised the possibility of retaining all five scheduler prototypes a
 The current S14 test checks split-horizon continuity while remaining inside the same scheduler. It does not test pause/checkpoint/resume across scheduler implementations. A genuine mid-run switch would require a defined safe point and a portable representation of all state needed to continue: model time and state, pending events/processes, recurrence and ordering information, cancellation status, suspended process state and RNG state. Process-generator continuation may be particularly difficult to export and reconstruct. The five prototypes must not be assumed to be hot-swappable merely because their adapters share a trace schema.
 
 A later experiment should distinguish pause/resume within one scheduler from migration between schedulers, and should examine breakpoint triggers (time, named event/phase, or model predicate), inspection, deterministic continuation, and unsupported migration cases. No scheduler-neutral checkpoint contract or breakpoint mechanism is approved by this note.
+
+
+## Correctness review of S01–S10 and S14 — 23 December 2026
+
+A source-level review was completed against the five prototype implementations and the common adapters. The review checked native time boundaries, ordering keys, supported/unsupported capability declarations, cancellation/rescheduling mappings, and the S10/S14 scenario logic.
+
+### Findings
+
+- **No correctness defect was identified in the reviewed S10 or S14 execution paths.** This is a bounded source review, not a general certification of the prototypes.
+- S10 supplies equal stages/priorities and reverses registration/insertion order. The resulting native secondary ordering is registration sequence for P1, insertion sequence for P2/P3/P4/P5. The expected trace is therefore reversed task order. A repeat-execution assertion has now been added so S10 checks repeatability as well as the observed order.
+- S14 compares uninterrupted and split-horizon runs within each scheduler. It checks trace equality, final model time, and accumulated state. The accumulated-state expectations differ by design: P1 executes five half-open fixed ticks over [0,5), P2/P3/P4 use six observations at times 0 through 5, and P5 accumulates five units of positive elapsed time. These are not cross-scheduler equivalence claims.
+- The shared trace is an observation interface; it does not make internal scheduler states or process representations interchangeable.
+- S14 does not test serialization, checkpoint portability, pause/restore in a fresh process, or migration between schedulers. Those remain a separate experiment.
+
+### Residual limitations
+
+- S10's present workload tests one equal-stage/equal-priority ordering pattern; it does not exhaustively test large tie groups, dynamically inserted same-time events, or ordering after cancellation/rescheduling.
+- S11–S13 (zero-time event chains, lifecycle-boundary cancellation/rescheduling, and multiple/pre-triggered event waiters) remain outside the approved implementation scope.
+- Failure/recovery and checkpoint semantics are not comprehensively compared by S01–S10/S14.
+- CI passing establishes the tested contracts, not universal scheduler correctness.
+
+### Verification
+
+Before the repeatability assertion was added, PR #59 had fresh green checks on commit `6a0a039e99cfc19252b85535bd068d6cfd89a7c1`: common harness 58 tests, H0 75 tests, general Python CI 497 tests, and Python Code Quality (Ruff lint and format). The repeatability assertion and removal of the temporary Ruff diagnostic command are newer changes; their fresh CI is pending. PR #59 remains draft and unmerged.
