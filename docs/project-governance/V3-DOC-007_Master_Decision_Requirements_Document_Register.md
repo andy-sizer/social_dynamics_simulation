@@ -597,7 +597,7 @@ The user explicitly declined to predefine final evaluation criteria at this stag
 
 A technical report for both internal use and external readers is a required deliverable. It will describe the implementation approaches, actual prototype designs and assumptions, shared harness and scenarios, evaluation process, results, limitations and the reasoning for the eventual recommendation. It must distinguish planned work from completed work and measured findings from interpretation, and be maintained during the exercise.
 
-**Status:** Workstream and sequence approved; implementation pending. No final scheduler, final evaluation scorecard, substantive social mechanism or historical simulation is approved by this decision.
+**Status:** Workstream and sequence approved. Initial implementations for all five prototypes and their first contract CI runs are complete; cross-prototype semantic review and shared-scenario design remain. No final scheduler, final evaluation scorecard, substantive social mechanism or historical simulation is approved by this decision.
 
 
 ### 16.12.1 Explicit confirmation — 23 December 2026
@@ -612,16 +612,29 @@ The user explicitly confirmed the four controls in V3-ARCH-SCHED-EXP-001 and the
 - **Tests:** `implementations/python/tests/test_engine_hybrid.py`.
 - **CI:** `.github/workflows/v3-engine-hybrid-prototype-ci.yml`.
 - **Branch:** `v3.0.2-anylogic-engine-hybrid-prototype`; draft PR #56 targets `v3.0.1`.
-- **Status:** Initial implementation and contract tests committed; CI pending. Synchronous deterministic subset only.
+- **Status:** Initial implementation and contract tests committed; GitHub Actions run 51303540191 passed lint, 10 contract tests and compilation. Synchronous deterministic subset only.
 
 ## 16.14 Public methods and results report — scheduler experiment — 23 December 2026
 
 - **Document:** `docs/architecture/V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` (V3-ARCH-SCHED-REPORT-001).
 - **Purpose:** Living external-audience account of the five approaches, experimental method, implementation status, results, limitations and eventual decision rationale.
-- **Status:** Updated to record all five initial prototypes. Prototypes 1–4 contract CI passed; Prototype 5 CI pending. No comparative performance results or scheduler-selection decision.
+- **Status:** Updated to record all five initial prototypes and passing contract CI for all five. No comparative performance results or scheduler-selection decision.
 - **Maintenance:** Update as each prototype and experiment is completed; distinguish planned work, measured results, observations and interpretation.
 
 
 ### Prototype 5 CI result — 23 December 2026
 
 GitHub Actions run `51303540191` passed: lint, 10 contract tests and compilation. The initial queue-unpacking defect was corrected before the passing run. This is automated engineering verification only; benchmarking and comparative evaluation remain outstanding.
+
+
+## 16.15 Cross-prototype implementation and verification status — 23 December 2026
+
+The approved five-prototype scheduler experiment has an initial independent Python implementation for each approach. Dedicated GitHub Actions contract workflows passed:
+
+1. Fixed-step ABM — run `51299682661`, 12 contract tests.
+2. MASON-style event scheduler — run `51302073728`, 22 contract tests.
+3. SimPy-style process DES — run `51302591544`, 16 contract tests.
+4. Mesa-style hybrid ABM — run `51302996892`, 9 contract tests.
+5. AnyLogic-style engine-level hybrid — run `51303540191`, 10 contract tests.
+
+These counts reflect different prototype-specific contract suites and must not be treated as directly comparable coverage or quality scores. No common benchmark has been run. Next work is cross-prototype semantic review, a shared scenario specification and comparable output capture, followed by correctness checks before any performance measurements. No final evaluation criteria, weights, thresholds or scheduler selection have been set.
