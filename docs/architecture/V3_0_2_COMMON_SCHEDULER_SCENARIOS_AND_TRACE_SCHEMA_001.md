@@ -74,3 +74,8 @@ GitHub Actions run **51305410377** completed successfully. Ruff lint passed, all
 A third adapter combines regular activity at times 0 and 1 with irregular events at 0.5 and 1.5. It runs through Prototypes 2–5. Prototype 2 uses a recurring event plus one-off events; Prototype 3 uses independent generator processes and timeouts; Prototype 4 combines a recurring staged process with irregular events; Prototype 5 records the initial state and an integration-boundary update while discrete events split time-advance intervals. The fixed-step prototype is excluded because the irregular event times are not on its tick grid.
 
 The common trace and adapter tests have been added. Combined CI is pending; no passing result is claimed yet.
+
+
+## CI verification — S02, S03 and S04 — 23 December 2026
+
+GitHub Actions run **51305974417** completed successfully. Ruff lint passed, all **29 combined catalogue and adapter tests passed**, and source/test compilation passed. S03 passed across all five prototypes; S02 and S04 passed across Prototypes 2–5, with fixed-step explicitly excluded for off-grid irregular event times. The workflow checks out each prototype branch independently and executes the native adapters against the actual implementations.
