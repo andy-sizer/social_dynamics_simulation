@@ -303,3 +303,16 @@ The user has introduced a requirement that users can inspect all significant sim
 The proposed direction is a central logging/observability interface, a documented catalogue of significant event types, configurable event selection, structured records, and a low-cost disabled fast path that avoids payload construction, formatting, serialisation, locks/queues and I/O where possible. Logging must not alter model outcomes, event semantics or random-number behaviour. Performance must be benchmarked in disabled, selective and all-enabled configurations. Exact event catalogue, filters, output formats, buffering, UI and quantitative overhead target remain open.
 
 **Status:** user requirement received and recorded; formal acceptance criteria and implementation design remain to be completed. This is not approval to implement a particular logging technology or architecture.
+
+
+## 16.31 Cross-cutting logging and event observability — 23 December 2026
+
+The user's logging requirement is treated as a cross-cutting architectural concern. Every model-defined significant event must be identifiable and capable of being recorded; users must be able to select all significant event types or a subset; and disabled recording must have minimal performance impact.
+
+Logging connects to process/event definitions, state transitions, entity identity, simulation time, scheduler ordering, causal interpretation, reproducibility, performance, testing and user-facing output. It must remain observational: recording configuration must not change event occurrence, model state, substantive ordering or stochastic outcomes. Simulation-world events must remain distinguishable from software diagnostics and performance telemetry.
+
+A candidate central recording interface and maintained event catalogue are proposed. The catalogue should define stable event identities and semantics; it must not imply that unimplemented mechanisms exist. The disabled path should check enablement before expensive payload construction or output work. A benchmark should compare baseline, all-disabled, selective and all-enabled modes using identical deterministic scenarios.
+
+**Technical proposal and acceptance framework:** `docs/architecture/V3_0_2_CROSS_CUTTING_LOGGING_ARCHITECTURE_AND_ACCEPTANCE_PROPOSAL_001.md` (V3-ARCH-LOG-001).
+
+**Status:** cross-cutting requirement recorded; LOG-01–LOG-08 and architecture treatment proposed for review. No event catalogue, storage format, buffering strategy, UI, scheduler, numeric overhead threshold or implementation is approved. V3-ARCH-TIME-001 remains in force; logging does not select a scheduler.
