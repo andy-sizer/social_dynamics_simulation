@@ -282,3 +282,16 @@ Recorded completion of the five-phase conceptual review: (1) candidate entities 
 **Public explanation:** `docs/public/V3_0_2_INTEGRATED_CONCEPTUAL_REVIEW_EXPLAINED.md`.
 
 **Status:** research synthesis and provisional conceptual framework only. No final ontology, software architecture, social mechanism, scheduler, parameter set or implementation approved. Existing V3-ARCH-TIME-001 remains unchanged. This review does not change the status of scheduler prototype PRs or authorise a merge or release.
+
+
+## User requirement received — configurable event logging — 23 December 2026
+
+**Provisional requirement:** V3-REQ-LOG-001. The user requires that all significant simulation events be loggable; users can record all such events or a selected subset; recording is conditional/configurable; and disabled logging has minimal performance impact.
+
+**Detailed architectural proposal:** `docs/architecture/V3_0_2_LOGGING_OBSERVABILITY_REQUIREMENT_PROPOSAL_001.md`.
+
+**Public explanation:** `docs/public/V3_0_2_LOGGING_REQUIREMENT_EXPLAINED.md`.
+
+This is a cross-cutting concern affecting event definitions, scheduler/time semantics, entity identity, reproducibility, performance and user-facing outputs. The proposal recommends structured event records, a documented event catalogue, central configuration and a disabled fast path. Logging must not alter simulation outcomes or random-number behaviour. The event catalogue, filtering dimensions, storage/output, buffering, interface and quantitative performance target remain open.
+
+**Status:** user requirement recorded for formal requirements/architecture work; detailed acceptance criteria and implementation remain pending. No specific technology or implementation is approved.
