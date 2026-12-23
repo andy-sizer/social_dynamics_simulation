@@ -62,7 +62,9 @@ jobs:
             implementations/python/src/scheduler_experiment.py \
             implementations/python/src/scheduler_adapters.py \
             implementations/python/tests/test_scheduler_experiment.py \
-            implementations/python/tests/test_scheduler_adapters.py
+            implementations/python/tests/test_scheduler_adapters.py \
+            implementations/python/src/registry_event_adapters.py \
+            implementations/python/tests/test_registry_event_adapters.py
       - name: Check formatting of changed V3 Python files
         env:
           EVENT_NAME: ${{ github.event_name }}
