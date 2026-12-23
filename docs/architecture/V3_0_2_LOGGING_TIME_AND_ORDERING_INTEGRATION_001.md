@@ -112,3 +112,10 @@ This is a proposed semantic integration. It does not choose a scheduler, time un
 The proposed record envelope should include an optional `recorded_at` (observation/recording timestamp) when capture time is meaningful and available. It must remain distinct from `simulation_time`, `simulation_interval`, `source_time` and `execution_sequence`. It is not required for every record, and it must not be used as a substitute for model time.
 
 The envelope should also carry the catalogue's separate `record_class` and `provenance_kind` values. This preserves the distinction between an occurrence, a supplied evidence record, a derived observation and a diagnostic, while separately identifying where the information came from. A derived observation may have model-state provenance without being a model-generated occurrence.
+
+
+## 12. Explicit no-arbitrary-order decision — 23 December 2026
+
+The user has explicitly agreed that no arbitrary order should be imposed. For equal-tick records from distinct producer streams, the relative order is **not established**. Preserve producer-local sequence values separately; do not synthesize a global execution sequence. A storage or UI layer may use a deterministic presentation-only arrangement if required, but must label it as presentation/serialization order and preserve the unordered semantic relation in the record and export. This is not a scheduler or social-interaction resolution rule.
+
+The initial two producer streams are the group/party registry and relationship episode ledger. Their independent sequence counters do not establish a cross-stream order.
