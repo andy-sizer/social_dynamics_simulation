@@ -193,3 +193,8 @@ The user-directed next steps have been developed into the following proposed con
 The catalogue work distinguishes endogenous occurrences from scenario-supplied records, derived observations and diagnostics. In particular, H0's coordination-event inputs remain explicit scenario evidence, not endogenous H0 behaviour. The time proposal distinguishes simulation/process time, scheduler/execution order, observation/recording time and source/evidence time. The verification plan separates semantic correctness from performance measurement and defers numeric overhead thresholds until baseline evidence exists.
 
 These are proposals for review; no implementation or final UI/storage/scheduler decision is approved.
+
+
+## Consistency review reference — 23 December 2026
+
+The cross-document consistency review is recorded in `docs/architecture/V3_0_2_LOGGING_DESIGN_CONSISTENCY_REVIEW_001.md`. Its clarifications separate record class from provenance, recording selection from display filters, and process-to-catalogue coverage from producer-only coverage. They remain proposed refinements; no implementation decision is implied.
