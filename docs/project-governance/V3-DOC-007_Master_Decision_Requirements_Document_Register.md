@@ -665,3 +665,15 @@ Added S05 cancellation/rescheduling adapters for Prototypes 2, 4 and 5, and S06 
 ### S05 and S06 CI result — 23 December 2026
 
 GitHub Actions run `51306373704` passed: lint, 38 combined catalogue/adapter tests and compilation. S05 passed on Prototypes 2, 4 and 5; S06 passed on Prototypes 2–5. Engine-hybrid CI run `51306336726` also passed after sparse-interval handling was refined.
+
+
+## 16.17 Additional common scenario adapters — S01 and S07–S09 — 23 December 2026
+
+The common harness branch now includes native adapters and tests for:
+
+- **S01 regular activity:** all five prototypes, with mapping notes preserving differing native semantics and P1's final interval boundary.
+- **S07 multiple activity rates:** P2 and P3 only; native same-time ordering differences are preserved in scheduler-specific expected traces.
+- **S08 process suspension/event waiting:** P3 only.
+- **S09 positive-time advancement/zero-time events:** P5 only.
+
+CI verification for this latest extension is pending. The previously verified S02–S06 harness run `51306373704` passed 38 combined tests. No performance benchmark or final evaluation criteria have been set. Unsupported capabilities remain explicit rather than being emulated by the shared harness.
