@@ -6,6 +6,8 @@ on:
     paths:
       - "implementations/python/src/scheduler_experiment.py"
       - "implementations/python/tests/test_scheduler_experiment.py"
+      - "implementations/python/src/scheduler_adapters.py"
+      - "implementations/python/tests/test_scheduler_adapters.py"
       - ".github/workflows/v3-scheduler-common-harness-ci.yml"
   push:
     branches: ["v3.0.2-scheduler-common-scenarios-harness"]
@@ -30,12 +32,14 @@ jobs:
       - name: Install test and lint dependencies
         run: python -m pip install pytest ruff==0.14.10
       - name: Lint
-        run: ruff check implementations/python/src/scheduler_experiment.py implementations/python/tests/test_scheduler_experiment.py
+        run: ruff check implementations/python/src/scheduler_experiment.py implementations/python/tests/test_scheduler_experiment.py implementations/python/src/scheduler_adapters.py implementations/python/tests/test_scheduler_adapters.py
       - name: Run common harness contract tests
         env:
           PYTHONPATH: implementations/python/src
-        run: python -m pytest -q implementations/python/tests/test_scheduler_experiment.py
+        run: python -m pytest -q implementations/python/tests/test_scheduler_experiment.py implementations/python/tests/test_scheduler_adapters.py
       - name: Compile source and tests
         run: |
           python -m compileall -q implementations/python/src/scheduler_experiment.py
           python -m compileall -q implementations/python/tests/test_scheduler_experiment.py
+          python -m compileall -q implementations/python/src/scheduler_adapters.py
+          python -m compileall -q implementations/python/tests/test_scheduler_adapters.py
