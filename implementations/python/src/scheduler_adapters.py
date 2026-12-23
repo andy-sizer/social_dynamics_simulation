@@ -177,3 +177,104 @@ def expected_irregular_event_timing_trace() -> tuple[TraceRecord, ...]:
     for name, time in (("event-a", 0.5), ("event-b", 1.75), ("event-c", 2.0)):
         recorder.record(time, "event", name)
     return recorder.snapshot()
+
+
+def run_mixed_regular_irregular(scheduler_id: str) -> ScenarioRun:
+    """Run S04 with regular activity at 0/1 and irregular events at .5/1.5."""
+    recorder = TraceRecorder()
+
+    if scheduler_id == "mason_event":
+        scheduler = EventScheduler()
+        scheduler.schedule_every(
+            1, lambda handle, time: recorder.record(time, "regular", "periodic"),
+            start_time=0,
+        )
+        for name, time in (("event-a", 0.5), ("event-b", 1.5)):
+            scheduler.schedule_at(
+                time, lambda handle, tick, task=name: recorder.record(
+                    tick, "event", task
+                )
+            )
+        scheduler.run_until(1.5)
+        final_time = scheduler.now
+        note = "A recurring event and two one-off events share the priority queue."
+
+    elif scheduler_id == "simpy_process":
+        scheduler = Environment()
+
+        def regular_process():
+            recorder.record(scheduler.now, "regular", "periodic")
+            yield scheduler.timeout(1)
+            recorder.record(scheduler.now, "regular", "periodic")
+
+        def irregular_process():
+            yield scheduler.timeout(0.5)
+            recorder.record(scheduler.now, "event", "event-a")
+            yield scheduler.timeout(1)
+            recorder.record(scheduler.now, "event", "event-b")
+
+        scheduler.process(regular_process())
+        scheduler.process(irregular_process())
+        scheduler.run(until=1.5)
+        final_time = scheduler.now
+        note = "Two independent generator processes model periodic and irregular activity through timeouts."
+
+    elif scheduler_id == "mesa_hybrid":
+        scheduler = HybridABM()
+        class RegularProcess:
+            name = "periodic"
+            stage = 0
+
+            def step(self, context: HybridContext) -> None:
+                recorder.record(context.time, "regular", "periodic")
+
+        scheduler.register(RegularProcess())
+        for name, time in (("event-a", 0.5), ("event-b", 1.5)):
+            scheduler.schedule_at(
+                time, lambda handle, tick, task=name: recorder.record(
+                    tick, "event", task
+                )
+            )
+        scheduler.run_until(1.5)
+        final_time = scheduler.now
+        note = "A recurring staged process and irregular one-off events share the hybrid scheduler."
+
+    elif scheduler_id == "engine_hybrid":
+        scheduler = EngineHybrid(integration_step=1)
+        recorder.record(0, "regular", "periodic")
+
+        class TimeProcess:
+            name = "periodic"
+
+            def advance(self, context) -> None:
+                if context.end_time == 1:
+                    recorder.record(context.end_time, "regular", "periodic")
+
+        scheduler.register(TimeProcess())
+        for name, time in (("event-a", 0.5), ("event-b", 1.5)):
+            scheduler.schedule_at(
+                time, lambda handle, tick, task=name: recorder.record(
+                    tick, "event", task
+                )
+            )
+        scheduler.run_until(1.5)
+        final_time = scheduler.now
+        note = "The initial regular observation is recorded at time zero; the time-advance process records the integration boundary at time one, while discrete events split intervals."
+
+    else:
+        raise ValueError(
+            f"scheduler does not support native mixed regular/irregular activity: {scheduler_id}"
+        )
+
+    return ScenarioRun(
+        scheduler_id, "S04", final_time, recorder.snapshot(), note
+    )
+
+
+def expected_mixed_regular_irregular_trace() -> tuple[TraceRecord, ...]:
+    recorder = TraceRecorder()
+    recorder.record(0, "regular", "periodic")
+    recorder.record(0.5, "event", "event-a")
+    recorder.record(1, "regular", "periodic")
+    recorder.record(1.5, "event", "event-b")
+    return recorder.snapshot()
