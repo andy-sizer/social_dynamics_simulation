@@ -71,6 +71,7 @@ class EngineHybrid:
         self._started = False
         self._running = False
         self._failed = False
+        self._advancing_until: Time | None = None
 
     @property
     def now(self) -> Time:
@@ -107,6 +108,8 @@ class EngineHybrid:
             raise ValueError("callback must be callable")
         if time < self._now:
             raise ValueError("event time cannot be earlier than current time")
+        if self._advancing_until is not None and time < self._advancing_until:
+            raise ValueError("cannot schedule before active advancement endpoint")
         handle = EventHandle(self._next_event_id, self._owner_token)
         self._next_event_id += 1
         self._insert_event(handle.event_id, time, priority, callback, 0)
@@ -123,6 +126,8 @@ class EngineHybrid:
         self._validate_time(time, "event time")
         if time < self._now:
             raise ValueError("event time cannot be earlier than current time")
+        if self._advancing_until is not None and time < self._advancing_until:
+            raise ValueError("cannot schedule before active advancement endpoint")
         current = self._events.get(handle.event_id)
         if current is None:
             raise KeyError("event handle is not active")
@@ -149,12 +154,15 @@ class EngineHybrid:
                 next_time = min(until_time, self._next_integration_time, next_event_time)
                 if next_time > self._now:
                     context = AdvanceContext(self._now, next_time)
+                    self._advancing_until = next_time
                     try:
                         for _, process in self._processes:
                             process.advance(context)
                     except Exception:
                         self._failed = True
                         raise
+                    finally:
+                        self._advancing_until = None
                     self._now = next_time
                     if self._now == self._next_integration_time:
                         self._next_integration_time += self._integration_step
