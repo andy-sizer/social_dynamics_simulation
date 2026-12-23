@@ -271,3 +271,14 @@ Recorded as research discussion, not an approved decision. Group formation may i
 Recorded a consolidated research synthesis covering 19 subjects: (1) population, migration, geography and connectivity; (2) environment, resources, risk and resilience; (3) subsistence, technology, labour and economic organisation; (4) property, access rights, ownership and control; (5) rules, norms, institutions, governance and legitimacy; (6) communication, language, symbols and shared meaning; (7) learning, innovation and cultural evolution; (8) demography, life courses, caregiving and generations; (9) collective action, trust and cooperation; (10) differentiation, hierarchy, stratification and dependency; (11) political organisation and state formation; (12) security, violence, warfare and defence; (13) disease, epidemics, disasters and population shocks; (14) settlement and infrastructure; (15) trade, exchange, money and debt; (16) dispute resolution and justice; (17) social transformation and reversals; (18) archaeological evidence and validation; and (19) experimental design and causal interpretation.
 
 **Decision status:** research synthesis only. No mechanism, entity ontology, parameter, scheduler, architecture or implementation approved. The detailed technical record and public explanation are linked from the master document register.
+
+
+## Integrated conceptual architecture review — five phases — 23 December 2026
+
+Recorded completion of the five-phase conceptual review: (1) candidate entities and relationships; (2) processes and conditions; (3) state changes and cross-level feedback; (4) temporal organisation; and (5) emergent, externally specified, derived and uncertain features. The synthesis distinguishes individuals, households, relationships, groups, populations, places, resources, knowledge/practices, rules/institutions, organisations/roles, events and conditions without fixing a software ontology. It distinguishes process time, scheduler time and observation time; aggregation from emergence; and upward, downward, lateral and cross-level feedback.
+
+**Technical record:** `docs/architecture/V3_0_2_INTEGRATED_CONCEPTUAL_ARCHITECTURE_REVIEW_001.md`.
+
+**Public explanation:** `docs/public/V3_0_2_INTEGRATED_CONCEPTUAL_REVIEW_EXPLAINED.md`.
+
+**Status:** research synthesis and provisional conceptual framework only. No final ontology, software architecture, social mechanism, scheduler, parameter set or implementation approved. Existing V3-ARCH-TIME-001 remains unchanged. This review does not change the status of scheduler prototype PRs or authorise a merge or release.
