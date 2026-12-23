@@ -1,0 +1,45 @@
+# V3.0.2 Common Scheduler Scenarios and Trace Schema — Initial Harness
+
+**Document ID:** V3-ARCH-SCHED-HARNESS-001  
+**Status:** Initial shared harness foundation; adapters and scenario execution pending  
+**Branch:** v3.0.2-scheduler-common-scenarios-harness  
+**Date:** 23 December 2026
+
+## Purpose
+
+This document records the first common experimental layer for the five scheduler prototypes. It defines a scheduler-neutral scenario catalogue, explicit capability-based applicability, and a common observable trace schema. It does not yet execute scenarios against all five implementations.
+
+## Why applicability is explicit
+
+The prototypes intentionally expose different native capabilities. Forcing a feature into a scheduler that does not natively support it would conceal a meaningful difference or require an artificial workaround. For example, quantising irregular event times to fixed ticks would not be a fair test of arbitrary event scheduling. The catalogue therefore marks scenarios as applicable only when the prototype's recorded capabilities meet the scenario's requirements.
+
+## Scenario catalogue
+
+| ID | Scenario | Initial applicability |
+|---|---|---|
+| S01 | Regular activity | All five, with native mappings documented |
+| S02 | Irregular event timing | Prototypes 2–5 |
+| S03 | Same-time ordering | All five, with tie-breaking semantics documented |
+| S04 | Mixed regular and irregular activity | Prototypes 2–5 |
+| S05 | Cancellation and rescheduling | Prototypes 2, 4 and 5 |
+| S06 | Long inactive interval | Prototypes 2–5; fixed-step excluded from sparse-event comparison |
+| S07 | Multiple activity rates | Prototypes 2 and 3 |
+| S08 | Process suspension and event waiting | Prototype 3 |
+| S09 | Positive-time advancement and zero-time events | Prototype 5 |
+
+Applicability is a statement about the current prototype contracts, not an evaluation result. Capability mappings may be revised if implementations change, with the rationale recorded.
+
+## Common trace
+
+A trace record contains model time, recorder-assigned insertion sequence, observable kind, name and a sorted scalar payload. This schema records what happened without imposing an internal scheduler event representation. The recorder does not measure runtime or memory and does not itself create events.
+
+Exact trace comparison is available for scenarios whose semantics have been mapped consistently. For cases with different native behaviour, the report must preserve those differences rather than coercing them into false equivalence.
+
+## Current implementation
+
+- implementations/python/src/scheduler_experiment.py: capabilities, profiles, scenario definitions, applicability calculation, trace recorder and trace assertion helper.
+- implementations/python/tests/test_scheduler_experiment.py: initial tests for catalogue uniqueness, matrix completeness, exclusions, trace ordering/immutability and validation.
+
+## Boundaries and next work
+
+This is a harness foundation only. Scenario adapters, executable shared workloads, expected traces and end-to-end comparisons are still to be implemented. No benchmark, final evaluation criteria, weights, thresholds or scheduler winner are included. The five scheduler implementations remain independent and inspectable.
