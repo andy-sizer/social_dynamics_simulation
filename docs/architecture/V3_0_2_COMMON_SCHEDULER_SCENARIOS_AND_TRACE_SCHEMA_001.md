@@ -62,3 +62,8 @@ The S03 tests are in implementations/python/tests/test_scheduler_adapters.py. CI
 A second adapter now runs S02 through Prototypes 2–5. Three events occur at non-uniform absolute times 0.5, 1.75 and 2.0. The event scheduler, Mesa hybrid and engine hybrid schedule native callbacks; the process DES suspends a generator for successive timeout intervals and records each resumption. All four produce the same event trace and final model time. Prototype 1 is explicitly excluded rather than approximating irregular events by polling or quantising to ticks.
 
 The test suite has been expanded accordingly. The latest combined CI run is pending; no passing result is claimed yet.
+
+
+## CI verification — S02 and S03 — 23 December 2026
+
+GitHub Actions run **51305410377** completed successfully. Ruff lint passed, all **24 combined catalogue and adapter tests passed**, and source/test compilation passed. S03 passed across all five prototypes; S02 passed across Prototypes 2–5, with fixed-step explicitly excluded. The workflow checks out each prototype branch independently so tests exercise the actual implementations.
