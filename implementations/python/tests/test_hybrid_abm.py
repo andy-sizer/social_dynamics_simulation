@@ -1,4 +1,5 @@
 """Contract tests for the Mesa-style hybrid ABM scheduler."""
+
 from dataclasses import dataclass
 
 import pytest
