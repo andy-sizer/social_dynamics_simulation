@@ -95,3 +95,86 @@ def test_long_inactive_interval_scenario_matches_expected_trace(scheduler_id):
 def test_sparse_interval_scenario_rejects_fixed_step():
     with pytest.raises(ValueError, match="does not support sparse"):
         run_long_inactive_interval("fixed_step")
+
+
+from scheduler_adapters import (
+    expected_multi_rate_activity_trace,
+    expected_positive_time_and_zero_time_trace,
+    expected_process_suspension_trace,
+    expected_regular_activity_trace,
+    run_multi_rate_activity,
+    run_positive_time_and_zero_time_events,
+    run_process_suspension_and_event_waiting,
+    run_regular_activity,
+)
+
+
+@pytest.mark.parametrize(
+    "scheduler_id",
+    ["fixed_step", "mason_event", "simpy_process", "mesa_hybrid", "engine_hybrid"],
+)
+def test_regular_activity_scenario_matches_expected_trace(scheduler_id):
+    result = run_regular_activity(scheduler_id)
+    assert result.scenario_id == "S01"
+    assert_trace_equal(expected_regular_activity_trace(), result.trace)
+    assert result.final_time == (3 if scheduler_id == "fixed_step" else 2)
+    assert result.mapping_note
+
+
+@pytest.mark.parametrize("scheduler_id", ["mason_event", "simpy_process"])
+def test_multiple_activity_rates_scenario_matches_native_expected_trace(scheduler_id):
+    result = run_multi_rate_activity(scheduler_id)
+    assert result.scenario_id == "S07"
+    assert_trace_equal(
+        expected_multi_rate_activity_trace(scheduler_id), result.trace
+    )
+    assert result.final_time == 4
+    assert result.mapping_note
+
+
+@pytest.mark.parametrize("scheduler_id", ["fixed_step", "mesa_hybrid", "engine_hybrid"])
+def test_multiple_activity_rates_rejects_unsupported_schedulers(scheduler_id):
+    with pytest.raises(ValueError, match="multiple activity rates"):
+        run_multi_rate_activity(scheduler_id)
+
+
+def test_process_suspension_and_event_waiting_scenario_matches_expected_trace():
+    result = run_process_suspension_and_event_waiting()
+    assert result.scenario_id == "S08"
+    assert result.final_time == 2
+    assert_trace_equal(expected_process_suspension_trace(), result.trace)
+
+
+@pytest.mark.parametrize(
+    "scheduler_id", ["fixed_step", "mason_event", "mesa_hybrid"]
+)
+def test_process_suspension_scenario_rejects_unsupported_schedulers(scheduler_id):
+    from scheduler_experiment import Capability, SCENARIOS, SCHEDULER_PROFILES
+
+    scenario = next(item for item in SCENARIOS if item.scenario_id == "S08")
+    profile = next(
+        item for item in SCHEDULER_PROFILES if item.scheduler_id == scheduler_id
+    )
+    assert not (scenario.required_capabilities <= profile.capabilities)
+
+
+def test_positive_time_and_zero_time_event_scenario_matches_expected_trace():
+    result = run_positive_time_and_zero_time_events()
+    assert result.scenario_id == "S09"
+    assert result.final_time == 1.5
+    assert_trace_equal(expected_positive_time_and_zero_time_trace(), result.trace)
+
+
+@pytest.mark.parametrize(
+    "scheduler_id", ["fixed_step", "mason_event", "simpy_process", "mesa_hybrid"]
+)
+def test_positive_time_advancement_scenario_is_not_claimed_by_other_schedulers(
+    scheduler_id,
+):
+    from scheduler_experiment import SCENARIOS, SCHEDULER_PROFILES
+
+    scenario = next(item for item in SCENARIOS if item.scenario_id == "S09")
+    profile = next(
+        item for item in SCHEDULER_PROFILES if item.scheduler_id == scheduler_id
+    )
+    assert not (scenario.required_capabilities <= profile.capabilities)
