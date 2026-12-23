@@ -333,3 +333,7 @@ This is a descriptive comparison of the current prototypes and their public APIs
 - P1 is the simplest regular-tick model and provides a useful baseline, but it cannot natively represent off-grid event times or sparse event-only advancement.
 - The fact that all five pass a shared trace scenario does not establish that their internal states can be migrated between schedulers.
 - No performance benchmark, scorecard, weights, thresholds, retention decision or preferred scheduler is introduced here.
+
+### S10 scope clarification — 23 December 2026
+
+The user confirmed that **S10 remains a scheduler-correctness test only**. Its purpose is to expose and verify each prototype's behaviour when activities share the same scheduled time and equal priority/stage, including the effect of registration/insertion order and repeatability. S10 does not prescribe the scientifically appropriate treatment of simultaneous social decisions or interactions in the future SDS model. Those rules must be designed separately for each substantive model process where relevant. No general social-interaction ordering policy is implied by the scheduler test.
