@@ -139,3 +139,22 @@ Add the following tests to the matrix:
 | LOG-T19 | Event multiplicity and identity | Each catalogue entry's one-to-one, one-to-many or grouped occurrence rule is tested; duplicate/retry behaviour follows its documented identity/idempotency contract. |
 
 The event record model also distinguishes `record_class` (occurrence, state transition, input/evidence, derived observation or diagnostic) from `provenance_kind` (model-generated, scenario-supplied, external, observed, inferred or derived-from-state). These are separate dimensions and should be covered by schema and readback tests.
+
+
+## 11. Initial registry catalogue ordering and identity tests — 23 December 2026
+
+The user-approved no-arbitrary-order principle adds the following focused tests:
+
+| Test ID | Scenario | Expected evidence |
+|---|---|---|
+| ORD-01 | Equal-tick records from separate producer streams | Relative order remains explicitly unknown/unordered. |
+| ORD-02 | Collection order is reversed | No different temporal relation is inferred from input/container order. |
+| ORD-03 | Producer-local sequence and filtering | Each stream's original sequence is retained; filtering does not renumber records. |
+| ORD-04 | Adapter/sink/UI integration | No global execution sequence is synthesized. |
+| ORD-05 | Presentation sorting | Any deterministic row order is explicitly non-semantic and not exported as chronology. |
+| ID-01 | Same local sequence in two streams | Composite identities remain distinct. |
+| ID-02 | Same run/stream context reconstructed | Event identity remains stable. |
+| ID-03 | Missing run/stream context | Adapter requires context or marks identity local/ephemeral; it does not guess. |
+| ID-04 | Multiple instances of one producer class | Producer stream IDs distinguish instances. |
+
+Source-fidelity tests must also assert that relationship direction is resolved from the associated `RelationshipEpisode` (or later carried directly by a revised source event type), and that party-created activity is faithfully mapped from the source `RegistryEvent.reason` field. These are adapter contract tests, not permission to modify source APIs.
