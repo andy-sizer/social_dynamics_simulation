@@ -1,0 +1,91 @@
+# V3.0.2 Scheduler Scenario Semantic Review
+
+**Document ID:** V3-ARCH-SCHED-SEM-REVIEW-001  
+**Status:** Initial review completed; follow-up coverage deliberation required  
+**Date:** 23 December 2026  
+**Canonical repository:** `andy-sizer/social_dynamics_simulation`  
+**Related work:** V3-ARCH-SCHED-EXP-001, V3-ARCH-SCHED-HARNESS-001, V3-ARCH-SCHED-REPORT-001
+
+## 1. Purpose and review boundary
+
+This review examines whether the common S01–S09 adapters exercise the intended native scheduler behaviour and whether their expected traces preserve meaningful differences rather than manufacturing equivalence.
+
+This is a source-and-test review, not a formal proof, independent implementation audit, performance comparison, or scientific model validation. It covers the scenario adapters and the five prototype implementations as inspected on 23 December 2026. The review does not select a scheduler or set evaluation weights, thresholds, or a scorecard.
+
+## 2. Current scenario execution evidence
+
+The expanded common harness passed GitHub Actions run `51308303608` with 58 combined catalogue/adapter tests. A later run `51310745441` also passed. The common workflow checks out each prototype branch independently and executes the adapters against those actual implementations.
+
+| Scenario | Native applicability | Behaviour checked | Semantic qualification |
+|---|---|---|---|
+| S01 Regular activity | P1–P5 | Three observations at times 0, 1, 2 | P1 completes interval [2,3) and ends at boundary 3; P2 uses recurrence; P3 uses generator timeouts; P4 uses recurring activation; P5 uses one-off callbacks on a regular grid. |
+| S02 Irregular event timing | P2–P5 | Events at 0.5, 1.75, 2.0 | P1 is excluded rather than quantising or polling off-grid events. |
+| S03 Same-time ordering | P1–P5 | Three tasks at time zero | P1 uses distinct stages; P2/P4/P5 use distinct priorities; P3 uses process insertion order. |
+| S04 Mixed regular/irregular activity | P2–P5 | Regular activity at 0 and 1; irregular events at 0.5 and 1.5 | P5 models regular state advancement over intervals; the other implementations use recurring events/process activations. |
+| S05 Cancellation/rescheduling | P2, P4, P5 | Cancel one pending event and move another earlier | P1/P3 are excluded because their current public APIs do not expose native cancellation/rescheduling. |
+| S06 Long inactive interval | P2–P5 | Events at 0.5 and 1000 | P1 is excluded from sparse-event comparison; this is a trace test, not a performance measurement. |
+| S07 Multiple activity rates | P2, P3 | Independent one-unit and two-unit activities | P2's explicit priorities put fast before slow at shared times; P3's event insertion order produces slow before fast at t=2 and t=4. |
+| S08 Process suspension/event waiting | P3 | Timeout suspension followed by event wait and value delivery | The event is triggered at the same model time as the timeout resumption; this is not an asynchronous external-input test. |
+| S09 Positive-time advancement/zero-time events | P5 | An accumulator advances over intervals split by events at 0.5 and 1.0 | The event at the integration boundary executes after advancement to that boundary. This does not test numerical integration accuracy. |
+
+## 3. Findings
+
+### 3.1 Strengths of the current mapping
+
+1. **Capability exclusions are honest.** The fixed-step prototype is not given artificial off-grid event polling. P1/P3 are not presented as supporting native cancellation. P1/P4/P5 are not presented as supporting independent native recurring process rates in S07.
+2. **Native time-boundary differences remain visible.** P1's tick interval and final boundary are not collapsed into the event schedulers' final-time convention.
+3. **Scheduler-specific tie behaviour is retained where it is observed.** S07 has scheduler-specific expected traces rather than forcing P2 and P3 to produce the same same-time order.
+4. **S09 separates elapsed-time advancement from discrete event execution.** The trace records each positive-duration interval and the exact event time.
+5. **Adapters use public APIs.** The common layer records observations; it does not implement replacement queues or hidden scheduler state.
+
+### 3.2 Important limitations of the current coverage
+
+The 58 passing tests establish the listed traces and contract checks, but they do not exhaust the semantics of the schedulers.
+
+- **Equal-priority tie-breaking is not tested by S03.** P2/P4/P5 use distinct priorities, so S03 tests priority ordering but not insertion-sequence ordering among equal-priority events. P1 uses distinct stages, so its registration-order secondary key is not exercised either.
+- **S01 does not compare recurring-event APIs on P5.** P5 uses three one-off callbacks at regular times. This is documented and valid as a regular-activity workload, but it is not evidence that P5 has a recurring-event convenience API.
+- **S05 is a narrow lifecycle test.** It tests cancellation and rescheduling of pending one-off events, not cancellation of recurring events, cancellation/rescheduling from inside a callback, or stale-handle behaviour in a shared cross-prototype scenario.
+- **S06 is a sparse trace test only.** Two events separated by a long gap demonstrate the observable wake-up times. They do not measure skipped scheduler work, queue complexity, memory, or runtime scaling.
+- **S07 covers only two rates and one interval ratio.** It does not establish behaviour for many rates, non-integer ratios, coincident recurrence boundaries, or changes to rates during execution.
+- **S08 has one waiter and a same-time trigger.** It does not cover multiple waiters, an event triggered before a process begins waiting, repeated event-trigger attempts, or event delivery across multiple processes.
+- **S09 is not a numerical solver validation.** The accumulator is a trace instrument. It does not test integration error, stability, adaptive step sizes, or a continuous differential equation.
+- **Zero-time event chains are not covered.** The current event-driven implementations can process events scheduled at the current time. A chain that schedules further zero-time events could have significant termination and ordering implications.
+- **Failure and recovery semantics are not compared at the common-scenario level.** Each prototype has fail-stop contract tests, but the common trace layer does not compare partial traces, state after failure, restart, or recovery.
+
+No correctness defect was identified in the S01–S09 traces during this initial review. That statement is limited to the reviewed paths and the current passing tests; it is not a general correctness certification.
+
+## 4. Candidate follow-up correctness scenarios
+
+These are proposed coverage additions for deliberation, not approved implementations:
+
+| Candidate | Purpose | Potential applicability |
+|---|---|---|
+| S10 Equal-priority / equal-stage tie-breaking | Test the secondary ordering rule when priority or stage is equal; distinguish stable insertion/registration order from any random or unstable tie behaviour. | All five, with native mapping. |
+| S11 Zero-time event chains | Test same-time scheduling from callbacks/processes, termination, ordering, and whether newly scheduled same-time work is processed in the current run. | P2–P5 initially; P1 may be inapplicable. |
+| S12 Event cancellation/rescheduling at lifecycle boundaries | Test self-cancellation, rescheduling from a callback, stale handles, and cancellation after execution. | P2/P4/P5, with native API differences. |
+| S13 Multiple event waiters and pre-triggered event | Test event fan-out, event values, and waiting after an event has already fired. | P3. |
+| S14 Split run-horizon continuity | Run the same workload as one continuous horizon and as several adjacent horizons; compare trace and final state. | All five where equivalent semantics can be defined. |
+
+A separate candidate is a failure-injection scenario that compares what can safely be observed after a process or callback fails. It should not assume that partial state can be rolled back where the implementation cannot do so.
+
+## 5. Implications for the next stage
+
+The current S01–S09 baseline is suitable for moving into a focused correctness-coverage deliberation, but not yet a sufficient basis for a broad performance ranking. At minimum, the review recommends considering S10 and S14 before benchmarking because tie-breaking and run-horizon partitioning can affect reproducibility and long-run results.
+
+If additional scenarios are adopted, their expected semantics and capability exclusions should be agreed before implementation. Performance comparisons should use identical scenario definitions and inputs where possible, record native mapping differences, and avoid comparing a scheduler's unsupported capability with an artificial emulation in another.
+
+## 6. Decision status
+
+- The five-prototype scheduler experiment remains approved.
+- S01–S09 have passed the current common-harness CI.
+- This review does not approve any additional scenario implementation.
+- No scheduler has been selected.
+- No evaluation scorecard, weights, thresholds, or winner have been set.
+- No performance benchmark has yet been run.
+- PRs #52–#57 remain unmerged; the user retains merge/release authority.
+
+## 7. Change log
+
+| Date | Update |
+|---|---|
+| 23 Dec 2026 | Initial source-and-test semantic review of S01–S09; recorded coverage strengths, limitations, and candidate follow-up scenarios. |
