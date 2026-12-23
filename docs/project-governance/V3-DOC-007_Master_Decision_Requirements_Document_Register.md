@@ -603,3 +603,20 @@ A technical report for both internal use and external readers is a required deli
 ### 16.12.1 Explicit confirmation — 23 December 2026
 
 The user explicitly confirmed the four controls in V3-ARCH-SCHED-EXP-001 and the public-facing methods and results report. This ratifies the experimental protocol. It does not predefine final evaluation criteria, thresholds or a preferred implementation. Results are to be collected before final deliberation.
+
+
+## 16.13 Common scheduler scenario catalogue and trace schema — 23 December 2026
+
+- **Document:** `docs/architecture/V3_0_2_COMMON_SCHEDULER_SCENARIOS_AND_TRACE_SCHEMA_001.md` (V3-ARCH-SCHED-HARNESS-001).
+- **Implementation:** `implementations/python/src/scheduler_experiment.py`.
+- **Tests:** `implementations/python/tests/test_scheduler_experiment.py`.
+- **CI:** `.github/workflows/v3-scheduler-common-harness-ci.yml`.
+- **Branch:** `v3.0.2-scheduler-common-scenarios-harness`; draft PR #57 targets `v3.0.1`.
+- **Status:** Initial scenario catalogue, capability matrix and trace schema committed; CI pending. Executable adapters and shared workloads remain outstanding.
+
+## 16.14 Public methods and results report — scheduler experiment — 23 December 2026
+
+- **Document:** `docs/architecture/V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` (V3-ARCH-SCHED-REPORT-001).
+- **Purpose:** Living external-audience account of the five approaches, experimental method, implementation status, results, limitations and eventual decision rationale.
+- **Status:** Updated to record all five initial prototypes and the common harness foundation. Prototypes 1–5 contract CI passed; harness CI pending. No comparative performance results or scheduler-selection decision.
+- **Maintenance:** Update as each adapter, scenario and experiment is completed; distinguish planned work, measured results, observations and interpretation.
