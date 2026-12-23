@@ -187,3 +187,8 @@ A second executable shared workload now exercises irregular event times 0.5, 1.7
 ### S02 and S03 combined CI result
 
 GitHub Actions run **51305410377** passed: Ruff lint, **24 combined catalogue/adapter tests**, and compilation. S03 passed across all five prototypes; S02 passed across Prototypes 2–5, with fixed-step explicitly excluded. The test workflow checks out the five prototype branches independently and executes adapters against the actual implementations. These are deterministic trace/correctness results only; no performance measurements have been taken.
+
+
+### S04 mixed regular/irregular workload added
+
+A third common workload combines regular activity at times 0 and 1 with irregular events at 0.5 and 1.5. Native adapters are implemented for Prototypes 2–5: recurring plus one-off events; independent generator processes; recurring staged processes plus irregular events; and positive-time advancement split by discrete events. Prototype 1 is excluded because the irregular times are not on its fixed tick grid. Combined CI is pending; no S04 passing result is claimed yet.
