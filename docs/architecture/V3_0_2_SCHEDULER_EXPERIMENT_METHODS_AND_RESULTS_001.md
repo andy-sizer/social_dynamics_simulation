@@ -270,6 +270,11 @@ The expected trace is intentionally scheduler-native. This scenario complements 
 
 Each prototype is run from the same initial state to total horizon 5 in two forms: one uninterrupted run, and adjacent runs over [0, 2] and [2, 5]. The test compares observable activation/event traces, final model time and accumulated state. P5's internal positive-time interval segmentation is deliberately not compared; only the accumulated result and discrete event trace are compared.
 
-Implementation is on branch `v3.0.2-scheduler-s10-s14-correctness`, draft PR [#58](https://github.com/andy-sizer/social_dynamics_simulation/pull/58), targeting `v3.0.1`. The first full PR CI run is pending at the time of this report update. No acceptance claim is made until the run completes.
+Implementation is on branch `v3.0.2-scheduler-s10-s14-ci-refresh`, draft PR [#59](https://github.com/andy-sizer/social_dynamics_simulation/pull/59), targeting `v3.0.1`. The earlier PR #58 was closed and superseded after its initial CI exposed formatting and one expected-count issue; both were addressed before this replacement PR. On the replacement PR head, the common scheduler harness passed, H0 contract CI passed, and general Python CI passed. The first Code Quality run found three files requiring Ruff formatting; those files have now been reformatted and a fresh complete CI rerun is pending.
 
 These scenarios address two specific gaps in the S01–S09 semantic review. They do not certify general scheduler correctness, add performance criteria, or select a scheduler. No benchmark or scheduler-selection decision has been made.
+
+
+### S10/S14 replacement-PR verification — 23 December 2026
+
+On PR #59 head `1114f52ee8e5b0d5be5a5e176ea4883bbfe03737`, common scheduler harness run `51313260714` passed, H0 contract run `51313260866` passed, and general Python CI run `51313260735` passed. Python Code Quality run `51313260731` passed Ruff lint but failed the strict format check on `scheduler_adapters.py`, `scheduler_experiment.py` and `test_scheduler_adapters.py`. A formatting-only correction has since been committed to the PR branch; fresh CI is pending. The S10/S14 correctness tests themselves passed in the common harness. This is not a performance result or scheduler-selection decision.
