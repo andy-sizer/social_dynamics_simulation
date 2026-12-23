@@ -66,3 +66,14 @@ The next safe engineering step, after the ordering and identity contracts are ac
 The adapter can be tested against producer records without yet choosing a persistent storage technology or final UI. However, the user-facing run configuration, disabled-path semantics and output failure policy must be specified before claiming the complete user logging requirement has been implemented.
 
 No code is changed by this review. No logging implementation, schema, storage, buffering, scheduler or PR merge is authorised here.
+ 
+
+## 6. User ordering decision and refined readiness — 23 December 2026
+
+The user explicitly agreed that the event log must not impose arbitrary order. Same-tick events from different producer streams remain unordered relative to each other. Producer-local sequence is retained within each registry stream only. A deterministic presentation/serialization order, if needed, is non-semantic and must never be represented as model chronology. The detailed proposal is V3-ARCH-EVENT-ORDER-ID-001.
+
+The source mapping review also identified two important fidelity points:
+- `RelationshipEvent` exposes `episode_id`, `source_id`, `target_id`, `relationship_type` and `evidence_ref`, but does not carry `directed`. Direction is available on the associated `RelationshipEpisode`; an adapter must resolve it from that record or the producer event API must be extended. The latter is a code/API change requiring a separate decision.
+- Party activity is stored in `RegistryEvent.reason` by `create_party`. The adapter should map it to the catalogue's activity field without losing the source-field mapping.
+
+The ordering principle is now settled. Event identity remains proposed as a composite of run ID, producer-stream ID and producer-local sequence; run and producer-stream lifecycle semantics still need approval. No global sequence should be added merely to facilitate display.
