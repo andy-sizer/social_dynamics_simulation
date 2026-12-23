@@ -313,3 +313,18 @@ This is a cross-cutting concern affecting event definitions, scheduler/time sema
 **Open:** initial event catalogue and significance rule; filters; runtime reconfiguration; channel separation; storage/export and UI; buffering/failure policy; numeric disabled-overhead threshold after baseline measurement.
 
 **Decision boundary:** this entry does not approve an implementation, scheduler, storage technology, UI, numeric threshold or code change.
+
+## V3 logging follow-on proposals — 23 December 2026
+
+The recorded user requirement V3-REQ-LOG-001 is supported by the following proposals. They remain proposed and do not elevate unresolved implementation choices to confirmed decisions.
+
+| ID | Record | Status |
+|---|---|---|
+| V3-ARCH-EVENT-CATALOGUE-001 | `docs/architecture/V3_0_2_EVENT_CATALOGUE_CONTRACT_001.md` | Proposed event significance, catalogue schema, stable identifiers and coverage/change-control contract. |
+| V3-ARCH-LOG-TIME-001 | `docs/architecture/V3_0_2_LOGGING_TIME_AND_ORDERING_INTEGRATION_001.md` | Proposed integration of simulation time, execution order, observation/source time, concurrency and causal references. |
+| V3-TEST-LOG-001 | `docs/architecture/V3_0_2_LOGGING_VERIFICATION_AND_BENCHMARK_PLAN_001.md` | Proposed correctness matrix and performance benchmark protocol. |
+| — | `docs/public/V3_0_2_USER_EVENT_LOG_EXPERIENCE_PROPOSAL_001.md` | Public-facing interaction concept for all/selected/none recording, filters and views. |
+
+**H0 qualification:** H0's `CoordinationEventInput` is supplied scenario evidence, not an event generated endogenously by H0. The current event catalogue contract approves no endogenous runtime event type.
+
+The proposals do not select a UI, storage/export format, buffering strategy, scheduler or numerical overhead threshold. Those remain unresolved.
