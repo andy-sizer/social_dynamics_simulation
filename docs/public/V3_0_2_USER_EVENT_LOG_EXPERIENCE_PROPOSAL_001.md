@@ -91,3 +91,13 @@ Still to be designed:
 ## 9. Status
 
 This proposal describes a user experience goal, not a final UI or storage decision. It does not approve a logging default, output technology, schema, scheduler or implementation.
+
+ 
+## 9. Clarification: recording selection versus display filters — 23 December 2026
+
+Two different operations must be visible and clearly named:
+
+- **Recording selection** is configured for a run. It determines which catalogue event types are actually captured. A type not recorded cannot later be recovered by changing a display filter.
+- **Display filtering** is applied to records that were captured. It narrows what the user is currently viewing by time, entity, location, organisational level, provenance or other supported fields. It does not change the run's recorded dataset.
+
+The run summary should show the recording selection separately from the current display filters. The interface should warn when a view is based on a selected recording subset, so an apparently empty result is not mistaken for proof that an event did not occur.
