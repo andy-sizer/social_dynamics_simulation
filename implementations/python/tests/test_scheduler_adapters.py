@@ -4,6 +4,7 @@ import pytest
 
 from scheduler_adapters import (
     expected_cancellation_rescheduling_trace,
+    expected_equal_tie_breaking_trace,
     expected_irregular_event_timing_trace,
     expected_long_inactive_interval_trace,
     expected_mixed_regular_irregular_trace,
@@ -13,6 +14,8 @@ from scheduler_adapters import (
     expected_regular_activity_trace,
     expected_same_time_ordering_trace,
     run_cancellation_rescheduling,
+    run_equal_tie_breaking,
+    run_split_horizon_continuity,
     run_irregular_event_timing,
     run_long_inactive_interval,
     run_mixed_regular_irregular,
@@ -174,3 +177,34 @@ def test_positive_time_advancement_scenario_is_not_claimed_by_other_schedulers(
         item for item in SCHEDULER_PROFILES if item.scheduler_id == scheduler_id
     )
     assert not (scenario.required_capabilities <= profile.capabilities)
+
+
+
+@pytest.mark.parametrize(
+    "scheduler_id",
+    ["fixed_step", "mason_event", "simpy_process", "mesa_hybrid", "engine_hybrid"],
+)
+def test_equal_priority_and_equal_stage_tie_breaking_exposes_native_order(
+    scheduler_id,
+):
+    result = run_equal_tie_breaking(scheduler_id)
+    assert result.scenario_id == "S10"
+    assert result.mapping_note
+    assert result.final_time == (1 if scheduler_id == "fixed_step" else 0)
+    assert_trace_equal(expected_equal_tie_breaking_trace(), result.trace)
+
+
+@pytest.mark.parametrize(
+    "scheduler_id",
+    ["fixed_step", "mason_event", "simpy_process", "mesa_hybrid", "engine_hybrid"],
+)
+def test_split_run_horizon_matches_uninterrupted_run(scheduler_id):
+    segmented = run_split_horizon_continuity(scheduler_id, split=True)
+    uninterrupted = run_split_horizon_continuity(scheduler_id, split=False)
+
+    assert segmented.scenario_id == "S14"
+    assert uninterrupted.scenario_id == "S14"
+    assert segmented.final_time == uninterrupted.final_time == 5
+    assert segmented.mapping_note
+    assert uninterrupted.mapping_note
+    assert_trace_equal(uninterrupted.trace, segmented.trace)
