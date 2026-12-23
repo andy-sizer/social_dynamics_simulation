@@ -34,3 +34,10 @@ A numerical performance target should be chosen after representative measurement
 ## Current decision status
 
 The user requirement has been recorded for inclusion in the V3.0.2 formal requirements and architecture proposal. A complete event catalogue, exact filtering options, storage format, buffering method, user interface and numerical performance threshold remain open. This note does not approve an implementation.
+
+
+## Architecture and acceptance work
+
+A companion technical proposal now sets out eight proposed requirement areas and the evidence needed to test them. It also explains how logging connects to the model's event definitions, entity identities, time and ordering, reproducibility, performance and user-facing outputs.
+
+The next stage is to review the proposed event catalogue rules, filtering, output and failure behaviour. Performance should be measured before choosing a numerical overhead target. The proposal does not yet select a storage format, user interface, buffering strategy or scheduler, and it does not authorise implementation.
