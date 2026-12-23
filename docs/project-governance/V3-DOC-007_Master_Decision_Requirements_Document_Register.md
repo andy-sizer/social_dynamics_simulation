@@ -660,3 +660,8 @@ GitHub Actions run `51305974417` passed: lint, 29 combined catalogue/adapter tes
 ### S05 and S06 adapters — 23 December 2026
 
 Added S05 cancellation/rescheduling adapters for Prototypes 2, 4 and 5, and S06 long-inactive-interval adapters for Prototypes 2–5. Fixed-step and unsupported process cancellation are explicitly excluded. Combined CI pending; acceptance not yet recorded.
+
+
+### S05 and S06 CI result — 23 December 2026
+
+GitHub Actions run `51306373704` passed: lint, 38 combined catalogue/adapter tests and compilation. S05 passed on Prototypes 2, 4 and 5; S06 passed on Prototypes 2–5. Engine-hybrid CI run `51306336726` also passed after sparse-interval handling was refined.
