@@ -239,3 +239,8 @@ Follow-up GitHub Actions results on workflow-adjusted commit `9309320e0a7e79f431
 - H0 CI run **51310745370** passed.
 
 The temporary formatter auto-commit step was removed and the quality workflow restored to read-only strict formatting checks in commit `8e115145810be816a80852247814676713e31e87`. GitHub marked bot-triggered follow-up runs on the formatter commit as `action_required`, so there is no fresh workflow execution on the final workflow-restoration commit. The actual formatted files passed `ruff format --check` in run `51310745267` before being committed. No performance benchmark or scheduler selection has been made.
+
+
+### Initial S01–S09 semantic review — 23 December 2026
+
+An initial source-and-test review is recorded in `docs/architecture/V3_0_2_SCHEDULER_SCENARIO_SEMANTIC_REVIEW_001.md` (V3-ARCH-SCHED-SEM-REVIEW-001). No correctness defect was identified in the reviewed S01–S09 paths, but the review explicitly limits that statement to the tested traces. Coverage gaps include equal-priority/equal-stage tie-breaking, zero-time event chains, run-horizon partitioning, broader multi-rate behaviour, multiple event waiters, cancellation at callback lifecycle boundaries, and failure/recovery trace semantics. S09 is not numerical solver validation; S06 is not a performance measurement. Candidate follow-up scenarios S10–S14 are proposed for deliberation only and have not been approved for implementation. Performance benchmarking remains deferred pending correctness coverage deliberation.
