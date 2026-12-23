@@ -182,3 +182,8 @@ GitHub Actions run **51305037049** passed: Ruff lint, **19 combined catalogue an
 ### S02 irregular-event execution added
 
 A second executable shared workload now exercises irregular event times 0.5, 1.75 and 2.0 through Prototypes 2–5. The process DES uses generator timeouts; the other three use native event scheduling. The fixed-step prototype is excluded rather than given a polling or quantisation workaround. The adapters compare the common observable event trace and final time while retaining scheduler-specific mapping notes. Combined CI is pending at this report update; no S02 passing result is claimed yet.
+
+
+### S02 and S03 combined CI result
+
+GitHub Actions run **51305410377** passed: Ruff lint, **24 combined catalogue/adapter tests**, and compilation. S03 passed across all five prototypes; S02 passed across Prototypes 2–5, with fixed-step explicitly excluded. The test workflow checks out the five prototype branches independently and executes adapters against the actual implementations. These are deterministic trace/correctness results only; no performance measurements have been taken.
