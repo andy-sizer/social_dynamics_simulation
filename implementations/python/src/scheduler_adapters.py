@@ -104,3 +104,76 @@ def expected_same_time_ordering_trace() -> tuple[TraceRecord, ...]:
     for name in ("task-a", "task-b", "task-c"):
         recorder.record(0, "activation", name)
     return recorder.snapshot()
+
+
+def run_irregular_event_timing(scheduler_id: str) -> ScenarioRun:
+    """Run S02 with three non-uniform event times where natively supported."""
+    recorder = TraceRecorder()
+    events = (("event-a", 0.5), ("event-b", 1.75), ("event-c", 2.0))
+
+    if scheduler_id == "mason_event":
+        scheduler = EventScheduler()
+        for name, time in events:
+            scheduler.schedule_at(
+                time, lambda handle, tick, task=name: recorder.record(
+                    tick, "event", task
+                )
+            )
+        scheduler.run_until(2.0)
+        final_time = scheduler.now
+        note = "One-off events are scheduled at absolute non-uniform times."
+
+    elif scheduler_id == "simpy_process":
+        scheduler = Environment()
+
+        def event_process():
+            previous = 0.0
+            for name, time in events:
+                yield scheduler.timeout(time - previous)
+                recorder.record(scheduler.now, "event", name)
+                previous = time
+
+        scheduler.process(event_process())
+        scheduler.run(until=2.0)
+        final_time = scheduler.now
+        note = "A generator process suspends on successive timeouts; event observations occur when it resumes."
+
+    elif scheduler_id == "mesa_hybrid":
+        scheduler = HybridABM()
+        for name, time in events:
+            scheduler.schedule_at(
+                time, lambda handle, tick, task=name: recorder.record(
+                    tick, "event", task
+                )
+            )
+        scheduler.run_until(2.0)
+        final_time = scheduler.now
+        note = "One-off irregular events share the queue with recurring ABM processes; this scenario registers no recurring process."
+
+    elif scheduler_id == "engine_hybrid":
+        scheduler = EngineHybrid()
+        for name, time in events:
+            scheduler.schedule_at(
+                time, lambda handle, tick, task=name: recorder.record(
+                    tick, "event", task
+                )
+            )
+        scheduler.run_until(2.0)
+        final_time = scheduler.now
+        note = "Discrete events split the engine's positive-time advancement intervals; no time-advance process is registered in this event-only scenario."
+
+    else:
+        raise ValueError(
+            f"scheduler does not support native irregular event timing: {scheduler_id}"
+        )
+
+    return ScenarioRun(
+        scheduler_id, "S02", final_time, recorder.snapshot(), note
+    )
+
+
+def expected_irregular_event_timing_trace() -> tuple[TraceRecord, ...]:
+    recorder = TraceRecorder()
+    for name, time in (("event-a", 0.5), ("event-b", 1.75), ("event-c", 2.0)):
+        recorder.record(time, "event", name)
+    return recorder.snapshot()
