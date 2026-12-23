@@ -164,3 +164,16 @@ The next experimental stage is cross-prototype semantic review and the design of
 | Date | Update |
 |---|---|
 | 23 Dec 2026 | Recorded initial implementations and successful contract CI for Prototypes 2–5; corrected stale in-progress status notes. |
+
+
+## 14. Cross-prototype semantic review and scenario specification
+
+The initial semantic comparison is recorded in `docs/architecture/V3_0_2_SCHEDULER_CROSS_PROTOTYPE_SEMANTIC_REVIEW_001.md` (V3-ARCH-SCHED-CROSS-SEM-001). It distinguishes integer-tick fixed-step activation, numeric-time event callbacks, generator-process resumptions, recurring hybrid ABM activations and positive-duration engine advancement. It also identifies non-equivalent tie-breaking rules, different native support for cancellation/rescheduling, and differences in idle-period and multi-rate behaviour.
+
+The review proposes eight scenario families (regular discrete activity; interval advancement; sparse events; mixed activity; same-time ordering; cancellation/rescheduling; multiple rates; and long inactive periods) and a neutral trace schema. Unsupported features are to be marked unsupported rather than emulated invisibly. The common harness must use thin public-API adapters and preserve scheduler-specific behaviour.
+
+This is a scenario specification, not a completed harness or benchmark. No scenario adapters or cross-prototype correctness results are claimed yet. No performance criteria, weights, thresholds or scheduler choice have been set. The next work is prototype edge-case review followed by deterministic scenario-level adapters and tests; performance measurement follows only after correctness.
+
+| Date | Update |
+|---|---|
+| 23 Dec 2026 | Completed initial cross-prototype semantic comparison and candidate S1–S8 scenario specification; recorded all five passing prototype-specific CI runs. |
