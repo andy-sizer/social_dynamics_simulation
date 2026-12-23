@@ -1,7 +1,7 @@
 # V3.0.2 Common Scheduler Scenarios and Trace Schema — Initial Harness
 
 **Document ID:** V3-ARCH-SCHED-HARNESS-001  
-**Status:** Initial shared harness foundation; adapters and scenario execution pending  
+**Status:** Initial shared harness; S02–S06 executable adapters verified; S01 and S07–S09 adapters added, CI verification pending  
 **Branch:** v3.0.2-scheduler-common-scenarios-harness  
 **Date:** 23 December 2026
 
@@ -92,3 +92,13 @@ The adapters and tests have been committed. Combined CI is pending; no passing r
 ## CI verification — S02 through S06 — 23 December 2026
 
 GitHub Actions run **51306373704** completed successfully. Ruff lint passed, all **38 combined catalogue and adapter tests passed**, and source/test compilation passed. S02 and S04 passed across Prototypes 2–5; S03 passed across all five; S05 passed across Prototypes 2, 4 and 5; S06 passed across Prototypes 2–5. Capability exclusions remain explicit. The separate engine-hybrid CI run **51306336726** also passed after the sparse-interval advancement change.
+
+
+## Additional executable scenarios — S01 and S07–S09 — 23 December 2026
+
+- **S01 regular activity:** native mappings have been added for all five prototypes. Fixed-step records activations at ticks 0, 1 and 2 and completes at boundary 3; P2 uses a recurring event; P3 uses generator timeouts; P4 uses recurring staged activation; P5 schedules three one-off callbacks on a regular grid because its API does not expose a recurring discrete-event convenience method. The common observable activation trace is identical; mapping notes retain the differing mechanics and final-boundary semantics.
+- **S07 multiple activity rates:** native adapters have been added for P2 and P3 only. Two processes run at intervals 1 and 2. Their same-time tie order differs by native semantics, so the expected trace is scheduler-specific and records the ordering rather than hiding it. P1, P4 and P5 are marked unsupported for native multi-rate process activation in their current contracts.
+- **S08 process suspension and event waiting:** a P3 generator suspends on a timeout, then waits on a single-fire event and receives its value.
+- **S09 positive-time advancement and zero-time events:** P5 advances an accumulator over intervals split by discrete events, including an event at an integration boundary.
+
+Tests for these adapters have been added. CI verification for this latest extension is pending; no passing result is claimed yet. The earlier S02–S06 suite remains verified by run `51306373704` (38 tests). No performance benchmark has been run.
