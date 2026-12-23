@@ -192,6 +192,10 @@ def test_equal_priority_and_equal_stage_tie_breaking_exposes_native_order(
     assert result.final_time == (1 if scheduler_id == "fixed_step" else 0)
     assert_trace_equal(expected_equal_tie_breaking_trace(), result.trace)
 
+    repeated = run_equal_tie_breaking(scheduler_id)
+    assert repeated.final_time == result.final_time
+    assert_trace_equal(result.trace, repeated.trace)
+
 
 @pytest.mark.parametrize(
     "scheduler_id",
