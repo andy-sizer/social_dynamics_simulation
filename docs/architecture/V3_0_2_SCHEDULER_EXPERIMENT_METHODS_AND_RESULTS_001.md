@@ -464,3 +464,12 @@ Membership growth may occur through births, migration, recruitment, incorporatio
 Distinguish membership change, relationship change, organisational change and identity change. Group transitions may be gradual, reversible, overlapping and asynchronous. Separate initiation, trigger, transition process, completion and after-effects. Cross-level effects run between individuals, groups and populations. Evidence for group transitions is indirect; settlement patterns, material similarities, exchange and burial practices do not by themselves prove group identity or a precise transition.
 
 **Status:** conceptual examination only. No lifecycle, transition mechanism, group ontology, parameter, architecture or implementation approved. Do not impose a universal formation-growth-maturity-decline-death sequence.
+
+
+## Consolidated social-evolution research examinations — 23 December 2026
+
+A consolidated research synthesis has been added at `docs/architecture/V3_0_2_SOCIAL_EVOLUTION_RESEARCH_EXAMINATIONS_001.md`, with an accessible public explanation at `docs/public/V3_0_2_SOCIAL_EVOLUTION_RESEARCH_EXAMINATIONS_EXPLAINED.md`. The examinations cover population/migration/geography/connectivity; environment/resources/risk; subsistence/technology/labour; property and access rights; norms/institutions/governance; communication and shared meaning; learning and cultural evolution; demography and generations; collective action; hierarchy and inequality; political organisation; security and warfare; disease/disasters; settlement/infrastructure; trade/money/debt; dispute resolution; social transformation; archaeological evidence/validation; and experimental design/causal interpretation.
+
+Cross-cutting distinctions include organisational units and levels; temporal processes; contact versus exchange/adoption; aggregation versus emergence; upward effects versus downward feedback; resources versus access/control/power/authority/legitimacy; cooperation versus consensus/compliance/equality; group membership versus identity/participation/organisation; formal institutions versus practice; and persistence versus adaptation/collapse/reconstitution.
+
+**Status:** research synthesis only. No mechanism, ontology, parameter, scheduler, architecture or implementation is approved by these examinations. The public note explicitly explains this boundary. See the two linked documents for the detailed record.
