@@ -210,3 +210,11 @@ The review distinguishes group existence, membership, organisation and identity.
 Group identity can support trust and collective action while also enabling exclusion, unequal obligations, restricted access and conflict. Cohesion does not imply equality. Contact between groups may produce exchange without assimilation, alliances, incorporation, overlapping ties, shared institutions, conflict or fragmentation. Group continuity should distinguish people, relationships, practices, rules/institutions, identity and external recognition. Membership control and the ability to leave are distinct from the ability to change arrangements internally.
 
 **Status:** conceptual review only; no group ontology, membership rule, identity variable, boundary mechanism, architecture or implementation approved.
+
+## Conceptual examination — group formation, splitting, merging and dissolution
+
+Group transitions should not be assumed to follow a fixed lifecycle. Formation may involve contact, association, cooperation, repetition, recognition and organisation, but these need not occur in a universal order. Growth in membership differs from organisational development. Splitting may be voluntary, geographic, organisational or conflictual; merging may create a new group, an alliance, absorption or unequal incorporation. Alliances do not necessarily erase separate membership. Dissolution of organisation does not entail disappearance of people, relationships, practices or identity.
+
+Distinguish membership, relationship, organisational and identity change. Transitions may be gradual, reversible, overlapping and asynchronous; initiation, trigger, process, completion and after-effects need not coincide. Scarcity and environmental harshness have no predetermined effect on cohesion. Evidence of settlement change, material similarity or exchange is indirect and does not alone establish group identity or transition.
+
+**Status:** conceptual examination only; no group lifecycle, transition mechanism, group ontology, parameter, architecture or implementation approved.
