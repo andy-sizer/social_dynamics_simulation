@@ -76,3 +76,22 @@ A fresh set of workflows was observed on branch head `9ca0a3fc7d60dc140fbf715b9a
 For each queried job, GitHub returned no step records (`steps=[]` or `steps=null`) and no usable log URL; downloading the job logs returned 404. This is consistent with a workflow/job startup or reporting failure, but the exact cause cannot be established. It is not evidence that the adapter tests themselves failed, and it is not evidence that they passed. No test result is inferred from these runs.
 
 PR #59 remains open and draft, currently reports `mergeable=true`, and the branch is 221 commits ahead and zero behind `v3.0.1`. The source and test formatting corrections and quality allow-list update are committed. The implementation remains unverified until Actions provides job-step evidence or an independent test execution path is available.
+
+
+## Retry result and runner diagnostics — 23 December 2026
+
+The five failed workflows above were rerun (attempt 2) on PR #59 head `3f1e168083e00956f88f9f5029e9fb6b08fb62d4`. All five retries again completed with **failure**:
+
+| Workflow | Retry run | Job ID | Result |
+|---|---:|---:|---|
+| V3 Registry Event Adapter CI | 51377673580 | 158761041347 | Failure |
+| Python Code Quality | 51377673579 | 158761057552 | Failure |
+| Python CI | 51377673654 | 158761072864 | Failure |
+| V3 Collective Action H0 CI | 51377673583 | 158761093534 | Failure |
+| V3 Common Scheduler Scenario Harness CI | 51377673587 | 158761101004 | Failure |
+
+The job records now expose a consistent pre-step failure pattern: each job has an empty `steps` array, `runner_id=0`, an empty runner name, and a runtime of approximately 7–8 seconds between start and completion. Check-run output contains no title, summary or text. The log-download endpoint returns 404. The check-run records each report one annotation, but the connector's available fetch interface did not expose the annotation payload.
+
+**Interpretation:** the evidence points to a failure before a normal GitHub-hosted runner began executing workflow steps. It does not identify the underlying cause, and it does not establish a code, Ruff, pytest or workflow-command failure. The adapter remains unverified; no tests are claimed to have passed or failed at the test-step level.
+
+PR #59 remains open, draft, mergeable and unmerged. No code changes, merge, tag or release were made in response to these infrastructure-level results. Further adapter integration is paused until actionable runner/annotation diagnostics or an independent execution path is available. The GitHub repository remains the canonical documentation source; the ChatGPT Library copy has not been updated because the prior Library upload attempts produced recurring errors.
