@@ -148,3 +148,8 @@ Prototype 5 separates positive-duration time advancement from zero-duration disc
 Implementation: `implementations/python/src/engine_hybrid.py`. Contract tests: `implementations/python/tests/test_engine_hybrid.py`. A dedicated CI workflow has been added. CI is queued/in progress at this report update; no passing result is claimed yet.
 
 **PR:** [#56 — V3.0.2 Prototype 5: AnyLogic-style engine-level hybrid](https://github.com/andy-sizer/social_dynamics_simulation/pull/56), draft and unmerged.
+
+
+### Prototype 5 CI result
+
+The first CI run exposed an event-queue unpacking error; the implementation was corrected and rerun. GitHub Actions run **51303540191** passed: Ruff lint, **10 contract tests**, and source/test compilation. The tests include the rule that time-advance processes cannot schedule retroactive events inside an interval already being advanced. This is initial engineering verification only; no performance comparison or scheduler selection is reported.
