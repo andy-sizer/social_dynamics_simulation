@@ -846,3 +846,16 @@ The five-phase synthesis covers candidate entities/relationships; processes/cond
 The user requires all significant simulation events to be loggable, configurable recording of all or a selected subset, and minimal performance impact when recording is disabled. The proposal treats logging as a cross-cutting architectural concern and records candidate event catalogue, structured records, selection, disabled-path performance, reproducibility and verification requirements.
 
 **Status:** user requirement received and recorded for formalisation. No particular implementation, output format, buffering strategy or numerical performance threshold approved.
+
+
+## 2026-12-23 — Logging architecture and acceptance proposal
+
+| Document ID | Document | Status | Relationship |
+|---|---|---|---|
+| V3-ARCH-LOG-001 | `docs/architecture/V3_0_2_CROSS_CUTTING_LOGGING_ARCHITECTURE_AND_ACCEPTANCE_PROPOSAL_001.md` | Proposed architecture and acceptance framework; awaiting review | Refines the recorded user requirement V3-REQ-LOG-001; cross-cuts event/process, identity, time/scheduler, reproducibility, performance, testing and user output. |
+
+Related records:
+- `docs/architecture/V3_0_2_LOGGING_OBSERVABILITY_REQUIREMENT_PROPOSAL_001.md`
+- `docs/public/V3_0_2_LOGGING_REQUIREMENT_EXPLAINED.md`
+
+No implementation, scheduler, storage format, buffering policy, UI or numeric performance threshold is approved by these records.
