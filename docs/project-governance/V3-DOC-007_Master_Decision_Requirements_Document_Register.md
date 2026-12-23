@@ -603,3 +603,13 @@ A technical report for both internal use and external readers is a required deli
 ### 16.12.1 Explicit confirmation — 23 December 2026
 
 The user explicitly confirmed the four controls in V3-ARCH-SCHED-EXP-001 and the public-facing methods and results report. This ratifies the experimental protocol. It does not predefine final evaluation criteria, thresholds or a preferred implementation. Results are to be collected before final deliberation.
+
+
+## 16.13 Prototype 1 — Conventional fixed-step ABM — 23 December 2026
+
+- **Document:** `docs/architecture/V3_0_2_FIXED_STEP_ABM_PROTOTYPE_001.md` (V3-ARCH-SCHED-P1-001).
+- **Implementation:** `implementations/python/src/fixed_step_abm.py`.
+- **Tests:** `implementations/python/tests/test_fixed_step_abm.py`.
+- **CI:** `.github/workflows/v3-fixed-step-abm-prototype-ci.yml`.
+- **Branch:** `v3.0.2-fixed-step-abm-prototype`; draft PR #52 targets `v3.0.1`.
+- **Status:** Initial implementation and contract tests committed; CI execution pending. This is scheduler infrastructure only. No social mechanisms, performance findings or scheduler-selection conclusions are included.
