@@ -102,3 +102,10 @@ GitHub Actions run **51306373704** completed successfully. Ruff lint passed, all
 - **S09 positive-time advancement and zero-time events:** P5 advances an accumulator over intervals split by discrete events, including an event at an integration boundary.
 
 Tests for these adapters have been added. CI verification for this latest extension is pending; no passing result is claimed yet. The earlier S02–S06 suite remains verified by run `51306373704` (38 tests). No performance benchmark has been run.
+
+
+## Expanded CI verification — S01 through S09 — 23 December 2026
+
+GitHub Actions run **51308303608** passed on commit `05b55561e398b76085132c6e99c51b24995e99a5`: Ruff lint, **58 combined catalogue/adapter tests**, and compilation all passed. S01 was exercised on all five prototypes; S02/S04 on P2–P5; S03 on all five; S05 on P2/P4/P5; S06 on P2–P5; S07 on P2/P3; S08 on P3; and S09 on P5. Native mapping differences and unsupported capabilities remain explicit.
+
+Two repository-wide checks also ran on the PR merge commit. Python CI run **51308303650** failed at collection because its generic `PYTHONPATH=src` does not include the separate prototype modules needed by the adapter test file. Python Code Quality run **51308303698** failed its format check on four new scheduler files; Ruff lint itself passed for the existing allow-list. These integration issues remain open and must be resolved before overall PR readiness. The dedicated common harness result does not measure performance and does not select a scheduler.
