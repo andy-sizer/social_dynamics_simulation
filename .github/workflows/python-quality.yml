@@ -19,7 +19,7 @@ on:
       - ".github/workflows/python-quality.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   ruff:
@@ -87,14 +87,15 @@ jobs:
             exit 0
           fi
           ruff format "${files[@]}"
+          ruff format --check "${files[@]}"
 
-      - name: Upload formatted scheduler experiment files
-        uses: actions/upload-artifact@v4
-        with:
-          name: scheduler-formatted-files
-          path: |
-            implementations/python/src/scheduler_experiment.py
-            implementations/python/src/scheduler_adapters.py
-            implementations/python/tests/test_scheduler_experiment.py
-            implementations/python/tests/test_scheduler_adapters.py
-          retention-days: 1
+      - name: Commit formatter corrections to the same-repository PR branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          if ! git diff --quiet -- implementations/python/src/scheduler_experiment.py implementations/python/src/scheduler_adapters.py implementations/python/tests/test_scheduler_experiment.py implementations/python/tests/test_scheduler_adapters.py; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add implementations/python/src/scheduler_experiment.py implementations/python/src/scheduler_adapters.py implementations/python/tests/test_scheduler_experiment.py implementations/python/tests/test_scheduler_adapters.py
+            git commit -m "Apply Ruff formatting to scheduler harness"
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          fi
