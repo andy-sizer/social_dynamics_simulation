@@ -116,3 +116,14 @@ This repeats the pre-step failure signature from the previous attempts. It still
 **Action needed to unblock diagnosis:** inspect the failed **V3 Registry Event Adapter CI** check for PR #59 on GitHub and share the annotation/message shown for the failure (a screenshot or copied text is sufficient). The same can be done for one of the other failed checks if the adapter check has no useful annotation. This is the smallest piece of evidence the connected GitHub interface currently cannot retrieve.
 
 PR #59 remains open, draft and unmerged. The repository status document is updated with this inspection; the ChatGPT Library copy remains not updated because previous upload attempts produced recurring errors.
+
+
+## User-reported common-harness workflow display — 24 December 2026
+
+The user reports that GitHub identifies the failure as occurring in `common-harness-ci.yml`, but the UI provides neither an error message nor a line number. In the current PR branch, the corresponding checked-in workflow is named `.github/workflows/v3-scheduler-common-harness-ci.yml`; a file literally named `.github/workflows/common-harness-ci.yml` is not present at this branch head. The workflow display label is **V3 Common Scheduler Scenario Harness CI**.
+
+The workflow definition contains one job, `common-scheduler-harness`, configured for `ubuntu-latest`. Its steps are checkouts of the repository and five prototype branches, Python 3.13 setup, dependency installation, Ruff lint, pytest for the common harness/adapters, and compileall. The latest reported run for this workflow (run **51388822435**, job **158777694140**) had no step records, no runner assignment (`runner_id=0`, blank runner name), and no job log URL. Consequently, none of those declared workflow commands is shown to have started. A missing line number is consistent with failure before runner/step execution; it does not identify a YAML line or command as defective.
+
+The workflow file was read directly from the PR branch and its contents are available for review. No obvious command-level error can be inferred from the empty-step job record. The exact GitHub-side failure remains unknown because the job annotation/message is not exposed by the connected interface and the user reports that the GitHub UI itself gives no detail. We should not alter the workflow speculatively. The next useful diagnostic would be a fresh, deliberately minimal workflow/job on the same branch (checkout only, no external prototype checkouts or dependencies) to determine whether runner provisioning works for this repository; that should be a separate diagnostic change, not mixed into the adapter implementation.
+
+PR #59 remains open, draft, mergeable and unmerged at the time of this note. No code changes, workflow changes, merge, tag or release were made during this investigation. GitHub documentation updated and read back; the ChatGPT Library copy remains not updated due recurring upload errors.
