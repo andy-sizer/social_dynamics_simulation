@@ -620,3 +620,8 @@ The user explicitly confirmed the four controls in V3-ARCH-SCHED-EXP-001 and the
 - **Purpose:** Living external-audience account of the five approaches, experimental method, implementation status, results, limitations and eventual decision rationale.
 - **Status:** Updated to record all five initial prototypes. Prototypes 1–4 contract CI passed; Prototype 5 CI pending. No comparative performance results or scheduler-selection decision.
 - **Maintenance:** Update as each prototype and experiment is completed; distinguish planned work, measured results, observations and interpretation.
+
+
+### Prototype 5 CI result — 23 December 2026
+
+GitHub Actions run `51303540191` passed: lint, 10 contract tests and compilation. The initial queue-unpacking defect was corrected before the passing run. This is automated engineering verification only; benchmarking and comparative evaluation remain outstanding.
