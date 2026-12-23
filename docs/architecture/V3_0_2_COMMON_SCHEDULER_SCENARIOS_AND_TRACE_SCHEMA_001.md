@@ -79,3 +79,11 @@ The common trace and adapter tests have been added. Combined CI is pending; no p
 ## CI verification — S02, S03 and S04 — 23 December 2026
 
 GitHub Actions run **51305974417** completed successfully. Ruff lint passed, all **29 combined catalogue and adapter tests passed**, and source/test compilation passed. S03 passed across all five prototypes; S02 and S04 passed across Prototypes 2–5, with fixed-step explicitly excluded for off-grid irregular event times. The workflow checks out each prototype branch independently and executes the native adapters against the actual implementations.
+
+
+## Fourth and fifth executable scenarios — S05 and S06
+
+- **S05 cancellation/rescheduling:** adapters for Prototypes 2, 4 and 5 cancel one pending event and move another earlier, then compare the resulting trace. Prototypes 1 and 3 are excluded because their current native contracts do not expose cancellation/rescheduling.
+- **S06 long inactive interval:** adapters for Prototypes 2–5 schedule activity at 0.5 and 1000.0 and compare the resulting trace and final time. Fixed-step is excluded from sparse-event comparison because it activates on every tick. The engine-hybrid prototype skips empty integration boundaries when no time-advance process is registered.
+
+The adapters and tests have been committed. Combined CI is pending; no passing result is claimed yet.
