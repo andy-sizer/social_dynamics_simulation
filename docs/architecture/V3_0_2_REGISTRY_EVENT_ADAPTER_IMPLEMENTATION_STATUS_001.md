@@ -154,3 +154,20 @@ The user asked whether the repeated GitHub Actions failures could be caused by e
 This hypothesis has **not** been confirmed from the account's billing data. The no-step/no-runner diagnostic failure is compatible with an Actions service/billing block but does not identify billing as the cause. The repository owner's billing page should be checked for current-period included compute usage, Actions usage, budget exhaustion, payment method status, and any billing/usage warning. If usage is not exhausted, investigate repository/org Actions policy, runner provisioning, or a GitHub service-side issue. Do not change repository visibility or enable paid overages merely as a diagnostic without the user's decision.
 
 The minimal diagnostic workflow still reports failure with no steps or job logs (run 51397964202, job 158809468725). The adapter remains unverified. No source or workflow changes were made in this investigation. No merge, tag or release was made.
+
+
+## Independent ChatGPT execution pilot — 24 December 2026
+
+The user authorised attempts to execute tests outside GitHub Actions. A direct git clone from the ChatGPT container was attempted against the private repository and failed because that execution environment could not resolve github.com (DNS/network access unavailable). This reproduces the previously observed limitation of the Linux execution environment.
+
+A connector-assisted alternative succeeded for a focused pilot. The GitHub connector retrieved the branch ref and recursive Git tree for commit f6c5cec8fe4baefd07812c47057f0b79f3c88458, and retrieved the adapter source, adapter test file, and the two source modules required by those tests. A fresh workspace was assembled at /mnt/data/sds-clean-workspace in the ChatGPT Python execution environment. The adapter implementation was materialised from the retrieved source. The two small dependency modules and test file were reconstructed from the corresponding retrieved GitHub file contents for this isolated run; therefore this was a connector-assisted source snapshot, not a byte-for-byte full repository checkout. No repository files were changed.
+
+Executed:
+- python -m pytest -q implementations/python/tests/test_registry_event_adapters.py — 10 passed in 0.08 seconds.
+- python -m compileall -q implementations/python/src implementations/python/tests — passed for the four materialised Python files.
+
+Environment: Python provided by the ChatGPT execution environment; pytest 9.0.2. Ruff was not installed, and installing dependencies from the network was not attempted because outbound network/DNS is unavailable. Thus Ruff lint/format checks were not run. No coverage claim is made. The unrelated spreadsheet-runtime warmup emitted a startup warning from the execution harness, but did not prevent pytest or compileall from completing successfully.
+
+Conclusion: an independent, no-GitHub-Actions test path is feasible for focused tests. The first pilot passed all ten adapter contract tests and Python compilation. The remaining limitation is repository-scale materialisation: direct clone is blocked, while connector-based retrieval can fetch the Git tree and individual text files. A fuller test run requires assembling the complete Python source/test/configuration set from that pinned tree, preserving file contents exactly, and ensuring all declared dependencies are available. Until then, the result is a successful focused pilot, not a full Python-suite verification or a substitute for all CI checks.
+
+No GitHub Actions runs were triggered by this pilot. No code, workflow, branch, PR, merge, tag or release was changed. PR #59 remains open/draft/unmerged as previously recorded.
