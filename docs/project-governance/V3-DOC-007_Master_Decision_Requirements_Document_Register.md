@@ -724,3 +724,7 @@ Following review of the S01–S09 semantic coverage and the user's explicit appr
 ### 16.23 S10/S14 formatting correction and verification follow-up — 23 December 2026
 
 The first replacement-PR CI on PR #59 found three scheduler files requiring Ruff formatting. The three files have now been updated with formatting-only changes on `v3.0.2-scheduler-s10-s14-ci-refresh`. The initial scenario, H0 and general Python test suites passed; a fresh full CI run is required to close the formatting issue. PR #59 remains draft and unmerged. No performance benchmark or scheduler-selection decision has been made.
+
+### Scheduler evaluation direction — retain and switch among prototypes (23 December 2026)
+
+The user raised the possibility of retaining all five scheduler prototypes and supporting selection at run start and potentially switching during a run, with breakpoint-like pause/inspect/resume controls. Record this as an evaluation consideration for V3.0.2 deliberation, not as an approved implementation requirement or a decision to retain all five. Evaluation should include a descriptive feature/capability assessment alongside empirical results. Mid-run migration would require a scheduler-neutral checkpoint/state-transfer contract and safe switching boundaries; S14 currently verifies split-horizon continuation within one scheduler only. No scoring weights, thresholds, scheduler choice, checkpoint contract or breakpoint implementation is approved. See the scheduler methods/results report and scheduler semantic review.
