@@ -67,3 +67,10 @@ The test suite has been expanded accordingly. The latest combined CI run is pend
 ## CI verification — S02 and S03 — 23 December 2026
 
 GitHub Actions run **51305410377** completed successfully. Ruff lint passed, all **24 combined catalogue and adapter tests passed**, and source/test compilation passed. S03 passed across all five prototypes; S02 passed across Prototypes 2–5, with fixed-step explicitly excluded. The workflow checks out each prototype branch independently so tests exercise the actual implementations.
+
+
+## Third executable scenario — S04 mixed regular and irregular activity
+
+A third adapter combines regular activity at times 0 and 1 with irregular events at 0.5 and 1.5. It runs through Prototypes 2–5. Prototype 2 uses a recurring event plus one-off events; Prototype 3 uses independent generator processes and timeouts; Prototype 4 combines a recurring staged process with irregular events; Prototype 5 records the initial state and an integration-boundary update while discrete events split time-advance intervals. The fixed-step prototype is excluded because the irregular event times are not on its tick grid.
+
+The common trace and adapter tests have been added. Combined CI is pending; no passing result is claimed yet.
