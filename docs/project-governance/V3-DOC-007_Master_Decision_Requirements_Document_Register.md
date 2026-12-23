@@ -603,3 +603,20 @@ A technical report for both internal use and external readers is a required deli
 ### 16.12.1 Explicit confirmation — 23 December 2026
 
 The user explicitly confirmed the four controls in V3-ARCH-SCHED-EXP-001 and the public-facing methods and results report. This ratifies the experimental protocol. It does not predefine final evaluation criteria, thresholds or a preferred implementation. Results are to be collected before final deliberation.
+
+
+## 16.13 Prototype 5 — AnyLogic-style engine-level hybrid — 23 December 2026
+
+- **Document:** `docs/architecture/V3_0_2_ANYLOGIC_ENGINE_HYBRID_PROTOTYPE_001.md` (V3-ARCH-SCHED-P5-001).
+- **Implementation:** `implementations/python/src/engine_hybrid.py`.
+- **Tests:** `implementations/python/tests/test_engine_hybrid.py`.
+- **CI:** `.github/workflows/v3-engine-hybrid-prototype-ci.yml`.
+- **Branch:** `v3.0.2-anylogic-engine-hybrid-prototype`; draft PR #56 targets `v3.0.1`.
+- **Status:** Initial implementation and contract tests committed; CI pending. Synchronous deterministic subset only.
+
+## 16.14 Public methods and results report — scheduler experiment — 23 December 2026
+
+- **Document:** `docs/architecture/V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` (V3-ARCH-SCHED-REPORT-001).
+- **Purpose:** Living external-audience account of the five approaches, experimental method, implementation status, results, limitations and eventual decision rationale.
+- **Status:** Updated to record all five initial prototypes. Prototypes 1–4 contract CI passed; Prototype 5 CI pending. No comparative performance results or scheduler-selection decision.
+- **Maintenance:** Update as each prototype and experiment is completed; distinguish planned work, measured results, observations and interpretation.
