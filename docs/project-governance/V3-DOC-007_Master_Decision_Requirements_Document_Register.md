@@ -635,3 +635,8 @@ Added native adapters for all five prototypes and an exact common observable tra
 ### S03 cross-scheduler CI result — 23 December 2026
 
 GitHub Actions run `51305037049` passed: lint, 19 combined harness/adapter tests and compilation. The same-time ordering adapter ran against all five prototype branches and produced the common expected trace. Prototype 1's interval-boundary final time remains explicitly distinct from the other prototypes' final time. No performance comparison has been made.
+
+
+### S02 irregular-event adapters — 23 December 2026
+
+Added native adapters for Prototypes 2–5 using event times 0.5, 1.75 and 2.0. Prototype 1 is excluded rather than given an artificial polling/quantisation workaround. Combined CI pending; acceptance not yet recorded.
