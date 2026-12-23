@@ -15,7 +15,6 @@ from scheduler_adapters import (
     expected_same_time_ordering_trace,
     run_cancellation_rescheduling,
     run_equal_tie_breaking,
-    run_split_horizon_continuity,
     run_irregular_event_timing,
     run_long_inactive_interval,
     run_mixed_regular_irregular,
@@ -24,6 +23,7 @@ from scheduler_adapters import (
     run_process_suspension_and_event_waiting,
     run_regular_activity,
     run_same_time_ordering,
+    run_split_horizon_continuity,
 )
 from scheduler_experiment import SCHEDULER_PROFILES, assert_trace_equal
 
