@@ -278,3 +278,115 @@ def expected_mixed_regular_irregular_trace() -> tuple[TraceRecord, ...]:
     recorder.record(1, "regular", "periodic")
     recorder.record(1.5, "event", "event-b")
     return recorder.snapshot()
+
+
+def run_cancellation_rescheduling(scheduler_id: str) -> ScenarioRun:
+    """Run S05 using native event cancellation and rescheduling."""
+    recorder = TraceRecorder()
+    if scheduler_id == "mason_event":
+        scheduler = EventScheduler()
+    elif scheduler_id == "mesa_hybrid":
+        scheduler = HybridABM()
+    elif scheduler_id == "engine_hybrid":
+        scheduler = EngineHybrid()
+    else:
+        raise ValueError(
+            f"scheduler does not support native cancellation/rescheduling: {scheduler_id}"
+        )
+
+    cancelled = scheduler.schedule_at(
+        1.0, lambda handle, time: recorder.record(time, "event", "cancelled")
+    )
+    moved = scheduler.schedule_at(
+        2.0, lambda handle, time: recorder.record(time, "event", "rescheduled")
+    )
+    scheduler.schedule_at(
+        2.5, lambda handle, time: recorder.record(time, "event", "retained")
+    )
+    scheduler.cancel(cancelled)
+    scheduler.reschedule(moved, 1.5)
+    scheduler.run_until(3.0)
+    return ScenarioRun(
+        scheduler_id,
+        "S05",
+        scheduler.now,
+        recorder.snapshot(),
+        "A pending event is cancelled and another is moved earlier using the scheduler's native handle API.",
+    )
+
+
+def expected_cancellation_rescheduling_trace() -> tuple[TraceRecord, ...]:
+    recorder = TraceRecorder()
+    recorder.record(1.5, "event", "rescheduled")
+    recorder.record(2.5, "event", "retained")
+    return recorder.snapshot()
+
+
+def run_long_inactive_interval(scheduler_id: str) -> ScenarioRun:
+    """Run S06 with two events separated by a long inactive interval."""
+    recorder = TraceRecorder()
+    if scheduler_id == "mason_event":
+        scheduler = EventScheduler()
+        scheduler.schedule_at(
+            0.5, lambda handle, time: recorder.record(time, "event", "early")
+        )
+        scheduler.schedule_at(
+            1000.0, lambda handle, time: recorder.record(time, "event", "wake")
+        )
+        scheduler.run_until(1000.0)
+        final_time = scheduler.now
+        note = "The event queue advances directly between sparse event times."
+
+    elif scheduler_id == "simpy_process":
+        scheduler = Environment()
+
+        def sleeper():
+            yield scheduler.timeout(0.5)
+            recorder.record(scheduler.now, "event", "early")
+            yield scheduler.timeout(999.5)
+            recorder.record(scheduler.now, "event", "wake")
+
+        scheduler.process(sleeper())
+        scheduler.run(until=1000.0)
+        final_time = scheduler.now
+        note = "A suspended process resumes only at its two timeout times."
+
+    elif scheduler_id == "mesa_hybrid":
+        scheduler = HybridABM()
+        scheduler.schedule_at(
+            0.5, lambda handle, time: recorder.record(time, "event", "early")
+        )
+        scheduler.schedule_at(
+            1000.0, lambda handle, time: recorder.record(time, "event", "wake")
+        )
+        scheduler.run_until(1000.0)
+        final_time = scheduler.now
+        note = "With no recurring ABM processes registered, the event queue advances between sparse events."
+
+    elif scheduler_id == "engine_hybrid":
+        scheduler = EngineHybrid()
+        scheduler.schedule_at(
+            0.5, lambda handle, time: recorder.record(time, "event", "early")
+        )
+        scheduler.schedule_at(
+            1000.0, lambda handle, time: recorder.record(time, "event", "wake")
+        )
+        scheduler.run_until(1000.0)
+        final_time = scheduler.now
+        note = "With no time-advance process registered, the engine advances directly between sparse discrete events."
+
+    else:
+        raise ValueError(
+            f"scheduler does not support sparse event advancement: {scheduler_id}"
+        )
+
+    return ScenarioRun(
+        scheduler_id, "S06", final_time, recorder.snapshot(), note
+    )
+
+
+def expected_long_inactive_interval_trace() -> tuple[TraceRecord, ...]:
+    recorder = TraceRecorder()
+    recorder.record(0.5, "event", "early")
+    recorder.record(1000.0, "event", "wake")
+    return recorder.snapshot()
