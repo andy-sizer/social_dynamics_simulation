@@ -121,3 +121,8 @@ Any substantive model mechanism remains subject to separate research, specificat
 | Date | Change | Status |
 |---|---|---|
 | 23 Dec 2026 | Initial approved protocol: five prototypes in easiest-to-most-difficult order; common experimental basis; correctness before performance; evaluation criteria deferred until results exist; external-audience methods/results report required. | APPROVED WORKSTREAM; IMPLEMENTATION PENDING |
+
+
+### 23 December 2026 — explicit confirmation of experimental controls and reporting deliverable
+
+The user explicitly confirmed all four experimental controls in the approved protocol: (1) common experimental scenarios, inputs and process definitions; (2) genuinely independent and inspectable scheduler implementations; (3) correctness and semantic fidelity before performance comparison; and (4) collection of results before final evaluation criteria or interpretation are decided. The user also explicitly confirmed the public-facing methods and results report as a required deliverable. This confirms the existing protocol; it does not add a preselected scorecard, thresholds, winner or scheduler choice.
