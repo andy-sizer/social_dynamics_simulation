@@ -42,7 +42,7 @@ Exact trace comparison is available for scenarios whose semantics have been mapp
 
 ## Boundaries and next work
 
-This is a harness foundation only. Scenario adapters, executable shared workloads, expected traces and end-to-end comparisons are still to be implemented. No benchmark, final evaluation criteria, weights, thresholds or scheduler winner are included. The five scheduler implementations remain independent and inspectable.
+This is a harness foundation only. S02–S06 have executable adapters and expected traces, verified by CI. S01 and S07–S09 adapters and tests have since been added; verification of this expanded suite is pending. No benchmark, final evaluation criteria, weights, thresholds or scheduler winner are included. The five scheduler implementations remain independent and inspectable.
 
 
 ## CI verification — 23 December 2026
