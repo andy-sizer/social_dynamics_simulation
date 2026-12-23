@@ -219,3 +219,10 @@ The common harness has now been extended beyond S02–S06:
 - **S09 positive-time advancement and zero-time events** exercises P5 interval advancement split by discrete events, including an event at an integration boundary.
 
 The additional adapter tests have been committed, but CI for this latest extension has not yet been observed as passing. The previous S02–S06 run **51306373704** passed 38 catalogue/adapter tests. The next verification gate is the full expanded suite. No performance benchmark or scheduler-selection decision has been made.
+
+
+### Expanded S01–S09 common harness CI result — 23 December 2026
+
+GitHub Actions run **51308303608** completed successfully on the expanded common harness commit `05b55561e398b76085132c6e99c51b24995e99a5`. Ruff lint passed, **58 combined catalogue/adapter tests passed**, and source/test compilation passed. S01 passed across all five prototypes; S02 and S04 passed across Prototypes 2–5; S03 passed across all five; S05 passed across Prototypes 2, 4 and 5; S06 passed across Prototypes 2–5; S07 passed on Prototypes 2 and 3 with native tie-order differences preserved; S08 passed on Prototype 3; and S09 passed on Prototype 5. Unsupported capabilities remain explicitly excluded. These are scenario correctness/trace results, not performance measurements or evidence that the scheduler semantics are interchangeable.
+
+The same PR head also triggered repository-wide workflows. Python CI run **51308303650** failed during test collection because the generic V2/V3 Python job sets `PYTHONPATH=src` and does not load the separate prototype source trees required by `test_scheduler_adapters.py` (`ModuleNotFoundError: engine_hybrid`). Python Code Quality run **51308303698** passed Ruff lint for its existing allow-list but failed formatting checks on the four new scheduler experiment files. These are integration/formatting failures, not failures in the dedicated common-harness run. They must be resolved before treating the PR as fully green. No performance benchmark, evaluation scorecard, thresholds or scheduler winner has been selected.
