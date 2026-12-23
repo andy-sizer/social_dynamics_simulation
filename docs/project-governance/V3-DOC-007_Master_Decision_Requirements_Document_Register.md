@@ -859,3 +859,14 @@ Related records:
 - `docs/public/V3_0_2_LOGGING_REQUIREMENT_EXPLAINED.md`
 
 No implementation, scheduler, storage format, buffering policy, UI or numeric performance threshold is approved by these records.
+
+## 2026-12-23 — Logging follow-on design and verification records
+
+| Document ID | Document | Status | Relationship |
+|---|---|---|---|
+| V3-ARCH-EVENT-CATALOGUE-001 | `docs/architecture/V3_0_2_EVENT_CATALOGUE_CONTRACT_001.md` | Proposed contract | Defines significant-event criteria, catalogue schema, identifiers, provenance and coverage governance. |
+| V3-ARCH-LOG-TIME-001 | `docs/architecture/V3_0_2_LOGGING_TIME_AND_ORDERING_INTEGRATION_001.md` | Proposed semantic integration | Connects event records to simulation time, scheduler order, observation/source time, concurrency and causal qualification. |
+| V3-TEST-LOG-001 | `docs/architecture/V3_0_2_LOGGING_VERIFICATION_AND_BENCHMARK_PLAN_001.md` | Proposed test/benchmark plan | Defines correctness evidence and baseline/disabled/selective/all-enabled performance comparisons. |
+| — | `docs/public/V3_0_2_USER_EVENT_LOG_EXPERIENCE_PROPOSAL_001.md` | Public-facing concept | Proposes recording presets, filters, user views and provenance/incomplete-log visibility. |
+
+The records are linked to V3-REQ-LOG-001 and V3-ARCH-LOG-001. No implementation, UI, storage, buffering, scheduler or numeric overhead target is approved. The H0 explicit-input boundary is documented in the event catalogue contract.
