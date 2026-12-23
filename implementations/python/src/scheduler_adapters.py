@@ -390,3 +390,241 @@ def expected_long_inactive_interval_trace() -> tuple[TraceRecord, ...]:
     recorder.record(0.5, "event", "early")
     recorder.record(1000.0, "event", "wake")
     return recorder.snapshot()
+
+
+def run_regular_activity(scheduler_id: str) -> ScenarioRun:
+    """Run S01 as three periodic observations using each native API."""
+    recorder = TraceRecorder()
+    if scheduler_id == "fixed_step":
+        class Process:
+            name = "periodic"
+            stage = 0
+
+            def step(self, context: StepContext) -> None:
+                recorder.record(context.tick, "regular", "periodic")
+
+        scheduler = FixedStepABM()
+        scheduler.register(Process())
+        scheduler.run(3)
+        final_time = scheduler.tick
+        note = "Three fixed-step activations occur at ticks 0, 1 and 2; the completed boundary is tick 3."
+
+    elif scheduler_id == "mason_event":
+        scheduler = EventScheduler()
+        scheduler.schedule_every(
+            1, lambda handle, time: recorder.record(time, "regular", "periodic"),
+            start_time=0,
+        )
+        scheduler.run_until(2)
+        final_time = scheduler.now
+        note = "A native recurring event executes at times 0, 1 and 2."
+
+    elif scheduler_id == "simpy_process":
+        scheduler = Environment()
+
+        def periodic_process():
+            for index in range(3):
+                recorder.record(scheduler.now, "regular", "periodic")
+                if index < 2:
+                    yield scheduler.timeout(1)
+
+        scheduler.process(periodic_process())
+        scheduler.run(until=2)
+        final_time = scheduler.now
+        note = "A generator process records an activation and suspends on one-unit timeouts."
+
+    elif scheduler_id == "mesa_hybrid":
+        scheduler = HybridABM(step_size=1)
+
+        class Process:
+            name = "periodic"
+            stage = 0
+
+            def step(self, context: HybridContext) -> None:
+                recorder.record(context.time, "regular", "periodic")
+
+        scheduler.register(Process())
+        scheduler.run_until(2)
+        final_time = scheduler.now
+        note = "A recurring staged process activates at times 0, 1 and 2."
+
+    elif scheduler_id == "engine_hybrid":
+        scheduler = EngineHybrid()
+        for time in (0, 1, 2):
+            scheduler.schedule_at(
+                time,
+                lambda handle, current, task="periodic": recorder.record(
+                    current, "regular", task
+                ),
+            )
+        scheduler.run_until(2)
+        final_time = scheduler.now
+        note = "Three native one-off discrete callbacks are scheduled on a regular grid; this engine prototype does not expose a recurring discrete-event convenience method."
+
+    else:
+        raise ValueError(f"unknown scheduler id: {scheduler_id}")
+
+    return ScenarioRun(
+        scheduler_id, "S01", final_time, recorder.snapshot(), note
+    )
+
+
+def expected_regular_activity_trace() -> tuple[TraceRecord, ...]:
+    recorder = TraceRecorder()
+    for time in (0, 1, 2):
+        recorder.record(time, "regular", "periodic")
+    return recorder.snapshot()
+
+
+def run_multi_rate_activity(scheduler_id: str) -> ScenarioRun:
+    """Run S07 with independent one-unit and two-unit process rates."""
+    recorder = TraceRecorder()
+    if scheduler_id == "mason_event":
+        scheduler = EventScheduler()
+        scheduler.schedule_every(
+            1,
+            lambda handle, time: recorder.record(time, "regular", "fast"),
+            start_time=0,
+            priority=0,
+        )
+        scheduler.schedule_every(
+            2,
+            lambda handle, time: recorder.record(time, "regular", "slow"),
+            start_time=0,
+            priority=1,
+        )
+        scheduler.run_until(4)
+        final_time = scheduler.now
+        note = "Two native recurring events use intervals one and two; explicit priorities put fast before slow at shared times."
+
+    elif scheduler_id == "simpy_process":
+        scheduler = Environment()
+
+        def fast_process():
+            for index in range(5):
+                recorder.record(scheduler.now, "regular", "fast")
+                if index < 4:
+                    yield scheduler.timeout(1)
+
+        def slow_process():
+            for index in range(3):
+                recorder.record(scheduler.now, "regular", "slow")
+                if index < 2:
+                    yield scheduler.timeout(2)
+
+        scheduler.process(fast_process())
+        scheduler.process(slow_process())
+        scheduler.run(until=4)
+        final_time = scheduler.now
+        note = "Two independent generator processes use one- and two-unit timeouts; same-time order follows process-resumption insertion order."
+
+    else:
+        raise ValueError(
+            f"scheduler does not support native multiple activity rates: {scheduler_id}"
+        )
+
+    return ScenarioRun(
+        scheduler_id, "S07", final_time, recorder.snapshot(), note
+    )
+
+
+def expected_multi_rate_activity_trace(
+    scheduler_id: str,
+) -> tuple[TraceRecord, ...]:
+    if scheduler_id == "mason_event":
+        observations = (
+            (0, "fast"), (0, "slow"), (1, "fast"),
+            (2, "fast"), (2, "slow"), (3, "fast"),
+            (4, "fast"), (4, "slow"),
+        )
+    elif scheduler_id == "simpy_process":
+        observations = (
+            (0, "fast"), (0, "slow"), (1, "fast"),
+            (2, "slow"), (2, "fast"), (3, "fast"),
+            (4, "slow"), (4, "fast"),
+        )
+    else:
+        raise ValueError(f"no multi-rate expected trace for: {scheduler_id}")
+    recorder = TraceRecorder()
+    for time, name in observations:
+        recorder.record(time, "regular", name)
+    return recorder.snapshot()
+
+
+def run_process_suspension_and_event_waiting() -> ScenarioRun:
+    """Run S08 using native generator suspension and single-fire event waiting."""
+    scheduler = Environment()
+    recorder = TraceRecorder()
+    signal = scheduler.event()
+
+    def worker():
+        recorder.record(scheduler.now, "process", "started")
+        yield scheduler.timeout(2)
+        recorder.record(scheduler.now, "process", "timeout-resumed")
+        value = yield signal
+        recorder.record(scheduler.now, "process", "event-resumed", value=value)
+
+    scheduler.process(worker())
+    scheduler.run(until=2)
+    signal.succeed("released")
+    scheduler.run()
+    return ScenarioRun(
+        "simpy_process",
+        "S08",
+        scheduler.now,
+        recorder.snapshot(),
+        "One generator suspends on a timeout and then waits on a single-fire event; the event value is sent back into the generator.",
+    )
+
+
+def expected_process_suspension_trace() -> tuple[TraceRecord, ...]:
+    recorder = TraceRecorder()
+    recorder.record(0, "process", "started")
+    recorder.record(2, "process", "timeout-resumed")
+    recorder.record(2, "process", "event-resumed", value="released")
+    return recorder.snapshot()
+
+
+def run_positive_time_and_zero_time_events() -> ScenarioRun:
+    """Run S09 using P5's interval advancement and discrete event APIs."""
+    scheduler = EngineHybrid(integration_step=1)
+    recorder = TraceRecorder()
+
+    class Accumulator:
+        name = "accumulator"
+
+        def advance(self, context) -> None:
+            recorder.record(
+                context.start_time,
+                "advance",
+                "accumulator",
+                end_time=context.end_time,
+                delta=context.delta,
+            )
+
+    scheduler.register(Accumulator())
+    for name, time in (("midpoint", 0.5), ("boundary", 1.0)):
+        scheduler.schedule_at(
+            time,
+            lambda handle, current, task=name: recorder.record(
+                current, "event", task
+            ),
+        )
+    scheduler.run_until(1.5)
+    return ScenarioRun(
+        "engine_hybrid",
+        "S09",
+        scheduler.now,
+        recorder.snapshot(),
+        "Positive-time state advancement is split at event times; discrete callbacks execute at those exact times, with the interval to a shared boundary advanced first.",
+    )
+
+
+def expected_positive_time_and_zero_time_trace() -> tuple[TraceRecord, ...]:
+    recorder = TraceRecorder()
+    recorder.record(0, "advance", "accumulator", end_time=0.5, delta=0.5)
+    recorder.record(0.5, "event", "midpoint")
+    recorder.record(0.5, "advance", "accumulator", end_time=1.0, delta=0.5)
+    recorder.record(1.0, "event", "boundary")
+    recorder.record(1.0, "advance", "accumulator", end_time=1.5, delta=0.5)
+    return recorder.snapshot()
