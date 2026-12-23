@@ -603,3 +603,84 @@ A technical report for both internal use and external readers is a required deli
 ### 16.12.1 Explicit confirmation — 23 December 2026
 
 The user explicitly confirmed the four controls in V3-ARCH-SCHED-EXP-001 and the public-facing methods and results report. This ratifies the experimental protocol. It does not predefine final evaluation criteria, thresholds or a preferred implementation. Results are to be collected before final deliberation.
+
+
+## 16.13 Common scheduler scenario catalogue and trace schema — 23 December 2026
+
+- **Document:** `docs/architecture/V3_0_2_COMMON_SCHEDULER_SCENARIOS_AND_TRACE_SCHEMA_001.md` (V3-ARCH-SCHED-HARNESS-001).
+- **Implementation:** `implementations/python/src/scheduler_experiment.py`.
+- **Tests:** `implementations/python/tests/test_scheduler_experiment.py`.
+- **CI:** `.github/workflows/v3-scheduler-common-harness-ci.yml`.
+- **Branch:** `v3.0.2-scheduler-common-scenarios-harness`; draft PR #57 targets `v3.0.1`.
+- **Status:** Initial scenario catalogue, capability matrix and trace schema committed; CI pending. Executable adapters and shared workloads remain outstanding.
+
+## 16.14 Public methods and results report — scheduler experiment — 23 December 2026
+
+- **Document:** `docs/architecture/V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` (V3-ARCH-SCHED-REPORT-001).
+- **Purpose:** Living external-audience account of the five approaches, experimental method, implementation status, results, limitations and eventual decision rationale.
+- **Status:** Updated to record all five initial prototypes and the common harness foundation. Prototypes 1–5 contract CI passed; harness CI pending. No comparative performance results or scheduler-selection decision.
+- **Maintenance:** Update as each adapter, scenario and experiment is completed; distinguish planned work, measured results, observations and interpretation.
+
+
+### Common harness foundation CI result — 23 December 2026
+
+GitHub Actions run `51304183179` passed: lint, 12 contract tests and compilation. This verifies the scenario catalogue and trace schema only; executable adapters and shared workloads remain outstanding.
+
+
+### S03 first executable adapter — 23 December 2026
+
+Added native adapters for all five prototypes and an exact common observable trace test for same-time ordering. The common harness CI workflow now includes adapter tests. Latest CI run is pending; do not record S03 acceptance until it passes.
+
+
+### S03 cross-scheduler CI result — 23 December 2026
+
+GitHub Actions run `51305037049` passed: lint, 19 combined harness/adapter tests and compilation. The same-time ordering adapter ran against all five prototype branches and produced the common expected trace. Prototype 1's interval-boundary final time remains explicitly distinct from the other prototypes' final time. No performance comparison has been made.
+
+
+### S02 irregular-event adapters — 23 December 2026
+
+Added native adapters for Prototypes 2–5 using event times 0.5, 1.75 and 2.0. Prototype 1 is excluded rather than given an artificial polling/quantisation workaround. Combined CI pending; acceptance not yet recorded.
+
+
+### S02 and S03 combined CI result — 23 December 2026
+
+GitHub Actions run `51305410377` passed: lint, 24 combined catalogue/adapter tests and compilation. S03 passed across all five prototypes; S02 passed across Prototypes 2–5. No performance comparison has been conducted.
+
+
+### S04 mixed regular/irregular adapters — 23 December 2026
+
+Added a shared workload with regular observations at 0 and 1 and irregular events at 0.5 and 1.5 for Prototypes 2–5. Fixed-step is excluded because event times are off-grid. Combined CI pending; acceptance not yet recorded.
+
+
+### S04 combined CI result — 23 December 2026
+
+GitHub Actions run `51305974417` passed: lint, 29 combined catalogue/adapter tests and compilation. S03 passed across all five implementations; S02 and S04 passed across Prototypes 2–5. No performance measurements have been taken.
+
+
+### S05 and S06 adapters — 23 December 2026
+
+Added S05 cancellation/rescheduling adapters for Prototypes 2, 4 and 5, and S06 long-inactive-interval adapters for Prototypes 2–5. Fixed-step and unsupported process cancellation are explicitly excluded. Combined CI pending; acceptance not yet recorded.
+
+
+### S05 and S06 CI result — 23 December 2026
+
+GitHub Actions run `51306373704` passed: lint, 38 combined catalogue/adapter tests and compilation. S05 passed on Prototypes 2, 4 and 5; S06 passed on Prototypes 2–5. Engine-hybrid CI run `51306336726` also passed after sparse-interval handling was refined.
+
+
+## 16.17 Additional common scenario adapters — S01 and S07–S09 — 23 December 2026
+
+The common harness branch now includes native adapters and tests for:
+
+- **S01 regular activity:** all five prototypes, with mapping notes preserving differing native semantics and P1's final interval boundary.
+- **S07 multiple activity rates:** P2 and P3 only; native same-time ordering differences are preserved in scheduler-specific expected traces.
+- **S08 process suspension/event waiting:** P3 only.
+- **S09 positive-time advancement/zero-time events:** P5 only.
+
+CI verification for this latest extension is pending. The previously verified S02–S06 harness run `51306373704` passed 38 combined tests. No performance benchmark or final evaluation criteria have been set. Unsupported capabilities remain explicit rather than being emulated by the shared harness.
+
+
+## 16.18 Expanded scheduler harness verification and integration findings — 23 December 2026
+
+The common scheduler harness branch now has a full expanded-suite result for S01–S09. GitHub Actions run `51308303608` passed Ruff lint, 58 combined catalogue/adapter tests and compilation on commit `05b55561e398b76085132c6e99c51b24995e99a5`. Scenario applicability: S01 and S03 across all five prototypes; S02 and S04 across P2–P5; S05 across P2/P4/P5; S06 across P2–P5; S07 across P2/P3; S08 on P3; S09 on P5.
+
+The PR also triggered two repository-wide workflow failures requiring integration remediation: Python CI run `51308303650` failed during adapter-test collection because the generic test environment does not include prototype source paths; Python Code Quality run `51308303698` failed Ruff formatting on four new scheduler experiment files (the existing lint allow-list passed). Do not treat the overall PR as green until these are corrected and rerun. No performance benchmark, evaluation weights/thresholds, or scheduler selection has been introduced. PRs #52–#57 remain unmerged.

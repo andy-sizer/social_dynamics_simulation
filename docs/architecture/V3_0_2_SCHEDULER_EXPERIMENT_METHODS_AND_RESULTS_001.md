@@ -1,0 +1,228 @@
+# V3.0.2 Scheduler Experiment — Public Methods and Results Report
+
+**Document ID:** V3-ARCH-SCHED-REPORT-001  
+**Status:** Living report; experiment in progress  
+**Date opened:** 23 December 2026  
+**Canonical repository:** \`andy-sizer/social_dynamics_simulation\`
+
+## Abstract
+
+This report documents an experimental comparison of five scheduler approaches for the Social Dynamics Simulation (SDS). The objective is to implement and study the approaches under comparable workloads, then decide from the evidence whether one or two implementations should be retained. The study does not assume that fixed-step, event-driven or hybrid execution is inherently superior.
+
+The five prototypes are being implemented in the approved easiest-to-most-difficult order: conventional fixed-step ABM; MASON-style event scheduler; SimPy-style process-based discrete-event simulation; Mesa-style hybrid ABM; and AnyLogic-style engine-level hybrid. At the opening of this report, only the first prototype has an initial implementation. No cross-prototype performance results are available.
+
+## 1. Research question and scope
+
+The principal engineering question is:
+
+> Under comparable process semantics and workloads, what practical differences in correctness, behaviour, performance, reproducibility, complexity and maintainability arise from these five time-advancement approaches?
+
+This is a scheduler-engineering study, not a scientific test of social-evolution hypotheses. It does not, by itself, establish any claim about human behaviour or social organisation.
+
+## 2. Approaches under study
+
+1. **Conventional fixed-step ABM:** a global clock advances by fixed increments and registered processes execute in explicit stages.
+2. **MASON-style event scheduler:** a priority queue manages one-off and recurring events, with explicit ordering, cancellation and rescheduling.
+3. **SimPy-style process-based discrete-event simulation:** processes suspend on events or timeouts and resume when those events occur.
+4. **Mesa-style hybrid ABM:** recurring model or agent activation is combined with irregular scheduled events.
+5. **AnyLogic-style engine-level hybrid:** time-advancing steps and zero-duration event execution are distinguished, with synchronous/asynchronous or mixed process execution where needed.
+
+These labels describe implementation patterns to be explored. They do not imply dependency on, or exact reproduction of, the named software frameworks.
+
+## 3. Comparative method
+
+The prototypes will share scenario definitions, input data, intended process descriptions and comparable output conventions where practical. Each scheduler must remain a genuine, independently inspectable implementation; shared harness code must not conceal scheduler-specific behaviour.
+
+Initial workload families are:
+
+- predominantly regular activity;
+- sparse irregular events;
+- mixed regular and irregular activity;
+- simultaneous or same-time events;
+- cancellation and rescheduling;
+- processes at multiple temporal rates;
+- long inactive periods;
+- long-duration runs and increasing workload sizes.
+
+Correctness and intended process semantics are to be established before performance results are interpreted. The study will record workload and configuration details, software and environment versions, reproducibility information, anomalies and limitations.
+
+The user has explicitly chosen not to predefine final evaluation criteria, weights, thresholds or a winner. Potentially informative measurements include runtime, memory use, scaling, event-queue overhead, reproducibility, implementation complexity, testability and maintainability. Their eventual importance and interpretation will be considered after results have been collected.
+
+## 4. Prototype status
+
+| Prototype | Approach | Implementation status | Results status |
+|---|---|---|---|
+| 1 | Conventional fixed-step ABM | Initial Python implementation, contract tests and CI committed; draft PR #52 | CI passed; no performance benchmark |
+| 2 | MASON-style event scheduler | Initial priority-queue implementation, contract tests and CI committed; draft PR #53 | 22 contract tests and CI passed; no performance benchmark |
+| 3 | SimPy-style process-based discrete-event simulation | Initial generator-process implementation, contract tests and CI committed; draft PR #54 | 16 contract tests and CI passed; no performance benchmark |
+| 4 | Mesa-style hybrid ABM | Initial recurring-process plus irregular-event implementation, contract tests and CI committed; draft PR #55 | 9 contract tests and CI passed; no performance benchmark |
+| 5 | AnyLogic-style engine-level hybrid | Initial time-advance plus zero-duration-event implementation, contract tests and CI committed; draft PR #56 | 10 contract tests and CI passed; no performance benchmark |
+
+## 5. Prototype 1 — initial implementation
+
+Prototype 1 is implemented in \`implementations/python/src/fixed_step_abm.py\`.
+
+Its initial semantics are:
+
+- global integer clock starting at tick zero;
+- each registered process executes once per tick;
+- process execution ordered by integer stage, then registration order;
+- a call at tick t represents interval [t, t+1);
+- process registration closes when the first run call begins;
+- a process failure marks the scheduler unusable, because partial tick side effects cannot safely be replayed.
+
+Contract tests are in \`implementations/python/tests/test_fixed_step_abm.py\`. They cover deterministic ordering, repeated run continuation, input validation, registration constraints and fail-stop behaviour.
+
+GitHub Actions workflow run **51299682661** completed successfully. Formatting/lint, contract tests and compilation all passed. This is software verification, not a performance result or evidence of scientific validity.
+
+Known limitations include the absence of irregular events, cancellation/rescheduling, stochastic activation, asynchronous execution, multiple clocks, continuous time and rollback of partial process side effects.
+
+## 6. Results and interpretation
+
+No comparative performance results are reported at this stage. The first prototype has passed its initial automated contract checks, but the other four prototypes have not yet been implemented. It would therefore be premature to rank the approaches or infer which one will be preferable.
+
+As the study proceeds, this section will be extended with reproducible measurements, observed behaviour, anomalies, implementation costs and limitations. Raw measurements will be distinguished from interpretation.
+
+## 7. Decision status
+
+No final scheduler has been selected. The possibility of retaining two complementary implementations remains open. Final evaluation criteria and any thresholds are deliberately deferred until the experimental results have been collected and reviewed.
+
+## 8. Change log
+
+| Date | Update |
+|---|---|
+| 23 Dec 2026 | Opened report; recorded approved methods and workload families; documented initial Prototype 1 implementation and successful contract CI. |
+
+
+## 9. Prototype 2 — MASON-style event scheduler (initial implementation)
+
+Prototype 2 has been implemented in `implementations/python/src/event_scheduler.py`, with contract tests in `implementations/python/tests/test_event_scheduler.py` and a dedicated CI workflow. The initial design uses a priority queue and numeric model time; one-off and fixed-rate recurring events; inclusive run horizons; deterministic ordering by time, priority and insertion sequence; cancellation and rescheduling; and fail-stop callback handling. The contract tests cover these semantics, including callbacks that cancel or reschedule themselves and rejection of re-entrant execution.
+
+At this report update, the GitHub Actions run is in progress. No test result is claimed until it completes. The implementation has not yet been benchmarked or compared with Prototype 1. Its fixed-rate recurrence, numeric time representation, lazy heap invalidation and same-time child-event behaviour are documented design choices requiring review, not selected SDS-wide conventions.
+
+**PR:** [#53 — V3.0.2 Prototype 2: MASON-style event scheduler](https://github.com/andy-sizer/social_dynamics_simulation/pull/53), draft and unmerged.
+
+
+### Prototype 2 verification update
+
+Initial automated runs exposed lint/import-formatting issues and a test expectation mismatch; the relevant source and tests were corrected. Additional contract coverage now checks scheduler-scoped event handles, large integer model times and recurrence-preserving rescheduling. The latest CI run is pending, so this report does not yet claim a passing result for Prototype 2. Earlier failed runs remain part of the development history and are not counted as successful verification.
+
+
+### Prototype 2 CI result
+
+GitHub Actions run **51302073728** completed successfully: Ruff lint passed, **22 contract tests passed**, and source/test compilation passed. Earlier CI failures exposed import-formatting and contract-test issues; those were corrected before this successful run. This is initial automated engineering verification only. No runtime or memory benchmark has yet been performed, and no cross-scheduler comparison or selection is reported.
+
+
+## 10. Prototype 3 — SimPy-style process-based DES (initial implementation)
+
+Prototype 3 has an initial independent Python implementation in `implementations/python/src/process_des.py`. Generator processes suspend on non-negative timeouts or single-fire events and resume through a deterministic event queue. Event values are passed back into waiting generators; zero-time timeouts resume at the same model time; `run(until=t)` uses an inclusive horizon and `run()` drains the queue. The implementation is a focused process-DES prototype, not a full SimPy-compatible API.
+
+Contract tests are in `implementations/python/tests/test_process_des.py`; a dedicated CI workflow has been added. At this report update, CI is queued/in progress. No passing test result or performance claim is reported yet.
+
+**PR:** [#54 — V3.0.2 Prototype 3: SimPy-style process-based DES](https://github.com/andy-sizer/social_dynamics_simulation/pull/54), draft and unmerged.
+
+
+### Prototype 3 CI result
+
+GitHub Actions run **51302591544** completed successfully: Ruff lint passed, **16 contract tests passed**, and source/test compilation passed. This is initial automated engineering verification only. No runtime or memory benchmark has yet been performed, and no cross-scheduler comparison or selection is reported.
+
+
+## 11. Prototype 4 — Mesa-style hybrid ABM (initial implementation)
+
+Prototype 4 combines recurring staged ABM process activations with irregular one-off events in a shared deterministic queue. It uses a configurable fixed process interval; process stages and registration order; event time, priority and insertion-sequence ordering; and event cancellation/rescheduling. The implementation is independent of Mesa and does not depend on that package.
+
+Implementation: `implementations/python/src/hybrid_abm.py`. Contract tests: `implementations/python/tests/test_hybrid_abm.py`. A dedicated CI workflow has been added. CI is queued/in progress at this report update; no passing result is claimed yet. No performance benchmark or comparison with the other prototypes has been conducted.
+
+**PR:** [#55 — V3.0.2 Prototype 4: Mesa-style hybrid ABM scheduler](https://github.com/andy-sizer/social_dynamics_simulation/pull/55), draft and unmerged.
+
+
+### Prototype 4 CI result
+
+GitHub Actions run **51302996892** completed successfully: Ruff lint passed, **9 contract tests passed**, and source/test compilation passed. This is initial automated engineering verification only. No runtime or memory benchmark has yet been performed, and no cross-scheduler comparison or selection is reported.
+
+
+## 12. Prototype 5 — AnyLogic-style engine-level hybrid (initial implementation)
+
+Prototype 5 separates positive-duration time advancement from zero-duration discrete event execution. Registered time-advance processes receive intervals between integration-grid boundaries and event times; discrete callbacks execute at exact times and may split an integration interval. At a shared boundary, time advancement occurs before discrete callbacks. The initial implementation is synchronous and deterministic; it does not implement AnyLogic or asynchronous/concurrent execution.
+
+Implementation: `implementations/python/src/engine_hybrid.py`. Contract tests: `implementations/python/tests/test_engine_hybrid.py`. A dedicated CI workflow has been added. CI is queued/in progress at this report update; no passing result is claimed yet.
+
+**PR:** [#56 — V3.0.2 Prototype 5: AnyLogic-style engine-level hybrid](https://github.com/andy-sizer/social_dynamics_simulation/pull/56), draft and unmerged.
+
+
+### Prototype 5 CI result
+
+The first CI run exposed an event-queue unpacking error; the implementation was corrected and rerun. GitHub Actions run **51303540191** passed: Ruff lint, **10 contract tests**, and source/test compilation. The tests include the rule that time-advance processes cannot schedule retroactive events inside an interval already being advanced. This is initial engineering verification only; no performance comparison or scheduler selection is reported.
+
+
+## 13. Common scenario catalogue and trace schema — initial harness foundation
+
+The first shared harness layer has been added in `implementations/python/src/scheduler_experiment.py`. It defines capability profiles for all five prototypes, nine initial scenario definitions, a capability-based applicability matrix, a scheduler-neutral trace record and exact trace comparison helper. The purpose of the applicability matrix is to prevent artificial emulation of unsupported features: for example, irregular event times are not quantised to fixed ticks merely to make the fixed-step scheduler appear to support them.
+
+Tests are in `implementations/python/tests/test_scheduler_experiment.py`; a dedicated CI workflow has been added. The current PR contains the catalogue and trace foundation only. Scheduler-specific adapters, executable shared workloads and end-to-end trace comparisons remain outstanding. CI is queued/in progress at this report update. No benchmarks or final evaluation criteria have been introduced.
+
+**PR:** [#57 — V3.0.2 common scheduler scenario catalogue and trace schema](https://github.com/andy-sizer/social_dynamics_simulation/pull/57), draft and unmerged.
+
+
+### Common harness foundation CI result
+
+GitHub Actions run **51304183179** passed: Ruff lint, **12 contract tests**, and source/test compilation. The tests verify profile/scenario catalogue integrity, explicit capability exclusions, trace sequence and payload ordering, immutable snapshots, validation and mismatch reporting. Scenario adapters and executable common workloads remain outstanding; this is not yet an end-to-end scheduler comparison.
+
+
+### First executable common scenario — S03
+
+A first adapter now executes S03 (same-time ordering) across all five scheduler implementations. Each schedules three tasks for time zero and produces the common observable order task-a, task-b, task-c. The native mapping differs: fixed-step uses stages, event schedulers use priorities, and the process DES uses insertion order because it has no explicit priority API. Mapping notes are included in results. CI has been expanded to cover both the scenario catalogue and these adapters; the latest run is pending. This is the first shared workload, not yet a broad comparison or performance experiment.
+
+
+### S03 cross-scheduler execution result
+
+GitHub Actions run **51305037049** passed: Ruff lint, **19 combined catalogue and adapter tests**, and compilation. The S03 same-time ordering scenario executed against all five actual prototype implementations and produced the expected common observable trace. The CI workflow checks out each prototype branch independently; the adapters do not duplicate or replace scheduler code. Prototype 1's fixed-step clock ends at boundary time 1 after its tick-0 activation, whereas the other S03 schedulers finish at time 0; this native boundary distinction is retained in each ScenarioRun rather than hidden. This is a correctness/trace result only, not a performance comparison.
+
+
+### S02 irregular-event execution added
+
+A second executable shared workload now exercises irregular event times 0.5, 1.75 and 2.0 through Prototypes 2–5. The process DES uses generator timeouts; the other three use native event scheduling. The fixed-step prototype is excluded rather than given a polling or quantisation workaround. The adapters compare the common observable event trace and final time while retaining scheduler-specific mapping notes. Combined CI is pending at this report update; no S02 passing result is claimed yet.
+
+
+### S02 and S03 combined CI result
+
+GitHub Actions run **51305410377** passed: Ruff lint, **24 combined catalogue/adapter tests**, and compilation. S03 passed across all five prototypes; S02 passed across Prototypes 2–5, with fixed-step explicitly excluded. The test workflow checks out the five prototype branches independently and executes adapters against the actual implementations. These are deterministic trace/correctness results only; no performance measurements have been taken.
+
+
+### S04 mixed regular/irregular workload added
+
+A third common workload combines regular activity at times 0 and 1 with irregular events at 0.5 and 1.5. Native adapters are implemented for Prototypes 2–5: recurring plus one-off events; independent generator processes; recurring staged processes plus irregular events; and positive-time advancement split by discrete events. Prototype 1 is excluded because the irregular times are not on its fixed tick grid. Combined CI is pending; no S04 passing result is claimed yet.
+
+
+### S04 mixed regular/irregular execution result
+
+GitHub Actions run **51305974417** passed: Ruff lint, **29 combined catalogue/adapter tests**, and compilation. S03 passed across all five implementations; S02 and S04 passed across Prototypes 2–5. The fixed-step scheduler remains excluded from the off-grid irregular scenarios. The adapter traces match the common expected outputs, while each mapping note records the native process/event representation. No performance measurements have been taken.
+
+
+### S05 cancellation/rescheduling and S06 sparse-interval workloads added
+
+S05 now exercises native cancellation and rescheduling on Prototypes 2, 4 and 5; Prototypes 1 and 3 are excluded because the current APIs do not expose these operations. S06 schedules two events separated by a long inactive interval on Prototypes 2–5; fixed-step is excluded from sparse-event comparison. The engine-hybrid scheduler was adjusted to skip empty integration boundaries when no time-advance process is registered. Combined CI is pending; no passing result is claimed yet.
+
+
+### S05 and S06 execution results
+
+GitHub Actions run **51306373704** passed: Ruff lint, **38 combined catalogue/adapter tests**, and compilation. S05 cancellation/rescheduling passed on Prototypes 2, 4 and 5. S06 long-inactive-interval trace passed on Prototypes 2–5. The separate engine-hybrid CI run **51306336726** passed after the engine was adjusted to skip empty integration boundaries when no time-advance process is registered. These results verify scenario traces and contracts; they do not establish relative runtime or memory performance.
+
+
+## 15. Additional common scenario adapters — S01 and S07–S09
+
+The common harness has now been extended beyond S02–S06:
+
+- **S01 regular activity** has native adapters for all five prototypes. Each records three regular observations at model times 0, 1 and 2. P1 completes its third activation as interval [2,3), so its final boundary is 3; the other implementations finish at time 2. P5 uses three one-off callbacks on a regular grid because it exposes interval advancement and one-off events, not a recurring discrete-event convenience method. The common trace is identical, while mapping notes preserve these differences.
+- **S07 multiple activity rates** has native adapters for P2 and P3 only. Two activities run at intervals 1 and 2. Their same-time order at t=2 differs because P2 uses explicit priorities and P3 uses process-resumption insertion order; the scenario-specific expected traces preserve that difference.
+- **S08 process suspension and event waiting** exercises P3 timeout suspension followed by a single-fire event wait and value delivery.
+- **S09 positive-time advancement and zero-time events** exercises P5 interval advancement split by discrete events, including an event at an integration boundary.
+
+The additional adapter tests have been committed, but CI for this latest extension has not yet been observed as passing. The previous S02–S06 run **51306373704** passed 38 catalogue/adapter tests. The next verification gate is the full expanded suite. No performance benchmark or scheduler-selection decision has been made.
+
+
+### Expanded S01–S09 common harness CI result — 23 December 2026
+
+GitHub Actions run **51308303608** completed successfully on the expanded common harness commit `05b55561e398b76085132c6e99c51b24995e99a5`. Ruff lint passed, **58 combined catalogue/adapter tests passed**, and source/test compilation passed. S01 passed across all five prototypes; S02 and S04 passed across Prototypes 2–5; S03 passed across all five; S05 passed across Prototypes 2, 4 and 5; S06 passed across Prototypes 2–5; S07 passed on Prototypes 2 and 3 with native tie-order differences preserved; S08 passed on Prototype 3; and S09 passed on Prototype 5. Unsupported capabilities remain explicitly excluded. These are scenario correctness/trace results, not performance measurements or evidence that the scheduler semantics are interchangeable.
+
+The same PR head also triggered repository-wide workflows. Python CI run **51308303650** failed during test collection because the generic V2/V3 Python job sets `PYTHONPATH=src` and does not load the separate prototype source trees required by `test_scheduler_adapters.py` (`ModuleNotFoundError: engine_hybrid`). Python Code Quality run **51308303698** passed Ruff lint for its existing allow-list but failed formatting checks on the four new scheduler experiment files. These are integration/formatting failures, not failures in the dedicated common-harness run. They must be resolved before treating the PR as fully green. No performance benchmark, evaluation scorecard, thresholds or scheduler winner has been selected.
