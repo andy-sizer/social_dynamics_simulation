@@ -180,3 +180,16 @@ The cross-cutting architecture and proposed acceptance framework are now recorde
 - Document ID: **V3-ARCH-LOG-001**.
 
 That proposal decomposes the user requirement into LOG-01 through LOG-08, identifies architecture dependencies (including V3-ARCH-TIME-001), and sets out acceptance evidence and a benchmark protocol. It preserves the distinction between the user's core requirement and proposed refinements. No implementation choice or numeric overhead threshold is approved. The open decisions remain open.
+
+## 10. Follow-on design records — 23 December 2026
+
+The user-directed next steps have been developed into the following proposed contracts:
+
+- Significant event catalogue: `docs/architecture/V3_0_2_EVENT_CATALOGUE_CONTRACT_001.md`.
+- Time, ordering and concurrency integration: `docs/architecture/V3_0_2_LOGGING_TIME_AND_ORDERING_INTEGRATION_001.md`.
+- User-facing log experience: `docs/public/V3_0_2_USER_EVENT_LOG_EXPERIENCE_PROPOSAL_001.md`.
+- Verification and benchmark plan: `docs/architecture/V3_0_2_LOGGING_VERIFICATION_AND_BENCHMARK_PLAN_001.md`.
+
+The catalogue work distinguishes endogenous occurrences from scenario-supplied records, derived observations and diagnostics. In particular, H0's coordination-event inputs remain explicit scenario evidence, not endogenous H0 behaviour. The time proposal distinguishes simulation/process time, scheduler/execution order, observation/recording time and source/evidence time. The verification plan separates semantic correctness from performance measurement and defers numeric overhead thresholds until baseline evidence exists.
+
+These are proposals for review; no implementation or final UI/storage/scheduler decision is approved.
