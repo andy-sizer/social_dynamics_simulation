@@ -6,11 +6,19 @@ from scheduler_adapters import (
     expected_cancellation_rescheduling_trace,
     expected_irregular_event_timing_trace,
     expected_long_inactive_interval_trace,
+    expected_multi_rate_activity_trace,
+    expected_positive_time_and_zero_time_trace,
+    expected_process_suspension_trace,
+    expected_regular_activity_trace,
     expected_mixed_regular_irregular_trace,
     expected_same_time_ordering_trace,
     run_cancellation_rescheduling,
     run_irregular_event_timing,
     run_long_inactive_interval,
+    run_multi_rate_activity,
+    run_positive_time_and_zero_time_events,
+    run_process_suspension_and_event_waiting,
+    run_regular_activity,
     run_mixed_regular_irregular,
     run_same_time_ordering,
 )
@@ -96,17 +104,6 @@ def test_sparse_interval_scenario_rejects_fixed_step():
     with pytest.raises(ValueError, match="does not support sparse"):
         run_long_inactive_interval("fixed_step")
 
-
-from scheduler_adapters import (
-    expected_multi_rate_activity_trace,
-    expected_positive_time_and_zero_time_trace,
-    expected_process_suspension_trace,
-    expected_regular_activity_trace,
-    run_multi_rate_activity,
-    run_positive_time_and_zero_time_events,
-    run_process_suspension_and_event_waiting,
-    run_regular_activity,
-)
 
 
 @pytest.mark.parametrize(
