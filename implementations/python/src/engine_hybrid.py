@@ -167,7 +167,7 @@ class EngineHybrid:
                     if self._now == self._next_integration_time:
                         self._next_integration_time += self._integration_step
                 while self._queue and self._queue[0][0] <= self._now:
-                    time, _, event_id, generation = heapq.heappop(self._queue)
+                    time, _, _, event_id, generation = heapq.heappop(self._queue)
                     event = self._events.get(event_id)
                     if event is None or event.generation != generation:
                         continue
