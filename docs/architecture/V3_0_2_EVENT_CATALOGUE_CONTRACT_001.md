@@ -134,3 +134,10 @@ A derived observation is not a historical occurrence merely because it is stored
 Catalogue coverage must be checked against a maintained inventory of model processes and significant state-transition boundaries, not only against producer declarations. Otherwise an omitted producer could make an incomplete catalogue appear complete. Each relevant process/boundary should be mapped to its applicable catalogue entries or explicitly recorded as producing no catalogue-eligible event. Review of this mapping is required when a significant model mechanism is added or changed.
 
 For event multiplicity, each catalogue entry must define whether one occurrence produces one record, multiple participant-specific records, or a grouped record. Where duplicate delivery/retry is possible, record identity and idempotency expectations must be specified. This is a semantic contract, not a selected storage implementation.
+
+ 
+## 12. Initial source-derived inventory
+
+The initial source-derived inventory is recorded in `docs/architecture/V3_0_2_INITIAL_EVENT_AND_EVIDENCE_INVENTORY_001.md` (V3-ARCH-EVENT-INVENTORY-001). It identifies existing explicit group/party registry transitions and relationship-episode transitions, scenario-supplied H0 records, observed evidence, derived summaries and diagnostics. It does not identify an endogenous social-process event generator in the reviewed V3 domain modules.
+
+The inventory is a source review, not an approval of event types for the user-facing catalogue. Existing implementation event strings are not yet stable catalogue identifiers or versioned public schemas. H0 input records remain supplied evidence, not endogenous H0 occurrences.
