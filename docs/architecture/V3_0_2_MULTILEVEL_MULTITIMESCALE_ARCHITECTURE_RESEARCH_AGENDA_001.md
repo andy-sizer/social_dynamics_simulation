@@ -157,3 +157,8 @@ Create and maintain a technical report suitable for both project use and an exte
 This approval authorises the five scheduler experiments and their supporting harness, tests and documentation within V3.0.2. It does not select a final scheduler, approve a final scorecard or evaluation thresholds, establish that one scheduler is superior, or approve substantive social mechanisms or a particular historical simulation. Any final choice—including adoption of one or two implementations—requires a later evidence-based decision.
 
 **Status:** CONFIRMED WORKSTREAM; implementation and results pending.
+
+
+### 11.1 Explicit confirmation — 23 December 2026
+
+The user explicitly confirmed the four experimental controls and the public-facing methods and results report. The five-prototype sequence and protocol are therefore fully confirmed as the V3.0.2 workstream. Final evaluation criteria remain intentionally undecided pending results.
