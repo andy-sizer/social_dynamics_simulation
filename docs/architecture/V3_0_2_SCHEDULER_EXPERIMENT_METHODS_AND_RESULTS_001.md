@@ -167,3 +167,8 @@ Tests are in `implementations/python/tests/test_scheduler_experiment.py`; a dedi
 ### Common harness foundation CI result
 
 GitHub Actions run **51304183179** passed: Ruff lint, **12 contract tests**, and source/test compilation. The tests verify profile/scenario catalogue integrity, explicit capability exclusions, trace sequence and payload ordering, immutable snapshots, validation and mismatch reporting. Scenario adapters and executable common workloads remain outstanding; this is not yet an end-to-end scheduler comparison.
+
+
+### First executable common scenario — S03
+
+A first adapter now executes S03 (same-time ordering) across all five scheduler implementations. Each schedules three tasks for time zero and produces the common observable order task-a, task-b, task-c. The native mapping differs: fixed-step uses stages, event schedulers use priorities, and the process DES uses insertion order because it has no explicit priority API. Mapping notes are included in results. CI has been expanded to cover both the scenario catalogue and these adapters; the latest run is pending. This is the first shared workload, not yet a broad comparison or performance experiment.
