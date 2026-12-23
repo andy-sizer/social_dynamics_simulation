@@ -728,3 +728,12 @@ The first replacement-PR CI on PR #59 found three scheduler files requiring Ruff
 ### Scheduler evaluation direction — retain and switch among prototypes (23 December 2026)
 
 The user raised the possibility of retaining all five scheduler prototypes and supporting selection at run start and potentially switching during a run, with breakpoint-like pause/inspect/resume controls. Record this as an evaluation consideration for V3.0.2 deliberation, not as an approved implementation requirement or a decision to retain all five. Evaluation should include a descriptive feature/capability assessment alongside empirical results. Mid-run migration would require a scheduler-neutral checkpoint/state-transfer contract and safe switching boundaries; S14 currently verifies split-horizon continuation within one scheduler only. No scoring weights, thresholds, scheduler choice, checkpoint contract or breakpoint implementation is approved. See the scheduler methods/results report and scheduler semantic review.
+
+
+### 16.24 Scheduler correctness review and descriptive capability comparison — 23 December 2026
+
+A bounded source review of the five prototypes and common scenario adapters S01–S10/S14 is recorded in `V3_0_2_SCHEDULER_SCENARIO_SEMANTIC_REVIEW_001.md`. No correctness defect was identified in the reviewed S10/S14 paths. S10 now includes a repeat-execution assertion; S14 compares uninterrupted and split-horizon traces, final time and accumulated state within each scheduler. These results do not establish checkpoint portability or cross-scheduler migration.
+
+The methods/results report now contains a descriptive feature comparison of the five prototypes across time advancement, regular and irregular activity, ordering, cancellation/rescheduling, multiple rates, suspension/event waiting, sparse intervals, interval integration and run continuation. It is descriptive only: no score, weights, thresholds, performance ranking or retention decision has been made.
+
+CI was fully green on commit `6a0a039e99cfc19252b85535bd068d6cfd89a7c1`. Subsequent S10 repeatability and workflow-cleanup commits have triggered fresh checks; the latest runs are still queued/in progress at this register update. PR #59 remains draft and unmerged. The next authorised sequence is to close the fresh CI verification, then design the pause/checkpoint/resume and cross-scheduler migration experiment before any performance benchmark.
