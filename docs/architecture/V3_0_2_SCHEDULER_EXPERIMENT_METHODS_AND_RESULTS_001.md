@@ -202,3 +202,8 @@ GitHub Actions run **51305974417** passed: Ruff lint, **29 combined catalogue/ad
 ### S05 cancellation/rescheduling and S06 sparse-interval workloads added
 
 S05 now exercises native cancellation and rescheduling on Prototypes 2, 4 and 5; Prototypes 1 and 3 are excluded because the current APIs do not expose these operations. S06 schedules two events separated by a long inactive interval on Prototypes 2–5; fixed-step is excluded from sparse-event comparison. The engine-hybrid scheduler was adjusted to skip empty integration boundaries when no time-advance process is registered. Combined CI is pending; no passing result is claimed yet.
+
+
+### S05 and S06 execution results
+
+GitHub Actions run **51306373704** passed: Ruff lint, **38 combined catalogue/adapter tests**, and compilation. S05 cancellation/rescheduling passed on Prototypes 2, 4 and 5. S06 long-inactive-interval trace passed on Prototypes 2–5. The separate engine-hybrid CI run **51306336726** passed after the engine was adjusted to skip empty integration boundaries when no time-advance process is registered. These results verify scenario traces and contracts; they do not establish relative runtime or memory performance.
