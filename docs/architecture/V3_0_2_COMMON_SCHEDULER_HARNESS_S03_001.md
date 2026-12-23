@@ -27,3 +27,8 @@ The process-based adapter does not claim to test explicit priority support. The 
 ## Status and limitations
 
 S03 is one executable shared scenario, not a complete benchmark harness. Other scenario adapters remain outstanding. No performance measurements or final evaluation criteria are introduced.
+
+
+## CI verification — 23 December 2026
+
+GitHub Actions run **51305037049** completed successfully. Ruff lint passed, all **19 combined harness and adapter tests passed**, and source/test compilation passed. The workflow checks out the five prototype branches independently so the adapters exercise the actual implementations without copying or masking their source code. The S03 adapter test passed for all five scheduler implementations.
