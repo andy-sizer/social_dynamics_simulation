@@ -43,12 +43,12 @@ The stable identifiers below are proposed. They intentionally do not reuse imple
 | `sds.registry.group.member_joined` | `MEMBER_JOINED` | `GroupRegistry.join_group` | individual_id, group_id, membership_id | optional reason | Explicit opening of a group-membership interval. Not an inferred recruitment process. |
 | `sds.registry.group.member_left` | `MEMBER_LEFT` | `GroupRegistry.leave_group` | individual_id, group_id, membership_id | optional reason | Explicit closure of a group-membership interval. Not an explanation of departure. |
 | `sds.registry.group.dissolved` | `GROUP_DISSOLVED` | `GroupRegistry.dissolve_group` | group_id | — | Registry status changed to dissolved after the API's active-membership check. Does not establish disappearance of people, relationships, practices or identity. |
-| `sds.registry.party.created` | `PARTY_CREATED` | `GroupRegistry.create_party` | party_id | optional activity | Explicit creation of a temporary party registry record. |
+| `sds.registry.party.created` | `PARTY_CREATED` | `GroupRegistry.create_party` | party_id | optional activity (stored in the source event's `reason` field) | Explicit creation of a temporary party registry record. |
 | `sds.registry.party.member_joined` | `PARTY_MEMBER_JOINED` | `GroupRegistry.join_party` | individual_id, party_id, party_membership_id | — | Explicit opening of party membership. |
 | `sds.registry.party.member_left` | `PARTY_MEMBER_LEFT` | `GroupRegistry.leave_party` | individual_id, party_id, party_membership_id | — | Explicit closure of party membership. |
 | `sds.registry.party.closed` | `PARTY_CLOSED` | `GroupRegistry.close_party` | party_id | — | Explicit closure of the party registry record after the API's active-participant check. |
-| `sds.registry.relationship.started` | `RELATIONSHIP_STARTED` | `RelationshipEpisodeLedger.start_episode` | relationship_episode_id, source_individual_id, target_individual_id | relationship_type, directed, evidence_ref | External relationship assertion entered into the ledger. Not inferred relationship formation. |
-| `sds.registry.relationship.ended` | `RELATIONSHIP_ENDED` | `RelationshipEpisodeLedger.end_episode` | relationship_episode_id, source_individual_id, target_individual_id | relationship_type, directed, evidence_ref | External relationship assertion closed in the ledger. Not an endogenous dissolution mechanism. |
+| `sds.registry.relationship.started` | `RELATIONSHIP_STARTED` | `RelationshipEpisodeLedger.start_episode` | episode_id, source_id, target_id | relationship_type, evidence_ref; `directed` requires episode lookup because it is not copied into `RelationshipEvent` | External relationship assertion entered into the ledger. Not inferred relationship formation. |
+| `sds.registry.relationship.ended` | `RELATIONSHIP_ENDED` | `RelationshipEpisodeLedger.end_episode` | episode_id, source_id, target_id | relationship_type, evidence_ref supplied to the end operation; `directed` requires episode lookup because it is not copied into `RelationshipEvent` | External relationship assertion closed in the ledger. Not an endogenous dissolution mechanism. |
 
 The first eight entries originate in `social_groups.py`; the final two originate in `social_relationship_episodes.py`. Their current implementation source strings and producer methods were verified against the branch source on 23 December 2026.
 
@@ -140,3 +140,19 @@ This document records the user's approval of the **scope direction** for the ini
 ## 10. Provenance clarification
 
 The registry operation is the producer of the record, but it is not necessarily the origin of the information that caused the operation. For example, a scenario loader may call `join_group` using a scenario-supplied membership assertion; an external data import may call `start_episode` using an evidence reference. The catalogue adapter must preserve this distinction. If the caller/origin metadata is unavailable, it must report unknown provenance rather than label the record model-generated. The producer operation belongs in a separate field.
+
+
+## 11. Source-record fidelity corrections — 23 December 2026
+
+The source-level adapter mapping has been checked against the actual dataclasses:
+
+- The relationship event field is named `episode_id`, not `relationship_episode_id`; endpoint fields are `source_id` and `target_id`, not `source_individual_id` and `target_individual_id`.
+- `RelationshipEvent` does not itself carry `directed`. The corresponding `RelationshipEpisode` does. A read-only adapter can resolve direction by episode ID from the same ledger snapshot, but this creates a dependency on the episode record being available. Alternatively, the producer event dataclass could be extended to carry direction; that would be a source/API change requiring its own contract and tests. Do not claim direction is directly present in the current event record.
+- Party activity is written into `RegistryEvent.reason` by `create_party`; the adapter should expose it as an activity field for the party-created catalogue event while retaining the source-field mapping.
+- The current relationship ledger docstring explicitly says relationship assertions are supplied by an external process or dataset. That supports external provenance for these records, subject to retaining the actual evidence reference. Group/party operation origin is not carried in `RegistryEvent`; provenance must be unknown unless caller context is supplied.
+
+These corrections supersede any inconsistent field names or claims in the earlier table. They do not change the ten approved scope entries.
+
+## 12. Ordering decision
+
+The user has explicitly agreed that no arbitrary order is to be imposed. Same-tick events from different producer streams remain unordered relative to each other. Producer-local sequence is retained only within its own stream. Any stable row ordering used for display or serialization is presentation/serialization metadata, not model chronology. See `V3-ARCH-EVENT-ORDER-ID-001`.
