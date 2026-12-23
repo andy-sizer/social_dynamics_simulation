@@ -1,0 +1,236 @@
+"""AnyLogic-style engine-level hybrid scheduler prototype for V3.0.2."""
+from __future__ import annotations
+
+import heapq
+import math
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Protocol, TypeAlias
+
+Time: TypeAlias = int | float
+
+
+@dataclass(frozen=True, slots=True)
+class AdvanceContext:
+    """A positive-duration interval advanced by the simulation engine."""
+
+    start_time: Time
+    end_time: Time
+
+    @property
+    def delta(self) -> Time:
+        return self.end_time - self.start_time
+
+
+class TimeAdvanceProcess(Protocol):
+    name: str
+
+    def advance(self, context: AdvanceContext) -> None:
+        """Advance continuous or time-dependent state over this interval."""
+
+
+@dataclass(frozen=True, slots=True)
+class EventHandle:
+    event_id: int
+    _owner: object = field(repr=False, compare=False)
+
+
+@dataclass(frozen=True, slots=True)
+class _Event:
+    time: Time
+    priority: int
+    sequence: int
+    generation: int
+    callback: Callable[[EventHandle, Time], None]
+
+
+class EngineHybrid:
+    """Hybrid engine separating positive-time advancement from zero-time events.
+
+    Time-advance processes receive intervals between integration boundaries
+    and discrete event times. Discrete callbacks execute at an exact model
+    time without advancing the clock. The integration grid is anchored at
+    zero; event times may split an integration interval. At a shared boundary,
+    time-advance processes run first, followed by discrete events.
+    """
+
+    def __init__(self, *, integration_step: Time = 1) -> None:
+        self._validate_time(integration_step, "integration step")
+        if integration_step <= 0:
+            raise ValueError("integration step must be greater than zero")
+        self._integration_step = integration_step
+        self._next_integration_time = integration_step
+        self._owner_token = object()
+        self._now: Time = 0
+        self._processes: list[tuple[int, TimeAdvanceProcess]] = []
+        self._process_names: set[str] = set()
+        self._events: dict[int, _Event] = {}
+        self._queue: list[tuple[Time, int, int, int]] = []
+        self._next_event_id = 1
+        self._sequence = 0
+        self._started = False
+        self._running = False
+        self._failed = False
+
+    @property
+    def now(self) -> Time:
+        return self._now
+
+    @property
+    def failed(self) -> bool:
+        return self._failed
+
+    @property
+    def pending_event_count(self) -> int:
+        return len(self._events)
+
+    def register(self, process: TimeAdvanceProcess) -> None:
+        if self._started:
+            raise RuntimeError("process registration is closed after run begins")
+        name = getattr(process, "name", None)
+        callback = getattr(process, "advance", None)
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("process name must be a non-empty string")
+        if not callable(callback):
+            raise ValueError("process must provide a callable advance(context)")
+        if name in self._process_names:
+            raise ValueError(f"duplicate process name: {name}")
+        self._process_names.add(name)
+        self._processes.append((len(self._processes), process))
+
+    def schedule_at(
+        self, time: Time, callback: Callable[[EventHandle, Time], None], *, priority: int = 0
+    ) -> EventHandle:
+        self._validate_time(time, "event time")
+        self._validate_priority(priority)
+        if not callable(callback):
+            raise ValueError("callback must be callable")
+        if time < self._now:
+            raise ValueError("event time cannot be earlier than current time")
+        handle = EventHandle(self._next_event_id, self._owner_token)
+        self._next_event_id += 1
+        self._insert_event(handle.event_id, time, priority, callback, 0)
+        return handle
+
+    def cancel(self, handle: EventHandle) -> bool:
+        self._validate_handle(handle)
+        return self._events.pop(handle.event_id, None) is not None
+
+    def reschedule(
+        self, handle: EventHandle, time: Time, *, priority: int | None = None
+    ) -> None:
+        self._validate_handle(handle)
+        self._validate_time(time, "event time")
+        if time < self._now:
+            raise ValueError("event time cannot be earlier than current time")
+        current = self._events.get(handle.event_id)
+        if current is None:
+            raise KeyError("event handle is not active")
+        new_priority = current.priority if priority is None else priority
+        self._validate_priority(new_priority)
+        self._insert_event(
+            handle.event_id, time, new_priority, current.callback, current.generation + 1
+        )
+
+    def run_until(self, until_time: Time) -> int:
+        self._validate_time(until_time, "run horizon")
+        if until_time < self._now:
+            raise ValueError("run horizon cannot be earlier than current time")
+        if self._running:
+            raise RuntimeError("engine execution is not re-entrant")
+        if self._failed:
+            raise RuntimeError("engine cannot continue after process or event failure")
+        self._started = True
+        self._running = True
+        event_count = 0
+        try:
+            while self._now < until_time:
+                next_event_time = self._queue[0][0] if self._queue else until_time
+                next_time = min(until_time, self._next_integration_time, next_event_time)
+                if next_time > self._now:
+                    context = AdvanceContext(self._now, next_time)
+                    try:
+                        for _, process in self._processes:
+                            process.advance(context)
+                    except Exception:
+                        self._failed = True
+                        raise
+                    self._now = next_time
+                    if self._now == self._next_integration_time:
+                        self._next_integration_time += self._integration_step
+                while self._queue and self._queue[0][0] <= self._now:
+                    time, _, event_id, generation = heapq.heappop(self._queue)
+                    event = self._events.get(event_id)
+                    if event is None or event.generation != generation:
+                        continue
+                    try:
+                        event.callback(EventHandle(event_id, self._owner_token), time)
+                    except Exception:
+                        self._failed = True
+                        raise
+                    event_count += 1
+                    current = self._events.get(event_id)
+                    if current is not None and current.generation == generation:
+                        del self._events[event_id]
+                if next_time == until_time and not (
+                    self._queue and self._queue[0][0] <= until_time
+                ):
+                    break
+            if self._now < until_time:
+                context = AdvanceContext(self._now, until_time)
+                try:
+                    for _, process in self._processes:
+                        process.advance(context)
+                except Exception:
+                    self._failed = True
+                    raise
+                self._now = until_time
+            while self._queue and self._queue[0][0] <= until_time:
+                time, _, event_id, generation = heapq.heappop(self._queue)
+                event = self._events.get(event_id)
+                if event is None or event.generation != generation:
+                    continue
+                try:
+                    event.callback(EventHandle(event_id, self._owner_token), time)
+                except Exception:
+                    self._failed = True
+                    raise
+                event_count += 1
+                current = self._events.get(event_id)
+                if current is not None and current.generation == generation:
+                    del self._events[event_id]
+            self._now = until_time
+            return event_count
+        finally:
+            self._running = False
+
+    def _insert_event(
+        self,
+        event_id: int,
+        time: Time,
+        priority: int,
+        callback: Callable[[EventHandle, Time], None],
+        generation: int,
+    ) -> None:
+        sequence = self._sequence
+        self._sequence += 1
+        self._events[event_id] = _Event(
+            time, priority, sequence, generation, callback
+        )
+        heapq.heappush(self._queue, (time, priority, sequence, event_id, generation))
+
+    def _validate_handle(self, handle: EventHandle) -> None:
+        if not isinstance(handle, EventHandle) or handle._owner is not self._owner_token:
+            raise ValueError("handle must belong to this engine")
+
+    @staticmethod
+    def _validate_priority(priority: int) -> None:
+        if isinstance(priority, bool) or not isinstance(priority, int):
+            raise ValueError("priority must be an integer")
+
+    @staticmethod
+    def _validate_time(value: Time, label: str) -> None:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(f"{label} must be a finite number")
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ValueError(f"{label} must be a finite number")
