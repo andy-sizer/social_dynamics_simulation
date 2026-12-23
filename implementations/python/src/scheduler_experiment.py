@@ -244,7 +244,11 @@ SCENARIOS: tuple[ScenarioDefinition, ...] = (
         "Equal-priority and equal-stage tie-breaking",
         "Expose native tie-breaking when all simultaneous activities share the same priority or stage.",
         frozenset({Capability.DETERMINISTIC_ORDER}),
-        ("same-time execution order", "registration or insertion sequence", "repeatability"),
+        (
+            "same-time execution order",
+            "registration or insertion sequence",
+            "repeatability",
+        ),
         "No priority or stage distinction is supplied. The observed order therefore reveals each implementation's native secondary tie-breaker.",
     ),
     ScenarioDefinition(
