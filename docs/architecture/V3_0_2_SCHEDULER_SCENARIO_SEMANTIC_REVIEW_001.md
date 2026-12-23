@@ -139,3 +139,7 @@ A source-level review was completed against the five prototype implementations a
 ### Verification
 
 Before the repeatability assertion was added, PR #59 had fresh green checks on commit `6a0a039e99cfc19252b85535bd068d6cfd89a7c1`: common harness 58 tests, H0 75 tests, general Python CI 497 tests, and Python Code Quality (Ruff lint and format). The repeatability assertion and removal of the temporary Ruff diagnostic command are newer changes; their fresh CI is pending. PR #59 remains draft and unmerged.
+
+### S10 interpretation boundary — 23 December 2026
+
+The user confirmed that S10 is to remain a **scheduler-correctness test**. It verifies observable tie-breaking behaviour under equal-time, equal-priority/equal-stage conditions and checks repeatability; it is not a scientific-model decision. The scheduler's execution order must not silently determine how genuinely simultaneous social decisions or interactions are represented. Such model semantics (sequential, stochastic, collective, or another justified treatment) require separate scientific design and approval. S10 does not establish that registration order is fair, realistic, or the appropriate universal rule.
