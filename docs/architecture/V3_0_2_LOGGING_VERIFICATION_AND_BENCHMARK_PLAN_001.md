@@ -124,3 +124,18 @@ Every benchmark report should include:
 8. Record results and update requirements, architecture and document registers.
 
 No implementation is authorised by this plan. It defines what evidence a future implementation should provide.
+
+ 
+## 10. Additional verification clarifications — 23 December 2026
+
+The catalogue coverage check must be traceable to the model-process/state-transition inventory as well as to producer code. A producer-only inventory cannot detect a significant process that was never instrumented.
+
+Add the following tests to the matrix:
+
+| Test ID | Scenario | Expected evidence |
+|---|---|---|
+| LOG-T17 | Process-to-catalogue traceability | Every inventoried model process/state-transition boundary is mapped to applicable catalogue entries or explicitly reviewed as producing no significant event; unmapped additions are detected in review/CI. |
+| LOG-T18 | Recording versus display filters | Post-run display filters can narrow captured records but cannot imply that unrecorded event types were captured or recover them. Run summary distinguishes recording selection from display filters. |
+| LOG-T19 | Event multiplicity and identity | Each catalogue entry's one-to-one, one-to-many or grouped occurrence rule is tested; duplicate/retry behaviour follows its documented identity/idempotency contract. |
+
+The event record model also distinguishes `record_class` (occurrence, state transition, input/evidence, derived observation or diagnostic) from `provenance_kind` (model-generated, scenario-supplied, external, observed, inferred or derived-from-state). These are separate dimensions and should be covered by schema and readback tests.
