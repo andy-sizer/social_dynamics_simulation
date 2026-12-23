@@ -295,3 +295,21 @@ Recorded completion of the five-phase conceptual review: (1) candidate entities 
 This is a cross-cutting concern affecting event definitions, scheduler/time semantics, entity identity, reproducibility, performance and user-facing outputs. The proposal recommends structured event records, a documented event catalogue, central configuration and a disabled fast path. Logging must not alter simulation outcomes or random-number behaviour. The event catalogue, filtering dimensions, storage/output, buffering, interface and quantitative performance target remain open.
 
 **Status:** user requirement recorded for formal requirements/architecture work; detailed acceptance criteria and implementation remain pending. No specific technology or implementation is approved.
+
+
+## V3-REQ-LOG-001 — Significant-event logging and observability
+
+**Recorded:** 23 December 2026  
+**Status:** Core user requirement received and recorded. Detailed refinements LOG-01–LOG-08 are proposed for review, not yet accepted as a complete implementation specification.
+
+**User requirement:** The user should be able to inspect a log of all significant simulation events or a selected subset; every significant event should be loggable; recording should be configurable; disabled logging should have minimal performance impact.
+
+**Proposed architecture:** V3-ARCH-LOG-001, `docs/architecture/V3_0_2_CROSS_CUTTING_LOGGING_ARCHITECTURE_AND_ACCEPTANCE_PROPOSAL_001.md`.
+
+**Proposed requirement dimensions:** catalogue coverage; selective configuration; low-cost disabled path; non-interference with model semantics/RNG; structured identity/time/order/entity context; separation of simulation events from diagnostics; user inspection and structured analysis; explicit ordering/buffering/failure behaviour.
+
+**Dependencies:** event/process definitions, entity identity, time and scheduler semantics (V3-ARCH-TIME-001), reproducibility, performance and testing.
+
+**Open:** initial event catalogue and significance rule; filters; runtime reconfiguration; channel separation; storage/export and UI; buffering/failure policy; numeric disabled-overhead threshold after baseline measurement.
+
+**Decision boundary:** this entry does not approve an implementation, scheduler, storage technology, UI, numeric threshold or code change.
