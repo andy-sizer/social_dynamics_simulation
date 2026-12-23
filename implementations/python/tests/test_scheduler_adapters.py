@@ -143,7 +143,7 @@ def test_process_suspension_and_event_waiting_scenario_matches_expected_trace():
 
 
 @pytest.mark.parametrize(
-    "scheduler_id", ["fixed_step", "mason_event", "mesa_hybrid"]
+    "scheduler_id", ["fixed_step", "mason_event", "mesa_hybrid", "engine_hybrid"]
 )
 def test_process_suspension_scenario_rejects_unsupported_schedulers(scheduler_id):
     from scheduler_experiment import SCENARIOS, SCHEDULER_PROFILES
