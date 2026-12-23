@@ -197,3 +197,8 @@ A third common workload combines regular activity at times 0 and 1 with irregula
 ### S04 mixed regular/irregular execution result
 
 GitHub Actions run **51305974417** passed: Ruff lint, **29 combined catalogue/adapter tests**, and compilation. S03 passed across all five implementations; S02 and S04 passed across Prototypes 2–5. The fixed-step scheduler remains excluded from the off-grid irregular scenarios. The adapter traces match the common expected outputs, while each mapping note records the native process/event representation. No performance measurements have been taken.
+
+
+### S05 cancellation/rescheduling and S06 sparse-interval workloads added
+
+S05 now exercises native cancellation and rescheduling on Prototypes 2, 4 and 5; Prototypes 1 and 3 are excluded because the current APIs do not expose these operations. S06 schedules two events separated by a long inactive interval on Prototypes 2–5; fixed-step is excluded from sparse-event comparison. The engine-hybrid scheduler was adjusted to skip empty integration boundaries when no time-advance process is registered. Combined CI is pending; no passing result is claimed yet.
