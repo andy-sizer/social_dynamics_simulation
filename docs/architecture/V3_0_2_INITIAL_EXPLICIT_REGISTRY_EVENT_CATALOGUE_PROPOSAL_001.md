@@ -23,9 +23,11 @@ The primary event-history view should label these entries **Explicit registry st
 3. Each catalogue type has a stable semantic identifier independent of the current Python enum/string spelling.
 4. The existing implementation string is retained as a source mapping, not treated as the public identifier.
 5. Entity references remain typed: individual, group, party, group membership, party membership and relationship episode are distinct.
-6. A record's class and provenance are separate:
+6. A record's class, provenance and producer operation are separate:
    - `record_class = state_transition`
-   - `provenance_kind = explicit_registry_operation` (a proposed refinement to the broader provenance vocabulary; it is not an endogenous model mechanism).
+   - `provenance_kind` identifies who/what supplied the operation or assertion (for example scenario-supplied, external or unknown); it must not be guessed from the fact that a registry method appended the record.
+   - `producer_operation` identifies the registry method that wrote the transition (for example `GroupRegistry.join_group`).
+   - `producer_operation` is not a provenance category and does not imply endogenous behaviour.
 7. The event time is the operation's supplied model tick. The registry's sequence is a producer-local recording order, not a universal cross-ledger order or causal claim.
 8. One successful operation currently maps to exactly one registry event. No batching or event fan-out is implied.
 9. Payloads must preserve optional reason/activity/evidence fields without interpreting their meaning beyond the source contract.
@@ -61,6 +63,7 @@ The common event envelope should reuse the fields proposed in V3-ARCH-LOG-TIME-0
 - `simulation_time` (the supplied non-negative integer tick)
 - `time_unit` (must be supplied by run/model configuration; not inferred here)
 - `producer_id` or equivalent producer-stream identifier
+- `producer_operation` (registry method identifier)
 - `producer_sequence`
 - typed `entity_refs`
 - event-specific payload
@@ -92,7 +95,7 @@ Recommended display distinctions:
 - party membership joined / left;
 - relationship episode started / ended.
 
-Each entry should show its explicit-operation classification and provenance. Relationship records should expose the evidence reference. Optional reasons and party activity should be displayed as supplied text, not interpreted as causal explanations.
+Each entry should show its explicit-operation classification, producer operation and known provenance. Where the source of the operation is not available, provenance must be shown as unknown rather than inferred. Relationship records should expose the evidence reference. Optional reasons and party activity should be displayed as supplied text, not interpreted as causal explanations.
 
 The evidence, derived-observation and software-diagnostic channels remain separate and must not be silently mixed into this category. The H0 `CoordinationEventInput` remains scenario-supplied evidence, not an event emitted by an H0 mechanism.
 
@@ -132,3 +135,8 @@ No numerical performance threshold is proposed here.
 
 This document records the user's approval of the **scope direction** for the initial user-facing event history and proposes the first ten catalogue entries. It does not itself authorise code changes. Implementation should begin only after the catalogue schema, producer adapter boundary, event identity and cross-producer ordering treatment are reviewed and approved.
 
+
+
+## 10. Provenance clarification
+
+The registry operation is the producer of the record, but it is not necessarily the origin of the information that caused the operation. For example, a scenario loader may call `join_group` using a scenario-supplied membership assertion; an external data import may call `start_episode` using an evidence reference. The catalogue adapter must preserve this distinction. If the caller/origin metadata is unavailable, it must report unknown provenance rather than label the record model-generated. The producer operation belongs in a separate field.
