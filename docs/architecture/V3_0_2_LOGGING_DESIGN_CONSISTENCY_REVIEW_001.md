@@ -50,3 +50,10 @@ The next substantive design step is to build a **candidate initial event invento
 ## 6. Governance
 
 This review and its clarifications are documentation-only. They do not approve event types, mechanisms, architecture, scheduler, UI, storage, code changes, PR merges or release actions.
+
+ 
+## 7. Follow-on source inventory completed — 23 December 2026
+
+The source-derived inventory is now recorded in `docs/architecture/V3_0_2_INITIAL_EVENT_AND_EVIDENCE_INVENTORY_001.md` (V3-ARCH-EVENT-INVENTORY-001).
+
+The inventory identifies explicit group/party registry transitions and relationship-episode transitions, but classifies them as explicit-operation state transitions rather than endogenous social behaviour. It separately identifies H0 scenario inputs, interaction/affiliation/observation evidence, derived summaries and software diagnostics. No endogenous social-process event generator was identified in the reviewed V3 domain modules. The inventory's scope and limitations are explicit; it is not claimed to be a complete proof about every module or future mechanism.
