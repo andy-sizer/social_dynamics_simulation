@@ -288,3 +288,18 @@ These are genuine future design decisions, not blockers to this research synthes
 ## Governance status
 
 This is a research synthesis and proposed conceptual framework only. It does not approve implementation of reproductive or gender mechanisms, kinship or inheritance rules, group formation or lifecycle mechanisms, power or inequality mechanisms, political institutions, trade, warfare, disease, settlement or any other social process. It does not choose a scheduler, define performance criteria, merge scheduler prototype PRs, or authorise a release. Existing approved requirements remain unchanged unless separately amended through the project decision process.
+
+
+## Additional cross-cutting user requirement — logging and event observability — 23 December 2026
+
+The user has introduced a requirement that users can inspect all significant simulation events or a selected subset; every significant event must be loggable, with recording conditional/configurable; and disabled logging must have minimal performance impact. This requirement is cross-cutting and affects event definitions, state-transition boundaries, scheduler/time semantics, entity references, reproducibility, performance and user-facing outputs.
+
+**Provisional requirement ID:** V3-REQ-LOG-001.
+
+**Detailed proposal:** `docs/architecture/V3_0_2_LOGGING_OBSERVABILITY_REQUIREMENT_PROPOSAL_001.md`.
+
+**Public explanation:** `docs/public/V3_0_2_LOGGING_REQUIREMENT_EXPLAINED.md`.
+
+The proposed direction is a central logging/observability interface, a documented catalogue of significant event types, configurable event selection, structured records, and a low-cost disabled fast path that avoids payload construction, formatting, serialisation, locks/queues and I/O where possible. Logging must not alter model outcomes, event semantics or random-number behaviour. Performance must be benchmarked in disabled, selective and all-enabled configurations. Exact event catalogue, filters, output formats, buffering, UI and quantitative overhead target remain open.
+
+**Status:** user requirement received and recorded; formal acceptance criteria and implementation design remain to be completed. This is not approval to implement a particular logging technology or architecture.
