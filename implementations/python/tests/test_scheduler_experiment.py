@@ -86,3 +86,8 @@ def test_assert_trace_equal_reports_length_difference():
     other.record(0, "event", "actual")
     with pytest.raises(AssertionError, match="lengths differ"):
         assert_trace_equal(expected, other.snapshot())
+
+def test_irregular_event_scenario_excludes_fixed_step_without_time_quantisation():
+    scenario = next(item for item in SCENARIOS if item.scenario_id == "S02")
+    fixed = next(item for item in SCHEDULER_PROFILES if item.scheduler_id == "fixed_step")
+    assert not scenario_applicability(fixed, scenario).applicable
