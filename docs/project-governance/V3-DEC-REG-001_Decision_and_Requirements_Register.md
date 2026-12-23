@@ -202,3 +202,22 @@ For each substantive interaction, future design work should define the interacti
 This record does not establish an exhaustive taxonomy, a universal default, a model architecture, parameterisation, or implementation. S10 remains strictly a scheduler-correctness test and does not decide social-interaction semantics.
 
 **Affected documents:** scheduler experiment methods/results report; scheduler scenario semantic review; V3-DOC-007.
+
+## 14. Conceptual stress test of simultaneous interaction framework — 23 December 2026
+
+**Status: REVIEW FINDINGS RECORDED; FRAMEWORK REMAINS PROVISIONAL. No scientific rule or implementation approved.**
+
+Six contrasting situations were considered: independent movement; households approaching a resource site; competing claims on a limited resource; reciprocal negotiation; group decision-making; and shared use of a capacity-constrained passage or meeting place.
+
+The test supports retaining the three analytical dimensions—temporal status, dependency and resolution mechanism—but identifies six refinements:
+
+1. Allow partial ordering rather than forcing every event into a total sequence.
+2. Represent overlapping, duration-bearing interactions as well as point events.
+3. Assess dependency against the current state and constraints; it may change as resources or capacity change.
+4. Separate the execution mechanism (for example, batch processing) from the substantive rule that determines an outcome.
+5. Distinguish concurrent individual inputs from a later collective aggregation/decision.
+6. Keep fairness, efficiency, legitimacy and distributional consequences as evaluation criteria, not scheduler mechanisms.
+
+The examples are conceptual probes, not empirical evidence. The framework is useful but not yet a final or exhaustive taxonomy. No default, universal interaction rule, architecture, parameterisation or implementation is approved. S10 remains a scheduler-correctness test only.
+
+**Affected documents:** scheduler methods/results report; scheduler scenario semantic review; V3-DOC-007.
