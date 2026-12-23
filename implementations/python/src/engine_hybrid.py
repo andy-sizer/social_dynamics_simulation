@@ -194,7 +194,7 @@ class EngineHybrid:
                     raise
                 self._now = until_time
             while self._queue and self._queue[0][0] <= until_time:
-                time, _, event_id, generation = heapq.heappop(self._queue)
+                time, _, _, event_id, generation = heapq.heappop(self._queue)
                 event = self._events.get(event_id)
                 if event is None or event.generation != generation:
                     continue
