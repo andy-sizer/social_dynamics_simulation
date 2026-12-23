@@ -43,3 +43,8 @@ Exact trace comparison is available for scenarios whose semantics have been mapp
 ## Boundaries and next work
 
 This is a harness foundation only. Scenario adapters, executable shared workloads, expected traces and end-to-end comparisons are still to be implemented. No benchmark, final evaluation criteria, weights, thresholds or scheduler winner are included. The five scheduler implementations remain independent and inspectable.
+
+
+## CI verification — 23 December 2026
+
+GitHub Actions run **51304183179** completed successfully. Ruff lint passed, all **12 harness contract tests passed**, and source/test compilation passed. This verifies the catalogue and trace foundation only; adapters and executable shared workloads remain outstanding.
