@@ -921,3 +921,6 @@ The adapter proposal keeps source registries unchanged and resolves relationship
 | V3-GOV-EVENT-ADAPTER-IMPL-001 | `docs/project-governance/V3_0_2_REGISTRY_EVENT_ADAPTER_APPROVAL_AND_STATUS_ADDENDUM_001.md` | Approval and implementation status recorded | Records caller-supplied run/stream identity and episode-based relationship direction, without authorising merge or release. |
 
 Implementation paths: `implementations/python/src/registry_event_adapters.py` and `implementations/python/tests/test_registry_event_adapters.py`. The adapter files have been formatted and added to the Python quality allow-list. Earlier CI runs failed and their logs were unavailable; no passing result is claimed. PR #59 remains open/draft and unmerged. The Library copy is not independently updated.
+
+
+**Latest verification correction — 23 December 2026:** Fresh runs on head `9ca0a3fc7d60dc140fbf715b9a4a8f41866811fe` reported failure across the adapter, Python quality, Python CI, H0 and scheduler workflows. Queried jobs exposed no step records and log downloads returned 404, so the failures cannot be attributed to adapter code and no passing tests are claimed. PR #59 remains open/draft and unmerged. See the implementation-status document for run IDs and details.
