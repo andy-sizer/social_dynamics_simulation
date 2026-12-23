@@ -170,3 +170,13 @@ A future implementation proposal should include tests demonstrating that:
 This document records a user requirement and its architectural implications. It is not yet a complete formal acceptance specification. The requirement should be carried into the V3.0.2 formal requirements and architecture proposal, with detailed acceptance thresholds and implementation choices developed through evidence and review.
 
 No scheduler, storage format, user-interface technology, buffering strategy or logging implementation is selected here. No code change or release is authorised by this document.
+
+
+## 9. Formal architecture and acceptance follow-on — 23 December 2026
+
+The cross-cutting architecture and proposed acceptance framework are now recorded in:
+
+- `docs/architecture/V3_0_2_CROSS_CUTTING_LOGGING_ARCHITECTURE_AND_ACCEPTANCE_PROPOSAL_001.md`
+- Document ID: **V3-ARCH-LOG-001**.
+
+That proposal decomposes the user requirement into LOG-01 through LOG-08, identifies architecture dependencies (including V3-ARCH-TIME-001), and sets out acceptance evidence and a benchmark protocol. It preserves the distinction between the user's core requirement and proposed refinements. No implementation choice or numeric overhead threshold is approved. The open decisions remain open.
