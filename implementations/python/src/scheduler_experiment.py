@@ -257,7 +257,7 @@ SCENARIOS: tuple[ScenarioDefinition, ...] = (
     ),
 )
 
- 
+
 def scenario_applicability(
     profile: SchedulerProfile, scenario: ScenarioDefinition
 ) -> Applicability:
