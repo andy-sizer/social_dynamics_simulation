@@ -655,3 +655,8 @@ Added a shared workload with regular observations at 0 and 1 and irregular event
 ### S04 combined CI result — 23 December 2026
 
 GitHub Actions run `51305974417` passed: lint, 29 combined catalogue/adapter tests and compilation. S03 passed across all five implementations; S02 and S04 passed across Prototypes 2–5. No performance measurements have been taken.
+
+
+### S05 and S06 adapters — 23 December 2026
+
+Added S05 cancellation/rescheduling adapters for Prototypes 2, 4 and 5, and S06 long-inactive-interval adapters for Prototypes 2–5. Fixed-step and unsupported process cancellation are explicitly excluded. Combined CI pending; acceptance not yet recorded.
