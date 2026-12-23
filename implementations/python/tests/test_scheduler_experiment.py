@@ -1,5 +1,7 @@
 """Tests for common scheduler scenario definitions and trace recording."""
 
+# ruff: noqa: I001
+
 import pytest
 
 from scheduler_experiment import (
