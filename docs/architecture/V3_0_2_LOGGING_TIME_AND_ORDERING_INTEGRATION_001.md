@@ -105,3 +105,10 @@ S10/S14 remain correctness tests; they do not choose a scheduler. Performance be
 ## 10. Governance
 
 This is a proposed semantic integration. It does not choose a scheduler, time unit, tie-breaking policy for substantive social interactions, storage schema or implementation. V3-ARCH-TIME-001 remains in force.
+
+ 
+## 11. Clarification from cross-document consistency review — 23 December 2026
+
+The proposed record envelope should include an optional `recorded_at` (observation/recording timestamp) when capture time is meaningful and available. It must remain distinct from `simulation_time`, `simulation_interval`, `source_time` and `execution_sequence`. It is not required for every record, and it must not be used as a substitute for model time.
+
+The envelope should also carry the catalogue's separate `record_class` and `provenance_kind` values. This preserves the distinction between an occurrence, a supplied evidence record, a derived observation and a diagnostic, while separately identifying where the information came from. A derived observation may have model-state provenance without being a model-generated occurrence.
