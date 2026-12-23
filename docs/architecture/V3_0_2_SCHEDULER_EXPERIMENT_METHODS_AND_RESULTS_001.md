@@ -278,3 +278,22 @@ These scenarios address two specific gaps in the S01–S09 semantic review. They
 ### S10/S14 replacement-PR verification — 23 December 2026
 
 On PR #59 head `1114f52ee8e5b0d5be5a5e176ea4883bbfe03737`, common scheduler harness run `51313260714` passed, H0 contract run `51313260866` passed, and general Python CI run `51313260735` passed. Python Code Quality run `51313260731` passed Ruff lint but failed the strict format check on `scheduler_adapters.py`, `scheduler_experiment.py` and `test_scheduler_adapters.py`. A formatting-only correction has since been committed to the PR branch; fresh CI is pending. The S10/S14 correctness tests themselves passed in the common harness. This is not a performance result or scheduler-selection decision.
+
+## Evaluation direction raised — scheduler retention and run-time switching (23 December 2026)
+
+The user has raised an additional design possibility: retain all five scheduler implementations and provide a way to select among them, potentially switching during a simulation run rather than only at run start. This is an evaluation consideration for deliberation; it is not yet an approved implementation requirement or a decision to retain all five.
+
+The evaluation must therefore examine scheduler features and operational flexibility, not just aggregate runtime or memory measurements. In particular, it should distinguish:
+
+1. **Run-level selection:** choosing a scheduler before execution.
+2. **Pause/resume:** stopping at a defined, inspectable point and continuing without changing observable model behaviour.
+3. **Mid-run scheduler migration:** transferring a live simulation from one scheduler to another and continuing from equivalent state.
+4. **Breakpoint-like control:** pausing at a requested model time, before/after a named event or phase, or when a defined model condition becomes true; inspecting state; and optionally changing scheduler before resuming.
+
+Mid-run migration is not assumed to be equally feasible for all prototypes. It may require a scheduler-neutral checkpoint contract covering model time, model state, pending work, recurrence rules, event ordering metadata, cancellation state, process suspension state and random-number-generator state. Scheduler-specific process continuations may be difficult to serialize or translate; in particular, generator-based suspended processes may not be safely portable. These are questions to test, not capabilities to claim.
+
+Future evaluation should include a descriptive capability/feature comparison alongside measured results. Candidate dimensions include native scheduling features, supported event/process semantics, determinism and tie-breaking, cancellation/rescheduling, sparse-time behaviour, pause/resume, checkpoint portability, breakpoint support, cross-scheduler migration, observability, implementation complexity and operational overhead. Unsupported capabilities must be reported honestly rather than silently emulated. No scoring weights, thresholds or preferred scheduler are set by this note.
+
+A useful next research step, after the current correctness CI is clean, is to define a scheduler-neutral pause/checkpoint/resume experiment and identify safe switching boundaries. The current S14 split-horizon scenario demonstrates continuation within the same scheduler; it does **not** demonstrate migration between schedulers.
+
+**Status:** evaluation direction recorded; no implementation or retention decision approved.
