@@ -42,3 +42,8 @@ The test suite is a contract baseline, not a final evaluation framework. Additio
 ## Status
 
 Prototype 1 implementation has been started. Contract tests and independent execution/CI verification are pending. No performance claim or scheduler-selection recommendation is made.
+
+
+## Verification update — 23 December 2026
+
+GitHub Actions workflow `V3 Fixed-Step ABM Prototype CI`, run `51299682661`, completed successfully. The formatting/lint, contract-test and compile steps all passed. The contract test module contains 12 collected test cases (including parameterised invalid-input cases). This is automated engineering verification only; it is not a scheduler performance result or evidence of scientific validity.
