@@ -198,3 +198,8 @@ These are proposals for review; no implementation or final UI/storage/scheduler 
 ## Consistency review reference — 23 December 2026
 
 The cross-document consistency review is recorded in `docs/architecture/V3_0_2_LOGGING_DESIGN_CONSISTENCY_REVIEW_001.md`. Its clarifications separate record class from provenance, recording selection from display filters, and process-to-catalogue coverage from producer-only coverage. They remain proposed refinements; no implementation decision is implied.
+
+ 
+## Initial source inventory reference — 23 December 2026
+
+The current V3 source-derived event/evidence inventory is recorded in `docs/architecture/V3_0_2_INITIAL_EVENT_AND_EVIDENCE_INVENTORY_001.md`. It distinguishes explicit registry state transitions, scenario-supplied/observed evidence, derived observations and diagnostics. It does not identify an endogenous social-process event generator in the reviewed V3 domain modules. This inventory does not approve a first catalogue or imply that H0 generates coordination behaviour.
