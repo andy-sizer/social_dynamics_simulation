@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.43 (initial event-log scope and no-arbitrary-order decision recorded)  
+**Version:** 0.44 (initial registry adapter contract recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 22 December 2026  
 **Authority:** Project-level control document for V3  
@@ -902,3 +902,12 @@ The inventory is not a final event catalogue and does not approve any runtime ev
 | V3-GOV-LOG-INITIAL-001 | `docs/project-governance/V3_0_2_EVENT_LOG_INITIAL_SCOPE_APPROVAL_ADDENDUM_001.md` | Governance record | Captures the user's approval of the initial scope direction. |
 
 The user's no-arbitrary-order rule is also recorded as V3-LOG-ORDER-001 in V3-DEC-REG-001. No global sequence, scheduler, storage, UI, recording default or runtime logging implementation is approved. The source audit identified a source/API fidelity issue: `RelationshipEvent` does not carry the episode's `directed` flag, although the related `RelationshipEpisode` does. A future adapter must resolve it from the episode or seek a separate source/API change decision. Party activity is stored in `RegistryEvent.reason`.
+
+
+## 2026-12-23 — Initial registry event adapter contract
+
+| Document ID | Document | Status | Relationship |
+|---|---|---|---|
+| V3-ARCH-EVENT-ADAPTER-001 | `docs/architecture/V3_0_2_INITIAL_REGISTRY_EVENT_ADAPTER_CONTRACT_001.md` | Proposed pure adapter API contract; implementation not authorised | Defines translation of the ten approved-scope registry transitions into stable event records, caller-supplied run/stream identity, source field mappings, provenance, validation and non-arbitrary ordering. |
+
+The adapter proposal keeps source registries unchanged and resolves relationship direction from the associated `RelationshipEpisode` record because the current `RelationshipEvent` does not carry the `directed` field. The alternative—extending the source event API—is explicitly left for review. The adapter does not select a storage sink, UI, scheduler, recording default or buffering policy.
