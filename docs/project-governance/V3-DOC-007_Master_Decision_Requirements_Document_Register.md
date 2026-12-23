@@ -625,3 +625,8 @@ The user explicitly confirmed the four controls in V3-ARCH-SCHED-EXP-001 and the
 ### Common harness foundation CI result — 23 December 2026
 
 GitHub Actions run `51304183179` passed: lint, 12 contract tests and compilation. This verifies the scenario catalogue and trace schema only; executable adapters and shared workloads remain outstanding.
+
+
+### S03 first executable adapter — 23 December 2026
+
+Added native adapters for all five prototypes and an exact common observable trace test for same-time ordering. The common harness CI workflow now includes adapter tests. Latest CI run is pending; do not record S03 acceptance until it passes.
