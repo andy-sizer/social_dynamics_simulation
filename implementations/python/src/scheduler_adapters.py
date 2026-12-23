@@ -631,3 +631,227 @@ def expected_positive_time_and_zero_time_trace() -> tuple[TraceRecord, ...]:
     recorder.record(1.0, "event", "boundary")
     recorder.record(1.0, "advance", "accumulator", end_time=1.5, delta=0.5)
     return recorder.snapshot()
+
+
+def run_equal_tie_breaking(scheduler_id: str) -> ScenarioRun:
+    """Run S10 with equal priorities/stages and reversed registration order."""
+    recorder = TraceRecorder()
+    tasks = ("task-a", "task-b", "task-c")
+
+    if scheduler_id == "fixed_step":
+
+        class Process:
+            stage = 0
+
+            def __init__(self, name: str) -> None:
+                self.name = name
+
+            def step(self, context: StepContext) -> None:
+                recorder.record(context.tick, "activation", self.name)
+
+        scheduler = FixedStepABM()
+        for name in reversed(tasks):
+            scheduler.register(Process(name))
+        scheduler.run(1)
+        final_time = scheduler.tick
+        note = "All processes share stage zero; registration order is the only secondary key."
+
+    elif scheduler_id == "mason_event":
+        scheduler = EventScheduler()
+        for name in reversed(tasks):
+            scheduler.schedule_at(
+                0,
+                lambda handle, time, task=name: recorder.record(
+                    time, "activation", task
+                ),
+                priority=0,
+            )
+        scheduler.run_until(0)
+        final_time = scheduler.now
+        note = "All events share priority zero; insertion sequence is the only secondary key."
+
+    elif scheduler_id == "simpy_process":
+        scheduler = Environment()
+        for name in reversed(tasks):
+
+            def process(task: str = name):
+                recorder.record(scheduler.now, "activation", task)
+                if False:
+                    yield scheduler.timeout(0)
+
+            scheduler.process(process())
+        scheduler.run(until=0)
+        final_time = scheduler.now
+        note = "All processes start at time zero; environment insertion sequence is the only tie-breaker."
+
+    elif scheduler_id == "mesa_hybrid":
+        scheduler = HybridABM()
+
+        class Process:
+            stage = 0
+
+            def __init__(self, name: str) -> None:
+                self.name = name
+
+            def step(self, context: HybridContext) -> None:
+                recorder.record(context.time, "activation", self.name)
+
+        for name in reversed(tasks):
+            scheduler.register(Process(name))
+        scheduler.run_until(0)
+        final_time = scheduler.now
+        note = "All recurring processes share stage zero; process registration sequence is the only secondary key."
+
+    elif scheduler_id == "engine_hybrid":
+        scheduler = EngineHybrid()
+        for name in reversed(tasks):
+            scheduler.schedule_at(
+                0,
+                lambda handle, time, task=name: recorder.record(
+                    time, "activation", task
+                ),
+                priority=0,
+            )
+        scheduler.run_until(0)
+        final_time = scheduler.now
+        note = "All zero-duration events share priority zero; insertion sequence is the only secondary key."
+
+    else:
+        raise ValueError(f"unknown scheduler id: {scheduler_id}")
+
+    return ScenarioRun(
+        scheduler_id, "S10", final_time, recorder.snapshot(), note
+    )
+
+
+def expected_equal_tie_breaking_trace() -> tuple[TraceRecord, ...]:
+    recorder = TraceRecorder()
+    for name in ("task-c", "task-b", "task-a"):
+        recorder.record(0, "activation", name)
+    return recorder.snapshot()
+
+
+def run_split_horizon_continuity(
+    scheduler_id: str, *, split: bool
+) -> ScenarioRun:
+    """Run S14 over [0, 5], either continuously or as [0, 2] + [2, 5]."""
+    recorder = TraceRecorder()
+    accumulated = {"value": 0}
+
+    if scheduler_id == "fixed_step":
+
+        class Process:
+            name = "counter"
+            stage = 0
+
+            def step(self, context: StepContext) -> None:
+                accumulated["value"] += 1
+                recorder.record(context.tick, "activation", "counter")
+
+        scheduler = FixedStepABM()
+        scheduler.register(Process())
+        if split:
+            scheduler.run(2)
+            scheduler.run(3)
+        else:
+            scheduler.run(5)
+        final_time = scheduler.tick
+        note = "Repeated run(steps) calls continue the same fixed-step process and clock."
+
+    elif scheduler_id == "mason_event":
+        scheduler = EventScheduler()
+        for time in range(6):
+            scheduler.schedule_at(
+                time,
+                lambda handle, current: (
+                    accumulated.__setitem__("value", accumulated["value"] + 1),
+                    recorder.record(current, "activation", "counter"),
+                ),
+            )
+        if split:
+            scheduler.run_until(2)
+            scheduler.run_until(5)
+        else:
+            scheduler.run_until(5)
+        final_time = scheduler.now
+        note = "Two inclusive run_until horizons share the same pending event queue and scheduler clock."
+
+    elif scheduler_id == "simpy_process":
+        scheduler = Environment()
+
+        def counter_process():
+            for index in range(6):
+                accumulated["value"] += 1
+                recorder.record(scheduler.now, "activation", "counter")
+                if index < 5:
+                    yield scheduler.timeout(1)
+
+        scheduler.process(counter_process())
+        if split:
+            scheduler.run(until=2)
+            scheduler.run(until=5)
+        else:
+            scheduler.run(until=5)
+        final_time = scheduler.now
+        note = "The generator remains suspended in the same environment between adjacent inclusive run(until) calls."
+
+    elif scheduler_id == "mesa_hybrid":
+
+        class Process:
+            name = "counter"
+            stage = 0
+
+            def step(self, context: HybridContext) -> None:
+                accumulated["value"] += 1
+                recorder.record(context.time, "activation", "counter")
+
+        scheduler = HybridABM()
+        scheduler.register(Process())
+        if split:
+            scheduler.run_until(2)
+            scheduler.run_until(5)
+        else:
+            scheduler.run_until(5)
+        final_time = scheduler.now
+        note = "The registered recurring process and its activation count continue across adjacent run_until calls."
+
+    elif scheduler_id == "engine_hybrid":
+
+        class Accumulator:
+            name = "counter"
+
+            def advance(self, context) -> None:
+                accumulated["value"] += context.delta
+
+        scheduler = EngineHybrid(integration_step=1)
+        scheduler.register(Accumulator())
+        for time in range(1, 6):
+            scheduler.schedule_at(
+                time,
+                lambda handle, current: recorder.record(
+                    current, "activation", "counter"
+                ),
+            )
+        if split:
+            scheduler.run_until(2)
+            scheduler.run_until(5)
+        else:
+            scheduler.run_until(5)
+        final_time = scheduler.now
+        note = "Positive-time state accumulation and the discrete event trace continue across adjacent horizons; interval callback segmentation is not compared."
+
+    else:
+        raise ValueError(f"unknown scheduler id: {scheduler_id}")
+
+    if scheduler_id != "engine_hybrid":
+        expected_value = 6
+    else:
+        expected_value = 5
+    recorder.record(final_time, "state", "accumulated", value=accumulated["value"])
+    if accumulated["value"] != expected_value:
+        raise AssertionError(
+            f"{scheduler_id} accumulated {accumulated['value']}, expected {expected_value}"
+        )
+    return ScenarioRun(
+        scheduler_id, "S14", final_time, recorder.snapshot(), note
+    )
