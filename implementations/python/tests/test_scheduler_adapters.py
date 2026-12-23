@@ -3,10 +3,14 @@
 import pytest
 
 from scheduler_adapters import (
+    expected_cancellation_rescheduling_trace,
     expected_irregular_event_timing_trace,
+    expected_long_inactive_interval_trace,
     expected_mixed_regular_irregular_trace,
     expected_same_time_ordering_trace,
+    run_cancellation_rescheduling,
     run_irregular_event_timing,
+    run_long_inactive_interval,
     run_mixed_regular_irregular,
     run_same_time_ordering,
 )
@@ -62,3 +66,32 @@ def test_mixed_regular_irregular_scenario_produces_common_trace(scheduler_id):
 def test_mixed_scenario_rejects_fixed_step_for_irregular_event_times():
     with pytest.raises(ValueError, match="does not support native mixed"):
         run_mixed_regular_irregular("fixed_step")
+
+
+@pytest.mark.parametrize("scheduler_id", ["mason_event", "mesa_hybrid", "engine_hybrid"])
+def test_cancellation_and_rescheduling_scenario_matches_expected_trace(scheduler_id):
+    result = run_cancellation_rescheduling(scheduler_id)
+    assert result.scenario_id == "S05"
+    assert result.final_time == 3.0
+    assert_trace_equal(expected_cancellation_rescheduling_trace(), result.trace)
+
+
+def test_cancellation_scenario_rejects_unsupported_schedulers():
+    with pytest.raises(ValueError, match="does not support native cancellation"):
+        run_cancellation_rescheduling("simpy_process")
+
+
+@pytest.mark.parametrize(
+    "scheduler_id",
+    ["mason_event", "simpy_process", "mesa_hybrid", "engine_hybrid"],
+)
+def test_long_inactive_interval_scenario_matches_expected_trace(scheduler_id):
+    result = run_long_inactive_interval(scheduler_id)
+    assert result.scenario_id == "S06"
+    assert result.final_time == 1000.0
+    assert_trace_equal(expected_long_inactive_interval_trace(), result.trace)
+
+
+def test_sparse_interval_scenario_rejects_fixed_step():
+    with pytest.raises(ValueError, match="does not support sparse"):
+        run_long_inactive_interval("fixed_step")
