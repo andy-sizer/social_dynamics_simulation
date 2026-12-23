@@ -340,3 +340,15 @@ The proposals do not select a UI, storage/export format, buffering strategy, sch
 The review identified and documented six consistency points: separate record class from provenance; add optional recording time; distinguish run-time recording selection from post-run display filters; trace catalogue coverage to a model-process/state-transition inventory; define event multiplicity and duplicate/retry semantics; and avoid implying an approved default recording policy. Corresponding clarifications were appended to the relevant logging proposals and verification plan.
 
 **Governance boundary:** V3-REQ-LOG-001 remains the user's authoritative requirement. The logging architecture, catalogue, time integration, user experience and test plan remain proposals. No runtime event type, model mechanism, implementation, storage/UI technology, scheduler, PR merge or release is approved by this review.
+
+ 
+## V3-ARCH-EVENT-INVENTORY-001 — Initial event and evidence inventory
+
+**Recorded:** 23 December 2026  
+**Status:** SOURCE REVIEW COMPLETED; proposed catalogue scope remains unresolved.
+
+**Record:** `docs/architecture/V3_0_2_INITIAL_EVENT_AND_EVIDENCE_INVENTORY_001.md`.
+
+The source review distinguishes explicit registry state transitions, externally supplied relationship/interaction evidence, H0 scenario inputs, derived observations/assessments and software diagnostics. No endogenous social-process event generator was identified in the reviewed V3 domain modules. Existing registry event strings are not yet approved stable catalogue identifiers. H0 coordination-event inputs remain scenario-supplied evidence.
+
+No event taxonomy, recording default, user-interface arrangement or implementation is approved by this inventory.
