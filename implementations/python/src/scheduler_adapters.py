@@ -729,9 +729,7 @@ def expected_equal_tie_breaking_trace() -> tuple[TraceRecord, ...]:
     return recorder.snapshot()
 
 
-def run_split_horizon_continuity(
-    scheduler_id: str, *, split: bool
-) -> ScenarioRun:
+def run_split_horizon_continuity(scheduler_id: str, *, split: bool) -> ScenarioRun:
     """Run S14 over [0, 5], either continuously or as [0, 2] + [2, 5]."""
     recorder = TraceRecorder()
     accumulated = {"value": 0}
@@ -754,7 +752,9 @@ def run_split_horizon_continuity(
         else:
             scheduler.run(5)
         final_time = scheduler.tick
-        note = "Repeated run(steps) calls continue the same fixed-step process and clock."
+        note = (
+            "Repeated run(steps) calls continue the same fixed-step process and clock."
+        )
 
     elif scheduler_id == "mason_event":
         scheduler = EventScheduler()
