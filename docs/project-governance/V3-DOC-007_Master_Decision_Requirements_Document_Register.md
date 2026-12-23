@@ -824,3 +824,14 @@ Distinguish membership change, relationship change, organisational change and id
 The synthesis records 19 examinations spanning population, migration and geography; environment and resources; subsistence and technology; property; institutions and governance; communication and culture; demography and generations; collective action; hierarchy and inequality; political organisation; security and warfare; disease and disasters; settlement and infrastructure; exchange and money; justice; social transformation; archaeological evidence; validation; and experimental design.
 
 **Status:** research-only consolidation. No new mechanism, ontology, parameter, scheduler, architecture or implementation approved. This record is separate from the scheduler correctness experiment and does not change PR #59's status. Public-facing explanation is maintained alongside the technical record, consistent with the project's documentation principle under discussion; this entry does not by itself approve a universal documentation governance policy.
+
+
+## V3.0.2 integrated conceptual architecture review — 23 December 2026
+
+**Technical record:** `docs/architecture/V3_0_2_INTEGRATED_CONCEPTUAL_ARCHITECTURE_REVIEW_001.md`.
+
+**Public explanation:** `docs/public/V3_0_2_INTEGRATED_CONCEPTUAL_REVIEW_EXPLAINED.md`.
+
+The five-phase synthesis covers candidate entities/relationships; processes/conditions; state changes and cross-level feedback; temporal organisation; and the distinction between externally specified inputs, endogenous mechanisms, emergent properties, derived outputs and unresolved hypotheses. It provides a provisional conceptual map and identifies later decisions without making them.
+
+**Status:** research-only. No final ontology, architecture, mechanism, scheduler, parameter or implementation approved. Existing V3-ARCH-TIME-001 remains in force. No scheduler prototype PR merge or release is authorised by this entry.
