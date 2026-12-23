@@ -645,3 +645,8 @@ Added native adapters for Prototypes 2–5 using event times 0.5, 1.75 and 2.0. 
 ### S02 and S03 combined CI result — 23 December 2026
 
 GitHub Actions run `51305410377` passed: lint, 24 combined catalogue/adapter tests and compilation. S03 passed across all five prototypes; S02 passed across Prototypes 2–5. No performance comparison has been conducted.
+
+
+### S04 mixed regular/irregular adapters — 23 December 2026
+
+Added a shared workload with regular observations at 0 and 1 and irregular events at 0.5 and 1.5 for Prototypes 2–5. Fixed-step is excluded because event times are off-grid. Combined CI pending; acceptance not yet recorded.
