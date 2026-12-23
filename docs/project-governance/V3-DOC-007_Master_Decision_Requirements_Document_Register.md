@@ -745,3 +745,16 @@ The user confirmed that **S10 remains a scheduler-correctness test**. It is limi
 ### 16.26 Initial deliberation — simultaneous interaction resolution — 23 December 2026
 
 The user raised whether equal-time, equal-priority simultaneous interactions might admit a limited set of resolution approaches that can be defined a priori. Initial discussion identified a provisional, non-exhaustive taxonomy: (1) independent/commutative actions; (2) sequential resolution; (3) randomised sequencing; (4) collective/batch resolution; (5) explicit rule-based resolution; and (6) deferred or finer-grained temporal resolution. These are not necessarily mutually exclusive, and the appropriate treatment depends on the substantive interaction and what simultaneity means at the model's temporal resolution. Equal scheduler timestamps alone do not establish genuine social simultaneity. This is a discussion aid only: no interaction-resolution framework, default, policy, or implementation has been approved. S10 remains strictly a scheduler-correctness test.
+
+
+### 16.27 Refined deliberation — dimensions of simultaneous interaction — 23 December 2026
+
+The initial six-item discussion list was refined because it mixed properties, temporal assumptions and resolution mechanisms. The current provisional analytical framework separates:
+
+- **Temporal status:** known order; genuine concurrency at the chosen model resolution; unknown order; or reciprocal processes unfolding over an interval.
+- **Dependency:** independent/commutative; dependent but jointly resolvable; order-sensitive; or reciprocal. Commutativity is a property to test, not a resolution mechanism.
+- **Resolution mechanism:** deterministic sequential; seeded random sequential; batch/collective; rule/constraint-based; probabilistic joint allocation; or temporal refinement/deferral.
+
+These dimensions can combine. Equal scheduler timestamps do not establish genuine concurrency. Each substantive interaction should eventually be assessed on its own temporal assumptions, dependencies, evidence and plausible resolution mechanisms; no universal rule is presumed.
+
+**Status:** deliberation only. No exhaustive taxonomy, default, scientific rule, architecture, parameterisation or implementation is approved. S10 remains strictly a scheduler-correctness test. The detailed note is recorded in the scheduler methods/results report and semantic review; the decision register records the unresolved status.
