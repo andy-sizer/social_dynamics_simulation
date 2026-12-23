@@ -638,3 +638,12 @@ The approved five-prototype scheduler experiment has an initial independent Pyth
 5. AnyLogic-style engine-level hybrid — run `51303540191`, 10 contract tests.
 
 These counts reflect different prototype-specific contract suites and must not be treated as directly comparable coverage or quality scores. No common benchmark has been run. Next work is cross-prototype semantic review, a shared scenario specification and comparable output capture, followed by correctness checks before any performance measurements. No final evaluation criteria, weights, thresholds or scheduler selection have been set.
+
+
+## 16.16 Cross-prototype semantic review and scenario specification — 23 December 2026
+
+- **Document:** `docs/architecture/V3_0_2_SCHEDULER_CROSS_PROTOTYPE_SEMANTIC_REVIEW_001.md` (V3-ARCH-SCHED-CROSS-SEM-001).
+- **Purpose:** Describe the current semantic differences among all five prototypes and define candidate shared workload scenarios without forcing artificial equivalence.
+- **Coverage:** Clock/time resolution; execution units; regular and irregular activity; same-time ordering; cancellation/rescheduling; multi-rate and inactive-period behaviour; candidate scenarios S1–S8; neutral trace fields; correctness-first procedure.
+- **Status:** Initial comparative specification completed. No common adapters, benchmark runs, performance criteria, weights, thresholds or scheduler selection have yet been approved or completed.
+- **Next step:** Build thin public-API adapters and deterministic scenario-level correctness tests for supported scenarios; record unsupported capabilities explicitly.
