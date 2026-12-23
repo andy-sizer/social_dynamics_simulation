@@ -179,7 +179,6 @@ def test_positive_time_advancement_scenario_is_not_claimed_by_other_schedulers(
     assert not (scenario.required_capabilities <= profile.capabilities)
 
 
-
 @pytest.mark.parametrize(
     "scheduler_id",
     ["fixed_step", "mason_event", "simpy_process", "mesa_hybrid", "engine_hybrid"],
