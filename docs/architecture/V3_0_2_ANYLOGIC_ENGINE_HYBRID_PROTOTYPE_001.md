@@ -36,3 +36,8 @@ The initial tests cover time-advance intervals, event-driven interval splitting,
 ## Status
 
 Initial implementation and contract tests committed. Automated CI and independent review are pending. No conclusion about relative scheduler quality is drawn.
+
+
+## Verification and semantic refinement — 23 December 2026
+
+The first CI run exposed a queue-entry unpacking error in discrete-event execution. It was corrected and CI rerun. GitHub Actions run **51303540191** completed successfully: Ruff lint passed, all **10 contract tests passed**, and source/test compilation passed. An additional guard prevents a time-advance process from scheduling an event earlier than the endpoint of the interval currently being advanced, avoiding retroactive event execution. This is initial engineering verification only, not performance or scientific validation.
