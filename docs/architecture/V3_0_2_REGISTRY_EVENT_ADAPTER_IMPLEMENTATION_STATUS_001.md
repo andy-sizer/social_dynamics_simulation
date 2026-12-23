@@ -59,3 +59,20 @@ Static review identified that the initial adapter source and tests were not form
 The branch comparison against `v3.0.1` reports **218 commits ahead and 0 behind**. PR #59 currently reports `mergeable=true`. The GitHub Actions API has not yet returned workflow runs for the latest head `0f064a5a1ea6bf1f09e936e48679c8f1c6f93482`; combined status is empty. The earlier failures remain unexplained because job logs are unavailable. No fresh passing result is claimed.
 
 The next verification gate remains a fresh focused adapter CI run, followed by the existing Python CI and quality workflows. If the workflows do not trigger on the latest commits, a repository-level Actions trigger/permissions issue must be investigated separately from adapter correctness.
+
+
+## Latest CI attempt — 23 December 2026
+
+A fresh set of workflows was observed on branch head `9ca0a3fc7d60dc140fbf715b9a4a8f41866811fe`:
+
+| Workflow | Run | Reported result |
+|---|---:|---|
+| V3 Registry Event Adapter CI | 51377480662 | Failure |
+| Python Code Quality | 51377480548 | Failure |
+| Python CI | 51377480563 | Failure |
+| V3 Collective Action H0 CI | 51377480567 | Failure |
+| V3 Common Scheduler Scenario Harness CI | 51377480676 | Failure |
+
+For each queried job, GitHub returned no step records (`steps=[]` or `steps=null`) and no usable log URL; downloading the job logs returned 404. This is consistent with a workflow/job startup or reporting failure, but the exact cause cannot be established. It is not evidence that the adapter tests themselves failed, and it is not evidence that they passed. No test result is inferred from these runs.
+
+PR #59 remains open and draft, currently reports `mergeable=true`, and the branch is 221 commits ahead and zero behind `v3.0.1`. The source and test formatting corrections and quality allow-list update are committed. The implementation remains unverified until Actions provides job-step evidence or an independent test execution path is available.
