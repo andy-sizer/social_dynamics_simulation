@@ -297,3 +297,39 @@ Future evaluation should include a descriptive capability/feature comparison alo
 A useful next research step, after the current correctness CI is clean, is to define a scheduler-neutral pause/checkpoint/resume experiment and identify safe switching boundaries. The current S14 split-horizon scenario demonstrates continuation within the same scheduler; it does **not** demonstrate migration between schedulers.
 
 **Status:** evaluation direction recorded; no implementation or retention decision approved.
+
+
+## Source-level correctness review and feature comparison — 23 December 2026
+
+### Correctness review status
+
+A bounded source review covered the five scheduler implementations and common scenario adapters S01–S10 and S14. No correctness defect was identified in the reviewed S10/S14 paths. S10 now also repeats each scheduler run and compares the trace to test repeatability. S14 compares split and uninterrupted execution within each scheduler, including accumulated state and final time. The review is not a general correctness certification; scenario gaps and checkpoint/migration limitations are recorded in the semantic review.
+
+Fresh CI had passed on commit `6a0a039e99cfc19252b85535bd068d6cfd89a7c1` (58 common-harness tests, 75 H0 tests, 497 general Python tests, Ruff lint and strict formatting). A further S10 repeatability assertion and removal of the temporary Ruff diagnostic command were committed afterwards; fresh CI for those newest changes remains pending.
+
+### Descriptive scheduler feature comparison
+
+| Dimension | P1 Fixed-step ABM | P2 MASON-style event | P3 SimPy-style process DES | P4 Mesa-style hybrid ABM | P5 AnyLogic-style engine hybrid |
+|---|---|---|---|---|---|
+| Time advancement | Global integer ticks; one interval per tick | Jumps to next due event, then requested horizon | Jumps to next process timeout/event | Recurring ABM steps plus irregular event queue; can jump across idle periods when no recurring process is due | Advances positive-duration intervals, split by integration boundaries and discrete events |
+| Regular activity | Every process each tick | Native recurring events | Generator processes yield timeouts | Registered recurring staged processes | Time-advance callbacks over intervals; regular discrete callbacks can be scheduled explicitly |
+| Irregular events | Not native | Native one-off events | Native timeout/process scheduling | Native one-off events | Native zero-duration discrete events |
+| Same-time ordering | Stage, then registration sequence | Priority, then insertion sequence | Process/event insertion sequence; no explicit priority in this prototype | Time, priority/stage, then insertion sequence | Priority, then insertion sequence; time-advance processes run before events at a shared boundary |
+| Cancellation/rescheduling | Not exposed | Native event handles | Not exposed in current prototype API | Native event handles | Native event handles |
+| Multiple rates | Global tick only | Multiple recurring intervals | Independent generator processes with different timeouts | Current recurring ABM process model uses a common step size | One integration grid; no native independent recurring discrete-process rates in the current prototype |
+| Suspension/event waiting | Not exposed | Not exposed as process continuation | Native generator suspension and single-fire event waiting | Not exposed | Not exposed as generator-style process waiting |
+| Sparse inactive periods | Still advances every tick | Advances directly between due events | Suspended processes resume at due times | Can skip when no recurring process requires activation; recurring processes continue on their step grid | Can advance directly between events when no time-advance process is registered |
+| Positive-time interval integration | No | No | No | No | Yes; time-advance processes receive start/end/delta intervals |
+| Run continuation | Repeated run(steps) calls preserve scheduler/process state | Repeated run_until calls preserve queue and clock | Repeated run(until) calls preserve generators and environment | Repeated run_until calls preserve recurring process state | Repeated run_until calls preserve integration grid, event queue and registered processes |
+| Main portability concern | Tick and process registration state | Queue, handles, recurrence and tie-break metadata | Suspended generator continuation is difficult to serialize/translate | Process state plus recurring/event queue state | Integration state, next grid boundary, process state and event queue |
+
+This is a descriptive comparison of the current prototypes and their public APIs, not a ranking. Capability labels are version-specific and should be revisited if a prototype API changes. The common harness deliberately does not emulate unsupported features.
+
+### Interpretation boundaries
+
+- P2/P4/P5 share priority-queue concepts but differ in how recurring work and positive-time advancement are represented.
+- P3's generator model provides the clearest native process suspension and event-waiting semantics, but opaque live generator continuations are a significant obstacle to portable checkpoints.
+- P5 is the only current prototype with explicit positive-duration interval callbacks separated from zero-duration events.
+- P1 is the simplest regular-tick model and provides a useful baseline, but it cannot natively represent off-grid event times or sparse event-only advancement.
+- The fact that all five pass a shared trace scenario does not establish that their internal states can be migrated between schedulers.
+- No performance benchmark, scorecard, weights, thresholds, retention decision or preferred scheduler is introduced here.
