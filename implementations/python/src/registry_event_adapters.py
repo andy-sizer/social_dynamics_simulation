@@ -144,18 +144,20 @@ def adapt_group_registry_events(
             key = "activity" if event.event_type == "PARTY_CREATED" else "reason"
             payload.append((key, event.reason))
 
-        records.append(_record(
-            run_id=run_id,
-            producer_stream_id=producer_stream_id,
-            sequence=event.sequence,
-            event_type_id=event_type_id,
-            producer_operation=event.event_type,
-            tick=event.tick,
-            time_unit=time_unit,
-            entity_refs=tuple(refs),
-            payload=tuple(payload),
-            provenance_kind="unknown",
-        ))
+        records.append(
+            _record(
+                run_id=run_id,
+                producer_stream_id=producer_stream_id,
+                sequence=event.sequence,
+                event_type_id=event_type_id,
+                producer_operation=event.event_type,
+                tick=event.tick,
+                time_unit=time_unit,
+                entity_refs=tuple(refs),
+                payload=tuple(payload),
+                provenance_kind="unknown",
+            )
+        )
 
     return tuple(records)
 
@@ -183,7 +185,9 @@ def adapt_relationship_events(
         previous = event.sequence
         event_type_id = _RELATIONSHIP_EVENT_TYPES.get(event.event_type)
         if event_type_id is None:
-            raise ValueError(f"unsupported relationship event: {event.event_type}")
+            raise ValueError(
+                f"unsupported relationship event: {event.event_type}"
+            )
         episode = episode_by_id.get(event.episode_id)
         if episode is None:
             raise ValueError(f"missing relationship episode: {event.episode_id}")
@@ -194,25 +198,27 @@ def adapt_relationship_events(
         ):
             raise ValueError("relationship event does not match its episode")
 
-        records.append(_record(
-            run_id=run_id,
-            producer_stream_id=producer_stream_id,
-            sequence=event.sequence,
-            event_type_id=event_type_id,
-            producer_operation=event.event_type,
-            tick=event.tick,
-            time_unit=time_unit,
-            entity_refs=(
-                EventEntityReference("individual", episode.source_id),
-                EventEntityReference("individual", episode.target_id),
-            ),
-            payload=(
-                ("episode_id", episode.episode_id),
-                ("relationship_type", episode.relationship_type),
-                ("directed", episode.directed),
-                ("evidence_ref", event.evidence_ref),
-            ),
-            provenance_kind="externally_supplied",
-        ))
+        records.append(
+            _record(
+                run_id=run_id,
+                producer_stream_id=producer_stream_id,
+                sequence=event.sequence,
+                event_type_id=event_type_id,
+                producer_operation=event.event_type,
+                tick=event.tick,
+                time_unit=time_unit,
+                entity_refs=(
+                    EventEntityReference("individual", episode.source_id),
+                    EventEntityReference("individual", episode.target_id),
+                ),
+                payload=(
+                    ("episode_id", episode.episode_id),
+                    ("relationship_type", episode.relationship_type),
+                    ("directed", episode.directed),
+                    ("evidence_ref", event.evidence_ref),
+                ),
+                provenance_kind="externally_supplied",
+            )
+        )
 
     return tuple(records)
