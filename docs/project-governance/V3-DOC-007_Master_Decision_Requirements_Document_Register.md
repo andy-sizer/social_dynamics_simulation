@@ -577,3 +577,24 @@ The study examines:
 The comparison identifies a hybrid pattern as a promising candidate for SDS, not a selected design. It emphasises that event scheduling is not automatically faster; performance depends on the work removed, event density, active population, queue overhead and equivalent process semantics. It also identifies deterministic same-time ordering, event cancellation/invalidation, multi-rate scheduling, independent observation schedules and checkpoint/restart as matters requiring explicit design.
 
 **Status:** Implementation-pattern study completed at an initial level. The user has expressed a preliminary belief that hybrid may ultimately be adopted, but no scheduler has been selected or approved. Deliberation remains the next gate. No code or social mechanism is authorised by this study.
+
+
+## 16.12 Approved five-prototype scheduler experiment — V3.0.2 — 23 December 2026
+
+The user has approved the V3.0.2 scheduler experiment recorded as **V3-ARCH-SCHED-EXP-001** in V3-DEC-REG-001. Five genuine experimental implementations are to be developed and studied in this order:
+
+1. Conventional fixed-step ABM.
+2. MASON-style event scheduler.
+3. SimPy-style process-based discrete-event simulation.
+4. Mesa-style hybrid ABM.
+5. AnyLogic-style engine-level hybrid.
+
+The order is the agreed easiest-to-most-difficult implementation sequence, not an advance ranking of scientific or engineering merit and not a commitment to adopt a framework verbatim.
+
+The prototypes should use common scenario definitions, process descriptions, inputs and comparable outputs through a shared harness where feasible. Their scheduler implementations must remain independently inspectable. Intended process semantics and correctness must be established before performance results are interpreted.
+
+The user explicitly declined to predefine final evaluation criteria at this stage. No weighted scorecard, thresholds or winner are approved. Results and observations are to be collected first, followed by a deliberation on their interpretation and the final evaluation criteria. The eventual outcome may be one or two complementary implementations if evidence supports that choice.
+
+A technical report for both internal use and external readers is a required deliverable. It will describe the implementation approaches, actual prototype designs and assumptions, shared harness and scenarios, evaluation process, results, limitations and the reasoning for the eventual recommendation. It must distinguish planned work from completed work and measured findings from interpretation, and be maintained during the exercise.
+
+**Status:** Workstream and sequence approved; implementation pending. No final scheduler, final evaluation scorecard, substantive social mechanism or historical simulation is approved by this decision.
