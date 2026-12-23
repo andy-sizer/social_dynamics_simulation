@@ -134,3 +134,8 @@ Prototype 4 combines recurring staged ABM process activations with irregular one
 Implementation: `implementations/python/src/hybrid_abm.py`. Contract tests: `implementations/python/tests/test_hybrid_abm.py`. A dedicated CI workflow has been added. CI is queued/in progress at this report update; no passing result is claimed yet. No performance benchmark or comparison with the other prototypes has been conducted.
 
 **PR:** [#55 — V3.0.2 Prototype 4: Mesa-style hybrid ABM scheduler](https://github.com/andy-sizer/social_dynamics_simulation/pull/55), draft and unmerged.
+
+
+### Prototype 4 CI result
+
+GitHub Actions run **51302996892** completed successfully: Ruff lint passed, **9 contract tests passed**, and source/test compilation passed. This is initial automated engineering verification only. No runtime or memory benchmark has yet been performed, and no cross-scheduler comparison or selection is reported.
