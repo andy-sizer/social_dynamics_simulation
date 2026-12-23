@@ -328,3 +328,15 @@ The recorded user requirement V3-REQ-LOG-001 is supported by the following propo
 **H0 qualification:** H0's `CoordinationEventInput` is supplied scenario evidence, not an event generated endogenously by H0. The current event catalogue contract approves no endogenous runtime event type.
 
 The proposals do not select a UI, storage/export format, buffering strategy, scheduler or numerical overhead threshold. Those remain unresolved.
+
+
+## V3-ARCH-LOG-REVIEW-001 — Logging design consistency review
+
+**Recorded:** 23 December 2026  
+**Status:** REVIEW COMPLETED; clarifications are proposed, not accepted implementation decisions.
+
+**Review record:** `docs/architecture/V3_0_2_LOGGING_DESIGN_CONSISTENCY_REVIEW_001.md`.
+
+The review identified and documented six consistency points: separate record class from provenance; add optional recording time; distinguish run-time recording selection from post-run display filters; trace catalogue coverage to a model-process/state-transition inventory; define event multiplicity and duplicate/retry semantics; and avoid implying an approved default recording policy. Corresponding clarifications were appended to the relevant logging proposals and verification plan.
+
+**Governance boundary:** V3-REQ-LOG-001 remains the user's authoritative requirement. The logging architecture, catalogue, time integration, user experience and test plan remain proposals. No runtime event type, model mechanism, implementation, storage/UI technology, scheduler, PR merge or release is approved by this review.
