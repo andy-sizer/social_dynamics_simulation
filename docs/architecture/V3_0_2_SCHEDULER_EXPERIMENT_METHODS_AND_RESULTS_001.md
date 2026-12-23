@@ -172,3 +172,8 @@ GitHub Actions run **51304183179** passed: Ruff lint, **12 contract tests**, and
 ### First executable common scenario — S03
 
 A first adapter now executes S03 (same-time ordering) across all five scheduler implementations. Each schedules three tasks for time zero and produces the common observable order task-a, task-b, task-c. The native mapping differs: fixed-step uses stages, event schedulers use priorities, and the process DES uses insertion order because it has no explicit priority API. Mapping notes are included in results. CI has been expanded to cover both the scenario catalogue and these adapters; the latest run is pending. This is the first shared workload, not yet a broad comparison or performance experiment.
+
+
+### S03 cross-scheduler execution result
+
+GitHub Actions run **51305037049** passed: Ruff lint, **19 combined catalogue and adapter tests**, and compilation. The S03 same-time ordering scenario executed against all five actual prototype implementations and produced the expected common observable trace. The CI workflow checks out each prototype branch independently; the adapters do not duplicate or replace scheduler code. Prototype 1's fixed-step clock ends at boundary time 1 after its tick-0 activation, whereas the other S03 schedulers finish at time 0; this native boundary distinction is retained in each ScenarioRun rather than hidden. This is a correctness/trace result only, not a performance comparison.
