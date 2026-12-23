@@ -87,3 +87,8 @@ GitHub Actions run **51305974417** completed successfully. Ruff lint passed, all
 - **S06 long inactive interval:** adapters for Prototypes 2–5 schedule activity at 0.5 and 1000.0 and compare the resulting trace and final time. Fixed-step is excluded from sparse-event comparison because it activates on every tick. The engine-hybrid prototype skips empty integration boundaries when no time-advance process is registered.
 
 The adapters and tests have been committed. Combined CI is pending; no passing result is claimed yet.
+
+
+## CI verification — S02 through S06 — 23 December 2026
+
+GitHub Actions run **51306373704** completed successfully. Ruff lint passed, all **38 combined catalogue and adapter tests passed**, and source/test compilation passed. S02 and S04 passed across Prototypes 2–5; S03 passed across all five; S05 passed across Prototypes 2, 4 and 5; S06 passed across Prototypes 2–5. Capability exclusions remain explicit. The separate engine-hybrid CI run **51306336726** also passed after the sparse-interval advancement change.
