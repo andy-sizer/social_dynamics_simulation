@@ -14,6 +14,8 @@ on:
     paths:
       - "implementations/python/src/scheduler_experiment.py"
       - "implementations/python/tests/test_scheduler_experiment.py"
+      - "implementations/python/src/scheduler_adapters.py"
+      - "implementations/python/tests/test_scheduler_adapters.py"
       - ".github/workflows/v3-scheduler-common-harness-ci.yml"
 
 permissions:
