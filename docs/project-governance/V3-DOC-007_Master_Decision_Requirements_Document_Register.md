@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.42 (initial event and evidence inventory recorded)  
+**Version:** 0.43 (initial event-log scope and no-arbitrary-order decision recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 22 December 2026  
 **Authority:** Project-level control document for V3  
@@ -888,3 +888,17 @@ The review does not approve an event taxonomy, model mechanism, logging implemen
 | V3-ARCH-EVENT-INVENTORY-001 | `docs/architecture/V3_0_2_INITIAL_EVENT_AND_EVIDENCE_INVENTORY_001.md` | Source-derived inventory for review | Classifies existing V3 Python source records as explicit registry transitions, supplied/observed evidence, derived observations or diagnostics; identifies no endogenous social-process event generator in the reviewed domain modules. |
 
 The inventory is not a final event catalogue and does not approve any runtime event type, scientific mechanism, recording default, UI, storage or implementation.
+
+
+## 2026-12-23 — Initial explicit registry event catalogue and ordering decision
+
+| Document ID | Document | Status | Relationship |
+|---|---|---|---|
+| V3-ARCH-EVENT-CATALOGUE-INITIAL-001 | `docs/architecture/V3_0_2_INITIAL_EXPLICIT_REGISTRY_EVENT_CATALOGUE_PROPOSAL_001.md` | Proposed technical catalogue for the user-approved initial scope | Defines ten explicit group, party and relationship registry transitions, source mappings, typed references, payloads and source limitations. |
+| V3-ARCH-EVENT-SOURCE-AUDIT-001 | `docs/architecture/V3_0_2_PYTHON_SOURCE_SCOPE_AUDIT_FOR_EVENT_CATALOGUE_001.md` | Source audit completed | Reviews all current Python source modules and distinguishes registry transitions from supplied evidence, derived observations, diagnostics and historical V2 tooling. |
+| V3-ARCH-EVENT-ORDER-ID-001 | `docs/architecture/V3_0_2_INITIAL_EVENT_LOG_ORDERING_AND_IDENTITY_CONTRACT_001.md` | Ordering principle confirmed; identity details proposed | Records the user's no-arbitrary-order instruction. Same-tick cross-producer events remain unordered; producer-local sequences remain separate; presentation order is non-semantic. |
+| V3-ARCH-EVENT-IMPLEMENTATION-READINESS-001 | `docs/architecture/V3_0_2_INITIAL_EVENT_LOG_IMPLEMENTATION_READINESS_REVIEW_001.md` | Review completed; implementation gates remain | Records source constraints, event identity and ordering readiness, provenance and payload caveats. |
+| — | `docs/public/V3_0_2_FIRST_EVENT_LOG_EXPLAINED_001.md` | Public explanation | Explains the first event-history scope and distinction between explicit registry changes, supplied evidence and derived/diagnostic records. |
+| V3-GOV-LOG-INITIAL-001 | `docs/project-governance/V3_0_2_EVENT_LOG_INITIAL_SCOPE_APPROVAL_ADDENDUM_001.md` | Governance record | Captures the user's approval of the initial scope direction. |
+
+The user's no-arbitrary-order rule is also recorded as V3-LOG-ORDER-001 in V3-DEC-REG-001. No global sequence, scheduler, storage, UI, recording default or runtime logging implementation is approved. The source audit identified a source/API fidelity issue: `RelationshipEvent` does not carry the episode's `directed` flag, although the related `RelationshipEpisode` does. A future adapter must resolve it from the episode or seek a separate source/API change decision. Party activity is stored in `RegistryEvent.reason`.
