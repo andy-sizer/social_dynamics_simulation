@@ -95,3 +95,24 @@ The job records now expose a consistent pre-step failure pattern: each job has a
 **Interpretation:** the evidence points to a failure before a normal GitHub-hosted runner began executing workflow steps. It does not identify the underlying cause, and it does not establish a code, Ruff, pytest or workflow-command failure. The adapter remains unverified; no tests are claimed to have passed or failed at the test-step level.
 
 PR #59 remains open, draft, mergeable and unmerged. No code changes, merge, tag or release were made in response to these infrastructure-level results. Further adapter integration is paused until actionable runner/annotation diagnostics or an independent execution path is available. The GitHub repository remains the canonical documentation source; the ChatGPT Library copy has not been updated because the prior Library upload attempts produced recurring errors.
+
+
+## Follow-up CI inspection — 24 December 2026
+
+A further inspection of PR #59 head `3bc18aedecf84a276ea63dcffc1428eb31c195ef` found five additional pull-request workflow runs:
+
+| Workflow | Run | Job ID | Result |
+|---|---:|---:|---|
+| Python Code Quality | 51388822654 | 158777694855 | Failure |
+| Python CI | 51388822301 | 158777693584 | Failure |
+| V3 Common Scheduler Scenario Harness CI | 51388822435 | 158777694140 | Failure |
+| V3 Registry Event Adapter CI | 51388822619 | 158777694781 | Failure |
+| V3 Collective Action H0 CI | 51388822343 | 158777694547 | Failure |
+
+All five job records again contain no step records, report `runner_id=0` and an empty runner name, and provide no job log URL. The registry adapter job ran from 17:01:09Z to 17:01:15Z (six seconds). The connector's generic GitHub fetch interface rejects the per-check-run annotations endpoint as unsupported, so the one-annotation payload cannot be inspected through the available connection. The run-level jobs endpoint itself is readable and confirms the empty-step/runner-zero state.
+
+This repeats the pre-step failure signature from the previous attempts. It still does **not** establish the cause, and it is not evidence of a failing test or lint command. The adapter remains unverified and downstream event-log integration remains paused. No source changes, reruns, merges, tags or releases were made during this inspection.
+
+**Action needed to unblock diagnosis:** inspect the failed **V3 Registry Event Adapter CI** check for PR #59 on GitHub and share the annotation/message shown for the failure (a screenshot or copied text is sufficient). The same can be done for one of the other failed checks if the adapter check has no useful annotation. This is the smallest piece of evidence the connected GitHub interface currently cannot retrieve.
+
+PR #59 remains open, draft and unmerged. The repository status document is updated with this inspection; the ChatGPT Library copy remains not updated because previous upload attempts produced recurring errors.
