@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.37 (V3.0.1 scientific conclusion draft added)  
+**Version:** 0.38 (V3.0.2 time-advancement implementation comparison added)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 22 December 2026  
 **Authority:** Project-level control document for V3  
@@ -561,3 +561,19 @@ The review covers multi-level ABM design patterns and reviews; demographic ABM; 
 The report compares fixed-step, event-driven and hybrid time advancement, and distinguishes process time, scheduler time and observation time. It deliberately selects no scheduler and approves no substantive social mechanism. A hybrid scheduler is identified only as a candidate for further deliberation; fixed-step and event-driven approaches remain open.
 
 **Status:** Research steps 1 and 2 completed at an initial comparative level. User deliberation is the next gate. Detailed architecture, scheduler selection and implementation remain pending.
+
+
+## 16.11 Time-advancement implementation comparison — 23 December 2026
+
+The implementation-pattern comparison is recorded in `docs/architecture/V3_0_2_TIME_ADVANCEMENT_IMPLEMENTATION_COMPARISON_001.md` (V3-ARCH-IMPL-REVIEW-001).
+
+The study examines:
+- Mesa's Python ABM model-step/event-queue combination, including priorities, cancellation, event chaining and its own tick-versus-event benchmark;
+- AnyLogic's engine-level time-step/event-step processing and synchronous/asynchronous/mixed agent execution;
+- MASON's recurring and one-off event queue, explicit event ordering and warning about unstable equal-time/equal-order ties;
+- SimPy's generator-based pure discrete-event execution;
+- conventional fixed-step ABM activation patterns.
+
+The comparison identifies a hybrid pattern as a promising candidate for SDS, not a selected design. It emphasises that event scheduling is not automatically faster; performance depends on the work removed, event density, active population, queue overhead and equivalent process semantics. It also identifies deterministic same-time ordering, event cancellation/invalidation, multi-rate scheduling, independent observation schedules and checkpoint/restart as matters requiring explicit design.
+
+**Status:** Implementation-pattern study completed at an initial level. The user has expressed a preliminary belief that hybrid may ultimately be adopted, but no scheduler has been selected or approved. Deliberation remains the next gate. No code or social mechanism is authorised by this study.
