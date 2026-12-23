@@ -226,3 +226,16 @@ The additional adapter tests have been committed, but CI for this latest extensi
 GitHub Actions run **51308303608** completed successfully on the expanded common harness commit `05b55561e398b76085132c6e99c51b24995e99a5`. Ruff lint passed, **58 combined catalogue/adapter tests passed**, and source/test compilation passed. S01 passed across all five prototypes; S02 and S04 passed across Prototypes 2–5; S03 passed across all five; S05 passed across Prototypes 2, 4 and 5; S06 passed across Prototypes 2–5; S07 passed on Prototypes 2 and 3 with native tie-order differences preserved; S08 passed on Prototype 3; and S09 passed on Prototype 5. Unsupported capabilities remain explicitly excluded. These are scenario correctness/trace results, not performance measurements or evidence that the scheduler semantics are interchangeable.
 
 The same PR head also triggered repository-wide workflows. Python CI run **51308303650** failed during test collection because the generic V2/V3 Python job sets `PYTHONPATH=src` and does not load the separate prototype source trees required by `test_scheduler_adapters.py` (`ModuleNotFoundError: engine_hybrid`). Python Code Quality run **51308303698** passed Ruff lint for its existing allow-list but failed formatting checks on the four new scheduler experiment files. These are integration/formatting failures, not failures in the dedicated common-harness run. They must be resolved before treating the PR as fully green. No performance benchmark, evaluation scorecard, thresholds or scheduler winner has been selected.
+
+
+### Repository-wide integration checks and formatting follow-up — 23 December 2026
+
+The first expanded run exposed integration failures in the generic Python CI and Ruff formatting workflow. These were addressed without weakening the dedicated scenario checks: the scheduler adapter/catalogue tests are excluded from the generic V2 coverage job because they require prototype source trees checked out by the dedicated harness workflow; the scheduler source/tests were added to the Python quality allow-list and Ruff-formatted.
+
+Follow-up GitHub Actions results on workflow-adjusted commit `9309320e0a7e79f43129a4a3361fa81901b1ee61`:
+- Python Code Quality run **51310745267** passed Ruff lint and formatting; the formatter changes were committed as `fba8fb66a1ad6e6c4d8ea0e592660d0a14a68df4`.
+- Python CI run **51310745268** passed **497 tests**, with **100.00% line coverage and 100.00% branch coverage** for the existing V2 coverage target. Scheduler adapter tests remain independently exercised in the common harness.
+- Common scheduler harness run **51310745441** passed the expanded suite.
+- H0 CI run **51310745370** passed.
+
+The temporary formatter auto-commit step was removed and the quality workflow restored to read-only strict formatting checks in commit `8e115145810be816a80852247814676713e31e87`. GitHub marked bot-triggered follow-up runs on the formatter commit as `action_required`, so there is no fresh workflow execution on the final workflow-restoration commit. The actual formatted files passed `ruff format --check` in run `51310745267` before being committed. No performance benchmark or scheduler selection has been made.
