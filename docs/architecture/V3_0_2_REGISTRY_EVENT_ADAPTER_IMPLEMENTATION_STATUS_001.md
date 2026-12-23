@@ -1,0 +1,52 @@
+# V3.0.2 Registry Event Adapter — Implementation Status
+
+**Document ID:** V3-ARCH-EVENT-ADAPTER-IMPL-STATUS-001  
+**Date:** 23 December 2026  
+**Branch:** `v3.0.2-scheduler-s10-s14-ci-refresh`  
+**Status:** Initial implementation committed; verification blocked by PR branch state
+
+## Approved provisions
+
+The user approved both adapter provisions on 23 December 2026:
+
+1. The run coordinator supplies `run_id` and a distinct `producer_stream_id` for each registry instance. Adapters do not generate either identifier.
+2. Relationship direction is read from the associated `RelationshipEpisode`; the existing relationship-event source API is unchanged.
+
+The user's no-arbitrary-order rule remains in force: producer-local sequence is preserved, and no cross-stream sequence or chronology is introduced.
+
+## Implementation added
+
+- `implementations/python/src/registry_event_adapters.py`
+  - `adapt_group_registry_events(...)`
+  - `adapt_relationship_events(...)`
+  - immutable structured event records and typed entity references;
+  - composite identity `(run_id, producer_stream_id, producer_sequence)`;
+  - stable event-type IDs for eight group/party transitions and two relationship transitions;
+  - party activity retained from the source registry's `reason` field;
+  - relationship evidence references retained from each relationship event, including end evidence;
+  - relationship direction resolved from the matching episode snapshot;
+  - explicit provenance labels: group/party provenance unknown; relationship provenance externally supplied;
+  - unknown event types, missing episodes, mismatched episode identity and invalid producer sequences rejected.
+- `implementations/python/tests/test_registry_event_adapters.py`
+  - mapping, identity, direction, evidence, purity, immutability, caller context, sequence validation, source consistency and cross-stream non-ordering tests.
+- `.github/workflows/v3-registry-event-adapters-ci.yml`
+  - focused lint, format, pytest and compile checks.
+
+No registry source API or scientific mechanism was changed. No storage, event selection, output UI, logging configuration or scheduler integration was implemented.
+
+## Verification status
+
+The focused workflow was created and triggered as GitHub Actions run **51371192477**. The run reports **failure**. The Python CI, Python Code Quality and other PR workflows triggered at the same head also reported failure. The GitHub connector returned no step summaries or retrievable job logs, so the failing step and cause could not be established from the available results. No test-pass claim is made.
+
+The latest PR #59 inspection reports the PR open and draft, with `mergeable=false`. The branch therefore needs its merge state reconciled with the target before these CI results can be treated as a meaningful code verification. The adapter implementation has not been merged. No release or tag was created.
+
+## Next verification steps
+
+1. Reconcile the PR branch with the current target branch and confirm GitHub reports it mergeable.
+2. Re-run the focused adapter workflow and inspect actual step results.
+3. Resolve any lint, formatting, test or integration defects revealed by the run.
+4. Read back the source and tests, and update the adapter contract and registers with verified results.
+
+## Scope boundary
+
+This is an initial adapter implementation, not a complete user event-log system. It does not imply that registry state changes are endogenous social processes, nor that all significant model events are yet represented.
