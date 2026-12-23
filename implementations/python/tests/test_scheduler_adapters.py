@@ -6,20 +6,20 @@ from scheduler_adapters import (
     expected_cancellation_rescheduling_trace,
     expected_irregular_event_timing_trace,
     expected_long_inactive_interval_trace,
+    expected_mixed_regular_irregular_trace,
     expected_multi_rate_activity_trace,
     expected_positive_time_and_zero_time_trace,
     expected_process_suspension_trace,
     expected_regular_activity_trace,
-    expected_mixed_regular_irregular_trace,
     expected_same_time_ordering_trace,
     run_cancellation_rescheduling,
     run_irregular_event_timing,
     run_long_inactive_interval,
+    run_mixed_regular_irregular,
     run_multi_rate_activity,
     run_positive_time_and_zero_time_events,
     run_process_suspension_and_event_waiting,
     run_regular_activity,
-    run_mixed_regular_irregular,
     run_same_time_ordering,
 )
 from scheduler_experiment import SCHEDULER_PROFILES, assert_trace_equal
@@ -146,7 +146,7 @@ def test_process_suspension_and_event_waiting_scenario_matches_expected_trace():
     "scheduler_id", ["fixed_step", "mason_event", "mesa_hybrid"]
 )
 def test_process_suspension_scenario_rejects_unsupported_schedulers(scheduler_id):
-    from scheduler_experiment import Capability, SCENARIOS, SCHEDULER_PROFILES
+    from scheduler_experiment import SCENARIOS, SCHEDULER_PROFILES
 
     scenario = next(item for item in SCENARIOS if item.scenario_id == "S08")
     profile = next(
