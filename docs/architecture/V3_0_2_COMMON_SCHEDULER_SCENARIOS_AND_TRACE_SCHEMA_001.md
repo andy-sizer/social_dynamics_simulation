@@ -48,3 +48,10 @@ This is a harness foundation only. Scenario adapters, executable shared workload
 ## CI verification — 23 December 2026
 
 GitHub Actions run **51304183179** completed successfully. Ruff lint passed, all **12 harness contract tests passed**, and source/test compilation passed. This verifies the catalogue and trace foundation only; adapters and executable shared workloads remain outstanding.
+
+
+## First executable scenario — S03 same-time ordering
+
+A first native adapter has been added in implementations/python/src/scheduler_adapters.py. It runs S03 through all five prototypes and records the same observable trace: task-a, task-b, task-c, all at time zero. The adapter preserves the native mapping: fixed-step uses stage order with reverse registration; event schedulers use priority with reverse insertion; the process DES uses process creation order because it has no explicit priority interface. Each result carries a mapping note so the common trace is not mistaken for identical internal semantics.
+
+The S03 tests are in implementations/python/tests/test_scheduler_adapters.py. CI has been expanded to run both the catalogue tests and the executable adapters. The current CI run is pending; no passing result is claimed yet.
