@@ -136,3 +136,12 @@ At the user's request, a separate minimal workflow was added at `.github/workflo
 The workflow file was committed as **`d08993afcac320ffb5411376b0cab35883cc9b9d`**. Immediate queries of GitHub Actions runs for that commit returned no runs for either `push` or `pull_request`. Therefore the diagnostic workflow is committed, but **its execution has not yet been observed**; no pass/fail conclusion is possible. The next step is to check whether GitHub creates the push-triggered run, or dispatch it manually if the connected GitHub actions interface exposes that operation.
 
 This diagnostic does not modify the common scheduler harness workflow or adapter implementation. PR #59 remains open, draft and unmerged. No merge, tag or release was made.
+
+
+## Minimal runner-startup diagnostic result — 24 December 2026
+
+The push trigger did create **V3 Runner Startup Diagnostic** run **51397964202** for commit `d08993afcac320ffb5411376b0cab35883cc9b9d`. GitHub reports the run as **completed / failure**. Its only job, `runner-startup` (job **158809468725**), also reports failure, but the jobs endpoint returns `steps=null` and no job log URL. Thus neither the checkout step nor the success-marker/Python-version step is reported as having run.
+
+This is a useful isolation result: the minimal workflow, containing only a hosted-runner job, one standard repository checkout, and a trivial shell command, fails with the same no-step/no-log signature as the larger workflows. The evidence therefore shifts the likely fault away from the common-harness workflow commands and project-specific dependency/prototype checkout steps, toward a GitHub Actions workflow/job startup or runner-provisioning problem affecting this repository. The exact GitHub-side cause remains unconfirmed; no failing command or YAML line can be identified from the available job record.
+
+The diagnostic workflow itself is committed and read back successfully. PR #59 remains open, draft, mergeable and unmerged at the latest inspection. No adapter or scheduler source was changed, and no merge, tag or release was made. The adapter remains unverified because no test step has executed.
