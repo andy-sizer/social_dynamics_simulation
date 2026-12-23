@@ -120,3 +120,17 @@ The first runtime event catalogue will be developed from approved model mechanis
 ## 10. Governance
 
 This document proposes a catalogue contract. It does not approve an event taxonomy, new model mechanism, runtime event type, storage format, UI or implementation. V3-REQ-LOG-001 remains the user requirement; V3-ARCH-LOG-001 remains a proposed architecture and acceptance framework.
+
+ 
+## 11. Clarification from cross-document consistency review — 23 December 2026
+
+The catalogue distinguishes **record class** from **provenance**. They answer different questions and must not be collapsed into one field:
+
+- `record_class`: occurrence, state_transition, input_evidence, derived_observation, or diagnostic (as applicable).
+- `provenance_kind`: model_generated, scenario_supplied, externally_specified, observed, inferred, or derived_from_model_state (as applicable).
+
+A derived observation is not a historical occurrence merely because it is stored in the same output stream. A diagnostic is not a simulation event. The user interface may present related record classes together only while keeping their labels and meanings explicit.
+
+Catalogue coverage must be checked against a maintained inventory of model processes and significant state-transition boundaries, not only against producer declarations. Otherwise an omitted producer could make an incomplete catalogue appear complete. Each relevant process/boundary should be mapped to its applicable catalogue entries or explicitly recorded as producing no catalogue-eligible event. Review of this mapping is required when a significant model mechanism is added or changed.
+
+For event multiplicity, each catalogue entry must define whether one occurrence produces one record, multiple participant-specific records, or a grouped record. Where duplicate delivery/retry is possible, record identity and idempotency expectations must be specified. This is a semantic contract, not a selected storage implementation.
