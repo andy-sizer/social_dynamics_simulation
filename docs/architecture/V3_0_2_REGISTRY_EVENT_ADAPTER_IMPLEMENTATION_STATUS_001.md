@@ -50,3 +50,12 @@ The latest PR #59 inspection reports the PR open and draft, with `mergeable=fals
 ## Scope boundary
 
 This is an initial adapter implementation, not a complete user event-log system. It does not imply that registry state changes are endogenous social processes, nor that all significant model events are yet represented.
+
+
+## Follow-up verification work — 23 December 2026
+
+Static review identified that the initial adapter source and tests were not formatted to the repository's Ruff formatter. Both files have now been reformatted, and the new adapter source/test paths have been added to the explicit allow-list in `.github/workflows/python-quality.yml`. The implementation semantics were not intentionally changed by this formatting pass.
+
+The branch comparison against `v3.0.1` reports **218 commits ahead and 0 behind**. PR #59 currently reports `mergeable=true`. The GitHub Actions API has not yet returned workflow runs for the latest head `0f064a5a1ea6bf1f09e936e48679c8f1c6f93482`; combined status is empty. The earlier failures remain unexplained because job logs are unavailable. No fresh passing result is claimed.
+
+The next verification gate remains a fresh focused adapter CI run, followed by the existing Python CI and quality workflows. If the workflows do not trigger on the latest commits, a repository-level Actions trigger/permissions issue must be investigated separately from adapter correctness.
