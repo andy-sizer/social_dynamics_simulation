@@ -177,3 +177,8 @@ A first adapter now executes S03 (same-time ordering) across all five scheduler 
 ### S03 cross-scheduler execution result
 
 GitHub Actions run **51305037049** passed: Ruff lint, **19 combined catalogue and adapter tests**, and compilation. The S03 same-time ordering scenario executed against all five actual prototype implementations and produced the expected common observable trace. The CI workflow checks out each prototype branch independently; the adapters do not duplicate or replace scheduler code. Prototype 1's fixed-step clock ends at boundary time 1 after its tick-0 activation, whereas the other S03 schedulers finish at time 0; this native boundary distinction is retained in each ScenarioRun rather than hidden. This is a correctness/trace result only, not a performance comparison.
+
+
+### S02 irregular-event execution added
+
+A second executable shared workload now exercises irregular event times 0.5, 1.75 and 2.0 through Prototypes 2–5. The process DES uses generator timeouts; the other three use native event scheduling. The fixed-step prototype is excluded rather than given a polling or quantisation workaround. The adapters compare the common observable event trace and final time while retaining scheduler-specific mapping notes. Combined CI is pending at this report update; no S02 passing result is claimed yet.
