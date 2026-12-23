@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.40 (logging catalogue, time integration, user experience and verification proposals recorded)  
+**Version:** 0.41 (logging design consistency review and clarifications recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 22 December 2026  
 **Authority:** Project-level control document for V3  
@@ -870,3 +870,12 @@ No implementation, scheduler, storage format, buffering policy, UI or numeric pe
 | — | `docs/public/V3_0_2_USER_EVENT_LOG_EXPERIENCE_PROPOSAL_001.md` | Public-facing concept | Proposes recording presets, filters, user views and provenance/incomplete-log visibility. |
 
 The records are linked to V3-REQ-LOG-001 and V3-ARCH-LOG-001. No implementation, UI, storage, buffering, scheduler or numeric overhead target is approved. The H0 explicit-input boundary is documented in the event catalogue contract.
+
+
+## 2026-12-23 — Logging design consistency review
+
+| Document ID | Document | Status | Relationship |
+|---|---|---|---|
+| V3-ARCH-LOG-REVIEW-001 | `docs/architecture/V3_0_2_LOGGING_DESIGN_CONSISTENCY_REVIEW_001.md` | Completed cross-document review; clarifications remain proposed | Records six consistency findings and clarifies record class versus provenance, recording selection versus display filters, catalogue coverage traceability, event multiplicity, recording time and the unresolved default. |
+
+The review does not approve an event taxonomy, model mechanism, logging implementation, storage, buffering, UI, scheduler or numerical overhead threshold. The Git repository remains the canonical controlled V3 documentation source; the Library copy is not independently edited.
