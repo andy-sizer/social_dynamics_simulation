@@ -76,7 +76,9 @@ def test_mixed_scenario_rejects_fixed_step_for_irregular_event_times():
         run_mixed_regular_irregular("fixed_step")
 
 
-@pytest.mark.parametrize("scheduler_id", ["mason_event", "mesa_hybrid", "engine_hybrid"])
+@pytest.mark.parametrize(
+    "scheduler_id", ["mason_event", "mesa_hybrid", "engine_hybrid"]
+)
 def test_cancellation_and_rescheduling_scenario_matches_expected_trace(scheduler_id):
     result = run_cancellation_rescheduling(scheduler_id)
     assert result.scenario_id == "S05"
@@ -105,7 +107,6 @@ def test_sparse_interval_scenario_rejects_fixed_step():
         run_long_inactive_interval("fixed_step")
 
 
-
 @pytest.mark.parametrize(
     "scheduler_id",
     ["fixed_step", "mason_event", "simpy_process", "mesa_hybrid", "engine_hybrid"],
@@ -122,9 +123,7 @@ def test_regular_activity_scenario_matches_expected_trace(scheduler_id):
 def test_multiple_activity_rates_scenario_matches_native_expected_trace(scheduler_id):
     result = run_multi_rate_activity(scheduler_id)
     assert result.scenario_id == "S07"
-    assert_trace_equal(
-        expected_multi_rate_activity_trace(scheduler_id), result.trace
-    )
+    assert_trace_equal(expected_multi_rate_activity_trace(scheduler_id), result.trace)
     assert result.final_time == 4
     assert result.mapping_note
 

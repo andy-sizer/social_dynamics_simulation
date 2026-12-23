@@ -1,4 +1,5 @@
 """Common scenario catalogue and trace schema for the V3.0.2 scheduler study."""
+
 from __future__ import annotations
 
 import math
@@ -64,7 +65,9 @@ class TraceRecorder:
     def __init__(self) -> None:
         self._records: list[TraceRecord] = []
 
-    def record(self, time: Time, kind: str, name: str, **payload: Scalar) -> TraceRecord:
+    def record(
+        self, time: Time, kind: str, name: str, **payload: Scalar
+    ) -> TraceRecord:
         self._validate_time(time)
         if not isinstance(kind, str) or not kind.strip():
             raise ValueError("trace kind must be a non-empty string")
@@ -103,104 +106,134 @@ SCHEDULER_PROFILES: tuple[SchedulerProfile, ...] = (
     SchedulerProfile(
         "mason_event",
         "Priority-queue discrete-event scheduler.",
-        frozenset({
-            Capability.PERIODIC_ACTIVITY, Capability.IRREGULAR_TIME_EVENTS,
-            Capability.DETERMINISTIC_ORDER, Capability.CANCELLATION,
-            Capability.RESCHEDULING, Capability.SPARSE_TIME_ADVANCE,
-            Capability.MULTI_RATE_ACTIVITY,
-        }),
+        frozenset(
+            {
+                Capability.PERIODIC_ACTIVITY,
+                Capability.IRREGULAR_TIME_EVENTS,
+                Capability.DETERMINISTIC_ORDER,
+                Capability.CANCELLATION,
+                Capability.RESCHEDULING,
+                Capability.SPARSE_TIME_ADVANCE,
+                Capability.MULTI_RATE_ACTIVITY,
+            }
+        ),
     ),
     SchedulerProfile(
         "simpy_process",
         "Generator-process discrete-event environment.",
-        frozenset({
-            Capability.PERIODIC_ACTIVITY, Capability.IRREGULAR_TIME_EVENTS,
-            Capability.DETERMINISTIC_ORDER, Capability.SPARSE_TIME_ADVANCE,
-            Capability.MULTI_RATE_ACTIVITY, Capability.PROCESS_SUSPENSION,
-            Capability.EVENT_WAITING,
-        }),
+        frozenset(
+            {
+                Capability.PERIODIC_ACTIVITY,
+                Capability.IRREGULAR_TIME_EVENTS,
+                Capability.DETERMINISTIC_ORDER,
+                Capability.SPARSE_TIME_ADVANCE,
+                Capability.MULTI_RATE_ACTIVITY,
+                Capability.PROCESS_SUSPENSION,
+                Capability.EVENT_WAITING,
+            }
+        ),
     ),
     SchedulerProfile(
         "mesa_hybrid",
         "Recurring staged ABM activations combined with irregular events.",
-        frozenset({
-            Capability.PERIODIC_ACTIVITY, Capability.IRREGULAR_TIME_EVENTS,
-            Capability.DETERMINISTIC_ORDER, Capability.CANCELLATION,
-            Capability.RESCHEDULING, Capability.SPARSE_TIME_ADVANCE,
-        }),
+        frozenset(
+            {
+                Capability.PERIODIC_ACTIVITY,
+                Capability.IRREGULAR_TIME_EVENTS,
+                Capability.DETERMINISTIC_ORDER,
+                Capability.CANCELLATION,
+                Capability.RESCHEDULING,
+                Capability.SPARSE_TIME_ADVANCE,
+            }
+        ),
     ),
     SchedulerProfile(
         "engine_hybrid",
         "Positive-duration time advancement plus zero-duration events.",
-        frozenset({
-            Capability.PERIODIC_ACTIVITY, Capability.IRREGULAR_TIME_EVENTS,
-            Capability.DETERMINISTIC_ORDER, Capability.CANCELLATION,
-            Capability.RESCHEDULING, Capability.SPARSE_TIME_ADVANCE,
-            Capability.TIME_ADVANCE_INTERVALS, Capability.ZERO_DURATION_EVENTS,
-        }),
+        frozenset(
+            {
+                Capability.PERIODIC_ACTIVITY,
+                Capability.IRREGULAR_TIME_EVENTS,
+                Capability.DETERMINISTIC_ORDER,
+                Capability.CANCELLATION,
+                Capability.RESCHEDULING,
+                Capability.SPARSE_TIME_ADVANCE,
+                Capability.TIME_ADVANCE_INTERVALS,
+                Capability.ZERO_DURATION_EVENTS,
+            }
+        ),
     ),
 )
 
 
 SCENARIOS: tuple[ScenarioDefinition, ...] = (
     ScenarioDefinition(
-        "S01", "Regular activity",
+        "S01",
+        "Regular activity",
         "Exercise periodic or regularly recurring work without irregular events.",
         frozenset({Capability.PERIODIC_ACTIVITY, Capability.DETERMINISTIC_ORDER}),
         ("activation times", "activation order", "final model time"),
         "All five can express periodic activity, but their native representations differ; adapters must document the mapping.",
     ),
     ScenarioDefinition(
-        "S02", "Irregular event timing",
+        "S02",
+        "Irregular event timing",
         "Exercise one-off activity at non-uniform model times.",
         frozenset({Capability.IRREGULAR_TIME_EVENTS}),
         ("event times", "event order", "final model time"),
         "Not applicable to fixed-step without quantising event times; do not emulate by polling each tick.",
     ),
     ScenarioDefinition(
-        "S03", "Same-time ordering",
+        "S03",
+        "Same-time ordering",
         "Exercise multiple activities due at the same model time.",
         frozenset({Capability.DETERMINISTIC_ORDER}),
         ("same-time execution order", "repeatability"),
         "Compare only after recording each scheduler's native tie-breaking rule and mapping ordering inputs.",
     ),
     ScenarioDefinition(
-        "S04", "Mixed regular and irregular activity",
+        "S04",
+        "Mixed regular and irregular activity",
         "Combine recurring activity with irregular events.",
         frozenset({Capability.PERIODIC_ACTIVITY, Capability.IRREGULAR_TIME_EVENTS}),
         ("combined event trace", "interleaving", "final model time"),
         "Fixed-step is excluded for non-grid event times; integer-grid variants may be documented separately.",
     ),
     ScenarioDefinition(
-        "S05", "Cancellation and rescheduling",
+        "S05",
+        "Cancellation and rescheduling",
         "Cancel or move a pending event before it executes.",
         frozenset({Capability.CANCELLATION, Capability.RESCHEDULING}),
         ("executed events", "cancelled events", "rescheduled event time"),
         "Not natively supported by Prototypes 1 and 3; do not simulate cancellation with flags in the common harness.",
     ),
     ScenarioDefinition(
-        "S06", "Long inactive interval",
+        "S06",
+        "Long inactive interval",
         "Advance across a long period with no scheduled activity, then resume.",
         frozenset({Capability.SPARSE_TIME_ADVANCE}),
         ("clock progression", "number of activations", "wake-up time"),
         "Fixed-step is excluded from sparse-event efficiency comparison because it deliberately activates on each tick.",
     ),
     ScenarioDefinition(
-        "S07", "Multiple activity rates",
+        "S07",
+        "Multiple activity rates",
         "Run independent recurring processes with different intervals.",
         frozenset({Capability.MULTI_RATE_ACTIVITY}),
         ("each process's activation times", "interleaving", "final model time"),
         "Native multi-rate support differs; report workarounds separately from native support.",
     ),
     ScenarioDefinition(
-        "S08", "Process suspension and event waiting",
+        "S08",
+        "Process suspension and event waiting",
         "Suspend a process and resume it when a timeout or event occurs.",
         frozenset({Capability.PROCESS_SUSPENSION, Capability.EVENT_WAITING}),
         ("suspension time", "resume time", "value delivered"),
         "Specific to the process-based prototype in this initial set; this is a capability study.",
     ),
     ScenarioDefinition(
-        "S09", "Positive-time advancement and zero-time events",
+        "S09",
+        "Positive-time advancement and zero-time events",
         "Advance time-dependent state over intervals and execute discrete events at exact times.",
         frozenset({Capability.TIME_ADVANCE_INTERVALS, Capability.ZERO_DURATION_EVENTS}),
         ("advance intervals", "event times", "boundary ordering"),
@@ -212,11 +245,15 @@ SCENARIOS: tuple[ScenarioDefinition, ...] = (
 def scenario_applicability(
     profile: SchedulerProfile, scenario: ScenarioDefinition
 ) -> Applicability:
-    missing = tuple(sorted(
-        scenario.required_capabilities - profile.capabilities,
-        key=lambda capability: capability.value,
-    ))
-    return Applicability(profile.scheduler_id, scenario.scenario_id, not missing, missing)
+    missing = tuple(
+        sorted(
+            scenario.required_capabilities - profile.capabilities,
+            key=lambda capability: capability.value,
+        )
+    )
+    return Applicability(
+        profile.scheduler_id, scenario.scenario_id, not missing, missing
+    )
 
 
 def applicability_matrix() -> tuple[Applicability, ...]:

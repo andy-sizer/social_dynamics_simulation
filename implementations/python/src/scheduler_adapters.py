@@ -28,6 +28,7 @@ def run_same_time_ordering(scheduler_id: str) -> ScenarioRun:
     ordered_tasks = (("task-a", 1), ("task-b", 2), ("task-c", 3))
 
     if scheduler_id == "fixed_step":
+
         class Process:
             def __init__(self, name: str, stage: int) -> None:
                 self.name = name
@@ -47,9 +48,11 @@ def run_same_time_ordering(scheduler_id: str) -> ScenarioRun:
         scheduler = EventScheduler()
         for name, priority in reversed(ordered_tasks):
             scheduler.schedule_at(
-                0, lambda handle, time, task=name: recorder.record(
+                0,
+                lambda handle, time, task=name: recorder.record(
                     time, "activation", task
-                ), priority=priority
+                ),
+                priority=priority,
             )
         scheduler.run_until(0)
         final_time = scheduler.now
@@ -58,10 +61,12 @@ def run_same_time_ordering(scheduler_id: str) -> ScenarioRun:
     elif scheduler_id == "simpy_process":
         scheduler = Environment()
         for name, _ in ordered_tasks:
+
             def process(task: str = name):
                 recorder.record(scheduler.now, "activation", task)
                 if False:
                     yield scheduler.timeout(0)
+
             scheduler.process(process())
         scheduler.run(until=0)
         final_time = scheduler.now
@@ -71,9 +76,11 @@ def run_same_time_ordering(scheduler_id: str) -> ScenarioRun:
         scheduler = HybridABM()
         for name, priority in reversed(ordered_tasks):
             scheduler.schedule_at(
-                0, lambda handle, time, task=name: recorder.record(
+                0,
+                lambda handle, time, task=name: recorder.record(
                     time, "activation", task
-                ), priority=priority
+                ),
+                priority=priority,
             )
         scheduler.run_until(0)
         final_time = scheduler.now
@@ -83,9 +90,11 @@ def run_same_time_ordering(scheduler_id: str) -> ScenarioRun:
         scheduler = EngineHybrid()
         for name, priority in reversed(ordered_tasks):
             scheduler.schedule_at(
-                0, lambda handle, time, task=name: recorder.record(
+                0,
+                lambda handle, time, task=name: recorder.record(
                     time, "activation", task
-                ), priority=priority
+                ),
+                priority=priority,
             )
         scheduler.run_until(0)
         final_time = scheduler.now
@@ -94,9 +103,7 @@ def run_same_time_ordering(scheduler_id: str) -> ScenarioRun:
     else:
         raise ValueError(f"unknown scheduler id: {scheduler_id}")
 
-    return ScenarioRun(
-        scheduler_id, "S03", final_time, recorder.snapshot(), note
-    )
+    return ScenarioRun(scheduler_id, "S03", final_time, recorder.snapshot(), note)
 
 
 def expected_same_time_ordering_trace() -> tuple[TraceRecord, ...]:
@@ -115,9 +122,8 @@ def run_irregular_event_timing(scheduler_id: str) -> ScenarioRun:
         scheduler = EventScheduler()
         for name, time in events:
             scheduler.schedule_at(
-                time, lambda handle, tick, task=name: recorder.record(
-                    tick, "event", task
-                )
+                time,
+                lambda handle, tick, task=name: recorder.record(tick, "event", task),
             )
         scheduler.run_until(2.0)
         final_time = scheduler.now
@@ -142,9 +148,8 @@ def run_irregular_event_timing(scheduler_id: str) -> ScenarioRun:
         scheduler = HybridABM()
         for name, time in events:
             scheduler.schedule_at(
-                time, lambda handle, tick, task=name: recorder.record(
-                    tick, "event", task
-                )
+                time,
+                lambda handle, tick, task=name: recorder.record(tick, "event", task),
             )
         scheduler.run_until(2.0)
         final_time = scheduler.now
@@ -154,9 +159,8 @@ def run_irregular_event_timing(scheduler_id: str) -> ScenarioRun:
         scheduler = EngineHybrid()
         for name, time in events:
             scheduler.schedule_at(
-                time, lambda handle, tick, task=name: recorder.record(
-                    tick, "event", task
-                )
+                time,
+                lambda handle, tick, task=name: recorder.record(tick, "event", task),
             )
         scheduler.run_until(2.0)
         final_time = scheduler.now
@@ -167,9 +171,7 @@ def run_irregular_event_timing(scheduler_id: str) -> ScenarioRun:
             f"scheduler does not support native irregular event timing: {scheduler_id}"
         )
 
-    return ScenarioRun(
-        scheduler_id, "S02", final_time, recorder.snapshot(), note
-    )
+    return ScenarioRun(scheduler_id, "S02", final_time, recorder.snapshot(), note)
 
 
 def expected_irregular_event_timing_trace() -> tuple[TraceRecord, ...]:
@@ -186,14 +188,14 @@ def run_mixed_regular_irregular(scheduler_id: str) -> ScenarioRun:
     if scheduler_id == "mason_event":
         scheduler = EventScheduler()
         scheduler.schedule_every(
-            1, lambda handle, time: recorder.record(time, "regular", "periodic"),
+            1,
+            lambda handle, time: recorder.record(time, "regular", "periodic"),
             start_time=0,
         )
         for name, time in (("event-a", 0.5), ("event-b", 1.5)):
             scheduler.schedule_at(
-                time, lambda handle, tick, task=name: recorder.record(
-                    tick, "event", task
-                )
+                time,
+                lambda handle, tick, task=name: recorder.record(tick, "event", task),
             )
         scheduler.run_until(1.5)
         final_time = scheduler.now
@@ -221,6 +223,7 @@ def run_mixed_regular_irregular(scheduler_id: str) -> ScenarioRun:
 
     elif scheduler_id == "mesa_hybrid":
         scheduler = HybridABM()
+
         class RegularProcess:
             name = "periodic"
             stage = 0
@@ -231,9 +234,8 @@ def run_mixed_regular_irregular(scheduler_id: str) -> ScenarioRun:
         scheduler.register(RegularProcess())
         for name, time in (("event-a", 0.5), ("event-b", 1.5)):
             scheduler.schedule_at(
-                time, lambda handle, tick, task=name: recorder.record(
-                    tick, "event", task
-                )
+                time,
+                lambda handle, tick, task=name: recorder.record(tick, "event", task),
             )
         scheduler.run_until(1.5)
         final_time = scheduler.now
@@ -253,9 +255,8 @@ def run_mixed_regular_irregular(scheduler_id: str) -> ScenarioRun:
         scheduler.register(TimeProcess())
         for name, time in (("event-a", 0.5), ("event-b", 1.5)):
             scheduler.schedule_at(
-                time, lambda handle, tick, task=name: recorder.record(
-                    tick, "event", task
-                )
+                time,
+                lambda handle, tick, task=name: recorder.record(tick, "event", task),
             )
         scheduler.run_until(1.5)
         final_time = scheduler.now
@@ -266,9 +267,7 @@ def run_mixed_regular_irregular(scheduler_id: str) -> ScenarioRun:
             f"scheduler does not support native mixed regular/irregular activity: {scheduler_id}"
         )
 
-    return ScenarioRun(
-        scheduler_id, "S04", final_time, recorder.snapshot(), note
-    )
+    return ScenarioRun(scheduler_id, "S04", final_time, recorder.snapshot(), note)
 
 
 def expected_mixed_regular_irregular_trace() -> tuple[TraceRecord, ...]:
@@ -380,9 +379,7 @@ def run_long_inactive_interval(scheduler_id: str) -> ScenarioRun:
             f"scheduler does not support sparse event advancement: {scheduler_id}"
         )
 
-    return ScenarioRun(
-        scheduler_id, "S06", final_time, recorder.snapshot(), note
-    )
+    return ScenarioRun(scheduler_id, "S06", final_time, recorder.snapshot(), note)
 
 
 def expected_long_inactive_interval_trace() -> tuple[TraceRecord, ...]:
@@ -396,6 +393,7 @@ def run_regular_activity(scheduler_id: str) -> ScenarioRun:
     """Run S01 as three periodic observations using each native API."""
     recorder = TraceRecorder()
     if scheduler_id == "fixed_step":
+
         class Process:
             name = "periodic"
             stage = 0
@@ -412,7 +410,8 @@ def run_regular_activity(scheduler_id: str) -> ScenarioRun:
     elif scheduler_id == "mason_event":
         scheduler = EventScheduler()
         scheduler.schedule_every(
-            1, lambda handle, time: recorder.record(time, "regular", "periodic"),
+            1,
+            lambda handle, time: recorder.record(time, "regular", "periodic"),
             start_time=0,
         )
         scheduler.run_until(2)
@@ -464,9 +463,7 @@ def run_regular_activity(scheduler_id: str) -> ScenarioRun:
     else:
         raise ValueError(f"unknown scheduler id: {scheduler_id}")
 
-    return ScenarioRun(
-        scheduler_id, "S01", final_time, recorder.snapshot(), note
-    )
+    return ScenarioRun(scheduler_id, "S01", final_time, recorder.snapshot(), note)
 
 
 def expected_regular_activity_trace() -> tuple[TraceRecord, ...]:
@@ -523,9 +520,7 @@ def run_multi_rate_activity(scheduler_id: str) -> ScenarioRun:
             f"scheduler does not support native multiple activity rates: {scheduler_id}"
         )
 
-    return ScenarioRun(
-        scheduler_id, "S07", final_time, recorder.snapshot(), note
-    )
+    return ScenarioRun(scheduler_id, "S07", final_time, recorder.snapshot(), note)
 
 
 def expected_multi_rate_activity_trace(
@@ -533,15 +528,25 @@ def expected_multi_rate_activity_trace(
 ) -> tuple[TraceRecord, ...]:
     if scheduler_id == "mason_event":
         observations = (
-            (0, "fast"), (0, "slow"), (1, "fast"),
-            (2, "fast"), (2, "slow"), (3, "fast"),
-            (4, "fast"), (4, "slow"),
+            (0, "fast"),
+            (0, "slow"),
+            (1, "fast"),
+            (2, "fast"),
+            (2, "slow"),
+            (3, "fast"),
+            (4, "fast"),
+            (4, "slow"),
         )
     elif scheduler_id == "simpy_process":
         observations = (
-            (0, "fast"), (0, "slow"), (1, "fast"),
-            (2, "slow"), (2, "fast"), (3, "fast"),
-            (4, "slow"), (4, "fast"),
+            (0, "fast"),
+            (0, "slow"),
+            (1, "fast"),
+            (2, "slow"),
+            (2, "fast"),
+            (3, "fast"),
+            (4, "slow"),
+            (4, "fast"),
         )
     else:
         raise ValueError(f"no multi-rate expected trace for: {scheduler_id}")
@@ -606,9 +611,7 @@ def run_positive_time_and_zero_time_events() -> ScenarioRun:
     for name, time in (("midpoint", 0.5), ("boundary", 1.0)):
         scheduler.schedule_at(
             time,
-            lambda handle, current, task=name: recorder.record(
-                current, "event", task
-            ),
+            lambda handle, current, task=name: recorder.record(current, "event", task),
         )
     scheduler.run_until(1.5)
     return ScenarioRun(

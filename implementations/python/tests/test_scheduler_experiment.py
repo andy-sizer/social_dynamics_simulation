@@ -24,7 +24,8 @@ def test_applicability_matrix_is_complete_and_explicit():
     matrix = applicability_matrix()
     assert len(matrix) == len(SCENARIOS) * len(SCHEDULER_PROFILES)
     fixed_sparse = next(
-        item for item in matrix
+        item
+        for item in matrix
         if item.scheduler_id == "fixed_step" and item.scenario_id == "S06"
     )
     assert fixed_sparse.applicable is False
@@ -33,8 +34,12 @@ def test_applicability_matrix_is_complete_and_explicit():
 
 def test_cancellation_scenario_excludes_fixed_step_and_process_des():
     scenario = next(item for item in SCENARIOS if item.scenario_id == "S05")
-    fixed = next(item for item in SCHEDULER_PROFILES if item.scheduler_id == "fixed_step")
-    process = next(item for item in SCHEDULER_PROFILES if item.scheduler_id == "simpy_process")
+    fixed = next(
+        item for item in SCHEDULER_PROFILES if item.scheduler_id == "fixed_step"
+    )
+    process = next(
+        item for item in SCHEDULER_PROFILES if item.scheduler_id == "simpy_process"
+    )
     assert not scenario_applicability(fixed, scenario).applicable
     assert not scenario_applicability(process, scenario).applicable
 
@@ -87,7 +92,10 @@ def test_assert_trace_equal_reports_length_difference():
     with pytest.raises(AssertionError, match="lengths differ"):
         assert_trace_equal(expected, other.snapshot())
 
+
 def test_irregular_event_scenario_excludes_fixed_step_without_time_quantisation():
     scenario = next(item for item in SCENARIOS if item.scenario_id == "S02")
-    fixed = next(item for item in SCHEDULER_PROFILES if item.scheduler_id == "fixed_step")
+    fixed = next(
+        item for item in SCHEDULER_PROFILES if item.scheduler_id == "fixed_step"
+    )
     assert not scenario_applicability(fixed, scenario).applicable
