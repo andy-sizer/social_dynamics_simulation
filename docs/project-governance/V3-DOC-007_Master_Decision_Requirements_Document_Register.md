@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.38 (V3.0.2 time-advancement implementation comparison added)  
+**Version:** 0.39 (S10/S14 scheduler correctness follow-up recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 22 December 2026  
 **Authority:** Project-level control document for V3  
@@ -706,3 +706,16 @@ The temporary formatter auto-commit workflow was subsequently removed and strict
 ## 16.21 Fresh full PR CI verification — 23 December 2026
 
 Fresh GitHub Actions checks are all green on current PR #57 head `cf134e1af67a28bafd9a6f1dd43682c7c69b84b2`: common scheduler harness run `51311547728` — 58 passed; H0 contract run `51311547749` — 75 passed (95.35% coverage against its configured threshold); general Python CI run `51311547801` — 497 passed, 100.00% line and branch coverage for the existing V2 target; Python Code Quality run `51311547890` — Ruff lint and strict format check passed. The prior adapter import/test collection failure and scheduler Ruff formatting failure are resolved. The previous `action_required` status is superseded by successful runs on the current head. PR #57 remains draft/unmerged. No scheduler performance comparison or selection has occurred.
+
+
+## 16.22 S10 and S14 scheduler correctness follow-up — 23 December 2026
+
+Following review of the S01–S09 semantic coverage and the user's explicit approval, two additional correctness scenarios are being implemented before performance benchmarking.
+
+- **S10 — Equal-priority/equal-stage tie-breaking:** all five scheduler prototypes are tested with equal priority/stage values and deliberately reversed registration/insertion order. Native secondary ordering is observed and preserved, not normalised.
+- **S14 — Split run-horizon continuity:** all five prototypes are tested using one uninterrupted run to horizon 5 and two adjacent runs [0, 2] then [2, 5]. Observable trace, final time and accumulated state are compared. P5 internal interval segmentation is not compared; accumulated state and discrete-event observations are.
+- **Implementation branch:** `v3.0.2-scheduler-s10-s14-correctness`.
+- **Pull request:** [#58 — V3.0.2 scheduler correctness scenarios S10 and S14](https://github.com/andy-sizer/social_dynamics_simulation/pull/58), draft and unmerged, targeting `v3.0.1`.
+- **Related documents:** `V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` and `V3_0_2_SCHEDULER_SCENARIO_SEMANTIC_REVIEW_001.md`.
+
+**Verification status at this update:** PR CI has been triggered and is pending. Implementation is not accepted until the dedicated harness, repository Python CI and Code Quality checks pass. No performance benchmark, scorecard, evaluation weights/thresholds or scheduler winner is authorised by this work.
