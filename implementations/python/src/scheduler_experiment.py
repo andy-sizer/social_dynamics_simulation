@@ -239,9 +239,25 @@ SCENARIOS: tuple[ScenarioDefinition, ...] = (
         ("advance intervals", "event times", "boundary ordering"),
         "Specific to the engine-level hybrid prototype in this initial set; this is a capability study.",
     ),
+    ScenarioDefinition(
+        "S10",
+        "Equal-priority and equal-stage tie-breaking",
+        "Expose native tie-breaking when all simultaneous activities share the same priority or stage.",
+        frozenset({Capability.DETERMINISTIC_ORDER}),
+        ("same-time execution order", "registration or insertion sequence", "repeatability"),
+        "No priority or stage distinction is supplied. The observed order therefore reveals each implementation's native secondary tie-breaker.",
+    ),
+    ScenarioDefinition(
+        "S14",
+        "Split run-horizon continuity",
+        "Compare one uninterrupted run with two consecutive runs over adjacent horizons.",
+        frozenset({Capability.PERIODIC_ACTIVITY, Capability.DETERMINISTIC_ORDER}),
+        ("event trace", "final model time", "accumulated state"),
+        "Compare observable process results and final state, not internal interval segmentation; both runs use the same total horizon and initial conditions.",
+    ),
 )
 
-
+ 
 def scenario_applicability(
     profile: SchedulerProfile, scenario: ScenarioDefinition
 ) -> Applicability:
