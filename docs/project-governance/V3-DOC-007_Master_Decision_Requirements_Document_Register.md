@@ -911,3 +911,13 @@ The user's no-arbitrary-order rule is also recorded as V3-LOG-ORDER-001 in V3-DE
 | V3-ARCH-EVENT-ADAPTER-001 | `docs/architecture/V3_0_2_INITIAL_REGISTRY_EVENT_ADAPTER_CONTRACT_001.md` | Proposed pure adapter API contract; implementation not authorised | Defines translation of the ten approved-scope registry transitions into stable event records, caller-supplied run/stream identity, source field mappings, provenance, validation and non-arbitrary ordering. |
 
 The adapter proposal keeps source registries unchanged and resolves relationship direction from the associated `RelationshipEpisode` record because the current `RelationshipEvent` does not carry the `directed` field. The alternative—extending the source event API—is explicitly left for review. The adapter does not select a storage sink, UI, scheduler, recording default or buffering policy.
+
+
+## 2026-12-23 — Registry event adapter implementation and verification status
+
+| Document ID | Document | Status | Relationship |
+|---|---|---|---|
+| V3-ARCH-EVENT-ADAPTER-IMPL-STATUS-001 | `docs/architecture/V3_0_2_REGISTRY_EVENT_ADAPTER_IMPLEMENTATION_STATUS_001.md` | Initial pure adapters and tests committed in PR #59; CI verification pending | Records the two user-approved adapter provisions, implementation files, source/API fidelity, no-arbitrary-order compliance and unresolved CI results. |
+| V3-GOV-EVENT-ADAPTER-IMPL-001 | `docs/project-governance/V3_0_2_REGISTRY_EVENT_ADAPTER_APPROVAL_AND_STATUS_ADDENDUM_001.md` | Approval and implementation status recorded | Records caller-supplied run/stream identity and episode-based relationship direction, without authorising merge or release. |
+
+Implementation paths: `implementations/python/src/registry_event_adapters.py` and `implementations/python/tests/test_registry_event_adapters.py`. The adapter files have been formatted and added to the Python quality allow-list. Earlier CI runs failed and their logs were unavailable; no passing result is claimed. PR #59 remains open/draft and unmerged. The Library copy is not independently updated.
