@@ -107,3 +107,11 @@ The S10/S14 work does not introduce a benchmark, evaluation scorecard, threshold
 ### Verification update — 23 December 2026
 
 PR #59 common scheduler harness run `51313260714` passed, including the S10 and S14 adapter tests across all five prototypes. H0 contract run `51313260866` and general Python CI run `51313260735` also passed. Code Quality run `51313260731` passed Ruff lint but identified formatting in three scheduler files; formatting corrections have been committed and a fresh complete CI run is pending. No performance benchmark or scheduler-selection decision has been made.
+
+## Additional evaluation consideration — breakpoints and scheduler switching (23 December 2026)
+
+The user has raised the possibility of retaining all five scheduler prototypes and allowing scheduler selection at run start and potentially during a run. This is a design/evaluation consideration, not yet an implementation approval.
+
+The current S14 test checks split-horizon continuity while remaining inside the same scheduler. It does not test pause/checkpoint/resume across scheduler implementations. A genuine mid-run switch would require a defined safe point and a portable representation of all state needed to continue: model time and state, pending events/processes, recurrence and ordering information, cancellation status, suspended process state and RNG state. Process-generator continuation may be particularly difficult to export and reconstruct. The five prototypes must not be assumed to be hot-swappable merely because their adapters share a trace schema.
+
+A later experiment should distinguish pause/resume within one scheduler from migration between schedulers, and should examine breakpoint triggers (time, named event/phase, or model predicate), inspection, deterministic continuation, and unsupported migration cases. No scheduler-neutral checkpoint contract or breakpoint mechanism is approved by this note.
