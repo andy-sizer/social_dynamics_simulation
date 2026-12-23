@@ -37,3 +37,8 @@ Tests cover recurring staged activation, interleaving regular and irregular even
 ## Status
 
 Initial implementation and contract tests committed. Automated CI and independent review are pending. No conclusion about relative scheduler quality is drawn.
+
+
+## CI verification — 23 December 2026
+
+GitHub Actions run **51302996892** completed successfully. Ruff lint passed, all **9 contract tests passed**, and source/test compilation passed. This is initial automated engineering verification only; it is not a performance result, external review or scientific validation.
