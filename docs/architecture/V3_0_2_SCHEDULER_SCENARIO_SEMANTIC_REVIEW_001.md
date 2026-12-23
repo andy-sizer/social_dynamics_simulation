@@ -1,7 +1,7 @@
 # V3.0.2 Scheduler Scenario Semantic Review
 
 **Document ID:** V3-ARCH-SCHED-SEM-REVIEW-001  
-**Status:** Initial review completed; follow-up coverage deliberation required  
+**Status:** Initial review completed; S10/S14 implementation authorised and under verification  
 **Date:** 23 December 2026  
 **Canonical repository:** `andy-sizer/social_dynamics_simulation`  
 **Related work:** V3-ARCH-SCHED-EXP-001, V3-ARCH-SCHED-HARNESS-001, V3-ARCH-SCHED-REPORT-001
@@ -56,15 +56,15 @@ No correctness defect was identified in the S01–S09 traces during this initial
 
 ## 4. Candidate follow-up correctness scenarios
 
-These are proposed coverage additions for deliberation, not approved implementations:
+The following table records the original candidate set and its current disposition:
 
 | Candidate | Purpose | Potential applicability |
 |---|---|---|
-| S10 Equal-priority / equal-stage tie-breaking | Test the secondary ordering rule when priority or stage is equal; distinguish stable insertion/registration order from any random or unstable tie behaviour. | All five, with native mapping. |
+| S10 Equal-priority / equal-stage tie-breaking | Test the secondary ordering rule when priority or stage is equal; distinguish stable insertion/registration order from any random or unstable tie behaviour. | All five, with native mapping. **Approved and implemented; CI pending.** |
 | S11 Zero-time event chains | Test same-time scheduling from callbacks/processes, termination, ordering, and whether newly scheduled same-time work is processed in the current run. | P2–P5 initially; P1 may be inapplicable. |
 | S12 Event cancellation/rescheduling at lifecycle boundaries | Test self-cancellation, rescheduling from a callback, stale handles, and cancellation after execution. | P2/P4/P5, with native API differences. |
 | S13 Multiple event waiters and pre-triggered event | Test event fan-out, event values, and waiting after an event has already fired. | P3. |
-| S14 Split run-horizon continuity | Run the same workload as one continuous horizon and as several adjacent horizons; compare trace and final state. | All five where equivalent semantics can be defined. |
+| S14 Split run-horizon continuity | Run the same workload as one continuous horizon and as several adjacent horizons; compare trace and final state. | All five where equivalent semantics can be defined. **Approved and implemented; CI pending.** |
 
 A separate candidate is a failure-injection scenario that compares what can safely be observed after a process or callback fails. It should not assume that partial state can be rolled back where the implementation cannot do so.
 
@@ -89,3 +89,16 @@ If additional scenarios are adopted, their expected semantics and capability exc
 | Date | Update |
 |---|---|
 | 23 Dec 2026 | Initial source-and-test semantic review of S01–S09; recorded coverage strengths, limitations, and candidate follow-up scenarios. |
+
+
+## 7. Follow-up correctness work — S10 and S14 — 23 December 2026
+
+The user authorised implementation of S10 and S14 as the next correctness stage before performance benchmarking.
+
+- **S10:** Three activities are deliberately registered/scheduled in reverse order while all priorities or stages are equal. All five prototypes are exercised. The expected trace preserves each native secondary ordering rule rather than imposing a common sequence.
+- **S14:** Each prototype runs the same workload either continuously to time 5 or in adjacent horizons [0, 2] and [2, 5]. Tests compare observable traces, final time and accumulated state. For P5, internal interval callback segmentation is intentionally excluded; accumulated state and discrete-event observations are compared.
+- **Implementation:** Draft PR #58, branch `v3.0.2-scheduler-s10-s14-correctness`.
+- **Verification:** Full PR CI has been triggered; results are pending. No correctness acceptance is claimed until CI completes.
+- **Remaining gaps:** S11 zero-time event chains, S12 lifecycle-boundary cancellation/rescheduling, S13 multiple waiters/pre-triggered events, and failure/recovery semantics remain unimplemented and unauthorised by this two-scenario approval.
+
+The S10/S14 work does not introduce a benchmark, evaluation scorecard, thresholds or scheduler selection. It extends specific correctness coverage only.
