@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.41 (logging design consistency review and clarifications recorded)  
+**Version:** 0.42 (initial event and evidence inventory recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 22 December 2026  
 **Authority:** Project-level control document for V3  
@@ -879,3 +879,12 @@ The records are linked to V3-REQ-LOG-001 and V3-ARCH-LOG-001. No implementation,
 | V3-ARCH-LOG-REVIEW-001 | `docs/architecture/V3_0_2_LOGGING_DESIGN_CONSISTENCY_REVIEW_001.md` | Completed cross-document review; clarifications remain proposed | Records six consistency findings and clarifies record class versus provenance, recording selection versus display filters, catalogue coverage traceability, event multiplicity, recording time and the unresolved default. |
 
 The review does not approve an event taxonomy, model mechanism, logging implementation, storage, buffering, UI, scheduler or numerical overhead threshold. The Git repository remains the canonical controlled V3 documentation source; the Library copy is not independently edited.
+
+ 
+## 2026-12-23 — Initial event and evidence inventory
+
+| Document ID | Document | Status | Relationship |
+|---|---|---|---|
+| V3-ARCH-EVENT-INVENTORY-001 | `docs/architecture/V3_0_2_INITIAL_EVENT_AND_EVIDENCE_INVENTORY_001.md` | Source-derived inventory for review | Classifies existing V3 Python source records as explicit registry transitions, supplied/observed evidence, derived observations or diagnostics; identifies no endogenous social-process event generator in the reviewed domain modules. |
+
+The inventory is not a final event catalogue and does not approve any runtime event type, scientific mechanism, recording default, UI, storage or implementation.
