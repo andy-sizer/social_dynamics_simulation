@@ -162,3 +162,8 @@ The first shared harness layer has been added in `implementations/python/src/sch
 Tests are in `implementations/python/tests/test_scheduler_experiment.py`; a dedicated CI workflow has been added. The current PR contains the catalogue and trace foundation only. Scheduler-specific adapters, executable shared workloads and end-to-end trace comparisons remain outstanding. CI is queued/in progress at this report update. No benchmarks or final evaluation criteria have been introduced.
 
 **PR:** [#57 — V3.0.2 common scheduler scenario catalogue and trace schema](https://github.com/andy-sizer/social_dynamics_simulation/pull/57), draft and unmerged.
+
+
+### Common harness foundation CI result
+
+GitHub Actions run **51304183179** passed: Ruff lint, **12 contract tests**, and source/test compilation. The tests verify profile/scenario catalogue integrity, explicit capability exclusions, trace sequence and payload ordering, immutable snapshots, validation and mismatch reporting. Scenario adapters and executable common workloads remain outstanding; this is not yet an end-to-end scheduler comparison.
