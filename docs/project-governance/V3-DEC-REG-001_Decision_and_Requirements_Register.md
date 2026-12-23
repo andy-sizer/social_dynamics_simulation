@@ -183,3 +183,22 @@ This approval does not select a final scheduler, approve a final evaluation scor
 
 
 **Confirmation — 23 Dec 2026:** User explicitly confirmed all four experimental controls and the public-facing methods and results report as a required deliverable. The existing decision is ratified; final evaluation criteria remain deferred until results have been collected.
+
+
+## 13. Simultaneous interaction semantics — deliberation record — 23 December 2026
+
+**Status: UNRESOLVED / DELIBERATION ONLY. No requirement or scientific rule approved.**
+
+The initial discussion list was refined because it combined three different dimensions:
+
+1. **Temporal status:** known temporal order; genuine concurrency at the chosen model resolution; unknown order; or reciprocal processes unfolding over an interval.
+2. **Dependency:** independent/commutative; dependent but jointly resolvable; order-sensitive; or reciprocal. Commutativity is a property to test, not a resolution mechanism.
+3. **Resolution mechanism:** deterministic sequential; seeded random sequential; batch/collective; rule/constraint-based; probabilistic joint allocation; or temporal refinement/deferral.
+
+These dimensions may combine. A batch process may apply explicit rules; randomisation may be limited to equally eligible outcomes. Equal scheduler timestamps do not establish genuine social simultaneity.
+
+For each substantive interaction, future design work should define the interaction and state changes, establish temporal status, assess dependencies and order sensitivity, identify plausible mechanisms and their evidence/assumptions, and compare alternatives where evidence does not identify a unique treatment.
+
+This record does not establish an exhaustive taxonomy, a universal default, a model architecture, parameterisation, or implementation. S10 remains strictly a scheduler-correctness test and does not decide social-interaction semantics.
+
+**Affected documents:** scheduler experiment methods/results report; scheduler scenario semantic review; V3-DOC-007.
