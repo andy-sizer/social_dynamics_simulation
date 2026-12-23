@@ -55,3 +55,10 @@ GitHub Actions run **51304183179** completed successfully. Ruff lint passed, all
 A first native adapter has been added in implementations/python/src/scheduler_adapters.py. It runs S03 through all five prototypes and records the same observable trace: task-a, task-b, task-c, all at time zero. The adapter preserves the native mapping: fixed-step uses stage order with reverse registration; event schedulers use priority with reverse insertion; the process DES uses process creation order because it has no explicit priority interface. Each result carries a mapping note so the common trace is not mistaken for identical internal semantics.
 
 The S03 tests are in implementations/python/tests/test_scheduler_adapters.py. CI has been expanded to run both the catalogue tests and the executable adapters. The current CI run is pending; no passing result is claimed yet.
+
+
+## Second executable scenario — S02 irregular event timing
+
+A second adapter now runs S02 through Prototypes 2–5. Three events occur at non-uniform absolute times 0.5, 1.75 and 2.0. The event scheduler, Mesa hybrid and engine hybrid schedule native callbacks; the process DES suspends a generator for successive timeout intervals and records each resumption. All four produce the same event trace and final model time. Prototype 1 is explicitly excluded rather than approximating irregular events by polling or quantising to ticks.
+
+The test suite has been expanded accordingly. The latest combined CI run is pending; no passing result is claimed yet.
