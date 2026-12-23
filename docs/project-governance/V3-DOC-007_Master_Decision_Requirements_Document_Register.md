@@ -613,3 +613,11 @@ The user explicitly confirmed the four controls in V3-ARCH-SCHED-EXP-001 and the
 - **CI:** `.github/workflows/v3-fixed-step-abm-prototype-ci.yml`.
 - **Branch:** `v3.0.2-fixed-step-abm-prototype`; draft PR #52 targets `v3.0.1`.
 - **Status:** Initial implementation and contract tests committed; CI execution pending. This is scheduler infrastructure only. No social mechanisms, performance findings or scheduler-selection conclusions are included.
+
+
+## 16.14 Public methods and results report — scheduler experiment — 23 December 2026
+
+- **Document:** `docs/architecture/V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` (V3-ARCH-SCHED-REPORT-001).
+- **Purpose:** Living external-audience account of the five approaches, experimental method, implementation status, results, limitations and eventual decision rationale.
+- **Status:** Opened 23 December 2026. Prototype 1 has an initial implementation; its automated contract CI passed. No comparative performance results or scheduler-selection decision exist yet.
+- **Maintenance:** Update as each prototype and experiment is completed; distinguish planned work, measured results, observations and interpretation.
