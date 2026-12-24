@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.44 (initial registry adapter contract recorded)  
+**Version:** 0.39 (V3.0.2 integration branch and PR targets recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 22 December 2026  
 **Authority:** Project-level control document for V3  
@@ -605,322 +605,53 @@ A technical report for both internal use and external readers is a required deli
 The user explicitly confirmed the four controls in V3-ARCH-SCHED-EXP-001 and the public-facing methods and results report. This ratifies the experimental protocol. It does not predefine final evaluation criteria, thresholds or a preferred implementation. Results are to be collected before final deliberation.
 
 
-## 16.13 Common scheduler scenario catalogue and trace schema — 23 December 2026
+## 16.13 V3.0.2 integration branch and PR targeting — 24 December 2026
 
-- **Document:** `docs/architecture/V3_0_2_COMMON_SCHEDULER_SCENARIOS_AND_TRACE_SCHEMA_001.md` (V3-ARCH-SCHED-HARNESS-001).
-- **Implementation:** `implementations/python/src/scheduler_experiment.py`.
-- **Tests:** `implementations/python/tests/test_scheduler_experiment.py`.
-- **CI:** `.github/workflows/v3-scheduler-common-harness-ci.yml`.
-- **Branch:** `v3.0.2-scheduler-common-scenarios-harness`; draft PR #57 targets `v3.0.1`.
-- **Status:** Initial scenario catalogue, capability matrix and trace schema committed; CI pending. Executable adapters and shared workloads remain outstanding.
+A dedicated V3.0.2 integration branch, `v3.0.2`, has been created from the `v3.0.1` integration tip. This corrects the previous arrangement in which V3.0.2 experimental pull requests incorrectly targeted `v3.0.1`.
 
-## 16.14 Public methods and results report — scheduler experiment — 23 December 2026
+The following pull requests now target `v3.0.2`:
+- #52 — conventional fixed-step ABM scheduler.
+- #53 — MASON-style event scheduler.
+- #54 — SimPy-style process-based DES scheduler.
+- #55 — Mesa-style hybrid ABM scheduler.
+- #56 — AnyLogic-style engine-level hybrid scheduler.
+- #57 — common scheduler scenario catalogue and trace schema.
+- #59 — S10/S14 correctness scenarios and related scheduler follow-up.
 
-- **Document:** `docs/architecture/V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` (V3-ARCH-SCHED-REPORT-001).
-- **Purpose:** Living external-audience account of the five approaches, experimental method, implementation status, results, limitations and eventual decision rationale.
-- **Status:** Updated to record all five initial prototypes and the common harness foundation. Prototypes 1–5 contract CI passed; harness CI pending. No comparative performance results or scheduler-selection decision.
-- **Maintenance:** Update as each adapter, scenario and experiment is completed; distinguish planned work, measured results, observations and interpretation.
+All seven remain open and in draft. Their head branches remain independent. No PR was merged, no branch was deleted, and no scheduler was selected. Before integration, each PR still requires review against the new base, dependency/conflict assessment, and whatever verification is available. GitHub Actions compute is currently exhausted, so no new CI pass is implied by the retargeting.
 
+**GitHub status:** branch creation and all seven PR base changes completed; PR base values verified as `v3.0.2`. The decision ledger and this master register are updated on the integration branch. **Library status:** not updated; the prior upload issue remains unresolved.
 
-### Common harness foundation CI result — 23 December 2026
 
-GitHub Actions run `51304183179` passed: lint, 12 contract tests and compilation. This verifies the scenario catalogue and trace schema only; executable adapters and shared workloads remain outstanding.
+## 16.14 V3.0.2 pull-request integration readiness review — 24 December 2026
 
+Added `docs/architecture/V3_0_2_PR_INTEGRATION_READINESS_REVIEW_001.md` (V3-ARCH-PR-INTEGRATION-001). A live GitHub comparison of PRs #52–#57 and #59 found all seven open/draft PRs two commits behind `v3.0.2` and reporting merge state `dirty`. The shared methods/results report and this master register are modified by all seven PRs. PRs #57 and #59 additionally overlap across the common harness, adapter implementation/tests, semantic review and workflow files.
 
-### S03 first executable adapter — 23 December 2026
+The review recommends controlled task-branch reconciliation, shared-document consolidation, and coordinated treatment of #57/#59 before any merge. No task branch was updated, no conflict was resolved, no PR was merged, and no CI was run. GitHub Actions compute remains exhausted. The latest adapter correction's three new tests remain unexecuted.
 
-Added native adapters for all five prototypes and an exact common observable trace test for same-time ordering. The common harness CI workflow now includes adapter tests. Latest CI run is pending; do not record S03 acceptance until it passes.
+**Status:** Review document added on `v3.0.2`; PR integration remains blocked pending conflict reconciliation and available verification. Library not updated.
 
 
-### S03 cross-scheduler CI result — 23 December 2026
+## 16.15 Five scheduler prototype implementation records — 24 December 2026
 
-GitHub Actions run `51305037049` passed: lint, 19 combined harness/adapter tests and compilation. The same-time ordering adapter ran against all five prototype branches and produced the common expected trace. Prototype 1's interval-boundary final time remains explicitly distinct from the other prototypes' final time. No performance comparison has been made.
+The five approved scheduler approaches now each have an initial independent Python prototype, contract tests, and a dedicated workflow. Their historical successful CI results are:
 
+| PR | Prototype | Workflow run | Contract tests |
+|---|---|---:|---:|
+| #52 | Conventional fixed-step ABM | 51299682661 | 12 |
+| #53 | MASON-style event scheduler | 51302073728 | 22 |
+| #54 | SimPy-style process DES | 51302591544 | 16 |
+| #55 | Mesa-style hybrid ABM | 51302996892 | 9 |
+| #56 | AnyLogic-style engine-level hybrid | 51303540191 | 10 |
 
-### S02 irregular-event adapters — 23 December 2026
+These are prototype-specific contract tests and are not comparable quality or coverage scores. No runtime/memory benchmark or cross-scheduler performance result has been produced. No scheduler has been selected. The detailed public methods/results report is `docs/architecture/V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` (V3-ARCH-SCHED-REPORT-001).
 
-Added native adapters for Prototypes 2–5 using event times 0.5, 1.75 and 2.0. Prototype 1 is excluded rather than given an artificial polling/quantisation workaround. Combined CI pending; acceptance not yet recorded.
+The prototype PRs remain open and draft. Their historical CI results apply only to the tested commits; they do not verify the later retargeting or branch reconciliation.
 
+## 16.16 Common harness and S10/S14 follow-up — 24 December 2026
 
-### S02 and S03 combined CI result — 23 December 2026
+PR #57 contains the common scenario catalogue, trace schema, adapter/harness implementation, tests and CI integration. PR #59 adds S10 equal-time/equal-priority tie-breaking and S14 split-run continuity scenarios, together with subsequent event-log registry-adapter work. These two PRs overlap in the common harness source, tests, documentation and workflow files; they require coordinated integration as one evolving workstream.
 
-GitHub Actions run `51305410377` passed: lint, 24 combined catalogue/adapter tests and compilation. S03 passed across all five prototypes; S02 passed across Prototypes 2–5. No performance comparison has been conducted.
+The current registry-event adapter correction validates event ticks against associated relationship episode start/end ticks and rejects an end event attached to an active episode. Its three new negative tests have not yet been executed because GitHub Actions compute is exhausted and the Python execution allowance was unavailable at last attempt.
 
-
-### S04 mixed regular/irregular adapters — 23 December 2026
-
-Added a shared workload with regular observations at 0 and 1 and irregular events at 0.5 and 1.5 for Prototypes 2–5. Fixed-step is excluded because event times are off-grid. Combined CI pending; acceptance not yet recorded.
-
-
-### S04 combined CI result — 23 December 2026
-
-GitHub Actions run `51305974417` passed: lint, 29 combined catalogue/adapter tests and compilation. S03 passed across all five implementations; S02 and S04 passed across Prototypes 2–5. No performance measurements have been taken.
-
-
-### S05 and S06 adapters — 23 December 2026
-
-Added S05 cancellation/rescheduling adapters for Prototypes 2, 4 and 5, and S06 long-inactive-interval adapters for Prototypes 2–5. Fixed-step and unsupported process cancellation are explicitly excluded. Combined CI pending; acceptance not yet recorded.
-
-
-### S05 and S06 CI result — 23 December 2026
-
-GitHub Actions run `51306373704` passed: lint, 38 combined catalogue/adapter tests and compilation. S05 passed on Prototypes 2, 4 and 5; S06 passed on Prototypes 2–5. Engine-hybrid CI run `51306336726` also passed after sparse-interval handling was refined.
-
-
-## 16.17 Additional common scenario adapters — S01 and S07–S09 — 23 December 2026
-
-The common harness branch now includes native adapters and tests for:
-
-- **S01 regular activity:** all five prototypes, with mapping notes preserving differing native semantics and P1's final interval boundary.
-- **S07 multiple activity rates:** P2 and P3 only; native same-time ordering differences are preserved in scheduler-specific expected traces.
-- **S08 process suspension/event waiting:** P3 only.
-- **S09 positive-time advancement/zero-time events:** P5 only.
-
-CI verification for this latest extension is pending. The previously verified S02–S06 harness run `51306373704` passed 38 combined tests. No performance benchmark or final evaluation criteria have been set. Unsupported capabilities remain explicit rather than being emulated by the shared harness.
-
-
-## 16.18 Expanded scheduler harness verification and integration findings — 23 December 2026
-
-The common scheduler harness branch now has a full expanded-suite result for S01–S09. GitHub Actions run `51308303608` passed Ruff lint, 58 combined catalogue/adapter tests and compilation on commit `05b55561e398b76085132c6e99c51b24995e99a5`. Scenario applicability: S01 and S03 across all five prototypes; S02 and S04 across P2–P5; S05 across P2/P4/P5; S06 across P2–P5; S07 across P2/P3; S08 on P3; S09 on P5.
-
-The PR also triggered two repository-wide workflow failures requiring integration remediation: Python CI run `51308303650` failed during adapter-test collection because the generic test environment does not include prototype source paths; Python Code Quality run `51308303698` failed Ruff formatting on four new scheduler experiment files (the existing lint allow-list passed). Do not treat the overall PR as green until these are corrected and rerun. No performance benchmark, evaluation weights/thresholds, or scheduler selection has been introduced. PRs #52–#57 remain unmerged.
-
-
-## 16.19 Repository-wide CI integration follow-up — 23 December 2026
-
-The common harness integration issues were addressed. Scheduler adapter/catalogue tests are excluded from the generic V2 Python coverage job because their dedicated workflow checks out the five prototype source trees; the common harness remains responsible for those tests. Python CI run `51310745268` passed 497 tests with 100.00% line and branch coverage for its existing coverage target. Python Code Quality run `51310745267` passed Ruff lint and formatting; the formatted scheduler files were committed as `fba8fb66a1ad6e6c4d8ea0e592660d0a14a68df4`. Common harness run `51310745441` and H0 CI run `51310745370` also passed.
-
-The temporary formatter auto-commit workflow was subsequently removed and strict read-only formatting checks restored in commit `8e115145810be816a80852247814676713e31e87`. GitHub marked subsequent bot-triggered PR workflow runs as `action_required`, so no fresh run on that exact workflow-restoration commit is claimed. The formatted files themselves passed `ruff format --check` in run `51310745267`. PR #57 remains draft/unmerged; no performance benchmark or scheduler-selection decision has been made.
-
-
-## 16.20 Initial scheduler scenario semantic review — 23 December 2026
-
-- **Document:** `docs/architecture/V3_0_2_SCHEDULER_SCENARIO_SEMANTIC_REVIEW_001.md` (V3-ARCH-SCHED-SEM-REVIEW-001).
-- **Scope:** Source-and-test review of the S01–S09 adapters and the five prototype scheduler implementations.
-- **Finding:** No correctness defect was identified in the reviewed scenario paths. This is not a general correctness certification; the review records important uncovered cases.
-- **Coverage gaps:** Equal-priority/equal-stage tie-breaking, zero-time event chains, split run-horizon continuity, broader multi-rate behaviour, multiple event waiters/pre-triggered events, cancellation at callback lifecycle boundaries, and cross-prototype failure/recovery traces.
-- **Candidate scenarios:** S10–S14 are proposed for deliberation only; no additional scenario implementation is approved by this review.
-- **Status:** Initial semantic review completed. The next gate is deliberation on whether to add correctness scenarios before performance benchmarking. No scheduler, scorecard, weights, thresholds or winner has been selected.
-
-
-## 16.21 Fresh full PR CI verification — 23 December 2026
-
-Fresh GitHub Actions checks are all green on current PR #57 head `cf134e1af67a28bafd9a6f1dd43682c7c69b84b2`: common scheduler harness run `51311547728` — 58 passed; H0 contract run `51311547749` — 75 passed (95.35% coverage against its configured threshold); general Python CI run `51311547801` — 497 passed, 100.00% line and branch coverage for the existing V2 target; Python Code Quality run `51311547890` — Ruff lint and strict format check passed. The prior adapter import/test collection failure and scheduler Ruff formatting failure are resolved. The previous `action_required` status is superseded by successful runs on the current head. PR #57 remains draft/unmerged. No scheduler performance comparison or selection has occurred.
-
-
-## 16.22 S10 and S14 scheduler correctness follow-up — 23 December 2026
-
-Following review of the S01–S09 semantic coverage and the user's explicit approval, two additional correctness scenarios are being implemented before performance benchmarking.
-
-- **S10 — Equal-priority/equal-stage tie-breaking:** all five scheduler prototypes are tested with equal priority/stage values and deliberately reversed registration/insertion order. Native secondary ordering is observed and preserved, not normalised.
-- **S14 — Split run-horizon continuity:** all five prototypes are tested using one uninterrupted run to horizon 5 and two adjacent runs [0, 2] then [2, 5]. Observable trace, final time and accumulated state are compared. P5 internal interval segmentation is not compared; accumulated state and discrete-event observations are.
-- **Implementation branch:** `v3.0.2-scheduler-s10-s14-ci-refresh`.
-- **Pull request:** [#59 — V3.0.2 scheduler correctness scenarios S10 and S14](https://github.com/andy-sizer/social_dynamics_simulation/pull/59), draft and unmerged, targeting `v3.0.1`. PR #58 was closed and superseded.
-- **Related documents:** `V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` and `V3_0_2_SCHEDULER_SCENARIO_SEMANTIC_REVIEW_001.md`.
-
-**Verification status at this update:** S10/S14 scenario tests passed in common harness run `51313260714`; H0 contract run `51313260866` and general Python CI run `51313260735` also passed. Code Quality run `51313260731` passed lint but failed strict formatting on three scheduler files. Formatting corrections have since been committed; fresh complete CI is pending. No performance benchmark, scorecard, evaluation weights/thresholds or scheduler winner is authorised by this work.
-
-
-### 16.23 S10/S14 formatting correction and verification follow-up — 23 December 2026
-
-The first replacement-PR CI on PR #59 found three scheduler files requiring Ruff formatting. The three files have now been updated with formatting-only changes on `v3.0.2-scheduler-s10-s14-ci-refresh`. The initial scenario, H0 and general Python test suites passed; a fresh full CI run is required to close the formatting issue. PR #59 remains draft and unmerged. No performance benchmark or scheduler-selection decision has been made.
-
-### Scheduler evaluation direction — retain and switch among prototypes (23 December 2026)
-
-The user raised the possibility of retaining all five scheduler prototypes and supporting selection at run start and potentially switching during a run, with breakpoint-like pause/inspect/resume controls. Record this as an evaluation consideration for V3.0.2 deliberation, not as an approved implementation requirement or a decision to retain all five. Evaluation should include a descriptive feature/capability assessment alongside empirical results. Mid-run migration would require a scheduler-neutral checkpoint/state-transfer contract and safe switching boundaries; S14 currently verifies split-horizon continuation within one scheduler only. No scoring weights, thresholds, scheduler choice, checkpoint contract or breakpoint implementation is approved. See the scheduler methods/results report and scheduler semantic review.
-
-
-### 16.24 Scheduler correctness review and descriptive capability comparison — 23 December 2026
-
-A bounded source review of the five prototypes and common scenario adapters S01–S10/S14 is recorded in `V3_0_2_SCHEDULER_SCENARIO_SEMANTIC_REVIEW_001.md`. No correctness defect was identified in the reviewed S10/S14 paths. S10 now includes a repeat-execution assertion; S14 compares uninterrupted and split-horizon traces, final time and accumulated state within each scheduler. These results do not establish checkpoint portability or cross-scheduler migration.
-
-The methods/results report now contains a descriptive feature comparison of the five prototypes across time advancement, regular and irregular activity, ordering, cancellation/rescheduling, multiple rates, suspension/event waiting, sparse intervals, interval integration and run continuation. It is descriptive only: no score, weights, thresholds, performance ranking or retention decision has been made.
-
-CI was fully green on commit `6a0a039e99cfc19252b85535bd068d6cfd89a7c1`. Subsequent S10 repeatability and workflow-cleanup commits have triggered fresh checks; the latest runs are still queued/in progress at this register update. PR #59 remains draft and unmerged. The next authorised sequence is to close the fresh CI verification, then design the pause/checkpoint/resume and cross-scheduler migration experiment before any performance benchmark.
-
-### 16.25 S10 scope confirmation — 23 December 2026
-
-The user confirmed that **S10 remains a scheduler-correctness test**. It is limited to observing and checking deterministic tie-breaking behaviour when activities share a scheduled time and equal priority/stage, including registration/insertion-order effects and repeatability. This does not establish or approve a general rule for simultaneous social decisions or interactions in the scientific model. Those semantics must be considered separately in the design of the relevant social mechanisms. No sequential, randomised, canonical, or collective-resolution policy is selected by S10.
-
-### 16.26 Initial deliberation — simultaneous interaction resolution — 23 December 2026
-
-The user raised whether equal-time, equal-priority simultaneous interactions might admit a limited set of resolution approaches that can be defined a priori. Initial discussion identified a provisional, non-exhaustive taxonomy: (1) independent/commutative actions; (2) sequential resolution; (3) randomised sequencing; (4) collective/batch resolution; (5) explicit rule-based resolution; and (6) deferred or finer-grained temporal resolution. These are not necessarily mutually exclusive, and the appropriate treatment depends on the substantive interaction and what simultaneity means at the model's temporal resolution. Equal scheduler timestamps alone do not establish genuine social simultaneity. This is a discussion aid only: no interaction-resolution framework, default, policy, or implementation has been approved. S10 remains strictly a scheduler-correctness test.
-
-
-### 16.27 Refined deliberation — dimensions of simultaneous interaction — 23 December 2026
-
-The initial six-item discussion list was refined because it mixed properties, temporal assumptions and resolution mechanisms. The current provisional analytical framework separates:
-
-- **Temporal status:** known order; genuine concurrency at the chosen model resolution; unknown order; or reciprocal processes unfolding over an interval.
-- **Dependency:** independent/commutative; dependent but jointly resolvable; order-sensitive; or reciprocal. Commutativity is a property to test, not a resolution mechanism.
-- **Resolution mechanism:** deterministic sequential; seeded random sequential; batch/collective; rule/constraint-based; probabilistic joint allocation; or temporal refinement/deferral.
-
-These dimensions can combine. Equal scheduler timestamps do not establish genuine concurrency. Each substantive interaction should eventually be assessed on its own temporal assumptions, dependencies, evidence and plausible resolution mechanisms; no universal rule is presumed.
-
-**Status:** deliberation only. No exhaustive taxonomy, default, scientific rule, architecture, parameterisation or implementation is approved. S10 remains strictly a scheduler-correctness test. The detailed note is recorded in the scheduler methods/results report and semantic review; the decision register records the unresolved status.
-
-### 16.28 Conceptual stress test — simultaneous interaction framework — 23 December 2026
-
-Six contrasting examples were used to test the provisional framework: independent movement; households approaching a resource site; competing claims on a limited resource; reciprocal negotiation; group decision-making; and shared use of a capacity-constrained passage or meeting place.
-
-The framework proved useful as an organising structure, but the test exposed refinements: (1) allow partial ordering rather than forcing a total event sequence; (2) represent overlapping duration-bearing interactions as well as point events; (3) treat dependency as state- and context-dependent; (4) separate execution mechanism from substantive allocation/decision rules; (5) distinguish concurrent individual inputs from a later collective outcome; and (6) keep fairness, efficiency, legitimacy and distributional consequences as evaluation criteria rather than scheduler mechanisms.
-
-**Status:** initial conceptual stress test completed; framework remains provisional and non-exhaustive. The examples are not empirical validation. No universal policy, scientific mechanism, architecture, parameterisation or implementation is approved. S10 remains strictly a scheduler-correctness test. Detailed cases and analysis are recorded in the scheduler methods/results report and semantic review.
-
-
-## 16.29 Conceptual stress test across organisational levels — 23 December 2026
-
-The provisional simultaneous-interaction framework was examined at three organisational levels and across level boundaries. This was a conceptual examination, not empirical validation or implementation approval.
-
-**Individual level:** Two individuals approach a scarce resource. Temporal status may be ordered, genuinely concurrent at model resolution, or unknown; attempts may overlap over an interval. Dependency is state-dependent: actions may be independent when resources are abundant and dependent when access is constrained. Candidate treatments include preserving known order, justified seeded random sequencing, joint resolution under an explicit substantive allocation rule, or representing a duration-bearing interaction such as negotiation.
-
-**Group level:** Two groups approach a shared territory, resource or meeting place. The examination distinguishes processes within each group (individual inputs, communication, disagreement and formation of a group position) from the interaction between groups. A group must not automatically be treated as a unitary agent; apparent collective decisions may arise through different internal processes. Between-group interactions may be prolonged and overlapping rather than point events. Batch execution does not itself supply an allocation or negotiation rule.
-
-**Population level:** Migration, diffusion and changes in population composition may emerge from many local events distributed across places and generations. These patterns should not automatically be represented as simultaneous population-wide decisions. Local processes, spatial/network dependencies and explicit higher-level transitions may coexist; any aggregate transition requires a stated justification and should not conceal the underlying mechanisms where those matter to the research question.
-
-**Cross-level processes:** Individual actions may contribute to group states; group arrangements may alter individual opportunities; group migration, growth, dissolution and transmission may change population patterns; and population conditions may feed back into individual and group processes. Three operations must be distinguished: (1) interaction resolution, which handles dependent or concurrent actions; (2) aggregation, which maps lower-level states/actions to higher-level states/outcomes; and (3) disaggregation or feedback, through which higher-level conditions affect lower-level agents and processes. These operations may be coupled but are not interchangeable.
-
-**Findings:** The three-dimensional framework (temporal status, dependency, resolution mechanism) remains useful across levels, but should be accompanied by explicit identification of the organisational level and participating units. Cross-level causal links, aggregation and feedback require separate representation. There is no basis for assigning one scheduler, time unit or universal resolution policy to each organisational level; organisational level and temporal process remain separate axes under V3-ARCH-TIME-001.
-
-**Status:** Initial conceptual stress test completed. This is a provisional analytical refinement, not an exhaustive taxonomy, scientific rule, architecture decision, parameterisation or implementation approval. S10 remains strictly a scheduler-correctness test. No scheduler choice, scorecard, performance benchmark or PR merge is authorised by this discussion.
-
-
-## 16.30 Conceptual examination — cross-level feedback, aggregation and emergence — 23 December 2026
-
-The provisional interaction framework was extended to examine causal relationships across organisational levels. Three illustrative feedback patterns were considered: (1) individual contributions or actions shape a group arrangement, which changes individual incentives/opportunities and subsequent actions; (2) group movement, growth, splitting or dissolution changes population distribution/connectivity, which changes later group opportunities and trajectories; and (3) population redistribution or pressure changes individual conditions and responses, which alter group membership/organisation and contribute to later population patterns. These are conceptual examples, not claims that any particular mechanism is established or approved.
-
-**Aggregation and emergence were distinguished.** Aggregation calculates a higher-level quantity from lower-level states (e.g. population totals, average household size, group resource totals or participation rates). Emergence concerns a pattern or property produced through interaction that may acquire causal effects of its own (e.g. persistent conventions, membership arrangements, alliances or authority structures). A proposed diagnostic question is: if a higher-level property were removed while current lower-level attributes were held fixed, could future behaviour or outcomes change? If so, the property may be causally consequential rather than merely descriptive. This is a diagnostic aid, not a universal formal definition of emergence.
-
-Feedback may be delayed, asymmetric, reinforcing or self-correcting; it may cross more than two levels. A group arrangement can constrain individuals strongly while individual actions change the group only gradually. Population connectivity may change slowly while individual responses are rapid. Organisational level therefore does not determine process timescale or scheduler choice. Each level may contain multiple processes with different durations, frequencies and event structures, consistent with V3-ARCH-TIME-001.
-
-A further architectural issue is causal and computational ordering: when higher-level properties are derived, when they become effective, and which lower-level processes can respond to them. Simultaneously updating mutually dependent levels without explicit semantics risks circular or order-dependent results. Future design work should distinguish upward effects, downward effects, aggregation, emergence and feedback, and specify update/observation semantics where these affect results.
-
-**Status:** conceptual examination only. These distinctions are candidate analytical and architectural requirements for further deliberation, not an approved architecture, formal ontology, update algorithm, social mechanism or implementation. No scheduler choice, scorecard, performance benchmark or PR merge is authorised by this discussion.
-\n\n## 16.25 Conceptual examination — kinship, reproduction, caregiving and intergenerational transmission (23 December 2026)\n\nThe discussion examines how social arrangements and inequalities may persist, change or disappear across generations. It distinguishes biological reproduction/descent from socially recognised kinship; reproduction from caregiving; relationships from obligations; transmission from inheritance; and formal entitlement from effective control. Biological relatedness alone does not determine co-residence, care, membership, cooperation, authority or inheritance. Kinship can support obligations and assistance, but relatives may compete; non-relatives may form durable social relationships.\n\nCaregiving may create relationships and obligations beyond biological parenthood while distributing burdens and opportunities unequally. Transmission may involve material resources, skills, knowledge, relationships, expectations, status, roles and authority; these need not share transfer rules. Inheritance can reproduce accumulated advantage, but rules may also constrain accumulation or distribute access. Transmission is selective and may be adapted, rejected, contested or disrupted by demographic, ecological, migratory or political change. Formal continuity does not guarantee continuity of practice.\n\nReproductive characteristics, caregiving arrangements, gender roles and political/economic authority are related but distinct. Matrilineal descent, matrilocal residence, caregiving contribution and female political authority must not be treated as equivalent.\n\n**Status:** conceptual examination only. No reproductive, gender, kinship, caregiving, inheritance, power or transmission mechanism; ontology; architecture; or implementation is approved.\n\n\n## 16.26 Conceptual examination — intergroup knowledge, practices and cultural transmission (23 December 2026)\n\nThe examination considers how knowledge, technologies, practices and social expectations move between groups and how they originate, spread, change or disappear. It distinguishes the spread of a practice from movement of its originating group; exposure from adoption; and transmission, retention, adoption, adaptation, diffusion and loss. Similarity between groups does not prove direct transmission; independent invention is possible.\n\nPotential channels include observation/imitation, teaching, shared activity, exchange/contact, migration and coercion. Receiving groups may reject, selectively adopt, adapt, combine, misunderstand or abandon practices. Factors potentially affecting spread include local usefulness, learning costs, trust, prestige, power/control, compatibility with existing arrangements and network structure. Contact does not guarantee adoption or convergence. Groups may exchange extensively while retaining distinct identities; networks may support both common practices and local variation.\n\nKnowledge can be broadly shared, selectively shared, restricted or spread beyond originators' control, with differing effects on power and inequality. Transmission can alter trust, exchange, dependence, bargaining, competition, conflict and alliances. Population size must be distinguished from number/frequency/quality of connections, distance, mobility and concentration of specialised knowledge. Vertical, horizontal and intergroup transmission may reinforce or undermine one another. Archaeological evidence of an artefact or technique does not by itself establish who transmitted it, whether migration occurred or how recipients understood it.\n\n**Status:** conceptual examination only. These dimensions are analytical questions, not an approved variable set, ontology, cultural mechanism, architecture or implementation. No scheduler or PR decision is made.\n
-
-## 16.27 Conceptual examination — group identity, boundaries and belonging (23 December 2026)
-
-The examination considers how groups are recognised, how membership and boundaries arise, and how belonging changes through contact and social evolution. Distinguish group existence, membership, organisation and identity. Potential foundations include recognised membership, repeated relationships, shared activities, obligations, rules, identity and external recognition; these need not coincide. Boundaries may be relational, cultural, rule-based, resource-based, authority-based or externally recognised.
-
-Membership, participation, resource access, obligations, influence and personal identification are distinct. People may hold overlapping memberships; membership can be partial, disputed or recognised differently by insiders and outsiders. Group identity may support trust and collective action but can also enable exclusion, unequal obligations and conflict. Cohesion does not imply equality. Intergroup contact may result in exchange without assimilation, alliances, incorporation, overlapping ties, shared institutions, conflict or fragmentation. Group continuity should distinguish people, relationships, practices, rules/institutions, identity and external recognition. Membership control, ability to leave and ability to change arrangements internally are distinct.
-
-**Status:** conceptual examination only. No group ontology, membership rule, identity variable, boundary mechanism, architecture or implementation is approved. No assumption is made that groups are exclusive, nested, internally homogeneous or necessarily cohesive.
-
-## 16.28 Conceptual examination — group formation, splitting, merging and dissolution (23 December 2026)
-
-The examination considers how groups emerge, grow, divide, combine, persist and disappear. Formation may involve contact, association, cooperation, repetition, recognition and organisation, but these are not a mandatory sequence. Membership growth differs from organisational development. Splitting may be voluntary, geographic, organisational or conflictual. Merging may create a new group, alliance, absorption or unequal incorporation; alliances do not necessarily erase separate membership or authority. Dissolution of organisation does not imply disappearance of people, relationships, practices or identity.
-
-Distinguish membership change, relationship change, organisational change and identity change. Transitions may be gradual, reversible, overlapping and asynchronous; initiation, trigger, process, completion and after-effects need not coincide. Environmental harshness and scarcity have no predetermined effect on cohesion. Group transitions should not be inferred directly from indirect archaeological or historical indicators without qualification.
-
-**Status:** conceptual examination only. No group lifecycle, transition mechanism, group ontology, parameter, architecture or implementation approved. No universal formation-growth-maturity-decline-death sequence is assumed.
-
-
-## 16.25 Consolidated social-evolution research examinations — 23 December 2026
-
-**Technical research synthesis:** `docs/architecture/V3_0_2_SOCIAL_EVOLUTION_RESEARCH_EXAMINATIONS_001.md`.
-
-**Public explanation:** `docs/public/V3_0_2_SOCIAL_EVOLUTION_RESEARCH_EXAMINATIONS_EXPLAINED.md`.
-
-The synthesis records 19 examinations spanning population, migration and geography; environment and resources; subsistence and technology; property; institutions and governance; communication and culture; demography and generations; collective action; hierarchy and inequality; political organisation; security and warfare; disease and disasters; settlement and infrastructure; exchange and money; justice; social transformation; archaeological evidence; validation; and experimental design.
-
-**Status:** research-only consolidation. No new mechanism, ontology, parameter, scheduler, architecture or implementation approved. This record is separate from the scheduler correctness experiment and does not change PR #59's status. Public-facing explanation is maintained alongside the technical record, consistent with the project's documentation principle under discussion; this entry does not by itself approve a universal documentation governance policy.
-
-
-## V3.0.2 integrated conceptual architecture review — 23 December 2026
-
-**Technical record:** `docs/architecture/V3_0_2_INTEGRATED_CONCEPTUAL_ARCHITECTURE_REVIEW_001.md`.
-
-**Public explanation:** `docs/public/V3_0_2_INTEGRATED_CONCEPTUAL_REVIEW_EXPLAINED.md`.
-
-The five-phase synthesis covers candidate entities/relationships; processes/conditions; state changes and cross-level feedback; temporal organisation; and the distinction between externally specified inputs, endogenous mechanisms, emergent properties, derived outputs and unresolved hypotheses. It provides a provisional conceptual map and identifies later decisions without making them.
-
-**Status:** research-only. No final ontology, architecture, mechanism, scheduler, parameter or implementation approved. Existing V3-ARCH-TIME-001 remains in force. No scheduler prototype PR merge or release is authorised by this entry.
-
-
-## V3.0.2 logging and event observability requirement — 23 December 2026
-
-**Technical proposal:** `docs/architecture/V3_0_2_LOGGING_OBSERVABILITY_REQUIREMENT_PROPOSAL_001.md`.
-
-**Public explanation:** `docs/public/V3_0_2_LOGGING_REQUIREMENT_EXPLAINED.md`.
-
-The user requires all significant simulation events to be loggable, configurable recording of all or a selected subset, and minimal performance impact when recording is disabled. The proposal treats logging as a cross-cutting architectural concern and records candidate event catalogue, structured records, selection, disabled-path performance, reproducibility and verification requirements.
-
-**Status:** user requirement received and recorded for formalisation. No particular implementation, output format, buffering strategy or numerical performance threshold approved.
-
-
-## 2026-12-23 — Logging architecture and acceptance proposal
-
-| Document ID | Document | Status | Relationship |
-|---|---|---|---|
-| V3-ARCH-LOG-001 | `docs/architecture/V3_0_2_CROSS_CUTTING_LOGGING_ARCHITECTURE_AND_ACCEPTANCE_PROPOSAL_001.md` | Proposed architecture and acceptance framework; awaiting review | Refines the recorded user requirement V3-REQ-LOG-001; cross-cuts event/process, identity, time/scheduler, reproducibility, performance, testing and user output. |
-
-Related records:
-- `docs/architecture/V3_0_2_LOGGING_OBSERVABILITY_REQUIREMENT_PROPOSAL_001.md`
-- `docs/public/V3_0_2_LOGGING_REQUIREMENT_EXPLAINED.md`
-
-No implementation, scheduler, storage format, buffering policy, UI or numeric performance threshold is approved by these records.
-
-## 2026-12-23 — Logging follow-on design and verification records
-
-| Document ID | Document | Status | Relationship |
-|---|---|---|---|
-| V3-ARCH-EVENT-CATALOGUE-001 | `docs/architecture/V3_0_2_EVENT_CATALOGUE_CONTRACT_001.md` | Proposed contract | Defines significant-event criteria, catalogue schema, identifiers, provenance and coverage governance. |
-| V3-ARCH-LOG-TIME-001 | `docs/architecture/V3_0_2_LOGGING_TIME_AND_ORDERING_INTEGRATION_001.md` | Proposed semantic integration | Connects event records to simulation time, scheduler order, observation/source time, concurrency and causal qualification. |
-| V3-TEST-LOG-001 | `docs/architecture/V3_0_2_LOGGING_VERIFICATION_AND_BENCHMARK_PLAN_001.md` | Proposed test/benchmark plan | Defines correctness evidence and baseline/disabled/selective/all-enabled performance comparisons. |
-| — | `docs/public/V3_0_2_USER_EVENT_LOG_EXPERIENCE_PROPOSAL_001.md` | Public-facing concept | Proposes recording presets, filters, user views and provenance/incomplete-log visibility. |
-
-The records are linked to V3-REQ-LOG-001 and V3-ARCH-LOG-001. No implementation, UI, storage, buffering, scheduler or numeric overhead target is approved. The H0 explicit-input boundary is documented in the event catalogue contract.
-
-
-## 2026-12-23 — Logging design consistency review
-
-| Document ID | Document | Status | Relationship |
-|---|---|---|---|
-| V3-ARCH-LOG-REVIEW-001 | `docs/architecture/V3_0_2_LOGGING_DESIGN_CONSISTENCY_REVIEW_001.md` | Completed cross-document review; clarifications remain proposed | Records six consistency findings and clarifies record class versus provenance, recording selection versus display filters, catalogue coverage traceability, event multiplicity, recording time and the unresolved default. |
-
-The review does not approve an event taxonomy, model mechanism, logging implementation, storage, buffering, UI, scheduler or numerical overhead threshold. The Git repository remains the canonical controlled V3 documentation source; the Library copy is not independently edited.
-
- 
-## 2026-12-23 — Initial event and evidence inventory
-
-| Document ID | Document | Status | Relationship |
-|---|---|---|---|
-| V3-ARCH-EVENT-INVENTORY-001 | `docs/architecture/V3_0_2_INITIAL_EVENT_AND_EVIDENCE_INVENTORY_001.md` | Source-derived inventory for review | Classifies existing V3 Python source records as explicit registry transitions, supplied/observed evidence, derived observations or diagnostics; identifies no endogenous social-process event generator in the reviewed domain modules. |
-
-The inventory is not a final event catalogue and does not approve any runtime event type, scientific mechanism, recording default, UI, storage or implementation.
-
-
-## 2026-12-23 — Initial explicit registry event catalogue and ordering decision
-
-| Document ID | Document | Status | Relationship |
-|---|---|---|---|
-| V3-ARCH-EVENT-CATALOGUE-INITIAL-001 | `docs/architecture/V3_0_2_INITIAL_EXPLICIT_REGISTRY_EVENT_CATALOGUE_PROPOSAL_001.md` | Proposed technical catalogue for the user-approved initial scope | Defines ten explicit group, party and relationship registry transitions, source mappings, typed references, payloads and source limitations. |
-| V3-ARCH-EVENT-SOURCE-AUDIT-001 | `docs/architecture/V3_0_2_PYTHON_SOURCE_SCOPE_AUDIT_FOR_EVENT_CATALOGUE_001.md` | Source audit completed | Reviews all current Python source modules and distinguishes registry transitions from supplied evidence, derived observations, diagnostics and historical V2 tooling. |
-| V3-ARCH-EVENT-ORDER-ID-001 | `docs/architecture/V3_0_2_INITIAL_EVENT_LOG_ORDERING_AND_IDENTITY_CONTRACT_001.md` | Ordering principle confirmed; identity details proposed | Records the user's no-arbitrary-order instruction. Same-tick cross-producer events remain unordered; producer-local sequences remain separate; presentation order is non-semantic. |
-| V3-ARCH-EVENT-IMPLEMENTATION-READINESS-001 | `docs/architecture/V3_0_2_INITIAL_EVENT_LOG_IMPLEMENTATION_READINESS_REVIEW_001.md` | Review completed; implementation gates remain | Records source constraints, event identity and ordering readiness, provenance and payload caveats. |
-| — | `docs/public/V3_0_2_FIRST_EVENT_LOG_EXPLAINED_001.md` | Public explanation | Explains the first event-history scope and distinction between explicit registry changes, supplied evidence and derived/diagnostic records. |
-| V3-GOV-LOG-INITIAL-001 | `docs/project-governance/V3_0_2_EVENT_LOG_INITIAL_SCOPE_APPROVAL_ADDENDUM_001.md` | Governance record | Captures the user's approval of the initial scope direction. |
-
-The user's no-arbitrary-order rule is also recorded as V3-LOG-ORDER-001 in V3-DEC-REG-001. No global sequence, scheduler, storage, UI, recording default or runtime logging implementation is approved. The source audit identified a source/API fidelity issue: `RelationshipEvent` does not carry the episode's `directed` flag, although the related `RelationshipEpisode` does. A future adapter must resolve it from the episode or seek a separate source/API change decision. Party activity is stored in `RegistryEvent.reason`.
-
-
-## 2026-12-23 — Initial registry event adapter contract
-
-| Document ID | Document | Status | Relationship |
-|---|---|---|---|
-| V3-ARCH-EVENT-ADAPTER-001 | `docs/architecture/V3_0_2_INITIAL_REGISTRY_EVENT_ADAPTER_CONTRACT_001.md` | Proposed pure adapter API contract; implementation not authorised | Defines translation of the ten approved-scope registry transitions into stable event records, caller-supplied run/stream identity, source field mappings, provenance, validation and non-arbitrary ordering. |
-
-The adapter proposal keeps source registries unchanged and resolves relationship direction from the associated `RelationshipEpisode` record because the current `RelationshipEvent` does not carry the `directed` field. The alternative—extending the source event API—is explicitly left for review. The adapter does not select a storage sink, UI, scheduler, recording default or buffering policy.
-
-
-## 2026-12-23 — Registry event adapter implementation and verification status
-
-| Document ID | Document | Status | Relationship |
-|---|---|---|---|
-| V3-ARCH-EVENT-ADAPTER-IMPL-STATUS-001 | `docs/architecture/V3_0_2_REGISTRY_EVENT_ADAPTER_IMPLEMENTATION_STATUS_001.md` | Initial pure adapters and tests committed in PR #59; CI verification pending | Records the two user-approved adapter provisions, implementation files, source/API fidelity, no-arbitrary-order compliance and unresolved CI results. |
-| V3-GOV-EVENT-ADAPTER-IMPL-001 | `docs/project-governance/V3_0_2_REGISTRY_EVENT_ADAPTER_APPROVAL_AND_STATUS_ADDENDUM_001.md` | Approval and implementation status recorded | Records caller-supplied run/stream identity and episode-based relationship direction, without authorising merge or release. |
-
-Implementation paths: `implementations/python/src/registry_event_adapters.py` and `implementations/python/tests/test_registry_event_adapters.py`. The adapter files have been formatted and added to the Python quality allow-list. Earlier CI runs failed and their logs were unavailable; no passing result is claimed. PR #59 remains open/draft and unmerged. The Library copy is not independently updated.
-
-
-**Latest verification correction — 23 December 2026:** Fresh runs on head `9ca0a3fc7d60dc140fbf715b9a4a8f41866811fe` reported failure across the adapter, Python quality, Python CI, H0 and scheduler workflows. Queried jobs exposed no step records and log downloads returned 404, so the failures cannot be attributed to adapter code and no passing tests are claimed. PR #59 remains open/draft and unmerged. See the implementation-status document for run IDs and details.
+**Integration status:** PRs #52–#57 and #59 remain open, draft and unmerged, all targeting `v3.0.2`. All were reported `dirty` before controlled reconciliation. The consolidated report and this register now live on `v3.0.2`. No merge, scheduler choice, paid compute use or release is authorised by these records.
