@@ -2,7 +2,7 @@ name: V3 Common Scheduler Scenario Harness CI
 
 on:
   pull_request:
-    branches: ["v3.0.1", "main"]
+    branches: ["v3.0.1", "v3.0.2", "main"]
     paths:
       - "implementations/python/src/scheduler_experiment.py"
       - "implementations/python/tests/test_scheduler_experiment.py"
