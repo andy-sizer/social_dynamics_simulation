@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.38 (V3.0.2 time-advancement implementation comparison added)  
+**Version:** 0.39 (V3.0.2 integration branch and PR targets recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 22 December 2026  
 **Authority:** Project-level control document for V3  
@@ -605,19 +605,53 @@ A technical report for both internal use and external readers is a required deli
 The user explicitly confirmed the four controls in V3-ARCH-SCHED-EXP-001 and the public-facing methods and results report. This ratifies the experimental protocol. It does not predefine final evaluation criteria, thresholds or a preferred implementation. Results are to be collected before final deliberation.
 
 
-## 16.13 Prototype 1 — Conventional fixed-step ABM — 23 December 2026
+## 16.13 V3.0.2 integration branch and PR targeting — 24 December 2026
 
-- **Document:** `docs/architecture/V3_0_2_FIXED_STEP_ABM_PROTOTYPE_001.md` (V3-ARCH-SCHED-P1-001).
-- **Implementation:** `implementations/python/src/fixed_step_abm.py`.
-- **Tests:** `implementations/python/tests/test_fixed_step_abm.py`.
-- **CI:** `.github/workflows/v3-fixed-step-abm-prototype-ci.yml`.
-- **Branch:** `v3.0.2-fixed-step-abm-prototype`; draft PR #52 targets `v3.0.1`.
-- **Status:** Initial implementation and contract tests committed; CI execution pending. This is scheduler infrastructure only. No social mechanisms, performance findings or scheduler-selection conclusions are included.
+A dedicated V3.0.2 integration branch, `v3.0.2`, has been created from the `v3.0.1` integration tip. This corrects the previous arrangement in which V3.0.2 experimental pull requests incorrectly targeted `v3.0.1`.
+
+The following pull requests now target `v3.0.2`:
+- #52 — conventional fixed-step ABM scheduler.
+- #53 — MASON-style event scheduler.
+- #54 — SimPy-style process-based DES scheduler.
+- #55 — Mesa-style hybrid ABM scheduler.
+- #56 — AnyLogic-style engine-level hybrid scheduler.
+- #57 — common scheduler scenario catalogue and trace schema.
+- #59 — S10/S14 correctness scenarios and related scheduler follow-up.
+
+All seven remain open and in draft. Their head branches remain independent. No PR was merged, no branch was deleted, and no scheduler was selected. Before integration, each PR still requires review against the new base, dependency/conflict assessment, and whatever verification is available. GitHub Actions compute is currently exhausted, so no new CI pass is implied by the retargeting.
+
+**GitHub status:** branch creation and all seven PR base changes completed; PR base values verified as `v3.0.2`. The decision ledger and this master register are updated on the integration branch. **Library status:** not updated; the prior upload issue remains unresolved.
 
 
-## 16.14 Public methods and results report — scheduler experiment — 23 December 2026
+## 16.14 V3.0.2 pull-request integration readiness review — 24 December 2026
 
-- **Document:** `docs/architecture/V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` (V3-ARCH-SCHED-REPORT-001).
-- **Purpose:** Living external-audience account of the five approaches, experimental method, implementation status, results, limitations and eventual decision rationale.
-- **Status:** Opened 23 December 2026. Prototype 1 has an initial implementation; its automated contract CI passed. No comparative performance results or scheduler-selection decision exist yet.
-- **Maintenance:** Update as each prototype and experiment is completed; distinguish planned work, measured results, observations and interpretation.
+Added `docs/architecture/V3_0_2_PR_INTEGRATION_READINESS_REVIEW_001.md` (V3-ARCH-PR-INTEGRATION-001). A live GitHub comparison of PRs #52–#57 and #59 found all seven open/draft PRs two commits behind `v3.0.2` and reporting merge state `dirty`. The shared methods/results report and this master register are modified by all seven PRs. PRs #57 and #59 additionally overlap across the common harness, adapter implementation/tests, semantic review and workflow files.
+
+The review recommends controlled task-branch reconciliation, shared-document consolidation, and coordinated treatment of #57/#59 before any merge. No task branch was updated, no conflict was resolved, no PR was merged, and no CI was run. GitHub Actions compute remains exhausted. The latest adapter correction's three new tests remain unexecuted.
+
+**Status:** Review document added on `v3.0.2`; PR integration remains blocked pending conflict reconciliation and available verification. Library not updated.
+
+
+## 16.15 Five scheduler prototype implementation records — 24 December 2026
+
+The five approved scheduler approaches now each have an initial independent Python prototype, contract tests, and a dedicated workflow. Their historical successful CI results are:
+
+| PR | Prototype | Workflow run | Contract tests |
+|---|---|---:|---:|
+| #52 | Conventional fixed-step ABM | 51299682661 | 12 |
+| #53 | MASON-style event scheduler | 51302073728 | 22 |
+| #54 | SimPy-style process DES | 51302591544 | 16 |
+| #55 | Mesa-style hybrid ABM | 51302996892 | 9 |
+| #56 | AnyLogic-style engine-level hybrid | 51303540191 | 10 |
+
+These are prototype-specific contract tests and are not comparable quality or coverage scores. No runtime/memory benchmark or cross-scheduler performance result has been produced. No scheduler has been selected. The detailed public methods/results report is `docs/architecture/V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` (V3-ARCH-SCHED-REPORT-001).
+
+The prototype PRs remain open and draft. Their historical CI results apply only to the tested commits; they do not verify the later retargeting or branch reconciliation.
+
+## 16.16 Common harness and S10/S14 follow-up — 24 December 2026
+
+PR #57 contains the common scenario catalogue, trace schema, adapter/harness implementation, tests and CI integration. PR #59 adds S10 equal-time/equal-priority tie-breaking and S14 split-run continuity scenarios, together with subsequent event-log registry-adapter work. These two PRs overlap in the common harness source, tests, documentation and workflow files; they require coordinated integration as one evolving workstream.
+
+The current registry-event adapter correction validates event ticks against associated relationship episode start/end ticks and rejects an end event attached to an active episode. Its three new negative tests have not yet been executed because GitHub Actions compute is exhausted and the Python execution allowance was unavailable at last attempt.
+
+**Integration status:** PRs #52–#57 and #59 remain open, draft and unmerged, all targeting `v3.0.2`. All were reported `dirty` before controlled reconciliation. The consolidated report and this register now live on `v3.0.2`. No merge, scheduler choice, paid compute use or release is authorised by these records.
