@@ -5,6 +5,7 @@ from dataclasses import FrozenInstanceError, replace
 import pytest
 
 from registry_event_adapters import (
+    EventEntityReference,
     adapt_group_registry_events,
     adapt_relationship_events,
 )
