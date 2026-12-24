@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 2.2  
+**Version:** 2.4  
 **Issue date:** 22 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -85,6 +85,7 @@ If any required provenance field is unavailable, record `UNVERIFIED` and leave t
 
 | Version | Date | Change |
 |---|---|---|
+| 2.4 | 24 Dec 2026 | Records the V3.0.2 integration-branch correction: create `v3.0.2` from `v3.0.1` and target all V3.0.2 work PRs to that branch; no PR is merged by retargeting. |
 | 2.3 | 22 Dec 2026 | Adds confirmed architectural requirement V3-ARCH-TIME-001: independent organisational-level and temporal-process dimensions, multi-timescale support, and comparative evaluation of fixed-step, event-driven and hybrid advancement; includes it in V3.0.2 scope. |
 |---|---|---|
 | 2.0 | 21 Dec 2026 | Records user approval of the H0 design/API/test baseline through merged PR #49; authorises deterministic explicit-input representation implementation only. Endogenous mechanisms remain unapproved; initial implementation is under review in PR #50. |
@@ -183,3 +184,21 @@ This approval does not select a final scheduler, approve a final evaluation scor
 
 
 **Confirmation — 23 Dec 2026:** User explicitly confirmed all four experimental controls and the public-facing methods and results report as a required deliverable. The existing decision is ratified; final evaluation criteria remain deferred until results have been collected.
+
+
+## 13. V3.0.2 integration branch and pull-request targeting — 24 December 2026
+
+The V3.0.2 workstream uses a dedicated integration branch named `v3.0.2`, created directly from the current `v3.0.1` integration tip (`6f694297d8d70813a5560d03b0242e6a4d0d523d` at branch creation). V3.0.1 remains the preceding integration line; V3.0.2 work must not be proposed directly against V3.0.1.
+
+The following open draft pull requests were retargeted to `v3.0.2` on 24 December 2026:
+- PR #52 — conventional fixed-step ABM prototype.
+- PR #53 — MASON-style event scheduler prototype.
+- PR #54 — SimPy-style process-based DES prototype.
+- PR #55 — Mesa-style hybrid ABM prototype.
+- PR #56 — AnyLogic-style engine-level hybrid prototype.
+- PR #57 — common scheduler scenario catalogue and trace schema.
+- PR #59 — S10/S14 scheduler correctness scenarios and related follow-up.
+
+All seven remain open and draft. Retargeting changes only their base branch; it does not merge, approve, or release their work. Their head branches remain independent. Review of dependency order, conflicts, and integration readiness remains required before any merge. No scheduler is selected by this branch correction.
+
+**Status:** GitHub base-branch changes completed and read-back verified on 24 December 2026. Library publication remains separate and is not claimed by this Git update.

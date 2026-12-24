@@ -1,7 +1,7 @@
 # V3.0.2 Scheduler Experiment — Public Methods and Results Report
 
 **Document ID:** V3-ARCH-SCHED-REPORT-001  
-**Status:** Living report; experiment in progress  
+**Status:** Living report; five initial prototypes implemented; comparative evaluation pending  
 **Date opened:** 23 December 2026  
 **Canonical repository:** \`andy-sizer/social_dynamics_simulation\`
 
@@ -9,7 +9,7 @@
 
 This report documents an experimental comparison of five scheduler approaches for the Social Dynamics Simulation (SDS). The objective is to implement and study the approaches under comparable workloads, then decide from the evidence whether one or two implementations should be retained. The study does not assume that fixed-step, event-driven or hybrid execution is inherently superior.
 
-The five prototypes are being implemented in the approved easiest-to-most-difficult order: conventional fixed-step ABM; MASON-style event scheduler; SimPy-style process-based discrete-event simulation; Mesa-style hybrid ABM; and AnyLogic-style engine-level hybrid. At the opening of this report, only the first prototype has an initial implementation. No cross-prototype performance results are available.
+The five prototypes are being implemented in the approved easiest-to-most-difficult order: conventional fixed-step ABM; MASON-style event scheduler; SimPy-style process-based discrete-event simulation; Mesa-style hybrid ABM; and AnyLogic-style engine-level hybrid. All five prototypes now have initial independent Python implementations and prototype-specific contract CI results. No cross-prototype performance results are available.
 
 ## 1. Research question and scope
 
@@ -103,11 +103,6 @@ GitHub Actions run **51302073728** passed: Ruff lint, 22 contract tests and sour
 **PR:** [#53 — V3.0.2 Prototype 2: MASON-style event scheduler](https://github.com/andy-sizer/social_dynamics_simulation/pull/53), draft and unmerged.
 
 
-### Prototype 2 verification update
-
-Initial automated runs exposed lint/import-formatting issues and a test expectation mismatch; the relevant source and tests were corrected. Additional contract coverage now checks scheduler-scoped event handles, large integer model times and recurrence-preserving rescheduling. The latest CI run is pending, so this report does not yet claim a passing result for Prototype 2. Earlier failed runs remain part of the development history and are not counted as successful verification.
-
-
 ### Prototype 2 CI result
 
 GitHub Actions run **51302073728** completed successfully: Ruff lint passed, **22 contract tests passed**, and source/test compilation passed. Earlier CI failures exposed import-formatting and contract-test issues; those were corrected before this successful run. This is initial automated engineering verification only. No runtime or memory benchmark has yet been performed, and no cross-scheduler comparison or selection is reported.
@@ -177,3 +172,14 @@ This is a scenario specification, not a completed harness or benchmark. No scena
 | Date | Update |
 |---|---|
 | 23 Dec 2026 | Completed initial cross-prototype semantic comparison and candidate S1–S8 scenario specification; recorded all five passing prototype-specific CI runs. |
+
+
+## 15. Integration status — 24 December 2026
+
+The seven experiment PRs (#52–#57 and #59) have been retargeted to the dedicated `v3.0.2` integration branch. They remain open and draft. The base-branch correction exposed merge conflicts in shared documents and overlapping common-harness files; no PR has been merged. Controlled reconciliation is in progress.
+
+GitHub Actions compute allowance is exhausted. Earlier successful prototype-specific CI results recorded above remain historical results for the commits tested; they do not verify subsequent branch reconciliation or the later registry-event adapter correction. No new CI or performance benchmark is claimed.
+
+| Date | Update |
+|---|---|
+| 24 Dec 2026 | Consolidated the five prototype reports and added current integration/verification constraints. |
