@@ -130,3 +130,12 @@ GitHub Actions compute allowance remains exhausted. The latest registry-adapter 
 
 **GitHub status:** all seven task branches reconciled, compare results and PR mergeability read back; this report is being updated on `v3.0.2`. No PR merged.  
 **Library status:** not updated; the previous Library upload issue remains unresolved.
+
+
+## 9. Static review follow-up — MASON prototype import correction — 24 December 2026
+
+A subsequent source-level inspection of the reconciled Prototype 2 branch found a duplicated `field` name in the `dataclasses` import of `implementations/python/src/event_scheduler.py`. The duplicate was introduced after the historical successful workflow run **51302073728**, whose tested head was `5e4ec39a195ba024b2b26058b4ae0fdf37ec838d`; the duplicated import was present in the later pre-reconciliation branch head. The import was corrected to a single `field` import in commit `f8f8bbeb6685a4426bda573a2ceeaa1e3dc590a9`.
+
+This is a source-level correction only. No lint or test run has been performed after the correction because GitHub Actions compute is exhausted. The historical successful CI result must not be represented as verification of this corrected branch head.
+
+**Status:** Static defect corrected; execution-based verification remains outstanding.

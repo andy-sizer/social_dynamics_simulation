@@ -196,3 +196,10 @@ The branch reconciliation is a Git-level milestone only. GitHub Actions compute 
 | Date | Update |
 |---|---|
 | 24 Dec 2026 | Consolidated prototype report and reconciled all seven task branches with `v3.0.2`; recorded clean mergeability and remaining verification gate. |
+
+
+## 17. Prototype 2 post-CI static correction — 24 December 2026
+
+Static review found and corrected a duplicated `field` import in the MASON-style event scheduler after the historical successful CI run 51302073728. The corrected source is on the Prototype 2 branch in commit `f8f8bbeb6685a4426bda573a2ceeaa1e3dc590a9`. The earlier CI run tested commit `5e4ec39a195ba024b2b26058b4ae0fdf37ec838d`, not the corrected branch head.
+
+No post-correction lint or test result is available. This is recorded as a static source correction, not a new verification pass.

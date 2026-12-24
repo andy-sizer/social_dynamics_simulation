@@ -677,3 +677,12 @@ GitHub's clean mergeability result is not a test result. GitHub Actions compute 
 
 **GitHub status:** reconciliation complete; all seven PRs verified clean and zero commits behind. No PR merged.  
 **Library status:** not updated; prior upload problem unresolved.
+
+
+## 16.18 Static review correction — Prototype 2 duplicate import — 24 December 2026
+
+Static inspection of the reconciled MASON-style event scheduler branch found a duplicated `field` import in `implementations/python/src/event_scheduler.py`. The duplicate was introduced after the historical successful CI run 51302073728 (tested head `5e4ec39a195ba024b2b26058b4ae0fdf37ec838d`). It was corrected on the Prototype 2 branch in commit `f8f8bbeb6685a4426bda573a2ceeaa1e3dc590a9`.
+
+The correction has not been linted or tested after the change because GitHub Actions compute is exhausted. The earlier CI pass does not verify the corrected branch head.
+
+**Status:** Static correction committed; execution verification pending.
