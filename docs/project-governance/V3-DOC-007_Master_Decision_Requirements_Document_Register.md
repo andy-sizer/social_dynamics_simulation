@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.38 (V3.0.2 time-advancement implementation comparison added)  
+**Version:** 0.39 (V3.0.2 integration branch and PR targets recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 22 December 2026  
 **Authority:** Project-level control document for V3  
@@ -605,104 +605,53 @@ A technical report for both internal use and external readers is a required deli
 The user explicitly confirmed the four controls in V3-ARCH-SCHED-EXP-001 and the public-facing methods and results report. This ratifies the experimental protocol. It does not predefine final evaluation criteria, thresholds or a preferred implementation. Results are to be collected before final deliberation.
 
 
-## 16.13 Common scheduler scenario catalogue and trace schema — 23 December 2026
+## 16.13 V3.0.2 integration branch and PR targeting — 24 December 2026
 
-- **Document:** `docs/architecture/V3_0_2_COMMON_SCHEDULER_SCENARIOS_AND_TRACE_SCHEMA_001.md` (V3-ARCH-SCHED-HARNESS-001).
-- **Implementation:** `implementations/python/src/scheduler_experiment.py`.
-- **Tests:** `implementations/python/tests/test_scheduler_experiment.py`.
-- **CI:** `.github/workflows/v3-scheduler-common-harness-ci.yml`.
-- **Branch:** `v3.0.2-scheduler-common-scenarios-harness`; draft PR #57 targets `v3.0.1`.
-- **Status:** Initial scenario catalogue, capability matrix and trace schema committed; CI pending. Executable adapters and shared workloads remain outstanding.
+A dedicated V3.0.2 integration branch, `v3.0.2`, has been created from the `v3.0.1` integration tip. This corrects the previous arrangement in which V3.0.2 experimental pull requests incorrectly targeted `v3.0.1`.
 
-## 16.14 Public methods and results report — scheduler experiment — 23 December 2026
+The following pull requests now target `v3.0.2`:
+- #52 — conventional fixed-step ABM scheduler.
+- #53 — MASON-style event scheduler.
+- #54 — SimPy-style process-based DES scheduler.
+- #55 — Mesa-style hybrid ABM scheduler.
+- #56 — AnyLogic-style engine-level hybrid scheduler.
+- #57 — common scheduler scenario catalogue and trace schema.
+- #59 — S10/S14 correctness scenarios and related scheduler follow-up.
 
-- **Document:** `docs/architecture/V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` (V3-ARCH-SCHED-REPORT-001).
-- **Purpose:** Living external-audience account of the five approaches, experimental method, implementation status, results, limitations and eventual decision rationale.
-- **Status:** Updated to record all five initial prototypes and the common harness foundation. Prototypes 1–5 contract CI passed; harness CI pending. No comparative performance results or scheduler-selection decision.
-- **Maintenance:** Update as each adapter, scenario and experiment is completed; distinguish planned work, measured results, observations and interpretation.
+All seven remain open and in draft. Their head branches remain independent. No PR was merged, no branch was deleted, and no scheduler was selected. Before integration, each PR still requires review against the new base, dependency/conflict assessment, and whatever verification is available. GitHub Actions compute is currently exhausted, so no new CI pass is implied by the retargeting.
 
-
-### Common harness foundation CI result — 23 December 2026
-
-GitHub Actions run `51304183179` passed: lint, 12 contract tests and compilation. This verifies the scenario catalogue and trace schema only; executable adapters and shared workloads remain outstanding.
+**GitHub status:** branch creation and all seven PR base changes completed; PR base values verified as `v3.0.2`. The decision ledger and this master register are updated on the integration branch. **Library status:** not updated; the prior upload issue remains unresolved.
 
 
-### S03 first executable adapter — 23 December 2026
+## 16.14 V3.0.2 pull-request integration readiness review — 24 December 2026
 
-Added native adapters for all five prototypes and an exact common observable trace test for same-time ordering. The common harness CI workflow now includes adapter tests. Latest CI run is pending; do not record S03 acceptance until it passes.
+Added `docs/architecture/V3_0_2_PR_INTEGRATION_READINESS_REVIEW_001.md` (V3-ARCH-PR-INTEGRATION-001). A live GitHub comparison of PRs #52–#57 and #59 found all seven open/draft PRs two commits behind `v3.0.2` and reporting merge state `dirty`. The shared methods/results report and this master register are modified by all seven PRs. PRs #57 and #59 additionally overlap across the common harness, adapter implementation/tests, semantic review and workflow files.
 
+The review recommends controlled task-branch reconciliation, shared-document consolidation, and coordinated treatment of #57/#59 before any merge. No task branch was updated, no conflict was resolved, no PR was merged, and no CI was run. GitHub Actions compute remains exhausted. The latest adapter correction's three new tests remain unexecuted.
 
-### S03 cross-scheduler CI result — 23 December 2026
-
-GitHub Actions run `51305037049` passed: lint, 19 combined harness/adapter tests and compilation. The same-time ordering adapter ran against all five prototype branches and produced the common expected trace. Prototype 1's interval-boundary final time remains explicitly distinct from the other prototypes' final time. No performance comparison has been made.
-
-
-### S02 irregular-event adapters — 23 December 2026
-
-Added native adapters for Prototypes 2–5 using event times 0.5, 1.75 and 2.0. Prototype 1 is excluded rather than given an artificial polling/quantisation workaround. Combined CI pending; acceptance not yet recorded.
+**Status:** Review document added on `v3.0.2`; PR integration remains blocked pending conflict reconciliation and available verification. Library not updated.
 
 
-### S02 and S03 combined CI result — 23 December 2026
+## 16.15 Five scheduler prototype implementation records — 24 December 2026
 
-GitHub Actions run `51305410377` passed: lint, 24 combined catalogue/adapter tests and compilation. S03 passed across all five prototypes; S02 passed across Prototypes 2–5. No performance comparison has been conducted.
+The five approved scheduler approaches now each have an initial independent Python prototype, contract tests, and a dedicated workflow. Their historical successful CI results are:
 
+| PR | Prototype | Workflow run | Contract tests |
+|---|---|---:|---:|
+| #52 | Conventional fixed-step ABM | 51299682661 | 12 |
+| #53 | MASON-style event scheduler | 51302073728 | 22 |
+| #54 | SimPy-style process DES | 51302591544 | 16 |
+| #55 | Mesa-style hybrid ABM | 51302996892 | 9 |
+| #56 | AnyLogic-style engine-level hybrid | 51303540191 | 10 |
 
-### S04 mixed regular/irregular adapters — 23 December 2026
+These are prototype-specific contract tests and are not comparable quality or coverage scores. No runtime/memory benchmark or cross-scheduler performance result has been produced. No scheduler has been selected. The detailed public methods/results report is `docs/architecture/V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` (V3-ARCH-SCHED-REPORT-001).
 
-Added a shared workload with regular observations at 0 and 1 and irregular events at 0.5 and 1.5 for Prototypes 2–5. Fixed-step is excluded because event times are off-grid. Combined CI pending; acceptance not yet recorded.
+The prototype PRs remain open and draft. Their historical CI results apply only to the tested commits; they do not verify the later retargeting or branch reconciliation.
 
+## 16.16 Common harness and S10/S14 follow-up — 24 December 2026
 
-### S04 combined CI result — 23 December 2026
+PR #57 contains the common scenario catalogue, trace schema, adapter/harness implementation, tests and CI integration. PR #59 adds S10 equal-time/equal-priority tie-breaking and S14 split-run continuity scenarios, together with subsequent event-log registry-adapter work. These two PRs overlap in the common harness source, tests, documentation and workflow files; they require coordinated integration as one evolving workstream.
 
-GitHub Actions run `51305974417` passed: lint, 29 combined catalogue/adapter tests and compilation. S03 passed across all five implementations; S02 and S04 passed across Prototypes 2–5. No performance measurements have been taken.
+The current registry-event adapter correction validates event ticks against associated relationship episode start/end ticks and rejects an end event attached to an active episode. Its three new negative tests have not yet been executed because GitHub Actions compute is exhausted and the Python execution allowance was unavailable at last attempt.
 
-
-### S05 and S06 adapters — 23 December 2026
-
-Added S05 cancellation/rescheduling adapters for Prototypes 2, 4 and 5, and S06 long-inactive-interval adapters for Prototypes 2–5. Fixed-step and unsupported process cancellation are explicitly excluded. Combined CI pending; acceptance not yet recorded.
-
-
-### S05 and S06 CI result — 23 December 2026
-
-GitHub Actions run `51306373704` passed: lint, 38 combined catalogue/adapter tests and compilation. S05 passed on Prototypes 2, 4 and 5; S06 passed on Prototypes 2–5. Engine-hybrid CI run `51306336726` also passed after sparse-interval handling was refined.
-
-
-## 16.17 Additional common scenario adapters — S01 and S07–S09 — 23 December 2026
-
-The common harness branch now includes native adapters and tests for:
-
-- **S01 regular activity:** all five prototypes, with mapping notes preserving differing native semantics and P1's final interval boundary.
-- **S07 multiple activity rates:** P2 and P3 only; native same-time ordering differences are preserved in scheduler-specific expected traces.
-- **S08 process suspension/event waiting:** P3 only.
-- **S09 positive-time advancement/zero-time events:** P5 only.
-
-CI verification for this latest extension is pending. The previously verified S02–S06 harness run `51306373704` passed 38 combined tests. No performance benchmark or final evaluation criteria have been set. Unsupported capabilities remain explicit rather than being emulated by the shared harness.
-
-
-## 16.18 Expanded scheduler harness verification and integration findings — 23 December 2026
-
-The common scheduler harness branch now has a full expanded-suite result for S01–S09. GitHub Actions run `51308303608` passed Ruff lint, 58 combined catalogue/adapter tests and compilation on commit `05b55561e398b76085132c6e99c51b24995e99a5`. Scenario applicability: S01 and S03 across all five prototypes; S02 and S04 across P2–P5; S05 across P2/P4/P5; S06 across P2–P5; S07 across P2/P3; S08 on P3; S09 on P5.
-
-The PR also triggered two repository-wide workflow failures requiring integration remediation: Python CI run `51308303650` failed during adapter-test collection because the generic test environment does not include prototype source paths; Python Code Quality run `51308303698` failed Ruff formatting on four new scheduler experiment files (the existing lint allow-list passed). Do not treat the overall PR as green until these are corrected and rerun. No performance benchmark, evaluation weights/thresholds, or scheduler selection has been introduced. PRs #52–#57 remain unmerged.
-
-
-## 16.19 Repository-wide CI integration follow-up — 23 December 2026
-
-The common harness integration issues were addressed. Scheduler adapter/catalogue tests are excluded from the generic V2 Python coverage job because their dedicated workflow checks out the five prototype source trees; the common harness remains responsible for those tests. Python CI run `51310745268` passed 497 tests with 100.00% line and branch coverage for its existing coverage target. Python Code Quality run `51310745267` passed Ruff lint and formatting; the formatted scheduler files were committed as `fba8fb66a1ad6e6c4d8ea0e592660d0a14a68df4`. Common harness run `51310745441` and H0 CI run `51310745370` also passed.
-
-The temporary formatter auto-commit workflow was subsequently removed and strict read-only formatting checks restored in commit `8e115145810be816a80852247814676713e31e87`. GitHub marked subsequent bot-triggered PR workflow runs as `action_required`, so no fresh run on that exact workflow-restoration commit is claimed. The formatted files themselves passed `ruff format --check` in run `51310745267`. PR #57 remains draft/unmerged; no performance benchmark or scheduler-selection decision has been made.
-
-
-## 16.20 Initial scheduler scenario semantic review — 23 December 2026
-
-- **Document:** `docs/architecture/V3_0_2_SCHEDULER_SCENARIO_SEMANTIC_REVIEW_001.md` (V3-ARCH-SCHED-SEM-REVIEW-001).
-- **Scope:** Source-and-test review of the S01–S09 adapters and the five prototype scheduler implementations.
-- **Finding:** No correctness defect was identified in the reviewed scenario paths. This is not a general correctness certification; the review records important uncovered cases.
-- **Coverage gaps:** Equal-priority/equal-stage tie-breaking, zero-time event chains, split run-horizon continuity, broader multi-rate behaviour, multiple event waiters/pre-triggered events, cancellation at callback lifecycle boundaries, and cross-prototype failure/recovery traces.
-- **Candidate scenarios:** S10–S14 are proposed for deliberation only; no additional scenario implementation is approved by this review.
-- **Status:** Initial semantic review completed. The next gate is deliberation on whether to add correctness scenarios before performance benchmarking. No scheduler, scorecard, weights, thresholds or winner has been selected.
-
-
-## 16.21 Fresh full PR CI verification — 23 December 2026
-
-Fresh GitHub Actions checks are all green on current PR #57 head `cf134e1af67a28bafd9a6f1dd43682c7c69b84b2`: common scheduler harness run `51311547728` — 58 passed; H0 contract run `51311547749` — 75 passed (95.35% coverage against its configured threshold); general Python CI run `51311547801` — 497 passed, 100.00% line and branch coverage for the existing V2 target; Python Code Quality run `51311547890` — Ruff lint and strict format check passed. The prior adapter import/test collection failure and scheduler Ruff formatting failure are resolved. The previous `action_required` status is superseded by successful runs on the current head. PR #57 remains draft/unmerged. No scheduler performance comparison or selection has occurred.
+**Integration status:** PRs #52–#57 and #59 remain open, draft and unmerged, all targeting `v3.0.2`. All were reported `dirty` before controlled reconciliation. The consolidated report and this register now live on `v3.0.2`. No merge, scheduler choice, paid compute use or release is authorised by these records.
