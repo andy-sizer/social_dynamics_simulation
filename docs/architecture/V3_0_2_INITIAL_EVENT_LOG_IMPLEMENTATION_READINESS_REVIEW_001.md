@@ -77,3 +77,14 @@ The source mapping review also identified two important fidelity points:
 - Party activity is stored in `RegistryEvent.reason` by `create_party`. The adapter should map it to the catalogue's activity field without losing the source-field mapping.
 
 The ordering principle is now settled. Event identity remains proposed as a composite of run ID, producer-stream ID and producer-local sequence; run and producer-stream lifecycle semantics still need approval. No global sequence should be added merely to facilitate display.
+
+## 7. Adapter hardening correction — 24 December 2026
+
+The first registry-event adapter implementation was hardened following static review. Relationship-event adaptation now validates the event tick against the associated episode boundary:
+- `RELATIONSHIP_STARTED` must match `RelationshipEpisode.start_tick`.
+- `RELATIONSHIP_ENDED` must match `RelationshipEpisode.end_tick`.
+- An end event is rejected when the associated episode remains active (`end_tick is None`).
+
+Three regression tests were added for mismatched start time, mismatched end time and an end event attached to an active episode. These checks validate consistency between the supplied event and episode records; they do not add a new social mechanism or alter the relationship ledger API.
+
+The source and test changes were committed to `v3.0.2-scheduler-s10-s14-ci-refresh`. GitHub read-back confirmed both updated files and their new blob hashes. Execution of the expanded tests and Ruff checks remains pending because the ChatGPT Python execution allowance is exhausted and the repository's GitHub Actions compute allowance has been exhausted. No test pass is claimed for this correction. The adapter remains unmerged in the existing draft PR; no release or scheduler selection is implied.
