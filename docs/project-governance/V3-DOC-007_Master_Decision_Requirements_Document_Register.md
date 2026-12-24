@@ -630,3 +630,28 @@ Added `docs/architecture/V3_0_2_PR_INTEGRATION_READINESS_REVIEW_001.md` (V3-ARCH
 The review recommends controlled task-branch reconciliation, shared-document consolidation, and coordinated treatment of #57/#59 before any merge. No task branch was updated, no conflict was resolved, no PR was merged, and no CI was run. GitHub Actions compute remains exhausted. The latest adapter correction's three new tests remain unexecuted.
 
 **Status:** Review document added on `v3.0.2`; PR integration remains blocked pending conflict reconciliation and available verification. Library not updated.
+
+
+## 16.15 Five scheduler prototype implementation records — 24 December 2026
+
+The five approved scheduler approaches now each have an initial independent Python prototype, contract tests, and a dedicated workflow. Their historical successful CI results are:
+
+| PR | Prototype | Workflow run | Contract tests |
+|---|---|---:|---:|
+| #52 | Conventional fixed-step ABM | 51299682661 | 12 |
+| #53 | MASON-style event scheduler | 51302073728 | 22 |
+| #54 | SimPy-style process DES | 51302591544 | 16 |
+| #55 | Mesa-style hybrid ABM | 51302996892 | 9 |
+| #56 | AnyLogic-style engine-level hybrid | 51303540191 | 10 |
+
+These are prototype-specific contract tests and are not comparable quality or coverage scores. No runtime/memory benchmark or cross-scheduler performance result has been produced. No scheduler has been selected. The detailed public methods/results report is `docs/architecture/V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` (V3-ARCH-SCHED-REPORT-001).
+
+The prototype PRs remain open and draft. Their historical CI results apply only to the tested commits; they do not verify the later retargeting or branch reconciliation.
+
+## 16.16 Common harness and S10/S14 follow-up — 24 December 2026
+
+PR #57 contains the common scenario catalogue, trace schema, adapter/harness implementation, tests and CI integration. PR #59 adds S10 equal-time/equal-priority tie-breaking and S14 split-run continuity scenarios, together with subsequent event-log registry-adapter work. These two PRs overlap in the common harness source, tests, documentation and workflow files; they require coordinated integration as one evolving workstream.
+
+The current registry-event adapter correction validates event ticks against associated relationship episode start/end ticks and rejects an end event attached to an active episode. Its three new negative tests have not yet been executed because GitHub Actions compute is exhausted and the Python execution allowance was unavailable at last attempt.
+
+**Integration status:** PRs #52–#57 and #59 remain open, draft and unmerged, all targeting `v3.0.2`. All were reported `dirty` before controlled reconciliation. The consolidated report and this register now live on `v3.0.2`. No merge, scheduler choice, paid compute use or release is authorised by these records.
