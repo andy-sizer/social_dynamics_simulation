@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.38 (V3.0.2 time-advancement implementation comparison added)  
+**Version:** 0.39 (V3.0.2 integration branch and PR targets recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 22 December 2026  
 **Authority:** Project-level control document for V3  
@@ -603,3 +603,21 @@ A technical report for both internal use and external readers is a required deli
 ### 16.12.1 Explicit confirmation — 23 December 2026
 
 The user explicitly confirmed the four controls in V3-ARCH-SCHED-EXP-001 and the public-facing methods and results report. This ratifies the experimental protocol. It does not predefine final evaluation criteria, thresholds or a preferred implementation. Results are to be collected before final deliberation.
+
+
+## 16.13 V3.0.2 integration branch and PR targeting — 24 December 2026
+
+A dedicated V3.0.2 integration branch, `v3.0.2`, has been created from the `v3.0.1` integration tip. This corrects the previous arrangement in which V3.0.2 experimental pull requests incorrectly targeted `v3.0.1`.
+
+The following pull requests now target `v3.0.2`:
+- #52 — conventional fixed-step ABM scheduler.
+- #53 — MASON-style event scheduler.
+- #54 — SimPy-style process-based DES scheduler.
+- #55 — Mesa-style hybrid ABM scheduler.
+- #56 — AnyLogic-style engine-level hybrid scheduler.
+- #57 — common scheduler scenario catalogue and trace schema.
+- #59 — S10/S14 correctness scenarios and related scheduler follow-up.
+
+All seven remain open and in draft. Their head branches remain independent. No PR was merged, no branch was deleted, and no scheduler was selected. Before integration, each PR still requires review against the new base, dependency/conflict assessment, and whatever verification is available. GitHub Actions compute is currently exhausted, so no new CI pass is implied by the retargeting.
+
+**GitHub status:** branch creation and all seven PR base changes completed; PR base values verified as `v3.0.2`. The decision ledger and this master register are updated on the integration branch. **Library status:** not updated; the prior upload issue remains unresolved.
