@@ -198,6 +198,21 @@ def adapt_relationship_events(
         ):
             raise ValueError("relationship event does not match its episode")
 
+        if event.event_type == "RELATIONSHIP_STARTED":
+            if event.tick != episode.start_tick:
+                raise ValueError(
+                    "relationship start event tick does not match episode start_tick"
+                )
+        else:
+            if episode.end_tick is None:
+                raise ValueError(
+                    "relationship end event refers to an active episode"
+                )
+            if event.tick != episode.end_tick:
+                raise ValueError(
+                    "relationship end event tick does not match episode end_tick"
+                )
+
         records.append(
             _record(
                 run_id=run_id,
