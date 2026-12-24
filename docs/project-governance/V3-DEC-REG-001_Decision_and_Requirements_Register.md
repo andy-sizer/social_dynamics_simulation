@@ -409,3 +409,30 @@ The adapter retains producer-local sequence and does not impose cross-stream ord
 ## V3-ARCH-EVENT-ADAPTER-IMPL-STATUS-001 — Latest CI status correction (23 December 2026)
 
 Fresh Actions runs on head `9ca0a3fc7d60dc140fbf715b9a4a8f41866811fe` reported failure for the focused adapter workflow (51377480662), Python Code Quality (51377480548), Python CI (51377480563), H0 CI (51377480567) and scheduler harness CI (51377480676). The queried jobs exposed no step records and their logs could not be retrieved (404). Therefore the failures cannot be attributed to adapter source/tests; neither can any tests be claimed as passed. The exact cause remains an Actions startup/reporting issue or otherwise unresolved. PR #59 remains open/draft, mergeable, unmerged; no release was made.
+
+
+## V3-REV-EVENT-ADAPTER-001 — Current-head adapter source review (24 December 2026)
+
+Static review of adapter commit `9755ffe8c7e32f23f7c790269baa76b888379cf6` found no definite source-mapping defect. The ten approved event mappings preserve producer-local sequence, source ticks, entity/membership references, party activity, relationship direction from the episode, and relationship event evidence. The adapter does not mutate registries or synthesize cross-stream order.
+
+The current test source contains 18 functions / 27 parametrically enumerated cases. This is not an execution result. The earlier 10-test pilot applied to an earlier source snapshot only. Current-head tests, Ruff and compilation remain unverified. The review recommends additional tests for per-producer tick monotonicity, sequence gaps, distinct stream IDs for multiple instances of the same producer class, and relationship-path invalid ticks.
+
+**Record:** `docs/architecture/V3_0_2_REGISTRY_EVENT_ADAPTER_STATIC_REVIEW_001.md`.  
+**Acceptance record:** `docs/architecture/V3_0_2_EVENT_LOG_ADAPTER_ACCEPTANCE_REVIEW_001.md`.  
+**Status:** source review complete; execution acceptance pending.
+
+## V3-ARCH-EVENT-LOG-INTEGRATION-001 — Event-log integration boundary proposal (24 December 2026)
+
+A proposed logical boundary now separates run context, producer registration, pure adapters, recording-selection gate, sink and reader/presentation responsibilities. It addresses producer identity lifecycle, incremental ingestion/retry, same-tick cross-stream non-ordering, disabled-path requirements, channel separation and sink failure/flush semantics.
+
+The proposal does not select storage, serialization, UI, scheduler, default recording policy, buffering implementation or numeric overhead threshold. The ten-event initial registry scope and the user's no-arbitrary-order rule remain unchanged.
+
+**Record:** `docs/architecture/V3_0_2_EVENT_LOG_INTEGRATION_BOUNDARY_PROPOSAL_001.md`.  
+**Status:** proposal for later deliberation; no additional implementation authorised.
+
+
+## Change log addendum — 24 December 2026
+
+| Version | Date | Change |
+|---|---|---|
+| 2.5 | 24 Dec 2026 | Adds current-head adapter static review, execution-acceptance boundary, refined source-channel classification and proposed event-log integration responsibilities. No new implementation or technology decision approved. |

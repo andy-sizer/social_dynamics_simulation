@@ -88,3 +88,16 @@ The first registry-event adapter implementation was hardened following static re
 Three regression tests were added for mismatched start time, mismatched end time and an end event attached to an active episode. These checks validate consistency between the supplied event and episode records; they do not add a new social mechanism or alter the relationship ledger API.
 
 The source and test changes were committed to `v3.0.2-scheduler-s10-s14-ci-refresh`. GitHub read-back confirmed both updated files and their new blob hashes. Execution of the expanded tests and Ruff checks remains pending because the ChatGPT Python execution allowance is exhausted and the repository's GitHub Actions compute allowance has been exhausted. No test pass is claimed for this correction. The adapter remains unmerged in the existing draft PR; no release or scheduler selection is implied.
+
+
+## 8. Current-head static review and event-log integration boundary — 24 December 2026
+
+The current adapter and test files were read back from commit `9755ffe8c7e32f23f7c790269baa76b888379cf6`. Static review found no definite mapping/source-fidelity defect. The current test file has 18 test functions and 27 cases by static enumeration; it has not been executed at this head. The prior 10-test connector-assisted pilot was an earlier source snapshot and does not verify this version.
+
+The review identifies additional tests for producer tick monotonicity, sequence gaps, two instances of the same producer class with distinct stream IDs, and relationship-path invalid ticks. It also identifies a future coordinator requirement: avoid duplicate ingestion when adapters are called on repeated full snapshots, using per-stream acknowledged cursors or idempotent composite event identities.
+
+The integration boundary proposal is `docs/architecture/V3_0_2_EVENT_LOG_INTEGRATION_BOUNDARY_PROPOSAL_001.md` (V3-ARCH-EVENT-LOG-INTEGRATION-001). It separates run context, producer registration, pure adapters, selection gate, sink and presentation responsibilities. It does not choose storage, UI, scheduler or recording defaults.
+
+A refined source-channel classification confirms that `social_interaction_evidence.py`, `social_observation_evidence.py`, H0 scenario inputs and scheduler experiment traces are separate evidence/observation/diagnostic channels, not additional members of the initial ten-event registry catalogue.
+
+**Status:** source review complete; execution acceptance and full event-log integration remain pending.
