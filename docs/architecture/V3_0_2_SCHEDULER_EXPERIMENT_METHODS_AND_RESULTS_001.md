@@ -176,10 +176,23 @@ This is a scenario specification, not a completed harness or benchmark. No scena
 
 ## 15. Integration status — 24 December 2026
 
-The seven experiment PRs (#52–#57 and #59) have been retargeted to the dedicated `v3.0.2` integration branch. They remain open and draft. The base-branch correction exposed merge conflicts in shared documents and overlapping common-harness files; no PR has been merged. Controlled reconciliation is in progress.
+The seven experiment PRs (#52–#57 and #59) have been retargeted to the dedicated `v3.0.2` integration branch. They remain open and draft. The base-branch correction exposed shared-document and common-harness conflicts. These were resolved with explicit merge commits on all seven task branches; GitHub now reports all seven PRs clean and zero commits behind the integration base. No PR has been merged.
 
 GitHub Actions compute allowance is exhausted. Earlier successful prototype-specific CI results recorded above remain historical results for the commits tested; they do not verify subsequent branch reconciliation or the later registry-event adapter correction. No new CI or performance benchmark is claimed.
 
 | Date | Update |
 |---|---|
 | 24 Dec 2026 | Consolidated the five prototype reports and added current integration/verification constraints. |
+
+
+## 16. Task-branch reconciliation milestone — 24 December 2026
+
+All seven scheduler/event-logging task branches now include the `v3.0.2` integration base. PRs #52–#56 retain their individual prototype files; #57 carries the common harness; #59 carries S10/S14 and the registry-event adapter as an extension of #57. The #59 merge commit includes the reconciled #57 commit as a parent, preserving the intended dependency.
+
+GitHub compare results show zero commits behind and merge state `clean` for all seven PRs. They remain open, draft and unmerged. No scheduler has been selected.
+
+The branch reconciliation is a Git-level milestone only. GitHub Actions compute is exhausted; no post-reconciliation CI was run. The current adapter correction's three additional time-consistency tests and full reconciled suite remain unverified by execution. No performance benchmark has been run.
+
+| Date | Update |
+|---|---|
+| 24 Dec 2026 | Consolidated prototype report and reconciled all seven task branches with `v3.0.2`; recorded clean mergeability and remaining verification gate. |
