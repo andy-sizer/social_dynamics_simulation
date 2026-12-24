@@ -178,3 +178,55 @@ def test_distinct_streams_have_no_cross_stream_sequence_or_ordering():
     assert group_record.producer_sequence == relationship_record.producer_sequence == 1
     assert not hasattr(group_record, "global_sequence")
     assert not hasattr(relationship_record, "global_sequence")
+
+
+def test_relationship_start_event_tick_must_match_episode_start_tick():
+    ledger = RelationshipEpisodeLedger()
+    ledger.start_episode("a", "b", "care", 3, "source")
+    bad_event = replace(ledger.events[0], tick=4)
+
+    with pytest.raises(ValueError, match="start event tick does not match"):
+        adapt_relationship_events(
+            (bad_event,),
+            ledger.episodes,
+            run_id="r",
+            producer_stream_id="relationships",
+            time_unit="tick",
+        )
+
+
+def test_relationship_end_event_tick_must_match_episode_end_tick():
+    ledger = RelationshipEpisodeLedger()
+    ledger.start_episode("a", "b", "care", 3, "source-start")
+    ledger.end_episode(1, 7, "source-end")
+    bad_event = replace(ledger.events[1], tick=8)
+
+    with pytest.raises(ValueError, match="end event tick does not match"):
+        adapt_relationship_events(
+            (bad_event,),
+            ledger.episodes,
+            run_id="r",
+            producer_stream_id="relationships",
+            time_unit="tick",
+        )
+
+
+def test_relationship_end_event_is_rejected_for_active_episode():
+    ledger = RelationshipEpisodeLedger()
+    ledger.start_episode("a", "b", "care", 3, "source-start")
+    active_episode = ledger.episodes[0]
+    fabricated_end = replace(
+        ledger.events[0],
+        event_type="RELATIONSHIP_ENDED",
+        tick=5,
+        evidence_ref="source-end",
+    )
+
+    with pytest.raises(ValueError, match="refers to an active episode"):
+        adapt_relationship_events(
+            (fabricated_end,),
+            (active_episode,),
+            run_id="r",
+            producer_stream_id="relationships",
+            time_unit="tick",
+        )
