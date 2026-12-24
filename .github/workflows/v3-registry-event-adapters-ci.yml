@@ -2,7 +2,7 @@ name: V3 Registry Event Adapter CI
 
 on:
   pull_request:
-    branches: ["v3.0.1", "main"]
+    branches: ["v3.0.1", "v3.0.2", "main"]
     paths:
       - "implementations/python/src/registry_event_adapters.py"
       - "implementations/python/src/social_groups.py"
