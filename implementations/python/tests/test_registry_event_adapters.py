@@ -230,3 +230,125 @@ def test_relationship_end_event_is_rejected_for_active_episode():
             producer_stream_id="relationships",
             time_unit="tick",
         )
+
+
+
+def test_group_adapter_returns_empty_tuple_for_empty_events():
+    assert (
+        adapt_group_registry_events(
+            (),
+            run_id="r",
+            producer_stream_id="groups",
+            time_unit="tick",
+        )
+        == ()
+    )
+
+
+def test_relationship_adapter_handles_empty_events_and_multiple_episodes():
+    ledger = RelationshipEpisodeLedger()
+    ledger.start_episode("a", "b", "care", 1, "source-1")
+    ledger.start_episode("c", "d", "exchange", 2, "source-2")
+
+    assert (
+        adapt_relationship_events(
+            (),
+            ledger.episodes,
+            run_id="r",
+            producer_stream_id="relationships",
+            time_unit="tick",
+        )
+        == ()
+    )
+    records = adapt_relationship_events(
+        ledger.events,
+        ledger.episodes,
+        run_id="r",
+        producer_stream_id="relationships",
+        time_unit="tick",
+    )
+    assert len(records) == 2
+    assert [record.payload[1] for record in records] == [
+        ("relationship_type", "care"),
+        ("relationship_type", "exchange"),
+    ]
+
+
+def test_relationship_adapter_rejects_duplicate_episode_identifiers():
+    ledger = RelationshipEpisodeLedger()
+    ledger.start_episode("a", "b", "care", 1, "source")
+    episode = ledger.episodes[0]
+
+    with pytest.raises(ValueError, match="duplicate relationship episode"):
+        adapt_relationship_events(
+            ledger.events,
+            (episode, episode),
+            run_id="r",
+            producer_stream_id="relationships",
+            time_unit="tick",
+        )
+
+
+@pytest.mark.parametrize("sequence", [True, 0, -1, 1.5, "1"])
+def test_group_adapter_rejects_invalid_producer_sequences(sequence):
+    registry = GroupRegistry()
+    registry.create_group("g1", 0)
+    invalid_event = replace(registry.events[0], sequence=sequence)
+
+    with pytest.raises(ValueError, match="positive integer"):
+        adapt_group_registry_events(
+            (invalid_event,),
+            run_id="r",
+            producer_stream_id="groups",
+            time_unit="tick",
+        )
+
+
+@pytest.mark.parametrize("tick", [True, -1, 1.5, "1"])
+def test_group_adapter_rejects_invalid_simulation_ticks(tick):
+    registry = GroupRegistry()
+    registry.create_group("g1", 0)
+    invalid_event = replace(registry.events[0], tick=tick)
+
+    with pytest.raises(ValueError, match="non-negative integer"):
+        adapt_group_registry_events(
+            (invalid_event,),
+            run_id="r",
+            producer_stream_id="groups",
+            time_unit="tick",
+        )
+
+
+def test_group_adapter_preserves_entity_references_for_group_and_party_events():
+    registry = GroupRegistry()
+    registry.add_individual("i1")
+    registry.create_group("g1", 0)
+    registry.join_group("i1", "g1", 1)
+    registry.create_party("p1", 2, "foraging")
+
+    records = adapt_group_registry_events(
+        registry.events,
+        run_id="r",
+        producer_stream_id="groups",
+        time_unit="tick",
+    )
+    assert records[0].entity_refs == (EventEntityReference("group", "g1"),)
+    assert records[1].entity_refs == (
+        EventEntityReference("individual", "i1"),
+        EventEntityReference("group", "g1"),
+    )
+    assert records[2].entity_refs == (EventEntityReference("party", "p1"),)
+
+
+def test_group_adapter_rejects_unsupported_event_type():
+    registry = GroupRegistry()
+    registry.create_group("g1", 0)
+    invalid_event = replace(registry.events[0], event_type="UNRECOGNISED")
+
+    with pytest.raises(ValueError, match="unsupported group registry event"):
+        adapt_group_registry_events(
+            (invalid_event,),
+            run_id="r",
+            producer_stream_id="groups",
+            time_unit="tick",
+        )
