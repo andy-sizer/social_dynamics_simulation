@@ -2,7 +2,7 @@
 
 **Document ID:** V3-ARCH-PR-INTEGRATION-001  
 **Date:** 24 December 2026  
-**Status:** Initial live GitHub assessment; no PR approved for merge.
+**Status:** Reconciliation completed; verification and user merge review pending.
 
 ## 1. Live status
 
@@ -68,7 +68,7 @@ This is a recommendation, not an authorisation to merge:
 6. Integrate #59's S10/S14 additions and registry-event adapter as an extension of the reconciled harness.
 7. Recheck GitHub mergeability, inspect final diffs and execute available verification before seeking approval for any merge.
 
-No branch update, conflict resolution, merge, deletion or CI run was performed by this review.
+The controlled branch reconciliation described in the 24 December update below has now been performed. No PR was merged, no branch was deleted, and no CI run was triggered.
 
 ## 5. Verification constraints
 
@@ -82,3 +82,51 @@ The next task is controlled branch reconciliation, not merging. The shared-docum
 
 **GitHub status:** live PR/base/compare data reviewed; this report is being added to `v3.0.2`. No PR merged or head branch altered.  
 **Library status:** not updated; the previous upload problem remains unresolved.
+
+
+## 8. Reconciliation completed — 24 December 2026
+
+The shared-document and branch-overlap conflicts have been resolved without merging any PR.
+
+### 8.1 Canonical shared documents
+
+The public methods/results report was consolidated on `v3.0.2` using the most complete five-prototype account, with stale in-progress wording corrected and the current integration/verification constraints added. The master document register was updated with the five prototype CI records and the #57/#59 dependency relationship.
+
+### 8.2 Task-branch merge commits
+
+Each task branch now has a merge commit incorporating the current `v3.0.2` base. For PRs #52–#56, the branch-specific prototype workflow, architecture document, source and tests were retained; the canonical shared report and register are inherited from the integration base.
+
+| PR | Branch | Reconciliation commit |
+|---|---|---|
+| #52 | `v3.0.2-fixed-step-abm-prototype` | `c19e48d81b9c4cbef4473dbc3a0f3936a94b57bf` |
+| #53 | `v3.0.2-mason-event-scheduler-prototype` | `cf4e006a8751e6cad775d62bf7992fb9f96f7d1d` |
+| #54 | `v3.0.2-simpy-process-des-prototype` | `f3c7c6c6a91afe7dd2f4f1315a41c4751099d9b1` |
+| #55 | `v3.0.2-mesa-hybrid-abm-prototype` | `a6fa09818f81a871b020fcf1382496240fc5ba6e` |
+| #56 | `v3.0.2-anylogic-engine-hybrid-prototype` | `5486ac0ca647b4e7339751b00c053491fd3661d1` |
+| #57 | `v3.0.2-scheduler-common-scenarios-harness` | `97e82f4c076b1f2f1fca03a1b4dd121c19d55eac` |
+| #59 | `v3.0.2-scheduler-s10-s14-ci-refresh` | `35ca59286eca7d6ff44682e501ea932c5370ef0b` |
+
+PR #59's merge commit has three parents: its original head, the reconciled #57 merge commit, and the current `v3.0.2` base. This preserves the common harness as an ancestor while retaining the later #59 S10/S14 and registry-adapter versions of overlapping files. The #57 and #59 PRs both continue to target `v3.0.2`; the intended review/merge order is #57 before #59.
+
+### 8.3 Live GitHub verification
+
+After the branch updates, GitHub compare and pull-request endpoints were rechecked:
+
+| PR | Ahead of base | Behind base | Mergeable state |
+|---|---:|---:|---|
+| #52 | 9 | 0 | clean |
+| #53 | 36 | 0 | clean |
+| #54 | 12 | 0 | clean |
+| #55 | 11 | 0 | clean |
+| #56 | 21 | 0 | clean |
+| #57 | 81 | 0 | clean |
+| #59 | 237 | 0 | clean |
+
+All seven remain open, draft and unmerged. No scheduler has been selected. The mergeability result establishes Git-level conflict resolution only; it does not establish passing tests or scientific/semantic acceptance.
+
+### 8.4 Remaining gate
+
+GitHub Actions compute allowance remains exhausted. The latest registry-adapter time-consistency tests and the full reconciled branch contents still require execution-based verification. Do not merge until the available local verification strategy has been completed and reviewed.
+
+**GitHub status:** all seven task branches reconciled, compare results and PR mergeability read back; this report is being updated on `v3.0.2`. No PR merged.  
+**Library status:** not updated; the previous Library upload issue remains unresolved.

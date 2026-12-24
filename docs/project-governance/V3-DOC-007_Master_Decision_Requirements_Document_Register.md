@@ -655,3 +655,25 @@ PR #57 contains the common scenario catalogue, trace schema, adapter/harness imp
 The current registry-event adapter correction validates event ticks against associated relationship episode start/end ticks and rejects an end event attached to an active episode. Its three new negative tests have not yet been executed because GitHub Actions compute is exhausted and the Python execution allowance was unavailable at last attempt.
 
 **Integration status:** PRs #52–#57 and #59 remain open, draft and unmerged, all targeting `v3.0.2`. All were reported `dirty` before controlled reconciliation. The consolidated report and this register now live on `v3.0.2`. No merge, scheduler choice, paid compute use or release is authorised by these records.
+
+
+## 16.17 Scheduler PR branch reconciliation completed — 24 December 2026
+
+Following the initial conflict assessment, all seven scheduler/event-logging PR heads have been reconciled with the `v3.0.2` integration base using explicit merge commits. The shared methods/results report was consolidated on `v3.0.2`; this register now records all five prototype-specific historical CI results and the #57/#59 relationship.
+
+| PR | Reconciliation commit | Behind `v3.0.2` | GitHub merge state |
+|---|---|---:|---|
+| #52 | `c19e48d81b9c4cbef4473dbc3a0f3936a94b57bf` | 0 | clean |
+| #53 | `cf4e006a8751e6cad775d62bf7992fb9f96f7d1d` | 0 | clean |
+| #54 | `f3c7c6c6a91afe7dd2f4f1315a41c4751099d9b1` | 0 | clean |
+| #55 | `a6fa09818f81a871b020fcf1382496240fc5ba6e` | 0 | clean |
+| #56 | `5486ac0ca647b4e7339751b00c053491fd3661d1` | 0 | clean |
+| #57 | `97e82f4c076b1f2f1fca03a1b4dd121c19d55eac` | 0 | clean |
+| #59 | `35ca59286eca7d6ff44682e501ea932c5370ef0b` | 0 | clean |
+
+PR #59's merge commit includes the reconciled #57 merge commit as an ancestor and retains the later #59 versions of overlapping harness code, tests, semantic review and Python quality workflow. The recommended merge order is #57 before #59. All seven PRs remain open, draft and unmerged. No branch was deleted and no scheduler was selected.
+
+GitHub's clean mergeability result is not a test result. GitHub Actions compute is exhausted, and execution-based verification of the reconciled heads—particularly the latest registry-event adapter correction—remains outstanding. No paid compute was used.
+
+**GitHub status:** reconciliation complete; all seven PRs verified clean and zero commits behind. No PR merged.  
+**Library status:** not updated; prior upload problem unresolved.
