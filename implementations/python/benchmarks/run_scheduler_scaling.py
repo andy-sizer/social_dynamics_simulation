@@ -47,7 +47,7 @@ DEFAULT_WORKLOADS = (
     Workload("W05-event-dense", 10, 100, 1000, "uniform", 0.0, 0.0),
     Workload("W06-event-clustered", 10, 100, 1000, "clustered", 0.0, 0.0),
     Workload("W07-cancel-reschedule", 10, 100, 500, "uniform", 0.25, 0.25),
-    Workload("W08-sparse-long-horizon", 10, 1000, 20, "sparse", 0.0, 0.0),
+    Workload("W08-sparse-long-horizon", 0, 1000, 20, "sparse", 0.0, 0.0),
 )
 
 
@@ -122,6 +122,14 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
         scheduler = load_scheduler(scheduler_id)()
         for index in range(workload.process_count):
             scheduler.register(Process(index))
+        if workload.process_count == 0:
+            class EventPump:
+                name = "event-pump"
+                stage = 0
+                def step(self, context):
+                    for target in events_by_tick.get(context.tick, []):
+                        event_callback(None, target)
+            scheduler.register(EventPump())
         scheduler.run(workload.horizon)
 
     elif scheduler_id == "mason_event":
