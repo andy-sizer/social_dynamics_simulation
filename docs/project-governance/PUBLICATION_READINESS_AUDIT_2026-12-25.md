@@ -192,3 +192,40 @@ The repository remains private. PR #62 remains open and unmerged. This confirmat
 - Gitleaks 8.30.1 completed successfully: **914 commits scanned**, approximately **2.72 MB** scanned, and the scanner reported **“no leaks found”**. The job and scan step concluded successfully.
 - This clears the dedicated Gitleaks full-history scan gate for the refs fetched in that run. It is not a guarantee against every possible secret or disclosure outside the scanned Git history; findings from other sources and any later commits require separate checks.
 - No history rewrite, PR #62 merge, release, or branch deletion was performed. PR #62 remains open and unmerged pending final publication review.
+
+
+## Update — 25 December 2026: final publication review after public visibility
+
+This dated correction supersedes earlier snapshot statements in this report that the repository was private, that the Gitleaks scan was outstanding, or that the rights confirmation was outstanding. Those statements are retained above as historical audit evidence.
+
+### Verified current repository state
+
+- GitHub repository metadata confirms `visibility: public`, `private: false`, default branch `main`, and repository licence metadata `null`.
+- The current branch inventory contains 14 branches. All are publicly exposed. The 7 scheduler experiment PRs (#52–#57 and #59) remain open draft PRs targeting `v3.0.2`; they are explicitly experimental and remain unmerged. PR #61 remains an open issue recording the earlier Actions allowance problem.
+- No branch in the current branch inventory is protected. Branch protection/ruleset enforcement is therefore not active; this is a recommended operational hardening item, not a blocker to the repository's already-public state.
+- PR #62 remains open, unmerged, and targets `main`. Its head is `b83cb86107950ebe916a5734f20cc5b25ac266d2`. Its changed files add the Apache-2.0 licence, licence-scope statement, revised README/docs index/governance/architecture text, contribution guidance, security policy, and this audit.
+
+### Full-history secret scan
+
+- Actions run [51713476469](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51713476469) completed successfully after rerun.
+- The log confirms `fetch-depth: 0`, fetching every branch and tag ref visible to the workflow at that time, followed by Gitleaks 8.30.1.
+- Gitleaks reported **914 commits scanned**, approximately **2.72 MB** scanned, and **no leaks found**. The scan step and job concluded successfully.
+- This clears the dedicated full-history Gitleaks gate for the refs fetched in that run. It does not certify files or commits added later, external attachments, or every possible disclosure outside Git history.
+
+### Content, licence, and disclosure review
+
+- The proposed `LICENSE` is the standard Apache License 2.0 text with the approved attribution “Social Dynamics Simulation contributors”.
+- `LICENSE-SCOPE.md` clearly limits the project's Apache-2.0 grant to its own software source and software-related configuration; it preserves third-party licences/notices and excludes research documentation, datasets, generated outputs, images, and other supporting materials unless separately licensed.
+- The revised README accurately distinguishes active V3 development from release readiness and scientific validation. Contribution and security guidance are present on the PR branch.
+- The historical discussion review recorded above found no credential or personal-contact disclosures in the available returned PR/issue discussion material. Existing commit email metadata remains exposed by deliberate maintainer decision; history was not rewritten.
+- The dependency manifest lists unpinned third-party packages (NumPy, pandas, Matplotlib, SciPy, pytest, pytest-cov, Hypothesis). No packages appear to be vendored in the reviewed root/implementation manifest, but this review did not resolve versions, enumerate transitive dependencies, or produce an SBOM. A version-resolved dependency/licence inventory and immutable-SHA action pinning remain recommended hardening, not findings that invalidate the stated licence boundary.
+
+### Important default-branch distinction
+
+- The current default branch `main` does **not** yet contain `LICENSE`, `LICENSE-SCOPE.md`, `CONTRIBUTING.md`, or `SECURITY.md`; GitHub reports repository licence metadata as `null`.
+- The current `main` README still refers to the ChatGPT Library as a transitional archive and links to a migration inventory. The revised public-facing README on PR #62 removes that internal migration framing and accurately explains project status.
+- Consequently, PR #62 is the remaining substantive publication-preparation change: until it is merged, the default branch has no project licence grant and continues to display the older README. The Apache-2.0 licence is proposed on the PR branch, not yet effective on `main`.
+
+### Final review conclusion
+
+The final review found no Gitleaks findings and no new disclosure issue in the material reviewed. The maintainer's rights confirmation, PR #62 review, and full-history Gitleaks check are complete. The repository is already public by maintainer decision. The remaining action is to merge PR #62 if the maintainer wishes the public default branch to carry the reviewed licence and current public-facing guidance. No merge, release, tag, branch deletion, history rewrite, or change to experimental PRs was performed during this review.
