@@ -190,3 +190,45 @@ The review covers the runtime and all five scheduler adapters; time/horizon sema
 This is a static review only. No tests or workflows are claimed to have passed. No source code was changed. The review proposals are not approved implementation contracts until the owner decides the open items.
 
 The review programme remains open. Work packages are not marked complete merely because a proposal document exists.
+
+
+## Review programme closure — proposal-level review completed
+
+**Date:** 26 December 2026  
+**Status:** Review programme completed to API-contract/proposal level; owner approval and implementation remain outstanding.
+
+The following review outputs now exist:
+- `V3_API_IMPLEMENTATION_READINESS_AUDIT_001.md`
+- `V3_API_AND_ARCHITECTURE_REVIEW_SCHEDULER_VALIDATION_OPERATIONS_002.md`
+- `V3_CROSS_DOMAIN_API_REVIEW_EVIDENCE_REGISTRY_EVENTS_001.md`
+- `V3_API_CONTRACT_RECONCILIATION_AND_REMEDIATION_001.md`
+- `V3_SCHEDULER_RUNTIME_CONTROL_API_REVIEW_001.md`
+- `V3_SCHEDULER_RUNTIME_CONTROL_IMPLEMENTATION_GAP_REVIEW_001.md`
+
+All eight existing domain contract families have been reviewed to proposal level. The additional runtime, adapter, validation, RNG, checkpoint, event-service, diagnostics, benchmark, CI, CLI and cross-language areas have also been given proposed contracts, dependencies and task IDs. Public modules have been inventoried from the current Python source tree and corresponding tests/workflows have been inspected where available.
+
+**Closure means:** the identified review areas have a documented assessment, proposed remediation or explicit unresolved decision, and associated tasks. It does not mean all contracts are approved, all design decisions are settled, or implementation is ready as one package. The remaining owner decisions and task dependencies are recorded in the review documents. No source implementation changes are implied by this closure.
+
+### CI branch convention and V4 reminder
+
+V3 workflows now use generalised branch filters `v3.*` for dotted version branches (including versioned task/review branches) and retain `v3/**` for slash-style V3 branches. General Python CI and quality workflows include `v3.*` as well. This avoids editing branch filters for every V3 patch/minor branch.
+
+**At the V4 transition, update these filters to the agreed V4 equivalents (e.g. `v4.*` and `v4/**`), central CI documentation/policy, path filters and version-specific test/coverage matrices.** Keep V3 filters while V3 branches remain supported.
+
+### Remaining owner approval gates
+
+1. Shared time/interval and scheduler endpoint semantics.
+2. Runtime lifecycle, concurrency and failure cleanup.
+3. V3 config schema and structured validation.
+4. RNG algorithm/stream derivation.
+5. Checkpoint fidelity levels and schema.
+6. Event service ordering, durability and idempotency.
+7. H0 statuses/intervals and validation aggregation.
+8. API-04 unknown-individual result semantics.
+9. API-05 observation-window directionality and codebook versioning.
+10. API-06 chronology/backfill and identity semantics.
+11. API-07 uncertainty-window and observer-comparability rules.
+12. CI dependency/coverage policy and workflow-trigger verification.
+13. CLI scope and language-neutral interchange/numeric policy.
+
+The review branch remains a review branch. Do not open a PR until implementation work is separately approved and the relevant tests/checks run successfully. The owner retains merge authority.
