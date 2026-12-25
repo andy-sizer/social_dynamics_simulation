@@ -37,19 +37,19 @@ jobs:
         env:
           PYTHONPATH: implementations/python/src
         run: python -m pytest -q implementations/python/tests/test_scheduler_comparison_benchmark.py
-      - name: Smoke benchmark and retain JSON report
+      - name: Run repeated comparative benchmark
         env:
           PYTHONPATH: implementations/python/src
         run: |
-          python implementations/python/benchmarks/run_scheduler_comparison.py --repeats 2 --warmups 1 --output scheduler-comparison-smoke.json
-          test -s scheduler-comparison-smoke.json
+          python implementations/python/benchmarks/run_scheduler_comparison.py --repeats 15 --warmups 3 --output scheduler-comparison.json
+          test -s scheduler-comparison.json
       - name: Compile benchmark and tests
         run: |
           python -m compileall -q implementations/python/benchmarks/run_scheduler_comparison.py
           python -m compileall -q implementations/python/tests/test_scheduler_comparison_benchmark.py
-      - name: Upload smoke report
+      - name: Upload comparative benchmark report
         uses: actions/upload-artifact@v4
         with:
-          name: scheduler-comparison-smoke-report
-          path: scheduler-comparison-smoke.json
+          name: scheduler-comparison-${{ github.sha }}
+          path: scheduler-comparison.json
           if-no-files-found: error
