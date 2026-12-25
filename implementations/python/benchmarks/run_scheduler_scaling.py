@@ -136,7 +136,8 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
                 yield scheduler.timeout(target)
                 event_callback(None, scheduler.now)
             scheduler.process(one_off())
-        scheduler.run(until=workload.horizon - 1)
+        # SimPy numeric ``until`` is exclusive; allow the final tick to run.
+        scheduler.run(until=workload.horizon)
 
     elif scheduler_id == "mesa_hybrid":
         scheduler = HybridABM(step_size=1)
