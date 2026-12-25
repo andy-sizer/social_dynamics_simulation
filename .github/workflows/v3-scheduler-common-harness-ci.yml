@@ -10,7 +10,7 @@ on:
       - "implementations/python/tests/test_scheduler_adapters.py"
       - ".github/workflows/v3-scheduler-common-harness-ci.yml"
   push:
-    branches: ["v3.0.2-scheduler-common-scenarios-harness"]
+    branches: ["v3.0.2-scheduler-harness-pinned-revisions"]
     paths:
       - "implementations/python/src/scheduler_experiment.py"
       - "implementations/python/tests/test_scheduler_experiment.py"
@@ -50,7 +50,7 @@ jobs:
       - name: Check out engine hybrid prototype
         uses: actions/checkout@v4
         with:
-          ref: bd7b579dce81c8f118c31b393d797da4265a394a
+          ref: 2613d26a41c3c79c68d8cb563f67354ec5ac5c25
           path: prototypes/engine-hybrid
       - name: Record exact prototype revisions
         run: |
@@ -78,4 +78,3 @@ jobs:
           python -m compileall -q implementations/python/tests/test_scheduler_experiment.py
           python -m compileall -q implementations/python/src/scheduler_adapters.py
           python -m compileall -q implementations/python/tests/test_scheduler_adapters.py
-
