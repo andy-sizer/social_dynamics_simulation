@@ -50,7 +50,7 @@ jobs:
       - name: Check out engine hybrid prototype
         uses: actions/checkout@v4
         with:
-          ref: c8ab6040e88b98dd93622881202edf0c1aa59531
+          ref: 22428a183d183fcc6d33ca2df8ad02e5b47bf372
           path: prototypes/engine-hybrid
       - name: Record exact prototype revisions
         run: |
