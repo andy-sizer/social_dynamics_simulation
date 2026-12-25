@@ -82,7 +82,7 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
     cancel_n = int(workload.event_count * workload.cancellation_rate)
     reschedule_n = int((workload.event_count - cancel_n) * workload.reschedule_rate)
     retained = [time for time in times[cancel_n:]]
-    # Move the first selected retained events by a deterministic fraction of a tick.
+    # Move selected events by one integer tick, preserving the common time grid.
     for index in range(min(reschedule_n, len(retained))):
         retained[index] = min(workload.horizon - 1, retained[index] + 1)
     expected_events = len(retained)
@@ -100,10 +100,6 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
                 nonlocal regular
                 regular += 1
                 regular_times.append(float(context.tick))
-                if self.stage == 0:
-                    for target in retained:
-                        if target == context.tick:
-                            event_callback(None, context.tick)
                 if self.stage == 0:
                     for target in retained:
                         if target == context.tick:
@@ -154,7 +150,7 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
             scheduler.cancel(handle)
         for index, handle in enumerate(handles[cancel_n:cancel_n + reschedule_n]):
             scheduler.reschedule(handle, retained[index])
-        scheduler.run_until(workload.horizon)
+        scheduler.run_until(workload.horizon - 1)
 
     elif scheduler_id == "engine_hybrid":
         scheduler = EngineHybrid(integration_step=1)
