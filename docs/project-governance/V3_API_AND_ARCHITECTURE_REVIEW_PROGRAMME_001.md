@@ -1,0 +1,177 @@
+# V3 API and Architecture Review Programme — Contract Readiness Register
+
+**Status:** Active review programme; assessments are provisional until owner approval  
+**Review branch:** `v3.0.3-api-contract-review`  
+**Integration branch:** `v3.0.3`  
+**Baseline:** V3.0.2 released; V3.0.3 integration baseline at `4203fe205a015481a2dbde89ed86df55aa3ba27f`  
+**Date:** 25 December 2026
+
+## 1. Purpose
+
+This register defines the complete review scope needed to bring the V3 software architecture and public interfaces to the point where each has a reviewable API contract and an implementation task plan. It is not an approval of any proposed contract and does not authorise implementation.
+
+The review is broader than scheduler runtime control. It covers existing public Python modules, draft API contracts, scientific-domain boundaries, cross-cutting infrastructure, reproducibility, testing, and operational interfaces. Existing prototypes remain evidence to inspect, not automatic specifications.
+
+## 2. Contract-readiness status vocabulary
+
+- **Existing draft — review required:** a contract exists but has not passed cross-contract consistency and implementation-readiness review.
+- **Proposal required:** public behaviour exists or is intended, but no complete contract has been found.
+- **Conditional:** an interface can be specified, but a scientific or policy choice must be approved before implementation.
+- **Ready for owner decision:** a complete proposal will define signatures, schemas, invariants, validation, errors, state effects, ordering/concurrency and acceptance tests. “Ready” does not mean approved.
+- **Approved:** only after explicit project-owner approval is recorded.
+- **Implemented / verified:** only after code, tests and CI evidence are checked against the approved contract.
+
+No item in this register is marked approved merely because a draft or prototype exists.
+
+## 3. Existing API contract inventory
+
+| Area | Existing contract / implementation | Preliminary disposition |
+|---|---|---|
+| Group and party registry | `V3_GROUP_REGISTRY_API_CONTRACT_001.md`; `social_groups.py` | Existing draft — review lifecycle, identity, event atomicity, temporal ordering, concurrency and entity references |
+| Affiliation experiment | `V3_AFFILIATION_EXPERIMENT_API_CONTRACT_001.md`; `social_affiliation_experiments.py` | Existing experimental draft — keep H1 explicitly unvalidated; review evidence denominators, policy versioning and missingness |
+| Synthetic affiliation scenarios | `V3_SYNTHETIC_AFFILIATION_SCENARIO_API_CONTRACT_001.md`; `social_affiliation_scenarios.py` | Existing draft — review scenario schema, provenance, expected outcomes and separation from scientific inference |
+| Typed interaction evidence | `V3_INTERACTION_EVIDENCE_API_CONTRACT_001.md`; `social_interaction_evidence.py` | Existing draft — review directedness, completeness semantics, event identity, duplicate policy and time-window coverage |
+| Observation and measurement | `V3_OBSERVATION_MEASUREMENT_API_CONTRACT_001.md`; `social_observation_evidence.py` | Existing draft — review sampling effort, uncertainty bounds, comparability keys, missingness and conflict summaries |
+| Relationship episodes | `V3_RELATIONSHIP_EPISODE_API_CONTRACT_001.md`; `social_relationship_episodes.py` | Existing draft — review directed/undirected identity, overlapping episodes, temporal closure, provenance and event ordering |
+| Explicit-input collective action H0 | `V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md`; `collective_action_h0.py` | Existing draft — review field completeness, controlled vocabularies, interval/event boundaries, cross-record constraints and immutable construction |
+| Multi-individual group-party schedule | `V3_MULTI_INDIVIDUAL_GROUP_PARTY_SCHEDULE_API_CONTRACT_004.md` | Existing draft — review cross-entity schedule semantics and reconcile with group/party registry lifecycle |
+| Group registry API | `V3_GROUP_REGISTRY_API_CONTRACT_001.md` | Existing draft — reconcile with schedule, H0, relationship and event-ledger contracts |
+| Scheduler runtime | `V3_0_3_SCHEDULER_RUNTIME_CONTROL_API_REVIEW_001.md` plus implementation-gap review | Review in progress — contract proposal required for runtime ownership, lifecycle, execution, snapshots, checkpoints and switching |
+
+The API-contract folder README establishes that these documents govern public interfaces, behavioural contracts, validation, errors and conformance tests. The review must therefore reconcile contract prose with actual implementation and test behaviour; no contract is complete while its tests or neighbouring contracts contradict it.
+
+## 4. Additional public interfaces requiring contracts or explicit exclusion
+
+The following source modules and boundaries must be reviewed. An interface may be classified as internal/private, but that classification must be explicit and justified rather than accidental.
+
+### 4.1 Runtime and scheduler execution
+- `scheduler_runtime.py`: run creation, run advancement, lifecycle, immutable inspection, run listing, operation serialization, failure handling.
+- `scheduler_registry_factory.py`: supported scheduler catalogue, provider injection, default selection, registry construction and validation.
+- Five adapter modules: provider protocol, initialization, advance semantics, model-state ownership, cleanup, diagnostics and declared capabilities.
+- Native scheduler prototypes: common time/horizon semantics, event ordering, completion/quiescence, cancellation and failure behaviour.
+- `process_des.py`: process lifecycle, event ownership, external event triggering, deadlock/quiescence, failure and checkpoint limitations.
+- `scheduler_experiment.py` and `scheduler_adapters.py`: experimental harness API, scenario semantics, trace schema and separation from production runtime APIs.
+
+### 4.2 Social-domain ledgers and evidence
+- `social_groups.py`: group/party identity and membership lifecycle.
+- `social_affiliation_experiments.py` and `social_affiliation_scenarios.py`: opportunity/evidence/policy boundary and synthetic data generation.
+- `social_interaction_evidence.py`: directed typed events and observation windows.
+- `social_observation_evidence.py`: observer/method/protocol provenance, uncertain event time and report conflicts.
+- `social_relationship_episodes.py`: externally supplied relationship assertions and lifecycle.
+- `collective_action_h0.py`: explicit scenario ledger, with no endogenous behavioural mechanism.
+- `social_group_diagnostics.py`, `social_group_scenarios.py`, and `social_group_schedule_diagnostics.py`: diagnostics and scenario APIs, including read-only guarantees.
+
+### 4.3 Shared infrastructure and public tooling
+- `input_validation.py`: supported value domains, exception taxonomy, aggregation versus fail-fast, nested structures and schema evolution.
+- `registry_event_adapters.py`: event identity, schema version, producer sequence, provenance, event-type catalogue and deterministic adaptation.
+- Event catalogue and future event-log sink: distinguish local producer order from global chronology; define persistence, deduplication, replay and schema evolution before implementing a unified log.
+- Model/configuration boundary: preserve V2 frozen model semantics; specify V3 configuration separately rather than modifying V2 APIs.
+- RNG and reproducibility: seed ownership, named streams, deterministic scheduler tie-breaks, checkpoint state and cross-implementation conformance.
+- Checkpoint/restore: versioned data format, compatibility, integrity, provenance and recovery guarantees.
+- Diagnostics/observability: typed diagnostics, metrics, logs, traces, correlation IDs, error provenance and retention.
+- Experiment/benchmark interfaces: workload schema, seed blocks, output schemas, provenance, incomplete-run handling and statistical reporting.
+- CLI and user-facing run controls: config validation, scheduler selection, runtime switching, output destinations and exit/error contract.
+- Shared cross-language conformance fixtures: language-neutral input/output formats, numeric tolerances and reproducibility scope.
+
+## 5. Cross-contract design rules to apply everywhere
+
+1. **Identity:** distinguish entity IDs, episode IDs, event IDs, producer-local sequence IDs and run IDs. State each uniqueness scope and whether IDs are caller-supplied or generated.
+2. **Time:** define unit, integer/continuous domain, inclusivity, half-open intervals, same-time ordering, monotonicity and boundary-event rules. Do not assume every scheduler or social ledger has identical time semantics without evidence.
+3. **Missingness:** distinguish absent record, explicit negative, unknown, incomplete sampling and not applicable. Never turn missing evidence into a zero or a negative observation.
+4. **Directionality:** state whether pair identity is ordered, canonical undirected, or represented by separate directed observations. Do not lose actor/target direction in summary keys.
+5. **Provenance:** preserve source, observer, method, protocol, producer, version and transformation history where relevant.
+6. **Mutation:** state append-only versus mutable state, transaction atomicity, snapshot immutability and whether returned objects are detached.
+7. **Validation:** validate all public inputs before state mutation; reject booleans where integer/numeric values are intended; define cross-field and cross-record constraints.
+8. **Errors:** define exception/result types, stable error codes where useful, offending field/record context and atomicity after failure.
+9. **Determinism:** define stable ordering and reproducibility scope; avoid relying on dictionary insertion order or caller list order unless expressly part of the contract.
+10. **Concurrency:** specify thread/process ownership, operation serialization and safe external event ingress. A lock on a registry does not imply thread safety for the underlying ledger or scheduler.
+11. **Versioning:** version schemas and serialized artefacts; define forward/backward compatibility and unknown-field policy.
+12. **Scientific neutrality:** data structures must not quietly implement a scientific hypothesis. Explicit-input H0, evidence ledgers and experimental H1 remain distinct.
+13. **Scheduler neutrality:** all five scheduler alternatives remain supported. No benchmark winner, global ranking, or silent default change. Users select at run start and live switching remains a required capability, subject to safe pair-specific support.
+14. **Testing:** every public operation needs contract tests; stateful APIs need transition/property tests; integrations need cross-ledger tests; statistical claims need reproducible study protocols and uncertainty reporting.
+
+## 6. Initial high-priority review findings
+
+### 6.1 Scheduler runtime — high priority, review in progress
+
+The runtime currently exposes mutable `SimulationRun` objects and backend references; there is no runtime-owned `advance_run` operation; per-run operation serialization is absent; configuration freezing is shallow; backend cleanup on partial initialization is unspecified; and scheduler-neutral horizon semantics are not defined. These are recorded in `V3_0_3_SCHEDULER_RUNTIME_CONTROL_IMPLEMENTATION_GAP_REVIEW_001.md`.
+
+### 6.2 Registry/event chronology — high priority
+
+The group and relationship registries maintain their own append-only event sequences and reject local time regression. The event adapter preserves producer-local sequence and stamps run/stream identity, but explicitly does not establish chronology between producer streams. A global event log must not sort solely by tick or concatenate producer streams and pretend that this yields causal order. A global ordering policy needs a model-level causal/phase/priority contract, or the event log must preserve only partial order and producer-local order.
+
+### 6.3 Evidence ledgers — high priority
+
+Interaction windows, affiliation opportunities, observation reports and relationship episodes represent different evidence constructs. Their denominators, completeness, directionality, uncertainty and missingness must not be collapsed into a generic “social tie” API. Cross-ledger integration should use explicit typed references and transformations, with no implicit inference.
+
+### 6.4 H0 collective action — high priority
+
+H0 is a data-preservation and descriptive-summary layer. It must not infer interests, participation, coordination, contribution fulfilment, group formation or outcome causation. Its schema and temporal conventions need reconciliation with the group registry and event catalogue before implementation promotion.
+
+### 6.5 Configuration and validation — high priority
+
+The V3 shared validator and the V2 model's strict Config validator serve different versioned model boundaries. The review must specify whether V3 run configuration composes a V2 model configuration or defines a new model schema; it must not accidentally expand or mutate the frozen V2 public API.
+
+## 7. Required contract deliverables
+
+Each reviewed area must produce one of:
+- a complete API contract ready for owner approval;
+- a revised contract plus a short decision record for unresolved choices;
+- an explicit internal/private interface declaration;
+- a documented deferral with dependencies and acceptance criteria.
+
+A complete contract must include:
+1. status, module and scope;
+2. public types and field schemas;
+3. public operations and signatures;
+4. preconditions and validation;
+5. success results and deterministic ordering;
+6. state changes and atomicity;
+7. errors and failure recovery;
+8. time, identity, missingness and provenance semantics where applicable;
+9. concurrency and lifecycle semantics where applicable;
+10. invariants and property-based test obligations;
+11. integration and regression tests;
+12. versioning and compatibility;
+13. explicit exclusions and unresolved decisions.
+
+## 8. Proposed work packages and dependency order
+
+| Package | Deliverable | Depends on |
+|---|---|---|
+| WP-01 | Scheduler runtime API contract and lifecycle state machine | Runtime and adapter review |
+| WP-02 | Common scheduler adapter/provider contract and time semantics | WP-01; five adapter inspections |
+| WP-03 | Checkpoint/restore format and capability contract | Model-state ownership; RNG contract |
+| WP-04 | Safe live scheduler-switch protocol and 20 directed pair matrix | WP-02, WP-03, deterministic trace semantics |
+| WP-05 | Group/party registry contract reconciliation | Existing group and schedule contracts |
+| WP-06 | Unified evidence semantics and per-ledger contract revisions | Affiliation, interaction, observation, relationship contracts |
+| WP-07 | H0 collective-action contract finalisation | WP-05, WP-06, event/time semantics |
+| WP-08 | Event catalogue, producer adapter and log contract | Registry contracts; chronology policy |
+| WP-09 | Shared input/configuration validation contract | Model/version boundary and schema inventory |
+| WP-10 | Diagnostics, logging, tracing and run provenance contracts | WP-01, WP-08, WP-09 |
+| WP-11 | Experiment, benchmark and result-artifact contracts | WP-02, WP-09, reproducibility policy |
+| WP-12 | CLI and user-facing control contract | WP-01, WP-09, WP-10 |
+| WP-13 | Shared cross-language conformance contract | Scientific model specification and stable data schemas |
+
+The packages may be reviewed in parallel where dependencies allow, but implementation should not start for a package until its public contract and acceptance criteria are approved.
+
+## 9. Review exit criteria
+
+The review programme is ready for implementation planning when:
+- every public source module is classified as public API, internal implementation detail, or experimental-only;
+- every public API has an owner-reviewable contract;
+- all cross-contract conflicts are resolved or explicitly recorded as decisions;
+- scientific hypotheses are separated from data representation and infrastructure;
+- task dependencies, acceptance tests and CI requirements are identified;
+- no unresolved decision is hidden inside a source-code default.
+
+This register does not claim that the full review is complete. It establishes the inventory, common review rules, priority findings and work-package sequence.
+
+## 10. Explicit project constraints
+
+- V2.0.2 and other historical releases remain immutable; V2.0.4 and V2.0.7 release history is not rewritten by V3 work.
+- V3.0.2 is released and serves as the current scheduler-prototype baseline.
+- V3.0.3 is the integration branch; development/review branches are scoped and named by task.
+- All five scheduler prototypes remain supported alternatives; no winner is selected.
+- Runtime scheduler selection is available at run creation; live scheduler switching is a required architectural capability but is not claimed safe for any pair until proven.
+- Pull requests are opened only when review-ready; merge requires explicit owner approval.
