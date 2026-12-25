@@ -38,4 +38,67 @@ def test_independent_scheduler_instances_do_not_share_state():
     assert result["passed"]
     assert set(result["adapters"]) == set(stress.SCHEDULERS)
     assert all(result["adapters"].values())
+
+
+def test_lifecycle_capability_boundaries_are_explicit():
+    from event_scheduler import EventScheduler
+    from process_des import Environment
+    from hybrid_abm import HybridABM
+    from engine_hybrid import EngineHybrid
+
+    event_scheduler = EventScheduler()
+    recurring_count = {"value": 0}
+    def cancel_recurring(handle, _time):
+        recurring_count["value"] += 1
+        event_scheduler.cancel(handle)
+    event_scheduler.schedule_every(1, cancel_recurring, start_time=1)
+    event_scheduler.run_until(4)
+    assert recurring_count["value"] == 1
+
+    for scheduler_type in (HybridABM, EngineHybrid):
+        scheduler = scheduler_type()
+        cancelled = {"value": 0}
+        later = scheduler.schedule_at(
+            2, lambda *_: cancelled.__setitem__("value", cancelled["value"] + 1)
+        )
+        scheduler.schedule_at(1, lambda *_: scheduler.cancel(later))
+        scheduler.run_until(3)
+        assert cancelled["value"] == 0
+
+    environment = Environment()
+    def finite_process():
+        yield environment.timeout(1)
+    process = environment.process(finite_process())
+    environment.run(until=2)
+    assert not process.alive
+
+    class Process:
+        stage = 0
+        name = "fixed"
+        def step(self, _context):
+            pass
+    fixed = stress._load("fixed_step")()
+    fixed.register(Process())
+    fixed.run(1)
+    try:
+        fixed.register(Process())
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("fixed-step adapter unexpectedly accepted late registration")
+
+    class MesaProcess:
+        stage = 0
+        name = "mesa"
+        def step(self, _context):
+            pass
+    mesa = stress._load("mesa_hybrid")()
+    mesa.register(MesaProcess())
+    mesa.run_until(1)
+    try:
+        mesa.register(MesaProcess())
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("Mesa adapter unexpectedly accepted late registration")
 # fmt: on
