@@ -29,8 +29,13 @@ def test_large_case_definitions_are_bounded_and_cover_dimensions():
     assert any(case.event_count for case in stress.CASES)
     assert any(case.interaction_fanout for case in stress.CASES)
     assert any(case.churn_period for case in stress.CASES)
+    assert {case.active_ticks for case in stress.CASES if case.activity_period} >= {1, 5}
+    assert any(case.event_burst_width for case in stress.CASES)
 
 
 def test_independent_scheduler_instances_do_not_share_state():
-    assert stress.run_isolation_check()["passed"]
+    result = stress.run_isolation_check()
+    assert result["passed"]
+    assert set(result["adapters"]) == set(stress.SCHEDULERS)
+    assert all(result["adapters"].values())
 # fmt: on
