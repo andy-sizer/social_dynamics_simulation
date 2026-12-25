@@ -8,6 +8,7 @@ BENCHMARK_ROOT = Path(__file__).resolve().parents[1] / "benchmarks"
 sys.path.insert(0, str(BENCHMARK_ROOT))
 
 import run_scheduler_scaling as scaling  # noqa: E402
+import merge_scheduler_rss as rss_merge  # noqa: E402
 
 
 def test_workload_catalogue_covers_required_scaling_dimensions():
@@ -66,3 +67,43 @@ def test_isolated_rss_sample_reports_validated_work_and_memory():
     assert sample["rss_incremental_high_water_bytes"] >= 0
     assert sample["work_counts"]["regular_activations"] == 20
     assert sample["work_counts"]["event_callbacks"] == 10
+
+
+def test_rss_merge_checks_work_counts_and_computes_medians():
+    workload = scaling.DEFAULT_WORKLOADS[0]
+    report = {
+        "method": {},
+        "results": [{
+            "workload": {
+                "workload_id": workload.workload_id,
+                "process_count": workload.process_count,
+                "horizon": workload.horizon,
+                "event_count": workload.event_count,
+                "cancellation_rate": workload.cancellation_rate,
+            },
+            "results": [{"scheduler_id": "fixed_step"}],
+        }],
+    }
+    sample = {
+        "workload_id": workload.workload_id,
+        "scheduler_id": "fixed_step",
+        "rss_high_water_bytes": 1000,
+        "rss_before_workload_bytes": 900,
+        "rss_incremental_high_water_bytes": 100,
+        "work_counts": {
+            "regular_activations": 20,
+            "event_callbacks": 10,
+        },
+    }
+    merged = rss_merge.merge_rss(report, [sample, {**sample, "rss_high_water_bytes": 1200}], 2)
+    row = merged["results"][0]["results"][0]
+    assert row["median_process_rss_high_water_bytes"] == 1100
+    assert row["median_process_rss_incremental_high_water_bytes"] == 100
+    try:
+        rss_merge.merge_rss(report, [{**sample, "work_counts": {
+            "regular_activations": 19, "event_callbacks": 10
+        }}], 1)
+    except ValueError as error:
+        assert "recurring count mismatch" in str(error)
+    else:
+        raise AssertionError("RSS merge must reject mismatched callback counts")
