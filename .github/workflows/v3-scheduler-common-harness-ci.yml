@@ -10,7 +10,7 @@ on:
       - "implementations/python/tests/test_scheduler_adapters.py"
       - ".github/workflows/v3-scheduler-common-harness-ci.yml"
   push:
-    branches: ["v3.0.2-scheduler-harness-pinned-revisions"]
+    branches: ["v3.0.2", "v3.0.2-scheduler-harness-pinned-revisions"]
     paths:
       - "implementations/python/src/scheduler_experiment.py"
       - "implementations/python/tests/test_scheduler_experiment.py"
