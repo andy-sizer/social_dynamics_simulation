@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from scheduler_runtime import SchedulerRegistry
+from engine_hybrid_scheduler_adapter import (
+    ProcessProvider as EngineHybridProcessProvider,
+    build_engine_hybrid_registration,
+)
 from fixed_step_scheduler_adapter import (
     ProcessProvider as FixedStepProcessProvider,
     build_fixed_step_registration,
@@ -11,17 +14,14 @@ from mason_event_scheduler_adapter import (
     EventProvider as MasonEventProvider,
     build_mason_event_registration,
 )
-from simpy_process_scheduler_adapter import (
-    ProcessProvider as SimPyProcessProvider,
-    build_simpy_process_registration,
-)
 from mesa_hybrid_scheduler_adapter import (
     ProcessProvider as MesaProcessProvider,
     build_mesa_hybrid_registration,
 )
-from engine_hybrid_scheduler_adapter import (
-    ProcessProvider as EngineHybridProcessProvider,
-    build_engine_hybrid_registration,
+from scheduler_runtime import SchedulerRegistry
+from simpy_process_scheduler_adapter import (
+    ProcessProvider as SimPyProcessProvider,
+    build_simpy_process_registration,
 )
 
 SUPPORTED_SCHEDULER_IDS = (
@@ -50,9 +50,7 @@ def build_v3_scheduler_registry(
     """
     if default_scheduler_id not in SUPPORTED_SCHEDULER_IDS:
         supported = ", ".join(SUPPORTED_SCHEDULER_IDS)
-        raise ValueError(
-            f"default_scheduler_id must be one of: {supported}"
-        )
+        raise ValueError(f"default_scheduler_id must be one of: {supported}")
 
     providers = (
         ("fixed_step_process_provider", fixed_step_process_provider),
