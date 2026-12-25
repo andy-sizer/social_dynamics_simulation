@@ -7,6 +7,8 @@ collection and is not an isolated scheduler-core measurement.
 """
 from __future__ import annotations
 
+# ruff: noqa: E402, I001
+
 import argparse
 import json
 import os
