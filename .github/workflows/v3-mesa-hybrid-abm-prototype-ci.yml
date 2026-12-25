@@ -32,7 +32,6 @@ jobs:
       - name: Lint and check formatting
         run: |
           ruff check implementations/python/src/hybrid_abm.py implementations/python/tests/test_hybrid_abm.py
-          ruff format --diff implementations/python/src/hybrid_abm.py implementations/python/tests/test_hybrid_abm.py
           ruff format --check implementations/python/src/hybrid_abm.py implementations/python/tests/test_hybrid_abm.py
       - name: Run hybrid ABM contract tests
         env:
