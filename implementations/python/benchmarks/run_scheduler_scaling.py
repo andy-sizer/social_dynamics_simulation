@@ -86,6 +86,9 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
     for index in range(min(reschedule_n, len(retained))):
         retained[index] = min(workload.horizon - 1, retained[index] + 1)
     expected_events = len(retained)
+    events_by_tick: dict[int, list[int]] = {}
+    for target in retained:
+        events_by_tick.setdefault(int(target), []).append(int(target))
 
     def event_callback(_handle, current_time):
         nonlocal irregular
@@ -101,9 +104,8 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
                 regular += 1
                 regular_times.append(float(context.tick))
                 if self.stage == 0:
-                    for target in retained:
-                        if target == context.tick:
-                            event_callback(None, context.tick)
+                    for target in events_by_tick.get(context.tick, []):
+                        event_callback(None, target)
         scheduler = FixedStepABM()
         for index in range(workload.process_count):
             scheduler.register(Process(index))
