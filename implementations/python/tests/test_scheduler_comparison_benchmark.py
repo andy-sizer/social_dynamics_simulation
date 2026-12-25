@@ -31,3 +31,21 @@ def test_split_horizon_scenario_preserves_scheduler_state():
         continuous = benchmark.execute("S14", scheduler_id, split=False)
         split = benchmark.execute("S14", scheduler_id, split=True)
         assert continuous.trace == split.trace
+
+
+def test_interleaved_measurements_retain_raw_samples_and_reproducible_order():
+    import random
+
+    first = benchmark.measure_scenario("S01", repeats=3, warmups=0, rng=random.Random(73))
+    second = benchmark.measure_scenario("S01", repeats=3, warmups=0, rng=random.Random(73))
+    assert [item["scheduler_id"] for item in first] == [
+        item["scheduler_id"] for item in second
+    ]
+    for left, right in zip(first, second, strict=True):
+        sample = left["measurements"][0]
+        repeated = right["measurements"][0]
+        assert len(sample["trial_wall_ns"]) == 3
+        assert all(value > 0 for value in sample["trial_wall_ns"])
+        assert sample["trial_order_by_repeat"] == repeated["trial_order_by_repeat"]
+        assert len(sample["trial_order_by_repeat"]) == 3
+        assert all(set(order) == set(benchmark.SCENARIOS["S01"]) for order in sample["trial_order_by_repeat"])
