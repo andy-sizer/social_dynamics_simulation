@@ -55,6 +55,41 @@ Peak `tracemalloc` values in KiB. These are Python-traced allocations within the
 - The cancellation/rescheduling workload uses native event handles in MASON, Mesa hybrid and Engine hybrid. Fixed-step dispatches mapped callbacks at integer ticks; SimPy constructs retained timeout processes at their final target times. The operation costs are not equivalent.
 - The dense and clustered event workloads differ in timestamp distribution, but both use the same callback totals. Their measured differences are workload/implementation observations, not a universal density law.
 
+## Cross-runner replication and process RSS
+
+A second CI study ran the same benchmark commit on two hosted Linux runner images.
+
+- Workflow run: `51784049969` — both matrix jobs passed all lint, tests, benchmark, compile and artifact-upload steps.
+- Tested commit: `9a20bad34b8171d5206a87e81ca24b2ad5252922`.
+- Ubuntu 24.04 artifact: ID `17847888376`; SHA-256 `52dee74f1d40a544e0532a3196ac4f8ef298d7f96d659499056a1bdebba16ac1`.
+- Ubuntu latest artifact: ID `17847164099`; SHA-256 `ebd422b6fc581a3553340984130c2f77a7890db6cadfbf3667953006685e0d60`.
+- Both used CPython 3.13.18. Ubuntu 24.04 reported glibc 2.39 / GCC 13.3.0; Ubuntu latest reported glibc 2.43 / GCC 15.2.0.
+
+### Runner timing variation
+
+Across the 40 workload/scheduler median pairs, the Ubuntu 24.04 medians were 1.91× the Ubuntu latest medians (range 1.83×–2.07×) in this run. This is substantial host/runner variation. Do not compare absolute timing values across runner images as though the scheduler code alone caused the difference. Interpret each environment's within-run workload patterns separately; future repeats should quantify the stability of these ratios.
+
+### Isolated process RSS
+
+RSS was collected in three fresh child-process runs for every workload/scheduler pair. The shell launched each interpreter independently; the timing-runner process did not launch its own children, avoiding inheritance of its accumulated `ru_maxrss` high-water mark. Only the selected scheduler adapter was imported before the pre-workload baseline was captured.
+
+Median incremental RSS high-water, aggregated across the five schedulers (KiB):
+
+| Workload | Ubuntu 24.04 median / max | Ubuntu latest median / max |
+|---|---:|---:|
+| W01 small | 0 / 0 | 0 / 0 |
+| W02 process scale | 0 / 0 | 0 / 0 |
+| W03 large process | 0 / 0 | 0 / 0 |
+| W04 horizon scale | 0 / 128 | 0 / 128 |
+| W05 event dense | 256 / 768 | 256 / 768 |
+| W06 event clustered | 256 / 768 | 256 / 768 |
+| W07 cancellation/rescheduling | 128 / 256 | 128 / 384 |
+| W08 sparse long horizon | 384 / 384 | 384 / 512 |
+
+The absolute child-process high-water values were generally around 17–18 MiB. Incremental values are coarse (multiples of roughly 128 KiB on these runners), and small workloads often do not exceed the selected-adapter/interpreter baseline. Treat RSS as a coarse process-level envelope, not a precise per-object allocation measure. The more granular `tracemalloc` results remain useful for Python allocation profiling.
+
+The earlier RSS experiment launched children from the timing process and was rejected because its `ru_maxrss` baseline was inherited from the parent's already-run workloads. Those values are not used here.
+
 ## Interpretation constraints
 
 1. These are small synthetic contract workloads, not the full social-dynamics model.
