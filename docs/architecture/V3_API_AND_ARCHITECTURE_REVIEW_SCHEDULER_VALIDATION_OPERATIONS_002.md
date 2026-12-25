@@ -42,7 +42,7 @@ The current runtime provides:
 - registry registration, default selection and backend construction;
 - `SchedulerRuntime.create_run`, `get_run`, and `active_runs`.
 
-The registry creates a separate backend per run. Scheduler selection at creation is already supported. The returned `SimulationRun` exposes its scheduler and state directly; `get_run` and `active_runs` return the same mutable objects held by the runtime. `RunConfig` wraps a shallow copy of options in a mapping proxy, but nested values remain mutable. Backend initialization occurs before the run is inserted; if initialization partially allocates resources and then raises, no cleanup protocol exists.
+The registry creates a separate backend per run. Scheduler selection at creation is already supported. The returned `SimulationRun` exposes its scheduler and state directly; `get_run` and `active_runs` return the same mutable objects held by the runtime. `RunConfig` wraps a shallow copy of options in a mapping proxy, but nested values remain mutable. Backend initialization occurs before the run is inserted; if initialization partially allocates resources and then raises, no cleanup protocol exists. The `SchedulerRegistration` dataclass also relies on annotations rather than normalising/validating all runtime values: a mutable set/list can be supplied for `capabilities` and remain mutable despite the declared `frozenset` type; the two transfer flags are not explicitly type-checked. Consequently the registry's supposedly descriptive registration metadata can be mutated or malformed after registration. The runtime does not validate that a configured default ID is registered at registry construction, nor does it expose a registration schema/version.
 
 ### 3.2 Proposed public interface
 
