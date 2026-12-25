@@ -165,6 +165,9 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
     else:
         raise ValueError(f"unknown scheduler: {scheduler_id}")
 
+    if scheduler_id != "fixed_step":
+        regular = _ACTIVE_SINK["count"]
+        regular_times = list(_ACTIVE_SINK["times"])
     expected_regular = workload.process_count * workload.horizon
     if regular != expected_regular or irregular != expected_events:
         raise AssertionError(
@@ -210,9 +213,11 @@ def run_case(scheduler_id: str, workload: Workload) -> dict:
     return result
 
 
-def measure(workload: Workload, repeats: int, warmups: int, rng: random.Random) -> list[dict]:
+def measure(workload: Workload, repeats: int, warmups: int, rng: random.Random) -> tuple[list[dict], list[str]]:
     rows = []
-    for scheduler_id in SCHEDULERS:
+    order = list(SCHEDULERS)
+    rng.shuffle(order)
+    for scheduler_id in order:
         for _ in range(warmups):
             run_case(scheduler_id, workload)
         samples, peaks = [], []
@@ -237,8 +242,6 @@ def measure(workload: Workload, repeats: int, warmups: int, rng: random.Random) 
             "median_tracemalloc_peak_bytes": statistics.median(peaks),
             "work_counts": counts,
         })
-    order = list(SCHEDULERS)
-    rng.shuffle(order)
     return rows, order
 
 
