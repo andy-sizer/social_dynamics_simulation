@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from hybrid_abm import HybridABM, HybridProcess
+from hybrid_abm import HybridABM
 from scheduler_runtime import RunConfig, SchedulerRegistration, SchedulerRegistry
 
 ProcessProvider = Callable[[object, HybridABM], None]
