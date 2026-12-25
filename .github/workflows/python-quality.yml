@@ -68,7 +68,7 @@ jobs:
             implementations/python/src/scheduler_runtime.py \
             implementations/python/src/fixed_step_scheduler_adapter.py \
             implementations/python/tests/test_scheduler_runtime.py \
-            implementations/python/tests/test_fixed_step_scheduler_adapter.py
+            implementations/python/tests/test_fixed_step_scheduler_adapter.py \\\n            implementations/python/src/event_scheduler.py \\\n            implementations/python/tests/test_event_scheduler.py \\\n            implementations/python/src/mason_event_scheduler_adapter.py \\\n            implementations/python/tests/test_mason_event_scheduler_adapter.py
       - name: Check formatting of changed V3 Python files
         env:
           EVENT_NAME: ${{ github.event_name }}
