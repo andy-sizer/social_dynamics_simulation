@@ -56,9 +56,7 @@ def test_event_provider_receives_authoritative_state_and_fresh_scheduler():
 
     def event_provider(model_state, scheduler):
         seen.append((model_state, scheduler))
-        scheduler.schedule_at(
-            2, lambda handle, time: model_state.values.append(time)
-        )
+        scheduler.schedule_at(2, lambda handle, time: model_state.values.append(time))
 
     backend = MasonEventSchedulerBackend(event_provider)
     backend.initialize(state)
@@ -124,9 +122,7 @@ def test_explicit_selection_works_when_another_scheduler_is_default():
     registry.register(build_mason_event_registration(provider))
     runtime = SchedulerRuntime(registry)
 
-    run = runtime.create_run(
-        RunConfig(scheduler_id="mason_event"), initial_state=state
-    )
+    run = runtime.create_run(RunConfig(scheduler_id="mason_event"), initial_state=state)
     run.scheduler.advance_to(3)
 
     assert run.scheduler_id == "mason_event"
