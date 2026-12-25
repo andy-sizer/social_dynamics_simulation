@@ -221,7 +221,7 @@ def run_case(scheduler_id: str, workload: Workload) -> dict:
     return result
 
 
-def measure(workload: Workload, repeats: int, warmups: int, rng: random.Random) -> tuple[list[dict], list[str]]:
+def measure(workload: Workload, repeats: int, warmups: int, rng: random.Random) -> tuple[list[dict], list[list[str]]]:
     order = list(SCHEDULERS)
     for scheduler_id in order:
         for _ in range(warmups):
@@ -258,7 +258,7 @@ def measure(workload: Workload, repeats: int, warmups: int, rng: random.Random) 
             "median_tracemalloc_peak_bytes": statistics.median(peaks[scheduler_id]),
             "work_counts": counts[scheduler_id],
         })
-    return rows, [item for round_order in orders for item in round_order]
+    return rows, orders
 
 
 def main() -> None:
@@ -273,12 +273,11 @@ def main() -> None:
     rng = random.Random(args.order_seed)
     results = []
     for workload in DEFAULT_WORKLOADS:
-        rows, order = measure(workload, args.repeats, args.warmups, rng)
-        by_id = {row["scheduler_id"]: row for row in rows}
+        rows, trial_orders = measure(workload, args.repeats, args.warmups, rng)
         results.append({
             "workload": asdict(workload),
-            "scheduler_execution_order": order,
-            "results": [by_id[scheduler] for scheduler in order],
+            "trial_order_by_repeat": trial_orders,
+            "results": rows,
         })
     report = {
         "project": "Social Dynamics Simulation",
