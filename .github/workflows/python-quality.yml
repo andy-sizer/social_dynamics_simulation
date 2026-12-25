@@ -10,7 +10,7 @@ on:
       - "pyproject.toml"
       - ".github/workflows/python-quality.yml"
   pull_request:
-    branches: ["main", "v3.0.1"]
+    branches: ["main", "v3.0.1", "v3.0.2"]
     paths:
       - "implementations/python/src/**"
       - "implementations/python/tests/**"
@@ -58,7 +58,13 @@ jobs:
             implementations/python/tests/test_social_groups.py \
             implementations/python/tests/test_social_interaction_evidence.py \
             implementations/python/tests/test_social_observation_evidence.py \
-            implementations/python/tests/test_social_relationship_episodes.py
+            implementations/python/tests/test_social_relationship_episodes.py \
+            implementations/python/src/scheduler_experiment.py \
+            implementations/python/src/scheduler_adapters.py \
+            implementations/python/tests/test_scheduler_experiment.py \
+            implementations/python/tests/test_scheduler_adapters.py \
+            implementations/python/src/registry_event_adapters.py \
+            implementations/python/tests/test_registry_event_adapters.py
       - name: Check formatting of changed V3 Python files
         env:
           EVENT_NAME: ${{ github.event_name }}
