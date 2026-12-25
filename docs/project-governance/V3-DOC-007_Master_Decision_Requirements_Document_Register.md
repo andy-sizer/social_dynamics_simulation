@@ -686,3 +686,19 @@ Static inspection of the reconciled MASON-style event scheduler branch found a d
 The correction has not been linted or tested after the change because GitHub Actions compute is exhausted. The earlier CI pass does not verify the corrected branch head.
 
 **Status:** Static correction committed; execution verification pending.
+
+
+## 16.19 Registry event adapter static review and integration boundary — 24 December 2026
+
+A source-level review of the current PR #59 head `9755ffe8c7e32f23f7c790269baa76b888379cf6` inspected the adapter, its 18 test functions (27 parametrically enumerated cases), both producer modules, the dedicated workflow and event-log contracts. No definite source-mapping defect was identified. The review preserves the ten-event approved initial scope and the user's no-arbitrary-order rule.
+
+The current test source has not been executed at this head. A previous connector-assisted 10-test pilot applies only to an earlier source snapshot. GitHub Actions compute is exhausted and repeated failures, including the minimal startup diagnostic, exposed no runner assignment or executed steps. Current-head pytest, Ruff, compilation and full regression remain outstanding.
+
+New records:
+- `docs/architecture/V3_0_2_REGISTRY_EVENT_ADAPTER_STATIC_REVIEW_001.md` (V3-REV-EVENT-ADAPTER-001).
+- `docs/architecture/V3_0_2_EVENT_LOG_INTEGRATION_BOUNDARY_PROPOSAL_001.md` (V3-ARCH-EVENT-LOG-INTEGRATION-001).
+- `docs/architecture/V3_0_2_EVENT_LOG_ADAPTER_ACCEPTANCE_REVIEW_001.md` (V3-ACC-EVENT-ADAPTER-001).
+
+The source-channel audit confirms that typed interaction observations, observer reports, H0 supplied coordination evidence, scheduler traces and derived diagnostics remain separate from the initial registry event history. No expansion of the approved event scope is made.
+
+**Status:** static review complete; adapter execution acceptance pending; complete logging integration not implemented. PR #59 remains draft/open/unmerged. No scheduler, storage, UI, recording default or release is selected. GitHub Actions and Python execution constraints remain. Library copy not updated.

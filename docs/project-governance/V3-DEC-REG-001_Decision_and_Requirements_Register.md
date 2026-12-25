@@ -2,7 +2,7 @@
 
 **Document ID:** V3-DEC-REG-001  
 **Version:** 2.4  
-**Issue date:** 22 December 2026  
+**Issue date:** 23 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
 **Format:** Markdown (authoritative)
@@ -85,7 +85,6 @@ If any required provenance field is unavailable, record `UNVERIFIED` and leave t
 
 | Version | Date | Change |
 |---|---|---|
-| 2.4 | 24 Dec 2026 | Records the V3.0.2 integration-branch correction: create `v3.0.2` from `v3.0.1` and target all V3.0.2 work PRs to that branch; no PR is merged by retargeting. |
 | 2.3 | 22 Dec 2026 | Adds confirmed architectural requirement V3-ARCH-TIME-001: independent organisational-level and temporal-process dimensions, multi-timescale support, and comparative evaluation of fixed-step, event-driven and hybrid advancement; includes it in V3.0.2 scope. |
 |---|---|---|
 | 2.0 | 21 Dec 2026 | Records user approval of the H0 design/API/test baseline through merged PR #49; authorises deterministic explicit-input representation implementation only. Endogenous mechanisms remain unapproved; initial implementation is under review in PR #50. |
@@ -186,19 +185,254 @@ This approval does not select a final scheduler, approve a final evaluation scor
 **Confirmation — 23 Dec 2026:** User explicitly confirmed all four experimental controls and the public-facing methods and results report as a required deliverable. The existing decision is ratified; final evaluation criteria remain deferred until results have been collected.
 
 
-## 13. V3.0.2 integration branch and pull-request targeting — 24 December 2026
+## 13. Simultaneous interaction semantics — deliberation record — 23 December 2026
 
-The V3.0.2 workstream uses a dedicated integration branch named `v3.0.2`, created directly from the current `v3.0.1` integration tip (`6f694297d8d70813a5560d03b0242e6a4d0d523d` at branch creation). V3.0.1 remains the preceding integration line; V3.0.2 work must not be proposed directly against V3.0.1.
+**Status: UNRESOLVED / DELIBERATION ONLY. No requirement or scientific rule approved.**
 
-The following open draft pull requests were retargeted to `v3.0.2` on 24 December 2026:
-- PR #52 — conventional fixed-step ABM prototype.
-- PR #53 — MASON-style event scheduler prototype.
-- PR #54 — SimPy-style process-based DES prototype.
-- PR #55 — Mesa-style hybrid ABM prototype.
-- PR #56 — AnyLogic-style engine-level hybrid prototype.
-- PR #57 — common scheduler scenario catalogue and trace schema.
-- PR #59 — S10/S14 scheduler correctness scenarios and related follow-up.
+The initial discussion list was refined because it combined three different dimensions:
 
-All seven remain open and draft. Retargeting changes only their base branch; it does not merge, approve, or release their work. Their head branches remain independent. Review of dependency order, conflicts, and integration readiness remains required before any merge. No scheduler is selected by this branch correction.
+1. **Temporal status:** known temporal order; genuine concurrency at the chosen model resolution; unknown order; or reciprocal processes unfolding over an interval.
+2. **Dependency:** independent/commutative; dependent but jointly resolvable; order-sensitive; or reciprocal. Commutativity is a property to test, not a resolution mechanism.
+3. **Resolution mechanism:** deterministic sequential; seeded random sequential; batch/collective; rule/constraint-based; probabilistic joint allocation; or temporal refinement/deferral.
 
-**Status:** GitHub base-branch changes completed and read-back verified on 24 December 2026. Library publication remains separate and is not claimed by this Git update.
+These dimensions may combine. A batch process may apply explicit rules; randomisation may be limited to equally eligible outcomes. Equal scheduler timestamps do not establish genuine social simultaneity.
+
+For each substantive interaction, future design work should define the interaction and state changes, establish temporal status, assess dependencies and order sensitivity, identify plausible mechanisms and their evidence/assumptions, and compare alternatives where evidence does not identify a unique treatment.
+
+This record does not establish an exhaustive taxonomy, a universal default, a model architecture, parameterisation, or implementation. S10 remains strictly a scheduler-correctness test and does not decide social-interaction semantics.
+
+**Affected documents:** scheduler experiment methods/results report; scheduler scenario semantic review; V3-DOC-007.
+
+## 14. Conceptual stress test of simultaneous interaction framework — 23 December 2026
+
+**Status: REVIEW FINDINGS RECORDED; FRAMEWORK REMAINS PROVISIONAL. No scientific rule or implementation approved.**
+
+Six contrasting situations were considered: independent movement; households approaching a resource site; competing claims on a limited resource; reciprocal negotiation; group decision-making; and shared use of a capacity-constrained passage or meeting place.
+
+The test supports retaining the three analytical dimensions—temporal status, dependency and resolution mechanism—but identifies six refinements:
+
+1. Allow partial ordering rather than forcing every event into a total sequence.
+2. Represent overlapping, duration-bearing interactions as well as point events.
+3. Assess dependency against the current state and constraints; it may change as resources or capacity change.
+4. Separate the execution mechanism (for example, batch processing) from the substantive rule that determines an outcome.
+5. Distinguish concurrent individual inputs from a later collective aggregation/decision.
+6. Keep fairness, efficiency, legitimacy and distributional consequences as evaluation criteria, not scheduler mechanisms.
+
+The examples are conceptual probes, not empirical evidence. The framework is useful but not yet a final or exhaustive taxonomy. No default, universal interaction rule, architecture, parameterisation or implementation is approved. S10 remains a scheduler-correctness test only.
+
+**Affected documents:** scheduler methods/results report; scheduler scenario semantic review; V3-DOC-007.
+
+
+## 16.29 Conceptual stress test across organisational levels — 23 December 2026
+
+The provisional simultaneous-interaction framework was examined at three organisational levels and across level boundaries. This was a conceptual examination, not empirical validation or implementation approval.
+
+**Individual level:** Two individuals approach a scarce resource. Temporal status may be ordered, genuinely concurrent at model resolution, or unknown; attempts may overlap over an interval. Dependency is state-dependent: actions may be independent when resources are abundant and dependent when access is constrained. Candidate treatments include preserving known order, justified seeded random sequencing, joint resolution under an explicit substantive allocation rule, or representing a duration-bearing interaction such as negotiation.
+
+**Group level:** Two groups approach a shared territory, resource or meeting place. The examination distinguishes processes within each group (individual inputs, communication, disagreement and formation of a group position) from the interaction between groups. A group must not automatically be treated as a unitary agent; apparent collective decisions may arise through different internal processes. Between-group interactions may be prolonged and overlapping rather than point events. Batch execution does not itself supply an allocation or negotiation rule.
+
+**Population level:** Migration, diffusion and changes in population composition may emerge from many local events distributed across places and generations. These patterns should not automatically be represented as simultaneous population-wide decisions. Local processes, spatial/network dependencies and explicit higher-level transitions may coexist; any aggregate transition requires a stated justification and should not conceal the underlying mechanisms where those matter to the research question.
+
+**Cross-level processes:** Individual actions may contribute to group states; group arrangements may alter individual opportunities; group migration, growth, dissolution and transmission may change population patterns; and population conditions may feed back into individual and group processes. Three operations must be distinguished: (1) interaction resolution, which handles dependent or concurrent actions; (2) aggregation, which maps lower-level states/actions to higher-level states/outcomes; and (3) disaggregation or feedback, through which higher-level conditions affect lower-level agents and processes. These operations may be coupled but are not interchangeable.
+
+**Findings:** The three-dimensional framework (temporal status, dependency, resolution mechanism) remains useful across levels, but should be accompanied by explicit identification of the organisational level and participating units. Cross-level causal links, aggregation and feedback require separate representation. There is no basis for assigning one scheduler, time unit or universal resolution policy to each organisational level; organisational level and temporal process remain separate axes under V3-ARCH-TIME-001.
+
+**Status:** Initial conceptual stress test completed. This is a provisional analytical refinement, not an exhaustive taxonomy, scientific rule, architecture decision, parameterisation or implementation approval. S10 remains strictly a scheduler-correctness test. No scheduler choice, scorecard, performance benchmark or PR merge is authorised by this discussion.
+
+
+## 16.30 Conceptual examination — cross-level feedback, aggregation and emergence — 23 December 2026
+
+The provisional interaction framework was extended to examine causal relationships across organisational levels. Three illustrative feedback patterns were considered: (1) individual contributions or actions shape a group arrangement, which changes individual incentives/opportunities and subsequent actions; (2) group movement, growth, splitting or dissolution changes population distribution/connectivity, which changes later group opportunities and trajectories; and (3) population redistribution or pressure changes individual conditions and responses, which alter group membership/organisation and contribute to later population patterns. These are conceptual examples, not claims that any particular mechanism is established or approved.
+
+**Aggregation and emergence were distinguished.** Aggregation calculates a higher-level quantity from lower-level states (e.g. population totals, average household size, group resource totals or participation rates). Emergence concerns a pattern or property produced through interaction that may acquire causal effects of its own (e.g. persistent conventions, membership arrangements, alliances or authority structures). A proposed diagnostic question is: if a higher-level property were removed while current lower-level attributes were held fixed, could future behaviour or outcomes change? If so, the property may be causally consequential rather than merely descriptive. This is a diagnostic aid, not a universal formal definition of emergence.
+
+Feedback may be delayed, asymmetric, reinforcing or self-correcting; it may cross more than two levels. A group arrangement can constrain individuals strongly while individual actions change the group only gradually. Population connectivity may change slowly while individual responses are rapid. Organisational level therefore does not determine process timescale or scheduler choice. Each level may contain multiple processes with different durations, frequencies and event structures, consistent with V3-ARCH-TIME-001.
+
+A further architectural issue is causal and computational ordering: when higher-level properties are derived, when they become effective, and which lower-level processes can respond to them. Simultaneously updating mutually dependent levels without explicit semantics risks circular or order-dependent results. Future design work should distinguish upward effects, downward effects, aggregation, emergence and feedback, and specify update/observation semantics where these affect results.
+
+**Status:** conceptual examination only. These distinctions are candidate analytical and architectural requirements for further deliberation, not an approved architecture, formal ontology, update algorithm, social mechanism or implementation. No scheduler choice, scorecard, performance benchmark or PR merge is authorised by this discussion.
+\n\n## Conceptual examination record — kinship and intergenerational transmission (23 December 2026)\n\nRecorded as research discussion, not an approved decision. Analytical distinctions: biological descent vs socially recognised kinship; reproduction vs caregiving; relationship vs obligation; transmission vs inheritance; formal entitlement vs effective control. Potential transmission includes resources, knowledge, relationships, expectations, status, roles and authority, which may follow different rules. Kinship does not guarantee cooperation; non-kin relationships may be durable. Caregiving can generate obligations beyond biological parenthood and distribute burdens unequally. Inheritance may reproduce advantage or be constrained by collective rules; transmission may be selective, contested, adapted or disrupted. Reproductive characteristics, caregiving, gender roles and political/economic authority must not be conflated.\n\n**Decision status:** no mechanism, category, rule, model ontology, architecture or implementation approved. Further research and deliberation required.\n\n\n## Conceptual examination record — intergroup knowledge and cultural transmission (23 December 2026)\n\nRecorded as research discussion, not an approved decision. Distinguish spread of practices from migration of their originators; exposure from adoption; transmission, retention, adoption, adaptation, diffusion and loss; cultural similarity from proof of direct contact; and population size from connectivity. Potential channels include observation, teaching, shared activity, exchange, migration and coercion. Receiving groups may reject, selectively adopt, adapt, combine or abandon practices. Factors include local usefulness, learning costs, trust, prestige, power/control, compatibility and network structure. Knowledge may redistribute or reinforce power and inequality depending on access and control. Transmission may occur vertically, horizontally and between groups. Evidence of material presence does not necessarily reveal the social transmission process.\n\n**Decision status:** no cultural mechanism, model variable set, ontology, architecture or implementation approved. Further research and deliberation required.\n
+
+## Conceptual examination record — group identity, boundaries and belonging (23 December 2026)
+
+Recorded as research discussion, not an approved decision. Distinguish group existence, membership, organisation and identity; and distinguish recognised membership, participation, access, obligations, influence and personal identification. Membership may be overlapping, partial, disputed or recognised differently by insiders and outsiders. Boundaries may be maintained through relationships, practices, rules, resources, authority or external recognition. Group identity may support trust and collective action while also enabling exclusion, unequal obligations and conflict; cohesion does not establish equality. Intergroup contact can produce exchange without assimilation, alliances, incorporation, shared institutions, conflict or fragmentation. Group continuity may concern people, relationships, practices, rules, identity or external recognition, which can change independently.
+
+**Decision status:** no group ontology, membership rule, identity variable, boundary mechanism, architecture or implementation approved. Further research and deliberation required.
+
+## Conceptual examination record — group formation, splitting, merging and dissolution (23 December 2026)
+
+Recorded as research discussion, not an approved decision. Group formation may involve contact, association, cooperation, repeated association, recognition and organisation, without a mandatory sequence. Membership growth differs from organisational development. Splitting may be voluntary, geographic, organisational or conflictual; merging may create a new group, alliance, absorption or unequal incorporation. Alliances need not erase separate membership or authority. Dissolution of organisation does not necessarily erase people, relationships, practices or identity. Distinguish membership, relationship, organisational and identity change; transition initiation, trigger, process, completion and after-effects may occur at different times. Transitions can be gradual, reversible, overlapping and asynchronous. Scarcity and harshness have no predetermined effect on cohesion. Archaeological and historical indicators are indirect.
+
+**Decision status:** no group lifecycle, transition mechanism, group ontology, parameter, architecture or implementation approved. No universal formation-growth-maturity-decline-death sequence is assumed.
+
+
+## Research examination consolidation — 23 December 2026
+
+Recorded a consolidated research synthesis covering 19 subjects: (1) population, migration, geography and connectivity; (2) environment, resources, risk and resilience; (3) subsistence, technology, labour and economic organisation; (4) property, access rights, ownership and control; (5) rules, norms, institutions, governance and legitimacy; (6) communication, language, symbols and shared meaning; (7) learning, innovation and cultural evolution; (8) demography, life courses, caregiving and generations; (9) collective action, trust and cooperation; (10) differentiation, hierarchy, stratification and dependency; (11) political organisation and state formation; (12) security, violence, warfare and defence; (13) disease, epidemics, disasters and population shocks; (14) settlement and infrastructure; (15) trade, exchange, money and debt; (16) dispute resolution and justice; (17) social transformation and reversals; (18) archaeological evidence and validation; and (19) experimental design and causal interpretation.
+
+**Decision status:** research synthesis only. No mechanism, entity ontology, parameter, scheduler, architecture or implementation approved. The detailed technical record and public explanation are linked from the master document register.
+
+
+## Integrated conceptual architecture review — five phases — 23 December 2026
+
+Recorded completion of the five-phase conceptual review: (1) candidate entities and relationships; (2) processes and conditions; (3) state changes and cross-level feedback; (4) temporal organisation; and (5) emergent, externally specified, derived and uncertain features. The synthesis distinguishes individuals, households, relationships, groups, populations, places, resources, knowledge/practices, rules/institutions, organisations/roles, events and conditions without fixing a software ontology. It distinguishes process time, scheduler time and observation time; aggregation from emergence; and upward, downward, lateral and cross-level feedback.
+
+**Technical record:** `docs/architecture/V3_0_2_INTEGRATED_CONCEPTUAL_ARCHITECTURE_REVIEW_001.md`.
+
+**Public explanation:** `docs/public/V3_0_2_INTEGRATED_CONCEPTUAL_REVIEW_EXPLAINED.md`.
+
+**Status:** research synthesis and provisional conceptual framework only. No final ontology, software architecture, social mechanism, scheduler, parameter set or implementation approved. Existing V3-ARCH-TIME-001 remains unchanged. This review does not change the status of scheduler prototype PRs or authorise a merge or release.
+
+
+## User requirement received — configurable event logging — 23 December 2026
+
+**Provisional requirement:** V3-REQ-LOG-001. The user requires that all significant simulation events be loggable; users can record all such events or a selected subset; recording is conditional/configurable; and disabled logging has minimal performance impact.
+
+**Detailed architectural proposal:** `docs/architecture/V3_0_2_LOGGING_OBSERVABILITY_REQUIREMENT_PROPOSAL_001.md`.
+
+**Public explanation:** `docs/public/V3_0_2_LOGGING_REQUIREMENT_EXPLAINED.md`.
+
+This is a cross-cutting concern affecting event definitions, scheduler/time semantics, entity identity, reproducibility, performance and user-facing outputs. The proposal recommends structured event records, a documented event catalogue, central configuration and a disabled fast path. Logging must not alter simulation outcomes or random-number behaviour. The event catalogue, filtering dimensions, storage/output, buffering, interface and quantitative performance target remain open.
+
+**Status:** user requirement recorded for formal requirements/architecture work; detailed acceptance criteria and implementation remain pending. No specific technology or implementation is approved.
+
+
+## V3-REQ-LOG-001 — Significant-event logging and observability
+
+**Recorded:** 23 December 2026  
+**Status:** Core user requirement received and recorded. Detailed refinements LOG-01–LOG-08 are proposed for review, not yet accepted as a complete implementation specification.
+
+**User requirement:** The user should be able to inspect a log of all significant simulation events or a selected subset; every significant event should be loggable; recording should be configurable; disabled logging should have minimal performance impact.
+
+**Proposed architecture:** V3-ARCH-LOG-001, `docs/architecture/V3_0_2_CROSS_CUTTING_LOGGING_ARCHITECTURE_AND_ACCEPTANCE_PROPOSAL_001.md`.
+
+**Proposed requirement dimensions:** catalogue coverage; selective configuration; low-cost disabled path; non-interference with model semantics/RNG; structured identity/time/order/entity context; separation of simulation events from diagnostics; user inspection and structured analysis; explicit ordering/buffering/failure behaviour.
+
+**Dependencies:** event/process definitions, entity identity, time and scheduler semantics (V3-ARCH-TIME-001), reproducibility, performance and testing.
+
+**Open:** initial event catalogue and significance rule; filters; runtime reconfiguration; channel separation; storage/export and UI; buffering/failure policy; numeric disabled-overhead threshold after baseline measurement.
+
+**Decision boundary:** this entry does not approve an implementation, scheduler, storage technology, UI, numeric threshold or code change.
+
+## V3 logging follow-on proposals — 23 December 2026
+
+The recorded user requirement V3-REQ-LOG-001 is supported by the following proposals. They remain proposed and do not elevate unresolved implementation choices to confirmed decisions.
+
+| ID | Record | Status |
+|---|---|---|
+| V3-ARCH-EVENT-CATALOGUE-001 | `docs/architecture/V3_0_2_EVENT_CATALOGUE_CONTRACT_001.md` | Proposed event significance, catalogue schema, stable identifiers and coverage/change-control contract. |
+| V3-ARCH-LOG-TIME-001 | `docs/architecture/V3_0_2_LOGGING_TIME_AND_ORDERING_INTEGRATION_001.md` | Proposed integration of simulation time, execution order, observation/source time, concurrency and causal references. |
+| V3-TEST-LOG-001 | `docs/architecture/V3_0_2_LOGGING_VERIFICATION_AND_BENCHMARK_PLAN_001.md` | Proposed correctness matrix and performance benchmark protocol. |
+| — | `docs/public/V3_0_2_USER_EVENT_LOG_EXPERIENCE_PROPOSAL_001.md` | Public-facing interaction concept for all/selected/none recording, filters and views. |
+
+**H0 qualification:** H0's `CoordinationEventInput` is supplied scenario evidence, not an event generated endogenously by H0. The current event catalogue contract approves no endogenous runtime event type.
+
+The proposals do not select a UI, storage/export format, buffering strategy, scheduler or numerical overhead threshold. Those remain unresolved.
+
+
+## V3-ARCH-LOG-REVIEW-001 — Logging design consistency review
+
+**Recorded:** 23 December 2026  
+**Status:** REVIEW COMPLETED; clarifications are proposed, not accepted implementation decisions.
+
+**Review record:** `docs/architecture/V3_0_2_LOGGING_DESIGN_CONSISTENCY_REVIEW_001.md`.
+
+The review identified and documented six consistency points: separate record class from provenance; add optional recording time; distinguish run-time recording selection from post-run display filters; trace catalogue coverage to a model-process/state-transition inventory; define event multiplicity and duplicate/retry semantics; and avoid implying an approved default recording policy. Corresponding clarifications were appended to the relevant logging proposals and verification plan.
+
+**Governance boundary:** V3-REQ-LOG-001 remains the user's authoritative requirement. The logging architecture, catalogue, time integration, user experience and test plan remain proposals. No runtime event type, model mechanism, implementation, storage/UI technology, scheduler, PR merge or release is approved by this review.
+
+ 
+## V3-ARCH-EVENT-INVENTORY-001 — Initial event and evidence inventory
+
+**Recorded:** 23 December 2026  
+**Status:** SOURCE REVIEW COMPLETED; proposed catalogue scope remains unresolved.
+
+**Record:** `docs/architecture/V3_0_2_INITIAL_EVENT_AND_EVIDENCE_INVENTORY_001.md`.
+
+The source review distinguishes explicit registry state transitions, externally supplied relationship/interaction evidence, H0 scenario inputs, derived observations/assessments and software diagnostics. No endogenous social-process event generator was identified in the reviewed V3 domain modules. Existing registry event strings are not yet approved stable catalogue identifiers. H0 coordination-event inputs remain scenario-supplied evidence.
+
+No event taxonomy, recording default, user-interface arrangement or implementation is approved by this inventory.
+
+
+## V3-LOG-CATALOGUE-001 — Initial user-facing event-log scope
+
+**Recorded:** 23 December 2026  
+**Status:** CONFIRMED — initial scope direction; technical catalogue/schema remains subject to review.
+
+The user explicitly approved including the ten existing explicit registry transitions in the first user-facing event history:
+- group created, member joined, member left, group dissolved;
+- party created, party member joined, party member left, party closed;
+- relationship episode started and ended.
+
+These records must be labelled explicit registry state changes, not endogenous social-behaviour events. H0 supplied evidence, observations, derived summaries and diagnostics remain separately classified.
+
+**Technical records:**  
+- `docs/architecture/V3_0_2_INITIAL_EXPLICIT_REGISTRY_EVENT_CATALOGUE_PROPOSAL_001.md` (V3-ARCH-EVENT-CATALOGUE-INITIAL-001)  
+- `docs/architecture/V3_0_2_PYTHON_SOURCE_SCOPE_AUDIT_FOR_EVENT_CATALOGUE_001.md` (V3-ARCH-EVENT-SOURCE-AUDIT-001)  
+- `docs/public/V3_0_2_FIRST_EVENT_LOG_EXPLAINED_001.md`
+
+Approval covers scope direction only. It does not approve the final schema, run/stream identity contract, storage, UI, recording defaults or runtime implementation.
+
+## V3-LOG-ORDER-001 — Do not impose arbitrary event order
+
+**Recorded:** 23 December 2026  
+**Status:** CONFIRMED — semantic ordering principle.
+
+The user explicitly instructed that the event log must not impose an arbitrary order. Events at the same simulation tick from different producer streams remain unordered relative to each other unless the model/source establishes a defensible relation. Preserve producer-local sequence separately. Any stable order required for rendering or serialization is presentation/serialization metadata only and must not be represented as model chronology, execution order or causality.
+
+**Technical record:** `docs/architecture/V3_0_2_INITIAL_EVENT_LOG_ORDERING_AND_IDENTITY_CONTRACT_001.md` (V3-ARCH-EVENT-ORDER-ID-001).
+
+This decision does not select a scheduler, add a global sequence, or define a universal social-interaction ordering policy.
+
+## Change log addendum — 23 December 2026
+
+| Version | Date | Change |
+|---|---|---|
+| 2.4 | 23 Dec 2026 | Records confirmed initial event-log scope and the user's explicit no-arbitrary-order rule. Technical schema, event identity details and implementation remain gated. |
+
+
+## V3-ARCH-EVENT-ADAPTER-IMPL-STATUS-001 — Initial adapter implementation status
+
+**Recorded:** 23 December 2026  
+**Status:** IMPLEMENTED IN PR BRANCH; VERIFICATION PENDING.
+
+The user approved the adapter provisions: caller-supplied `run_id` and distinct `producer_stream_id` per registry instance; relationship direction resolved from the associated `RelationshipEpisode` without changing the source API. The initial pure adapters and contract tests are now committed in PR #59:
+- `implementations/python/src/registry_event_adapters.py`
+- `implementations/python/tests/test_registry_event_adapters.py`
+- `.github/workflows/v3-registry-event-adapters-ci.yml`
+
+The adapter retains producer-local sequence and does not impose cross-stream order. Formatting has been corrected and the adapter files added to the Python quality workflow allow-list. Earlier CI runs failed, but job logs were unavailable; no passing test claim is made. Latest branch comparison is 218 commits ahead and zero behind `v3.0.1`; PR #59 remains open/draft and is not merged. No logging storage/UI or scheduler integration is implemented.
+
+**Implementation status record:** `docs/architecture/V3_0_2_REGISTRY_EVENT_ADAPTER_IMPLEMENTATION_STATUS_001.md`.
+
+
+## V3-ARCH-EVENT-ADAPTER-IMPL-STATUS-001 — Latest CI status correction (23 December 2026)
+
+Fresh Actions runs on head `9ca0a3fc7d60dc140fbf715b9a4a8f41866811fe` reported failure for the focused adapter workflow (51377480662), Python Code Quality (51377480548), Python CI (51377480563), H0 CI (51377480567) and scheduler harness CI (51377480676). The queried jobs exposed no step records and their logs could not be retrieved (404). Therefore the failures cannot be attributed to adapter source/tests; neither can any tests be claimed as passed. The exact cause remains an Actions startup/reporting issue or otherwise unresolved. PR #59 remains open/draft, mergeable, unmerged; no release was made.
+
+
+## V3-REV-EVENT-ADAPTER-001 — Current-head adapter source review (24 December 2026)
+
+Static review of adapter commit `9755ffe8c7e32f23f7c790269baa76b888379cf6` found no definite source-mapping defect. The ten approved event mappings preserve producer-local sequence, source ticks, entity/membership references, party activity, relationship direction from the episode, and relationship event evidence. The adapter does not mutate registries or synthesize cross-stream order.
+
+The current test source contains 18 functions / 27 parametrically enumerated cases. This is not an execution result. The earlier 10-test pilot applied to an earlier source snapshot only. Current-head tests, Ruff and compilation remain unverified. The review recommends additional tests for per-producer tick monotonicity, sequence gaps, distinct stream IDs for multiple instances of the same producer class, and relationship-path invalid ticks.
+
+**Record:** `docs/architecture/V3_0_2_REGISTRY_EVENT_ADAPTER_STATIC_REVIEW_001.md`.  
+**Acceptance record:** `docs/architecture/V3_0_2_EVENT_LOG_ADAPTER_ACCEPTANCE_REVIEW_001.md`.  
+**Status:** source review complete; execution acceptance pending.
+
+## V3-ARCH-EVENT-LOG-INTEGRATION-001 — Event-log integration boundary proposal (24 December 2026)
+
+A proposed logical boundary now separates run context, producer registration, pure adapters, recording-selection gate, sink and reader/presentation responsibilities. It addresses producer identity lifecycle, incremental ingestion/retry, same-tick cross-stream non-ordering, disabled-path requirements, channel separation and sink failure/flush semantics.
+
+The proposal does not select storage, serialization, UI, scheduler, default recording policy, buffering implementation or numeric overhead threshold. The ten-event initial registry scope and the user's no-arbitrary-order rule remain unchanged.
+
+**Record:** `docs/architecture/V3_0_2_EVENT_LOG_INTEGRATION_BOUNDARY_PROPOSAL_001.md`.  
+**Status:** proposal for later deliberation; no additional implementation authorised.
+
+
+## Change log addendum — 24 December 2026
+
+| Version | Date | Change |
+|---|---|---|
+| 2.5 | 24 Dec 2026 | Adds current-head adapter static review, execution-acceptance boundary, refined source-channel classification and proposed event-log integration responsibilities. No new implementation or technology decision approved. |
