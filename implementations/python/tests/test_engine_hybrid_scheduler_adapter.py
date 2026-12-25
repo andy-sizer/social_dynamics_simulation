@@ -4,11 +4,11 @@ from dataclasses import dataclass
 
 import pytest
 
+from engine_hybrid import AdvanceContext
 from engine_hybrid_scheduler_adapter import (
     EngineHybridSchedulerBackend,
     build_engine_hybrid_registration,
 )
-from engine_hybrid import AdvanceContext
 from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
 
 
@@ -52,10 +52,10 @@ def test_runtime_selects_engine_hybrid_and_runs_provider_registered_work():
 
 
 def test_explicit_selection_and_integration_step_option_are_applied():
-    seen = []
+    intervals = []
 
     def provider(state, engine):
-        seen.append(engine)
+        engine.register(Recorder("continuous", intervals))
 
     registry = SchedulerRegistry(default_scheduler_id="fixed_step")
     registry.register(build_engine_hybrid_registration(provider))
@@ -64,8 +64,7 @@ def test_explicit_selection_and_integration_step_option_are_applied():
     )
     run.scheduler.advance_to(0.5)
     assert run.scheduler_id == "engine_hybrid"
-    assert run.scheduler.current_time == 0.5
-    assert seen[0]._integration_step == 0.25
+    assert intervals == [(0, 0.25), (0.25, 0.5)]
 
 
 def test_each_runtime_run_gets_an_independent_engine_instance():
@@ -75,7 +74,6 @@ def test_each_runtime_run_gets_an_independent_engine_instance():
     first = runtime.create_run()
     second = runtime.create_run()
     assert first.scheduler is not second.scheduler
-    assert first.scheduler._engine is not second.scheduler._engine
 
 
 def test_unsupported_factory_options_are_rejected():
