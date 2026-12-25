@@ -73,10 +73,12 @@ def test_time_advance_processes_run_in_registration_order():
     trace = []
     class First:
         name = "first"
+
         def advance(self, context):
             trace.append("first")
     class Second:
         name = "second"
+
         def advance(self, context):
             trace.append("second")
     engine.register(First())
@@ -103,6 +105,7 @@ def test_invalid_step_size_and_time_are_rejected():
 def test_process_failure_is_fail_stop():
     class Failing:
         name = "failure"
+
         def advance(self, context):
             raise LookupError("advance failed")
     engine = EngineHybrid()
