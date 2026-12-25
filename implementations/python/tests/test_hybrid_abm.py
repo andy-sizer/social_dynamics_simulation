@@ -26,9 +26,15 @@ def test_recurring_processes_run_at_fixed_intervals_in_stage_order():
 
     assert scheduler.run_until(2) == 9
     assert calls == [
-        ("early-a", 0, 0), ("early-b", 0, 0), ("later", 0, 0),
-        ("early-a", 1, 1), ("early-b", 1, 1), ("later", 1, 1),
-        ("early-a", 2, 2), ("early-b", 2, 2), ("later", 2, 2),
+        ("early-a", 0, 0),
+        ("early-b", 0, 0),
+        ("later", 0, 0),
+        ("early-a", 1, 1),
+        ("early-b", 1, 1),
+        ("later", 1, 1),
+        ("early-a", 2, 2),
+        ("early-b", 2, 2),
+        ("later", 2, 2),
     ]
 
 
