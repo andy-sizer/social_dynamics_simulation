@@ -6,6 +6,7 @@ The Git repository is the authoritative, version-controlled home for current pro
 - [V3 API and architecture review programme](project-governance/V3_API_AND_ARCHITECTURE_REVIEW_PROGRAMME_001.md)
 - [V3 API implementation-readiness audit](architecture/V3_API_IMPLEMENTATION_READINESS_AUDIT_001.md)
 - [V3 scheduler, validation and operations API review](architecture/V3_API_AND_ARCHITECTURE_REVIEW_SCHEDULER_VALIDATION_OPERATIONS_002.md)
+- [V3 API contract reconciliation and remediation](architecture/V3_API_CONTRACT_RECONCILIATION_AND_REMEDIATION_001.md)
 
 - [Documentation governance](project-governance/DOCUMENTATION_GOVERNANCE.md)
 - [Project structure and document control](project-governance/PROJECT_STRUCTURE_AND_DOCUMENT_CONTROL.md)
