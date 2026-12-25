@@ -2,7 +2,7 @@ name: V3 Mesa-Style Hybrid ABM Prototype CI
 
 on:
   pull_request:
-    branches: ["v3.0.1", "v3.0.2", "main"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/hybrid_abm.py"
       - "implementations/python/tests/test_hybrid_abm.py"
@@ -10,7 +10,7 @@ on:
       - "implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py"
       - ".github/workflows/v3-mesa-hybrid-abm-prototype-ci.yml"
   push:
-    branches: ["v3.0.2-mesa-hybrid-abm-prototype"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/hybrid_abm.py"
       - "implementations/python/tests/test_hybrid_abm.py"
