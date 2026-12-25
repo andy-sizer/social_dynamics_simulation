@@ -1,6 +1,6 @@
 # V3.0.2 Parameterised Scheduler Workload Scaling Protocol 001
 
-**Status:** Implementation in progress; CI validation pending.  
+**Status:** Implemented; Linux CI scaling validation passed. Ubuntu/macOS matrix and isolated RSS validation are in progress.  
 **Baseline:** V3.0.2 comparative scheduler adapters.  
 **Purpose:** Characterise workload-dependent performance and memory behaviour across all five supported scheduler prototypes. This protocol does not select a winning scheduler or change the default.
 
@@ -34,9 +34,10 @@ The fixed-step prototype has no native one-off event queue; the scaling adapter 
 ## Timing and memory
 
 - Wall time: `time.perf_counter_ns`.
-- Memory: `tracemalloc` peak Python-traced allocations. This is not total process RSS and does not include all native allocations.
+- Python allocations: `tracemalloc` peak Python-traced allocations. This is not total process RSS and does not include all native allocations.
+- Process memory: isolated child-process `resource.getrusage(RUSAGE_SELF).ru_maxrss` high-water samples. Each scheduler/workload sample runs in a fresh process; the report records pre-workload and post-workload high-water values and their non-negative difference. Linux KiB and macOS byte units are converted to bytes. RSS includes interpreter/import baseline and must not be added to `tracemalloc`.
 - Timed scope includes workload construction, scheduler setup, execution and callback counting.
-- One warmup and seven timed repeats by default.
+- One warmup and seven timed repeats by default. Process RSS is sampled separately in three fresh child processes per scheduler/workload by default; these subprocess runs are outside the primary wall-time measurement.
 - Timed runs are interleaved by repeat round using a seeded scheduler-order shuffle; raw nanosecond samples and exact per-round order are retained.
 - The runner environment, Python version, platform and processor are recorded.
 
@@ -58,7 +59,7 @@ The fixed-step event dispatch and SimPy cancellation/rescheduling mapping do not
 
 ## Next work
 
-- Complete CI lint, contract tests, full scaling run and artifact inspection.
-- Add a defined process-RSS measurement if it can be collected reproducibly.
-- Repeat on another runner/environment and quantify host variability.
+- Complete CI lint, contract tests, full scaling run and artifact inspection on Ubuntu and macOS.
+- Inspect isolated RSS samples and quantify their run-to-run variability and interpreter baseline.
+- Compare operating-system/runner differences without combining them into a global score.
 - Analyse workload-specific trade-offs and update the results report.
