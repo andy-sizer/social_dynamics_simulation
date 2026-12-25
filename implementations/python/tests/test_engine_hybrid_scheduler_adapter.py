@@ -102,9 +102,7 @@ def test_provider_validation_and_registration_options():
 def test_standalone_registry_defaults_to_engine_hybrid():
     from engine_hybrid_scheduler_adapter import build_engine_hybrid_scheduler_registry
 
-    registry = build_engine_hybrid_scheduler_registry(
-        lambda state, engine: None
-    )
+    registry = build_engine_hybrid_scheduler_registry(lambda state, engine: None)
     assert registry.default_scheduler_id == "engine_hybrid"
     run = SchedulerRuntime(registry).create_run()
     assert run.scheduler_id == "engine_hybrid"
