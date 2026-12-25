@@ -196,3 +196,46 @@ No step authorises a scientific mechanism or automatic scheduler ranking. All fi
 The existing eight contract families have been reviewed and their main design boundaries are retained. They are **not all implementation-ready**: API-04 unknown-individual semantics, API-05 window directionality/codebook versioning, API-06 chronology/identity, API-07 time uncertainty/comparability and H0 interval/status/validation choices require owner decisions. API-01/02/03 have narrower clarification and test tasks. The runtime/config/RNG/checkpoint/event/CI contracts are separate foundational work packages.
 
 The review programme can be marked **reviewed to proposal level** for the identified public API families. It must not be marked approved or implemented. Implementation begins only after the owner approves each relevant contract and associated tasks.
+
+
+## 8. Source-module inventory and remaining classification
+
+The following inventory completes the classification pass over the Python source directory. "Public candidate" means a module whose functions/types are imported or used as an intended boundary and therefore needs a stable contract; it does not mean the API is already approved.
+
+| Module | Classification | Review disposition |
+|---|---|---|
+| `social_dynamics.py` | Frozen V2 model implementation | Excluded from V3 redesign; preserve baseline and regression evidence |
+| `input_validation.py` | Shared validation utility currently coupled to V2 schema | Preserve V2 behaviour; add separate V3 schema/report API |
+| `sensitivity_runner.py` | V2 experiment runner | Frozen V2 boundary; no V3 API reuse without separate wrapper |
+| `targeted_interactions.py` | V2.0.4 confirmatory experiment script | V2 research artefact; preserve provenance and avoid changing V2 assumptions |
+| `fixed_step_abm.py` | V3 scheduler prototype/native engine | Experimental internal engine; adapter-facing contract required |
+| `event_scheduler.py` | V3 event scheduler prototype/native engine | Experimental internal engine; adapter-facing contract required |
+| `process_des.py` | V3 process DES prototype/native engine | Experimental internal engine; generator continuation is not portable |
+| `hybrid_abm.py` | V3 hybrid scheduler prototype/native engine | Experimental internal engine; adapter-facing contract required |
+| `engine_hybrid.py` | V3 hybrid scheduler prototype/native engine | Experimental internal engine; adapter-facing contract required |
+| `*_scheduler_adapter.py` (five modules) | Public candidate adapter implementations | Must conform to common adapter contract and explicit capability schema |
+| `scheduler_runtime.py` | Public candidate runtime facade | Needs lifecycle, encapsulation, operation serialization and cleanup contract |
+| `scheduler_registry_factory.py` | Composition/factory API | Needs default selection validation, provider lifecycle and registration consistency contract |
+| `scheduler_adapters.py` | Scenario/conformance harness | Test/experiment support API; distinguish it from runtime execution API |
+| `scheduler_experiment.py` | Benchmark/trace schema and scenario catalogue | Needs schema versioning, numeric/time policy and provenance |
+| `social_groups.py` | Public candidate group/party registry | API-01; clarifications/tasks above |
+| `social_group_scenarios.py` | Deterministic synthetic fixture builder | API-04; unknown-ID and fixture-version decisions above |
+| `social_group_diagnostics.py` | Descriptive diagnostics | Separate diagnostics API; no inference |
+| `social_group_schedule_diagnostics.py` | Descriptive party/roster diagnostics | API-04; preserve pure/stateless behaviour |
+| `social_affiliation_experiments.py` | Experimental dyadic evidence/screening | API-02; H1 remains experimental |
+| `social_affiliation_scenarios.py` | Synthetic counterexample fixtures | API-03; not empirical validation |
+| `social_interaction_evidence.py` | Typed binary tick-level evidence | API-05; codebook/window semantics above |
+| `social_observation_evidence.py` | Observer/protocol provenance ledger | API-07; no reliability scoring |
+| `social_relationship_episodes.py` | Explicit relationship assertion ledger | API-06; no relationship inference |
+| `collective_action_h0.py` | Explicit-input collective-action data layer | H0; no endogenous process or inferred behaviour |
+| `registry_event_adapters.py` | Pure event projection/adapters | Internal integration boundary; not a durable event store |
+
+### Additional scheduler experiment schema defect
+
+`scheduler_experiment.py` defines time as `int | float`, while other V3 ledgers predominantly use integer ticks and the runtime adapters expose differing endpoint semantics. Trace records also accept finite floating-point times. This is a public comparability hazard: equal-looking timestamps may have different precision and boundary meanings.
+
+**Proposal:** keep the V3.0.2 benchmark artefacts immutable; for V3.0.3+ define a versioned trace schema with an explicit time-unit identifier and canonical integer tick/subtick representation. If fractional time is required, use an exact rational or integer sub-tick scale with explicit conversion and rounding rules. Do not retrofit the existing V3.0.2 trace data silently.
+
+### Inventory limitations
+
+The source directory README contains no API export policy or module stability declaration. Until one is approved, the project should treat only the documented contract surfaces as supported public APIs and mark native scheduler engines, providers, trace helpers and internal adapters experimental/internal. The test suite is broad but presence of a test file is not proof of complete behavioural coverage. Each module needs contract-linked test mapping and CI execution evidence before implementation readiness can be claimed.
