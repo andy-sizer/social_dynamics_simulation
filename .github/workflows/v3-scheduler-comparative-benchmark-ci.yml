@@ -27,7 +27,11 @@ permissions:
 
 jobs:
   benchmark-contract:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,7 +51,7 @@ jobs:
         run: |
           python implementations/python/benchmarks/run_scheduler_comparison.py --repeats 15 --warmups 3 --output scheduler-comparison.json
           test -s scheduler-comparison.json
-          python implementations/python/benchmarks/run_scheduler_scaling.py --repeats 7 --warmups 1 --output scheduler-scaling.json
+          python implementations/python/benchmarks/run_scheduler_scaling.py --repeats 7 --warmups 1 --rss-repeats 3 --output scheduler-scaling.json
           test -s scheduler-scaling.json
       - name: Compile benchmark and tests
         run: |
@@ -58,7 +62,7 @@ jobs:
       - name: Upload comparative benchmark report
         uses: actions/upload-artifact@v4
         with:
-          name: scheduler-comparison-${{ github.sha }}
+          name: scheduler-comparison-${{ matrix.os }}-${{ github.sha }}
           path: |
             scheduler-comparison.json
             scheduler-scaling.json
