@@ -140,10 +140,17 @@ jobs:
           else:
               lines.append("None.")
           lines += ["", "## Run isolation", "",
-                    f"- Passed: {report['isolation_check']['passed']}",
-                    f"- Independent clocks: {report['isolation_check']['left_now']} and "
-                    f"{report['isolation_check']['right_now']}",
-                    ""]
+                    f"- Passed: {report['isolation_check']['passed']}"]
+          adapters = report["isolation_check"].get("adapters")
+          if adapters:
+              lines.extend(f"- {name}: {'passed' if passed else 'FAILED'}"
+                            for name, passed in adapters.items())
+          else:
+              lines.append(
+                  f"- Independent clocks: {report['isolation_check'].get('left_now')} and "
+                  f"{report['isolation_check'].get('right_now')}"
+              )
+          lines.append("")
           path = Path("docs/architecture/V3_0_2_SCHEDULER_STRESS_RESULTS_001.md")
           path.parent.mkdir(parents=True, exist_ok=True)
           path.write_text("\n".join(lines), encoding="utf-8")
