@@ -63,11 +63,11 @@ def event_times(workload: Workload) -> list[float]:
     if count == 0:
         return []
     if workload.event_density == "clustered":
-        return [1.0 + (index % max(1, horizon // 10)) * 0.1 for index in range(count)]
+        return [float(1 + (index % max(1, horizon // 10))) for index in range(count)]
     if workload.event_density == "sparse":
-        return [1.0 + index * (horizon - 1.0) / max(1, count - 1) for index in range(count)]
+        return [float(1 + round(index * (horizon - 2) / max(1, count - 1))) for index in range(count)]
     if workload.event_density == "uniform":
-        return [1.0 + index * (horizon - 1.0) / count for index in range(count)]
+        return [float(1 + round(index * (horizon - 2) / max(1, count))) for index in range(count)]
     raise ValueError(f"unknown event density: {workload.event_density}")
 
 
@@ -83,7 +83,7 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
     retained = [time for time in times[cancel_n:]]
     # Move the first selected retained events by a deterministic fraction of a tick.
     for index in range(min(reschedule_n, len(retained))):
-        retained[index] = min(workload.horizon, retained[index] + 0.25)
+        retained[index] = min(workload.horizon - 1, retained[index] + 1)
     expected_events = len(retained)
 
     def event_callback(_handle, current_time):
@@ -99,6 +99,10 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
                 nonlocal regular
                 regular += 1
                 regular_times.append(float(context.tick))
+                if self.stage == 0:
+                    for target in retained:
+                        if target == context.tick:
+                            event_callback(None, context.tick)
         scheduler = FixedStepABM()
         for index in range(workload.process_count):
             scheduler.register(Process(index))
