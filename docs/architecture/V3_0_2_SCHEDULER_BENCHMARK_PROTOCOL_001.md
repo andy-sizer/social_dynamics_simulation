@@ -30,7 +30,7 @@ Capability-based exclusions are reported as not applicable, not as failed or slo
 
 Before timing, the runner checks expected traces where an expected trace is defined and checks deterministic repeated-run trace digests. S14 also compares continuous and split-horizon traces. The timed scope is the complete adapter invocation: scheduler setup, execution, callbacks/processes and common trace recording. It is therefore a harness-level end-to-end microbenchmark, not an isolated scheduler-core benchmark.
 
-Each case receives configurable warmups and repeated measurements. The report records median, mean, standard deviation, minimum and maximum wall time; median Python-traced peak allocation; final model time; trace length and digest; mapping notes; Python/runtime/platform details; and commit SHA. `tracemalloc` is not total process RSS and may omit native allocations.
+Each case receives configurable warmups and repeated measurements. For each scenario and repeat round, the applicable schedulers are interleaved in a seeded shuffled order. The report records the order seed, exact scheduler order per repeat, and every raw wall-time sample in nanoseconds, as well as median, mean, standard deviation, minimum and maximum wall time; median Python-traced peak allocation; final model time; trace length and digest; mapping notes; Python/runtime/platform details; and commit SHA. The order can be reproduced with `--order-seed`; the default seed is `20261225`. `tracemalloc` is not total process RSS and may omit native allocations.
 
 Default execution:
 
@@ -40,7 +40,7 @@ PYTHONPATH=implementations/python/src python implementations/python/benchmarks/r
 
 ## Stage 2: scale and workload-density studies
 
-Stage 1 uses the fixed-size workloads already implemented in the common harness. It does not yet establish population/event-count scaling. The next benchmark increment should add parameterised workload generators and measure at multiple sizes, including:
+Stage 1 uses the fixed-size workloads already implemented in the common harness. Its measurement loop now retains raw samples and interleaves scheduler runs in a reproducible seeded order; this reduces systematic ordering bias but does not eliminate host noise or make sub-millisecond workloads production-representative. It does not yet establish population/event-count scaling. The next benchmark increment should add parameterised workload generators and measure at multiple sizes, including:
 
 - regular activation counts and process counts;
 - irregular event counts and event-density distributions;
@@ -69,4 +69,4 @@ Correctness and semantic comparability precede performance interpretation. Repor
 
 | Date | Update |
 |---|---|
-| 25 Dec 2026 | Opened the comparative benchmark implementation branch from the merged V3.0.2 baseline; added stage-one runner, correctness/reproducibility tests and repeated CI benchmark artifact. |\n| 25 Dec 2026 | Completed the first 15-repeat stage-one run (44 applicable measurements); recorded medians, semantic qualifications, timing outliers and threats to validity in the companion results report. Scaling and improved sampling remain outstanding. |
+| 25 Dec 2026 | Opened the comparative benchmark implementation branch from the merged V3.0.2 baseline; added stage-one runner, correctness/reproducibility tests and repeated CI benchmark artifact. |\n| 25 Dec 2026 | Completed the first 15-repeat stage-one run (44 applicable measurements); recorded medians, semantic qualifications, timing outliers and threats to validity in the companion results report. |\n| 25 Dec 2026 | Added raw per-trial wall-time samples, per-scenario interleaved seeded scheduler ordering, recorded order seed/order arrays, and a reproducibility test. CI validation is pending; workload scaling and process-memory measurement remain outstanding. |
