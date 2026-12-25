@@ -1,4 +1,5 @@
 """Fast contract checks for the trace-light scheduler stress runner."""
+# ruff: noqa: I001
 from __future__ import annotations
 
 import sys
