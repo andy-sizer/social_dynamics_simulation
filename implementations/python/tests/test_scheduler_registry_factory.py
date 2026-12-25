@@ -1,5 +1,7 @@
 """Contract tests for the unified V3 scheduler registry factory."""
 
+# ruff: noqa: I001
+
 import pytest
 
 from scheduler_runtime import RunConfig, SchedulerRuntime
