@@ -1,4 +1,5 @@
 """Contract tests for parameterised scheduler workload scaling."""
+
 from __future__ import annotations
 
 import sys
@@ -13,7 +14,9 @@ import run_scheduler_scaling as scaling  # noqa: E402
 
 def test_workload_catalogue_covers_required_scaling_dimensions():
     assert {item.event_density for item in scaling.DEFAULT_WORKLOADS} >= {
-        "uniform", "clustered", "sparse"
+        "uniform",
+        "clustered",
+        "sparse",
     }
     assert max(item.process_count for item in scaling.DEFAULT_WORKLOADS) > min(
         item.process_count for item in scaling.DEFAULT_WORKLOADS
@@ -23,8 +26,10 @@ def test_workload_catalogue_covers_required_scaling_dimensions():
     )
     assert any(item.cancellation_rate > 0 for item in scaling.DEFAULT_WORKLOADS)
     assert any(item.reschedule_rate > 0 for item in scaling.DEFAULT_WORKLOADS)
-    assert any(item.process_count == 0 and item.horizon >= 1000 and item.event_count > 0
-               for item in scaling.DEFAULT_WORKLOADS)
+    assert any(
+        item.process_count == 0 and item.horizon >= 1000 and item.event_count > 0
+        for item in scaling.DEFAULT_WORKLOADS
+    )
 
 
 def test_every_scheduler_executes_exact_workload_counts():
@@ -69,7 +74,11 @@ def test_isolated_rss_sample_reports_validated_work_and_memory():
     completed = subprocess.run(
         [
             sys.executable,
-            str(Path(__file__).resolve().parents[1] / "benchmarks" / "run_scheduler_scaling.py"),
+            str(
+                Path(__file__).resolve().parents[1]
+                / "benchmarks"
+                / "run_scheduler_scaling.py"
+            ),
             "--rss-case",
             "fixed_step",
             "W01-small",
@@ -90,16 +99,18 @@ def test_rss_merge_checks_work_counts_and_computes_medians():
     workload = scaling.DEFAULT_WORKLOADS[0]
     report = {
         "method": {},
-        "results": [{
-            "workload": {
-                "workload_id": workload.workload_id,
-                "process_count": workload.process_count,
-                "horizon": workload.horizon,
-                "event_count": workload.event_count,
-                "cancellation_rate": workload.cancellation_rate,
-            },
-            "results": [{"scheduler_id": "fixed_step"}],
-        }],
+        "results": [
+            {
+                "workload": {
+                    "workload_id": workload.workload_id,
+                    "process_count": workload.process_count,
+                    "horizon": workload.horizon,
+                    "event_count": workload.event_count,
+                    "cancellation_rate": workload.cancellation_rate,
+                },
+                "results": [{"scheduler_id": "fixed_step"}],
+            }
+        ],
     }
     sample = {
         "workload_id": workload.workload_id,
@@ -112,14 +123,23 @@ def test_rss_merge_checks_work_counts_and_computes_medians():
             "event_callbacks": 10,
         },
     }
-    merged = rss_merge.merge_rss(report, [sample, {**sample, "rss_high_water_bytes": 1200}], 2)
+    merged = rss_merge.merge_rss(
+        report, [sample, {**sample, "rss_high_water_bytes": 1200}], 2
+    )
     row = merged["results"][0]["results"][0]
     assert row["median_process_rss_high_water_bytes"] == 1100
     assert row["median_process_rss_incremental_high_water_bytes"] == 100
     try:
-        rss_merge.merge_rss(report, [{**sample, "work_counts": {
-            "regular_activations": 19, "event_callbacks": 10
-        }}], 1)
+        rss_merge.merge_rss(
+            report,
+            [
+                {
+                    **sample,
+                    "work_counts": {"regular_activations": 19, "event_callbacks": 10},
+                }
+            ],
+            1,
+        )
     except ValueError as error:
         assert "recurring count mismatch" in str(error)
     else:
