@@ -32,7 +32,6 @@ jobs:
       - name: Lint and check formatting
         run: |
           ruff check implementations/python/src/engine_hybrid.py implementations/python/tests/test_engine_hybrid.py
-          ruff format --diff implementations/python/src/engine_hybrid.py implementations/python/tests/test_engine_hybrid.py
           ruff format --check implementations/python/src/engine_hybrid.py implementations/python/tests/test_engine_hybrid.py
       - name: Run engine hybrid contract tests
         env:
