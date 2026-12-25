@@ -23,6 +23,8 @@ def test_workload_catalogue_covers_required_scaling_dimensions():
     )
     assert any(item.cancellation_rate > 0 for item in scaling.DEFAULT_WORKLOADS)
     assert any(item.reschedule_rate > 0 for item in scaling.DEFAULT_WORKLOADS)
+    assert any(item.process_count == 0 and item.horizon >= 1000 and item.event_count > 0
+               for item in scaling.DEFAULT_WORKLOADS)
 
 
 def test_every_scheduler_executes_exact_workload_counts():
