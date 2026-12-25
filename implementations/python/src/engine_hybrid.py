@@ -66,7 +66,7 @@ class EngineHybrid:
         self._processes: list[tuple[int, TimeAdvanceProcess]] = []
         self._process_names: set[str] = set()
         self._events: dict[int, _Event] = {}
-        self._queue: list[tuple[Time, int, int, int]] = []
+        self._queue: list[tuple[Time, int, int, int, int]] = []
         self._next_event_id = 1
         self._sequence = 0
         self._started = False
