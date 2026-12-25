@@ -60,7 +60,7 @@ Existing commit metadata includes personal email addresses. The maintainer has e
 
 A paginated GitHub commit-history query returned 165 commits (100 on the first page and 65 on the second). All 165 commit-author records used the same author name and account-associated email; no additional commit author was identified in that history snapshot. This is useful provenance evidence, but Git metadata alone is not legal proof of copyright ownership or authority.
 
-The maintainer approved the attribution wording “Social Dynamics Simulation contributors”. The licence scope statement excludes third-party materials unless separately licensed, and no third-party commit author was identified in the commit history. Before licensing, the maintainer must still ensure that every source file included in the software scope is either original work the maintainer is authorised to license or is included under compatible terms with required notices preserved. This is a rights/provenance confirmation, not a request to change the accepted attribution.
+The maintainer approved the attribution wording “Social Dynamics Simulation contributors”. The project licence applies to the Simulation's own software source code and software-related configuration only. Third-party software, libraries, packages, and tools retain their own copyright and licence terms and are not relicensed by the project; any applicable notices must be preserved when components are redistributed. Research documentation, datasets, generated outputs, images, and other supporting materials remain outside the software licence unless separately licensed. The maintainer's rights/provenance confirmation therefore concerns the project's own software contributions and authority to license those contributions, not ownership of third-party dependencies.
 
 Future commits should use the GitHub-provided private `noreply` address. This is a prospective privacy measure only.
 
@@ -157,3 +157,17 @@ PR #62 maintainer review is complete and is no longer a remaining gate. The repo
 3. Complete final pre-visibility recheck after the preceding gates.
 
 PR #62 maintainer review is complete and is no longer a remaining gate. The repository remains private and is not cleared for public visibility.
+
+
+## Update — 25 December 2026: explicit third-party software licence boundary
+
+The maintainer proposed the conventional approach of licensing only the Simulation's own software and leaving third-party software subject to its respective licence agreements. This approach is accepted and reflected in `LICENSE-SCOPE.md`.
+
+- Apache-2.0 applies to the Simulation's own software source code and software-related configuration.
+- Third-party libraries, packages, tools, and components are not relicensed by the project. They remain under their own copyright, licence terms, and conditions.
+- Where third-party components are redistributed, applicable licence texts, copyright notices, attribution requirements, and other required notices must be preserved.
+- Research documentation, datasets, generated outputs, images, and other supporting materials remain outside the software licence unless separately licensed.
+- The rights/provenance confirmation is limited to the Simulation's own software contributions and the maintainer's authority to license those contributions. It is not a claim of ownership over dependencies.
+- The dependency list remains useful for software supply-chain transparency, but an exhaustive dependency SBOM/licence inventory is not a precondition to describing the project's own licence scope. Any actual redistribution obligations still need to be observed.
+
+The secret-scan gate remains open: Actions run `51713476469` failed before scanner steps executed, so there is no full-history scan result. PR #62 remains open/unmerged and the repository remains private.
