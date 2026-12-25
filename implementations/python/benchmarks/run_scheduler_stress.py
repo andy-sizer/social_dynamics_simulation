@@ -73,7 +73,7 @@ def run_case(scheduler_id: str, case: StressCase) -> dict:
     active_callbacks = 0
     checksum = 0
     event_count = case.event_count
-    event_times = [1 + (i * max(1, case.horizon - 1) // max(1, event_count))
+    event_times = [1 + (i * max(1, case.horizon - 2) // max(1, event_count))
                    for i in range(event_count)]
 
     def agent_callback(agent_id, tick):
