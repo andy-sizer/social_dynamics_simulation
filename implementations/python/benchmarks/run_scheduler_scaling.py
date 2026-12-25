@@ -103,6 +103,10 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
                     for target in retained:
                         if target == context.tick:
                             event_callback(None, context.tick)
+                if self.stage == 0:
+                    for target in retained:
+                        if target == context.tick:
+                            event_callback(None, context.tick)
         scheduler = FixedStepABM()
         for index in range(workload.process_count):
             scheduler.register(Process(index))
