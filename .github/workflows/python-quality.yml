@@ -64,7 +64,11 @@ jobs:
             implementations/python/tests/test_scheduler_experiment.py \
             implementations/python/tests/test_scheduler_adapters.py \
             implementations/python/src/registry_event_adapters.py \
-            implementations/python/tests/test_registry_event_adapters.py
+            implementations/python/tests/test_registry_event_adapters.py \
+            implementations/python/src/scheduler_runtime.py \
+            implementations/python/src/fixed_step_scheduler_adapter.py \
+            implementations/python/tests/test_scheduler_runtime.py \
+            implementations/python/tests/test_fixed_step_scheduler_adapter.py
       - name: Check formatting of changed V3 Python files
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -88,4 +92,7 @@ jobs:
             echo "No V3 Python files changed; skipping formatting check."
             exit 0
           fi
-          ruff format --check "${files[@]}"
+          ruff format --check "${files[@]}" || {
+            ruff format --diff "${files[@]}"
+            exit 1
+          }
