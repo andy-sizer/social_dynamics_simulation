@@ -139,3 +139,21 @@ No repository visibility change, merge, release, branch deletion, or history rew
 3. Final pre-visibility recheck after the preceding gates.
 
 PR #62 maintainer review is complete and is no longer a remaining gate. The repository is not yet cleared for public visibility.
+
+
+## Update — 25 December 2026: secret-scan workflow execution result
+
+- Maintainer review of PR #62 is complete. The maintainer confirmed that the changes are acceptable, including the software/documentation/data licence boundary. This is not approval to merge, release, or make the repository public.
+- A dedicated full-history Gitleaks workflow was added on branch `security/full-history-secret-scan` (commit `cef510fee607a63f5f8975d0616cc017abbb664c`).
+- GitHub Actions run `51713476469` completed with conclusion `failure`. The job record contains no executed steps; the job-step query returned an empty list, and the log download was unavailable. Therefore, **the scanner did not produce a result**. This is not a clean scan and not evidence that secrets were found.
+- The immediate failure is consistent with the previously documented exhausted private-repository Actions compute allowance, but the unavailable job logs prevent confirmation of the precise runner-side cause.
+- The secret-scan gate remains open. Re-run the workflow when GitHub Actions compute is available, or run Gitleaks against a complete local clone with all refs fetched. The workflow uses `actions/checkout@v6` with `fetch-depth: 0` and the `gacts/gitleaks@v1` action.
+- The current `implementations/python/requirements.txt` lists NumPy, pandas, Matplotlib, SciPy, pytest, pytest-cov, and Hypothesis. These are third-party packages, not standard-library modules. The file is unpinned and combines scientific packages with test tooling; transitive and bundled notices still need a resolved inventory. Hypothesis declares MPL-2.0; NumPy and SciPy distributions may include additional bundled component notices.
+
+## Current publication gates
+
+1. Complete and review the full-history secret scan. Run `51713476469` failed before any scanner step executed; no scan result is available.
+2. Maintainer rights/provenance confirmation that every source file in the Apache-2.0 software scope is original work the maintainer is authorised to license, or has compatible terms and required notices. This confirmation has not yet been given.
+3. Complete final pre-visibility recheck after the preceding gates.
+
+PR #62 maintainer review is complete and is no longer a remaining gate. The repository remains private and is not cleared for public visibility.
