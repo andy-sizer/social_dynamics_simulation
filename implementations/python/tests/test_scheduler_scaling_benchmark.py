@@ -42,13 +42,14 @@ def test_measurement_retains_raw_samples_and_repeat_order():
     import random
 
     workload = scaling.DEFAULT_WORKLOADS[0]
-    rows, flattened_order = scaling.measure(
+    rows, trial_orders = scaling.measure(
         workload, repeats=3, warmups=0, rng=random.Random(91)
     )
-    assert len(flattened_order) == 3 * len(scaling.SCHEDULERS)
+    assert len(rows) == len(scaling.SCHEDULERS)
+    assert {row["scheduler_id"] for row in rows} == set(scaling.SCHEDULERS)
+    assert len(trial_orders) == 3
+    assert all(len(order) == len(scaling.SCHEDULERS) for order in trial_orders)
     for row in rows:
         assert len(row["trial_wall_ns"]) == 3
         assert all(sample > 0 for sample in row["trial_wall_ns"])
-        assert len(row["trial_order_by_repeat"]) == 3
-        assert all(set(order) == set(scaling.SCHEDULERS)
-                   for order in row["trial_order_by_repeat"])
+        assert row["trial_order_by_repeat"] == trial_orders
