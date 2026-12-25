@@ -222,35 +222,43 @@ def run_case(scheduler_id: str, workload: Workload) -> dict:
 
 
 def measure(workload: Workload, repeats: int, warmups: int, rng: random.Random) -> tuple[list[dict], list[str]]:
-    rows = []
     order = list(SCHEDULERS)
-    rng.shuffle(order)
     for scheduler_id in order:
         for _ in range(warmups):
             run_case(scheduler_id, workload)
-        samples, peaks = [], []
-        counts = None
-        for _ in range(repeats):
+    samples = {scheduler_id: [] for scheduler_id in SCHEDULERS}
+    peaks = {scheduler_id: [] for scheduler_id in SCHEDULERS}
+    counts = {}
+    orders = []
+    for _trial in range(repeats):
+        trial_order = list(SCHEDULERS)
+        rng.shuffle(trial_order)
+        orders.append(trial_order)
+        for scheduler_id in trial_order:
             tracemalloc.start()
             started = time.perf_counter_ns()
             try:
-                counts = run_case(scheduler_id, workload)
+                counts[scheduler_id] = run_case(scheduler_id, workload)
                 elapsed = time.perf_counter_ns() - started
                 _current, peak = tracemalloc.get_traced_memory()
             finally:
                 tracemalloc.stop()
-            samples.append(elapsed)
-            peaks.append(peak)
+            samples[scheduler_id].append(elapsed)
+            peaks[scheduler_id].append(peak)
+    rows = []
+    for scheduler_id in SCHEDULERS:
+        timings = samples[scheduler_id]
         rows.append({
             "scheduler_id": scheduler_id,
-            "trial_wall_ns": samples,
-            "median_wall_ns": statistics.median(samples),
-            "mean_wall_ns": statistics.mean(samples),
-            "stdev_wall_ns": statistics.stdev(samples) if repeats > 1 else 0.0,
-            "median_tracemalloc_peak_bytes": statistics.median(peaks),
-            "work_counts": counts,
+            "trial_wall_ns": timings,
+            "trial_order_by_repeat": orders,
+            "median_wall_ns": statistics.median(timings),
+            "mean_wall_ns": statistics.mean(timings),
+            "stdev_wall_ns": statistics.stdev(timings) if repeats > 1 else 0.0,
+            "median_tracemalloc_peak_bytes": statistics.median(peaks[scheduler_id]),
+            "work_counts": counts[scheduler_id],
         })
-    return rows, order
+    return rows, [item for round_order in orders for item in round_order]
 
 
 def main() -> None:
