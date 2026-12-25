@@ -2,7 +2,7 @@ name: V3 Engine-Level Hybrid Prototype CI
 
 on:
   pull_request:
-    branches: ["v3.0.1", "v3.0.2", "main"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/engine_hybrid.py"
       - "implementations/python/src/engine_hybrid_scheduler_adapter.py"
@@ -12,7 +12,7 @@ on:
       - "implementations/python/tests/test_scheduler_registry_factory.py"
       - ".github/workflows/v3-engine-hybrid-prototype-ci.yml"
   push:
-    branches: ["v3.0.2-anylogic-engine-hybrid-prototype"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/engine_hybrid.py"
       - "implementations/python/src/engine_hybrid_scheduler_adapter.py"
