@@ -307,7 +307,8 @@ def run_isolation_check():
     left, right = EngineHybrid(), EngineHybrid()
     left.register(EngineAgent("left", counts))
     right.register(EngineAgent("right", counts))
-    left.run_until(2); right.run_until(3)
+    left.run_until(2)
+    right.run_until(3)
     assert counts["left"] > 0 and counts["right"] > counts["left"]
     assert left.now == 2 and right.now == 3
     checks["engine_hybrid"] = True
