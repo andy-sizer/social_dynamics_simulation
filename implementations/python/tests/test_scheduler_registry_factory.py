@@ -22,9 +22,7 @@ def make_registry(default_scheduler_id="fixed_step"):
 
 def test_registry_discovers_all_five_supported_schedulers():
     registry = make_registry()
-    available = tuple(
-        item.scheduler_id for item in registry.available_schedulers()
-    )
+    available = tuple(item.scheduler_id for item in registry.available_schedulers())
     assert available == SUPPORTED_SCHEDULER_IDS
 
 
