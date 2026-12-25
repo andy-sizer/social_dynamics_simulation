@@ -1,4 +1,5 @@
 """AnyLogic-style engine-level hybrid scheduler prototype for V3.0.2."""
+
 from __future__ import annotations
 
 import heapq
@@ -100,7 +101,11 @@ class EngineHybrid:
         self._processes.append((len(self._processes), process))
 
     def schedule_at(
-        self, time: Time, callback: Callable[[EventHandle, Time], None], *, priority: int = 0
+        self,
+        time: Time,
+        callback: Callable[[EventHandle, Time], None],
+        *,
+        priority: int = 0,
     ) -> EventHandle:
         self._validate_time(time, "event time")
         self._validate_priority(priority)
@@ -134,7 +139,11 @@ class EngineHybrid:
         new_priority = current.priority if priority is None else priority
         self._validate_priority(new_priority)
         self._insert_event(
-            handle.event_id, time, new_priority, current.callback, current.generation + 1
+            handle.event_id,
+            time,
+            new_priority,
+            current.callback,
+            current.generation + 1,
         )
 
     def run_until(self, until_time: Time) -> int:
@@ -151,7 +160,9 @@ class EngineHybrid:
         try:
             while self._now < until_time:
                 next_event_time = self._queue[0][0] if self._queue else until_time
-                next_integration = self._next_integration_time if self._processes else until_time
+                next_integration = (
+                    self._next_integration_time if self._processes else until_time
+                )
                 next_time = min(until_time, next_integration, next_event_time)
                 if next_time > self._now:
                     context = AdvanceContext(self._now, next_time)
@@ -223,13 +234,14 @@ class EngineHybrid:
     ) -> None:
         sequence = self._sequence
         self._sequence += 1
-        self._events[event_id] = _Event(
-            time, priority, sequence, generation, callback
-        )
+        self._events[event_id] = _Event(time, priority, sequence, generation, callback)
         heapq.heappush(self._queue, (time, priority, sequence, event_id, generation))
 
     def _validate_handle(self, handle: EventHandle) -> None:
-        if not isinstance(handle, EventHandle) or handle._owner is not self._owner_token:
+        if (
+            not isinstance(handle, EventHandle)
+            or handle._owner is not self._owner_token
+        ):
             raise ValueError("handle must belong to this engine")
 
     @staticmethod
