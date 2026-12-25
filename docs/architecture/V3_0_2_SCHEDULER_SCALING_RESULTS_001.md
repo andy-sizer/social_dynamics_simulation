@@ -6,10 +6,10 @@
 
 ## Latest validated run
 
-- Workflow run: `51784381410` — both matrix jobs passed lint, contract tests, comparative/scaling execution, isolated RSS collection, compile and artifact upload.
-- Tested implementation commit: `9a836b71dfbf0a2cd79bcde7d85c77cfe186ffc5`.
-- Ubuntu 24.04 artifact: ID `17847689930`; SHA-256 `28d25f9e4901702af2add578742bfc6ec3b90cef504cbe9a9695c7e6834a2c15`.
-- Ubuntu latest artifact: ID `17848181475`; SHA-256 `6ae261e7a80ad2773a2870f84a95e4a02fff88a0fcb2eddfb530e64749010353`.
+- Workflow run: `51784484218` — both matrix jobs passed lint, contract tests, comparative/scaling execution, isolated RSS collection, compile and artifact upload.
+- Tested implementation commit: `95286bc19d7a9c493e118352de896aeb0a1693b3`.
+- Ubuntu 24.04 artifact: ID `17847617775`; SHA-256 `3b6b906b6e377b1c95ad59b4cf67149d37566e6eca531cb1d2d0cf3f51283009`.
+- Ubuntu latest artifact: ID `17847363458`; SHA-256 `363e9b8708c92413c7c9961f70e0ed4c531e29005c7637b391f9f8419986861b`.
 - Both used CPython 3.13.18. Ubuntu 24.04 reported glibc 2.39 / GCC 13.3.0; Ubuntu latest reported glibc 2.43 / GCC 15.2.0.
 - Eight workloads × five schedulers × seven timed repeats, plus one warmup per combination. RSS has three fresh-process samples per workload/scheduler combination.
 - Both artifacts were downloaded and inspected. Each has eight workload records and five unique scheduler summaries per workload, seven raw wall-time samples per summary, three RSS samples per summary, and the expected callback counts.
@@ -22,14 +22,14 @@ Milliseconds, from the Ubuntu latest runner in the latest validated run. Timed s
 
 | Workload | Fixed step | MASON event | SimPy process | Mesa hybrid | Engine hybrid |
 |---|---:|---:|---:|---:|---:|
-| W01 small | 0.128 | 0.203 | 0.202 | 0.268 | 0.224 |
-| W02 process scale | 0.225 | 0.953 | 0.620 | 1.160 | 0.336 |
-| W03 large process | 0.862 | 5.184 | 3.727 | 6.672 | 1.053 |
-| W04 horizon scale | 2.084 | 11.077 | 8.501 | 13.623 | 2.717 |
-| W05 event dense | 4.299 | 15.055 | 18.333 | 16.901 | 10.941 |
-| W06 event clustered | 2.329 | 12.668 | 15.663 | 14.511 | 8.969 |
-| W07 cancellation/rescheduling | 2.442 | 9.957 | 9.201 | 11.342 | 5.540 |
-| W08 sparse event-only long horizon | 3.113 | 0.233 | 0.281 | 0.281 | 0.324 |
+| W01 small | 0.139 | 0.221 | 0.215 | 0.287 | 0.237 |
+| W02 process scale | 0.240 | 0.989 | 0.647 | 1.247 | 0.343 |
+| W03 large process | 1.014 | 5.879 | 4.066 | 7.479 | 1.284 |
+| W04 horizon scale | 2.184 | 11.680 | 9.027 | 14.554 | 2.878 |
+| W05 event dense | 4.565 | 15.871 | 19.576 | 17.977 | 11.626 |
+| W06 event clustered | 2.443 | 13.299 | 16.653 | 15.446 | 9.615 |
+| W07 cancellation/rescheduling | 2.566 | 10.497 | 9.876 | 12.076 | 5.865 |
+| W08 sparse event-only long horizon | 3.264 | 0.244 | 0.297 | 0.285 | 0.347 |
 
 ## Median peak Python-traced allocations
 
@@ -69,7 +69,7 @@ An earlier RSS attempt launched children from the timing process and inherited t
 
 ## Cross-runner timing variability
 
-For the latest corrected workload set, Ubuntu 24.04 median times were 0.90× Ubuntu latest across the 40 workload/scheduler pairs (range 0.86×–0.93×). A preceding matrix run, before the W08 correction, showed the opposite direction at approximately 1.91×. The reversal between consecutive runs demonstrates substantial hosted-runner/host variability. These ratios are not evidence of a stable Ubuntu-version performance effect. Use each runner's within-run workload patterns, and obtain more independent repeats before making cross-environment timing claims.
+For the latest corrected workload set, Ubuntu 24.04 median times were 0.84× Ubuntu latest across the 40 workload/scheduler pairs (range 0.73×–0.89×) in the latest run. A preceding matrix run on different hosted instances showed the opposite direction at approximately 1.91×. The reversal between consecutive runs demonstrates substantial hosted-runner/host variability. These ratios are not evidence of a stable Ubuntu-version performance effect. Use each runner's within-run workload patterns, and obtain more independent repeats before making cross-environment timing claims.
 
 ## Preliminary workload observations — not scheduler rankings
 
