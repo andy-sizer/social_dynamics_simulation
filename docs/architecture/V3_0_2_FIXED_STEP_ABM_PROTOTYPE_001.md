@@ -41,7 +41,7 @@ The test suite is a contract baseline, not a final evaluation framework. Additio
 
 ## Status
 
-Prototype 1 implementation has been started. Contract tests and independent execution/CI verification are pending. No performance claim or scheduler-selection recommendation is made.
+Prototype 1 implementation and its initial contract suite are complete. Independent GitHub Actions verification has passed for formatting, lint, contract tests, compilation and the repository Python CI. This establishes engineering readiness for review, not scientific validity or a performance result. No scheduler-selection recommendation is made.
 
 
 ## Verification update — 23 December 2026
