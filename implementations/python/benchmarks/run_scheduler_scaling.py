@@ -26,13 +26,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from engine_hybrid import EngineHybrid
-from event_scheduler import EventScheduler
-from fixed_step_abm import FixedStepABM
-from hybrid_abm import HybridABM
-from process_des import Environment
-
-
 SCHEDULERS = ("fixed_step", "mason_event", "simpy_process", "mesa_hybrid", "engine_hybrid")
 
 
@@ -57,6 +50,26 @@ DEFAULT_WORKLOADS = (
     Workload("W07-cancel-reschedule", 10, 100, 500, "uniform", 0.25, 0.25),
     Workload("W08-sparse-long-horizon", 10, 1000, 20, "sparse", 0.0, 0.0),
 )
+
+
+def load_scheduler(scheduler_id: str):
+    """Import only the selected adapter, keeping RSS baselines meaningful."""
+    if scheduler_id == "fixed_step":
+        from fixed_step_abm import FixedStepABM
+        return FixedStepABM
+    if scheduler_id == "mason_event":
+        from event_scheduler import EventScheduler
+        return EventScheduler
+    if scheduler_id == "simpy_process":
+        from process_des import Environment
+        return Environment
+    if scheduler_id == "mesa_hybrid":
+        from hybrid_abm import HybridABM
+        return HybridABM
+    if scheduler_id == "engine_hybrid":
+        from engine_hybrid import EngineHybrid
+        return EngineHybrid
+    raise ValueError(f"unknown scheduler: {scheduler_id}")
 
 
 def event_times(workload: Workload) -> list[float]:
@@ -107,13 +120,13 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
                 if self.stage == 0:
                     for target in events_by_tick.get(context.tick, []):
                         event_callback(None, target)
-        scheduler = FixedStepABM()
+        scheduler = load_scheduler(scheduler_id)()
         for index in range(workload.process_count):
             scheduler.register(Process(index))
         scheduler.run(workload.horizon)
 
     elif scheduler_id == "mason_event":
-        scheduler = EventScheduler()
+        scheduler = load_scheduler(scheduler_id)()
         for index in range(workload.process_count):
             scheduler.schedule_every(1, lambda _h, t: record_regular(t), start_time=0, priority=index)
         handles = [scheduler.schedule_at(t, event_callback) for t in times]
@@ -124,7 +137,7 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
         scheduler.run_until(workload.horizon - 1)
 
     elif scheduler_id == "simpy_process":
-        scheduler = Environment()
+        scheduler = load_scheduler(scheduler_id)()
         for _index in range(workload.process_count):
             def recurring():
                 for tick in range(workload.horizon):
@@ -141,7 +154,7 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
         scheduler.run(until=workload.horizon - 1)
 
     elif scheduler_id == "mesa_hybrid":
-        scheduler = HybridABM(step_size=1)
+        scheduler = load_scheduler(scheduler_id)(step_size=1)
         class Process:
             def __init__(self, index: int):
                 self.name, self.stage = f"agent-{index}", index
@@ -157,7 +170,7 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
         scheduler.run_until(workload.horizon - 1)
 
     elif scheduler_id == "engine_hybrid":
-        scheduler = EngineHybrid(integration_step=1)
+        scheduler = load_scheduler(scheduler_id)(integration_step=1)
         class Process:
             def __init__(self, index: int):
                 self.name = f"agent-{index}"
@@ -304,6 +317,7 @@ def main() -> None:
         workload = next((item for item in DEFAULT_WORKLOADS if item.workload_id == workload_id), None)
         if workload is None:
             parser.error(f"unknown workload: {workload_id}")
+        load_scheduler(scheduler_id)
         before = _rss_bytes(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
         counts = run_case(scheduler_id, workload)
         after = _rss_bytes(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
