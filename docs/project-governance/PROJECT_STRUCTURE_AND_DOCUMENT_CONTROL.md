@@ -1,7 +1,7 @@
 # Social Dynamics Simulation — Project Structure and Document Control
 
 **Status:** Current controlled project-structure record  
-**Supersedes:** Library structure record last reviewed 18 December 2026, where its storage-authority statements conflict with the Git migration decision.
+**Supersedes:** Earlier project-structure records where their storage-authority statements conflict with the Git repository decision.
 
 ## 1. Project identity
 
@@ -13,7 +13,7 @@ Do not use former project titles as current names. Where an earlier title appear
 
 - **V1** is a protected historical version line.
 - **V2** is the established model line, with V2.0.4 frozen, V2.0.5 engineering-only and V2.0.6 the frozen scientific baseline.
-- **V2.0.7** is the current documentation/governance migration workstream. It does not authorise changes to the frozen V2.0.6 model.
+- **V2.0.7** is the documentation/governance migration workstream. It does not authorise changes to the frozen V2.0.6 model.
 - **V2.1.0** is a provisional future incremental group-modelling direction; scope and release planning remain subject to explicit review.
 - **V3** is a separate design/development line. It should evolve incrementally and must not be conflated with the V2.0.6 baseline.
 
@@ -33,7 +33,7 @@ The current top-level structure is:
 - `implementations/rust/` and `implementations/julia/` — future implementation placeholders.
 - `shared/`, `experiments/` and `benchmarks/` — shared configurations/test cases, reproducible studies and performance workloads.
 
-The repository tree, not an older Library directory map, determines current paths.
+The repository tree, not an older directory map, determines current paths.
 
 ## 4. Documentation policy
 
@@ -57,10 +57,12 @@ Never infer acceptance or invent missing decision details. Mark unknown provenan
 
 ## 6. Authority and archive policy
 
-Git is the canonical project record. The ChatGPT Library is a transitional archive during V2.0.7 migration. No Library item should be deleted merely because a Git counterpart has been created; retain the Library until every item has a verified disposition and retirement is explicitly approved.
+Git is the canonical current project record. Historical external archives may be retained for provenance and auditability, but they are not independent writable masters and do not override current Git documents, release tags, or merged decisions.
+
+No historical archive item should be deleted merely because a Git counterpart has been created. Retention or retirement must follow an explicit disposition decision.
 
 Historical status statements must remain identifiable as historical. Current release state is determined by verified Git commits, tags, GitHub Releases and current controlled documents.
 
-## 7. Relationship to the former Library hierarchy
+## 7. Relationship to historical project organisation
 
-The former Library root `/social dynamics/` grouped material beneath V1, V2, V3 and `meta/`. The V3 Library hierarchy included `V3/doc/` with numbered subject folders and `V3/src/`. That structure remains part of the historical Library inventory, but is not the current Git path map. Current Git locations are defined by the repository tree and its documentation index.
+Earlier project records grouped material beneath V1, V2, V3 and a project metadata area. The V3 document plan included numbered subject areas and separate documentation/source roots. Those structures remain part of the project's historical record, but do not define the current Git path map. Current Git locations are defined by the repository tree and its documentation index.
