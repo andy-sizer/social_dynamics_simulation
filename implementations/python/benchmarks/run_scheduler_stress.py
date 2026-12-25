@@ -290,8 +290,10 @@ def run_isolation_check():
             self.counts[self.key] += 1
     counts = {"left": 0, "right": 0}
     left, right = HybridABM(), HybridABM()
-    left.register(MesaAgent("left", counts)); right.register(MesaAgent("right", counts))
-    left.run_until(2); right.run_until(3)
+    left.register(MesaAgent("left", counts))
+    right.register(MesaAgent("right", counts))
+    left.run_until(2)
+    right.run_until(3)
     assert counts["left"] > 0 and counts["right"] > counts["left"]
     assert left.now == 2 and right.now == 3
     checks["mesa_hybrid"] = True
@@ -303,7 +305,8 @@ def run_isolation_check():
             self.counts[self.key] += 1
     counts = {"left": 0, "right": 0}
     left, right = EngineHybrid(), EngineHybrid()
-    left.register(EngineAgent("left", counts)); right.register(EngineAgent("right", counts))
+    left.register(EngineAgent("left", counts))
+    right.register(EngineAgent("right", counts))
     left.run_until(2); right.run_until(3)
     assert counts["left"] > 0 and counts["right"] > counts["left"]
     assert left.now == 2 and right.now == 3
