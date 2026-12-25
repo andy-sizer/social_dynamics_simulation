@@ -1,0 +1,79 @@
+"""Build the supported V3.0.2 scheduler catalogue in one runtime registry."""
+
+from __future__ import annotations
+
+from scheduler_runtime import SchedulerRegistry
+from fixed_step_scheduler_adapter import (
+    ProcessProvider as FixedStepProcessProvider,
+    build_fixed_step_registration,
+)
+from mason_event_scheduler_adapter import (
+    EventProvider as MasonEventProvider,
+    build_mason_event_registration,
+)
+from simpy_process_scheduler_adapter import (
+    ProcessProvider as SimPyProcessProvider,
+    build_simpy_process_registration,
+)
+from mesa_hybrid_scheduler_adapter import (
+    ProcessProvider as MesaProcessProvider,
+    build_mesa_hybrid_registration,
+)
+from engine_hybrid_scheduler_adapter import (
+    ProcessProvider as EngineHybridProcessProvider,
+    build_engine_hybrid_registration,
+)
+
+SUPPORTED_SCHEDULER_IDS = (
+    "fixed_step",
+    "mason_event",
+    "simpy_process",
+    "mesa_hybrid_abm",
+    "engine_hybrid",
+)
+
+
+def build_v3_scheduler_registry(
+    *,
+    fixed_step_process_provider: FixedStepProcessProvider,
+    mason_event_provider: MasonEventProvider,
+    simpy_process_provider: SimPyProcessProvider,
+    mesa_process_provider: MesaProcessProvider,
+    engine_hybrid_process_provider: EngineHybridProcessProvider,
+    default_scheduler_id: str = "fixed_step",
+) -> SchedulerRegistry:
+    """Create one registry containing all five supported scheduler adapters.
+
+    Each provider maps authoritative application state into a fresh native
+    scheduler instance for one run. The providers are kept separate because
+    each prototype has a different execution model and native API.
+    """
+    if default_scheduler_id not in SUPPORTED_SCHEDULER_IDS:
+        supported = ", ".join(SUPPORTED_SCHEDULER_IDS)
+        raise ValueError(
+            f"default_scheduler_id must be one of: {supported}"
+        )
+
+    providers = (
+        ("fixed_step_process_provider", fixed_step_process_provider),
+        ("mason_event_provider", mason_event_provider),
+        ("simpy_process_provider", simpy_process_provider),
+        ("mesa_process_provider", mesa_process_provider),
+        ("engine_hybrid_process_provider", engine_hybrid_process_provider),
+    )
+    for name, provider in providers:
+        if not callable(provider):
+            raise TypeError(f"{name} must be callable")
+
+    registry = SchedulerRegistry(default_scheduler_id=default_scheduler_id)
+    registrations = (
+        build_fixed_step_registration(fixed_step_process_provider),
+        build_mason_event_registration(mason_event_provider),
+        build_simpy_process_registration(simpy_process_provider),
+        build_mesa_hybrid_registration(mesa_process_provider),
+        build_engine_hybrid_registration(engine_hybrid_process_provider),
+    )
+    for registration in registrations:
+        registry.register(registration)
+
+    return registry
