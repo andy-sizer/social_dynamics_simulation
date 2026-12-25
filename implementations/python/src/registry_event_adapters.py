@@ -4,6 +4,7 @@ These adapters expose existing registry records as structured event records.
 They do not generate social events, mutate registries, persist output, or
 establish chronology between different producer streams.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
