@@ -1,4 +1,5 @@
 """Mesa-style hybrid ABM scheduler prototype for V3.0.2."""
+
 from __future__ import annotations
 
 import heapq
@@ -99,7 +100,11 @@ class HybridABM:
         self._process_steps[process_id] = 0
 
     def schedule_at(
-        self, time: Time, callback: Callable[[EventHandle, Time], None], *, priority: int = 0
+        self,
+        time: Time,
+        callback: Callable[[EventHandle, Time], None],
+        *,
+        priority: int = 0,
     ) -> EventHandle:
         self._validate_time(time, "event time")
         self._validate_priority(priority)
@@ -129,7 +134,11 @@ class HybridABM:
         new_priority = current.priority if priority is None else priority
         self._validate_priority(new_priority)
         self._insert_event(
-            handle.event_id, time, new_priority, current.callback, current.generation + 1
+            handle.event_id,
+            time,
+            new_priority,
+            current.callback,
+            current.generation + 1,
         )
 
     def run_until(self, until_time: Time) -> int:
@@ -198,9 +207,7 @@ class HybridABM:
     ) -> None:
         sequence = self._sequence
         self._sequence += 1
-        self._events[event_id] = _Event(
-            time, priority, sequence, generation, callback
-        )
+        self._events[event_id] = _Event(time, priority, sequence, generation, callback)
         heapq.heappush(
             self._queue, (time, priority, sequence, "event", event_id, generation)
         )
@@ -215,7 +222,10 @@ class HybridABM:
         )
 
     def _validate_handle(self, handle: EventHandle) -> None:
-        if not isinstance(handle, EventHandle) or handle._owner is not self._owner_token:
+        if (
+            not isinstance(handle, EventHandle)
+            or handle._owner is not self._owner_token
+        ):
             raise ValueError("handle must belong to this scheduler")
 
     @staticmethod
