@@ -73,11 +73,15 @@ def build_engine_hybrid_registration(
 
     def factory(config: RunConfig) -> EngineHybridSchedulerBackend:
         if config.scheduler_id != "engine_hybrid":
-            raise ValueError("engine hybrid factory received an unexpected scheduler id")
+            raise ValueError(
+                "engine hybrid factory received an unexpected scheduler id"
+            )
         unknown = set(config.options) - {"integration_step"}
         if unknown:
             names = ", ".join(sorted(unknown))
-            raise ValueError(f"unsupported engine hybrid scheduler option(s): {names}")
+            raise ValueError(
+                f"unsupported engine hybrid scheduler option(s): {names}"
+            )
         return EngineHybridSchedulerBackend(
             process_provider=process_provider,
             integration_step=config.options.get("integration_step", 1),
@@ -86,7 +90,10 @@ def build_engine_hybrid_registration(
     return SchedulerRegistration(
         scheduler_id="engine_hybrid",
         factory=factory,
-        description="Engine-level hybrid scheduler with positive-time advancement and discrete events",
+        description=(
+            "Engine-level hybrid scheduler with positive-time advancement "
+            "and discrete events"
+        ),
         capabilities=frozenset(
             {
                 "positive_duration_time_advance",
