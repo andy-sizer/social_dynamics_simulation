@@ -229,3 +229,17 @@ This dated correction supersedes earlier snapshot statements in this report that
 ### Final review conclusion
 
 The final review found no Gitleaks findings and no new disclosure issue in the material reviewed. The maintainer's rights confirmation, PR #62 review, and full-history Gitleaks check are complete. The repository is already public by maintainer decision. The remaining action is to merge PR #62 if the maintainer wishes the public default branch to carry the reviewed licence and current public-facing guidance. No merge, release, tag, branch deletion, history rewrite, or change to experimental PRs was performed during this review.
+
+
+## Update — 25 December 2026: PR #62 merged into main
+
+The maintainer explicitly authorised merging PR #62. GitHub confirmed the merge succeeded using a merge commit.
+
+- PR: https://github.com/andy-sizer/social_dynamics_simulation/pull/62
+- Merge commit: `27373ca5c343b783e64a6df080cf65882054318e`
+- PR #62 is closed and merged into `main`.
+- Verified on the default branch: `LICENSE`, `LICENSE-SCOPE.md`, `CONTRIBUTING.md`, `SECURITY.md`, and the revised `README.md` are present and readable.
+- The Apache-2.0 scope remains limited to the project's own software source code and software-related configuration. Third-party components retain their own licences and required notices; research documentation, datasets, generated outputs, images, and other supporting materials are not automatically covered.
+- No release or tag was created. No other PR was merged, no branch was deleted, and no Git history was rewritten.
+
+This update supersedes the earlier statements in this audit that PR #62 remained open/unmerged and that the default branch lacked the reviewed licence and guidance files. Those statements remain above as historical snapshots.
