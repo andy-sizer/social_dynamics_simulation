@@ -41,34 +41,40 @@ jobs:
       # Add every new V3 Python module/test here when it is introduced.
       - name: Lint V3 Python source and tests
         run: |
-          ruff check \
-            implementations/python/src/social_affiliation_experiments.py \
-            implementations/python/src/social_affiliation_scenarios.py \
-            implementations/python/src/social_group_diagnostics.py \
-            implementations/python/src/social_group_scenarios.py \
-            implementations/python/src/social_group_schedule_diagnostics.py \
-            implementations/python/src/social_groups.py \
-            implementations/python/src/social_interaction_evidence.py \
-            implementations/python/src/social_observation_evidence.py \
-            implementations/python/src/social_relationship_episodes.py \
-            implementations/python/tests/test_social_affiliation_experiments.py \
-            implementations/python/tests/test_social_affiliation_scenarios.py \
-            implementations/python/tests/test_social_group_diagnostics.py \
-            implementations/python/tests/test_social_group_scenarios.py \
-            implementations/python/tests/test_social_groups.py \
-            implementations/python/tests/test_social_interaction_evidence.py \
-            implementations/python/tests/test_social_observation_evidence.py \
-            implementations/python/tests/test_social_relationship_episodes.py \
-            implementations/python/src/scheduler_experiment.py \
-            implementations/python/src/scheduler_adapters.py \
-            implementations/python/tests/test_scheduler_experiment.py \
-            implementations/python/tests/test_scheduler_adapters.py \
-            implementations/python/src/registry_event_adapters.py \
-            implementations/python/tests/test_registry_event_adapters.py \
-            implementations/python/src/scheduler_runtime.py \
-            implementations/python/src/fixed_step_scheduler_adapter.py \
-            implementations/python/tests/test_scheduler_runtime.py \
-            implementations/python/tests/test_fixed_step_scheduler_adapter.py
+          python_files=(
+            "implementations/python/src/social_affiliation_experiments.py"
+            "implementations/python/src/social_affiliation_scenarios.py"
+            "implementations/python/src/social_group_diagnostics.py"
+            "implementations/python/src/social_group_scenarios.py"
+            "implementations/python/src/social_group_schedule_diagnostics.py"
+            "implementations/python/src/social_groups.py"
+            "implementations/python/src/social_interaction_evidence.py"
+            "implementations/python/src/social_observation_evidence.py"
+            "implementations/python/src/social_relationship_episodes.py"
+            "implementations/python/tests/test_social_affiliation_experiments.py"
+            "implementations/python/tests/test_social_affiliation_scenarios.py"
+            "implementations/python/tests/test_social_group_diagnostics.py"
+            "implementations/python/tests/test_social_group_scenarios.py"
+            "implementations/python/tests/test_social_groups.py"
+            "implementations/python/tests/test_social_interaction_evidence.py"
+            "implementations/python/tests/test_social_observation_evidence.py"
+            "implementations/python/tests/test_social_relationship_episodes.py"
+            "implementations/python/src/scheduler_experiment.py"
+            "implementations/python/src/scheduler_adapters.py"
+            "implementations/python/tests/test_scheduler_experiment.py"
+            "implementations/python/tests/test_scheduler_adapters.py"
+            "implementations/python/src/registry_event_adapters.py"
+            "implementations/python/tests/test_registry_event_adapters.py"
+            "implementations/python/src/scheduler_runtime.py"
+            "implementations/python/src/fixed_step_scheduler_adapter.py"
+            "implementations/python/tests/test_scheduler_runtime.py"
+            "implementations/python/tests/test_fixed_step_scheduler_adapter.py"
+            "implementations/python/src/event_scheduler.py"
+            "implementations/python/tests/test_event_scheduler.py"
+            "implementations/python/src/mason_event_scheduler_adapter.py"
+            "implementations/python/tests/test_mason_event_scheduler_adapter.py"
+          )
+          ruff check "${python_files[@]}"
       - name: Check formatting of changed V3 Python files
         env:
           EVENT_NAME: ${{ github.event_name }}
