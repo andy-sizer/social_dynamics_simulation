@@ -19,6 +19,8 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+# fmt: off
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 SCHEDULERS = ("fixed_step", "mason_event", "simpy_process", "mesa_hybrid", "engine_hybrid")
@@ -281,3 +283,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+# fmt: on
