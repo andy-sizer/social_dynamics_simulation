@@ -5,13 +5,17 @@ on:
     branches: ["v3.0.1", "v3.0.2", "main"]
     paths:
       - "implementations/python/src/engine_hybrid.py"
+      - "implementations/python/src/engine_hybrid_scheduler_adapter.py"
       - "implementations/python/tests/test_engine_hybrid.py"
+      - "implementations/python/tests/test_engine_hybrid_scheduler_adapter.py"
       - ".github/workflows/v3-engine-hybrid-prototype-ci.yml"
   push:
     branches: ["v3.0.2-anylogic-engine-hybrid-prototype"]
     paths:
       - "implementations/python/src/engine_hybrid.py"
+      - "implementations/python/src/engine_hybrid_scheduler_adapter.py"
       - "implementations/python/tests/test_engine_hybrid.py"
+      - "implementations/python/tests/test_engine_hybrid_scheduler_adapter.py"
       - ".github/workflows/v3-engine-hybrid-prototype-ci.yml"
 
 permissions:
@@ -31,13 +35,13 @@ jobs:
         run: python -m pip install pytest ruff==0.14.10
       - name: Lint and check formatting
         run: |
-          ruff check implementations/python/src/engine_hybrid.py implementations/python/tests/test_engine_hybrid.py
-          ruff format --check implementations/python/src/engine_hybrid.py implementations/python/tests/test_engine_hybrid.py
+          ruff check implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py
+          ruff format --check implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py
       - name: Run engine hybrid contract tests
         env:
           PYTHONPATH: implementations/python/src
-        run: python -m pytest -q implementations/python/tests/test_engine_hybrid.py
+        run: python -m pytest -q implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py
       - name: Compile source and tests
         run: |
-          python -m compileall -q implementations/python/src/engine_hybrid.py
-          python -m compileall -q implementations/python/tests/test_engine_hybrid.py
+          python -m compileall -q implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py
+          python -m compileall -q implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py
