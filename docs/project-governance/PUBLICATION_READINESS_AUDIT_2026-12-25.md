@@ -1,0 +1,231 @@
+# Public Publication Readiness Audit
+
+**Audit date:** 25 December 2026  
+**Repository:** `andy-sizer/social_dynamics_simulation`  
+**Audit status:** In progress; not publication-cleared  
+**Visibility at audit:** Private
+
+## 1. Decisions governing this audit
+
+The project maintainer has decided to:
+
+- preserve existing Git history, including existing commit email metadata; no history rewrite is authorised;
+- accept the exposure of existing email metadata when the repository is made public;
+- license the software openly under the Apache License, Version 2.0;
+- accept the copyright attribution “Social Dynamics Simulation contributors” in the proposed licence;
+- keep research documentation, datasets, generated outputs, images, and third-party materials outside the software licence unless separately licensed.
+
+For future commits, configure Git to use the account's GitHub-provided private `noreply` address. This affects future commits only and does not remove existing metadata.
+
+## 2. Repository and branch exposure
+
+The repository remains private. The branch inventory returned 14 branches:
+
+- `main`
+- `publication/apache-2.0-software-license`
+- `v3.0.1`
+- `v3.0.1-collective-action-h0-implementation`
+- `v3.0.2`
+- `v3.0.2-anylogic-engine-hybrid-prototype`
+- `v3.0.2-fixed-step-abm-prototype`
+- `v3.0.2-mason-event-scheduler-prototype`
+- `v3.0.2-mesa-hybrid-abm-prototype`
+- `v3.0.2-research-and-governance-work`
+- `v3.0.2-scheduler-common-scenarios-harness`
+- `v3.0.2-scheduler-s10-s14-ci-refresh`
+- `v3.0.2-scheduler-s10-s14-correctness`
+- `v3.0.2-simpy-process-des-prototype`
+
+A public visibility change exposes all branches, not just `main`.
+
+At the audit snapshot, seven scheduler experiment pull requests remain open and unmerged: #52–#57 and #59. They contain the five independent scheduler prototypes, the common scenario harness, and additional correctness scenarios. These are legitimate ongoing research/engineering work, but they will be visible as work in progress.
+
+The publication-readiness/licence pull request is #62. The only open issue identified in the current issue search is #61, which records that Actions jobs could not start under the exhausted private-repository compute allowance.
+
+## 3. Credential and sensitive-file checks
+
+The recursive Git tree was previously inspected for all 14 branches. All tree responses were complete (not truncated). No file paths matched the targeted credential/private-key patterns, including environment files, private keys, credential/secret/password/token files, backup files, or common private-key extensions.
+
+The root `.gitignore` excludes common local environment and credential locations, including `.env`, `.envrc`, Python virtual environments, `.pypirc`, and Streamlit secrets.
+
+Additional GitHub code searches against the default branch returned zero matches for these indicators: `ghp_`, `github_pat_`, `AKIA`, `BEGIN PRIVATE KEY`, `client_secret`, `api_key`, `password=`, `token=`, and `secret=`. These are targeted searches, not a general secret scanner, and GitHub code search covers the default branch rather than every branch.
+
+**Critical limitation:** a dedicated Gitleaks/TruffleHog-style scan of every blob in every branch and the complete Git history has not been run. The GitHub connector did not expose the secret-scanning alerts endpoint, and the available execution environments do not have network access or an installed secret-scanning binary. The audit therefore cannot certify the absence of secrets in historical file contents, non-default branch contents, or all commit objects.
+
+The full-history secret scan remains a hard publication gate. It must be run in a network-enabled environment with a dedicated scanner against the complete Git history and all refs. Any findings must be assessed and remediated; do not rewrite history without separate maintainer authorisation.
+
+## 4. Commit metadata, authorship evidence, and rights
+
+Existing commit metadata includes personal email addresses. The maintainer has explicitly accepted that exposure and instructed that Git history be preserved. No commits have been rewritten.
+
+A paginated GitHub commit-history query returned 165 commits (100 on the first page and 65 on the second). All 165 commit-author records used the same author name and account-associated email; no additional commit author was identified in that history snapshot. This is useful provenance evidence, but Git metadata alone is not legal proof of copyright ownership or authority.
+
+The maintainer approved the attribution wording “Social Dynamics Simulation contributors”. The project licence applies to the Simulation's own software source code and software-related configuration only. Third-party software, libraries, packages, and tools retain their own copyright and licence terms and are not relicensed by the project; any applicable notices must be preserved when components are redistributed. Research documentation, datasets, generated outputs, images, and other supporting materials remain outside the software licence unless separately licensed. The maintainer's rights/provenance confirmation therefore concerns the project's own software contributions and authority to license those contributions, not ownership of third-party dependencies.
+
+Future commits should use the GitHub-provided private `noreply` address. This is a prospective privacy measure only.
+
+## 5. GitHub Actions and workflow review
+
+A static review of the 14 workflows on the latest scheduler development branch found:
+
+- workflow permissions were read-only for repository contents;
+- no `pull_request_target` or `workflow_run` triggers were identified;
+- no explicit `secrets.NAME` references were identified;
+- workflows use standard GitHub-hosted Ubuntu runners;
+- third-party actions are limited to the official `actions/checkout@v4`, `actions/setup-python@v5`, and `actions/upload-artifact@v4` references.
+
+The maintainer-facing decision for this publication cycle is to record immutable-SHA pinning as **post-publication hardening**, not a pre-publication gate. This is a conscious risk-based deferral: the reviewed workflows use only the three official Actions above, request read-only contents permissions, contain no explicit secret references, and do not use the higher-risk `pull_request_target` or `workflow_run` triggers. Version tags remain mutable, so pinning each action to a verified full commit SHA is still recommended and should be tracked as a follow-up hardening task. This decision is not a claim that tag pinning is equivalent to immutable pinning.
+
+The review was static and did not constitute a complete supply-chain or dependency audit.
+
+The private repository's free Actions compute allowance is exhausted. Recent jobs have failed before steps were available; this is not evidence of test failures and is not a passing result. No paid compute was used. Making the repository public may provide the standard public-repository hosted-runner allowance, but this has not been tested because visibility has not changed.
+
+## 6. Historical pull-request and issue discussion review
+
+Historical PR discussion timelines through #61 were queried, with PR #62 deliberately excluded for the maintainer's own review. The only substantive historical PR review entry returned was on PR #50. It records five groups of points: incomplete canonical ordering in nested collections; API contract and implementation-status disagreement; partial rather than complete test-matrix coverage; stale lifecycle approval language; and two smaller validation edge cases. It explicitly does not call for new causal mechanisms or changes to V1/V2. That review is historical project feedback, not a publication security finding.
+
+The repository issue records found in the audit were #43, #45, #47, #60, and #61. Their comment histories returned no comments for #43, #45, #60, or #61; #47 had one short comment (“Not an issue”). Issue #61 records the exhausted Actions allowance and is not a test failure report.
+
+No credential or personal-contact disclosures were identified in the returned historical PR/issue discussion material. This check covered the available returned timelines and issue comments; it is not a legal or security guarantee about every attachment or external link.
+
+## 7. Licensing and project-facing documentation
+
+PR #62 prepares:
+
+- the Apache License, Version 2.0, for software source code and software-related configuration;
+- `LICENSE-SCOPE.md`, separating software from research and supporting materials;
+- a revised public README and documentation index;
+- updated current governance/architecture statements that avoid describing private working tools as part of the public project interface;
+- `CONTRIBUTING.md` and `SECURITY.md`.
+
+The copyright attribution in `LICENSE` reads “Social Dynamics Simulation contributors”. The maintainer explicitly confirmed on 25 December 2026 that this wording is acceptable. No licence-file change was necessary. The licence remains proposed until PR #62 is merged.
+
+Historical migration records are retained for provenance and may still mention earlier working tools or archive paths. They are not current public workflow instructions. This audit has not reviewed every historical document for unnecessary internal operational detail.
+
+## 8. Remaining publication gates
+
+The repository is **not yet cleared for public visibility**. Before changing visibility:
+
+1. Run the dedicated secret scan across every branch and the full Git history in a network-enabled environment with Gitleaks, TruffleHog, or an equivalent tool. This is the principal technical blocker.
+2. Complete the maintainer's rights/provenance confirmation that all software in the Apache-2.0 scope is original work the maintainer is authorised to license, or has compatible terms and required notices.
+3. Maintainer review of PR #62 is complete: on 25 December 2026 the maintainer confirmed that the changes are acceptable, including the software/documentation/data licence boundary. This does not authorise merge, release, or public visibility.
+4. Recheck the final repository state immediately before any visibility change.
+
+Historical PR/issue discussion review is complete for the available returned material. The action-SHA decision is complete: immutable pinning is a post-publication hardening task, not a publication gate.
+
+No repository visibility change, merge, release, branch deletion, or history rewrite was made as part of this audit.
+
+## 9. Verification snapshot
+
+- Default branch at audit start: `e4a048f9c8f12b38effb39f739b04639b9b43035`.
+- Publication branch after the prior audit update: `e333bd51923a79f44710773cc0edee86c5c95f33`.
+- The audit document is being updated on `publication/apache-2.0-software-license`; the current PR head is shown in live PR metadata.
+- Licence and public-readiness changes are proposed in PR #62 and are not yet on `main`.
+- This report is an audit snapshot, not a security certification or approval to make the repository public.
+
+
+## Update — 25 December 2026: maintainer review, scanner workflow, and dependencies
+
+- Maintainer review of PR #62 is complete. On 25 December 2026 the maintainer confirmed that the changes are acceptable, including the software/documentation/data licence boundary. This is not approval to merge, release, or make the repository public.
+- A full-history Gitleaks workflow has been added on the separate branch `security/full-history-secret-scan` (commit `cef510fee607a63f5f8975d0616cc017abbb664c`). GitHub Actions run `51713476469` was created by the push and was still queued at the time of this update. No scan result exists yet; the secret-scan gate remains open.
+- The workflow uses `actions/checkout@v6` with `fetch-depth: 0` and the MIT-licensed `gacts/gitleaks@v1` action. It must complete, and any findings must be triaged, before the gate can be cleared. Gitleaks scans Git history; removed secrets remain detectable in commit patches. See the upstream Gitleaks documentation for its Git scanning behaviour: https://github.com/gitleaks/gitleaks.
+- The current `implementations/python/requirements.txt` lists `numpy`, `pandas`, `matplotlib`, `scipy`, `pytest`, `pytest-cov`, and `hypothesis`. These are third-party packages, not Python standard-library modules. The unpinned file mixes scientific packages and test tooling and does not capture transitive dependencies. Hypothesis declares MPL-2.0; NumPy/SciPy distributions may include additional bundled component notices. A resolved dependency inventory/SBOM is still needed to verify the precise distribution obligations.
+- PR #62 remains open and unmerged; repository remains private. No history rewrite, release, or visibility change was performed.
+
+## Current publication gates
+
+1. Full-history secret scan: workflow run `51713476469` queued; wait for completion and review findings.
+2. Maintainer rights/provenance confirmation that every source file in the Apache-2.0 software scope is original work the maintainer is authorised to license, or has compatible terms and required notices. This confirmation has not yet been given.
+3. Final pre-visibility recheck after the preceding gates.
+
+PR #62 maintainer review is complete and is no longer a remaining gate. The repository is not yet cleared for public visibility.
+
+
+## Update — 25 December 2026: secret-scan workflow execution result
+
+- Maintainer review of PR #62 is complete. The maintainer confirmed that the changes are acceptable, including the software/documentation/data licence boundary. This is not approval to merge, release, or make the repository public.
+- A dedicated full-history Gitleaks workflow was added on branch `security/full-history-secret-scan` (commit `cef510fee607a63f5f8975d0616cc017abbb664c`).
+- GitHub Actions run `51713476469` completed with conclusion `failure`. The job record contains no executed steps; the job-step query returned an empty list, and the log download was unavailable. Therefore, **the scanner did not produce a result**. This is not a clean scan and not evidence that secrets were found.
+- The immediate failure is consistent with the previously documented exhausted private-repository Actions compute allowance, but the unavailable job logs prevent confirmation of the precise runner-side cause.
+- The secret-scan gate remains open. Re-run the workflow when GitHub Actions compute is available, or run Gitleaks against a complete local clone with all refs fetched. The workflow uses `actions/checkout@v6` with `fetch-depth: 0` and the `gacts/gitleaks@v1` action.
+- The current `implementations/python/requirements.txt` lists NumPy, pandas, Matplotlib, SciPy, pytest, pytest-cov, and Hypothesis. These are third-party packages, not standard-library modules. The file is unpinned and combines scientific packages with test tooling; transitive and bundled notices still need a resolved inventory. Hypothesis declares MPL-2.0; NumPy and SciPy distributions may include additional bundled component notices.
+
+## Current publication gates
+
+1. Complete and review the full-history secret scan. Run `51713476469` failed before any scanner step executed; no scan result is available.
+2. Maintainer rights/provenance confirmation that every source file in the Apache-2.0 software scope is original work the maintainer is authorised to license, or has compatible terms and required notices. This confirmation has not yet been given.
+3. Complete final pre-visibility recheck after the preceding gates.
+
+PR #62 maintainer review is complete and is no longer a remaining gate. The repository remains private and is not cleared for public visibility.
+
+
+## Update — 25 December 2026: explicit third-party software licence boundary
+
+The maintainer proposed the conventional approach of licensing only the Simulation's own software and leaving third-party software subject to its respective licence agreements. This approach is accepted and reflected in `LICENSE-SCOPE.md`.
+
+- Apache-2.0 applies to the Simulation's own software source code and software-related configuration.
+- Third-party libraries, packages, tools, and components are not relicensed by the project. They remain under their own copyright, licence terms, and conditions.
+- Where third-party components are redistributed, applicable licence texts, copyright notices, attribution requirements, and other required notices must be preserved.
+- Research documentation, datasets, generated outputs, images, and other supporting materials remain outside the software licence unless separately licensed.
+- The rights/provenance confirmation is limited to the Simulation's own software contributions and the maintainer's authority to license those contributions. It is not a claim of ownership over dependencies.
+- The dependency list remains useful for software supply-chain transparency, but an exhaustive dependency SBOM/licence inventory is not a precondition to describing the project's own licence scope. Any actual redistribution obligations still need to be observed.
+
+The secret-scan gate remains open: Actions run `51713476469` failed before scanner steps executed, so there is no full-history scan result. PR #62 remains open/unmerged and the repository remains private.
+
+
+## Update — 25 December 2026: maintainer rights confirmation
+
+The maintainer explicitly confirmed: “I have the authority to license the simulations software contributions.” This confirmation satisfies the maintainer rights/authority gate for the Simulation's own software contributions within the stated Apache-2.0 scope. It does not assert ownership of third-party dependencies, alter their licences, or remove the obligation to preserve applicable third-party notices when redistributing them.
+
+The remaining publication gates are:
+1. Complete and review the full-history secret scan. GitHub Actions run `51713476469` failed before scanner steps executed; no scan result exists.
+2. Complete the final pre-visibility recheck after the secret-scan gate is cleared.
+
+The repository remains private. PR #62 remains open and unmerged. This confirmation does not itself authorise merging, releasing, or changing repository visibility.
+
+
+## Update — 25 December 2026: public visibility and full-history Gitleaks result
+
+- The repository's visibility was changed to public by the maintainer and independently verified through GitHub repository metadata.
+- Full-history Gitleaks workflow run [51713476469](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51713476469) was successfully rerun after the initial attempt had failed before job startup.
+- The workflow fetched all branches and tags with `actions/checkout` configured as `fetch-depth: 0`; its log shows the refs for all available branches and tags were fetched.
+- Gitleaks 8.30.1 completed successfully: **914 commits scanned**, approximately **2.72 MB** scanned, and the scanner reported **“no leaks found”**. The job and scan step concluded successfully.
+- This clears the dedicated Gitleaks full-history scan gate for the refs fetched in that run. It is not a guarantee against every possible secret or disclosure outside the scanned Git history; findings from other sources and any later commits require separate checks.
+- No history rewrite, PR #62 merge, release, or branch deletion was performed. PR #62 remains open and unmerged pending final publication review.
+
+
+## Update — 25 December 2026: final publication review after public visibility
+
+This dated correction supersedes earlier snapshot statements in this report that the repository was private, that the Gitleaks scan was outstanding, or that the rights confirmation was outstanding. Those statements are retained above as historical audit evidence.
+
+### Verified current repository state
+
+- GitHub repository metadata confirms `visibility: public`, `private: false`, default branch `main`, and repository licence metadata `null`.
+- The current branch inventory contains 14 branches. All are publicly exposed. The 7 scheduler experiment PRs (#52–#57 and #59) remain open draft PRs targeting `v3.0.2`; they are explicitly experimental and remain unmerged. PR #61 remains an open issue recording the earlier Actions allowance problem.
+- No branch in the current branch inventory is protected. Branch protection/ruleset enforcement is therefore not active; this is a recommended operational hardening item, not a blocker to the repository's already-public state.
+- PR #62 remains open, unmerged, and targets `main`. Its head is `b83cb86107950ebe916a5734f20cc5b25ac266d2`. Its changed files add the Apache-2.0 licence, licence-scope statement, revised README/docs index/governance/architecture text, contribution guidance, security policy, and this audit.
+
+### Full-history secret scan
+
+- Actions run [51713476469](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51713476469) completed successfully after rerun.
+- The log confirms `fetch-depth: 0`, fetching every branch and tag ref visible to the workflow at that time, followed by Gitleaks 8.30.1.
+- Gitleaks reported **914 commits scanned**, approximately **2.72 MB** scanned, and **no leaks found**. The scan step and job concluded successfully.
+- This clears the dedicated full-history Gitleaks gate for the refs fetched in that run. It does not certify files or commits added later, external attachments, or every possible disclosure outside Git history.
+
+### Content, licence, and disclosure review
+
+- The proposed `LICENSE` is the standard Apache License 2.0 text with the approved attribution “Social Dynamics Simulation contributors”.
+- `LICENSE-SCOPE.md` clearly limits the project's Apache-2.0 grant to its own software source and software-related configuration; it preserves third-party licences/notices and excludes research documentation, datasets, generated outputs, images, and other supporting materials unless separately licensed.
+- The revised README accurately distinguishes active V3 development from release readiness and scientific validation. Contribution and security guidance are present on the PR branch.
+- The historical discussion review recorded above found no credential or personal-contact disclosures in the available returned PR/issue discussion material. Existing commit email metadata remains exposed by deliberate maintainer decision; history was not rewritten.
+- The dependency manifest lists unpinned third-party packages (NumPy, pandas, Matplotlib, SciPy, pytest, pytest-cov, Hypothesis). No packages appear to be vendored in the reviewed root/implementation manifest, but this review did not resolve versions, enumerate transitive dependencies, or produce an SBOM. A version-resolved dependency/licence inventory and immutable-SHA action pinning remain recommended hardening, not findings that invalidate the stated licence boundary.
+
+### Important default-branch distinction
+
+- The current default branch `main` does **not** yet contain `LICENSE`, `LICENSE-SCOPE.md`, `CONTRIBUTING.md`, or `SECURITY.md`; GitHub reports repository licence metadata as `null`.
+- The current `main` README still refers to the ChatGPT Library as a transitional archive and links to a migration inventory. The revised public-facing README on PR #62 removes that internal migration framing and accurately explains project status.
+- Consequently, PR #62 is the remaining substantive publication-preparation change: until it is merged, the default branch has no project licence grant and continues to display the older README. The Apache-2.0 licence is proposed on the PR branch, not yet effective on `main`.
+
+### Final review conclusion
+
+The final review found no Gitleaks findings and no new disclosure issue in the material reviewed. The maintainer's rights confirmation, PR #62 review, and full-history Gitleaks check are complete. The repository is already public by maintainer decision. The remaining action is to merge PR #62 if the maintainer wishes the public default branch to carry the reviewed licence and current public-facing guidance. No merge, release, tag, branch deletion, history rewrite, or change to experimental PRs was performed during this review.
