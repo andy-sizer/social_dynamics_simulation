@@ -12,6 +12,7 @@ The project maintainer has decided to:
 - preserve existing Git history, including existing commit email metadata; no history rewrite is authorised;
 - accept the exposure of existing email metadata when the repository is made public;
 - license the software openly under the Apache License, Version 2.0;
+- accept the copyright attribution “Social Dynamics Simulation contributors” in the proposed licence;
 - keep research documentation, datasets, generated outputs, images, and third-party materials outside the software licence unless separately licensed.
 
 For future commits, configure Git to use the account's GitHub-provided private `noreply` address. This affects future commits only and does not remove existing metadata.
@@ -83,7 +84,7 @@ PR #62 prepares:
 - updated current governance/architecture statements that avoid describing private working tools as part of the public project interface;
 - `CONTRIBUTING.md` and `SECURITY.md`.
 
-The copyright attribution in `LICENSE` currently reads “Social Dynamics Simulation contributors”. The maintainer should confirm before merge that this wording accurately identifies the relevant software rights holders and that all software included in the licensed scope can be licensed under Apache-2.0.
+The copyright attribution in `LICENSE` reads “Social Dynamics Simulation contributors”. The maintainer explicitly confirmed on 25 December 2026 that this wording is acceptable. This confirmation resolves the wording question; it does not independently establish ownership or authority for every contribution included in the licensed scope. Rights to license all included code under Apache-2.0 must still be verified.
 
 Historical migration records are retained for provenance and may still mention earlier working tools or archive paths. They are not current public workflow instructions. This audit has not reviewed every historical document for unnecessary internal operational detail.
 
@@ -93,7 +94,7 @@ The repository is **not yet cleared for public visibility**. Before changing vis
 
 1. Complete a dedicated secret scan across every branch and the full Git history; investigate and remediate any findings without rewriting history unless separately authorised.
 2. Review closed historical pull-request and issue discussions for material that should not be public.
-3. Confirm the software copyright attribution and rights to license the included code under Apache-2.0.
+3. Verify rights to license all software included in the Apache-2.0 scope. The copyright wording itself has been approved.
 4. Review and approve PR #62, including the software/documentation/data licence boundary.
 5. Decide whether to pin third-party Actions to immutable commit SHAs before publication or record this as a post-publication hardening task.
 6. Recheck the final repository state immediately before changing visibility.
