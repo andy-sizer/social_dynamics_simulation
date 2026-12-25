@@ -5,6 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+# fmt: off
+
 BENCHMARKS = Path(__file__).resolve().parents[1] / "benchmarks"
 sys.path.insert(0, str(BENCHMARKS))
 import run_scheduler_stress as stress  # noqa: E402
@@ -30,3 +32,4 @@ def test_large_case_definitions_are_bounded_and_cover_dimensions():
 
 def test_independent_scheduler_instances_do_not_share_state():
     assert stress.run_isolation_check()["passed"]
+# fmt: on
