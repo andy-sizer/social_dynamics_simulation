@@ -31,7 +31,7 @@ on:
       - ".github/workflows/v3-scheduler-comparative-benchmark-ci.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   benchmark-contract:
@@ -78,7 +78,7 @@ jobs:
           python -m compileall -q implementations/python/tests/test_scheduler_scaling_benchmark.py
           python -m compileall -q implementations/python/benchmarks/run_scheduler_stress.py
           python -m compileall -q implementations/python/tests/test_scheduler_stress_benchmark.py
-      - name: Publish stress results report
+      - name: Generate stress results report
         if: always() && matrix.os == 'ubuntu-24.04'
         run: |
           if [ ! -s scheduler-stress.json ]; then
@@ -148,13 +148,6 @@ jobs:
           path.parent.mkdir(parents=True, exist_ok=True)
           path.write_text("\n".join(lines), encoding="utf-8")
           PY
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/architecture/V3_0_2_SCHEDULER_STRESS_RESULTS_001.md
-          if ! git diff --cached --quiet; then
-            git commit -m "Record scheduler stress test results"
-            git push
-          fi
       - name: Upload comparative benchmark report
         if: always()
         uses: actions/upload-artifact@v4
@@ -165,4 +158,5 @@ jobs:
             scheduler-scaling.json
             scheduler-rss.jsonl
             scheduler-stress.json
+            docs/architecture/V3_0_2_SCHEDULER_STRESS_RESULTS_001.md
           if-no-files-found: warn
