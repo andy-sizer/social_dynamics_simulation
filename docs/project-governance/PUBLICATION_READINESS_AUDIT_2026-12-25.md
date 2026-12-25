@@ -257,3 +257,11 @@ The maintainer asked to rerun the previously failing Actions checks now that the
 - No code, workflow definitions, PR state, branches, releases, or tags were changed by this retry operation.
 
 This records the retry request only; the queued attempts must complete and their logs/results be inspected before treating the checks as passed.
+## Update — 25 December 2026: results of the Actions retry
+
+Both PR #59 checks completed on retry attempt 2. The runner successfully started, checked out the PR merge ref, installed Python/dependencies, and executed the workflows. The previous runner-startup blockage is no longer preventing these jobs from running.
+
+- **V3 Common Scheduler Scenario Harness CI** — run `51538355165`, attempt 2: **success**. Lint, common harness contract tests, and compilation all passed.
+- **V3 Registry Event Adapter CI** — run `51538355215`, attempt 2: **failure** due to formatting only. Ruff lint passed (`All checks passed!`), but `ruff format --check` reported that `implementations/python/src/registry_event_adapters.py` and `implementations/python/tests/test_registry_event_adapters.py` would be reformatted. The registry adapter contract tests and compile step were skipped and have not yet been evaluated by this run.
+- This is a genuine formatting-check result, not a runner-startup/compute-allowance failure. No files were changed and no automatic formatting was applied.
+- Follow-up: apply the repository's configured Ruff formatting to those two files, commit the change to PR #59's branch, then rerun its checks. Do not treat registry adapter tests as passed until they execute.
