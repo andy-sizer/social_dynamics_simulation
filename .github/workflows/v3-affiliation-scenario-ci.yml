@@ -2,7 +2,7 @@ name: V3 Affiliation Scenario CI
 
 on:
   pull_request:
-    branches: ["main"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/social_affiliation_scenarios.py"
       - "implementations/python/tests/test_social_affiliation_scenarios.py"
