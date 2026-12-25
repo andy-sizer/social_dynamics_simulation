@@ -10,7 +10,6 @@ on:
       - "implementations/python/benchmarks/merge_scheduler_rss.py"
       - "implementations/python/tests/test_scheduler_comparison_benchmark.py"
       - "implementations/python/tests/test_scheduler_scaling_benchmark.py"
-      - "implementations/python/benchmarks/merge_scheduler_rss.py"
       - "implementations/python/src/scheduler_adapters.py"
       - "implementations/python/src/scheduler_experiment.py"
       - ".github/workflows/v3-scheduler-comparative-benchmark-ci.yml"
@@ -19,6 +18,8 @@ on:
     paths:
       - "implementations/python/benchmarks/run_scheduler_comparison.py"
       - "implementations/python/benchmarks/run_scheduler_scaling.py"
+      - "implementations/python/benchmarks/run_scheduler_rss.sh"
+      - "implementations/python/benchmarks/merge_scheduler_rss.py"
       - "implementations/python/tests/test_scheduler_comparison_benchmark.py"
       - "implementations/python/tests/test_scheduler_scaling_benchmark.py"
       - "implementations/python/src/scheduler_adapters.py"
