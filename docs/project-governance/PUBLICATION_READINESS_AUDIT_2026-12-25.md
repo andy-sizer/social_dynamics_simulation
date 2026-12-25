@@ -265,3 +265,37 @@ Both PR #59 checks completed on retry attempt 2. The runner successfully started
 - **V3 Registry Event Adapter CI** — run `51538355215`, attempt 2: **failure** due to formatting only. Ruff lint passed (`All checks passed!`), but `ruff format --check` reported that `implementations/python/src/registry_event_adapters.py` and `implementations/python/tests/test_registry_event_adapters.py` would be reformatted. The registry adapter contract tests and compile step were skipped and have not yet been evaluated by this run.
 - This is a genuine formatting-check result, not a runner-startup/compute-allowance failure. No files were changed and no automatic formatting was applied.
 - Follow-up: apply the repository's configured Ruff formatting to those two files, commit the change to PR #59's branch, then rerun its checks. Do not treat registry adapter tests as passed until they execute.
+
+
+## Update — 25 December 2026: PR #59 Ruff corrections and CI verification
+
+The maintainer authorised applying the Ruff formatting fixes to the existing PR #59 branch. The work was kept on `v3.0.2-scheduler-s10-s14-ci-refresh`; no separate PR was created.
+
+### Formatting commits
+
+- `6186b0f03cb6c486abff9b3b2cc30fbe18401959`: added the required blank line after the module docstring in `implementations/python/src/registry_event_adapters.py`.
+- `a3bb5b0b1ab512860f6c970bdcd5b019be90fe5c`: removed an extra blank line in `implementations/python/tests/test_registry_event_adapters.py`.
+- A subsequent Ruff format-diff run showed two additional line-wrap changes in the adapter source. They were applied in `f1390c0ae452395a16df947c5bbc784c6b3864ca`.
+- A temporary diagnostic line was added to the adapter workflow solely to expose Ruff's exact diff, then removed in `0a6c06355dcb1312aedc36611621f30130ebcfa6`. The workflow was fetched again and verified to contain the original `ruff format --check` command and no diagnostic `ruff format --diff` line.
+
+### Final CI results at PR head
+
+The current PR #59 head is `0a6c06355dcb1312aedc36611621f30130ebcfa6`.
+
+- V3 Registry Event Adapter CI, PR run [51721549547](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51721549547): **success**. Ruff lint passed, Ruff formatting check passed, all **27 registry adapter contract test cases passed**, and source/test compilation passed.
+- V3 Common Scheduler Scenario Harness CI, PR run [51721549581](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51721549581): **success**. Lint passed, all **68 common scheduler harness/adapter tests passed**, and source/test compilation passed.
+- The corresponding adapter push run [51721543474](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51721543474) also completed successfully.
+- Earlier intermediate attempts failed while the Ruff formatting corrections were incomplete; those failures were superseded by the successful final runs above.
+
+### Review and merge status
+
+- PR #59 remains **open, draft, unmerged, and mergeable**, targeting `v3.0.2`.
+- The PR currently contains 45 changed files. No submitted PR reviews or inline review threads were returned by the review queries.
+- The repository's general `python-ci.yml` and `python-quality.yml` workflows do not include `v3.0.2` in their pull-request base-branch filters. They therefore did not run for PR #59. The two dedicated scheduler/adapter workflows passed, but this is not equivalent to a full repository Python CI and quality run.
+- Consequently, the targeted CI failures are resolved, but PR #59 is not yet declared ready to merge. The missing general-workflow coverage and the absence of an independent review remain to be addressed. No merge, release, tag, or branch deletion was performed.
+
+## Documentation status — 25 December 2026
+
+- GitHub audit: this update is being committed to `main`; verify the resulting commit and read-back before treating it as complete.
+- PR #59: final targeted CI checks passed; remains draft/open/unmerged.
+- Project Library: update the matching publication-readiness status record and verify its exact new file ID by read-back.
