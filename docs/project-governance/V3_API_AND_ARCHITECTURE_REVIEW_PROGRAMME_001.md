@@ -175,3 +175,18 @@ This register does not claim that the full review is complete. It establishes th
 - All five scheduler prototypes remain supported alternatives; no winner is selected.
 - Runtime scheduler selection is available at run creation; live scheduler switching is a required architectural capability but is not claimed safe for any pair until proven.
 - Pull requests are opened only when review-ready; merge requires explicit owner approval.
+
+
+## Review progress update — 26 December 2026
+
+A further static implementation/API/CI review has been completed and recorded in:
+
+- `docs/architecture/V3_API_AND_ARCHITECTURE_REVIEW_SCHEDULER_VALIDATION_OPERATIONS_002.md`
+
+The review covers the runtime and all five scheduler adapters; time/horizon semantics; lifecycle, cleanup and immutable inspection; directed scheduler transfer and checkpoint proposals; V3 input validation; RNG ownership; event catalogue/service boundaries; H0 policy decisions; diagnostics/provenance; benchmark artefacts; CLI controls; cross-language conformance; and a static audit of all listed GitHub Actions workflow branch filters.
+
+**High-priority operational finding:** the inspected workflow branch filters generally target V3.0.1/V3.0.2 and do not match the active V3.0.3 integration or review branch. GitHub metadata also reports no branch protection or required status checks on main, v3.0.3 or the review branch. The detailed document defines a repair task set and retains the owner-controlled PR/merge policy; no protection-plan or paid-plan change is assumed.
+
+This is a static review only. No tests or workflows are claimed to have passed. No source code was changed. The review proposals are not approved implementation contracts until the owner decides the open items.
+
+The review programme remains open. Work packages are not marked complete merely because a proposal document exists.
