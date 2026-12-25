@@ -122,3 +122,20 @@ No repository visibility change, merge, release, branch deletion, or history rew
 - The audit document is being updated on `publication/apache-2.0-software-license`; the current PR head is shown in live PR metadata.
 - Licence and public-readiness changes are proposed in PR #62 and are not yet on `main`.
 - This report is an audit snapshot, not a security certification or approval to make the repository public.
+
+
+## Update — 25 December 2026: maintainer review, scanner workflow, and dependencies
+
+- Maintainer review of PR #62 is complete. On 25 December 2026 the maintainer confirmed that the changes are acceptable, including the software/documentation/data licence boundary. This is not approval to merge, release, or make the repository public.
+- A full-history Gitleaks workflow has been added on the separate branch `security/full-history-secret-scan` (commit `cef510fee607a63f5f8975d0616cc017abbb664c`). GitHub Actions run `51713476469` was created by the push and was still queued at the time of this update. No scan result exists yet; the secret-scan gate remains open.
+- The workflow uses `actions/checkout@v6` with `fetch-depth: 0` and the MIT-licensed `gacts/gitleaks@v1` action. It must complete, and any findings must be triaged, before the gate can be cleared. Gitleaks scans Git history; removed secrets remain detectable in commit patches. See the upstream Gitleaks documentation for its Git scanning behaviour: https://github.com/gitleaks/gitleaks.
+- The current `implementations/python/requirements.txt` lists `numpy`, `pandas`, `matplotlib`, `scipy`, `pytest`, `pytest-cov`, and `hypothesis`. These are third-party packages, not Python standard-library modules. The unpinned file mixes scientific packages and test tooling and does not capture transitive dependencies. Hypothesis declares MPL-2.0; NumPy/SciPy distributions may include additional bundled component notices. A resolved dependency inventory/SBOM is still needed to verify the precise distribution obligations.
+- PR #62 remains open and unmerged; repository remains private. No history rewrite, release, or visibility change was performed.
+
+## Current publication gates
+
+1. Full-history secret scan: workflow run `51713476469` queued; wait for completion and review findings.
+2. Maintainer rights/provenance confirmation that every source file in the Apache-2.0 software scope is original work the maintainer is authorised to license, or has compatible terms and required notices. This confirmation has not yet been given.
+3. Final pre-visibility recheck after the preceding gates.
+
+PR #62 maintainer review is complete and is no longer a remaining gate. The repository is not yet cleared for public visibility.
