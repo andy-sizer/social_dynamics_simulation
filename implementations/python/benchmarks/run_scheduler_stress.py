@@ -1,3 +1,4 @@
+# fmt: off
 """Trace-light, bounded stress tests for the V3.0.2 scheduler adapters.
 
 These workloads use agent-like callbacks as scheduler-engine proxies. They are
