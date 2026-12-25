@@ -1,4 +1,5 @@
 """API, lifecycle and invariant tests for explicit relationship episodes."""
+
 from dataclasses import FrozenInstanceError
 
 import pytest
@@ -14,15 +15,30 @@ def test_empty_ledger_and_immutable_snapshots():
     assert ledger.history_for("a") == ()
 
 
-@pytest.mark.parametrize("field,value", [
-    ("source_id", ""), ("source_id", " "), ("source_id", None), ("source_id", 2),
-    ("target_id", ""), ("target_id", " "), ("target_id", None),
-    ("relationship_type", ""), ("relationship_type", " "),
-    ("evidence_ref", ""), ("evidence_ref", " "),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("source_id", ""),
+        ("source_id", " "),
+        ("source_id", None),
+        ("source_id", 2),
+        ("target_id", ""),
+        ("target_id", " "),
+        ("target_id", None),
+        ("relationship_type", ""),
+        ("relationship_type", " "),
+        ("evidence_ref", ""),
+        ("evidence_ref", " "),
+    ],
+)
 def test_start_rejects_invalid_text_fields(field, value):
-    values = dict(source_id="a", target_id="b", relationship_type="kinship",
-                  start_tick=0, evidence_ref="dataset:1")
+    values = dict(
+        source_id="a",
+        target_id="b",
+        relationship_type="kinship",
+        start_tick=0,
+        evidence_ref="dataset:1",
+    )
     values[field] = value
     with pytest.raises(ValueError):
         RelationshipEpisodeLedger().start_episode(**values)
@@ -45,9 +61,19 @@ def test_start_rejects_self_relationship_and_non_boolean_direction():
 def test_undirected_pair_is_canonical_and_directional_pair_is_preserved():
     ledger = RelationshipEpisodeLedger()
     undirected = ledger.start_episode("z", "a", "kinship", 0, "genealogy")
-    directed = ledger.start_episode("z", "a", "caregiver", 0, "field-note", directed=True)
-    assert (undirected.source_id, undirected.target_id, undirected.directed) == ("a", "z", False)
-    assert (directed.source_id, directed.target_id, directed.directed) == ("z", "a", True)
+    directed = ledger.start_episode(
+        "z", "a", "caregiver", 0, "field-note", directed=True
+    )
+    assert (undirected.source_id, undirected.target_id, undirected.directed) == (
+        "a",
+        "z",
+        False,
+    )
+    assert (directed.source_id, directed.target_id, directed.directed) == (
+        "z",
+        "a",
+        True,
+    )
 
 
 def test_same_undirected_identity_rejects_reversed_duplicate_while_active():
@@ -121,7 +147,8 @@ def test_close_emits_event_and_uses_end_evidence_reference():
     assert closed.end_tick == 3
     assert closed.evidence_ref == "source-end"
     assert tuple(event.event_type for event in ledger.events) == (
-        "RELATIONSHIP_STARTED", "RELATIONSHIP_ENDED"
+        "RELATIONSHIP_STARTED",
+        "RELATIONSHIP_ENDED",
     )
     assert tuple(event.sequence for event in ledger.events) == (1, 2)
 
@@ -161,7 +188,10 @@ def test_history_for_returns_both_roles_and_rejects_invalid_id():
     ledger = RelationshipEpisodeLedger()
     first = ledger.start_episode("a", "b", "kinship", 0, "s1")
     ledger.start_episode("c", "a", "care", 1, "s2", directed=True)
-    assert ledger.history_for("a") == (first, ledger.episodes[1],)
+    assert ledger.history_for("a") == (
+        first,
+        ledger.episodes[1],
+    )
     with pytest.raises(ValueError):
         ledger.history_for(" ")
 

@@ -3,6 +3,7 @@
 These synthetic schedules exercise the distinction between persistent group
 membership and temporary party participation. They are not empirical models.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass

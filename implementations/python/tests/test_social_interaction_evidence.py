@@ -1,4 +1,5 @@
 """API and invariant tests for the V3 typed interaction evidence ledger."""
+
 from dataclasses import FrozenInstanceError
 
 import pytest
@@ -24,7 +25,9 @@ def test_record_window_canonicalises_pair_and_preserves_completeness():
     assert ledger.record_window("c", "d", 1).complete is False
 
 
-@pytest.mark.parametrize("first,second", [("", "b"), ("a", " "), (None, "b"), (3, "b"), ("a", "a")])
+@pytest.mark.parametrize(
+    "first,second", [("", "b"), ("a", " "), (None, "b"), (3, "b"), ("a", "a")]
+)
 def test_window_rejects_invalid_ids(first, second):
     with pytest.raises(ValueError):
         SocialInteractionEvidence().record_window(first, second, 0)
@@ -50,7 +53,10 @@ def test_record_directed_typed_interaction_and_event_id():
     ledger.record_window("a", "b", 2, complete=True)
     event = ledger.record_interaction("b", "a", 2, "care")
     assert (event.event_id, event.actor_id, event.target_id, event.pair) == (
-        1, "b", "a", ("a", "b")
+        1,
+        "b",
+        "a",
+        ("a", "b"),
     )
 
 
@@ -63,7 +69,9 @@ def test_all_interaction_types_are_distinct_streams(kind):
     assert ledger.counts()[0].interaction_type == kind
 
 
-@pytest.mark.parametrize("actor,target", [("", "b"), ("a", " "), (None, "b"), (4, "b"), ("a", "a")])
+@pytest.mark.parametrize(
+    "actor,target", [("", "b"), ("a", " "), (None, "b"), (4, "b"), ("a", "a")]
+)
 def test_interaction_rejects_invalid_ids(actor, target):
     ledger = SocialInteractionEvidence()
     ledger.record_window("a", "b", 0)
@@ -106,7 +114,9 @@ def test_counts_are_sorted_and_aggregate_by_undirected_pair_and_type():
     ledger.record_interaction("z", "a", 0, "care")
     ledger.record_interaction("a", "z", 0, "care")
     ledger.record_interaction("b", "a", 0, "conflict")
-    assert tuple((row.pair, row.interaction_type, row.count) for row in ledger.counts()) == (
+    assert tuple(
+        (row.pair, row.interaction_type, row.count) for row in ledger.counts()
+    ) == (
         (("a", "b"), "conflict", 1),
         (("a", "z"), "care", 2),
     )
@@ -116,7 +126,9 @@ def test_complete_empty_window_is_distinguished_from_partial_and_missing():
     ledger = SocialInteractionEvidence()
     ledger.record_window("a", "b", 0, complete=True)
     ledger.record_window("a", "c", 0, complete=False)
-    assert tuple(item.pair for item in ledger.complete_windows_without_events()) == (("a", "b"),)
+    assert tuple(item.pair for item in ledger.complete_windows_without_events()) == (
+        ("a", "b"),
+    )
 
 
 def test_event_does_not_remove_window_from_empty_window_result_for_other_dyad():
@@ -124,7 +136,9 @@ def test_event_does_not_remove_window_from_empty_window_result_for_other_dyad():
     ledger.record_window("a", "b", 0, complete=True)
     ledger.record_window("a", "c", 0, complete=True)
     ledger.record_interaction("a", "b", 0, "avoidance")
-    assert tuple(item.pair for item in ledger.complete_windows_without_events()) == (("a", "c"),)
+    assert tuple(item.pair for item in ledger.complete_windows_without_events()) == (
+        ("a", "c"),
+    )
 
 
 def test_records_are_immutable_and_failed_operations_are_atomic():

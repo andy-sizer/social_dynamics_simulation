@@ -1,4 +1,5 @@
 """Synthetic behavioural diagnostics for the V3 group/party prototype."""
+
 import pytest
 
 from social_group_diagnostics import (
@@ -63,8 +64,10 @@ def test_party_diagnostic_separates_cross_group_pairs_and_outsiders():
 def test_membership_durations_use_observation_horizon():
     registry = fission_fusion_probe()
     assert membership_durations(registry, "community-A", 5) == (
-        (1, "i1", 0, 5, 5), (2, "i2", 0, 5, 5),
-        (3, "i3", 0, 5, 5), (4, "i4", 0, 5, 5)
+        (1, "i1", 0, 5, 5),
+        (2, "i2", 0, 5, 5),
+        (3, "i3", 0, 5, 5),
+        (4, "i4", 0, 5, 5),
     )
     registry.leave_group("i4", "community-A", 6)
     assert membership_durations(registry, "community-A", 10)[-1] == (4, "i4", 0, 6, 6)

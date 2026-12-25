@@ -20,8 +20,9 @@ def test_scenarios_include_kin_and_nonkin_cases():
 
 
 def test_scenarios_include_association_cooperation_and_sparse_contexts():
-    signals = {signal for item in counterexample_scenarios()
-               for signal in item.context_signals}
+    signals = {
+        signal for item in counterexample_scenarios() for signal in item.context_signals
+    }
     assert "no-cooperation" in signals
     assert "reciprocal-cooperation" in signals
     assert "sparse-network" in signals
@@ -80,7 +81,9 @@ def test_sparse_tie_does_not_require_dense_group():
 
 
 def test_custom_policy_threshold_changes_screen_not_scenario_conditions():
-    policy = RecurrentAssociationPolicy(minimum_opportunities=1, candidate_threshold=0.2)
+    policy = RecurrentAssociationPolicy(
+        minimum_opportunities=1, candidate_threshold=0.2
+    )
     results = run_counterexample_scenarios(policy)
     assert results[1].assessment.candidate is True
     assert results[1].scenario.persistent_affiliation_expected is True

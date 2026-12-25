@@ -3,6 +3,7 @@
 These functions report explicit party participation only. Not appearing in a
 recorded party is not evidence of social isolation or absence of other ties.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -77,15 +78,14 @@ def party_roster_turnover(
 
     sampled_ticks = _ticks(ticks)
     rosters = [
-        set(party_members_at(registry, party_id, tick))
-        for tick in sampled_ticks
+        set(party_members_at(registry, party_id, tick)) for tick in sampled_ticks
     ]
     results = []
     for index in range(len(sampled_ticks) - 1):
         left, right = rosters[index], rosters[index + 1]
         union = left | right
         similarity = len(left & right) / len(union) if union else None
-        results.append(RosterTurnover(
-            sampled_ticks[index], sampled_ticks[index + 1], similarity
-        ))
+        results.append(
+            RosterTurnover(sampled_ticks[index], sampled_ticks[index + 1], similarity)
+        )
     return tuple(results)

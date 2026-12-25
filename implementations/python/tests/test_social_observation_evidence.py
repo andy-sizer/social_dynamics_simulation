@@ -1,4 +1,5 @@
 """API and scientific-guardrail tests for observation measurement evidence."""
+
 from dataclasses import FrozenInstanceError
 
 import pytest
@@ -7,8 +8,19 @@ from social_observation_evidence import ObservationEvidenceLedger
 
 
 def add(ledger, observer, status, **kwargs):
-    return ledger.record("b", "a", "cooperation", status, observer, "scan",
-                         "protocol-1", 10, 20, f"source-{observer}", **kwargs)
+    return ledger.record(
+        "b",
+        "a",
+        "cooperation",
+        status,
+        observer,
+        "scan",
+        "protocol-1",
+        10,
+        20,
+        f"source-{observer}",
+        **kwargs,
+    )
 
 
 def test_empty_and_immutable_report_snapshot():
@@ -21,16 +33,32 @@ def test_empty_and_immutable_report_snapshot():
         report.status = "absent"
 
 
-@pytest.mark.parametrize("field,value", [
-    ("first_id", ""), ("second_id", " "), ("construct", ""),
-    ("observer_id", ""), ("method", ""), ("protocol_id", ""),
-    ("evidence_ref", ""),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("first_id", ""),
+        ("second_id", " "),
+        ("construct", ""),
+        ("observer_id", ""),
+        ("method", ""),
+        ("protocol_id", ""),
+        ("evidence_ref", ""),
+    ],
+)
 def test_rejects_blank_required_text(field, value):
     ledger = ObservationEvidenceLedger()
-    args = dict(first_id="a", second_id="b", construct="care", status="present",
-                observer_id="obs", method="scan", protocol_id="p",
-                sample_start_tick=0, sample_end_tick=1, evidence_ref="ref")
+    args = dict(
+        first_id="a",
+        second_id="b",
+        construct="care",
+        status="present",
+        observer_id="obs",
+        method="scan",
+        protocol_id="p",
+        sample_start_tick=0,
+        sample_end_tick=1,
+        evidence_ref="ref",
+    )
     args[field] = value
     with pytest.raises(ValueError):
         ledger.record(**args)
@@ -45,31 +73,67 @@ def test_rejects_self_pair_and_unknown_status():
         ledger.record("a", "b", "care", "maybe", "o", "m", "p", 0, 1, "r")
 
 
-@pytest.mark.parametrize("start,end", [(-1, 1), (True, 2), (0, False), (0, 1.2), (2, 2), (3, 2)])
+@pytest.mark.parametrize(
+    "start,end", [(-1, 1), (True, 2), (0, False), (0, 1.2), (2, 2), (3, 2)]
+)
 def test_rejects_invalid_sample_interval(start, end):
     ledger = ObservationEvidenceLedger()
     with pytest.raises(ValueError):
-        ledger.record("a", "b", "care", "present", "o", "m", "p",
-                      start, end, "r")
+        ledger.record("a", "b", "care", "present", "o", "m", "p", start, end, "r")
 
 
-@pytest.mark.parametrize("earliest,latest", [(1, None), (None, 1), (-1, 0),
-                                              (4, 3), (0, 1), (4, 4)])
+@pytest.mark.parametrize(
+    "earliest,latest", [(1, None), (None, 1), (-1, 0), (4, 3), (0, 1), (4, 4)]
+)
 def test_rejects_invalid_event_uncertainty(earliest, latest):
     ledger = ObservationEvidenceLedger()
     with pytest.raises(ValueError):
-        ledger.record("a", "b", "care", "present", "o", "m", "p",
-                      1, 4, "r", event_earliest_tick=earliest,
-                      event_latest_tick=latest)
+        ledger.record(
+            "a",
+            "b",
+            "care",
+            "present",
+            "o",
+            "m",
+            "p",
+            1,
+            4,
+            "r",
+            event_earliest_tick=earliest,
+            event_latest_tick=latest,
+        )
 
 
 def test_accepts_exact_and_uncertain_event_time_with_half_open_bound():
     ledger = ObservationEvidenceLedger()
-    exact = ledger.record("a", "b", "care", "present", "o1", "m", "p",
-                          1, 4, "r1", event_earliest_tick=2, event_latest_tick=2)
-    uncertain = ledger.record("a", "b", "care", "present", "o2", "m", "p",
-                              1, 4, "r2", event_earliest_tick=1,
-                              event_latest_tick=3)
+    exact = ledger.record(
+        "a",
+        "b",
+        "care",
+        "present",
+        "o1",
+        "m",
+        "p",
+        1,
+        4,
+        "r1",
+        event_earliest_tick=2,
+        event_latest_tick=2,
+    )
+    uncertain = ledger.record(
+        "a",
+        "b",
+        "care",
+        "present",
+        "o2",
+        "m",
+        "p",
+        1,
+        4,
+        "r2",
+        event_earliest_tick=1,
+        event_latest_tick=3,
+    )
     assert (exact.event_earliest_tick, exact.event_latest_tick) == (2, 2)
     assert (uncertain.event_earliest_tick, uncertain.event_latest_tick) == (1, 3)
 
@@ -106,7 +170,7 @@ def test_conflict_report_preserves_both_sides_and_excludes_unknown():
     add(ledger, "o1", "present")
     add(ledger, "o2", "absent")
     add(ledger, "o3", "unknown")
-    conflict, = ledger.conflicts()
+    (conflict,) = ledger.conflicts()
     assert conflict.present_observers == ("o1",)
     assert conflict.absent_observers == ("o2",)
     assert ledger.conflicts() == (conflict,)
@@ -115,12 +179,15 @@ def test_conflict_report_preserves_both_sides_and_excludes_unknown():
 def test_no_conflict_for_single_status_or_different_protocol_method_or_window():
     ledger = ObservationEvidenceLedger()
     add(ledger, "o1", "present")
-    ledger.record("a", "b", "cooperation", "absent", "o2", "interview",
-                  "protocol-1", 10, 20, "r2")
-    ledger.record("a", "b", "cooperation", "absent", "o3", "scan",
-                  "protocol-2", 10, 20, "r3")
-    ledger.record("a", "b", "cooperation", "absent", "o4", "scan",
-                  "protocol-1", 11, 20, "r4")
+    ledger.record(
+        "a", "b", "cooperation", "absent", "o2", "interview", "protocol-1", 10, 20, "r2"
+    )
+    ledger.record(
+        "a", "b", "cooperation", "absent", "o3", "scan", "protocol-2", 10, 20, "r3"
+    )
+    ledger.record(
+        "a", "b", "cooperation", "absent", "o4", "scan", "protocol-1", 11, 20, "r4"
+    )
     assert ledger.conflicts() == ()
 
 
@@ -130,7 +197,7 @@ def test_replicate_summary_counts_only_independent_observer_pairs():
     add(ledger, "o2", "present")
     add(ledger, "o3", "absent")
     add(ledger, "o4", "unknown")
-    summary, = ledger.replicate_summaries()
+    (summary,) = ledger.replicate_summaries()
     assert summary.report_count == 4
     assert summary.observer_count == 3
     assert summary.comparable_pair_count == 3
@@ -143,7 +210,7 @@ def test_repeated_codes_by_one_observer_are_not_independent_comparisons():
     ledger = ObservationEvidenceLedger()
     add(ledger, "o1", "present")
     add(ledger, "o2", "unknown")
-    summary, = ledger.replicate_summaries()
+    (summary,) = ledger.replicate_summaries()
     assert summary.observer_count == 1
     assert summary.comparable_pair_count == 0
     assert summary.agreeing_pair_count == 0
@@ -163,7 +230,7 @@ def test_unknown_only_report_does_not_create_conflict_or_comparison():
     ledger = ObservationEvidenceLedger()
     add(ledger, "o1", "unknown")
     assert ledger.conflicts() == ()
-    summary, = ledger.replicate_summaries()
+    (summary,) = ledger.replicate_summaries()
     assert summary.observer_count == 0
     assert summary.comparable_pair_count == 0
     assert summary.unknown_report_count == 1

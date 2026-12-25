@@ -1,4 +1,5 @@
 """API and structural tests for multi-individual synthetic party schedules."""
+
 import pytest
 
 from social_group_scenarios import build_scenario, scenario_catalogue
@@ -34,10 +35,20 @@ def test_builder_rejects_unknown_scenario():
 def test_changing_parties_preserves_persistent_community():
     registry = build_scenario("changing-parties-persistent-community")
     assert registry.group_members("community", 0) == (
-        "i1", "i2", "i3", "i4", "i5", "i6"
+        "i1",
+        "i2",
+        "i3",
+        "i4",
+        "i5",
+        "i6",
     )
     assert registry.group_members("community", 8) == (
-        "i1", "i2", "i3", "i4", "i5", "i6"
+        "i1",
+        "i2",
+        "i3",
+        "i4",
+        "i5",
+        "i6",
     )
     assert registry.party_memberships[0].end_tick == 2
     assert registry.party_memberships[-1].end_tick == 8
@@ -56,6 +67,7 @@ def test_sparse_schedule_leaves_people_outside_recorded_parties():
 def test_cross_group_party_can_include_outsider():
     registry = build_scenario("cross-group-party-with-outsider")
     from social_group_diagnostics import party_affiliation_profile
+
     profile = party_affiliation_profile(registry, "mixed-party", 1)
     assert profile["participants"] == ("i1", "i3", "i5")
     assert profile["outsiders"] == ("i5",)
@@ -66,9 +78,7 @@ def test_rare_party_overlap_does_not_change_group_membership():
     registry = build_scenario("persistent-affiliation-rare-party-overlap")
     assert registry.group_members("community", 0) == ("i1", "i2", "i3")
     assert registry.group_members("community", 6) == ("i1", "i2", "i3")
-    assert party_size_series(registry, "party-1", (1, 2, 3)) == (
-        (1, 2), (2, 0), (3, 0)
-    )
+    assert party_size_series(registry, "party-1", (1, 2, 3)) == ((1, 2), (2, 0), (3, 0))
 
 
 def test_repeated_party_participation_does_not_create_group():
@@ -81,7 +91,10 @@ def test_repeated_party_participation_does_not_create_group():
 def test_party_size_series_and_turnover():
     registry = build_scenario("changing-parties-persistent-community")
     assert party_size_series(registry, "party-1", (0, 1, 2, 3)) == (
-        (0, 0), (1, 3), (2, 0), (3, 0)
+        (0, 0),
+        (1, 3),
+        (2, 0),
+        (3, 0),
     )
     turnover = party_roster_turnover(registry, "party-1", (0, 1, 2, 3))
     assert tuple(item.jaccard_similarity for item in turnover) == (0.0, 0.0, None)
@@ -128,7 +141,9 @@ def test_turnover_reports_one_empty_roster_as_zero():
 
 def test_turnover_reports_identical_nonempty_rosters_as_one():
     registry = build_scenario("changing-parties-persistent-community")
-    assert party_roster_turnover(registry, "party-1", (1, 1))[0].jaccard_similarity == 1.0
+    assert (
+        party_roster_turnover(registry, "party-1", (1, 1))[0].jaccard_similarity == 1.0
+    )
 
 
 def test_unknown_person_is_reported_as_not_in_a_recorded_party():

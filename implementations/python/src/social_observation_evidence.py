@@ -5,6 +5,7 @@ sampling effort, observer/method/protocol provenance, explicit unknowns,
 conflicting reports and event-time uncertainty. It computes no observer
 reliability score and resolves no disagreement automatically.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -85,8 +86,12 @@ class ObservationEvidenceLedger:
     @staticmethod
     def _key(report: ObservationReport) -> tuple[object, ...]:
         return (
-            report.pair, report.construct, report.protocol_id, report.method,
-            report.sample_start_tick, report.sample_end_tick,
+            report.pair,
+            report.construct,
+            report.protocol_id,
+            report.method,
+            report.sample_start_tick,
+            report.sample_end_tick,
         )
 
     def record(
@@ -130,7 +135,9 @@ class ObservationEvidenceLedger:
             if latest < earliest:
                 raise ValueError("event-time uncertainty bounds are reversed")
             if earliest < start or latest >= end:
-                raise ValueError("event-time uncertainty must lie within the sample interval")
+                raise ValueError(
+                    "event-time uncertainty must lie within the sample interval"
+                )
         else:
             earliest = latest = None
         if effort is None:
@@ -146,14 +153,29 @@ class ObservationEvidenceLedger:
             self._text(effort_unit, "effort_unit")
         pair = tuple(sorted((first_id, second_id)))
         candidate = ObservationReport(
-            len(self._reports) + 1, pair, construct, status, observer_id,
-            method, protocol_id, start, end, earliest, latest,
-            normalized_effort, effort_unit, evidence_ref,
+            len(self._reports) + 1,
+            pair,
+            construct,
+            status,
+            observer_id,
+            method,
+            protocol_id,
+            start,
+            end,
+            earliest,
+            latest,
+            normalized_effort,
+            effort_unit,
+            evidence_ref,
         )
         key = self._key(candidate)
-        if any(self._key(item) == key and item.observer_id == observer_id
-               for item in self._reports):
-            raise ValueError("duplicate report by observer for the same comparison window")
+        if any(
+            self._key(item) == key and item.observer_id == observer_id
+            for item in self._reports
+        ):
+            raise ValueError(
+                "duplicate report by observer for the same comparison window"
+            )
         self._reports.append(candidate)
         return candidate
 
@@ -163,13 +185,19 @@ class ObservationEvidenceLedger:
             grouped.setdefault(self._key(report), []).append(report)
         result = []
         for key, reports in sorted(grouped.items(), key=lambda item: repr(item[0])):
-            present = tuple(sorted({r.observer_id for r in reports if r.status == "present"}))
-            absent = tuple(sorted({r.observer_id for r in reports if r.status == "absent"}))
+            present = tuple(
+                sorted({r.observer_id for r in reports if r.status == "present"})
+            )
+            absent = tuple(
+                sorted({r.observer_id for r in reports if r.status == "absent"})
+            )
             if present and absent:
                 pair, construct, protocol, method, start, end = key
-                result.append(ObservationConflict(
-                    pair, construct, protocol, method, start, end, present, absent
-                ))
+                result.append(
+                    ObservationConflict(
+                        pair, construct, protocol, method, start, end, present, absent
+                    )
+                )
         return tuple(result)
 
     def replicate_summaries(self) -> tuple[ReplicateSummary, ...]:
@@ -185,16 +213,27 @@ class ObservationEvidenceLedger:
             observers = sorted(by_observer)
             agreeing = disagreeing = 0
             for index, observer in enumerate(observers):
-                for other in observers[index + 1:]:
+                for other in observers[index + 1 :]:
                     left, right = by_observer[observer], by_observer[other]
                     if left == right:
                         agreeing += 1
                     else:
                         disagreeing += 1
             pair, construct, protocol, method, start, end = key
-            result.append(ReplicateSummary(
-                pair, construct, protocol, method, start, end, len(reports),
-                len(observers), agreeing + disagreeing, agreeing, disagreeing,
-                sum(r.status == "unknown" for r in reports),
-            ))
+            result.append(
+                ReplicateSummary(
+                    pair,
+                    construct,
+                    protocol,
+                    method,
+                    start,
+                    end,
+                    len(reports),
+                    len(observers),
+                    agreeing + disagreeing,
+                    agreeing,
+                    disagreeing,
+                    sum(r.status == "unknown" for r in reports),
+                )
+            )
         return tuple(result)

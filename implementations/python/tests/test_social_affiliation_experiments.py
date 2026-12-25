@@ -99,7 +99,9 @@ def test_baseline_does_not_infer_affiliation():
 
 def test_recurrent_policy_requires_minimum_observed_opportunities():
     experiment = populated()
-    policy = RecurrentAssociationPolicy(minimum_opportunities=3, candidate_threshold=0.6)
+    policy = RecurrentAssociationPolicy(
+        minimum_opportunities=3, candidate_threshold=0.6
+    )
     assessments = dict(experiment.compare((policy,)))[policy.name]
     assert assessments[0].candidate is True
     assert assessments[0].score == 0.75
@@ -129,13 +131,16 @@ def test_zero_observations_are_not_classified_as_zero_association():
     assert "missing data are not negative" in assessment.rationale
 
 
-@pytest.mark.parametrize("kwargs", [
-    {"minimum_opportunities": 0},
-    {"minimum_opportunities": True},
-    {"candidate_threshold": -0.1},
-    {"candidate_threshold": 1.1},
-    {"candidate_threshold": "0.5"},
-])
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"minimum_opportunities": 0},
+        {"minimum_opportunities": True},
+        {"candidate_threshold": -0.1},
+        {"candidate_threshold": 1.1},
+        {"candidate_threshold": "0.5"},
+    ],
+)
 def test_policy_configuration_validation(kwargs):
     with pytest.raises(ValueError):
         RecurrentAssociationPolicy(**kwargs)
@@ -143,12 +148,15 @@ def test_policy_configuration_validation(kwargs):
 
 def test_policy_comparison_preserves_policy_and_pair_order():
     experiment = populated()
-    results = experiment.compare((
-        ExplicitMembershipBaseline(),
-        RecurrentAssociationPolicy(minimum_opportunities=1),
-    ))
+    results = experiment.compare(
+        (
+            ExplicitMembershipBaseline(),
+            RecurrentAssociationPolicy(minimum_opportunities=1),
+        )
+    )
     assert [name for name, _ in results] == [
-        "H0-explicit-membership", "H1-recurrent-association"
+        "H0-explicit-membership",
+        "H1-recurrent-association",
     ]
     assert [item.pair for item in results[1][1]] == [("a", "b"), ("a", "c")]
 
@@ -183,7 +191,9 @@ def test_sufficient_observations_below_threshold_are_not_candidates():
     for tick in range(3):
         experiment.record_opportunity("a", "b", tick)
         experiment.record_association("a", "b", tick, False)
-    policy = RecurrentAssociationPolicy(minimum_opportunities=3, candidate_threshold=0.6)
+    policy = RecurrentAssociationPolicy(
+        minimum_opportunities=3, candidate_threshold=0.6
+    )
     assessment = experiment.compare((policy,))[0][1][0]
     assert assessment.score == 0.0
     assert assessment.candidate is False

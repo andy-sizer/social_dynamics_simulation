@@ -5,6 +5,7 @@ A recorded observation window may be complete or partial. No event in a
 partial window is unknown; no event in a complete window means only that no
 interaction of the coded types was recorded during that window.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -132,6 +133,7 @@ class SocialInteractionEvidence:
         """Return complete windows with no coded event; not proof of no social tie."""
         occupied = {(event.pair, event.tick) for event in self._events}
         return tuple(
-            window for window in self._windows
+            window
+            for window in self._windows
             if window.complete and (window.pair, window.tick) not in occupied
         )

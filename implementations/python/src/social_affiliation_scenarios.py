@@ -4,6 +4,7 @@ All labels are stipulated scenario conditions, not empirical ground truth.
 The runner exposes where a simple association screen agrees or conflicts
 with independently specified persistent-affiliation conditions.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -43,7 +44,8 @@ def counterexample_scenarios() -> tuple[SyntheticPairScenario, ...]:
             "Repeated co-presence caused by shared routine, without cooperation or enduring affiliation.",
             (True, True, True, True, True),
             ("shared-routine", "no-cooperation"),
-            False, False,
+            False,
+            False,
             "High association alone can produce a candidate where persistent affiliation is stipulated absent.",
         ),
         SyntheticPairScenario(
@@ -51,7 +53,8 @@ def counterexample_scenarios() -> tuple[SyntheticPairScenario, ...]:
             "Infrequent encounters with consequential reciprocal aid and a persistent tie.",
             (True, False),
             ("reciprocal-cooperation", "mutual-aid"),
-            False, True,
+            False,
+            True,
             "Low encounter frequency can hide a meaningful non-kin relationship.",
         ),
         SyntheticPairScenario(
@@ -59,7 +62,8 @@ def counterexample_scenarios() -> tuple[SyntheticPairScenario, ...]:
             "Close kin encounter often but do not maintain a persistent social affiliation.",
             (True, True, False, True),
             ("kinship", "limited-affiliation"),
-            True, False,
+            True,
+            False,
             "Kinship must not be treated as sufficient evidence of affiliation.",
         ),
         SyntheticPairScenario(
@@ -67,7 +71,8 @@ def counterexample_scenarios() -> tuple[SyntheticPairScenario, ...]:
             "Non-kin repeatedly associate and provide care or cooperation.",
             (True, True, True, False),
             ("reciprocal-cooperation", "care", "mutual-aid"),
-            False, True,
+            False,
+            True,
             "A meaningful relationship need not be based on kinship.",
         ),
         SyntheticPairScenario(
@@ -75,7 +80,8 @@ def counterexample_scenarios() -> tuple[SyntheticPairScenario, ...]:
             "A persistent community tie spans changing temporary parties; these two members share a party only intermittently.",
             (True, False, False, True, False),
             ("persistent-community", "changing-parties"),
-            False, True,
+            False,
+            True,
             "Party co-participation and persistent community affiliation are different levels.",
         ),
         SyntheticPairScenario(
@@ -83,7 +89,8 @@ def counterexample_scenarios() -> tuple[SyntheticPairScenario, ...]:
             "A low-density social system contains one occasional tie and substantial time alone.",
             (True, False, False, False, False),
             ("sparse-network", "time-alone"),
-            False, True,
+            False,
+            True,
             "A sparse network can contain a meaningful tie without requiring a cohesive group.",
         ),
     )
@@ -106,10 +113,12 @@ def run_counterexample_scenarios(
             )
         evidence = experiment.evidence()[0]
         assessment = selected_policy.assess(evidence)
-        results.append(SyntheticScenarioResult(
-            scenario,
-            evidence,
-            assessment,
-            assessment.candidate == scenario.persistent_affiliation_expected,
-        ))
+        results.append(
+            SyntheticScenarioResult(
+                scenario,
+                evidence,
+                assessment,
+                assessment.candidate == scenario.persistent_affiliation_expected,
+            )
+        )
     return tuple(results)

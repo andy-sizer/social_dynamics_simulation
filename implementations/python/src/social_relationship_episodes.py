@@ -4,6 +4,7 @@ This ledger records relationships supplied by an external process or dataset.
 It does not infer relationships from interactions, co-presence, kinship, or
 group membership. Directed and undirected relationships remain distinct.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
@@ -59,7 +60,11 @@ class RelationshipEpisodeLedger:
 
     @staticmethod
     def _require_episode_id(episode_id: int) -> int:
-        if isinstance(episode_id, bool) or not isinstance(episode_id, int) or episode_id < 1:
+        if (
+            isinstance(episode_id, bool)
+            or not isinstance(episode_id, int)
+            or episode_id < 1
+        ):
             raise ValueError("episode_id must be a positive integer")
         return episode_id
 
@@ -76,16 +81,18 @@ class RelationshipEpisodeLedger:
         return tuple(self._events)
 
     def _record(self, event_type: str, tick: int, episode: RelationshipEpisode) -> None:
-        self._events.append(RelationshipEvent(
-            sequence=len(self._events) + 1,
-            event_type=event_type,
-            tick=tick,
-            episode_id=episode.episode_id,
-            source_id=episode.source_id,
-            target_id=episode.target_id,
-            relationship_type=episode.relationship_type,
-            evidence_ref=episode.evidence_ref,
-        ))
+        self._events.append(
+            RelationshipEvent(
+                sequence=len(self._events) + 1,
+                event_type=event_type,
+                tick=tick,
+                episode_id=episode.episode_id,
+                source_id=episode.source_id,
+                target_id=episode.target_id,
+                relationship_type=episode.relationship_type,
+                evidence_ref=episode.evidence_ref,
+            )
+        )
 
     @staticmethod
     def _identity(
@@ -118,12 +125,16 @@ class RelationshipEpisodeLedger:
 
         identity = self._identity(source_id, target_id, relationship_type, directed)
         if any(
-            self._identity(item.source_id, item.target_id, item.relationship_type, item.directed)
+            self._identity(
+                item.source_id, item.target_id, item.relationship_type, item.directed
+            )
             == identity
             and item.end_tick is None
             for item in self._episodes
         ):
-            raise ValueError("an episode with this relationship identity is already active")
+            raise ValueError(
+                "an episode with this relationship identity is already active"
+            )
 
         if not directed and target_id < source_id:
             source_id, target_id = target_id, source_id
@@ -141,12 +152,16 @@ class RelationshipEpisodeLedger:
         self._record("RELATIONSHIP_STARTED", start_tick, episode)
         return episode
 
-    def end_episode(self, episode_id: int, end_tick: int, evidence_ref: str) -> RelationshipEpisode:
+    def end_episode(
+        self, episode_id: int, end_tick: int, evidence_ref: str
+    ) -> RelationshipEpisode:
         episode_id = self._require_episode_id(episode_id)
         end_tick = self._require_tick(end_tick)
         evidence_ref = self._require_text(evidence_ref, "evidence_ref")
         self._check_event_tick(end_tick)
-        episode = next((item for item in self._episodes if item.episode_id == episode_id), None)
+        episode = next(
+            (item for item in self._episodes if item.episode_id == episode_id), None
+        )
         if episode is None:
             raise ValueError("unknown relationship episode")
         if episode.end_tick is not None:
@@ -162,13 +177,16 @@ class RelationshipEpisodeLedger:
     def active_at(self, tick: int) -> tuple[RelationshipEpisode, ...]:
         tick = self._require_tick(tick)
         return tuple(
-            item for item in self._episodes
-            if item.start_tick <= tick and (item.end_tick is None or tick < item.end_tick)
+            item
+            for item in self._episodes
+            if item.start_tick <= tick
+            and (item.end_tick is None or tick < item.end_tick)
         )
 
     def history_for(self, individual_id: str) -> tuple[RelationshipEpisode, ...]:
         individual_id = self._require_text(individual_id, "individual_id")
         return tuple(
-            item for item in self._episodes
+            item
+            for item in self._episodes
             if item.source_id == individual_id or item.target_id == individual_id
         )

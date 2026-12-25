@@ -3,6 +3,7 @@
 These functions summarize explicitly recorded membership. They do not infer
 affiliation or claim that any synthetic schedule is empirically realistic.
 """
+
 from __future__ import annotations
 
 from itertools import combinations
@@ -22,8 +23,7 @@ def group_size_series(
 ) -> tuple[tuple[int, int], ...]:
     """Return (tick, active membership count) in the caller's tick order."""
     points = tuple(_tick(tick) for tick in ticks)
-    return tuple((tick, len(registry.group_members(group_id, tick)))
-                 for tick in points)
+    return tuple((tick, len(registry.group_members(group_id, tick))) for tick in points)
 
 
 def party_members_at(
@@ -34,7 +34,8 @@ def party_members_at(
     if party_id not in {party.party_id for party in registry.parties}:
         raise ValueError("unknown party")
     participants = {
-        item.individual_id for item in registry.party_memberships
+        item.individual_id
+        for item in registry.party_memberships
         if item.party_id == party_id
         and item.start_tick <= tick
         and (item.end_tick is None or tick < item.end_tick)
@@ -55,12 +56,17 @@ def party_affiliation_profile(
     participants = party_members_at(registry, party_id, tick)
     affiliations = {}
     for person_id in participants:
-        affiliations[person_id] = tuple(sorted({
-            item.group_id for item in registry.group_memberships
-            if item.individual_id == person_id
-            and item.start_tick <= tick
-            and (item.end_tick is None or tick < item.end_tick)
-        }))
+        affiliations[person_id] = tuple(
+            sorted(
+                {
+                    item.group_id
+                    for item in registry.group_memberships
+                    if item.individual_id == person_id
+                    and item.start_tick <= tick
+                    and (item.end_tick is None or tick < item.end_tick)
+                }
+            )
+        )
 
     shared_group_pairs = 0
     separate_group_pairs = 0
@@ -75,16 +81,17 @@ def party_affiliation_profile(
         else:
             separate_group_pairs += 1
 
-    outsiders = tuple(sorted(
-        person_id for person_id, groups in affiliations.items() if not groups
-    ))
+    outsiders = tuple(
+        sorted(person_id for person_id, groups in affiliations.items() if not groups)
+    )
     return {
         "party_id": party_id,
         "tick": tick,
         "participants": participants,
         "outsiders": outsiders,
-        "affiliations": tuple((person, affiliations[person])
-                              for person in participants),
+        "affiliations": tuple(
+            (person, affiliations[person]) for person in participants
+        ),
         "shared_group_pairs": shared_group_pairs,
         "separate_group_pairs": separate_group_pairs,
         "outsider_pairs": outsider_pairs,
@@ -104,6 +111,18 @@ def membership_durations(
             continue
         if through_tick < item.start_tick:
             raise ValueError("observation tick precedes a membership start")
-        end = min(item.end_tick, through_tick) if item.end_tick is not None else through_tick
-        durations.append((item.membership_id, item.individual_id, item.start_tick, end, end - item.start_tick))
+        end = (
+            min(item.end_tick, through_tick)
+            if item.end_tick is not None
+            else through_tick
+        )
+        durations.append(
+            (
+                item.membership_id,
+                item.individual_id,
+                item.start_tick,
+                end,
+                end - item.start_tick,
+            )
+        )
     return tuple(durations)
