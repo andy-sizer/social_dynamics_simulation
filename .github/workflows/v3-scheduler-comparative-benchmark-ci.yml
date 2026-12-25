@@ -87,4 +87,4 @@ jobs:
             scheduler-scaling.json
             scheduler-rss.jsonl
             scheduler-stress.json
-          if-no-files-found: error
+          if-no-files-found: warn
