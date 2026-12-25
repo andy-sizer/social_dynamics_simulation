@@ -1,7 +1,7 @@
 # V3.0.2 Scheduler Prototype 3 — SimPy-Style Process-Based DES
 
 **Document ID:** V3-ARCH-SCHED-P3-001  
-**Status:** Runtime-integrated experimental prototype; pending CI/review  
+**Status:** Runtime-integrated experimental prototype; ready for review  
 **Branch:** v3.0.2-simpy-runtime-adapter  
 **Date:** 25 December 2026
 
@@ -50,8 +50,14 @@ Tests cover timeout suspension/resumption, same-time ordering, event waits and v
 - The process provider is an integration seam, not a production social-model process mapping.
 - No performance result or cross-scheduler comparison is reported.
 
-## Verification
+## Verification — 25 December 2026
 
-CI is configured to run Ruff lint/format, environment and adapter contract tests, and source/test compilation. Results will be recorded after GitHub Actions completes on the review branch.
+The following checks completed successfully against the implementation branch before review:
+
+- Dedicated SimPy process DES workflow run 51744796829: 16 environment tests plus 10 runtime-adapter tests passed (26 total); Ruff lint and format passed; source/test compilation passed.
+- Full Python CI run 51744890473: 627 tests passed; 100.00% line coverage and 100.00% branch coverage; source/test compilation passed.
+- Shared Python Code Quality run 51744890460: Ruff lint and changed-file formatting passed.
+
+These results are engineering verification, not a performance comparison, full SimPy compatibility claim, or scientific validation.
 
 This adapter is one supported execution strategy, not a proposed winning scheduler. It does not alter the scheduler-neutral model state contract and does not imply live switching.
