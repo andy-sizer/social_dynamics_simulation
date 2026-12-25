@@ -6,8 +6,11 @@ on:
     paths:
       - "implementations/python/benchmarks/run_scheduler_comparison.py"
       - "implementations/python/benchmarks/run_scheduler_scaling.py"
+      - "implementations/python/benchmarks/run_scheduler_rss.sh"
+      - "implementations/python/benchmarks/merge_scheduler_rss.py"
       - "implementations/python/tests/test_scheduler_comparison_benchmark.py"
       - "implementations/python/tests/test_scheduler_scaling_benchmark.py"
+      - "implementations/python/benchmarks/merge_scheduler_rss.py"
       - "implementations/python/src/scheduler_adapters.py"
       - "implementations/python/src/scheduler_experiment.py"
       - ".github/workflows/v3-scheduler-comparative-benchmark-ci.yml"
@@ -40,7 +43,7 @@ jobs:
       - name: Install test and lint dependencies
         run: python -m pip install pytest ruff==0.14.10
       - name: Lint
-        run: ruff check implementations/python/benchmarks/run_scheduler_comparison.py implementations/python/tests/test_scheduler_comparison_benchmark.py implementations/python/benchmarks/run_scheduler_scaling.py implementations/python/tests/test_scheduler_scaling_benchmark.py
+        run: ruff check implementations/python/benchmarks/run_scheduler_comparison.py implementations/python/tests/test_scheduler_comparison_benchmark.py implementations/python/benchmarks/run_scheduler_scaling.py implementations/python/benchmarks/merge_scheduler_rss.py implementations/python/tests/test_scheduler_scaling_benchmark.py
       - name: Benchmark correctness and repeatability tests
         env:
           PYTHONPATH: implementations/python/src
@@ -51,13 +54,18 @@ jobs:
         run: |
           python implementations/python/benchmarks/run_scheduler_comparison.py --repeats 15 --warmups 3 --output scheduler-comparison.json
           test -s scheduler-comparison.json
-          python implementations/python/benchmarks/run_scheduler_scaling.py --repeats 7 --warmups 1 --rss-repeats 3 --output scheduler-scaling.json
+          python implementations/python/benchmarks/run_scheduler_scaling.py --repeats 7 --warmups 1 --output scheduler-scaling.json
+          bash implementations/python/benchmarks/run_scheduler_rss.sh scheduler-rss.jsonl
+          python implementations/python/benchmarks/merge_scheduler_rss.py --report scheduler-scaling.json --samples scheduler-rss.jsonl
           test -s scheduler-scaling.json
+          test -s scheduler-rss.jsonl
       - name: Compile benchmark and tests
         run: |
           python -m compileall -q implementations/python/benchmarks/run_scheduler_comparison.py
           python -m compileall -q implementations/python/tests/test_scheduler_comparison_benchmark.py
           python -m compileall -q implementations/python/benchmarks/run_scheduler_scaling.py
+          python -m compileall -q implementations/python/benchmarks/merge_scheduler_rss.py
+          bash -n implementations/python/benchmarks/run_scheduler_rss.sh
           python -m compileall -q implementations/python/tests/test_scheduler_scaling_benchmark.py
       - name: Upload comparative benchmark report
         uses: actions/upload-artifact@v4
@@ -66,4 +74,5 @@ jobs:
           path: |
             scheduler-comparison.json
             scheduler-scaling.json
+            scheduler-rss.jsonl
           if-no-files-found: error
