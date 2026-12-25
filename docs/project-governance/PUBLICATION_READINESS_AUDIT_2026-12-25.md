@@ -299,3 +299,34 @@ The current PR #59 head is `0a6c06355dcb1312aedc36611621f30130ebcfa6`.
 - GitHub audit: this update is being committed to `main`; verify the resulting commit and read-back before treating it as complete.
 - PR #59: final targeted CI checks passed; remains draft/open/unmerged.
 - Project Library: update the matching publication-readiness status record and verify its exact new file ID by read-back.
+
+
+## Update — 25 December 2026: complete PR #59 CI coverage
+
+The review of PR #59 identified that the general Python CI and Python Code Quality workflows did not include `v3.0.2` in their pull-request base-branch filters. The workflows were therefore not running for this PR, despite their V3 code/test allow-lists including the new scheduler and registry modules.
+
+The filters were corrected on the existing PR branch:
+
+- `19c7c97a5a35b5b6a81bb427f32f22502a2dc137`: add `v3.0.2` as a pull-request target for `.github/workflows/python-ci.yml`.
+- `64df9c9582ff77ec2fb14bfb0397ea692ed2a344`: add `v3.0.2` as a pull-request target for `.github/workflows/python-quality.yml`.
+
+All four relevant workflows then ran on the PR head and completed successfully:
+
+- **Python CI**, run [51721811589](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51721811589): **success**. All **524 tests passed**; the existing V2-targeted coverage gate reported **100.00% line coverage and 100.00% branch coverage**; Python source/test compilation passed; coverage artifacts uploaded successfully.
+- **Python Code Quality**, run [51721811439](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51721811439): **success**. Ruff lint and formatting checks passed for the configured V3 source/test allow-list and changed Python files.
+- **V3 Registry Event Adapter CI**, run [51721811459](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51721811459): **success**. Ruff lint/format, 27 registry adapter contract test cases, and compilation passed.
+- **V3 Common Scheduler Scenario Harness CI**, run [51721811500](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51721811500): **success**. Lint, 68 harness/adapter tests, and compilation passed.
+
+### Current PR status
+
+- Current PR #59 head: `64df9c9582ff77ec2fb14bfb0397ea692ed2a344`.
+- PR #59 remains open, draft, unmerged, and mergeable, targeting `v3.0.2`.
+- The review API still shows no submitted reviews or inline review threads.
+- All four relevant automated workflows are green. The previous CI coverage gap has been corrected.
+- No independent review has been supplied and the PR description still identifies this as a draft for correctness review. It has therefore not been converted to ready-for-review and has not been merged. No tag, release, branch deletion, or history rewrite was performed.
+
+## Documentation status — 25 December 2026
+
+- GitHub audit: this complete-CI update is being committed to `main`; verify the resulting commit and read-back.
+- PR #59: all four relevant CI workflows pass at head `64df9c9582ff77ec2fb14bfb0397ea692ed2a344`; remains draft/open/unmerged pending review.
+- Project Library: update and read back the corresponding status document using the exact new Library file ID.
