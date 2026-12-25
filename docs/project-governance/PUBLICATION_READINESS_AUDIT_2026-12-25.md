@@ -182,3 +182,13 @@ The remaining publication gates are:
 2. Complete the final pre-visibility recheck after the secret-scan gate is cleared.
 
 The repository remains private. PR #62 remains open and unmerged. This confirmation does not itself authorise merging, releasing, or changing repository visibility.
+
+
+## Update — 25 December 2026: public visibility and full-history Gitleaks result
+
+- The repository's visibility was changed to public by the maintainer and independently verified through GitHub repository metadata.
+- Full-history Gitleaks workflow run [51713476469](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51713476469) was successfully rerun after the initial attempt had failed before job startup.
+- The workflow fetched all branches and tags with `actions/checkout` configured as `fetch-depth: 0`; its log shows the refs for all available branches and tags were fetched.
+- Gitleaks 8.30.1 completed successfully: **914 commits scanned**, approximately **2.72 MB** scanned, and the scanner reported **“no leaks found”**. The job and scan step concluded successfully.
+- This clears the dedicated Gitleaks full-history scan gate for the refs fetched in that run. It is not a guarantee against every possible secret or disclosure outside the scanned Git history; findings from other sources and any later commits require separate checks.
+- No history rewrite, PR #62 merge, release, or branch deletion was performed. PR #62 remains open and unmerged pending final publication review.
