@@ -254,8 +254,10 @@ def run_isolation_check():
 
     counts = {"left": 0, "right": 0}
     left, right = FixedStepABM(), FixedStepABM()
-    left.register(FixedAgent("left", counts)); right.register(FixedAgent("right", counts))
-    left.run(2); right.run(3)
+    left.register(FixedAgent("left", counts))
+    right.register(FixedAgent("right", counts))
+    left.run(2)
+    right.run(3)
     assert counts == {"left": 2, "right": 3} and left.tick == 2 and right.tick == 3
     checks["fixed_step"] = True
 
@@ -263,7 +265,8 @@ def run_isolation_check():
     left, right = EventScheduler(), EventScheduler()
     left.schedule_at(2, lambda *_: counts.__setitem__("left", counts["left"] + 1))
     right.schedule_at(3, lambda *_: counts.__setitem__("right", counts["right"] + 1))
-    left.run_until(2); right.run_until(3)
+    left.run_until(2)
+    right.run_until(3)
     assert counts == {"left": 1, "right": 1} and left.now == 2 and right.now == 3
     checks["mason_event"] = True
 
@@ -272,8 +275,10 @@ def run_isolation_check():
     def process(env, key, delay):
         yield env.timeout(delay)
         counts[key] += 1
-    left.process(process(left, "left", 2)); right.process(process(right, "right", 3))
-    left.run(until=2); right.run(until=3)
+    left.process(process(left, "left", 2))
+    right.process(process(right, "right", 3))
+    left.run(until=2)
+    right.run(until=3)
     assert counts == {"left": 1, "right": 1} and left.now == 2 and right.now == 3
     checks["simpy_process"] = True
 
