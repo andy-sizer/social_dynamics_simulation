@@ -15,6 +15,7 @@ import os
 import platform
 import random
 import statistics
+import subprocess
 import sys
 import time
 import tracemalloc
@@ -261,19 +262,78 @@ def measure(workload: Workload, repeats: int, warmups: int, rng: random.Random) 
     return rows, orders
 
 
+def _rss_bytes(raw_value: int) -> int:
+    """Convert resource.ru_maxrss to bytes (Linux reports KiB; macOS bytes)."""
+    return int(raw_value if sys.platform == "darwin" else raw_value * 1024)
+
+
+def isolated_rss_sample(scheduler_id: str, workload_id: str) -> dict:
+    """Run one workload in a fresh child process and return its RSS high-water."""
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(Path(__file__).resolve()),
+            "--rss-case",
+            scheduler_id,
+            workload_id,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return json.loads(completed.stdout)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repeats", type=int, default=7)
     parser.add_argument("--warmups", type=int, default=1)
     parser.add_argument("--order-seed", type=int, default=20261225)
     parser.add_argument("--output", type=Path, default=Path("scheduler-scaling.json"))
+    parser.add_argument("--rss-repeats", type=int, default=3)
+    parser.add_argument("--rss-case", nargs=2, metavar=("SCHEDULER", "WORKLOAD_ID"), help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if args.repeats < 1 or args.warmups < 0:
-        parser.error("--repeats must be >= 1 and --warmups must be >= 0")
+    if args.rss_case:
+        if os.name != "posix":
+            parser.error("isolated RSS measurement currently requires a POSIX runner")
+        import resource
+
+        scheduler_id, workload_id = args.rss_case
+        if scheduler_id not in SCHEDULERS:
+            parser.error(f"unknown scheduler: {scheduler_id}")
+        workload = next((item for item in DEFAULT_WORKLOADS if item.workload_id == workload_id), None)
+        if workload is None:
+            parser.error(f"unknown workload: {workload_id}")
+        before = _rss_bytes(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+        counts = run_case(scheduler_id, workload)
+        after = _rss_bytes(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+        print(json.dumps({
+            "scheduler_id": scheduler_id,
+            "workload_id": workload_id,
+            "rss_high_water_bytes": after,
+            "rss_before_workload_bytes": before,
+            "rss_incremental_high_water_bytes": max(0, after - before),
+            "work_counts": counts,
+        }, allow_nan=False))
+        return
+    if args.repeats < 1 or args.warmups < 0 or args.rss_repeats < 1:
+        parser.error("--repeats and --rss-repeats must be >= 1; --warmups must be >= 0")
     rng = random.Random(args.order_seed)
     results = []
     for workload in DEFAULT_WORKLOADS:
         rows, trial_orders = measure(workload, args.repeats, args.warmups, rng)
+        for row in rows:
+            rss_samples = [
+                isolated_rss_sample(row["scheduler_id"], workload.workload_id)
+                for _ in range(args.rss_repeats)
+            ]
+            row["isolated_process_rss_samples"] = rss_samples
+            row["median_process_rss_high_water_bytes"] = statistics.median(
+                sample["rss_high_water_bytes"] for sample in rss_samples
+            )
+            row["median_process_rss_incremental_high_water_bytes"] = statistics.median(
+                sample["rss_incremental_high_water_bytes"] for sample in rss_samples
+            )
         results.append({
             "workload": asdict(workload),
             "trial_order_by_repeat": trial_orders,
@@ -291,7 +351,9 @@ def main() -> None:
         },
         "method": {
             "timer": "time.perf_counter_ns",
-            "memory": "tracemalloc peak Python-traced allocations; excludes total RSS and native allocations",
+            "memory": "tracemalloc peak Python-traced allocations plus isolated child-process ru_maxrss high-water samples; RSS includes interpreter/import baseline and is not directly additive to tracemalloc",
+            "rss_method": "resource.getrusage(RUSAGE_SELF).ru_maxrss in a fresh child process per sample; converted to bytes (Linux KiB, macOS bytes); incremental high-water is after minus pre-workload high-water, floored at zero",
+            "rss_repeats": args.rss_repeats,
             "timed_scope": "workload construction, scheduler setup, execution and callback counting",
             "correctness_gate": "exact expected callback totals checked on every warmup and timed trial",
             "repeats": args.repeats, "warmups": args.warmups,
