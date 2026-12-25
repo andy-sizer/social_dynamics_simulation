@@ -2,13 +2,13 @@ name: V3 Relationship Episode CI
 
 on:
   push:
-    branches: ["v3/**", "v3.0.1", "v3.0.1/**", "v3.0.1-*"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/social_relationship_episodes.py"
       - "implementations/python/tests/test_social_relationship_episodes.py"
       - ".github/workflows/v3-relationship-episode-ci.yml"
   pull_request:
-    branches: ["main", "v3.0.1", "v3/**"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/social_relationship_episodes.py"
       - "implementations/python/tests/test_social_relationship_episodes.py"
