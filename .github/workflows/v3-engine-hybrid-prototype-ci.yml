@@ -16,8 +16,10 @@ on:
     paths:
       - "implementations/python/src/engine_hybrid.py"
       - "implementations/python/src/engine_hybrid_scheduler_adapter.py"
+      - "implementations/python/src/scheduler_registry_factory.py"
       - "implementations/python/tests/test_engine_hybrid.py"
       - "implementations/python/tests/test_engine_hybrid_scheduler_adapter.py"
+      - "implementations/python/tests/test_scheduler_registry_factory.py"
       - ".github/workflows/v3-engine-hybrid-prototype-ci.yml"
 
 permissions:
@@ -45,5 +47,5 @@ jobs:
         run: python -m pytest -q implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_scheduler_registry_factory.py
       - name: Compile source and tests
         run: |
-          python -m compileall -q implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py
-          python -m compileall -q implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py
+          python -m compileall -q implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/src/scheduler_registry_factory.py
+          python -m compileall -q implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_scheduler_registry_factory.py
