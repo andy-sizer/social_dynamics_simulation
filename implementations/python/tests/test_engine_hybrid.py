@@ -71,16 +71,19 @@ def test_events_can_be_cancelled_and_rescheduled():
 def test_time_advance_processes_run_in_registration_order():
     engine = EngineHybrid()
     trace = []
+
     class First:
         name = "first"
 
         def advance(self, context):
             trace.append("first")
+
     class Second:
         name = "second"
 
         def advance(self, context):
             trace.append("second")
+
     engine.register(First())
     engine.register(Second())
     engine.run_until(1)
@@ -116,6 +119,7 @@ def test_process_failure_is_fail_stop():
     assert engine.failed is True
     with pytest.raises(RuntimeError, match="after process or event failure"):
         engine.run_until(2)
+
 
 def test_time_advance_process_cannot_schedule_event_inside_interval_already_being_advanced():
     engine = EngineHybrid()
