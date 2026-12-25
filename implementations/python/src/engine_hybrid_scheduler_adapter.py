@@ -111,7 +111,7 @@ def build_engine_hybrid_registration(
 def build_engine_hybrid_scheduler_registry(
     process_provider: ProcessProvider,
     *,
-    default_scheduler_id: str = "fixed_step",
+    default_scheduler_id: str = "engine_hybrid",
 ) -> SchedulerRegistry:
     """Create a registry containing the engine hybrid adapter."""
     if not isinstance(default_scheduler_id, str) or not default_scheduler_id.strip():
