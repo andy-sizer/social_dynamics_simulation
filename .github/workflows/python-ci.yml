@@ -2,7 +2,7 @@ name: Python CI
 
 on:
   push:
-    branches: ["main", "bootstrap/**", "development/**", "v2/**", "v3/**", "v3.0.1", "v3.0.1/**", "v3.0.1-*", "v3.0.2-simpy-runtime-adapter", "work/**"]
+    branches: ["main", "bootstrap/**", "development/**", "v2/**", "v3/**", "v3.0.1", "v3.0.1/**", "v3.0.1-*", "work/**"]
     paths:
       - "implementations/python/**"
       - ".github/workflows/python-ci.yml"

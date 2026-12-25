@@ -1,7 +1,7 @@
 # V3.0.2 Scheduler Prototype 4 — Mesa-Style Hybrid ABM
 
 **Document ID:** V3-ARCH-SCHED-P4-001  
-**Status:** Initial implementation; experimental prototype  
+**Status:** Experimental prototype with scheduler-neutral runtime adapter; pending PR review  
 **Branch:** v3.0.2-mesa-hybrid-abm-prototype  
 **Date:** 23 December 2026
 
@@ -42,3 +42,21 @@ Initial implementation and contract tests committed. Automated CI and independen
 ## CI verification — 23 December 2026
 
 GitHub Actions run **51302996892** completed successfully. Ruff lint passed, all **9 contract tests passed**, and source/test compilation passed. This is initial automated engineering verification only; it is not a performance result, external review or scientific validation.
+
+
+## Runtime adapter integration — 25 December 2026
+
+The prototype is exposed to the V3.0.2 scheduler runtime through `implementations/python/src/mesa_hybrid_scheduler_adapter.py`.
+
+- The application supplies a process provider that registers recurring `HybridProcess` instances and irregular events against a fresh `HybridABM` instance.
+- The adapter implements the scheduler-neutral `initialize(simulation_state)` and `advance_to(horizon)` contract.
+- The runtime registration ID is `mesa_hybrid_abm`; it advertises staged recurring activation, irregular events, deterministic event ordering, cancellation/rescheduling and inclusive horizons.
+- A per-run `step_size` may be supplied through `RunConfig.options`; unknown Mesa-specific options are rejected.
+- Each run receives its own native scheduler instance. Authoritative simulation state remains outside the scheduler.
+- State export/import and live scheduler switching are not supported.
+
+Adapter contract tests: `implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py`. This integration is an application-provider seam, not a complete mapping of production social-model processes.
+
+## Current review status — 25 December 2026
+
+PR #55 branch synchronisation and integration checks are in progress. The direct comparison against current `v3.0.2` and the GitHub pull-request files endpoint have reported inconsistent changed-file counts; the PR remains draft pending reconciliation. CI evidence is recorded in V3-DOC-007 and the Library status note.
