@@ -2,7 +2,7 @@
 
 **Status:** Initial architecture review; design baseline proposed, not yet approved  
 **Review branch:** `v3.0.3-api-contract-review`  
-**Integration branch:** `v3.0.3-scheduler-runtime-control`  
+**Integration branch:** `v3.0.3`  
 **Baseline:** `main` at merge commit `4203fe205a015481a2dbde89ed86df55aa3ba27f`  
 **Date:** 25 December 2026
 
