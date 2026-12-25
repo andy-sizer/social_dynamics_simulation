@@ -1,38 +1,72 @@
 # V3.0.2 Scheduler Workload Scaling Results 001
 
-**Status:** No validated measurements published yet.  
+**Status:** First validated Linux CI scaling run completed; cross-environment replication and process-RSS measurement remain outstanding.  
 **Protocol:** `V3_0_2_SCHEDULER_SCALING_PROTOCOL_001.md`  
 **Baseline:** V3.0.2; all five scheduler prototypes remain supported alternatives.
 
-## Current state
+## Validated run
 
-The scaling runner defines eight parameterised workloads covering:
-- recurring process counts of 1, 10 and 50;
-- horizons of 20, 100, 200 and 1,000 ticks;
-- one-off event volumes from 10 to 1,000;
-- uniform, clustered and sparse event distributions;
-- cancellation and rescheduling rates.
+- Workflow run: `51783038218` — **success** (lint, benchmark contract tests, comparative and scaling benchmark execution, compile and artifact upload).
+- Tested commit: `ebf066a6ef59e04695df39aaf1408f773012ab77`.
+- Artifact: `scheduler-comparison-ebf066a6ef59e04695df39aaf1408f773012ab77`, ID `17847506932`.
+- Artifact SHA-256: `933c8630c5952deaa7a35295e355f3bc9c6c00d094a68a48c0c4f386f8fe0d43`.
+- Environment: CPython 3.13.18, Linux x86_64, Ubuntu 26.04 hosted runner, glibc 2.43.
+- Eight workloads × five schedulers × seven timed repeats, plus one warmup per combination.
+- The artifact was downloaded and inspected. It contains exactly eight workload records and exactly five unique scheduler summary records per workload. Each scheduler summary has seven raw wall-time samples. All callback totals match the workload contract.
 
-Every warmup and timed run checks the expected recurring activation and event callback totals. The report format retains raw nanosecond samples, repeat order, medians, means, standard deviations and Python-traced allocation peaks.
+The successful run followed two useful corrections: the report now stores one summary per scheduler and keeps the seven shuffled execution orders in a separate field; its contract test asserts the unique five-scheduler summary shape. A preceding run failed because the old test still expected a flattened order. That failed run's measurements were not accepted.
 
-## Validation
+## Median results
 
-The initial CI attempt, run `51770181199`, failed at Ruff lint before the test and benchmark steps. The findings were corrected in later commits. A successful CI run against the corrected current branch head has not yet been verified; therefore no timing or memory results are accepted or published in this report.
+Wall-time medians in milliseconds. These are workload-specific measurements of the complete adapter path, not isolated scheduler-core timings.
+
+| Workload | Fixed step | MASON event | SimPy process | Mesa hybrid | Engine hybrid |
+|---|---:|---:|---:|---:|---:|
+| W01 small | 0.139 | 0.221 | 0.236 | 0.295 | 0.246 |
+| W02 process scale | 0.257 | 1.045 | 0.703 | 1.350 | 0.366 |
+| W03 large process | 0.947 | 5.673 | 4.220 | 7.587 | 1.160 |
+| W04 horizon scale | 2.290 | 12.144 | 9.681 | 15.530 | 2.985 |
+| W05 event dense | 4.600 | 16.476 | 20.455 | 18.966 | 11.961 |
+| W06 event clustered | 2.531 | 13.985 | 17.754 | 16.408 | 9.809 |
+| W07 cancellation/rescheduling | 2.649 | 11.043 | 10.549 | 12.793 | 6.055 |
+| W08 sparse long horizon | 10.462 | 68.680 | 51.032 | 94.250 | 10.788 |
+
+## Median peak Python-traced allocations
+
+Peak `tracemalloc` values in KiB. These are Python-traced allocations within the timed scope; they are not total process RSS and do not cover every native allocation.
+
+| Workload | Fixed step | MASON event | SimPy process | Mesa hybrid | Engine hybrid |
+|---|---:|---:|---:|---:|---:|
+| W01 small | 5.4 | 4.3 | 8.6 | 7.2 | 6.8 |
+| W02 process scale | 12.9 | 11.3 | 15.6 | 15.6 | 15.2 |
+| W03 large process | 47.4 | 56.3 | 64.1 | 60.0 | 55.8 |
+| W04 horizon scale | 84.1 | 103.8 | 134.7 | 108.4 | 107.6 |
+| W05 event dense | 128.1 | 285.7 | 671.0 | 282.1 | 285.1 |
+| W06 event clustered | 118.6 | 276.2 | 661.6 | 272.6 | 271.7 |
+| W07 cancellation/rescheduling | 77.1 | 136.7 | 268.1 | 138.1 | 137.2 |
+| W08 sparse long horizon | 326.3 | 403.1 | 409.2 | 407.6 | 406.0 |
+
+## Preliminary observations — not scheduler rankings
+
+- Workload scale materially changes absolute cost. W08 performs 10,000 recurring activations per scheduler; its medians are substantially higher than W01's 20 activations.
+- In these adapter implementations, the fixed-step path has the lowest median in the first seven workloads; Engine hybrid is close to fixed-step in W08. This is a description of these particular runs and mappings, not a general recommendation or a claim that either is the best scheduler.
+- SimPy's generator-process representation has notably higher traced allocation peaks in the dense, clustered and cancellation/rescheduling cases. This is a useful profiling lead, not evidence of total process-memory use.
+- Engine hybrid's interval-advance callback work and the other adapters' interval-start activations are count-matched but not timestamp-equivalent.
+- The cancellation/rescheduling workload uses native event handles in MASON, Mesa hybrid and Engine hybrid. Fixed-step dispatches mapped callbacks at integer ticks; SimPy constructs retained timeout processes at their final target times. The operation costs are not equivalent.
+- The dense and clustered event workloads differ in timestamp distribution, but both use the same callback totals. Their measured differences are workload/implementation observations, not a universal density law.
 
 ## Interpretation constraints
 
-- The fixed-step adapter maps one-off events to callbacks dispatched at integer ticks; it has no native event queue.
-- SimPy's prototype lacks native event-handle cancellation/rescheduling; the adapter constructs only retained timeout processes at their final target times.
-- MASON, Mesa hybrid and Engine hybrid use their native cancellation/rescheduling handles.
-- Engine hybrid recurring work is observed at interval ends, unlike interval-start mappings in the other adapters.
-- The cancellation/rescheduling workload therefore does not represent equivalent native operation costs across all five prototypes.
-- `tracemalloc` does not measure total process RSS or every native allocation.
-- No aggregate score, ranking, global winner or default-scheduler change is permitted.
+1. These are small synthetic contract workloads, not the full social-dynamics model.
+2. Timed scope includes workload construction, scheduler setup, execution and callback counting.
+3. Seven repeats on one hosted Linux runner are insufficient for stable cross-platform conclusions. Raw samples and standard deviations remain in the JSON artifact.
+4. `tracemalloc` is not process RSS.
+5. No aggregate score, global ranking, winner, or default-scheduler change is permitted.
+6. The five schedulers remain supported alternatives; benchmarking characterises their trade-offs.
 
-## Next steps
+## Remaining work
 
-1. Obtain a successful CI run for the corrected runner and contract tests.
-2. Inspect the generated JSON artifact and check every workload/scheduler callback count.
-3. Add process RSS measurement if a reproducible approach is available.
-4. Repeat on a second runner/environment.
-5. Analyse workload-specific trade-offs and report variability and limitations.
+1. Add a separately defined process-RSS measurement, preferably by running each case in an isolated child process so that process high-water memory is not contaminated by previous cases. Keep RSS measurement outside the primary wall-time measurement.
+2. Replicate the scaling run on a second operating-system/runner environment and compare within-run variability before making cross-platform claims.
+3. Extend workload coverage if profiling identifies important missing patterns, especially event churn with a genuinely equivalent operation mapping.
+4. Update the project decision/register documentation only after the implementation and evidence are stable. Do not modify the master V3-DOC-007 register without a verified current version number.
