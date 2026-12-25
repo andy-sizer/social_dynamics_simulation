@@ -31,7 +31,7 @@ on:
       - ".github/workflows/v3-scheduler-comparative-benchmark-ci.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   benchmark-contract:
@@ -78,7 +78,85 @@ jobs:
           python -m compileall -q implementations/python/tests/test_scheduler_scaling_benchmark.py
           python -m compileall -q implementations/python/benchmarks/run_scheduler_stress.py
           python -m compileall -q implementations/python/tests/test_scheduler_stress_benchmark.py
+      - name: Publish stress results report
+        if: always() && matrix.os == 'ubuntu-24.04'
+        run: |
+          if [ ! -s scheduler-stress.json ]; then
+            echo "No stress report was produced; skipping publication."
+            exit 0
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("scheduler-stress.json").read_text(encoding="utf-8"))
+          lines = [
+              "# V3.0.2 Scheduler Stress Test Results",
+              "",
+              f"- Tier: {report['tier']}",
+              f"- Tested commit: {report.get('commit_sha') or 'not recorded'}",
+              f"- UTC run time: {report['created_at_utc']}",
+              f"- Environment: {report['environment']['platform']}",
+              "- Scope: scheduler-engine proxies, not integrated social-model runs.",
+              "",
+              f"Summary: {report['summary']['passed']} passed, {report['summary']['failed']} failed "
+              f"across {report['summary']['scheduler_runs']} scheduler runs.",
+              "",
+              "| Case | Scheduler | Status | Median time (s) | Peak traced memory (MiB) | Regular callbacks | Event callbacks |",
+              "|---|---|---:|---:|---:|---:|---:|",
+          ]
+          for row in report["results"]:
+              case = row["case"]["case_id"]
+              if row["status"] == "passed":
+                  result = row["result"]
+                  lines.append(
+                      f"| {case} | {result['scheduler_id']} | passed | "
+                      f"{result['median_wall_ns'] / 1e9:.6f} | "
+                      f"{result['tracemalloc_peak_bytes_median'] / (1024 ** 2):.3f} | "
+                      f"{result['work']['regular_callbacks']} | "
+                      f"{result['work']['event_callbacks']} |"
+                  )
+              else:
+                  lines.append(
+                      f"| {case} | {row['scheduler_id']} | FAILED | — | — | — | — |"
+                  )
+          lines += [
+              "",
+              "## Method qualifications",
+              "",
+              "- Trace-light measurement: counters and rolling checksum; no per-callback timestamp retention.",
+              "- One recurring scheduler process per proxy agent.",
+              "- Interaction fanout is deterministic arithmetic work, not a social network interaction model.",
+              "- Lifecycle churn is an active/inactive callback classification proxy; scheduler processes are not dynamically registered or removed.",
+              "- EngineHybrid recurring callbacks use interval-end semantics; the other adapters use interval-start semantics.",
+              "- No aggregate scheduler ranking, winner, or default change is inferred.",
+              "",
+              "## Failures",
+              "",
+          ]
+          if report["failures"]:
+              lines.extend(f"- {item['case_id']} / {item['scheduler_id']}: {item['error']}"
+                           for item in report["failures"])
+          else:
+              lines.append("None.")
+          lines += ["", "## Run isolation", "",
+                    f"- Passed: {report['isolation_check']['passed']}",
+                    f"- Independent clocks: {report['isolation_check']['left_now']} and "
+                    f"{report['isolation_check']['right_now']}",
+                    ""]
+          path = Path("docs/architecture/V3_0_2_SCHEDULER_STRESS_RESULTS_001.md")
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_text("\n".join(lines), encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/architecture/V3_0_2_SCHEDULER_STRESS_RESULTS_001.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Record scheduler stress test results"
+            git push
+          fi
       - name: Upload comparative benchmark report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: scheduler-comparison-${{ matrix.os }}-${{ github.sha }}
