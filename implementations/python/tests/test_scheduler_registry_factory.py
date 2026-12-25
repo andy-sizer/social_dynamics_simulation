@@ -1,0 +1,85 @@
+"""Contract tests for the unified V3 scheduler registry factory."""
+
+# ruff: noqa: I001
+
+import pytest
+
+from scheduler_runtime import RunConfig, SchedulerRuntime
+from scheduler_registry_factory import (
+    SUPPORTED_SCHEDULER_IDS,
+    build_v3_scheduler_registry,
+)
+
+
+def make_registry(default_scheduler_id="fixed_step"):
+    return build_v3_scheduler_registry(
+        fixed_step_process_provider=lambda state: (),
+        mason_event_provider=lambda state, scheduler: None,
+        simpy_process_provider=lambda state, environment: None,
+        mesa_process_provider=lambda state, scheduler: None,
+        engine_hybrid_process_provider=lambda state, engine: None,
+        default_scheduler_id=default_scheduler_id,
+    )
+
+
+def test_registry_discovers_all_five_supported_schedulers():
+    registry = make_registry()
+    available = tuple(item.scheduler_id for item in registry.available_schedulers())
+    assert available == SUPPORTED_SCHEDULER_IDS
+
+
+def test_fixed_step_is_the_default_and_any_registered_scheduler_is_selectable():
+    runtime = SchedulerRuntime(make_registry())
+    default_run = runtime.create_run()
+    assert default_run.scheduler_id == "fixed_step"
+
+    runs = [
+        runtime.create_run(RunConfig(scheduler_id))
+        for scheduler_id in SUPPORTED_SCHEDULER_IDS
+    ]
+    assert tuple(run.scheduler_id for run in runs) == SUPPORTED_SCHEDULER_IDS
+    assert len({run.run_id for run in runs}) == len(SUPPORTED_SCHEDULER_IDS)
+
+
+def test_each_selected_scheduler_run_gets_a_separate_backend_instance():
+    runtime = SchedulerRuntime(make_registry())
+    runs = [
+        runtime.create_run(RunConfig(scheduler_id))
+        for scheduler_id in SUPPORTED_SCHEDULER_IDS
+    ]
+    backends = [run.scheduler for run in runs]
+    assert len({id(backend) for backend in backends}) == len(backends)
+
+
+def test_application_can_choose_a_different_default_scheduler():
+    runtime = SchedulerRuntime(make_registry(default_scheduler_id="engine_hybrid"))
+    run = runtime.create_run()
+    assert run.scheduler_id == "engine_hybrid"
+
+
+def test_unknown_default_scheduler_is_rejected():
+    with pytest.raises(ValueError, match="default_scheduler_id"):
+        make_registry(default_scheduler_id="unknown")
+
+
+@pytest.mark.parametrize(
+    ("provider_name", "provider"),
+    [
+        ("fixed_step_process_provider", None),
+        ("mason_event_provider", None),
+        ("simpy_process_provider", None),
+        ("mesa_process_provider", None),
+        ("engine_hybrid_process_provider", None),
+    ],
+)
+def test_non_callable_providers_are_rejected(provider_name, provider):
+    providers = {
+        "fixed_step_process_provider": lambda state: (),
+        "mason_event_provider": lambda state, scheduler: None,
+        "simpy_process_provider": lambda state, environment: None,
+        "mesa_process_provider": lambda state, scheduler: None,
+        "engine_hybrid_process_provider": lambda state, engine: None,
+    }
+    providers[provider_name] = provider
+    with pytest.raises(TypeError, match=provider_name):
+        build_v3_scheduler_registry(**providers)

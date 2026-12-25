@@ -1,0 +1,121 @@
+"""Runtime adapter for the engine-level hybrid scheduler prototype."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from engine_hybrid import EngineHybrid
+from scheduler_runtime import RunConfig, SchedulerRegistration, SchedulerRegistry
+
+ProcessProvider = Callable[[object, EngineHybrid], None]
+
+
+@dataclass(slots=True)
+class EngineHybridSchedulerBackend:
+    """Adapt EngineHybrid to the scheduler-neutral runtime contract.
+
+    The application supplies a provider that registers time-advance processes
+    and discrete events against a fresh native engine for each run. Authoritative
+    simulation state remains outside the scheduler.
+    """
+
+    process_provider: ProcessProvider
+    integration_step: int | float = 1
+    _engine: EngineHybrid | None = None
+
+    def __post_init__(self) -> None:
+        if not callable(self.process_provider):
+            raise TypeError("process_provider must be callable")
+
+    def initialize(self, simulation_state: object) -> None:
+        """Create a fresh hybrid engine and populate this run."""
+        if self._engine is not None:
+            raise RuntimeError("backend is already initialized")
+        engine = EngineHybrid(integration_step=self.integration_step)
+        self.process_provider(simulation_state, engine)
+        self._engine = engine
+
+    def advance_to(self, horizon: int | float) -> None:
+        """Advance to an absolute inclusive model-time horizon."""
+        if self._engine is None:
+            raise RuntimeError("backend must be initialized before advancing")
+        self._engine.run_until(horizon)
+
+    @property
+    def current_time(self) -> int | float:
+        """Return the native engine's current model time."""
+        if self._engine is None:
+            raise RuntimeError("backend has not been initialized")
+        return self._engine.now
+
+    @property
+    def failed(self) -> bool:
+        """Expose the native engine's fail-stop state."""
+        if self._engine is None:
+            raise RuntimeError("backend has not been initialized")
+        return self._engine.failed
+
+    @property
+    def pending_event_count(self) -> int:
+        """Return the number of active discrete events."""
+        if self._engine is None:
+            raise RuntimeError("backend has not been initialized")
+        return self._engine.pending_event_count
+
+
+def build_engine_hybrid_registration(
+    process_provider: ProcessProvider,
+) -> SchedulerRegistration:
+    """Build an executable registry entry for the engine hybrid prototype."""
+    if not callable(process_provider):
+        raise TypeError("process_provider must be callable")
+
+    def factory(config: RunConfig) -> EngineHybridSchedulerBackend:
+        if config.scheduler_id != "engine_hybrid":
+            raise ValueError(
+                "engine hybrid factory received an unexpected scheduler id"
+            )
+        unknown = set(config.options) - {"integration_step"}
+        if unknown:
+            names = ", ".join(sorted(unknown))
+            raise ValueError(f"unsupported engine hybrid scheduler option(s): {names}")
+        return EngineHybridSchedulerBackend(
+            process_provider=process_provider,
+            integration_step=config.options.get("integration_step", 1),
+        )
+
+    return SchedulerRegistration(
+        scheduler_id="engine_hybrid",
+        factory=factory,
+        description=(
+            "Engine-level hybrid scheduler with positive-time advancement "
+            "and discrete events"
+        ),
+        capabilities=frozenset(
+            {
+                "positive_duration_time_advance",
+                "irregular_discrete_events",
+                "event_time_splitting",
+                "deterministic_event_order",
+                "event_cancellation",
+                "event_rescheduling",
+                "inclusive_horizon",
+            }
+        ),
+        supports_state_export=False,
+        supports_state_import=False,
+    )
+
+
+def build_engine_hybrid_scheduler_registry(
+    process_provider: ProcessProvider,
+    *,
+    default_scheduler_id: str = "engine_hybrid",
+) -> SchedulerRegistry:
+    """Create a registry containing the engine hybrid adapter."""
+    if not isinstance(default_scheduler_id, str) or not default_scheduler_id.strip():
+        raise ValueError("default_scheduler_id must be a non-empty string")
+    registry = SchedulerRegistry(default_scheduler_id=default_scheduler_id)
+    registry.register(build_engine_hybrid_registration(process_provider))
+    return registry
