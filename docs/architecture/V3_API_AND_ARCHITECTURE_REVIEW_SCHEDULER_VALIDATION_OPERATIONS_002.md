@@ -601,3 +601,17 @@ The glob `v3/**` does not match branch names beginning `v3.0.3`; it is not a sub
 ### 12.6 Branch protection and required checks
 
 GitHub branch metadata reports `protected=false` for `main`, `v3.0.3` and `v3.0.3-api-contract-review`; required status-check contexts are empty and enforcement is off. This is not treated as a blocker or as a request to purchase a higher GitHub plan. It does mean CI is not enforced by GitHub at merge time. The project must therefore retain the agreed owner-controlled PR process: do not open a PR until the applicable checks have actually run and the results, limitations and risks are reviewed; the owner makes the merge decision. Do not treat missing/skipped checks as passing.
+
+
+## 20. CI branch-filter remediation applied
+
+Following the review finding, branch filters have been generalised in the V3 workflow set and the shared Python CI/quality workflows:
+- `v3.*` covers dotted version branch names such as `v3.0.3`, `v3.0.3-api-contract-review` and future V3 patch/minor task branches;
+- `v3/**` is retained for the older slash-style V3 namespace;
+- `main` remains included for integration.
+
+The V3 workflow files updated in this pass include affiliation experiment/scenario, H0, engine hybrid, fixed-step, interaction evidence, MASON event scheduler, Mesa hybrid, observation measurement, Python prototype, registry event adapters, relationship episodes, runner startup diagnostic, common scheduler harness and comparative benchmark, plus the shared Python CI and Python quality workflows. One separately listed SimPy workflow filename could not be fetched at the expected path and remains unverified; the repository workflow directory should be rechecked before declaring every V3 workflow covered.
+
+**V4 migration reminder:** when the project moves to V4, replace/add the agreed `v4.*` and `v4/**` filters in these workflows and the central CI policy. Retain V3 patterns for as long as V3 maintenance is required. Also review version-specific path filters, test matrices, coverage gates and benchmark workflows at that transition.
+
+These are committed workflow configuration changes, not verified CI execution. GitHub Actions has not been run as part of this static review.
