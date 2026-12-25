@@ -108,6 +108,7 @@ def test_process_failure_is_fail_stop():
 
         def advance(self, context):
             raise LookupError("advance failed")
+
     engine = EngineHybrid()
     engine.register(Failing())
     with pytest.raises(LookupError, match="advance failed"):
