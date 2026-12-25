@@ -67,7 +67,7 @@ def test_isolated_rss_sample_reports_validated_work_and_memory():
     completed = subprocess.run(
         [
             sys.executable,
-            str(scaling.Path(__file__).resolve().parents[1] / "benchmarks" / "run_scheduler_scaling.py"),
+            str(Path(__file__).resolve().parents[1] / "benchmarks" / "run_scheduler_scaling.py"),
             "--rss-case",
             "fixed_step",
             "W01-small",
