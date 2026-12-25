@@ -615,3 +615,12 @@ The V3 workflow files updated in this pass include affiliation experiment/scenar
 **V4 migration reminder:** when the project moves to V4, replace/add the agreed `v4.*` and `v4/**` filters in these workflows and the central CI policy. Retain V3 patterns for as long as V3 maintenance is required. Also review version-specific path filters, test matrices, coverage gates and benchmark workflows at that transition.
 
 These are committed workflow configuration changes, not verified CI execution. GitHub Actions has not been run as part of this static review.
+
+
+### 20.1 Workflow execution verification
+
+After the branch-filter changes, GitHub Actions reported successful push-triggered runs for 17 workflows on `v3.0.3-api-contract-review`, including Python CI, Python Code Quality, the scheduler prototype/harness/benchmark workflows, H0, registry event adapters, relationship episodes, interaction evidence, observation evidence and affiliation experiment. All 17 returned `completed/success`.
+
+The affiliation-scenario workflow is pull-request-triggered only, so it did not produce a push run in this verification. Its branch filter was updated and read back; it still requires a PR event or manual execution if one is later added. The separately expected SimPy workflow filename could not be fetched from the workflow directory and is not included in the 17-run verification.
+
+These are workflow execution results for the workflow-file commits on the review branch. They do not establish that every future PR path triggers every relevant workflow, nor do they prove that the entire V3 codebase is correct. The workflow runs were caused by changes to the workflow files themselves, and their focused test suites completed successfully.
