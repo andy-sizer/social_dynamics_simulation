@@ -9,7 +9,7 @@
 
 The repository is organised around the scientific model and its reproducible software artefacts, not around a single programming language. Python is the initial implementation. Rust and Julia remain possible future implementations; their presence as placeholders is not a commitment to build them before a demonstrated need.
 
-Git is the canonical, version-controlled home for software, technical documentation, scientific decisions, requirements, evidence registers and project-control records. The ChatGPT Library is a transitional archive during the V2.0.7 migration. Historical Library records may be retained for provenance, but they do not override current Git documents, release tags or merged decisions.
+Git is the canonical, version-controlled home for current software, technical documentation, scientific decisions, requirements, evidence registers, and project-control records. Historical migration records may describe earlier external working archives; those records are retained for provenance and do not override current Git documents, release tags, or merged decisions.
 
 ## 2. Governing principles
 
@@ -55,7 +55,7 @@ social_dynamics_simulation/
     └── reports/
 ```
 
-This is the current logical organisation. Actual files and workflows in Git are authoritative; examples in older Library records may show earlier layouts.
+This is the current logical organisation. Actual files and workflows in Git are authoritative; examples in historical records may show earlier layouts.
 
 Rust and Julia directories begin as brief placeholders. Do not create empty projects, dependencies or speculative code until there is a justified need.
 
@@ -105,4 +105,5 @@ A second implementation is not considered equivalent merely because it runs. It 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 18 Dec 2026 | Initial approved repository architecture and five governing principles. |
-| 1.1 | 20 Dec 2026 | Reconciles the original Library architecture with the actual Git repository, makes Git the canonical home for project records, and adds the mandatory branch-synchronisation and documentation-control workflow. |
+| 1.1 | 20 Dec 2026 | Reconciles the original project architecture with the actual Git repository, makes Git the canonical home for project records, and adds the mandatory branch-synchronisation and documentation-control workflow. |
+| 1.2 | 25 Dec 2026 | Clarifies the public-facing authority statement and distinguishes current project workflow from historical migration records. |
