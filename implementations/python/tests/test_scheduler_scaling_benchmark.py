@@ -61,7 +61,22 @@ def test_isolated_rss_sample_reports_validated_work_and_memory():
 
     if os.name != "posix":
         return
-    sample = scaling.isolated_rss_sample("fixed_step", "W01-small")
+    import json
+    import subprocess
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(scaling.Path(__file__).resolve().parents[1] / "benchmarks" / "run_scheduler_scaling.py"),
+            "--rss-case",
+            "fixed_step",
+            "W01-small",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    sample = json.loads(completed.stdout)
     assert sample["rss_high_water_bytes"] > 0
     assert sample["rss_before_workload_bytes"] > 0
     assert sample["rss_incremental_high_water_bytes"] >= 0
