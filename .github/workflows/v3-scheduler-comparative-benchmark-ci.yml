@@ -1,0 +1,55 @@
+name: V3 Scheduler Comparative Benchmark CI
+
+on:
+  pull_request:
+    branches: ["v3.0.2", "main"]
+    paths:
+      - "implementations/python/benchmarks/run_scheduler_comparison.py"
+      - "implementations/python/tests/test_scheduler_comparison_benchmark.py"
+      - "implementations/python/src/scheduler_adapters.py"
+      - "implementations/python/src/scheduler_experiment.py"
+      - ".github/workflows/v3-scheduler-comparative-benchmark-ci.yml"
+  push:
+    branches: ["v3.0.2-scheduler-comparative-benchmarks"]
+    paths:
+      - "implementations/python/benchmarks/run_scheduler_comparison.py"
+      - "implementations/python/tests/test_scheduler_comparison_benchmark.py"
+      - "implementations/python/src/scheduler_adapters.py"
+      - "implementations/python/src/scheduler_experiment.py"
+      - ".github/workflows/v3-scheduler-comparative-benchmark-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install test and lint dependencies
+        run: python -m pip install pytest ruff==0.14.10
+      - name: Lint
+        run: ruff check implementations/python/benchmarks/run_scheduler_comparison.py implementations/python/tests/test_scheduler_comparison_benchmark.py
+      - name: Benchmark correctness and repeatability tests
+        env:
+          PYTHONPATH: implementations/python/src
+        run: python -m pytest -q implementations/python/tests/test_scheduler_comparison_benchmark.py
+      - name: Smoke benchmark and retain JSON report
+        env:
+          PYTHONPATH: implementations/python/src
+        run: |
+          python implementations/python/benchmarks/run_scheduler_comparison.py --repeats 2 --warmups 1 --output scheduler-comparison-smoke.json
+          test -s scheduler-comparison-smoke.json
+      - name: Compile benchmark and tests
+        run: |
+          python -m compileall -q implementations/python/benchmarks/run_scheduler_comparison.py
+          python -m compileall -q implementations/python/tests/test_scheduler_comparison_benchmark.py
+      - name: Upload smoke report
+        uses: actions/upload-artifact@v4
+        with:
+          name: scheduler-comparison-smoke-report
+          path: scheduler-comparison-smoke.json
+          if-no-files-found: error
