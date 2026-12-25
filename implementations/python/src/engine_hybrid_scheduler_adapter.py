@@ -79,9 +79,7 @@ def build_engine_hybrid_registration(
         unknown = set(config.options) - {"integration_step"}
         if unknown:
             names = ", ".join(sorted(unknown))
-            raise ValueError(
-                f"unsupported engine hybrid scheduler option(s): {names}"
-            )
+            raise ValueError(f"unsupported engine hybrid scheduler option(s): {names}")
         return EngineHybridSchedulerBackend(
             process_provider=process_provider,
             integration_step=config.options.get("integration_step", 1),
