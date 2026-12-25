@@ -16,7 +16,7 @@ on:
       - "implementations/python/src/scheduler_experiment.py"
       - ".github/workflows/v3-scheduler-comparative-benchmark-ci.yml"
   push:
-    branches: ["v3.0.2-scheduler-comparative-benchmarks"]
+    branches: ["v3.0.2", "v3.0.2-scheduler-comparative-benchmarks"]
     paths:
       - "implementations/python/benchmarks/run_scheduler_comparison.py"
       - "implementations/python/benchmarks/run_scheduler_scaling.py"
