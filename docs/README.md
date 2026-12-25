@@ -3,6 +3,7 @@
 The Git repository is the authoritative, version-controlled home for current project documentation, scientific decisions, requirements, evidence, release records, and project-control documents.
 
 ## Governance and project control
+- [V3 API and architecture review programme](project-governance/V3_API_AND_ARCHITECTURE_REVIEW_PROGRAMME_001.md)
 
 - [Documentation governance](project-governance/DOCUMENTATION_GOVERNANCE.md)
 - [Project structure and document control](project-governance/PROJECT_STRUCTURE_AND_DOCUMENT_CONTROL.md)
