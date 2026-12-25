@@ -171,3 +171,14 @@ The maintainer proposed the conventional approach of licensing only the Simulati
 - The dependency list remains useful for software supply-chain transparency, but an exhaustive dependency SBOM/licence inventory is not a precondition to describing the project's own licence scope. Any actual redistribution obligations still need to be observed.
 
 The secret-scan gate remains open: Actions run `51713476469` failed before scanner steps executed, so there is no full-history scan result. PR #62 remains open/unmerged and the repository remains private.
+
+
+## Update — 25 December 2026: maintainer rights confirmation
+
+The maintainer explicitly confirmed: “I have the authority to license the simulations software contributions.” This confirmation satisfies the maintainer rights/authority gate for the Simulation's own software contributions within the stated Apache-2.0 scope. It does not assert ownership of third-party dependencies, alter their licences, or remove the obligation to preserve applicable third-party notices when redistributing them.
+
+The remaining publication gates are:
+1. Complete and review the full-history secret scan. GitHub Actions run `51713476469` failed before scanner steps executed; no scan result exists.
+2. Complete the final pre-visibility recheck after the secret-scan gate is cleared.
+
+The repository remains private. PR #62 remains open and unmerged. This confirmation does not itself authorise merging, releasing, or changing repository visibility.
