@@ -243,3 +243,17 @@ The maintainer explicitly authorised merging PR #62. GitHub confirmed the merge 
 - No release or tag was created. No other PR was merged, no branch was deleted, and no Git history was rewritten.
 
 This update supersedes the earlier statements in this audit that PR #62 remained open/unmerged and that the default branch lacked the reviewed licence and guidance files. Those statements remain above as historical snapshots.
+
+## Update — 25 December 2026: retrying Actions after repository became public
+
+The maintainer asked to rerun the previously failing Actions checks now that the repository is public.
+
+- Reviewed the latest workflow runs for active scheduler S10/S14 CI-refresh PR #59. The two latest failed checks were attached to its current head commit `2d4f7895a39f6bf6bc61bd149a637ce610f50f85`:
+  - V3 Registry Event Adapter CI, run `51538355215`.
+  - V3 Common Scheduler Scenario Harness CI, run `51538355165`.
+- Both failed attempts had empty job-step lists, consistent with failure before any test or lint step executed. These were runner-startup failures, not demonstrated code/test failures.
+- Successfully requested reruns of the failed jobs only. Both runs are now on attempt 2 and were verified as `queued` at the time of this update. They have not yet completed; no passing/failing test result is available yet.
+- Older failed runs also exist for earlier commits and other scheduler branches. They were not blindly rerun because they are tied to stale commits rather than the current heads of their open draft PRs. Reassess each current PR head and its latest checks before retrying additional workflows.
+- No code, workflow definitions, PR state, branches, releases, or tags were changed by this retry operation.
+
+This records the retry request only; the queued attempts must complete and their logs/results be inspected before treating the checks as passed.
