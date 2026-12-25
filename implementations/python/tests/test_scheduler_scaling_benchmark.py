@@ -53,3 +53,16 @@ def test_measurement_retains_raw_samples_and_repeat_order():
         assert len(row["trial_wall_ns"]) == 3
         assert all(sample > 0 for sample in row["trial_wall_ns"])
         assert row["trial_order_by_repeat"] == trial_orders
+
+
+def test_isolated_rss_sample_reports_validated_work_and_memory():
+    import os
+
+    if os.name != "posix":
+        return
+    sample = scaling.isolated_rss_sample("fixed_step", "W01-small")
+    assert sample["rss_high_water_bytes"] > 0
+    assert sample["rss_before_workload_bytes"] > 0
+    assert sample["rss_incremental_high_water_bytes"] >= 0
+    assert sample["work_counts"]["regular_activations"] == 20
+    assert sample["work_counts"]["event_callbacks"] == 10
