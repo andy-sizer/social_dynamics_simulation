@@ -80,9 +80,7 @@ def test_unsupported_factory_options_are_rejected():
     registry = SchedulerRegistry(default_scheduler_id="engine_hybrid")
     registry.register(build_engine_hybrid_registration(lambda state, engine: None))
     with pytest.raises(ValueError, match="unsupported engine hybrid"):
-        SchedulerRuntime(registry).create_run(
-            RunConfig(options={"step_size": 2})
-        )
+        SchedulerRuntime(registry).create_run(RunConfig(options={"step_size": 2}))
 
 
 def test_backend_rejects_advance_before_initialization_and_double_initialization():
