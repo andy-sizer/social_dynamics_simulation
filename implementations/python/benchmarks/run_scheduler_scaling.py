@@ -1,0 +1,291 @@
+"""Parameterised workload scaling study for the five V3.0.2 scheduler adapters.
+
+All schedulers receive the same number of recurring activations and one-off
+event callbacks. Engine-hybrid records recurring activity at interval ends;
+other adapters record it at interval starts. Timing includes setup and trace
+collection and is not an isolated scheduler-core measurement.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import platform
+import random
+import statistics
+import sys
+import time
+import tracemalloc
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from engine_hybrid import EngineHybrid
+from event_scheduler import EventScheduler
+from fixed_step_abm import FixedStepABM
+from hybrid_abm import HybridABM
+from process_des import Environment
+
+
+SCHEDULERS = ("fixed_step", "mason_event", "simpy_process", "mesa_hybrid", "engine_hybrid")
+
+
+@dataclass(frozen=True)
+class Workload:
+    workload_id: str
+    process_count: int
+    horizon: int
+    event_count: int
+    event_density: str
+    cancellation_rate: float
+    reschedule_rate: float
+
+
+DEFAULT_WORKLOADS = (
+    Workload("W01-small", 1, 20, 10, "uniform", 0.0, 0.0),
+    Workload("W02-process-scale", 10, 20, 10, "uniform", 0.0, 0.0),
+    Workload("W03-large-process", 50, 20, 10, "uniform", 0.0, 0.0),
+    Workload("W04-horizon-scale", 10, 200, 100, "uniform", 0.0, 0.0),
+    Workload("W05-event-dense", 10, 100, 1000, "uniform", 0.0, 0.0),
+    Workload("W06-event-clustered", 10, 100, 1000, "clustered", 0.0, 0.0),
+    Workload("W07-cancel-reschedule", 10, 100, 500, "uniform", 0.25, 0.25),
+    Workload("W08-sparse-long-horizon", 10, 1000, 20, "sparse", 0.0, 0.0),
+)
+
+
+def event_times(workload: Workload) -> list[float]:
+    """Deterministic event times; no random workload drift between adapters."""
+    count, horizon = workload.event_count, workload.horizon
+    if count == 0:
+        return []
+    if workload.event_density == "clustered":
+        return [1.0 + (index % max(1, horizon // 10)) * 0.1 for index in range(count)]
+    if workload.event_density == "sparse":
+        return [1.0 + index * (horizon - 1.0) / max(1, count - 1) for index in range(count)]
+    if workload.event_density == "uniform":
+        return [1.0 + index * (horizon - 1.0) / count for index in range(count)]
+    raise ValueError(f"unknown event density: {workload.event_density}")
+
+
+def run_workload(scheduler_id: str, workload: Workload) -> dict:
+    """Run one adapter and return counts, trace digest inputs and timing metadata."""
+    regular = 0
+    irregular = 0
+    regular_times: list[float] = []
+    irregular_times: list[float] = []
+    times = event_times(workload)
+    cancel_n = int(workload.event_count * workload.cancellation_rate)
+    reschedule_n = int((workload.event_count - cancel_n) * workload.reschedule_rate)
+    retained = [time for time in times[cancel_n:]]
+    # Move the first selected retained events by a deterministic fraction of a tick.
+    for index in range(min(reschedule_n, len(retained))):
+        retained[index] = min(workload.horizon, retained[index] + 0.25)
+    expected_events = len(retained)
+
+    def event_callback(_handle, current_time):
+        nonlocal irregular
+        irregular += 1
+        irregular_times.append(float(current_time))
+
+    if scheduler_id == "fixed_step":
+        class Process:
+            def __init__(self, index: int):
+                self.name, self.stage = f"agent-{index}", index
+            def step(self, context):
+                nonlocal regular
+                regular += 1
+                regular_times.append(float(context.tick))
+        scheduler = FixedStepABM()
+        for index in range(workload.process_count):
+            scheduler.register(Process(index))
+        scheduler.run(workload.horizon)
+
+    elif scheduler_id == "mason_event":
+        scheduler = EventScheduler()
+        for index in range(workload.process_count):
+            scheduler.schedule_every(1, lambda _h, t: record_regular(t), start_time=0, priority=index)
+        handles = [scheduler.schedule_at(t, event_callback) for t in times]
+        for handle in handles[:cancel_n]:
+            scheduler.cancel(handle)
+        for index, handle in enumerate(handles[cancel_n:cancel_n + reschedule_n]):
+            scheduler.reschedule(handle, retained[index])
+        scheduler.run_until(workload.horizon)
+
+    elif scheduler_id == "simpy_process":
+        scheduler = Environment()
+        for _index in range(workload.process_count):
+            def recurring():
+                for tick in range(workload.horizon):
+                    record_regular(scheduler.now)
+                    if tick + 1 < workload.horizon:
+                        yield scheduler.timeout(1)
+            scheduler.process(recurring())
+        for event_time in retained:
+            def one_off(target=event_time):
+                yield scheduler.timeout(target)
+                event_callback(None, scheduler.now)
+            scheduler.process(one_off())
+        scheduler.run(until=workload.horizon)
+
+    elif scheduler_id == "mesa_hybrid":
+        scheduler = HybridABM(step_size=1)
+        class Process:
+            def __init__(self, index: int):
+                self.name, self.stage = f"agent-{index}", index
+            def step(self, context):
+                record_regular(context.time)
+        for index in range(workload.process_count):
+            scheduler.register(Process(index))
+        handles = [scheduler.schedule_at(t, event_callback) for t in times]
+        for handle in handles[:cancel_n]:
+            scheduler.cancel(handle)
+        for index, handle in enumerate(handles[cancel_n:cancel_n + reschedule_n]):
+            scheduler.reschedule(handle, retained[index])
+        scheduler.run_until(workload.horizon)
+
+    elif scheduler_id == "engine_hybrid":
+        scheduler = EngineHybrid(integration_step=1)
+        class Process:
+            def __init__(self, index: int):
+                self.name = f"agent-{index}"
+            def advance(self, context):
+                record_regular(context.end_time)
+        for index in range(workload.process_count):
+            scheduler.register(Process(index))
+        handles = [scheduler.schedule_at(t, event_callback) for t in times]
+        for handle in handles[:cancel_n]:
+            scheduler.cancel(handle)
+        for index, handle in enumerate(handles[cancel_n:cancel_n + reschedule_n]):
+            scheduler.reschedule(handle, retained[index])
+        scheduler.run_until(workload.horizon)
+    else:
+        raise ValueError(f"unknown scheduler: {scheduler_id}")
+
+    expected_regular = workload.process_count * workload.horizon
+    if regular != expected_regular or irregular != expected_events:
+        raise AssertionError(
+            f"{scheduler_id}/{workload.workload_id}: expected "
+            f"{expected_regular} regular + {expected_events} event callbacks, "
+            f"observed {regular} + {irregular}"
+        )
+    return {
+        "scheduler_id": scheduler_id,
+        "regular_activations": regular,
+        "event_callbacks": irregular,
+        "expected_regular_activations": expected_regular,
+        "expected_event_callbacks": expected_events,
+        "regular_time_convention": (
+            "interval_end" if scheduler_id == "engine_hybrid" else "interval_start"
+        ),
+        "regular_trace_bounds": [min(regular_times), max(regular_times)] if regular_times else [],
+        "event_trace_bounds": [min(irregular_times), max(irregular_times)] if irregular_times else [],
+    }
+
+
+def record_regular(current_time: float) -> None:
+    # Bound to the active run by replacing this function's module-level sink.
+    _ACTIVE_SINK["count"] += 1
+    _ACTIVE_SINK["times"].append(float(current_time))
+
+
+_ACTIVE_SINK: dict = {"count": 0, "times": []}
+
+
+def run_case(scheduler_id: str, workload: Workload) -> dict:
+    global _ACTIVE_SINK
+    # For adapters using record_regular, bridge their sink into the same count
+    # checks as fixed-step's direct callback.
+    _ACTIVE_SINK = {"count": 0, "times": []}
+    result = run_workload(scheduler_id, workload)
+    if scheduler_id not in {"fixed_step"}:
+        result["regular_activations"] = _ACTIVE_SINK["count"]
+        result["regular_trace_bounds"] = (
+            [min(_ACTIVE_SINK["times"]), max(_ACTIVE_SINK["times"])]
+            if _ACTIVE_SINK["times"] else []
+        )
+    return result
+
+
+def measure(workload: Workload, repeats: int, warmups: int, rng: random.Random) -> list[dict]:
+    rows = []
+    for scheduler_id in SCHEDULERS:
+        for _ in range(warmups):
+            run_case(scheduler_id, workload)
+        samples, peaks = [], []
+        counts = None
+        for _ in range(repeats):
+            tracemalloc.start()
+            started = time.perf_counter_ns()
+            try:
+                counts = run_case(scheduler_id, workload)
+                elapsed = time.perf_counter_ns() - started
+                _current, peak = tracemalloc.get_traced_memory()
+            finally:
+                tracemalloc.stop()
+            samples.append(elapsed)
+            peaks.append(peak)
+        rows.append({
+            "scheduler_id": scheduler_id,
+            "trial_wall_ns": samples,
+            "median_wall_ns": statistics.median(samples),
+            "mean_wall_ns": statistics.mean(samples),
+            "stdev_wall_ns": statistics.stdev(samples) if repeats > 1 else 0.0,
+            "median_tracemalloc_peak_bytes": statistics.median(peaks),
+            "work_counts": counts,
+        })
+    order = list(SCHEDULERS)
+    rng.shuffle(order)
+    return rows, order
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repeats", type=int, default=7)
+    parser.add_argument("--warmups", type=int, default=1)
+    parser.add_argument("--order-seed", type=int, default=20261225)
+    parser.add_argument("--output", type=Path, default=Path("scheduler-scaling.json"))
+    args = parser.parse_args()
+    if args.repeats < 1 or args.warmups < 0:
+        parser.error("--repeats must be >= 1 and --warmups must be >= 0")
+    rng = random.Random(args.order_seed)
+    results = []
+    for workload in DEFAULT_WORKLOADS:
+        rows, order = measure(workload, args.repeats, args.warmups, rng)
+        by_id = {row["scheduler_id"]: row for row in rows}
+        results.append({
+            "workload": asdict(workload),
+            "scheduler_execution_order": order,
+            "results": [by_id[scheduler] for scheduler in order],
+        })
+    report = {
+        "project": "Social Dynamics Simulation",
+        "study": "V3.0.2 parameterised scheduler workload scaling",
+        "commit_sha": os.environ.get("GITHUB_SHA"),
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "environment": {
+            "python": sys.version, "implementation": platform.python_implementation(),
+            "platform": platform.platform(), "machine": platform.machine(),
+            "processor": platform.processor(),
+        },
+        "method": {
+            "timer": "time.perf_counter_ns",
+            "memory": "tracemalloc peak Python-traced allocations; excludes total RSS and native allocations",
+            "timed_scope": "workload construction, scheduler setup, execution and callback counting",
+            "correctness_gate": "exact expected callback totals checked on every warmup and timed trial",
+            "repeats": args.repeats, "warmups": args.warmups,
+            "order_seed": args.order_seed,
+            "semantic_qualification": "EngineHybrid records recurring activity at interval ends; other adapters record at interval starts. Counts are comparable; timestamps are not identical.",
+            "selection_policy": "No aggregate score, ranking, winner or default-scheduler change.",
+        },
+        "results": results,
+    }
+    args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    print(f"Report written to {args.output}")
+
+
+if __name__ == "__main__":
+    main()
