@@ -17,7 +17,7 @@ The scaling runner defines eight deterministic workloads:
 | W05 event dense | 10 | 100 | 1,000 | Uniform |
 | W06 event clustered | 10 | 100 | 1,000 | Clustered |
 | W07 cancellation/rescheduling | 10 | 100 | 500 | 25% cancelled; 25% of remaining events rescheduled |
-| W08 sparse long horizon | 10 | 1,000 | 20 | Sparse |
+| W08 sparse long horizon | 0 | 1,000 | 20 | Sparse, event-only |
 
 Event timestamps are deterministic and integer-valued so that the engine-hybrid integration grid is not accidentally fragmented by fractional event times. Event densities may create same-time events. The workload definitions are identical for every scheduler.
 
@@ -29,7 +29,7 @@ Every warmup and timed execution checks:
 - callback totals are retained with every scheduler measurement;
 - any count mismatch fails the run.
 
-The fixed-step prototype has no native one-off event queue; the scaling adapter dispatches retained one-off callbacks from the first registered process at their integer tick. SimPy's current process prototype has no native event-handle cancellation/rescheduling API; the adapter filters cancelled events and creates the rescheduled timeout at its final target. MASON, Mesa hybrid and Engine hybrid use their native event handle APIs. These mappings are disclosed and must not be mistaken for equivalent operation costs.
+The fixed-step prototype has no native one-off event queue; when recurring processes exist, the scaling adapter dispatches retained one-off callbacks from the first registered process at their integer tick. For the event-only W08 workload, it uses a dedicated per-tick event-pump process that performs no model activation, exposing the fixed-step scan cost during otherwise inactive intervals. SimPy's current process prototype has no native event-handle cancellation/rescheduling API; the adapter filters cancelled events and creates the rescheduled timeout at its final target. MASON, Mesa hybrid and Engine hybrid use their native event handle APIs. These mappings are disclosed and must not be mistaken for equivalent operation costs.
 
 ## Timing and memory
 
@@ -45,7 +45,7 @@ The fixed-step prototype has no native one-off event queue; the scaling adapter 
 
 The callback-count contract is deliberately narrower than trace equivalence. Fixed-step and most process adapters observe recurring work at interval starts; Engine hybrid invokes time-advance processes over positive intervals and records recurring work at interval ends. This is an explicit temporal mapping difference. Event timestamps are kept on integer boundaries to avoid event-induced interval splitting in the Engine hybrid adapter. Results therefore describe the specified workload mappings, not universal semantic equivalence.
 
-The fixed-step event dispatch and SimPy cancellation/rescheduling mapping do not measure native event-queue operations. Workload W07 is useful for observing the complete adapter path but cannot be interpreted as a like-for-like native cancellation benchmark across all five prototypes.
+The fixed-step event dispatch and SimPy cancellation/rescheduling mapping do not measure native event-queue operations. W08 has zero recurring activations and tests sparse events over a long horizon; fixed-step must still inspect every tick, while event-driven adapters can advance between event times. Workload W07 is useful for observing the complete adapter path but cannot be interpreted as a like-for-like native cancellation benchmark across all five prototypes.
 
 ## Interpretation rules
 
