@@ -1,6 +1,6 @@
 # V3.0.2 Parameterised Scheduler Workload Scaling Protocol 001
 
-**Status:** Implemented; Linux CI scaling validation passed. Ubuntu 24.04/26.04 runner matrix and isolated RSS validation are in progress.  
+**Status:** Implemented and validated on Ubuntu 24.04 and Ubuntu 26.04 hosted runner images, including isolated RSS sampling.  
 **Baseline:** V3.0.2 comparative scheduler adapters.  
 **Purpose:** Characterise workload-dependent performance and memory behaviour across all five supported scheduler prototypes. This protocol does not select a winning scheduler or change the default.
 
@@ -59,7 +59,7 @@ The fixed-step event dispatch and SimPy cancellation/rescheduling mapping do not
 
 ## Next work
 
-- Complete CI lint, contract tests, full scaling run and artifact inspection on Ubuntu 24.04 and Ubuntu 26.04 runner images.
-- Inspect isolated RSS samples and quantify their run-to-run variability and interpreter baseline.
-- Compare operating-system/runner differences without combining them into a global score.
+- Repeat on additional runner instances to quantify host-to-host variation within each Ubuntu image.
+- Consider a separate macOS or Windows port only if cross-platform scheduler support becomes a project requirement; the current validated matrix isolates two Linux runner images.
+- Extend workload coverage only when a concrete missing pattern or profiling question is identified.
 - Analyse workload-specific trade-offs and update the results report.
