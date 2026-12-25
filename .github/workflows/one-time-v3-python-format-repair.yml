@@ -6,6 +6,7 @@ on:
     paths:
       - "implementations/python/src/*.py"
       - "implementations/python/tests/*.py"
+      - ".github/workflows/one-time-v3-python-format-repair.yml"
 
 permissions:
   contents: write
