@@ -36,6 +36,7 @@ jobs:
       - name: Lint and check formatting
         run: |
           ruff check implementations/python/src/registry_event_adapters.py implementations/python/tests/test_registry_event_adapters.py
+          ruff format --diff implementations/python/src/registry_event_adapters.py implementations/python/tests/test_registry_event_adapters.py || true
           ruff format --check implementations/python/src/registry_event_adapters.py implementations/python/tests/test_registry_event_adapters.py
       - name: Run registry adapter contract tests
         env:
