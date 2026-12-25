@@ -40,23 +40,27 @@ A public visibility change exposes all branches, not just `main`.
 
 At the audit snapshot, seven scheduler experiment pull requests remain open and unmerged: #52–#57 and #59. They contain the five independent scheduler prototypes, the common scenario harness, and additional correctness scenarios. These are legitimate ongoing research/engineering work, but they will be visible as work in progress.
 
-The publication-readiness/licence pull request is #62. The only open issue identified in the current issue search is #61, which records that Actions jobs could not start under the exhausted private-repository compute allowance. No open PR reviews, inline review threads, or PR conversation comments were returned for #52–#57, #59, or #62. Issue #61 has no comments.
-
-This audit did not inspect every comment and review on all closed historical pull requests and issues. That remains an outstanding check before publication.
+The publication-readiness/licence pull request is #62. The only open issue identified in the current issue search is #61, which records that Actions jobs could not start under the exhausted private-repository compute allowance.
 
 ## 3. Credential and sensitive-file checks
 
-The recursive Git tree was inspected for all 14 branches. All tree responses were complete (not truncated). No file paths matched the targeted credential/private-key patterns, including environment files, private keys, credential/secret/password/token files, backup files, or common private-key extensions.
+The recursive Git tree was previously inspected for all 14 branches. All tree responses were complete (not truncated). No file paths matched the targeted credential/private-key patterns, including environment files, private keys, credential/secret/password/token files, backup files, or common private-key extensions.
 
 The root `.gitignore` excludes common local environment and credential locations, including `.env`, `.envrc`, Python virtual environments, `.pypirc`, and Streamlit secrets.
 
-Earlier targeted code searches on the default branch for selected credential markers and known private-workflow strings returned no matches. These checks are useful but limited.
+Additional GitHub code searches against the default branch returned zero matches for these indicators: `ghp_`, `github_pat_`, `AKIA`, `BEGIN PRIVATE KEY`, `client_secret`, `api_key`, `password=`, `token=`, and `secret=`. These are targeted searches, not a general secret scanner, and GitHub code search covers the default branch rather than every branch.
 
-**Important limitation:** no dedicated Gitleaks/TruffleHog-style scan of every blob in every branch and the complete Git history has been completed. The audit therefore does not certify the absence of secrets in historical file contents or all commit objects.
+**Critical limitation:** a dedicated Gitleaks/TruffleHog-style scan of every blob in every branch and the complete Git history has not been run. The GitHub connector did not expose the secret-scanning alerts endpoint, and the available execution environments do not have network access or an installed secret-scanning binary. The audit therefore cannot certify the absence of secrets in historical file contents, non-default branch contents, or all commit objects.
 
-## 4. Commit metadata and history
+The full-history secret scan remains a hard publication gate. It must be run in a network-enabled environment with a dedicated scanner against the complete Git history and all refs. Any findings must be assessed and remediated; do not rewrite history without separate maintainer authorisation.
+
+## 4. Commit metadata, authorship evidence, and rights
 
 Existing commit metadata includes personal email addresses. The maintainer has explicitly accepted that exposure and instructed that Git history be preserved. No commits have been rewritten.
+
+A paginated GitHub commit-history query returned 165 commits (100 on the first page and 65 on the second). All 165 commit-author records used the same author name and account-associated email; no additional commit author was identified in that history snapshot. This is useful provenance evidence, but Git metadata alone is not legal proof of copyright ownership or authority.
+
+The maintainer approved the attribution wording “Social Dynamics Simulation contributors”. The licence scope statement excludes third-party materials unless separately licensed, and no third-party commit author was identified in the commit history. Before licensing, the maintainer must still ensure that every source file included in the software scope is either original work the maintainer is authorised to license or is included under compatible terms with required notices preserved. This is a rights/provenance confirmation, not a request to change the accepted attribution.
 
 Future commits should use the GitHub-provided private `noreply` address. This is a prospective privacy measure only.
 
@@ -68,13 +72,23 @@ A static review of the 14 workflows on the latest scheduler development branch f
 - no `pull_request_target` or `workflow_run` triggers were identified;
 - no explicit `secrets.NAME` references were identified;
 - workflows use standard GitHub-hosted Ubuntu runners;
-- third-party actions are generally referenced by version tags (for example, `@v4`) rather than immutable commit SHAs.
+- third-party actions are limited to the official `actions/checkout@v4`, `actions/setup-python@v5`, and `actions/upload-artifact@v4` references.
 
-Pinning external actions to verified immutable commit SHAs is recommended as a hardening improvement. The review was static and did not constitute a complete supply-chain or dependency audit.
+The maintainer-facing decision for this publication cycle is to record immutable-SHA pinning as **post-publication hardening**, not a pre-publication gate. This is a conscious risk-based deferral: the reviewed workflows use only the three official Actions above, request read-only contents permissions, contain no explicit secret references, and do not use the higher-risk `pull_request_target` or `workflow_run` triggers. Version tags remain mutable, so pinning each action to a verified full commit SHA is still recommended and should be tracked as a follow-up hardening task. This decision is not a claim that tag pinning is equivalent to immutable pinning.
+
+The review was static and did not constitute a complete supply-chain or dependency audit.
 
 The private repository's free Actions compute allowance is exhausted. Recent jobs have failed before steps were available; this is not evidence of test failures and is not a passing result. No paid compute was used. Making the repository public may provide the standard public-repository hosted-runner allowance, but this has not been tested because visibility has not changed.
 
-## 6. Licensing and project-facing documentation
+## 6. Historical pull-request and issue discussion review
+
+Historical PR discussion timelines through #61 were queried, with PR #62 deliberately excluded for the maintainer's own review. The only substantive historical PR review entry returned was on PR #50. It records five groups of points: incomplete canonical ordering in nested collections; API contract and implementation-status disagreement; partial rather than complete test-matrix coverage; stale lifecycle approval language; and two smaller validation edge cases. It explicitly does not call for new causal mechanisms or changes to V1/V2. That review is historical project feedback, not a publication security finding.
+
+The repository issue records found in the audit were #43, #45, #47, #60, and #61. Their comment histories returned no comments for #43, #45, #60, or #61; #47 had one short comment (“Not an issue”). Issue #61 records the exhausted Actions allowance and is not a test failure report.
+
+No credential or personal-contact disclosures were identified in the returned historical PR/issue discussion material. This check covered the available returned timelines and issue comments; it is not a legal or security guarantee about every attachment or external link.
+
+## 7. Licensing and project-facing documentation
 
 PR #62 prepares:
 
@@ -84,26 +98,27 @@ PR #62 prepares:
 - updated current governance/architecture statements that avoid describing private working tools as part of the public project interface;
 - `CONTRIBUTING.md` and `SECURITY.md`.
 
-The copyright attribution in `LICENSE` reads “Social Dynamics Simulation contributors”. The maintainer explicitly confirmed on 25 December 2026 that this wording is acceptable. This confirmation resolves the wording question; it does not independently establish ownership or authority for every contribution included in the licensed scope. Rights to license all included code under Apache-2.0 must still be verified.
+The copyright attribution in `LICENSE` reads “Social Dynamics Simulation contributors”. The maintainer explicitly confirmed on 25 December 2026 that this wording is acceptable. No licence-file change was necessary. The licence remains proposed until PR #62 is merged.
 
 Historical migration records are retained for provenance and may still mention earlier working tools or archive paths. They are not current public workflow instructions. This audit has not reviewed every historical document for unnecessary internal operational detail.
 
-## 7. Remaining publication gates
+## 8. Remaining publication gates
 
 The repository is **not yet cleared for public visibility**. Before changing visibility:
 
-1. Complete a dedicated secret scan across every branch and the full Git history; investigate and remediate any findings without rewriting history unless separately authorised.
-2. Review closed historical pull-request and issue discussions for material that should not be public.
-3. Verify rights to license all software included in the Apache-2.0 scope. The copyright wording itself has been approved.
-4. Review and approve PR #62, including the software/documentation/data licence boundary.
-5. Decide whether to pin third-party Actions to immutable commit SHAs before publication or record this as a post-publication hardening task.
-6. Recheck the final repository state immediately before changing visibility.
+1. Run the dedicated secret scan across every branch and the full Git history in a network-enabled environment with Gitleaks, TruffleHog, or an equivalent tool. This is the principal technical blocker.
+2. Complete the maintainer's rights/provenance confirmation that all software in the Apache-2.0 scope is original work the maintainer is authorised to license, or has compatible terms and required notices.
+3. Review and approve PR #62, including the software/documentation/data licence boundary. PR #62 has deliberately not been reviewed or approved in this audit.
+4. Recheck the final repository state immediately before any visibility change.
+
+Historical PR/issue discussion review is complete for the available returned material. The action-SHA decision is complete: immutable pinning is a post-publication hardening task, not a publication gate.
 
 No repository visibility change, merge, release, branch deletion, or history rewrite was made as part of this audit.
 
-## 8. Verification snapshot
+## 9. Verification snapshot
 
 - Default branch at audit start: `e4a048f9c8f12b38effb39f739b04639b9b43035`.
-- Initial publication branch commit before the audit record and final documentation updates: `b2bc7919e2ac69630aed26d46d873fb7e27baee5`. The current PR head is shown in the live PR metadata.
+- Publication branch after the prior audit update: `e333bd51923a79f44710773cc0edee86c5c95f33`.
+- The audit document is being updated on `publication/apache-2.0-software-license`; the current PR head is shown in live PR metadata.
 - Licence and public-readiness changes are proposed in PR #62 and are not yet on `main`.
 - This report is an audit snapshot, not a security certification or approval to make the repository public.
