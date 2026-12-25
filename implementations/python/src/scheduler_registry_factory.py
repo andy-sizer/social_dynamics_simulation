@@ -1,5 +1,6 @@
 """Build the supported V3.0.2 scheduler catalogue in one runtime registry."""
 
+# ruff: noqa: I001
 from __future__ import annotations
 
 from engine_hybrid_scheduler_adapter import (
