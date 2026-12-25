@@ -1,6 +1,6 @@
 # V3.0.2 Comparative Scheduler Benchmark Protocol
 
-**Status:** Initial benchmark harness implemented; CI verification pending  
+**Status:** Stage-one harness and first repeated run completed; scaling study pending  
 **Baseline:** `v3.0.2` at merge commit `75c392b73ec71f990aaaac279daf617fe7e6ee9b`  
 **Work branch:** `v3.0.2-scheduler-comparative-benchmarks`
 
@@ -61,7 +61,7 @@ Correctness and semantic comparability precede performance interpretation. Repor
 - Stage 1 times complete scenario adapters, including common trace recording and setup overhead.
 - Current scenarios are compact contract workloads; they are not yet parameterised for population or event-count scaling.
 - Python `tracemalloc` is not process RSS or total native-memory use.
-- No benchmark results are accepted until CI passes and a full repeated run is retained with its exact commit and environment.
+- Stage-one repeated results are recorded separately in `V3_0_2_SCHEDULER_BENCHMARK_RESULTS_001.md`; retain the exact workflow artifact, commit and environment with each result.
 - The harness measures scheduler-engine prototypes, not integrated full social-model runs.
 - Live switching, state transfer, asynchronous execution and full AnyLogic compatibility are not implemented by this work.
 
@@ -69,4 +69,4 @@ Correctness and semantic comparability precede performance interpretation. Repor
 
 | Date | Update |
 |---|---|
-| 25 Dec 2026 | Opened the comparative benchmark implementation branch from the merged V3.0.2 baseline; added stage-one runner, correctness/reproducibility tests and CI smoke-artifact workflow. |
+| 25 Dec 2026 | Opened the comparative benchmark implementation branch from the merged V3.0.2 baseline; added stage-one runner, correctness/reproducibility tests and repeated CI benchmark artifact. |\n| 25 Dec 2026 | Completed the first 15-repeat stage-one run (44 applicable measurements); recorded medians, semantic qualifications, timing outliers and threats to validity in the companion results report. Scaling and improved sampling remain outstanding. |
