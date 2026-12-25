@@ -10,7 +10,7 @@ on:
       - "pyproject.toml"
       - ".github/workflows/python-quality.yml"
   pull_request:
-    branches: ["main", "v3.0.1"]
+    branches: ["main", "v3.0.1", "v3.0.2"]
     paths:
       - "implementations/python/src/**"
       - "implementations/python/tests/**"
