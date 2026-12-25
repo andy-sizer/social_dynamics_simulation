@@ -4,6 +4,7 @@ These workloads use agent-like callbacks as scheduler-engine proxies. They are
 not integrated Social Dynamics Simulation model runs. Large runs retain only
 counters and rolling checksums, never per-callback traces.
 """
+# ruff: noqa: I001
 from __future__ import annotations
 
 import argparse
