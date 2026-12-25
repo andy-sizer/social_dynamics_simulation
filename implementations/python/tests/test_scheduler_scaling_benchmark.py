@@ -7,8 +7,8 @@ from pathlib import Path
 BENCHMARK_ROOT = Path(__file__).resolve().parents[1] / "benchmarks"
 sys.path.insert(0, str(BENCHMARK_ROOT))
 
-import run_scheduler_scaling as scaling  # noqa: E402
 import merge_scheduler_rss as rss_merge  # noqa: E402
+import run_scheduler_scaling as scaling  # noqa: E402
 
 
 def test_workload_catalogue_covers_required_scaling_dimensions():
