@@ -108,7 +108,7 @@ The repository is **not yet cleared for public visibility**. Before changing vis
 
 1. Run the dedicated secret scan across every branch and the full Git history in a network-enabled environment with Gitleaks, TruffleHog, or an equivalent tool. This is the principal technical blocker.
 2. Complete the maintainer's rights/provenance confirmation that all software in the Apache-2.0 scope is original work the maintainer is authorised to license, or has compatible terms and required notices.
-3. Review and approve PR #62, including the software/documentation/data licence boundary. PR #62 has deliberately not been reviewed or approved in this audit.
+3. Maintainer review of PR #62 is complete: on 25 December 2026 the maintainer confirmed that the changes are acceptable, including the software/documentation/data licence boundary. This does not authorise merge, release, or public visibility.
 4. Recheck the final repository state immediately before any visibility change.
 
 Historical PR/issue discussion review is complete for the available returned material. The action-SHA decision is complete: immutable pinning is a post-publication hardening task, not a publication gate.
