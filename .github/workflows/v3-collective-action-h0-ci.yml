@@ -2,7 +2,7 @@ name: V3 Collective Action H0 CI
 
 on:
   pull_request:
-    branches: ["v3.0.1", "main"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/collective_action_h0.py"
       - "implementations/python/tests/test_collective_action_h0.py"
@@ -15,7 +15,7 @@ on:
       - "docs/project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md"
       - ".github/workflows/v3-collective-action-h0-ci.yml"
   push:
-    branches: ["v3.0.1"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/collective_action_h0.py"
       - "implementations/python/tests/test_collective_action_h0.py"
