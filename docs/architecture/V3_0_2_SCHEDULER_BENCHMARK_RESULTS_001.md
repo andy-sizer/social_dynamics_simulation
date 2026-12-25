@@ -81,3 +81,17 @@ The next benchmark increment should:
 6. only then assess scaling curves and workload-specific trade-offs.
 
 All five schedulers remain supported alternatives. No aggregate score, weighting, ranking, default change or scheduler-selection decision is made by this report. Live scheduler switching and state export/import remain unimplemented.
+
+
+## 7. Measurement-runner revision — 25 December 2026
+
+The original results above remain the historical baseline run and its measurements. The runner has since been revised to address the sampling limitations identified in Section 5:
+
+- Every timed wall-clock sample is now retained in `trial_wall_ns` (nanoseconds).
+- Applicable schedulers are interleaved within each scenario's repeat rounds; each round uses a seeded shuffle.
+- The report records the order seed and the exact `trial_order_by_repeat` sequence.
+- A test verifies raw sample retention and reproducibility of the order sequence for a fixed seed.
+
+Validation: GitHub Actions run [51763899107](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51763899107) completed successfully. Ruff lint, benchmark correctness/repeatability tests, the full repeated benchmark, compilation and artifact upload all passed. The report artifact is `scheduler-comparison-0ac3239f5383bb20421c965d29ad1d89bff01741` (artifact ID `17839762823`; SHA-256 `4d521e6d2ba7791bde6f0a983aa47115c185fc90a0541202955a36217f9164a6`).
+
+This revision improves trial-level auditability and reduces systematic fixed-order bias. It does not remove host noise, establish production-scale performance, or provide process RSS. The earlier median table is not silently replaced by this new run; new figures must be extracted and analysed as a distinct measurement set. Workload scaling, process-memory measurement and multi-environment repetition remain outstanding.
