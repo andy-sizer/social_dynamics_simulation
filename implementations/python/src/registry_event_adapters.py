@@ -186,9 +186,7 @@ def adapt_relationship_events(
         previous = event.sequence
         event_type_id = _RELATIONSHIP_EVENT_TYPES.get(event.event_type)
         if event_type_id is None:
-            raise ValueError(
-                f"unsupported relationship event: {event.event_type}"
-            )
+            raise ValueError(f"unsupported relationship event: {event.event_type}")
         episode = episode_by_id.get(event.episode_id)
         if episode is None:
             raise ValueError(f"missing relationship episode: {event.episode_id}")
@@ -206,9 +204,7 @@ def adapt_relationship_events(
                 )
         else:
             if episode.end_tick is None:
-                raise ValueError(
-                    "relationship end event refers to an active episode"
-                )
+                raise ValueError("relationship end event refers to an active episode")
             if event.tick != episode.end_tick:
                 raise ValueError(
                     "relationship end event tick does not match episode end_tick"
