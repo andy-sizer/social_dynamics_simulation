@@ -1,0 +1,23 @@
+name: V3 Runner Startup Diagnostic
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "v3.0.2-scheduler-s10-s14-ci-refresh"
+    paths:
+      - ".github/workflows/v3-runner-startup-diagnostic.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  runner-startup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Confirm runner and checkout
+        run: |
+          echo "Runner startup diagnostic passed."
+          python --version
