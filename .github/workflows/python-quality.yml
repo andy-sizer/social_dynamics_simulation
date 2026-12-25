@@ -73,6 +73,10 @@ jobs:
             "implementations/python/tests/test_event_scheduler.py"
             "implementations/python/src/mason_event_scheduler_adapter.py"
             "implementations/python/tests/test_mason_event_scheduler_adapter.py"
+            "implementations/python/src/process_des.py"
+            "implementations/python/src/simpy_process_scheduler_adapter.py"
+            "implementations/python/tests/test_process_des.py"
+            "implementations/python/tests/test_simpy_process_scheduler_adapter.py"
           )
           ruff check "${python_files[@]}"
       - name: Check formatting of changed V3 Python files

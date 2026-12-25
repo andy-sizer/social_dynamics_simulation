@@ -1,0 +1,71 @@
+"""Runtime adapter for the SimPy-style generator-process DES prototype."""
+from __future__ import annotations
+from collections.abc import Callable
+from process_des import Environment
+from scheduler_runtime import RunConfig, SchedulerRegistration, SchedulerRegistry
+
+ProcessProvider = Callable[[object, Environment], None]
+
+class SimPyProcessSchedulerBackend:
+    """Adapt generator-process execution to the scheduler-neutral runtime API."""
+    def __init__(self, process_provider: ProcessProvider) -> None:
+        if not callable(process_provider):
+            raise TypeError("process_provider must be callable")
+        self._process_provider = process_provider
+        self._environment: Environment | None = None
+
+    def initialize(self, simulation_state: object) -> None:
+        if self._environment is not None:
+            raise RuntimeError("backend is already initialized")
+        environment = Environment()
+        self._process_provider(simulation_state, environment)
+        self._environment = environment
+
+    def advance_to(self, horizon: int | float) -> None:
+        if self._environment is None:
+            raise RuntimeError("backend must be initialized before advancing")
+        self._environment.run(until=horizon)
+
+    @property
+    def current_time(self) -> int | float:
+        if self._environment is None:
+            raise RuntimeError("backend has not been initialized")
+        return self._environment.now
+
+    @property
+    def failed(self) -> bool:
+        if self._environment is None:
+            raise RuntimeError("backend has not been initialized")
+        return self._environment.failed
+
+
+def build_simpy_process_registration(process_provider: ProcessProvider) -> SchedulerRegistration:
+    if not callable(process_provider):
+        raise TypeError("process_provider must be callable")
+
+    def factory(config: RunConfig) -> SimPyProcessSchedulerBackend:
+        if config.scheduler_id != "simpy_process":
+            raise ValueError("SimPy factory received an unexpected scheduler id")
+        return SimPyProcessSchedulerBackend(process_provider)
+
+    return SchedulerRegistration(
+        scheduler_id="simpy_process",
+        factory=factory,
+        description="Generator-process discrete-event scheduler",
+        capabilities=frozenset({
+            "process_suspension", "timeout_events", "single_fire_events",
+            "deterministic_same_time_order", "sparse_time_advance",
+        }),
+        supports_state_export=False,
+        supports_state_import=False,
+    )
+
+
+def build_simpy_scheduler_registry(
+    process_provider: ProcessProvider, *, default_scheduler_id: str = "fixed_step"
+) -> SchedulerRegistry:
+    if not isinstance(default_scheduler_id, str) or not default_scheduler_id.strip():
+        raise ValueError("default_scheduler_id must be a non-empty string")
+    registry = SchedulerRegistry(default_scheduler_id=default_scheduler_id)
+    registry.register(build_simpy_process_registration(process_provider))
+    return registry
