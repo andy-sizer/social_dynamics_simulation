@@ -233,7 +233,6 @@ def test_relationship_end_event_is_rejected_for_active_episode():
         )
 
 
-
 def test_group_adapter_returns_empty_tuple_for_empty_events():
     assert (
         adapt_group_registry_events(
