@@ -103,6 +103,6 @@ No repository visibility change, merge, release, branch deletion, or history rew
 ## 8. Verification snapshot
 
 - Default branch at audit start: `e4a048f9c8f12b38effb39f739b04639b9b43035`.
-- Publication branch at audit update: `b2bc7919e2ac69630aed26d46d873fb7e27baee5`.
+- Initial publication branch commit before the audit record and final documentation updates: `b2bc7919e2ac69630aed26d46d873fb7e27baee5`. The current PR head is shown in the live PR metadata.
 - Licence and public-readiness changes are proposed in PR #62 and are not yet on `main`.
 - This report is an audit snapshot, not a security certification or approval to make the repository public.
