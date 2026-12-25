@@ -2,7 +2,7 @@ name: V3 Fixed-Step ABM Prototype CI
 
 on:
   pull_request:
-    branches: ["v3.0.1", "main"]
+    branches: ["v3.0.1", "v3.0.2", "main"]
     paths:
       - "implementations/python/src/fixed_step_abm.py"
       - "implementations/python/tests/test_fixed_step_abm.py"
