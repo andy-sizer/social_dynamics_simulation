@@ -568,3 +568,36 @@ No scientific mechanism should be enabled merely because an API has a place to r
 | Cross-language | Proposal detailed; interchange decisions required |
 
 **Overall status: not ready for implementation as one package.** Several work packages can become implementation-ready independently after their listed owner decisions. The highest-priority next step is to approve the shared time/lifecycle/config/RNG foundations and repair CI branch coverage before relying on any V3.0.3 PR checks.
+
+
+### 12.5 Full workflow branch-filter inventory
+
+A static pass over the workflow directory confirms this is broader than the six examples above:
+
+| Workflow | Observed branch filters | V3.0.3 coverage |
+|---|---|---|
+| `python-ci.yml` | push includes main, `v3/**`, V3.0.1/V3.0.2 and legacy branches; PR includes main, V3.0.1/V3.0.2, `v3/**` | No exact V3.0.3 match |
+| `python-quality.yml` | main, V3.0.1/V3.0.2 and legacy V3.0.2 adapter branch | No |
+| `v3-affiliation-experiment-ci.yml` | push `v3/**`, V3.0.1 variants; PR main, V3.0.1, `v3/**` | No |
+| `v3-affiliation-scenario-ci.yml` | main | No exact V3.0.3 match |
+| `v3-collective-action-h0-ci.yml` | PR V3.0.1/main; push V3.0.1 | No |
+| `v3-engine-hybrid-prototype-ci.yml` | PR V3.0.1/V3.0.2/main; push historical V3.0.2 prototype branch | No |
+| `v3-fixed-step-abm-prototype-ci.yml` | PR V3.0.1/V3.0.2/main; push historical V3.0.2 prototype branch | No |
+| `v3-interaction-evidence-ci.yml` | push `v3/**`, V3.0.1 variants; PR main, V3.0.1, `v3/**` | No exact V3.0.3 match |
+| `v3-mason-event-scheduler-prototype-ci.yml` | PR V3.0.1/V3.0.2/main; push historical V3.0.2 prototype branch | No |
+| `v3-mesa-hybrid-abm-prototype-ci.yml` | PR V3.0.1/V3.0.2/main; push historical V3.0.2 prototype branch | No |
+| `v3-observation-measurement-ci.yml` | push `v3/**`, V3.0.1 variants; PR main, V3.0.1, `v3/**` | No exact V3.0.3 match |
+| `v3-python-prototype.yml` | push `v3/**`, V3.0.1 variants; PR main, V3.0.1, `v3/**` | No exact V3.0.3 match |
+| `v3-registry-event-adapters-ci.yml` | PR V3.0.1/V3.0.2/main; push historical V3.0.2 task branch | No |
+| `v3-relationship-episode-ci.yml` | push `v3/**`, V3.0.1 variants; PR main, V3.0.1, `v3/**` | No exact V3.0.3 match |
+| `v3-scheduler-common-harness-ci.yml` | PR V3.0.1/V3.0.2/main; push V3.0.2 and historical harness branch | No |
+| `v3-scheduler-comparative-benchmark-ci.yml` | PR V3.0.2/main; push V3.0.2 and historical benchmark branch | No |
+| `v2-benchmark.yml`, `v2_0_6-long-horizon-study.yml` | legacy work branches | Not V3 checks |
+| `v3-runner-startup-diagnostic.yml` | no simple branch filter in inspected header | Trigger type requires separate inspection |
+| `v3-simpy-process-des-prototype.yml` | file fetch returned 404 in this pass | Not assessed; path/content needs re-check |
+
+The glob `v3/**` does not match branch names beginning `v3.0.3`; it is not a substitute for an explicit `v3.0.3` or `v3.0.3-*` filter. The review branch name `v3.0.3-api-contract-review` also needs explicit coverage if its PR/push checks are expected to run.
+
+### 12.6 Branch protection and required checks
+
+GitHub branch metadata reports `protected=false` for `main`, `v3.0.3` and `v3.0.3-api-contract-review`; required status-check contexts are empty and enforcement is off. This is not treated as a blocker or as a request to purchase a higher GitHub plan. It does mean CI is not enforced by GitHub at merge time. The project must therefore retain the agreed owner-controlled PR process: do not open a PR until the applicable checks have actually run and the results, limitations and risks are reviewed; the owner makes the merge decision. Do not treat missing/skipped checks as passing.
