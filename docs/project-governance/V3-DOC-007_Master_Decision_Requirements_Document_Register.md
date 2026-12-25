@@ -3,9 +3,9 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.5 (repository architecture decision recorded)  
+**Version:** 0.39 (V3.0.2 integration branch and PR targets recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
-**Issue date:** 18 December 2026  
+**Issue date:** 22 December 2026  
 **Authority:** Project-level control document for V3  
 **Authoritative format:** Markdown
 
@@ -96,6 +96,8 @@ The eight numbered subject areas are retained as the planned document-control st
 | 06 Releases and Governance | Release gates, governance, change control, publication records | `V3/doc/06 Releases and Governance/` | Folder retained; substantive documents not verified |
 | 07 Research References | Bibliography, source library, annotated references | `V3/doc/07 Research References/` | Folder retained; substantive documents not verified |
 
+New API-06 controlled working documents are recorded in `V3/doc/02 Preparatory Design/` (relationship episode design note), `V3/doc/03 Architecture and Modules/` (API contract), and `V3/doc/05 Validation and Testing/` (test matrix). These are draft design/engineering artefacts, not accepted scientific relationship rules.
+
 The `V3/src/` directory is reserved for source code. Documentation must not be stored there.
 
 ## 8. Change-control procedure
@@ -146,9 +148,557 @@ The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, r
 
 | Version | Date | Change |
 |---|---|---|
+| 0.36 | 21 Dec 2026 | Adds draft API-01 contract and test matrix for H0, alongside the explicit-input baseline design; all remain proposals, with no implementation authorised. |
+| 0.35 | 21 Dec 2026 | Records the merged interest-group/collective-action research design (PR #48; issue #47 closed) and adds a draft H0 explicit-input baseline design; no schema, causal mechanism or implementation is approved. |
+| 0.34 | 21 Dec 2026 | Opens the interest-group and collective-action research-design workstream; adds a draft research design and records that no causal mechanism or institutional form is approved. |
+| 0.28 | 21 Dec 2026 | Adopts Python coding standards (PEP 8/20/257/484/526/585/604), adds Ruff configuration, development requirements and focused quality CI. Verification pending on branch v3.0.1-python-standards. |
+| 0.27 | 21 Dec 2026 | Adds API-06 explicit relationship episode ledger, draft contract/design note/test matrix and focused CI; 39 focused tests at 100% line/branch coverage and 390 repository tests passed. |
+| 0.16 | 21 Dec 2026 | Records six synthetic counterexamples, deterministic H1 confusion outcomes, and 55 Phase 1 tests (22 registry/diagnostics + 21 affiliation + 12 scenario); final CI pending on latest test/document head. 
+| 0.15 | 21 Dec 2026 | Adds six synthetic affiliation counterexamples, a deterministic scenario runner, focused CI, and AFF-SYN-001–010 matrix entries; verification pending. |
+| 0.14 | 21 Dec 2026 | Updates the V3 test matrix to 43 total Phase 1 tests (22 registry/diagnostics plus 21 affiliation); all three CI workflows passed on code head ede8a363db2759ff984bb804ed381646da589fde. |
+| 0.13 | 21 Dec 2026 | Records successful V3 registry CI, dedicated affiliation CI and repository Python CI on code head ede8a363db2759ff984bb804ed381646da589fde; 21 affiliation tests at 100% line/branch coverage; PR #41 remains draft/unmerged. |
+| 0.11 | 21 Dec 2026 | Adds the replaceable affiliation experiment harness, dedicated focused CI, and AFF test matrix; CI evidence pending on the resulting PR head. |
+| 0.10 | 21 Dec 2026 | Records successful V3 and repository Python CI runs on the latest PR head 37dcd7287de521c70c23528223e249181164e454; PR #41 remains draft and unmerged. |
+| 0.9 | 21 Dec 2026 | Adds the candidate group-affiliation mechanism hypotheses document to the controlled V3 research workstream; all candidate mechanisms remain unapproved. |
+| 0.8 | 21 Dec 2026 | Adds the API-01 applicability mapping, clarifies that resource accounting and seeded reproducibility are not applicable to the deterministic registry, and records registry-local membership episode IDs and event provenance. |
+| 0.7 | 21 Dec 2026 | Records the first successful V3 prototype validation checkpoint: 22 tests, 100% line and branch coverage for the prototype modules, compile checks, and successful deterministic example execution at the documented commit. |
+| 0.6 | 21 Dec 2026 | Records the Phase 1 group-foundation workstream, draft conceptual/lifecycle/API/test documents, and early Python prototype/diagnostics in draft PR #41. These are working proposals, not newly accepted scientific decisions. |
 | 0.5 | 18 Dec 2026 | Records confirmed project-wide repository architecture decision PROJ-REPO-001 and cross-reference to the authoritative standalone design document. |
 | 0.4 | 18 Dec 2026 | First Library-published controlled reconstruction. Establishes source-of-truth rules, confirmed requirements, document map, change-control and end-of-discussion publication gate. Prior v0.3 was an unpublished working draft and is not represented as approved. |
 
 ## 13. Git migration addendum — 20 December 2026
 
 The source document was originally maintained in the ChatGPT Library. Under the V2.0.7 documentation-governance decision, this Git copy is the canonical controlled version. The Library copy is retained as historical migration provenance and must not be independently edited. This addendum supersedes any earlier statement in this document that placed authoritative project records in the Library.
+
+
+## 14. V3 Phase 1 group-foundation workstream — 21 December 2026
+
+The next V3 workstream is the design and early implementation of social-group foundations. Its priority is to represent how affiliations persist and change independently of temporary parties, households, kinship and location. The conceptual model and lifecycle semantics remain working proposals pending user review.
+
+### 14.1 Controlled working documents
+
+| Document | Location | Status |
+|---|---|---|
+| V3 Phase 1 Group Foundations Workplan | docs/research-direction/V3_PHASE_1_GROUP_FOUNDATION_WORKPLAN_2026-12-21.md | Working plan |
+| Social Organisation Glossary and Boundary Specification | docs/research-direction/V3_SOCIAL_ORGANISATION_GLOSSARY_AND_BOUNDARIES_2026-12-21.md | Draft for review |
+| Conceptual Entity–Relationship Model | docs/research-direction/V3_CONCEPTUAL_ENTITY_RELATIONSHIP_MODEL_2026-12-21.md | Working proposal |
+| Group and Membership Lifecycle Rules | docs/research-direction/V3_GROUP_AND_MEMBERSHIP_LIFECYCLE_RULES_2026-12-21.md | Provisional operational proposal |
+| Group Registry API Contract 001 | docs/api-contracts/V3_GROUP_REGISTRY_API_CONTRACT_001.md | Draft API-01 contract |
+| Group Registry Test Matrix 001 | docs/testing/V3_GROUP_REGISTRY_TEST_MATRIX_001.md | Draft verification matrix |
+| Candidate Group-Affiliation Mechanism Hypotheses | docs/research-direction/V3_GROUP_AFFILIATION_MECHANISM_HYPOTHESES_2026-12-21.md | Research hypotheses only; no mechanism approved |
+| Affiliation Experiment Harness 001 | docs/research-direction/V3_AFFILIATION_EXPERIMENT_HARNESS_001.md | Experimental engineering probe; H1 unapproved |
+| Affiliation Experiment API-02 Contract 001 | docs/api-contracts/V3_AFFILIATION_EXPERIMENT_API_CONTRACT_001.md | Draft API contract; verification pending |
+| Synthetic Affiliation Counterexamples 001 | docs/research-direction/V3_SYNTHETIC_AFFILIATION_COUNTEREXAMPLES_001.md | Synthetic diagnostic suite; not empirical evidence |
+| Synthetic Affiliation Scenario API-03 Contract 001 | docs/api-contracts/V3_SYNTHETIC_AFFILIATION_SCENARIO_API_CONTRACT_001.md | Draft diagnostic API contract; CI pending |
+| Interest Groups and Collective Action Research Design 001 | docs/research-direction/V3_INTEREST_GROUPS_AND_COLLECTIVE_ACTION_RESEARCH_DESIGN_001.md | Draft research design; no causal mechanism approved |
+
+### 14.2 Early implementation probe
+
+The first executable vertical slice is an in-memory Python registry for individuals, persistent social groups, time-bounded group membership, temporary parties and party membership. A separate diagnostics module derives group-size histories, party composition/affiliation profiles and membership durations. Synthetic schedules test persistent community identity with changing parties, cross-group parties and participants without persistent group affiliation.
+
+Source and tests:
+- implementations/python/src/social_groups.py
+- implementations/python/src/social_group_diagnostics.py
+- implementations/python/tests/test_social_groups.py
+- implementations/python/tests/test_social_group_diagnostics.py
+
+The prototype is a design probe. It uses immutable records and stable membership-episode IDs carried by lifecycle events. It does not infer affiliation, implement fission/merger, or introduce demographic, ecological, reproductive, care, resource or inequality mechanisms. It does not change V2.0.6.
+
+### 14.3 Review and release status
+
+Draft PR #41 targets main. The conceptual schema, lifecycle rules, multiple-membership policy, and diagnostic interpretation remain subject to review. No new scientific decisions are marked CONFIRMED by this workstream. The decision ledger records the conceptual model and lifecycle as PROPOSED, simultaneous membership policy as UNRESOLVED, and automatic group inference/fission/merger as DEFERRED.
+
+CI/test execution evidence must be recorded against the exact commit reviewed; draft status and successful engineering tests do not constitute scientific validation or approval to merge.
+
+
+### 14.4 Engineering validation checkpoint — 21 December 2026
+
+At code commit 1110268df7203d1dd33d2f876958f744fe68fe5c (the latest tested code revision before subsequent documentation-only updates), the V3 Python Prototype CI workflow completed successfully:
+- 22 tests passed.
+- Both prototype modules achieved 100% line and branch coverage.
+- Source, tests and example compiled successfully.
+- The deterministic example probe executed successfully.
+
+This is engineering verification of the current data-layer prototype only. It is not scientific validation and does not make the draft entity model or lifecycle semantics accepted decisions. PR #41 remains a draft review item. The separate repository Python CI for the existing V2 modules is being monitored independently; V2.0.6 source and scientific rules remain unchanged.
+
+
+### 14.5 API-01 applicability and membership identity
+
+The draft contract now maps API-01 obligations explicitly. Input validation, outputs, state transitions, error behaviour and event recording are implemented and tested. Resource accounting and seeded reproducibility are marked not applicable because this deterministic registry has no resource transactions or RNG; any later addition must extend the contract and tests. Setup-time individual registration is not represented as a birth event.
+
+Group-membership and party-membership episodes have separate monotonic integer IDs within a registry instance. Join/leave events retain those IDs, and diagnostics preserve the episode identity and observation interval. These are registry-local IDs; globally persistent identity across saved runs remains a later persistence design question.
+
+
+### 14.6 Latest PR-head verification — 21 December 2026
+
+The latest draft PR head at this checkpoint is 37dcd7287de521c70c23528223e249181164e454. Both workflows completed successfully on that exact head:
+- V3 Python Prototype CI run 50721905305 — success.
+- Repository Python CI run 50721905336 — success, including the existing V2 Python suite.
+
+The latest completed V3 code validation remains code revision 1110268df7203d1dd33d2f876958f744fe68fe5c: 22 tests passed, 100% line and branch coverage for the two prototype modules, compilation passed, and the deterministic example ran successfully. The intervening commits to the verified PR head are documentation/register changes.
+
+PR #41 remains open, draft, mergeable and unmerged. These checks verify the current engineering prototype and repository regression gate; they do not approve the scientific proposals or constitute empirical validation.
+
+
+### 14.7 Replaceable affiliation experiment harness — 21 December 2026
+
+A second early implementation increment adds an independent dyadic evidence ledger and replaceable policy interface:
+- implementations/python/src/social_affiliation_experiments.py
+- implementations/python/tests/test_social_affiliation_experiments.py
+- docs/research-direction/V3_AFFILIATION_EXPERIMENT_HARNESS_001.md
+
+Encounter opportunities and observed association (including observed non-association) are represented separately. H0 is a neutral explicit-membership baseline. H1 is a deliberately simple recurrent-association screening candidate using association observations divided by recorded opportunities, subject to a minimum opportunity count and configurable threshold. The same evidence can be assessed by multiple policies.
+
+The harness does not infer persistent group membership or mutate the registry. H1 is not a probability of affiliation, validated social-tie measure, or accepted scientific mechanism. Its limitations include sampling effort, repeated observations per opportunity, temporal decay, missingness, directedness, interaction quality, spatial exposure and uncertainty. These issues are documented for subsequent research.
+
+A dedicated V3 Affiliation Experiment CI workflow runs its focused tests, enforces 100% line and branch coverage for the new module, and compiles source/tests. The expanded test matrix records AFF-UT-001 through AFF-UT-014 and AFF-SCI-001 through AFF-SCI-003. CI evidence must be attached to the exact resulting PR head before this increment is described as verified.
+
+
+### 14.8 API-02 and evidence-quality refinements — 21 December 2026
+
+The affiliation experiment module now has a separate API-02 contract at docs/api-contracts/V3_AFFILIATION_EXPERIMENT_API_CONTRACT_001.md. It specifies public records and operations, validation, deterministic outputs, failure behaviour, API-01 applicability and explicit scientific exclusions.
+
+Evidence cardinality is constrained: at most one opportunity and one association observation per canonical dyad per tick. An opportunity with no observation remains missing data; it is not treated as a negative association. An explicit false observation is retained as a negative. Invalid policy threshold types raise ValueError. The test matrix now includes AFF-UT-001 through AFF-UT-017 and AFF-SCI-001 through AFF-SCI-003.
+
+A local isolated test run against the current module/test content completed 21 tests with 100% line and branch coverage. The GitHub V3 registry workflow passed on the code head; the dedicated affiliation CI and repository Python regression CI were still running at the time of this register update. Final status must be refreshed against the completed workflow runs.
+
+
+### 14.9 Completed engineering verification — 21 December 2026
+
+All three GitHub Actions workflows completed successfully against code head ede8a363db2759ff984bb804ed381646da589fde:
+- V3 Python Prototype CI run 50723161731 — success.
+- V3 Affiliation Experiment CI run 50723161729 — success.
+- Repository Python CI run 50723161736 — success, including the existing repository Python regression suite.
+
+The isolated focused affiliation test run also completed 21 tests with 100% line and branch coverage for social_affiliation_experiments.py. The complete Phase 1 suite now contains 43 tests: 22 registry/diagnostics tests and 21 affiliation-experiment tests. The dedicated CI enforces that same coverage threshold and compiles the module/tests. The V3 registry workflow passed its tests, compilation and deterministic example. The code verified by these workflows is unchanged by subsequent documentation-only commits.
+
+PR #41 remains open, draft, mergeable and unmerged. Engineering checks are green; this does not approve the scientific H1 mechanism or the draft group model. The conceptual and scientific decisions remain subject to review.
+
+ 
+### 14.10 Synthetic affiliation counterexamples — 21 December 2026
+
+Added a deterministic scenario runner and six stipulated counterexamples covering frequent incidental association, rare cooperation, kinship without affiliation, strong non-kin relationship, fission-fusion party switching, and sparse social ties. The runner compares H1's dyadic association screen with separately stipulated scenario conditions; it does not feed context labels into H1 and does not change group membership.
+
+The counterexamples intentionally expose likely false-positive and false-negative cases under the current association-only rule. They are software/scientific diagnostics, not empirical data or evidence about any particular species. A dedicated CI workflow enforces 100% line and branch coverage for the scenario runner. AFF-SYN-001–010 are added to the test matrix. Verification is pending against the resulting code head.
+
+ 
+### 14.11 H1 counterexample results and test inventory — 21 December 2026
+
+The scenario runner produces six deterministic diagnostics under the default H1 threshold: two false positives (frequent incidental association; kinship without persistent affiliation), one agreement (strong non-kin relationship), and three false negatives (rare cooperation; fission-fusion party switching; sparse meaningful tie). These outcomes demonstrate that the current association-only screen is too narrow to stand in for persistent affiliation. They do not establish empirical prevalence or validate alternative mechanisms.
+
+The test matrix now inventories 55 Phase 1 tests: 22 group-registry/diagnostics, 21 affiliation-evidence, and 12 synthetic-counterexample tests. The scenario runner has a dedicated 100% line/branch coverage gate. Latest CI must be checked against the final code head after the test-name clarification and documentation updates.
+
+
+### 14.12 API-03 scenario-runner contract — 21 December 2026
+
+Added docs/api-contracts/V3_SYNTHETIC_AFFILIATION_SCENARIO_API_CONTRACT_001.md to satisfy API-01 documentation expectations for the public scenario catalogue and runner. The contract specifies immutable scenario/result records, deterministic order, stipulated scenario semantics, optional policy handling, no external state mutation, API-01 applicability and scientific limitations. AFF-SYN-011 is added as the contract conformance gate. CI is pending on the latest branch head.
+
+
+### 14.13 Counterexample scope clarification — 21 December 2026
+
+The fission-fusion and sparse-network scenarios are explicitly documented as dyadic proxies. They do not yet simulate multiple individuals, party rosters, group membership intervals, network density or switching events. A separate multi-individual network fixture remains future work. This prevents the scenario labels from overstating what the current code represents.
+
+
+### 14.14 Completed synthetic counterexample verification — 21 December 2026
+
+All four GitHub Actions workflows passed against source/test head ac02bd4ad5474b263d6430dc4b751c926dcb5bd8:
+- V3 Python Prototype CI run 50723959447 — success.
+- V3 Affiliation Experiment CI run 50723959376 — success.
+- V3 Affiliation Scenario CI run 50723959399 — success; 12 tests passed, 100% line and branch coverage, compilation passed.
+- Repository Python CI run 50723959386 — success, including repository regression tests.
+
+The verified Phase 1 test inventory is 55 tests: 22 registry/diagnostics, 21 affiliation-evidence, and 12 synthetic counterexample tests. The latest PR head is later than the verified code head only because of documentation/register/PR-description changes; source and tests are unchanged. The fission-fusion and sparse-network cases are explicitly labelled dyadic proxies, not full structural simulations. No empirical validation is claimed.
+
+
+### 14.15 Phase 2 multi-individual network and party workplan — 21 December 2026
+
+Added `docs/research-direction/V3_PHASE_2_MULTI_INDIVIDUAL_NETWORK_WORKPLAN_001.md` on branch `v3/phase-2-multi-individual-network-design` (draft PR #42, stacked on Phase 1 PR #41). The workplan defines five multi-individual synthetic archetypes: persistent community with changing parties; sparse party participation and time alone; cross-group and outsider party participation; persistent affiliation with rare party overlap; and repeated party co-participation without persistent group membership.
+
+The document specifies event semantics, candidate descriptive diagnostics, API/test/CI expectations, review gates and interpretation safeguards. An initial executable slice is committed: five deterministic multi-individual group/party schedule fixtures, party-size/presence/roster-turnover diagnostics, API-04, expanded test-matrix rows and an updated V3 prototype CI workflow. The focused workflow passed on code/test head `00d0b34f4047cfbc8847304fdadac4785df70020` (push run `50725157706`; PR run `50725164869`); subsequent head `dca3e8d7a3cb4fd3f121a49ac74764f7dde7c68f` contains documentation/register changes only. The workflow enforces 100% line and branch coverage across the four registry/diagnostic/fixture modules. This is a party-schedule slice, not a general social-tie network or empirical/scientific affiliation mechanism. Phase 1 PR #41 remains draft/unmerged; PR #42 is also draft/unmerged and depends on it. V2.0.6 remains unchanged.
+
+
+## 14.16 Typed interaction evidence — 21 December 2026
+
+Added API-05, a deterministic append-only dyadic interaction evidence ledger, design note, test matrix and dedicated CI workflow on the Phase 2 branch. The ledger records complete/partial observation windows and directed events in five separate codebook categories: cooperation, care, conflict, avoidance and neutral association. It preserves event direction while supporting descriptive undirected pair/type counts.
+
+**Interpretation limits:** missing windows, partial windows and complete windows without coded events are distinct. A complete empty window means only that no event in the current codebook was recorded during that observation window. It does not mean no relationship exists. Events do not create or modify social groups, memberships or parties. No tie-strength score, affiliation inference, species calibration, causal mechanism, sampling-effort correction or observer-reliability model is accepted.
+
+Focused CI passed on commit `866a732128ad5126979896482729454312ff98f6`: run `50726138023`, 32 tests passed, 100% line and branch coverage (80 statements, 20 branches), and source/test compilation passed. PR #41 was merged into `v3.0.1` by merge commit `5f43dd9b720c95d400634b119f6f005283f53b0f`; PR #42 was merged into `v3.0.1` by merge commit `e23db1893802dd10e1db149d4793aae5ef8e2a26`. V2.0.6 is unchanged.
+
+
+**Phase 2 schedule verification:** V3 Python Prototype CI passed on code/test commit `866a732128ad5126979896482729454312ff98f6` (run `50726145769`): 44 tests passed, 100% line coverage (360 statements) and 100% branch coverage (110 branches) across the four registry/diagnostic/schedule modules; compilation and deterministic example passed.
+
+**API-05 verification:** V3 Interaction Evidence CI passed on the same code/test commit (run `50726138023`): 32 tests passed, 100% line coverage (80 statements) and 100% branch coverage (20 branches); compilation passed. Commit `88b69a0e2707cac2be3205539e99c9910bf9db24` records the API-05 result; this register update records the Phase 2 schedule result. These are focused module-level checks, not a repository-wide regression run.
+
+
+## 14.17 Missing-observation semantics in affiliation evidence — 21 December 2026
+
+GitHub Issue #43 was implemented on development branch `v3.0.1-issue-43-observation-denominator`, based on integration head `e23db1893802dd10e1db149d4793aae5ef8e2a26`. The implementation separates total encounter opportunities, explicit observation count, positive association count, association rate and observation coverage. Association rate is calculated only over explicit observations; zero observations yield an undefined rate (`None`) and zero coverage. The H1 screening policy requires the configured minimum number of observed opportunities, not merely recorded opportunities. Missing observations therefore cannot be interpreted as negative evidence or satisfy the evidence threshold.
+
+Updated API-02, the affiliation test matrix, the focused affiliation workflow and Python CI branch triggers. Added tests for mixed positive/negative/missing observations, zero observations, insufficient observed sample size and below-threshold association. Focused V3 Affiliation Experiment CI passed on development commit `d1968d922adc23b8a074089749f231e2b661bd79` (run `50742419317`), including the 100% line/branch coverage gate and compilation. Repository Python CI passed on the same commit (run `50742419381`). The development branch was merged into `v3.0.1` by two-parent merge commit `6fa40a8305921c5694cdaea2693f0c3ddbca044c`. Both post-merge checks passed: focused affiliation CI run `50742627528` and repository Python CI run `50742627463`. H1 remains an experimental screening hypothesis, not an empirically validated affiliation mechanism. V2.0.6 remains unchanged.
+
+## 14.18 Lightweight priority issue-handling policy — 21 December 2026
+
+The user confirmed a lightweight issue process appropriate to a single-developer project:
+
+- Raise a GitHub issue when a substantive scientific, conceptual, methodological or other correctness defect is discovered, including defects that existing automated tests do not detect or cause tests to fail. Passing tests are not evidence that the model is scientifically correct.
+- Such issues form a priority defect queue and preempt starting the next planned development task. Do not continue with the next task while a known priority issue remains unresolved.
+- Address an issue promptly on a dedicated development branch created from the current integration branch (`v3.0.1`). Implement the correction, add or amend tests and documentation as appropriate, merge the latest integration branch into the issue branch if it has moved, and run relevant tests.
+- Merge and push the verified issue branch directly into `v3.0.1` using the lightweight branch workflow. Do not create a task PR merely to process the issue.
+- Resume the planned development sequence after the priority issue is resolved and integrated.
+- Keep this process deliberately simple while there is one developer. Before opening the project to a wider development audience, review and upgrade the issue-management process (including triage, ownership, review and release controls as appropriate).
+
+Issue #43 is the worked example: a scientific/methodological missing-observation denominator defect was tracked despite not being adequately caught by the prior tests, corrected on a dedicated branch, and merged into `v3.0.1` with focused and repository-wide CI passing. This policy supplements the lightweight Git workflow clarification; it does not alter the final phase-level PR from `v3.0.1` to `main`.
+
+
+## 14.19 Explicit relationship episode ledger — 21 December 2026
+
+Added API-06 as a representational data-layer prototype. The new `social_relationship_episodes.py` module stores externally supplied relationship assertions as immutable, evidence-referenced, half-open time-bounded episodes. It distinguishes directed from undirected identities, preserves start/end audit events, permits different relationship types to coexist, and prevents concurrent episodes with the same identity. It does not infer relationships from interactions, party co-presence, kinship or group membership, and it does not assign a universal valence or strength.
+
+Added API-06 contract, design note, test matrix and a dedicated GitHub Actions workflow. The first full-repository run exposed two incorrect test expectations concerning immutable episode snapshots and half-open intervals; both tests were corrected before integration. The corrected focused workflow passed on commit `32e939d7928fb7c044a104b3153b9301df7c116d` (run `50745505937`): 39 tests passed, 100% line coverage (101 statements) and 100% branch coverage (24 branches), with compilation passing. Repository Python CI passed on the same commit (run `50745505753`): 390 tests passed, existing 100% line/branch coverage gates passed, and compilation passed.
+
+The work remains a proposed engineering representation, not an accepted scientific relationship model. Evidence reliability, uncertainty, disagreement, sampling effort, observer effects, interval uncertainty and relationship-type ontology remain open research/design questions. Property-based and cross-module integration testing remain subsequent gates. V2.0.6 remains unchanged.
+
+
+## 14.20 Observation measurement evidence — 21 December 2026
+
+Added API-07 as an experimental measurement/provenance layer in `social_observation_evidence.py`. Each immutable report retains a canonical dyad, construct, explicit present/absent/unknown status, observer, method, protocol, half-open sampling window, source reference, optional effort value/unit, and optional event-time uncertainty interval.
+
+The module surfaces conflicting present/absent reports for matching dyad/construct/protocol/method/window keys and reports pairwise agreement/disagreement counts across distinct observers. Unknown reports are excluded from positive/negative comparison. It does not calculate observer reliability coefficients, rank observers, adjudicate disagreement, normalise effort, infer relationships, or convert interaction records into relationship episodes. Event-time uncertainty is an interval, not a probability distribution.
+
+The implementation is an early measurement-quality slice. Property-based and cross-module integration rows are specified in the test matrix but are not claimed as implemented. Focused CI will be used to verify the executable unit/API tests and full line/branch coverage before integration. The API contract and test matrix explicitly mark scientific calibration and empirical validity as outstanding.
+
+
+## 14.21 Python coding standards — 21 December 2026
+
+The user explicitly approved adoption and implementation of the Python coding standards. The adopted baseline is PEP 8 style, PEP 20 design philosophy, PEP 257 docstrings, PEP 484/526 annotations, and modern PEP 585/604 typing syntax, targeting Python 3.13.
+
+Controlled implementation artefacts:
+
+| Artefact | Repository path | Status |
+|---|---|---|
+| Python Coding Standards | docs/engineering/PYTHON_CODING_STANDARDS.md | Adopted; scope and workflow documented |
+| Ruff configuration | pyproject.toml | Added; Python 3.13 target, 88-character line length, E4/E7/E9/F/I rules, formatter settings and explicit legacy exclusion |
+| Development requirements | implementations/python/requirements-dev.txt | Added; Ruff pinned separately from runtime requirements |
+| Python Code Quality workflow | .github/workflows/python-quality.yml | Added; checks an explicit allow-list of V3 modules and tests |
+
+The first CI run exposed import-order issues and unused assignments. The first correction then widened the Ruff invocation to entire shared source/test directories, causing a second run to report 89 findings, predominantly in V2-specific code and tests. This was an incorrect scope expansion, not a reason to modify frozen V2 material.
+
+The corrected policy is an explicit allow-list of current V3 modules and their associated V3 tests. V2 source, V2 runners, and V2 regression/validation tests are excluded. Any new V3 Python module or test must be added to the allow-list in the same change. The allow-list currently covers the group registry, group diagnostics/scenarios, affiliation, interaction evidence, observation evidence and relationship episode code/tests.
+
+The V3 group-registry test import-order and formatting findings are corrected. Ruff lint and changed-file formatting passed on branch commit `225117b7a98680923ced2e626b0bb75cf68bcd5b` (Python Code Quality run `50754346650`). Full Python CI passed on the same commit (run `50754346627`), including the repository test suite, compilation and existing coverage gates. The formatter checks only changed V3 Python files; the lint workflow continues to use the explicit V3 allow-list. The coding-standard implementation was integrated into `v3.0.1` by merge commit `6499e62f4fc28f24d3fbc88c629dfd2f37f27b0c`. On the merged commit, Python Code Quality passed (run `50754615347`), repository-wide Python CI passed (run `50754615253`), and V3 Python Prototype CI passed (run `50754615294`). This engineering-governance change does not alter scientific model rules or runtime behaviour. V1/V2 source and scientific baselines remain unchanged.
+
+This is an engineering-governance change only; it does not alter scientific model rules or runtime behaviour. V1/V2 source and scientific baselines remain unchanged.
+
+## 15. Interest groups and collective action — 21 December 2026
+
+The next V3 research-design workstream examines how actors organise around shared or overlapping stakes and undertake collective action. This is distinct from the existing persistent social-community and temporary-party registry. Interest groups, coalitions and collective-action episodes are not to be represented by overloading community membership records.
+
+The working design is `docs/research-direction/V3_INTEREST_GROUPS_AND_COLLECTIVE_ACTION_RESEARCH_DESIGN_001.md`; its design PR #48 was merged into `v3.0.1` at `da18e2e3a636724baf7ba06e58df05e0adf026a8`, and tracking issue #47 is closed. It defines candidate concepts, competing hypotheses, process stages, diagnostics, synthetic counterexamples, experimental comparisons and unresolved design questions. It remains a draft: no causal mechanism, institutional form, leadership arrangement, hierarchy or enforcement system is approved or authorised for implementation.
+
+The user has approved this as the next V3 development priority. Approval of the research workstream does not constitute approval of any specific mechanism. The next gate is review of entity boundaries and the explicit-input baseline (H0), followed by API-01 contracts and tests before any endogenous mechanism is implemented.
+
+## 16. Explicit-input collective-action baseline (H0) — 21 December 2026
+
+The interest-group and collective-action research design was integrated into `v3.0.1` by PR #48, merge commit `da18e2e3a636724baf7ba06e58df05e0adf026a8`. The associated tracking issue #47 is closed. This completes the design-documentation increment; it does not approve any candidate causal mechanism.
+
+The next design increment is the explicit-input H0 control representation, documented in `docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md`. H0 supplies organisation, claims, episodes, participation, commitments, contributions, coordination events and outcomes as scenario inputs. It does not infer group formation, mobilisation, participation, leadership, enforcement or success.
+
+The H0 design, API contract and test matrix were reviewed and merged by the user in PR #49 (merge commit `b73fc0b1bdcf5e1f75ff106ff85188f1733de50d`). They now authorise implementation of the explicit-input H0 representation only. They do not authorise endogenous mechanisms or institutional/behavioural rules. A first deterministic Python implementation is under review in draft PR #50; its operational conventions and incomplete contract obligations are recorded in `docs/testing/V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md`.
+
+### 16.1 Controlled working document
+
+| Document | Repository path | Status |
+|---|---|---|
+| Explicit-Input Collective-Action Baseline H0 Design 001 | docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md | Accepted H0 representation baseline for deterministic implementation; no endogenous mechanism approved |
+| Collective-Action H0 API Contract 001 | docs/api-contracts/V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md | Accepted implementation baseline; unresolved operational conventions remain documented |
+| Collective-Action H0 Test Matrix 001 | docs/testing/V3_COLLECTIVE_ACTION_H0_TEST_MATRIX_001.md | Accepted verification baseline; implementation and verification in progress |
+
+| Collective-Action H0 Implementation Status 001 | docs/testing/V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md | Tracks implementation scope, operational choices, verification evidence and outstanding obligations |
+
+### 16.2 Initial deterministic implementation — PR #50
+
+Draft PR #50, [Implement deterministic explicit-input collective-action H0](https://github.com/andy-sizer/social_dynamics_simulation/pull/50), is open against `v3.0.1` on branch `v3.0.1-collective-action-h0-implementation`. It adds the Python H0 data layer, immutable input records, validation, canonical ledger construction, descriptive summaries, focused tests and a dedicated CI workflow.
+
+The implementation is deliberately a data representation only. It does not infer group formation, mobilisation, participation, coordination, leadership, enforcement or success; it does not create a resource pool or modify existing registries or V1/V2 state. The exact implementation choices and known incomplete test-matrix obligations are documented in `docs/testing/V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md`.
+
+PR #50 remains a draft. CI must be reviewed on the final head commit before merge. Do not treat a successful focused test suite as completion of the full test matrix or as scientific validation.
+
+
+### 16.3 Branch synchronization — PR #51 — 22 December 2026
+
+PR #51, [Sync v3.0.1 into H0 implementation branch](https://github.com/andy-sizer/social_dynamics_simulation/pull/51), has been merged into `v3.0.1-collective-action-h0-implementation` using merge commit `32625e71fc6fe00221395d1d395684f36fef4da9`. The feature branch now contains the current `v3.0.1` integration tip and is reported as 104 commits ahead, zero behind.
+
+PR #50 remains open and in draft against `v3.0.1`; it has not been merged. Its head is the PR #51 merge commit. Ruff, repository Python CI and H0 CI were running on that exact head at the time of this update. Promotion remains gated on those results and review of the documented incomplete H0 acceptance obligations. PR #51 completes only branch synchronization; it does not constitute acceptance of the H0 implementation.
+
+
+**Verification refresh, 22 December 2026:** the exact documentation head `105841284413a28a37be066b6a1f800db41fa8a6` passed Ruff (run `50894691613`), H0 CI (run `50894691616`, 75 tests and 95.35% line/branch coverage) and repository Python CI (run `50894691684`, 497 tests and 100% line/branch coverage for the selected V2.0.5 modules). The current branch comparison after three follow-on documentation commits is 104 commits ahead and zero behind `v3.0.1`. PR #50 remains draft and unmerged.
+
+### 16.4 Scientific findings, conclusions and limitations — 22 December 2026
+
+A draft scientific close-out assessment has been added:
+
+| Document | Repository path | Status |
+|---|---|---|
+| V3.0.1 Scientific Findings, Conclusions and Limitations 001 | docs/release/V3_0_1_SCIENTIFIC_FINDINGS_CONCLUSIONS_LIMITATIONS_001.md | Draft; user review and acceptance required before release closure |
+
+The document distinguishes representational findings from causal or empirical findings. It concludes that H0 establishes a deterministic explicit-input baseline capable of preserving specified distinctions among interest-group membership, participation, commitments, contributions, outcomes and distribution. It does not explain group emergence or collective-action behaviour and does not validate a social-science theory.
+
+The draft uses the exact current PR #50 head `63ba8c5b3d2eeb7fa199e715fce79939cbae688d` and records all three passing workflows, the 75-test H0 result, 95.35% H0 line/branch coverage, 497 repository tests, and the latest data-layer benchmark. Coverage scope and benchmark limitations are stated explicitly.
+
+The H0 implementation-status document has been refreshed with the same evidence and a list of acceptance dispositions still required. No unresolved convention is marked as an accepted scientific rule. PR #50 remains draft and unmerged. The user retains final authority over release completion and tagging.
+
+
+### 16.5 Final H0 verification refresh — 22 December 2026
+
+The latest PR #50 head at this register update is `070a1b284ef488e8f85f56e4ec65bfa82f387df5`. All three workflows passed: H0 CI run `50964697594` (75 tests; 95.35% line/branch coverage), Python Code Quality run `50964697440`, and repository Python CI run `50964697439` (497 tests in 28.09 seconds; 100% line/branch coverage for explicitly selected V2.0.5 modules). The scientific conclusion draft and this register's close-out references are present. PR #50 remains draft and unmerged; the user retains release completion and tagging authority.
+
+
+### 16.6 Synthetic-scenario assertion audit and final CI — 22 December 2026
+
+The H0 test-matrix document now records completion of a code-level audit of all twelve stipulated synthetic scenario mappings. Two weak assertions were strengthened: H0-SYN-005 now validates the built ledger, and H0-SYN-009/H0-SYN-012 now verify that conflicting actor positions are preserved. The remaining ten scenario mappings were reviewed against their focused test functions. This is representational software verification, not empirical validation.
+
+The strengthened test code on head `ad2e5723b46ef33907f757df1db78626cd96c56c` passed H0 CI (75 tests; 95.35% line/branch coverage), Python Code Quality, and repository Python CI (497 tests; 100% line/branch coverage for explicitly selected V2.0.5 modules). Broader property-based and integration limitations and unresolved H0 semantics remain open. PR #50 remains draft and unmerged.
+
+
+### 16.7 Approved V3.0.1 boundary and refreshed close-out evidence — 22 December 2026
+
+The user has approved V3.0.1 as a bounded representational release, not an explanatory model release. The authoritative decision is recorded as V3-REL-BOUNDARY-001 in V3-DEC-REG-001.
+
+The scientific close-out assessment, H0 implementation status, test matrix and API contract have been refreshed. They now:
+- record the latest PR #50 head and exact passing CI evidence;
+- record completion of the code-level assertion audit for all twelve stipulated synthetic scenarios;
+- describe the targeted property-based test families and four-registry integration isolation test without claiming exhaustive coverage;
+- explicitly defer episode status/event transition semantics and quantitative commitment-to-delivery reconciliation;
+- retain positive-duration intervals and episode-end terminal records as implementation conventions only, not universal scientific rules;
+- distinguish the bounded H0 representational contribution from empirical or causal validation.
+
+Latest PR #50 head at this update: `94d8b339f51cc3fd50e30aa801992d8a6c047c3e`. H0 CI run `50966228491` passed 75 tests with 95.35% line/branch coverage; Python Code Quality run `50966228518` passed; repository Python CI run `50966228669` passed 497 tests. The repository's 100% coverage gate applies to explicitly selected V2.0.5 modules, not the whole repository.
+
+PR #50 remains open, draft and unmerged. The feature branch is 124 commits ahead and zero behind `v3.0.1` at the latest comparison. Final integration-branch CI and frozen V1/V2 baseline checks remain required after merge. No tag has been created; the user retains merge and release/tagging authority.
+
+
+### 16.8 H0 implementation integrated — 22 December 2026
+
+PR #50 was merged into `v3.0.1` at `c2ee77f9e0738abad7cb8887fda41b444bea5bfd`. The deterministic explicit-input H0 implementation and its design/API/test/implementation documentation are now integrated. This is not release closure.
+
+H0 CI and Python Code Quality passed on the merge commit. Repository Python CI was running at this update. The scientific conclusion remains draft pending user review; final integration CI and frozen V1/V2 baseline checks remain required. No V3.0.1 tag or release has been created.
+
+
+## Final post-merge verification and baseline scope — 22 December 2026
+
+PR #50 merge commit `c2ee77f9e0738abad7cb8887fda41b444bea5bfd` passed all post-merge checks:
+- H0 CI run `50971318475`: 75 tests passed; 95.35% line/branch coverage; benchmark and compilation passed.
+- Python Code Quality / Ruff run `50971318466`: passed.
+- Repository Python CI run `50971318869`: 497 tests passed in 48.66 seconds; compilation and coverage-artifact upload passed; explicitly selected V2.0.5 modules retained 100% line and branch coverage. The known pre-import coverage warning remains; this is not whole-repository coverage.
+
+The PR diff contains no V1 or V2 model-source changes. The repository Python CI provides V2 regression evidence as stated above. V1 source preservation is established by the changed-file comparison; this should not be described as an independent V1 test run.
+
+The latest integration documentation head `659d799f5abd4bcfe7d7a5c063ccc5dd72af1093` also passed H0 CI run `50971546919` (75 tests; 95.35% line/branch coverage; lint, formatting, benchmark and compilation passed).
+
+PR #50 is merged. V3.0.1 is not yet declared closed: the scientific conclusion remains draft pending user review, and the final release-record review remains. No V3.0.1 tag or release has been created; the user retains tagging and publication authority.
+
+
+## 16.9 Multi-level, multi-timescale architecture — approved V3.0.2 requirement — 22 December 2026
+
+The user has approved **V3-ARCH-TIME-001** as an architectural requirement and included it in V3.0.2 scope. The authoritative decision is recorded in V3-DEC-REG-001.
+
+The architecture must treat the following as independent dimensions:
+
+1. **Organisational levels:** individuals, relationships, groups, communities, populations and wider social systems, with explicit and justified links among levels.
+2. **Temporal processes:** interactions, individual life histories, relationship and group persistence, demographic change, cultural transmission, environmental change and longer-run social transformation. Each process must have an appropriate temporal representation; no organisational level is assigned one universal time unit or update frequency.
+
+The design must explicitly specify process time units and temporal resolution, event timing and ordering, update schedules, cross-level coupling, aggregation/disaggregation, persistence across time, and how observations are recorded when processes operate at different rates. It must examine synchronisation, aliasing, missed or duplicated events, boundary effects, causal ordering, reproducibility and computational cost.
+
+Fixed-step, event-driven and hybrid advancement are candidates for comparative evaluation. No one approach is selected by this requirement. Any optimisation that skips or batches updates must demonstrate that it does not materially change outcomes for the processes concerned, or quantify and disclose the approximation.
+
+### Approved V3.0.2 research and design agenda
+
+Before committing to a detailed implementation, conduct a focused comparative review of relevant precedents, including:
+
+- Mathieu, Morvan and Picault (2018), “Multi-level agent-based simulations: Four design patterns” — explicit coupling between organisational levels and design patterns.
+- Brugière, Nguyen-Ngoc and Drogoul (2022), “Handling multiple levels in agent-based models of complex socio-environmental systems: A comprehensive review” — terminology, coupling approaches and limitations.
+- Sun et al. (2026), “Multi-level agent-based modelling of social-ecological systems: Bridging the gap between the micro and macro levels” — intermediate levels and micro–macro linkage.
+- Silverman et al. (2013), “When Demography Met Social Simulation: A Tale of Two Modelling Approaches” — demographic and behavioural integration across individuals, households and populations.
+- Fogarty, Creanza and Feldman (2013), “The role of cultural transmission in human demographic change: an age-structured model” — age structure and cultural/demographic feedback.
+- ArchMatNet and relevant Paleolithic cultural-transmission/local-extinction models — spatial groups, camps, mobility, social networks, innovation, learning, exchange and archaeological-scale outputs.
+- Nguyen, Howick and Megiddo (2024), “A framework for conceptualising hybrid system dynamics and agent-based simulation models” — hybrid simulation concepts and coupling.
+- The social-protocell hypothesis simulation and the 2025 Neolithic expansion model — examples to assess reproductive/demographic, cultural, spatial and generational temporal treatment.
+
+For each selected study, record: model purpose and domain; organisational levels and entities; temporal units and advancement mechanism; event scheduling and update order; cross-level coupling; demography and overlapping generations; cultural transmission and persistence; environmental feedback; spatial/mobility treatment; outputs and archaeological observables; uncertainty and validation; scaling/performance; assumptions and limitations; and what is conceptually reusable or inappropriate for SDS. Distinguish design precedent from empirical support and from a mechanism approved for SDS.
+
+The review should compare at least fixed-step, event-driven and hybrid strategies, including conditions under which each is valid, sources of temporal artefact, reproducibility implications and performance trade-offs. Recommend a design only after the comparison.
+
+### Scope boundaries
+
+This requirement does not approve replaying a particular 65,000-year history, nor any specific starting date, calibration target or historical trajectory. It does not approve births, mortality, migration, reproductive strategies, gender roles, language, trade, warfare, institutions, cultural-learning rules or other substantive mechanisms merely because they appear in precedent models. Each mechanism remains subject to its own evidence review, operational definition and explicit approval. The multi-level/multi-timescale architecture is a structural requirement, not a causal theory.
+
+### Expected V3.0.2 outputs
+
+1. Annotated comparative literature matrix and evidence/reference register.
+2. Organisational-level and cross-level coupling specification.
+3. Temporal-process inventory with units, resolutions, event types, update rules and persistence semantics.
+4. Comparative time-advancement assessment and justified recommendation.
+5. Architecture diagrams and interface/data-flow specification.
+6. Reproducibility, validation, temporal-resolution sensitivity and performance test plan.
+7. Explicit list of unresolved choices and mechanisms requiring separate approval.
+
+**Status:** Approved requirement and V3.0.2 scope item. Detailed architecture and implementation remain pending comparative review and subsequent design approval.
+
+### Change history
+
+| Date | Change | Status |
+|---|---|---|
+| 22 Dec 2026 | Adds V3-ARCH-TIME-001 and the approved V3.0.2 multi-level/multi-timescale architecture requirement, literature-review agenda, scope boundaries and expected outputs. | CONFIRMED |
+
+
+## 16.10 Initial comparative review — V3.0.2 multi-level and multi-timescale architecture — 23 December 2026
+
+The initial literature comparison and time-advancement assessment are recorded in `docs/architecture/V3_0_2_MULTILEVEL_MULTITIMESCALE_COMPARATIVE_REVIEW_001.md` (V3-ARCH-REVIEW-001).
+
+The review covers multi-level ABM design patterns and reviews; demographic ABM; age-structured cultural transmission; ArchMatNet; Paleolithic local-extinction/cultural-diversity modelling; hybrid simulation conceptualisation; the social-protocell hypothesis simulation; and Neolithic expansion examples using generation-based and annual/overlapping-generation time.
+
+The report compares fixed-step, event-driven and hybrid time advancement, and distinguishes process time, scheduler time and observation time. It deliberately selects no scheduler and approves no substantive social mechanism. A hybrid scheduler is identified only as a candidate for further deliberation; fixed-step and event-driven approaches remain open.
+
+**Status:** Research steps 1 and 2 completed at an initial comparative level. User deliberation is the next gate. Detailed architecture, scheduler selection and implementation remain pending.
+
+
+## 16.11 Time-advancement implementation comparison — 23 December 2026
+
+The implementation-pattern comparison is recorded in `docs/architecture/V3_0_2_TIME_ADVANCEMENT_IMPLEMENTATION_COMPARISON_001.md` (V3-ARCH-IMPL-REVIEW-001).
+
+The study examines:
+- Mesa's Python ABM model-step/event-queue combination, including priorities, cancellation, event chaining and its own tick-versus-event benchmark;
+- AnyLogic's engine-level time-step/event-step processing and synchronous/asynchronous/mixed agent execution;
+- MASON's recurring and one-off event queue, explicit event ordering and warning about unstable equal-time/equal-order ties;
+- SimPy's generator-based pure discrete-event execution;
+- conventional fixed-step ABM activation patterns.
+
+The comparison identifies a hybrid pattern as a promising candidate for SDS, not a selected design. It emphasises that event scheduling is not automatically faster; performance depends on the work removed, event density, active population, queue overhead and equivalent process semantics. It also identifies deterministic same-time ordering, event cancellation/invalidation, multi-rate scheduling, independent observation schedules and checkpoint/restart as matters requiring explicit design.
+
+**Status:** Implementation-pattern study completed at an initial level. The user has expressed a preliminary belief that hybrid may ultimately be adopted, but no scheduler has been selected or approved. Deliberation remains the next gate. No code or social mechanism is authorised by this study.
+
+
+## 16.12 Approved five-prototype scheduler experiment — V3.0.2 — 23 December 2026
+
+The user has approved the V3.0.2 scheduler experiment recorded as **V3-ARCH-SCHED-EXP-001** in V3-DEC-REG-001. Five genuine experimental implementations are to be developed and studied in this order:
+
+1. Conventional fixed-step ABM.
+2. MASON-style event scheduler.
+3. SimPy-style process-based discrete-event simulation.
+4. Mesa-style hybrid ABM.
+5. AnyLogic-style engine-level hybrid.
+
+The order is the agreed easiest-to-most-difficult implementation sequence, not an advance ranking of scientific or engineering merit and not a commitment to adopt a framework verbatim.
+
+The prototypes should use common scenario definitions, process descriptions, inputs and comparable outputs through a shared harness where feasible. Their scheduler implementations must remain independently inspectable. Intended process semantics and correctness must be established before performance results are interpreted.
+
+The user explicitly declined to predefine final evaluation criteria at this stage. No weighted scorecard, thresholds or winner are approved. Results and observations are to be collected first, followed by a deliberation on their interpretation and the final evaluation criteria. The eventual outcome may be one or two complementary implementations if evidence supports that choice.
+
+A technical report for both internal use and external readers is a required deliverable. It will describe the implementation approaches, actual prototype designs and assumptions, shared harness and scenarios, evaluation process, results, limitations and the reasoning for the eventual recommendation. It must distinguish planned work from completed work and measured findings from interpretation, and be maintained during the exercise.
+
+**Status:** Workstream and sequence approved; implementation pending. No final scheduler, final evaluation scorecard, substantive social mechanism or historical simulation is approved by this decision.
+
+
+### 16.12.1 Explicit confirmation — 23 December 2026
+
+The user explicitly confirmed the four controls in V3-ARCH-SCHED-EXP-001 and the public-facing methods and results report. This ratifies the experimental protocol. It does not predefine final evaluation criteria, thresholds or a preferred implementation. Results are to be collected before final deliberation.
+
+
+## 16.13 V3.0.2 integration branch and PR targeting — 24 December 2026
+
+A dedicated V3.0.2 integration branch, `v3.0.2`, has been created from the `v3.0.1` integration tip. This corrects the previous arrangement in which V3.0.2 experimental pull requests incorrectly targeted `v3.0.1`.
+
+The following pull requests now target `v3.0.2`:
+- #52 — conventional fixed-step ABM scheduler.
+- #53 — MASON-style event scheduler.
+- #54 — SimPy-style process-based DES scheduler.
+- #55 — Mesa-style hybrid ABM scheduler.
+- #56 — AnyLogic-style engine-level hybrid scheduler.
+- #57 — common scheduler scenario catalogue and trace schema.
+- #59 — S10/S14 correctness scenarios and related scheduler follow-up.
+
+All seven remain open and in draft. Their head branches remain independent. No PR was merged, no branch was deleted, and no scheduler was selected. Before integration, each PR still requires review against the new base, dependency/conflict assessment, and whatever verification is available. GitHub Actions compute is currently exhausted, so no new CI pass is implied by the retargeting.
+
+**GitHub status:** branch creation and all seven PR base changes completed; PR base values verified as `v3.0.2`. The decision ledger and this master register are updated on the integration branch. **Library status:** not updated; the prior upload issue remains unresolved.
+
+
+## 16.14 V3.0.2 pull-request integration readiness review — 24 December 2026
+
+Added `docs/architecture/V3_0_2_PR_INTEGRATION_READINESS_REVIEW_001.md` (V3-ARCH-PR-INTEGRATION-001). A live GitHub comparison of PRs #52–#57 and #59 found all seven open/draft PRs two commits behind `v3.0.2` and reporting merge state `dirty`. The shared methods/results report and this master register are modified by all seven PRs. PRs #57 and #59 additionally overlap across the common harness, adapter implementation/tests, semantic review and workflow files.
+
+The review recommends controlled task-branch reconciliation, shared-document consolidation, and coordinated treatment of #57/#59 before any merge. No task branch was updated, no conflict was resolved, no PR was merged, and no CI was run. GitHub Actions compute remains exhausted. The latest adapter correction's three new tests remain unexecuted.
+
+**Status:** Review document added on `v3.0.2`; PR integration remains blocked pending conflict reconciliation and available verification. Library not updated.
+
+
+## 16.15 Five scheduler prototype implementation records — 24 December 2026
+
+The five approved scheduler approaches now each have an initial independent Python prototype, contract tests, and a dedicated workflow. Their historical successful CI results are:
+
+| PR | Prototype | Workflow run | Contract tests |
+|---|---|---:|---:|
+| #52 | Conventional fixed-step ABM | 51299682661 | 12 |
+| #53 | MASON-style event scheduler | 51302073728 | 22 |
+| #54 | SimPy-style process DES | 51302591544 | 16 |
+| #55 | Mesa-style hybrid ABM | 51302996892 | 9 |
+| #56 | AnyLogic-style engine-level hybrid | 51303540191 | 10 |
+
+These are prototype-specific contract tests and are not comparable quality or coverage scores. No runtime/memory benchmark or cross-scheduler performance result has been produced. No scheduler has been selected. The detailed public methods/results report is `docs/architecture/V3_0_2_SCHEDULER_EXPERIMENT_METHODS_AND_RESULTS_001.md` (V3-ARCH-SCHED-REPORT-001).
+
+The prototype PRs remain open and draft. Their historical CI results apply only to the tested commits; they do not verify the later retargeting or branch reconciliation.
+
+## 16.16 Common harness and S10/S14 follow-up — 24 December 2026
+
+PR #57 contains the common scenario catalogue, trace schema, adapter/harness implementation, tests and CI integration. PR #59 adds S10 equal-time/equal-priority tie-breaking and S14 split-run continuity scenarios, together with subsequent event-log registry-adapter work. These two PRs overlap in the common harness source, tests, documentation and workflow files; they require coordinated integration as one evolving workstream.
+
+The current registry-event adapter correction validates event ticks against associated relationship episode start/end ticks and rejects an end event attached to an active episode. Its three new negative tests have not yet been executed because GitHub Actions compute is exhausted and the Python execution allowance was unavailable at last attempt.
+
+**Integration status:** PRs #52–#57 and #59 remain open, draft and unmerged, all targeting `v3.0.2`. All were reported `dirty` before controlled reconciliation. The consolidated report and this register now live on `v3.0.2`. No merge, scheduler choice, paid compute use or release is authorised by these records.
+
+
+## 16.17 Scheduler PR branch reconciliation completed — 24 December 2026
+
+Following the initial conflict assessment, all seven scheduler/event-logging PR heads have been reconciled with the `v3.0.2` integration base using explicit merge commits. The shared methods/results report was consolidated on `v3.0.2`; this register now records all five prototype-specific historical CI results and the #57/#59 relationship.
+
+| PR | Reconciliation commit | Behind `v3.0.2` | GitHub merge state |
+|---|---|---:|---|
+| #52 | `c19e48d81b9c4cbef4473dbc3a0f3936a94b57bf` | 0 | clean |
+| #53 | `cf4e006a8751e6cad775d62bf7992fb9f96f7d1d` | 0 | clean |
+| #54 | `f3c7c6c6a91afe7dd2f4f1315a41c4751099d9b1` | 0 | clean |
+| #55 | `a6fa09818f81a871b020fcf1382496240fc5ba6e` | 0 | clean |
+| #56 | `5486ac0ca647b4e7339751b00c053491fd3661d1` | 0 | clean |
+| #57 | `97e82f4c076b1f2f1fca03a1b4dd121c19d55eac` | 0 | clean |
+| #59 | `35ca59286eca7d6ff44682e501ea932c5370ef0b` | 0 | clean |
+
+PR #59's merge commit includes the reconciled #57 merge commit as an ancestor and retains the later #59 versions of overlapping harness code, tests, semantic review and Python quality workflow. The recommended merge order is #57 before #59. All seven PRs remain open, draft and unmerged. No branch was deleted and no scheduler was selected.
+
+GitHub's clean mergeability result is not a test result. GitHub Actions compute is exhausted, and execution-based verification of the reconciled heads—particularly the latest registry-event adapter correction—remains outstanding. No paid compute was used.
+
+**GitHub status:** reconciliation complete; all seven PRs verified clean and zero commits behind. No PR merged.  
+**Library status:** not updated; prior upload problem unresolved.
+
+
+## 16.18 Static review correction — Prototype 2 duplicate import — 24 December 2026
+
+Static inspection of the reconciled MASON-style event scheduler branch found a duplicated `field` import in `implementations/python/src/event_scheduler.py`. The duplicate was introduced after the historical successful CI run 51302073728 (tested head `5e4ec39a195ba024b2b26058b4ae0fdf37ec838d`). It was corrected on the Prototype 2 branch in commit `f8f8bbeb6685a4426bda573a2ceeaa1e3dc590a9`.
+
+The correction has not been linted or tested after the change because GitHub Actions compute is exhausted. The earlier CI pass does not verify the corrected branch head.
+
+**Status:** Static correction committed; execution verification pending.
+
+
+## 16.19 Registry event adapter static review and integration boundary — 24 December 2026
+
+A source-level review of the current PR #59 head `9755ffe8c7e32f23f7c790269baa76b888379cf6` inspected the adapter, its 18 test functions (27 parametrically enumerated cases), both producer modules, the dedicated workflow and event-log contracts. No definite source-mapping defect was identified. The review preserves the ten-event approved initial scope and the user's no-arbitrary-order rule.
+
+The current test source has not been executed at this head. A previous connector-assisted 10-test pilot applies only to an earlier source snapshot. GitHub Actions compute is exhausted and repeated failures, including the minimal startup diagnostic, exposed no runner assignment or executed steps. Current-head pytest, Ruff, compilation and full regression remain outstanding.
+
+New records:
+- `docs/architecture/V3_0_2_REGISTRY_EVENT_ADAPTER_STATIC_REVIEW_001.md` (V3-REV-EVENT-ADAPTER-001).
+- `docs/architecture/V3_0_2_EVENT_LOG_INTEGRATION_BOUNDARY_PROPOSAL_001.md` (V3-ARCH-EVENT-LOG-INTEGRATION-001).
+- `docs/architecture/V3_0_2_EVENT_LOG_ADAPTER_ACCEPTANCE_REVIEW_001.md` (V3-ACC-EVENT-ADAPTER-001).
+
+The source-channel audit confirms that typed interaction observations, observer reports, H0 supplied coordination evidence, scheduler traces and derived diagnostics remain separate from the initial registry event history. No expansion of the approved event scope is made.
+
+**Status:** static review complete; adapter execution acceptance pending; complete logging integration not implemented. PR #59 remains draft/open/unmerged. No scheduler, storage, UI, recording default or release is selected. GitHub Actions and Python execution constraints remain. Library copy not updated.

@@ -1,0 +1,62 @@
+name: V3 Collective Action H0 CI
+
+on:
+  pull_request:
+    branches: ["v3.0.1", "main"]
+    paths:
+      - "implementations/python/src/collective_action_h0.py"
+      - "implementations/python/tests/test_collective_action_h0.py"
+      - "implementations/python/benchmarks/benchmark_collective_action_h0.py"
+      - "docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md"
+      - "docs/api-contracts/V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md"
+      - "docs/testing/V3_COLLECTIVE_ACTION_H0_TEST_MATRIX_001.md"
+      - "docs/testing/V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md"
+      - "docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md"
+      - "docs/project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md"
+      - ".github/workflows/v3-collective-action-h0-ci.yml"
+  push:
+    branches: ["v3.0.1"]
+    paths:
+      - "implementations/python/src/collective_action_h0.py"
+      - "implementations/python/tests/test_collective_action_h0.py"
+      - "docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md"
+      - "docs/api-contracts/V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md"
+      - "docs/testing/V3_COLLECTIVE_ACTION_H0_TEST_MATRIX_001.md"
+      - "docs/testing/V3_COLLECTIVE_ACTION_H0_IMPLEMENTATION_STATUS_001.md"
+      - "docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md"
+      - "docs/project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md"
+      - ".github/workflows/v3-collective-action-h0-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  h0-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install focused test dependencies
+        run: python -m pip install pytest pytest-cov hypothesis ruff==0.14.10
+      - name: Check formatting and lint
+        run: |
+          ruff check implementations/python/src/collective_action_h0.py implementations/python/tests/test_collective_action_h0.py implementations/python/benchmarks/benchmark_collective_action_h0.py
+          ruff format --check implementations/python/src/collective_action_h0.py implementations/python/tests/test_collective_action_h0.py implementations/python/benchmarks/benchmark_collective_action_h0.py
+      - name: Run H0 API and property tests
+        env:
+          PYTHONPATH: implementations/python/src
+        run: |
+          python -m pytest -q --cov=collective_action_h0 --cov-branch --cov-fail-under=85 --cov-report=term-missing implementations/python/tests/test_collective_action_h0.py
+      - name: Run non-gating H0 scale benchmark
+        env:
+          PYTHONPATH: implementations/python/src
+        run: python implementations/python/benchmarks/benchmark_collective_action_h0.py --sizes 100 1000 5000 --repeats 3
+      - name: Compile H0 source and tests
+        run: |
+          python -m compileall -q implementations/python/src/collective_action_h0.py
+          python -m compileall -q implementations/python/tests/test_collective_action_h0.py
+          python -m compileall -q implementations/python/benchmarks/benchmark_collective_action_h0.py

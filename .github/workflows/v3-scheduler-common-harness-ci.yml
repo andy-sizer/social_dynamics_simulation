@@ -1,0 +1,80 @@
+name: V3 Common Scheduler Scenario Harness CI
+
+on:
+  pull_request:
+    branches: ["v3.0.1", "v3.0.2", "main"]
+    paths:
+      - "implementations/python/src/scheduler_experiment.py"
+      - "implementations/python/tests/test_scheduler_experiment.py"
+      - "implementations/python/src/scheduler_adapters.py"
+      - "implementations/python/tests/test_scheduler_adapters.py"
+      - ".github/workflows/v3-scheduler-common-harness-ci.yml"
+  push:
+    branches: ["v3.0.2", "v3.0.2-scheduler-harness-pinned-revisions"]
+    paths:
+      - "implementations/python/src/scheduler_experiment.py"
+      - "implementations/python/tests/test_scheduler_experiment.py"
+      - "implementations/python/src/scheduler_adapters.py"
+      - "implementations/python/tests/test_scheduler_adapters.py"
+      - ".github/workflows/v3-scheduler-common-harness-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  common-scheduler-harness:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Check out fixed-step prototype
+        uses: actions/checkout@v4
+        with:
+          ref: 58159aea3de0b20bc4f42652c903beb21b8b19d8
+          path: prototypes/fixed-step
+      - name: Check out event scheduler prototype
+        uses: actions/checkout@v4
+        with:
+          ref: 0d269cd15c5f9996f85d200fcab49541f02af827
+          path: prototypes/mason-event
+      - name: Check out process DES prototype
+        uses: actions/checkout@v4
+        with:
+          ref: 2777e4c902f84eaff7672c3d80db3395f55a1aa9
+          path: prototypes/simpy-process
+      - name: Check out Mesa hybrid prototype
+        uses: actions/checkout@v4
+        with:
+          ref: dc3b1673498f28f53b4f09183bc9935a34284474
+          path: prototypes/mesa-hybrid
+      - name: Check out engine hybrid prototype
+        uses: actions/checkout@v4
+        with:
+          ref: b7a6b4e4b289c42a1f5aa338218c56cd7e895bab
+          path: prototypes/engine-hybrid
+      - name: Record exact prototype revisions
+        run: |
+          echo "Integration revision: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Fixed-step ABM: $(git -C prototypes/fixed-step rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "MASON event scheduler: $(git -C prototypes/mason-event rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "SimPy process DES: $(git -C prototypes/simpy-process rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Mesa hybrid ABM: $(git -C prototypes/mesa-hybrid rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Engine hybrid: $(git -C prototypes/engine-hybrid rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install test and lint dependencies
+        run: python -m pip install pytest ruff==0.14.10
+      - name: Lint
+        run: ruff check implementations/python/src/scheduler_experiment.py implementations/python/tests/test_scheduler_experiment.py implementations/python/src/scheduler_adapters.py implementations/python/tests/test_scheduler_adapters.py
+      - name: Run common harness contract tests
+        env:
+          PYTHONPATH: implementations/python/src:prototypes/fixed-step/implementations/python/src:prototypes/mason-event/implementations/python/src:prototypes/simpy-process/implementations/python/src:prototypes/mesa-hybrid/implementations/python/src:prototypes/engine-hybrid/implementations/python/src
+        run: python -m pytest -q implementations/python/tests/test_scheduler_experiment.py implementations/python/tests/test_scheduler_adapters.py
+      - name: Compile source and tests
+        run: |
+          python -m compileall -q implementations/python/src/scheduler_experiment.py
+          python -m compileall -q implementations/python/tests/test_scheduler_experiment.py
+          python -m compileall -q implementations/python/src/scheduler_adapters.py
+          python -m compileall -q implementations/python/tests/test_scheduler_adapters.py

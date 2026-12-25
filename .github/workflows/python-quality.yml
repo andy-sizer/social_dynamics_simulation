@@ -1,0 +1,109 @@
+name: Python Code Quality
+
+on:
+  push:
+    branches: ["main", "v3.0.1", "v3.0.1-*", "v3.0.1/**", "v3.0.2", "v3.0.2-simpy-runtime-adapter"]
+    paths:
+      - "implementations/python/src/**"
+      - "implementations/python/tests/**"
+      - "implementations/python/requirements-dev.txt"
+      - "pyproject.toml"
+      - ".github/workflows/python-quality.yml"
+  pull_request:
+    branches: ["main", "v3.0.1", "v3.0.2"]
+    paths:
+      - "implementations/python/src/**"
+      - "implementations/python/tests/**"
+      - "implementations/python/requirements-dev.txt"
+      - "pyproject.toml"
+      - ".github/workflows/python-quality.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ruff:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: implementations/python/requirements-dev.txt
+      - name: Install development dependencies
+        run: python -m pip install ruff==0.14.10
+      # Formatting and lint use pinned Ruff 0.14.10 for reproducible CI.
+      # Explicit allow-list: current V3 modules and their V3 tests only.
+      # Add every new V3 Python module/test here when it is introduced.
+      - name: Lint V3 Python source and tests
+        run: |
+          python_files=(
+            "implementations/python/src/social_affiliation_experiments.py"
+            "implementations/python/src/social_affiliation_scenarios.py"
+            "implementations/python/src/social_group_diagnostics.py"
+            "implementations/python/src/social_group_scenarios.py"
+            "implementations/python/src/social_group_schedule_diagnostics.py"
+            "implementations/python/src/social_groups.py"
+            "implementations/python/src/social_interaction_evidence.py"
+            "implementations/python/src/social_observation_evidence.py"
+            "implementations/python/src/social_relationship_episodes.py"
+            "implementations/python/tests/test_social_affiliation_experiments.py"
+            "implementations/python/tests/test_social_affiliation_scenarios.py"
+            "implementations/python/tests/test_social_group_diagnostics.py"
+            "implementations/python/tests/test_social_group_scenarios.py"
+            "implementations/python/tests/test_social_groups.py"
+            "implementations/python/tests/test_social_interaction_evidence.py"
+            "implementations/python/tests/test_social_observation_evidence.py"
+            "implementations/python/tests/test_social_relationship_episodes.py"
+            "implementations/python/src/scheduler_experiment.py"
+            "implementations/python/src/scheduler_adapters.py"
+            "implementations/python/tests/test_scheduler_experiment.py"
+            "implementations/python/tests/test_scheduler_adapters.py"
+            "implementations/python/src/registry_event_adapters.py"
+            "implementations/python/tests/test_registry_event_adapters.py"
+            "implementations/python/src/scheduler_runtime.py"
+            "implementations/python/src/fixed_step_scheduler_adapter.py"
+            "implementations/python/tests/test_scheduler_runtime.py"
+            "implementations/python/tests/test_fixed_step_scheduler_adapter.py"
+            "implementations/python/src/event_scheduler.py"
+            "implementations/python/tests/test_event_scheduler.py"
+            "implementations/python/src/mason_event_scheduler_adapter.py"
+            "implementations/python/tests/test_mason_event_scheduler_adapter.py"
+            "implementations/python/src/process_des.py"
+            "implementations/python/src/simpy_process_scheduler_adapter.py"
+            "implementations/python/tests/test_process_des.py"
+            "implementations/python/tests/test_simpy_process_scheduler_adapter.py"
+          )
+          ruff check "${python_files[@]}"
+      - name: Check formatting of changed V3 Python files
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            base="$BASE_SHA"
+          else
+            base="$BEFORE_SHA"
+          fi
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            git fetch --no-tags origin v3.0.1
+            base="origin/v3.0.1"
+          fi
+          mapfile -t files < <(git diff --name-only "$base" "$HEAD_SHA" -- \
+            'implementations/python/src/*.py' \
+            'implementations/python/tests/*.py')
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No V3 Python files changed; skipping formatting check."
+            exit 0
+          fi
+          ruff format --check "${files[@]}" || {
+            ruff format --diff "${files[@]}"
+            exit 1
+          }
