@@ -7,10 +7,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import statistics
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
@@ -138,6 +140,8 @@ def run_benchmarks(
         "snapshot_stream_count": stream_count,
         "python_version": platform.python_version(),
         "platform": platform.platform(),
+        "measured_at_utc": datetime.now(timezone.utc).isoformat(),
+        "commit_sha": os.environ.get("GITHUB_SHA"),
         "cases": cases,
     }
 
