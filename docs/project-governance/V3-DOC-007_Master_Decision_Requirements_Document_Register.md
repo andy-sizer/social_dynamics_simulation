@@ -822,3 +822,8 @@ No implementation, PR, merge or scheduler default change is authorised by this p
 The live scheduler-switch owner decision packet was amended after owner feedback. It now distinguishes the logical simulation run from a scheduler adapter's live backend resources. A successful switch continues the same run under a new scheduler; only the obsolete backend resources may be disposed after commit. The ordered history across all scheduler segments, switch attempts/outcomes, and recorded model/event/observation history must remain available after run termination. Explicit history recording, persistence and retention semantics are required.
 
 **Decision:** SW-D12 added to V3-SWITCH-001; pending owner approval. No implementation authorised. See docs/architecture/V3_LIVE_SCHEDULER_SWITCH_OWNER_DECISION_PACKET_001.md.
+
+
+### 17.2 Owner approval and implementation start — live scheduler switching (27 December 2026)
+
+Owner approval received for SW-D1 through SW-D12. The live scheduler-switch proposal is now approved for implementation within its stated scope. Implementation branch: `v3.0.3-live-scheduler-switch-implementation`. Initial source foundations include a versioned JSON-only scheduler transfer envelope, a 20-directed-pair matrix initializer with all pairs explicitly NOT_ASSESSED, and an append-only logical run-history component with integrity-checked JSON export/restore. These components have not yet been executed in CI. Runtime integration, full model-visible event/observation capture, adapter transfer support, pairwise compatibility evidence and end-to-end switch tests remain in progress. No PR has been opened; no scheduler pair is enabled; integration branch remains unchanged.
