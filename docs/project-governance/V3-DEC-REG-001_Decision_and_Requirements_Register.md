@@ -617,3 +617,13 @@ The capability enumeration test now reads from `SchedulerRegistry.available_sche
 The spacing was corrected in commit `649ae3ff66fc410186aff3bc534b650fbd01581c`. Python Code Quality run `51975755500` passed on that exact code head. Python CI run `51975755498` was still running at the time of this record; the 882-test result from `8edc61f` is evidence for the same functional code but is not substituted for the final-head run. The current branch head at this point is `649ae3ff66fc410186aff3bc534b650fbd01581c`.
 
 The previous entry's statement that the head was `8edc61f` and both checks were pending is historical and superseded by this update. The portable event/process continuation design decision remains outstanding as recorded above. No PR has been opened and no merge has occurred.
+
+### Checkpoint/restore — final capability-test verification (26 December 2026)
+
+Final verification has completed on implementation commit `649ae3ff66fc410186aff3bc534b650fbd01581c`:
+- Python CI run `51975755498`: **success**.
+- Python Code Quality / Ruff run `51975755500`: **success**.
+- The Python CI job completed tests, compilation and coverage upload. The preceding functional run on `8edc61f` reported **882 passed** and 100% statement/branch coverage in the configured scope; the final code-head run also passed.
+- The documentation-only decision-register update is recorded separately from the verified implementation commit.
+
+The active branch remains `v3.0.3-checkpoint-restore-foundation`; there is still no PR and no merge. The only currently checkpoint-capable adapter is fixed-step. The four unsupported adapters are now covered by explicit capability-declaration and fail-closed runtime tests. Portable continuation design and owner approval are still required before implementing checkpoint support for those four adapters.
