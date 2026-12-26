@@ -4,8 +4,8 @@ import json
 import math
 from dataclasses import FrozenInstanceError
 
-import pytest
 from hypothesis import given, strategies as st
+import pytest
 
 from v3_config import (
     V3_CONFIG_SCHEMA_VERSION,
@@ -17,10 +17,10 @@ from v3_config import (
     ValidationIssue,
     ValidationReport,
     canonical_config_json,
+    parse_v3_config,
     preflight_v3_runtime_config,
     require_v3_integer,
     require_v3_number,
-    parse_v3_config,
     validate_v3_config,
 )
 
@@ -392,6 +392,7 @@ def test_v3_validation_and_preflight_have_no_execution_rng_or_filesystem_side_ef
     tmp_path, monkeypatch
 ):
     import numpy as np
+
     from scheduler_runtime import (
         SchedulerRegistration,
         SchedulerRegistry,
