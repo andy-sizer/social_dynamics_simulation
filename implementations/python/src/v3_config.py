@@ -56,12 +56,22 @@ class V3RuntimeConfig:
     """Operational settings kept separate from scientific model parameters."""
 
     scheduler_id: str | None = None
+    rng_seed: int | None = None
+    rng_seed_source: str = "caller"
 
     def __post_init__(self) -> None:
         if self.scheduler_id is not None and (
             not isinstance(self.scheduler_id, str) or not self.scheduler_id.strip()
         ):
             raise ValueError("scheduler_id must be a non-empty string or None")
+        if self.rng_seed_source not in {"caller", "os_entropy"}:
+            raise ValueError("rng_seed_source must be 'caller' or 'os_entropy'")
+        if self.rng_seed is not None and (
+            type(self.rng_seed) is not int or not 0 <= self.rng_seed < (1 << 128)
+        ):
+            raise ValueError("rng_seed must be an unsigned 128-bit integer")
+        if self.rng_seed_source == "os_entropy" and self.rng_seed is not None:
+            raise ValueError("rng_seed must be omitted when using OS entropy")
 
 
 @dataclass(frozen=True, slots=True)
@@ -335,7 +345,7 @@ def validate_v3_config(raw: object) -> ValidationReport:
         issues.extend(
             _unknown_key_issues(
                 runtime,
-                allowed=("scheduler_id",),
+                allowed=("scheduler_id", "rng_seed", "rng_seed_source"),
                 path="runtime",
             )
         )
@@ -357,6 +367,49 @@ def validate_v3_config(raw: object) -> ValidationReport:
                         "scheduler_id must not be empty",
                     )
                 )
+        seed_source = runtime.get("rng_seed_source", "caller")
+        if not isinstance(seed_source, str) or seed_source not in {"caller", "os_entropy"}:
+            issues.append(
+                ValidationIssue(
+                    "RNG_SEED_SOURCE_INVALID",
+                    "runtime.rng_seed_source",
+                    "rng_seed_source must be 'caller' or 'os_entropy'",
+                )
+            )
+        seed = runtime.get("rng_seed")
+        if seed_source == "caller":
+            if "rng_seed" not in runtime:
+                issues.append(
+                    ValidationIssue(
+                        "RNG_SEED_REQUIRED",
+                        "runtime.rng_seed",
+                        "caller seed policy requires an unsigned 128-bit root seed",
+                    )
+                )
+            elif type(seed) is not int:
+                issues.append(
+                    ValidationIssue(
+                        "RNG_SEED_TYPE_INVALID",
+                        "runtime.rng_seed",
+                        "rng_seed must be an exact integer",
+                    )
+                )
+            elif not 0 <= seed < (1 << 128):
+                issues.append(
+                    ValidationIssue(
+                        "RNG_SEED_RANGE_INVALID",
+                        "runtime.rng_seed",
+                        "rng_seed must be an unsigned 128-bit integer",
+                    )
+                )
+        elif "rng_seed" in runtime:
+            issues.append(
+                ValidationIssue(
+                    "RNG_SEED_CONFLICT",
+                    "runtime.rng_seed",
+                    "omit rng_seed when rng_seed_source is 'os_entropy'",
+                )
+            )
 
     return ValidationReport(tuple(issues))
 
@@ -378,7 +431,11 @@ def parse_v3_config(raw: object) -> V3RunConfig:
             schema_version=model["schema_version"],
             parameters=model.get("parameters", {}),
         ),
-        runtime=V3RuntimeConfig(scheduler_id=runtime.get("scheduler_id")),
+        runtime=V3RuntimeConfig(
+            scheduler_id=runtime.get("scheduler_id"),
+            rng_seed=runtime.get("rng_seed"),
+            rng_seed_source=runtime.get("rng_seed_source", "caller"),
+        ),
     )
 
 
@@ -412,17 +469,24 @@ def preflight_v3_runtime_config(
                     ),
                 )
             )
+    issues: list[ValidationIssue] = []
     if selected not in available:
-        return ValidationReport(
-            (
-                ValidationIssue(
-                    "RUNTIME_SCHEDULER_UNKNOWN",
-                    "runtime.scheduler_id",
-                    f"scheduler is not registered: {selected}",
-                ),
+        issues.append(
+            ValidationIssue(
+                "RUNTIME_SCHEDULER_UNKNOWN",
+                "runtime.scheduler_id",
+                f"scheduler is not registered: {selected}",
             )
         )
-    return ValidationReport(())
+    if config.runtime.rng_seed_source == "caller" and config.runtime.rng_seed is None:
+        issues.append(
+            ValidationIssue(
+                "RNG_SEED_REQUIRED",
+                "runtime.rng_seed",
+                "caller seed policy requires an unsigned 128-bit root seed",
+            )
+        )
+    return ValidationReport(tuple(issues))
 
 
 def canonical_config_json(config: V3RunConfig) -> str:
@@ -432,6 +496,9 @@ def canonical_config_json(config: V3RunConfig) -> str:
     runtime_payload: dict[str, str] = {}
     if config.runtime.scheduler_id is not None:
         runtime_payload["scheduler_id"] = config.runtime.scheduler_id
+    if config.runtime.rng_seed is not None:
+        runtime_payload["rng_seed"] = config.runtime.rng_seed
+    runtime_payload["rng_seed_source"] = config.runtime.rng_seed_source
     payload = {
         "schema_version": config.schema_version,
         "model": {
