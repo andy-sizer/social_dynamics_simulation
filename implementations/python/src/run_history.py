@@ -339,6 +339,12 @@ class RunHistoryRecorder:
     def run_id(self) -> str:
         return self._history.run_id
 
+    def replace_history(self, history: RunHistory) -> None:
+        """Atomically rebind this recorder after a staged history commit."""
+        if not isinstance(history, RunHistory) or history.run_id != self._history.run_id:
+            raise RunHistoryError("replacement history must preserve logical run identity")
+        self._history = history
+
     def record_model_event(
         self, tick: int, event_type: str, data: dict[str, Any]
     ) -> None:
