@@ -51,7 +51,11 @@ class MesaHybridSchedulerBackend:
     def completion_status(self) -> str:
         if self._scheduler is None:
             raise RuntimeError("backend has not been initialized")
-        return "active" if self._scheduler.process_count or self._scheduler.pending_event_count else "quiescent"
+        return (
+            "active"
+            if self._scheduler.process_count or self._scheduler.pending_event_count
+            else "quiescent"
+        )
 
     def close(self) -> None:
         self._scheduler = None
