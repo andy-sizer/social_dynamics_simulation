@@ -7,38 +7,10 @@ from hypothesis import strategies as st
 from callback_registry import CallbackRegistry
 from portable_hybrid_abm import PortableHybridABM
 from portable_mason_scheduler import PortableMasonEventScheduler
-
-
-def mason_to_mesa_state(source_state):
-    """Translate one-off MASON events into an event-only Mesa queue."""
-    if any(event["interval"] is not None for event in source_state["events"]):
-        raise ValueError("MASON recurring events are outside the event-only profile")
-    return {
-        "schema_version": PortableHybridABM.STATE_SCHEMA_VERSION,
-        "now": source_state["now"],
-        "step_size": 1,
-        "started": True,
-        "next_event_id": source_state["next_event_id"],
-        "next_sequence": source_state["next_sequence"],
-        "processes": [],
-        "events": [
-            {key: value for key, value in event.items() if key != "interval"}
-            for event in source_state["events"]
-        ],
-    }
-
-
-def mesa_to_mason_state(source_state):
-    """Translate a process-free Mesa queue into one-off MASON events."""
-    if source_state["processes"]:
-        raise ValueError("Mesa recurring processes are outside the event-only profile")
-    return {
-        "schema_version": PortableMasonEventScheduler.STATE_SCHEMA_VERSION,
-        "now": source_state["now"],
-        "next_event_id": source_state["next_event_id"],
-        "next_sequence": source_state["next_sequence"],
-        "events": [{**event, "interval": None} for event in source_state["events"]],
-    }
+from scheduler_pair_translators import (
+    mason_event_to_mesa_event_only,
+    mesa_event_only_to_mason,
+)
 
 
 def make_registry(trace):
@@ -76,7 +48,7 @@ def test_mason_to_mesa_event_only_uninterrupted_and_switched_traces_match():
     target = PortableHybridABM(
         step_size=1, callback_registry=make_registry(target_trace)
     )
-    target.import_state(mason_to_mesa_state(source.export_state()))
+    target.import_state(mason_event_to_mesa_event_only(source.export_state()))
     target.run_before(6)
 
     assert source_trace + target_trace == reference_trace
@@ -101,7 +73,7 @@ def test_mesa_to_mason_event_only_uninterrupted_and_switched_traces_match():
 
     target_trace = []
     target = PortableMasonEventScheduler.from_state(
-        mesa_to_mason_state(source.export_state()), make_registry(target_trace)
+        mesa_event_only_to_mason(source.export_state()), make_registry(target_trace)
     )
     target.run_before(6)
 
@@ -115,7 +87,7 @@ def test_mason_to_mesa_rejects_recurring_events():
     source.run_before(1)
 
     with pytest.raises(ValueError, match="recurring events"):
-        mason_to_mesa_state(source.export_state())
+        mason_event_to_mesa_event_only(source.export_state())
 
 
 def test_mesa_to_mason_rejects_recurring_processes():
@@ -138,7 +110,7 @@ def test_mesa_to_mason_rejects_recurring_processes():
     source.run_before(1)
 
     with pytest.raises(ValueError, match="recurring processes"):
-        mesa_to_mason_state(source.export_state())
+        mesa_event_only_to_mason(source.export_state())
 
 
 def test_event_only_translation_preserves_cancelled_and_rescheduled_queue_state():
@@ -157,7 +129,7 @@ def test_event_only_translation_preserves_cancelled_and_rescheduled_queue_state(
     target = PortableHybridABM(
         step_size=1, callback_registry=make_registry(target_trace)
     )
-    target.import_state(mason_to_mesa_state(state))
+    target.import_state(mason_event_to_mesa_event_only(state))
     restored = target.export_state()
 
     assert restored["now"] == state["now"]
@@ -209,7 +181,7 @@ def test_mason_to_mesa_property_trace_equivalence(events, switch_tick, final_tic
     target = PortableHybridABM(
         step_size=1, callback_registry=make_registry(target_trace)
     )
-    target.import_state(mason_to_mesa_state(source.export_state()))
+    target.import_state(mason_event_to_mesa_event_only(source.export_state()))
     target.run_before(final_tick)
 
     assert source_trace + target_trace == reference_trace
@@ -253,7 +225,7 @@ def test_mesa_to_mason_property_trace_equivalence(events, switch_tick, final_tic
     target_trace = []
     target_registry = make_registry(target_trace)
     target = PortableMasonEventScheduler.from_state(
-        mesa_to_mason_state(source.export_state()), target_registry
+        mesa_event_only_to_mason(source.export_state()), target_registry
     )
     target.run_before(final_tick)
 
@@ -275,7 +247,7 @@ def test_event_only_mesa_to_mason_preserves_cancelled_and_rescheduled_queue_stat
     state = source.export_state()
     target_trace = []
     target = PortableMasonEventScheduler.from_state(
-        mesa_to_mason_state(state), make_registry(target_trace)
+        mesa_event_only_to_mason(state), make_registry(target_trace)
     )
     restored = target.export_state()
 
