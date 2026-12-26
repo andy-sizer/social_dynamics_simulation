@@ -270,3 +270,15 @@ It specifies four dependency-ordered foundations: TIME-01 canonical integer tick
 - **TIME-D2 approved:** all V3 time intervals use half-open boundaries `[start, end)`; start included, end excluded. A point event at tick `T` belongs to the interval starting at `T`, not the interval ending at `T`.
 - TIME-D1 (integer public ticks), TIME-D2 (half-open intervals), and TIME-D3 (exclusive advancement horizon) are now approved. TIME-D4 (public time value objects versus validated integer tick parameters) remains pending.
 - This approval is a contract decision, not implementation evidence. Scheduler native APIs and adapters still require conformance changes and exact-boundary tests as detailed in the scheduler audit.
+
+
+## Time-contract implementation progress — 26 December 2026
+
+Implementation of approved TIME-D1, TIME-D2 and TIME-D3 is recorded in [V3 Time Contract Implementation 001](../architecture/V3_TIME_CONTRACT_IMPLEMENTATION_001.md).
+
+- Shared integer tick validation is in place; all five runtime adapters expose integer `advance_to(T)` and use exclusive target semantics.
+- Event-capable native schedulers now provide `run_before(T)`; fixed-step advancement already executes the half-open tick range. Native inclusive methods remain legacy prototype operations and are not used by runtime adapters.
+- H0 point records at an episode's exclusive end are now rejected. Existing group, relationship and observation interval queries were checked against the half-open convention.
+- New boundary and validation tests were added; adapter and scheduler workload tests were updated. The scaling benchmark workload now uses integer ticks and exclusive horizons.
+- GitHub Actions Python CI passed on commit `b39baf1753137188b7d5dbc3f9e28fdbbe0f912b` (696+ tests were executed in that run; exact total and current-head recheck to be recorded after final CI completes). Python Code Quality passed on commit `92f03634879d379f71688f272e2abd45246658f9`; later changes include formatting fixes still being rechecked.
+- This is implementation progress, not closure of TIME-D4, CFG/VAL, RNG or RUN decisions. No source implementation is approved beyond the three time decisions; no PR has been opened or merged.
