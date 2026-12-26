@@ -12,7 +12,7 @@ import re
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Protocol
 from uuid import uuid4
 
 CHECKPOINT_SCHEMA_VERSION = "sds-v3-checkpoint-v1"
@@ -73,6 +73,18 @@ class CheckpointEnvelope:
     checkpoint_id: str
     payload_json: bytes
     integrity_sha256: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.checkpoint_id, str) or _CHECKPOINT_ID.fullmatch(self.checkpoint_id) is None:
+            raise CheckpointError("invalid checkpoint ID")
+        parsed = _parse_json(self.payload_json)
+        if not isinstance(parsed, dict) or _canonical_json(parsed) != self.payload_json:
+            raise CheckpointError("checkpoint payload is not canonical JSON")
+        if parsed.get("checkpoint_id") != self.checkpoint_id:
+            raise CheckpointError("checkpoint ID does not match payload")
+        expected = hashlib.sha256(self.payload_json).hexdigest()
+        if self.integrity_sha256 != expected:
+            raise CheckpointError("checkpoint integrity digest mismatch")
 
     @classmethod
     def create(cls, payload: Mapping[str, object]) -> "CheckpointEnvelope":
@@ -174,6 +186,14 @@ class CheckpointEnvelope:
         return cls.create(outer["payload"])
 
 
+class CheckpointStore(Protocol):
+    """Storage boundary for immutable checkpoint envelopes."""
+
+    def write_atomic(self, checkpoint_id: str, checkpoint_bytes: bytes) -> object: ...
+    def read(self, checkpoint_id: str) -> CheckpointEnvelope: ...
+    def list(self) -> tuple[str, ...]: ...
+
+
 class LocalFileCheckpointStore:
     """Atomic local-file checkpoint storage for a single writer."""
 
@@ -194,6 +214,8 @@ class LocalFileCheckpointStore:
         envelope = CheckpointEnvelope.from_bytes(checkpoint_bytes)
         if envelope.checkpoint_id != checkpoint_id:
             raise CheckpointError("checkpoint ID does not match storage key")
+        if path.exists():
+            raise CheckpointError("checkpoint IDs are immutable and cannot be overwritten")
         self.directory.mkdir(parents=True, exist_ok=True)
         temporary_path: str | None = None
         try:
