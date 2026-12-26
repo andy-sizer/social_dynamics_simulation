@@ -6,7 +6,12 @@ from collections.abc import Callable
 
 from event_scheduler import EventScheduler
 from model_time import validate_tick
-from scheduler_runtime import RunConfig, RunContext, SchedulerRegistration, SchedulerRegistry
+from scheduler_runtime import (
+    RunConfig,
+    RunContext,
+    SchedulerRegistration,
+    SchedulerRegistry,
+)
 
 EventProvider = Callable[[RunContext, EventScheduler], None]
 
