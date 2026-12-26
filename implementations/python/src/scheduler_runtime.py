@@ -438,10 +438,13 @@ class SchedulerRuntime:
         try:
             self._require_state(record, {"running", "paused"}, "checkpoint")
             registration = self.registry.registration(record.scheduler_id)
-            if not registration.supports_state_export:
+            if not (
+                registration.supports_state_export
+                and registration.supports_state_import
+            ):
                 raise RuntimeLifecycleError(
                     RuntimeErrorCode.ADAPTER_CONTRACT,
-                    f"scheduler {record.scheduler_id!r} does not support state export",
+                    f"scheduler {record.scheduler_id!r} does not support checkpoint export and import",
                 )
             backend = record.backend
             if backend is None:
@@ -450,10 +453,11 @@ class SchedulerRuntime:
                     "run has no live scheduler backend",
                 )
             export_state = getattr(backend, "export_state", None)
-            if not callable(export_state):
+            import_state = getattr(backend, "import_state", None)
+            if not callable(export_state) or not callable(import_state):
                 raise RuntimeLifecycleError(
                     RuntimeErrorCode.ADAPTER_CONTRACT,
-                    "scheduler advertises state export but has no export_state()",
+                    "scheduler advertises checkpoint support but lacks export_state() or import_state()",
                 )
             try:
                 scheduler_state = export_state()
