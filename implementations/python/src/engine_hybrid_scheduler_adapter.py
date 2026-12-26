@@ -48,7 +48,7 @@ class EngineHybridSchedulerBackend:
     def completion_status(self) -> str:
         if self._engine is None:
             raise RuntimeError("backend has not been initialized")
-        return "active" if self._engine._processes or self._engine.pending_event_count else "quiescent"
+        return "active" if self._engine.process_count or self._engine.pending_event_count else "quiescent"
 
     def close(self) -> None:
         self._engine = None
