@@ -993,3 +993,11 @@ Python CI `52008348505`: 1,012 tests passed, compilation passed, 100.00% line/br
 Added four schema-checked source translators for two restricted candidate pairs: fixed-step↔Mesa (unit step, event-free, activation-aligned recurring processes) and MASON↔Mesa (one-off event-only queues; recurring MASON events and Mesa processes rejected). Added bidirectional Hypothesis trace tests with 30 examples per direction for each pair, plus deterministic tests for equal-time ordering, cancellation/rescheduling and strict callback/state payload validation.
 
 No production pair was enabled. The event-handle classes differ across MASON and Mesa and there is no portable handle/reference rebinding contract; callbacks that depend on scheduler-specific handles are not covered. The fixed-step/Mesa process-neutrality contract also remains unproven for production providers. All 20 directed pairs remain NOT_ASSESSED. Python CI `52009462946`: 1,023 tests passed, compile passed, 100.00% line/branch coverage. Python Code Quality `52009462958`: passed.
+
+### Open owner decisions — production scheduler-pair contracts (27 December 2026)
+
+Created `docs/architecture/V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md` for two decisions required before production pair support can be claimed:
+- **D13:** adopt a scheduler-neutral, data-only `PortableEventRef` and callback contract so model-held event references, cancellation and rescheduling survive adapter replacement; native handles remain adapter-private.
+- **D14:** adopt one shared recurring-process/context protocol for fixed-step and Mesa, with stable process identity, integer tick/step index, versioned process state and no adapter-private scheduler dependency.
+
+Both recommendations are pending owner approval. No implementation of these new contracts or production pair enablement is authorised until the decisions are approved. Approval would authorise the contracts only; each directed pair would still require exact runtime and trace evidence. All 20 production pairs remain NOT_ASSESSED.
