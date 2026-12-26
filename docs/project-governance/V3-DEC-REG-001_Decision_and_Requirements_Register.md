@@ -693,6 +693,7 @@ Verification on code commit `07b00076b8a2e8298a973f79d21c7f33e2465e5c`:
 - Python Code Quality run `51980060713`: success; Ruff lint and formatting checks passed.
 
 These additions are tests only. They do not change the checkpoint-store implementation or introduce a new public contract.
+
 ### Checkpoint JSON object-key validation — 27 December 2026
 
 A further validation audit identified a portability hazard: Python's JSON encoder silently converts non-string dictionary keys (for example, integer and boolean keys) into strings. That can alter the identity of model or scheduler state during checkpoint serialisation while still producing valid JSON and a matching integrity digest.
