@@ -163,9 +163,7 @@ def test_model_provider_can_record_events_and_observations_through_run_context(
         ),
         make_default=True,
     )
-    runtime = SchedulerRuntime(
-        registry, history_store=AtomicRunHistoryStore(tmp_path)
-    )
+    runtime = SchedulerRuntime(registry, history_store=AtomicRunHistoryStore(tmp_path))
     created = runtime.create_run(RunConfig(rng_seed=321))
     runtime.start_run(created.run_id)
     runtime.advance_run(created.run_id, 2)
@@ -181,7 +179,6 @@ def test_model_provider_can_record_events_and_observations_through_run_context(
     assert history.records[-1].tick == 2
     store_records = AtomicRunHistoryStore(tmp_path).load(created.run_id)
     assert store_records.to_json() == history.to_json()
-
 
 
 def test_runtime_requires_transfer_profile_evidence_to_match_assessment(tmp_path):
