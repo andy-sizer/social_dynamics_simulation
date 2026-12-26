@@ -210,19 +210,22 @@ def test_checkpoint_restore_preserves_pending_order_reschedule_and_shared_callba
     payload = scheduler.export_checkpoint_state()
     assert len(payload["callbacks"]) == 1
     assert scheduler.now == 2
+    scheduler.run_before(5)
+    expected_calls = list(calls)
 
+    restored_calls = []
     restored = EventScheduler()
 
     def resolve(callback_id, schema_version, state):
         assert callback_id == "record-event"
         assert schema_version == "record-event-v1"
-        return CheckpointableCallback(calls, state["label"])
+        return CheckpointableCallback(restored_calls, state["label"])
 
     restored.restore_checkpoint_state(payload, resolve)
-    assert restored.now == scheduler.now
-    assert restored.pending_count == scheduler.pending_count
-    assert restored.run_before(5) == scheduler.run_before(5)
-    assert calls == [("shared", 3), ("shared", 4)]
+    assert restored.now == 2
+    assert restored.pending_count == 2
+    assert restored.run_before(5) == 2
+    assert restored_calls == expected_calls == [("shared", 3), ("shared", 4)]
     assert restored.now == 5
 
 
