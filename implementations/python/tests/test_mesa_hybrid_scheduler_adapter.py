@@ -10,7 +10,77 @@ from mesa_hybrid_scheduler_adapter import (
     build_mesa_hybrid_registration,
     build_mesa_hybrid_scheduler_registry,
 )
-from scheduler_runtime import RunConfig, SchedulerRuntime
+from scheduler_runtime import (\n    RunConfig,\n    RuntimeErrorCode,\n    RuntimeLifecycleError,\n    SchedulerRuntime,\n)
+
+
+
+class CheckpointableRecurringProcess:
+    name = "checkpoint-recurring"
+    stage = 1
+    checkpoint_process_id = "mesa-recurring"
+    checkpoint_state_schema_version = "mesa-recurring-v1"
+
+    def __init__(self, state):
+        self.state = state
+        self.last_step = -1
+
+    def step(self, context):
+        self.state["count"] += 1
+        self.last_step = context.step_index
+
+    def export_checkpoint_state(self):
+        return {"last_step": self.last_step}
+
+    def restore_checkpoint_state(self, payload):
+        self.last_step = payload["last_step"]
+
+
+class CheckpointableMesaEvent:
+    checkpoint_callback_id = "mesa-event"
+    checkpoint_state_schema_version = "mesa-event-v1"
+
+    def __init__(self, state, label):
+        self.state = state
+        self.label = label
+
+    def __call__(self, handle, time):
+        self.state["events"].append((self.label, time))
+
+    def export_checkpoint_state(self):
+        return {"label": self.label}
+
+
+class MesaModelCodec:
+    model_id = "mesa-checkpoint-model"
+    model_version = "1"
+    state_schema_version = "mesa-checkpoint-model-v1"
+
+    def encode_state(self, state):
+        return {"count": state["count"], "events": [list(item) for item in state["events"]]}
+
+    def decode_state(self, payload):
+        return {
+            "count": payload["count"],
+            "events": [tuple(item) for item in payload["events"]],
+        }
+
+
+def checkpoint_mesa_provider(run_context, scheduler):
+    state = run_context.simulation_state
+    scheduler.register(CheckpointableRecurringProcess(state))
+    scheduler.schedule_at(2, CheckpointableMesaEvent(state, "one-off"))
+
+
+def checkpoint_mesa_process_resolver(run_context, process_id, schema_version, state):
+    if process_id != "mesa-recurring" or schema_version != "mesa-recurring-v1":
+        raise ValueError("unknown Mesa process codec")
+    return CheckpointableRecurringProcess(run_context.simulation_state)
+
+
+def checkpoint_mesa_callback_resolver(run_context, callback_id, schema_version, state):
+    if callback_id != "mesa-event" or schema_version != "mesa-event-v1":
+        raise ValueError("unknown Mesa callback codec")
+    return CheckpointableMesaEvent(run_context.simulation_state, state["label"])
 
 
 @dataclass
@@ -53,6 +123,87 @@ def test_backend_initializes_provider_and_advances_with_exclusive_horizon():
     assert backend.current_time == 2
     assert backend.failed is False
     assert backend.pending_event_count == 0
+
+
+
+def test_mesa_hybrid_checkpoint_restore_matches_uninterrupted_execution():
+    provider_calls = []
+
+    def tracked_provider(context, scheduler):
+        provider_calls.append(context.simulation_state)
+        checkpoint_mesa_provider(context, scheduler)
+
+    def registration():
+        return build_mesa_hybrid_registration(
+            tracked_provider,
+            process_resolver=checkpoint_mesa_process_resolver,
+            callback_resolver=checkpoint_mesa_callback_resolver,
+        )
+
+    original_registry = build_mesa_hybrid_scheduler_registry(
+        tracked_provider,
+        process_resolver=checkpoint_mesa_process_resolver,
+        callback_resolver=checkpoint_mesa_callback_resolver,
+    )
+    original_runtime = SchedulerRuntime(original_registry)
+    initial_state = {"count": 0, "events": []}
+    created = original_runtime.create_run(
+        RunConfig(rng_seed=8765), initial_state=initial_state
+    )
+    original_runtime.start_run(created.run_id)
+    original_runtime.advance_run(created.run_id, 3)
+    checkpoint = original_runtime.create_checkpoint(created.run_id, MesaModelCodec())
+
+    original_runtime.advance_run(created.run_id, 6)
+    expected_state = {
+        "count": initial_state["count"],
+        "events": list(initial_state["events"]),
+    }
+
+    restored_registry = build_mesa_hybrid_scheduler_registry(
+        tracked_provider,
+        process_resolver=checkpoint_mesa_process_resolver,
+        callback_resolver=checkpoint_mesa_callback_resolver,
+    )
+    restored_runtime = SchedulerRuntime(restored_registry)
+    restored = restored_runtime.restore_checkpoint(checkpoint, MesaModelCodec())
+    assert restored.tick == 3
+    assert restored.state == "paused"
+    assert len(provider_calls) == 1
+
+    restored_runtime.resume_run(restored.run_id)
+    restored_runtime.advance_run(restored.run_id, 6)
+    restored_state = restored_runtime._record(restored.run_id).context.simulation_state
+    assert restored_state == expected_state
+    assert restored_state == {"count": 6, "events": [("one-off", 2)]}
+
+
+def test_mesa_registration_requires_both_explicit_resolvers():
+    registration = build_mesa_hybrid_registration(
+        checkpoint_mesa_provider,
+        process_resolver=checkpoint_mesa_process_resolver,
+        callback_resolver=checkpoint_mesa_callback_resolver,
+    )
+    assert registration.supports_state_export is True
+    assert registration.supports_state_import is True
+
+
+def test_mesa_checkpoint_fails_closed_when_registered_process_lacks_codec():
+    registry = build_mesa_hybrid_scheduler_registry(
+        provider,
+        process_resolver=checkpoint_mesa_process_resolver,
+        callback_resolver=checkpoint_mesa_callback_resolver,
+    )
+    runtime = SchedulerRuntime(registry)
+    created = runtime.create_run(
+        RunConfig(rng_seed=4), initial_state={"calls": []}
+    )
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 2)
+
+    with pytest.raises(RuntimeLifecycleError) as error:
+        runtime.create_checkpoint(created.run_id, MesaModelCodec())
+    assert error.value.code == RuntimeErrorCode.CHECKPOINT_UNSUPPORTED
 
 
 def test_backend_requires_initialization_before_advance_and_properties():
