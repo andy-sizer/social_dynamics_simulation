@@ -262,18 +262,20 @@ def test_group_registry_records_model_events_in_run_history():
     history.start_segment("fixed_step", 0)
     registry = GroupRegistry()
     registry.bind_history_recorder(RunHistoryRecorder(history))
-    registry.add_individual("i1")
+    registry.add_individual("i1", tick=0)
     registry.create_group("g1", 1)
     registry.join_group("i1", "g1", 2)
     registry.leave_group("i1", "g1", 3)
 
     events = [item.payload for item in history.records if item.kind == "model_event"]
     assert [item["event_type"] for item in events] == [
+        "INDIVIDUAL_ADDED",
         "GROUP_CREATED",
         "MEMBER_JOINED",
         "MEMBER_LEFT",
     ]
-    assert events[1]["data"]["individual_id"] == "i1"
+    assert events[0]["data"]["individual_id"] == "i1"
+    assert events[2]["data"]["individual_id"] == "i1"
 
 
 def test_group_registry_history_failure_prevents_partial_group_mutation():
