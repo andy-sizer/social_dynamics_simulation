@@ -39,11 +39,11 @@ The old native `run_until(T)` / `run(until=T)` inclusive methods remain as legac
 
 ### 2.4 Scheduler workload and trace alignment
 
-The current-branch scheduler scenario catalogue and scaling workload generator now use integer event times. The scaling harness uses exclusive horizons for the event-capable schedulers, matching the fixed-step interval convention. Fractional benchmark inputs were replaced with integer-grid equivalents; this changes the current-branch workload definitions and requires fresh benchmark runs. It does not rewrite or reinterpret previously published V3.0.2 benchmark artefacts.
+The current-branch scheduler scenario catalogue and scaling workload generator now use integer event times. The scaling harness uses exclusive horizons for the event-capable schedulers, matching the fixed-step interval convention. The common scheduler scenario catalogue remains a legacy native-prototype compatibility harness and continues to exercise inclusive native methods; it is not the runtime `advance_to` contract. Fractional benchmark inputs were replaced with integer-grid equivalents; this changes current-branch workload definitions and requires fresh benchmark runs. It does not rewrite or reinterpret previously published V3.0.2 benchmark artefacts.
 
 ### 2.5 Capability metadata
 
-All five scheduler registrations now advertise integer model time, exclusive horizon and half-open interval support. These are contract declarations, not proof of transfer/checkpoint support or scheduler equivalence.
+All five scheduler registrations and static scheduler comparison profiles now advertise integer model time, exclusive horizon and half-open interval support. These are contract declarations, not proof of transfer/checkpoint support or scheduler equivalence.
 
 ## 3. Tests added or revised
 
