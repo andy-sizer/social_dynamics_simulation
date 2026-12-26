@@ -58,7 +58,7 @@ def test_transfer_rejects_non_json_or_noncanonical_nested_data():
 def test_transfer_integrity_detects_tampering():
     data = json.loads(envelope().to_json())
     data["body"]["model_state"]["population"] = 5
-    with pytest.raises(SchedulerTransferError, match="integrity"):
+    with pytest.raises(SchedulerTransferError, match="body fields"):
         SchedulerTransferEnvelope.from_json(json.dumps(data))
 
 
