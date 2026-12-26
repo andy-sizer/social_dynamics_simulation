@@ -849,3 +849,12 @@ SW-D1 through SW-D11 in V3-SWITCH-001 remain PENDING. They cover API shape, safe
 ### Checkpoint/restore integration status correction
 
 PR #72 was merged by the project owner into `v3.0.3` at `59e29b78ef3a7957cebfa6e0a9812f78bf050aee`; its feature branch was deleted. The portable continuation implementation supports same-scheduler restore conditionally across all five scheduler paths. This does not enable live switching. The next decision gate is V3-SWITCH-001.
+
+
+### Owner feedback — scheduler-switch history continuity (27 December 2026)
+
+The project owner raised an objection to disposal of the old run when a scheduler switch occurs, noting that the whole run history should remain available at the end. The contract interpretation is that switching changes the scheduler executing the **same logical run**; it does not terminate, replace, fork, or delete that run.
+
+The live scheduler-switch decision packet has therefore been amended to add SW-D12 (pending owner approval): preserve one stable run identity and the complete ordered run history across all scheduler execution segments, make that history available for inspection/export after termination, and dispose only of obsolete live backend resources after the target scheduler is committed. The run history must include segment boundaries and scheduler identities, all switch attempts/outcomes, and the model/event/observation history captured by the run recorder. Recording and retention semantics must be explicit; an audit log alone must not be represented as the full simulation history.
+
+**Status:** OWNER CONCERN INCORPORATED INTO PROPOSAL; SW-D12 PENDING. No switching implementation authorised.
