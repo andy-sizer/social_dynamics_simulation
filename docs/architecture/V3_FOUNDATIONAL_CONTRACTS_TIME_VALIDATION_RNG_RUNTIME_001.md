@@ -384,7 +384,7 @@ All six CFG/VAL decisions (CFG-D1–D4, VAL-D1–D2) are approved and the associ
 - Unknown fields are rejected at each defined schema level; whole-config validation returns a deterministic immutable report; parsing returns a complete immutable config or raises a structured exception.
 - Strict scalar validators reject bool/float/string coercion for integer fields, reject bool and non-finite/overflowing values for real fields, and enforce declared inclusive bounds.
 - Runtime preflight resolves the selected/default scheduler against registry metadata without constructing a backend. All five supported scheduler identifiers are tested; no scheduler is ranked or selected as a winner.
-- V2 regression, canonical JSON/version fixtures, property-based scalar validation and side-effect tests are included.
+- V2 regression, canonical JSON/version fixtures, property-based scalar validation and side-effect tests are included. Omitted scheduler selection stays omitted in canonical JSON; explicit null remains invalid.
 
 **Important scope boundary:** the V3 scientific parameter catalogue is deliberately empty pending an approved scientific model field specification. No scientific field or default has been invented. The reusable scalar validation boundaries are implemented; field-specific and recursive nested-schema rules will be attached when concrete scientific fields are approved. The current side-effect tests establish no run creation, RNG consumption, backend factory call, registry mutation or output-directory creation during validation/preflight.
 
