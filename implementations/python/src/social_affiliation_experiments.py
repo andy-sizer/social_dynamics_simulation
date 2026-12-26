@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Protocol
 
+from run_history import RunHistoryRecorder
+
 Pair = tuple[str, str]
 
 
@@ -133,9 +135,18 @@ class RecurrentAssociationPolicy:
 class AffiliationExperiment:
     """Deterministic event ledger for comparing replaceable dyadic policies."""
 
-    def __init__(self) -> None:
+    def __init__(self, history_recorder: RunHistoryRecorder | None = None) -> None:
+        if history_recorder is not None and not isinstance(history_recorder, RunHistoryRecorder):
+            raise TypeError("history_recorder must be a RunHistoryRecorder or None")
+        self._history_recorder = history_recorder
         self._opportunities: list[EncounterOpportunity] = []
         self._observations: list[AssociationObservation] = []
+
+    def bind_history_recorder(self, recorder: RunHistoryRecorder | None) -> None:
+        """Attach or detach this evidence ledger from a run history."""
+        if recorder is not None and not isinstance(recorder, RunHistoryRecorder):
+            raise TypeError("recorder must be a RunHistoryRecorder or None")
+        self._history_recorder = recorder
 
     @property
     def opportunities(self) -> tuple[EncounterOpportunity, ...]:
@@ -150,6 +161,12 @@ class AffiliationExperiment:
         tick = _tick(tick)
         if any(item.pair == pair and item.tick == tick for item in self._opportunities):
             raise ValueError("duplicate opportunity for this pair and tick")
+        if self._history_recorder is not None:
+            self._history_recorder.record_observation(
+                tick,
+                "encounter_opportunity",
+                {"pair": list(pair)},
+            )
         self._opportunities.append(EncounterOpportunity(pair, tick))
 
     def record_association(
@@ -166,6 +183,12 @@ class AffiliationExperiment:
         if any(item.pair == pair and item.tick == tick for item in self._observations):
             raise ValueError(
                 "only one association observation is allowed per opportunity"
+            )
+        if self._history_recorder is not None:
+            self._history_recorder.record_observation(
+                tick,
+                "association_observation",
+                {"pair": list(pair), "associated": associated},
             )
         self._observations.append(AssociationObservation(pair, tick, associated))
 
