@@ -18,7 +18,7 @@ PYTHON_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = PYTHON_ROOT / "src"
 sys.path.insert(0, str(SOURCE_ROOT))
 
-from run_rng import RunRandomStreams  # noqa: E402
+from run_rng import RandomStream, RunRandomStreams  # noqa: E402
 
 BENCHMARK_SCHEMA_VERSION = "sds-rng-benchmark-v1"
 
@@ -66,40 +66,40 @@ def run_benchmarks(
 
     stream_count = min(draws, 10_000)
 
-    def prepare_single() -> object:
+    def prepare_single() -> RandomStream:
         return RunRandomStreams(seed).stream("bench.raw")
 
-    def draw_single(stream: object) -> int:
+    def draw_single(stream: RandomStream) -> int:
         checksum = 0
         for _ in range(draws):
             checksum ^= stream.next_uint64()
         return checksum
 
-    def prepare_lookup() -> object:
+    def prepare_lookup() -> RunRandomStreams:
         return RunRandomStreams(seed)
 
-    def lookup_and_draw(streams: object) -> int:
+    def lookup_and_draw(streams: RunRandomStreams) -> int:
         checksum = 0
         for _ in range(draws):
             checksum ^= streams.stream("bench.lookup", 0).next_uint64()
         return checksum
 
-    def prepare_entities() -> object:
+    def prepare_entities() -> RunRandomStreams:
         return RunRandomStreams(seed)
 
-    def create_entity_streams(streams: object) -> int:
+    def create_entity_streams(streams: RunRandomStreams) -> int:
         checksum = 0
         for entity_id in range(draws):
             checksum ^= streams.stream("bench.entity", entity_id).next_uint64()
         return checksum
 
-    def prepare_snapshot() -> object:
+    def prepare_snapshot() -> RunRandomStreams:
         streams = RunRandomStreams(seed)
         for stream_id in range(stream_count):
             streams.stream("bench.snapshot", stream_id).next_uint64()
         return streams
 
-    def serialize_snapshot(streams: object) -> int:
+    def serialize_snapshot(streams: RunRandomStreams) -> int:
         return len(streams.to_snapshot_json())
 
     cases = {
