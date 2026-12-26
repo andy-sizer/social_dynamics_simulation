@@ -338,3 +338,8 @@ The records are frozen dataclasses. The model parameter mapping is detached and 
 - Python CI passed on the test-addition commit `24379449d1815dca2404607aac16bfb7fbb0e837`.
 - Python CI for the final source commit `de9db5d5c3be6c676142562eb8fcd4f387a4ab32` was still running at the time of this update. Its final result must be checked before CFG-T01 is declared fully verified.
 - The focused test file contains six tests. The final source simplification after the test-addition commit removed an unused helper and did not change the tested record/serialization behaviour; nevertheless, the final-source CI run remains the authoritative outstanding check.
+
+
+- Final-source Python CI completed successfully on `de9db5d5c3be6c676142562eb8fcd4f387a4ab32`: **708 tests passed**, line coverage **100.00%**, branch coverage **100.00%**, and source/test compilation passed.
+- Python Code Quality passed on the final source commit and on the subsequent workflow allow-list update.
+- CFG-T01 structural implementation and focused tests are therefore verified. The 708-test suite includes the six new V3 configuration tests; the 100% coverage gate applies to the configured V2 coverage targets, not to a claim of 100% coverage for all V3 code.
