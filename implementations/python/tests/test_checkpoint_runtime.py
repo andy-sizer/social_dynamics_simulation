@@ -91,8 +91,8 @@ def test_runtime_checkpoint_and_restore_preserve_model_scheduler_and_rng():
     context = original._record(created.run_id).context
     stream = context.rng.stream("resources", 9)
     [stream.next_uint64() for _ in range(3)]
-    expected_rng = context.rng.to_snapshot_json()
     expected_next = stream.next_uint64()
+    expected_rng = context.rng.to_snapshot_json()
 
     checkpoint = original.create_checkpoint(created.run_id, ModelCodec())
     assert isinstance(checkpoint, CheckpointEnvelope)
