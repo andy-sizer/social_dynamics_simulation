@@ -34,13 +34,20 @@ class RunConfig:
             raise ValueError("scheduler_id must be a non-empty string or None")
         if not isinstance(self.options, Mapping):
             raise TypeError("options must be a mapping")
-        if self.rng_seed_source not in {"caller", "os_entropy"}:
+        if not isinstance(self.rng_seed_source, str) or self.rng_seed_source not in {"caller", "os_entropy"}:
             raise ValueError("rng_seed_source must be 'caller' or 'os_entropy'")
         if self.rng_seed_source == "caller":
-            if type(self.rng_seed) is not int or not 0 <= self.rng_seed < (1 << 128):
-                raise ValueError("caller RNG policy requires an unsigned 128-bit rng_seed")
+            if (
+                type(self.rng_seed) is not int
+                or not 0 <= self.rng_seed < (1 << 128)
+            ):
+                raise ValueError(
+                    "caller RNG policy requires an unsigned 128-bit rng_seed"
+                )
         elif self.rng_seed is not None:
-            raise ValueError("rng_seed must be omitted when rng_seed_source is 'os_entropy'")
+            raise ValueError(
+                "rng_seed must be omitted when rng_seed_source is 'os_entropy'"
+            )
         object.__setattr__(self, "options", MappingProxyType(dict(self.options)))
 
 
