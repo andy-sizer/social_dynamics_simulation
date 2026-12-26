@@ -10,7 +10,7 @@ from fixed_step_scheduler_adapter import (
     build_default_scheduler_registry,
     build_fixed_step_registration,
 )
-from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
+from scheduler_runtime import (\n    RunConfig,\n    RuntimeErrorCode,\n    RuntimeLifecycleError,\n    SchedulerRegistry,\n    SchedulerRuntime,\n)
 
 
 @dataclass
@@ -192,6 +192,29 @@ def test_fixed_step_runtime_checkpoint_restore_matches_uninterrupted_execution()
 
     assert restored_state_holder[0].count == uninterrupted_count == 5
     assert restored_runtime.inspect_run(restored.run_id).tick == 5
+
+
+
+def test_fixed_step_checkpoint_is_disabled_for_process_without_state_codec():
+    class OrdinaryProcess:
+        name = "ordinary"
+        stage = 0
+
+        def step(self, context):
+            return None
+
+    state = CounterState()
+    registry = build_default_scheduler_registry(
+        lambda context: [OrdinaryProcess()]
+    )
+    runtime = SchedulerRuntime(registry)
+    created = runtime.create_run(RunConfig(rng_seed=12), initial_state=state)
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 1)
+
+    with pytest.raises(RuntimeLifecycleError) as error:
+        runtime.create_checkpoint(created.run_id, CounterStateCodec())
+    assert error.value.code == RuntimeErrorCode.CHECKPOINT_UNSUPPORTED
 
 
 def test_default_registry_registers_fixed_step_as_default():
