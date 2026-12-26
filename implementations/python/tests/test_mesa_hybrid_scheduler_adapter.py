@@ -129,7 +129,7 @@ def test_registry_selection_creates_independent_backends_per_run():
     assert first.scheduler_id == "mesa_hybrid_abm"
     assert first.scheduler is not second.scheduler
     assert first.scheduler._scheduler is not second.scheduler._scheduler
-    first.scheduler.advance_to(0)
+    first.scheduler.advance_to(1)
     assert len(state_a["calls"]) == 2
     assert state_b["calls"] == []
 
