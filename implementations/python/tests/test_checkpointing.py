@@ -1,4 +1,6 @@
 """Tests for explicit checkpoint envelopes and atomic persistence."""
+
+import hashlib
 import json
 
 import pytest
@@ -42,7 +44,6 @@ def test_checkpoint_rejects_unknown_or_missing_body_fields():
     raw = json.loads(sample_checkpoint().to_json())
     del raw["checkpoint"]["scheduler_state"]
     body = raw["checkpoint"]
-    import hashlib
     raw["sha256"] = hashlib.sha256(
         json.dumps(body, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
@@ -52,25 +53,37 @@ def test_checkpoint_rejects_unknown_or_missing_body_fields():
 
 def test_checkpoint_rejects_duplicate_json_keys():
     with pytest.raises(CheckpointError, match="duplicate"):
-        CheckpointEnvelope.from_json('{"checkpoint":{},"checkpoint":{},"sha256":"x"}')
+        CheckpointEnvelope.from_json(
+            '{"checkpoint":{},"checkpoint":{},"sha256":"x"}'
+        )
 
 
 @pytest.mark.parametrize("tick", [-1, True, 1.5, "2"])
 def test_checkpoint_rejects_invalid_tick(tick):
     with pytest.raises(CheckpointError, match="tick"):
         CheckpointEnvelope(
-            run_id="run-1", scheduler_id="fixed_step", tick=tick,
-            config_fingerprint="a" * 64, model_state={}, scheduler_state={},
-            rng_snapshot="rng", run_manifest="manifest",
+            run_id="run-1",
+            scheduler_id="fixed_step",
+            tick=tick,
+            config_fingerprint="a" * 64,
+            model_state={},
+            scheduler_state={},
+            rng_snapshot="rng",
+            run_manifest="manifest",
         )
 
 
 def test_checkpoint_rejects_non_json_component_state():
     with pytest.raises(CheckpointError, match="non-JSON"):
         CheckpointEnvelope(
-            run_id="run-1", scheduler_id="fixed_step", tick=0,
-            config_fingerprint="a" * 64, model_state={"bad": object()},
-            scheduler_state={}, rng_snapshot="rng", run_manifest="manifest",
+            run_id="run-1",
+            scheduler_id="fixed_step",
+            tick=0,
+            config_fingerprint="a" * 64,
+            model_state={"bad": object()},
+            scheduler_state={},
+            rng_snapshot="rng",
+            run_manifest="manifest",
         )
 
 
