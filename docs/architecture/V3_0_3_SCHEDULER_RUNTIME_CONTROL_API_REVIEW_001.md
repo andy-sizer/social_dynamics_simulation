@@ -177,3 +177,7 @@ Python CI run `52006619742` passed: **991 tests**, compilation passed, and the e
 ## Fixed-step/Mesa candidate pair API assessment (27 December 2026)
 
 A test-only bidirectional state translation between fixed-step and Mesa hybrid has been added for a restricted event-free, unit-step fixture. Both use point activations ordered by stage then registration order. Six tests cover exact uninterrupted-versus-switched traces in both directions, stage ordering, and rejection of non-unit steps, pending events, and prior event scheduling (including cancelled events). The translator is not registered in the production runtime, and the current public process contract does not make the event-free restriction enforceable after a switch. Runtime transaction/RNG/model-history equivalence remains outstanding. Both production matrix entries remain NOT_ASSESSED; CI is pending.
+
+## RunContext model-history binding API
+
+Added `RunContext.bind_history_to(*producers)`. The method validates all producer binders before mutating any, then binds each producer to the same run-scoped `RunHistoryRecorder` that is rebound across scheduler segment commits. GroupRegistry and RelationshipEpisodeLedger now emit model events; SocialInteractionEvidence and ObservationEvidenceLedger emit observations. Binding is explicit in model/provider initialization; runtime does not introspect arbitrary model objects. Tests cover producer binding and failure behaviour; CI pending.
