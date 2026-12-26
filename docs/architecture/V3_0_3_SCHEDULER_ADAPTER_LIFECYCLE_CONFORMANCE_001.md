@@ -157,3 +157,7 @@ Python CI run `52006619742` passed with **991 tests**, compilation passed and 10
 ## Fixed-step/Mesa continuation contract comparison (27 December 2026)
 
 Added a test-only bidirectional translator and six semantic tests for fixed-step ↔ Mesa hybrid. The adapters share point activations, integer ticks and stage/registration ordering. A unit-step, event-free two-process fixture reproduces uninterrupted traces in both directions. Mesa→fixed rejects non-unit step size, pending events and event-history sequence counts that cannot be explained by recurring process activations alone, including a cancelled event. This does not prove production lifecycle conformance: no runtime transfer profile is registered, future event creation is not constrained by the public process contract, and runtime transaction/RNG/history tests are not yet present. Both production directions remain NOT_ASSESSED; CI pending.
+
+## Model ledger history integration
+
+Added explicit history-recorder binding to four V3 model ledgers and a `RunContext.bind_history_to()` helper. Group/party and relationship lifecycle changes are captured as model events; interaction windows, typed interaction observations and dyadic observation reports are captured as observations. Producers record to the run history before their local ledger mutation. Model providers must explicitly bind every relevant producer; this does not automatically capture unbound or future producers. New tests cover the binding path and failure handling; CI pending.
