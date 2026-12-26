@@ -884,3 +884,9 @@ Run manifest v2 preserves initial and active scheduler IDs. Checkpoint v2 embeds
 ### 17.13 Production scheduler-pair assessment register (27 December 2026)
 
 Added `docs/architecture/V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md`, enumerating all 20 directed non-self production scheduler pairs with current status `NOT_ASSESSED` and pair-specific mapping gaps. The register explicitly distinguishes not-assessed from unsupported and sets out the evidence needed before any pair can be supported. It is not a scheduler ranking. Latest Python CI `51999307575` passed at `638d90b2e7903598e7c6dfa711873194867b9fea` (976 tests, compilation and coverage upload); Code Quality `51999307675` passed at the same head.
+
+### 17.14 Scheduler-switch all-pairs gate and failure-injection verification (27 December 2026)
+
+Tests now exercise every one of the 20 directed production pair requests and verify that `NOT_ASSESSED` pairs do not create a target backend or mutate the source run. Fake-adapter transaction tests cover successful commit and persisted history, checkpoint/restore after a switch, transfer evidence mismatch, target factory/init/import failure, target model mutation, target RNG consumption, target history mutation, and source cleanup failure after commit. No production pair is thereby enabled; all remain `NOT_ASSESSED` pending real pair-specific state translation and exact trace evidence.
+
+Python CI `52000343432` passed at `48ba4e465393b9153aa4f37bb63cf17f62072b34` with 983 tests, compile and coverage upload. Python Code Quality `52000388696` passed at `e8dde90fcc607e99e14288240a49d02af0369156`; the Python CI run for that formatting-only head was in progress.
