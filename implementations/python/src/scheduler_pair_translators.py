@@ -176,7 +176,10 @@ def mesa_hybrid_to_fixed_step(source_state: Mapping[str, object]) -> dict[str, o
         raise SchedulerPairTranslationError("restricted translation requires step_size=1")
     if state["started"] is not True:
         raise SchedulerPairTranslationError("Mesa source must be started")
-    if state["events"]:
+    raw_events = state["events"]
+    if not isinstance(raw_events, list):
+        raise SchedulerPairTranslationError("Mesa events must be a list")
+    if raw_events:
         raise SchedulerPairTranslationError("Mesa pending events are not supported")
     raw_processes = state["processes"]
     if not isinstance(raw_processes, list):
@@ -261,13 +264,7 @@ def mesa_hybrid_to_fixed_step(source_state: Mapping[str, object]) -> dict[str, o
         "tick": tick,
         "started": True,
         "failed": False,
-        "processes": [
-            {
-                key: value
-                for key, value in process.items()
-            }
-            for process in execution_order
-        ],
+        "processes": execution_order,
     }
 
 
@@ -343,9 +340,12 @@ def mesa_event_only_to_mason(
     }
     if set(state) != required or state["schema_version"] != PortableHybridABM.STATE_SCHEMA_VERSION:
         raise SchedulerPairTranslationError("Mesa state schema or fields invalid")
-    if state["processes"]:
+    raw_processes = state["processes"]
+    if not isinstance(raw_processes, list):
+        raise SchedulerPairTranslationError("Mesa processes must be a list")
+    if raw_processes:
         raise SchedulerPairTranslationError("Mesa recurring processes are unsupported")
-    if state["started"] not in {True, False}:
+    if type(state["started"]) is not bool:
         raise SchedulerPairTranslationError("Mesa started flag must be boolean")
     now = _integer(state["now"], "Mesa time")
     _integer(state["step_size"], "Mesa step_size", minimum=1)
