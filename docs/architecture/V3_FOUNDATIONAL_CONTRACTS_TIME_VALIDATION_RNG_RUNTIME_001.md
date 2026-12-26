@@ -346,3 +346,17 @@ The configuration and validation proposal in Section 4 is expanded into a source
 The detailed packet covers the V2/V3 compatibility boundary, separate model/runtime configuration, native V3 schema versus explicit V2 compatibility adapter, unknown-field policy, aggregate versus fail-fast validation, strict types/no coercion, deep immutability, side-effect freedom and acceptance tests.
 
 **CFG-D1, CFG-D2, CFG-D3, CFG-D4, VAL-D1 and VAL-D2 remain pending owner approval.** No implementation is authorised by the packet.
+
+
+## CFG/VAL owner decisions approved — 26 December 2026
+
+The project owner explicitly approved all six recommendations in the [V3 Configuration and Input Validation — Owner Decision Packet 001](V3_CONFIG_VALIDATION_OWNER_DECISION_PACKET_001.md):
+
+- CFG-D1 — separate versioned V3 schema and validation entry points; frozen V2 validation remains unchanged.
+- CFG-D2 — reject unknown fields by default; extensions require an explicit namespace.
+- CFG-D3 — separate scientific model configuration from operational runtime configuration.
+- CFG-D4 — independent native V3 model schema; use an explicit, separately versioned V2 compatibility adapter only when required.
+- VAL-D1 — deterministic aggregate reports for complete configurations; fail-fast for single-value and single-operation boundaries.
+- VAL-D2 — strict types and ranges, no implicit coercion, detached inputs and deeply immutable parsed configuration.
+
+**Status:** approved; implementation authorised within this scope. RNG, RUN, CLI and cross-language decisions remain deferred. Approval does not permit changes to frozen V2 behaviour. Implementation must be tested and reviewed on the current development branch; PR creation and merging remain subject to the established owner-approval workflow.
