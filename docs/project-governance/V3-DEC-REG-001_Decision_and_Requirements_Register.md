@@ -893,3 +893,9 @@ Added `implementations/python/src/run_history_store.py` (`AtomicRunHistoryStore`
 - At the time of this register update, Python CI and Python Code Quality for `71fa69f68f7c127d81a1a419a00fac13d5675dfa` are queued; no latest-head pass is claimed.
 
 The current branch is intentionally not PR-ready: runtime wiring, complete model event/observation capture, checkpoint/history continuity, scheduler adapter transfer, all-pair assessment, two-phase switch transaction and exact cross-scheduler continuation/failure-injection tests remain outstanding.
+
+### Runtime history integration — implementation checkpoint (27 December 2026)
+
+SchedulerRuntime now owns a RunHistory for each newly created run. It opens/closes scheduler segments at lifecycle boundaries, exposes explicit record_model_event, record_observation and run_history_json operations, and optionally persists full snapshots through AtomicRunHistoryStore while holding the per-run mutation gate. A focused runtime-history test covers ordered event/observation recording, stop closure, JSON round-trip and persistence read-back.
+
+This is not yet automatic capture of every model transition: model/event/observation producers must call the explicit recorder operations. Checkpoint schema v1 does not include history; runs restored from those checkpoints deliberately report history unavailable rather than fabricate a partial record. Sidecar history restore, checkpoint/history atomicity, automatic model-pipeline instrumentation, adapter transfer and actual scheduler switching remain outstanding. No compatibility pair is enabled. The initial Code Quality failure was a syntax error in the runtime constructor and was corrected; subsequent CI is queued/in progress, so no pass is claimed.
