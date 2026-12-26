@@ -3,6 +3,7 @@
 Only registered callback IDs and JSON payloads cross the checkpoint boundary.
 The native heap is reconstructed from validated logical event records.
 """
+
 from __future__ import annotations
 
 import heapq
@@ -107,7 +108,10 @@ class PortableMasonEventScheduler(EventScheduler):
             "next_sequence",
             "events",
         }
-        if set(state) != required or state["schema_version"] != cls.STATE_SCHEMA_VERSION:
+        if (
+            set(state) != required
+            or state["schema_version"] != cls.STATE_SCHEMA_VERSION
+        ):
             raise ValueError("MASON scheduler state schema or fields are invalid")
 
         def integer(value: object, label: str, *, minimum: int = 0) -> int:
@@ -181,6 +185,12 @@ class PortableMasonEventScheduler(EventScheduler):
             scheduler._portable_bindings[event_id] = binding
             heapq.heappush(
                 scheduler._queue,
-                (event.time, event.priority, event.sequence, event_id, event.generation),
+                (
+                    event.time,
+                    event.priority,
+                    event.sequence,
+                    event_id,
+                    event.generation,
+                ),
             )
         return scheduler
