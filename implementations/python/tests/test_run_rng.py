@@ -307,3 +307,16 @@ def test_snapshot_parser_requires_canonical_ascii_decimal_root_seed(seed_text):
 
     with pytest.raises(RNGError):
         RNGSnapshot.from_json(json.dumps(payload))
+
+
+
+def test_snapshot_parser_rejects_duplicate_json_keys():
+    encoded = (
+        '{"schema_version":"sds-rng-snapshot-v1",'
+        '"schema_version":"sds-rng-snapshot-v1",'
+        '"descriptor":{},'
+        '"streams":[]}'
+    )
+
+    with pytest.raises(RNGError, match="duplicate JSON object key"):
+        RNGSnapshot.from_json(encoded)
