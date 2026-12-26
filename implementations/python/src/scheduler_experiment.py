@@ -102,13 +102,15 @@ SCHEDULER_PROFILES: tuple[SchedulerProfile, ...] = (
     SchedulerProfile(
         "fixed_step",
         "Conventional global fixed-step ABM scheduler.",
-        frozenset({
-            Capability.PERIODIC_ACTIVITY,
-            Capability.DETERMINISTIC_ORDER,
-            Capability.INTEGER_MODEL_TIME,
-            Capability.EXCLUSIVE_HORIZON,
-            Capability.HALF_OPEN_INTERVALS,
-        }),
+        frozenset(
+            {
+                Capability.PERIODIC_ACTIVITY,
+                Capability.DETERMINISTIC_ORDER,
+                Capability.INTEGER_MODEL_TIME,
+                Capability.EXCLUSIVE_HORIZON,
+                Capability.HALF_OPEN_INTERVALS,
+            }
+        ),
     ),
     SchedulerProfile(
         "mason_event",
