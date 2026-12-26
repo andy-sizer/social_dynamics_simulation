@@ -320,3 +320,17 @@ The project owner approved all six recommendations in CFG-D1 through CFG-D4 and 
 **Implementation is authorised** within the approved scope: separate versioned V3 schema/parser, strict unknown-field policy, model/runtime separation, independent native V3 schema, deterministic aggregate whole-configuration validation, strict non-coercing types and deeply immutable parsed values. Frozen V2 validation and model behaviour must remain unchanged.
 
 The next work is implementation planning against the packet's task/acceptance matrix, followed by source changes and CI verification. No PR has been opened and no merge has been performed. RNG and RUN decisions remain pending.
+
+
+## CFG-T01 progress — 26 December 2026
+
+The first approved CFG/VAL implementation task has begun on `v3.0.3-api-contract-review`.
+
+- Added `implementations/python/src/v3_config.py` with separate versioned `V3RunConfig`, `V3ModelConfig` and `V3RuntimeConfig` records.
+- Added `implementations/python/tests/test_v3_config.py` for schema versions, model/runtime separation, fail-closed empty scientific parameter catalogue, optional scheduler selection and canonical JSON.
+- Added both files to the explicit Python Code Quality workflow allow-list.
+- Updated the CFG/VAL decision packet and foundational contract with the implementation boundary.
+
+The scientific parameter catalogue is intentionally empty pending the approved scientific specification. The initial runtime record contains only optional scheduler selection; RNG seed policy and other operational options remain deferred. The V2 validator and V2 source have not been modified.
+
+**Status:** code and focused tests committed to the development branch; GitHub Actions results pending. CFG-T01 is not yet declared verified. CFG-T02 and VAL-T01 through VAL-T07 remain outstanding. No PR or merge.
