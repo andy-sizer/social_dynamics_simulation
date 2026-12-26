@@ -339,6 +339,7 @@ def test_runtime_preflight_checks_all_five_scheduler_options_without_factories()
     factory_calls = []
     registry = SchedulerRegistry(default_scheduler_id="fixed_step")
     for scheduler_id in SUPPORTED_SCHEDULER_IDS:
+
         def factory(config, selected=scheduler_id):
             factory_calls.append(selected)
             raise AssertionError("preflight must not construct a backend")
@@ -389,8 +390,7 @@ def test_v2_configuration_validation_compatibility_remains_intact():
     from input_validation import validate_config
     from social_dynamics import Config
 
-    config = Config(population=20, households=4, camps=2, years=1,
-                    target_population=20)
+    config = Config(population=20, households=4, camps=2, years=1, target_population=20)
     assert validate_config(config) is None
     with pytest.raises(ValueError):
         Config(population=True)
@@ -447,9 +447,9 @@ def test_versioned_json_fixtures_define_canonical_round_trip_and_rejection():
     assert canonical_config_json(parsed) + "\\n" == valid_text
     assert parse_v3_config(json.loads(canonical_config_json(parsed))) == parsed
 
-    unsupported_text = (
-        fixture_dir / "v3_config_v2_unsupported.json"
-    ).read_text(encoding="utf-8")
+    unsupported_text = (fixture_dir / "v3_config_v2_unsupported.json").read_text(
+        encoding="utf-8"
+    )
     unsupported = validate_v3_config(json.loads(unsupported_text))
     assert [(issue.code, issue.path) for issue in unsupported.issues] == [
         ("SCHEMA_VERSION_UNSUPPORTED", "schema_version")
