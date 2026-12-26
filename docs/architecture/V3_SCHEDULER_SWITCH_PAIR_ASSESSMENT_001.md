@@ -70,3 +70,11 @@ A deterministic fake-adapter test validates the transaction mechanics. It is not
 ## Next assessment work
 
 For each directed pair, implement the adapter-state translator only after reviewing the exact export/import invariants, then build pair-specific uninterrupted-vs-switched trace tests. Test same-time ties, recurring events, cancellation/rescheduling, process lifecycle, quiescence, clock boundaries, RNG streams, and rollback. Record evidence references in both the transfer profile and compatibility matrix. Do not infer support from matching field names or from passing same-scheduler checkpoint tests.
+
+## Runtime gating and transaction test evidence — 27 December 2026
+
+A runtime test now iterates across all 20 directed production pairs. For every pair, the runtime returns `not_assessed`, retains the source scheduler, and does not invoke the target scheduler factory. This proves that the current production matrix cannot accidentally switch an unassessed pair.
+
+The generic two-phase transaction test suite uses deterministic fake adapters and covers successful commit with persisted continuous history, checkpoint/restore after the scheduler identity changes, target-factory failure, target-initialization failure, target-import failure, target model mutation, target RNG consumption, target history mutation, source cleanup failure after commit, and evidence mismatch. These tests validate transaction mechanics and rollback boundaries; they are not evidence for any real scheduler pair's semantic compatibility.
+
+Python CI run `52000343432` passed at `48ba4e465393b9153aa4f37bb63cf17f62072b34`: **983 tests passed**, compile step passed and coverage reports uploaded. Python Code Quality run `52000388696` passed at `e8dde90fcc607e99e14288240a49d02af0369156`. The Python CI run for that formatting-only head was still in progress at the time of this update.
