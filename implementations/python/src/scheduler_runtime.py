@@ -16,7 +16,7 @@ from typing import Protocol, runtime_checkable
 from uuid import uuid4
 
 from checkpointing import CheckpointEnvelope, StateCodecRegistry
-from run_history import RunHistory, RunHistoryError
+from run_history import RunHistory, RunHistoryError, RunHistoryRecorder
 from run_history_store import AtomicRunHistoryStore
 from run_rng import RNGDescriptor, RunRandomStreams
 from scheduler_switch_compatibility import (
@@ -94,6 +94,7 @@ class RunContext:
 
     simulation_state: object
     rng: RunRandomStreams
+    history_recorder: RunHistoryRecorder | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -447,9 +448,9 @@ class SchedulerRuntime:
             resolved.source_config_fingerprint,
             rng.descriptor,
         )
-        context = RunContext(initial_state, rng)
         history = RunHistory(run_id)
         history.start_segment(scheduler_id, 0)
+        context = RunContext(initial_state, rng, RunHistoryRecorder(history))
         record = _RunRecord(
             run_id, resolved, scheduler_id, backend, context, manifest, history=history
         )
@@ -866,6 +867,7 @@ class SchedulerRuntime:
                 if status not in {"active", "quiescent", "completed"}:
                     raise TypeError(f"invalid adapter completion_status: {status!r}")
                 record.tick = record.backend.current_time
+                self._persist_history(record)
                 if status == "completed":
                     record.state = "completed"
                     record.backend.close()
