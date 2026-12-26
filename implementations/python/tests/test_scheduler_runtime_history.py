@@ -294,7 +294,9 @@ class TransferBackend:
             raise RuntimeError("injected source close failure")
 
 
-def make_transfer_runtime(target_mutates_model=False, source_close_fails=False):
+def make_transfer_runtime(
+    target_mutates_model=False, source_close_fails=False, target_factory_fails=False
+):
     source_instances = []
     target_instances = []
 
@@ -304,6 +306,8 @@ def make_transfer_runtime(target_mutates_model=False, source_close_fails=False):
         return backend
 
     def target_factory(config):
+        if target_factory_fails:
+            raise RuntimeError("injected target factory failure")
         backend = TransferBackend(mutate_model=target_mutates_model)
         target_instances.append(backend)
         return backend
@@ -524,3 +528,34 @@ def test_source_cleanup_failure_after_commit_is_explicit_and_terminal():
     history = RunHistory.from_json(runtime.run_history_json(created.run_id))
     assert history.active_scheduler is None
     assert history.records[-1].payload["reason"] == "switch_cleanup_failed"
+
+
+
+def test_target_factory_failure_leaves_source_run_and_history_intact():
+    runtime, source_instances, target_instances = make_transfer_runtime(
+        target_factory_fails=True
+    )
+    model = {"population": 10}
+    created = runtime.create_run(
+        RunConfig(scheduler_id="fixed_step", rng_seed=159), initial_state=model
+    )
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 1)
+
+    result = runtime.switch_scheduler(
+        created.run_id,
+        "mason_event",
+        state_codecs=StateCodecRegistry([PopulationCodec()]),
+        model_state_exporter=export_population,
+        model_state_factory=clone_population,
+    )
+
+    assert result.outcome == "failed"
+    assert result.resulting_scheduler_id == "fixed_step"
+    assert model == {"population": 10}
+    assert source_instances[0].closed is False
+    assert target_instances == []
+    assert runtime.inspect_run(created.run_id).state == "running"
+    history = RunHistory.from_json(runtime.run_history_json(created.run_id))
+    assert history.active_scheduler == "fixed_step"
+    assert history.records[-1].payload["outcome"] == "failed"
