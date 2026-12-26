@@ -4,6 +4,8 @@ This module deliberately stores explicit JSON-compatible state. It does not
 serialize Python objects, scheduler generators, or executable code.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import hashlib
