@@ -103,8 +103,9 @@ class RunHistory:
             raise RunHistoryError("scheduler_id must be a non-empty string")
         if self._active_scheduler is not None:
             raise RunHistoryError("an execution segment is already active")
+        record = self._append("segment_started", tick, {"scheduler_id": scheduler_id})
         self._active_scheduler = scheduler_id
-        return self._append("segment_started", tick, {"scheduler_id": scheduler_id})
+        return record
 
     def end_segment(self, scheduler_id: str, tick: int, reason: str) -> RunHistoryRecord:
         if scheduler_id != self._active_scheduler:
@@ -122,14 +123,20 @@ class RunHistory:
             raise RunHistoryError("model events require an active scheduler segment")
         if not isinstance(event_type, str) or not event_type.strip():
             raise RunHistoryError("event_type must be a non-empty string")
-        return self._append("model_event", tick, {"event_type": event_type, "data": _json_copy(data)})
+        copied = _json_copy(data)
+        if not isinstance(copied, dict):
+            raise RunHistoryError("model event data must be an object")
+        return self._append("model_event", tick, {"event_type": event_type, "data": copied})
 
     def record_observation(self, tick: int, observation_type: str, data: dict[str, Any]) -> RunHistoryRecord:
         if self._active_scheduler is None:
             raise RunHistoryError("observations require an active scheduler segment")
         if not isinstance(observation_type, str) or not observation_type.strip():
             raise RunHistoryError("observation_type must be a non-empty string")
-        return self._append("observation", tick, {"observation_type": observation_type, "data": _json_copy(data)})
+        copied = _json_copy(data)
+        if not isinstance(copied, dict):
+            raise RunHistoryError("observation data must be an object")
+        return self._append("observation", tick, {"observation_type": observation_type, "data": copied})
 
     def record_switch_attempt(
         self, tick: int, source_scheduler: str, target_scheduler: str,
