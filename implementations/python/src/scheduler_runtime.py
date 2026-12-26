@@ -109,6 +109,7 @@ class RunManifest:
 
     schema_version: str
     run_id: str
+    initial_scheduler_id: str
     scheduler_id: str
     config_version: str
     config_fingerprint: str | None
@@ -120,6 +121,7 @@ class RunManifest:
         payload = {
             "schema_version": self.schema_version,
             "run_id": self.run_id,
+            "initial_scheduler_id": self.initial_scheduler_id,
             "scheduler_id": self.scheduler_id,
             "config_version": self.config_version,
             "config_fingerprint": self.config_fingerprint,
@@ -456,8 +458,9 @@ class SchedulerRuntime:
         run_id = str(uuid4())
         fingerprint = self._fingerprint(resolved)
         manifest = RunManifest(
-            "sds-run-manifest-v1",
+            "sds-run-manifest-v2",
             run_id,
+            scheduler_id,
             scheduler_id,
             self.CONFIG_VERSION,
             fingerprint,
