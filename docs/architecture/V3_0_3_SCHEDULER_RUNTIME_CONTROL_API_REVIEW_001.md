@@ -191,3 +191,9 @@ Added a runtime-level test showing the intended provider contract: each backend 
 Added two Hypothesis property tests (30 examples each) for bidirectional fixed-step↔Mesa restricted trace equivalence across generated process counts, stages, same-stage ordering, switch ticks and horizons. Added a runtime integration test confirming explicitly bound GroupRegistry producers append model events to one continuous run history across generic two-phase backend replacement. Timed individual additions emit `INDIVIDUAL_ADDED` and require a tick when history-bound.
 
 Python CI `52008348505`: **1,012 passed**, compilation passed, 100.00% line/branch coverage. Python Code Quality `52008348543`: passed. V3 Prototype CI `52008314146`: 49 focused tests passed, compile and deterministic probe passed, 100% coverage. No production pair is enabled; fixed-step↔Mesa remains NOT_ASSESSED.
+
+### Restricted scheduler-pair translators
+
+Added `scheduler_pair_translators.py` with strict data-only mappings for fixed-step↔Mesa unit-step/event-free recurring processes and MASON↔Mesa event-only queues. The translators validate schema, identity, activation/event ordering, state payloads, callback bindings and counters; they reject unsupported recurring events/processes and irregular-event histories. Bidirectional Hypothesis trace tests (30 examples each direction for each candidate pair) plus deterministic cancellation/reschedule and same-time ordering tests are included.
+
+No production transfer profile is registered. Scheduler-specific event-handle types and the absence of a portable handle/reference rebinding contract prevent claiming full callback/model equivalence. All 20 production pairs remain NOT_ASSESSED. Python CI `52009462946`: 1,023 tests passed, compilation passed, 100.00% line/branch coverage. Python Code Quality `52009462958`: passed Ruff.
