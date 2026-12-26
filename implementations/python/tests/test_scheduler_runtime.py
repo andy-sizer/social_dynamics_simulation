@@ -666,9 +666,7 @@ def test_restore_import_failure_closes_partial_backend_and_does_not_publish_run(
             self.import_attempted = True
             raise ValueError("scheduler state rejected")
 
-    source_runtime = make_runtime(
-        checkpoint_registration(CheckpointBackend())
-    )
+    source_runtime = make_runtime(checkpoint_registration(CheckpointBackend()))
     config = RunConfig(scheduler_id="checkpoint", rng_seed=987)
     created = source_runtime.create_run(config)
     source_runtime.start_run(created.run_id)
