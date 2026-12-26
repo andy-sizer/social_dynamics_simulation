@@ -599,3 +599,13 @@ Commit: `59bc5ee9ea6cbcf3e5bc75cd83442276e9ff4b30`. GitHub Actions Python Code Q
 **Decision required before extending the four unsupported adapters:** an adapter-specific portable continuation design must define how pending events/processes are represented without serialising executable callbacks or Python generator frames. The design needs to settle stable event/process identifiers, callback/provider re-registration and compatibility validation, per-process state schemas, pending-event ordering and cancellation/rescheduling state, and the boundary between scheduler-owned and model-owned state. This would add or materially refine public continuation contracts beyond the already-approved fixed-step implementation slice. No such API or adapter implementation will be introduced until a concrete proposal is presented and approved.
 
 While that decision is pending, implementation can continue on independent validation: capability declaration tests, fail-closed runtime behaviour for unsupported adapters, fixed-step restore negative-path coverage, and documentation/CI verification. No PR has been opened and no merge has occurred.
+
+### Checkpoint/restore — unsupported-adapter fail-closed tests and CI correction (26 December 2026)
+
+Expanded `test_checkpoint_scheduler_capabilities.py` to exercise the runtime boundary, not just metadata: each of the four adapters that does not declare both export and import support is now instantiated and started, and `SchedulerRuntime.checkpoint_run()` must reject capture with `ADAPTER_CONTRACT` before attempting model-state encoding.
+
+The first run exposed a test-harness mistake: scheduler capability enumeration belongs to `SchedulerRegistry`, not `SchedulerRuntime`. The same run also identified a Ruff formatting issue after the additional parameterised test was appended. Both were corrected. The failed runs are retained as useful validation evidence; they are not represented as passing checks.
+
+Current branch head: `8edc61ffadea6e201e7f79e3be510b56de097e42`. GitHub Actions Python CI run `51975632436` and Python Code Quality run `51975632434` were queued/in progress at the time of this entry. No passing result is claimed until both finish on the current code. The earlier capability-matrix run on `59bc5ee9ea6cbcf3e5bc75cd83442276e9ff4b30` passed Python Code Quality; its Python CI failed because of the incorrect test-harness API reference, which has since been corrected.
+
+No production runtime or scheduler implementation was changed in this slice. No PR has been opened and no merge has occurred.
