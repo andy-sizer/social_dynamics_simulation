@@ -3,8 +3,6 @@
     "parameters": {},
     "schema_version": "1"
   },
-  "runtime": {
-    "scheduler_id": null
-  },
+  "runtime": {},
   "schema_version": "1"
 }
