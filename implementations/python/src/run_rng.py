@@ -38,6 +38,16 @@ class RNGCounterExhausted(OverflowError):
     """Raised rather than wrapping a Philox stream counter."""
 
 
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject duplicate JSON keys instead of accepting parser-dependent meaning."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise RNGError(f"duplicate JSON object key: {key!r}")
+        result[key] = value
+    return result
+
+
 @dataclass(frozen=True, slots=True)
 class RNGDescriptor:
     """Immutable algorithm and seed provenance for one run."""
@@ -145,7 +155,7 @@ class RNGSnapshot:
         if not isinstance(encoded, str):
             raise TypeError("encoded snapshot must be a string")
         try:
-            payload = json.loads(encoded)
+            payload = json.loads(encoded, object_pairs_hook=_unique_json_object)
             if not isinstance(payload, dict) or set(payload) != {
                 "schema_version",
                 "descriptor",
