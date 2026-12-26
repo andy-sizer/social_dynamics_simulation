@@ -27,25 +27,28 @@ def provider(state, scheduler):
     scheduler.register(RecordingProcess("later", 2, state["calls"]))
     scheduler.register(RecordingProcess("early", 1, state["calls"]))
     scheduler.schedule_at(
-        0.5, lambda handle, time: state["calls"].append(("event", time, -1))
+        1, lambda handle, time: state["calls"].append(("event", time, -1))
     )
 
 
-def test_backend_initializes_provider_and_advances_hybrid_execution():
+def test_backend_initializes_provider_and_advances_with_exclusive_horizon():
     state = {"calls": []}
     backend = MesaHybridSchedulerBackend(provider)
     backend.initialize(state)
 
     backend.advance_to(1)
+    assert state["calls"] == [("early", 0, 0), ("later", 0, 0)]
+    assert backend.pending_event_count == 1
+    backend.advance_to(2)
 
     assert state["calls"] == [
         ("early", 0, 0),
         ("later", 0, 0),
-        ("event", 0.5, -1),
+        ("event", 1, -1),
         ("early", 1, 1),
         ("later", 1, 1),
     ]
-    assert backend.current_time == 1
+    assert backend.current_time == 2
     assert backend.failed is False
     assert backend.pending_event_count == 0
 
@@ -91,17 +94,13 @@ def test_factory_uses_configured_step_size():
         )
     )
     run = SchedulerRuntime(registry).create_run(
-        RunConfig(options={"step_size": 0.5}), initial_state=state
+        RunConfig(options={"step_size": 1}), initial_state=state
     )
 
-    run.scheduler.advance_to(1)
+    run.scheduler.advance_to(2)
 
-    assert state["calls"] == [
-        ("process", 0, 0),
-        ("process", 0.5, 1),
-        ("process", 1, 2),
-    ]
-    assert run.scheduler.current_time == 1
+    assert state["calls"] == [("process", 0, 0), ("process", 1, 1)]
+    assert run.scheduler.current_time == 2
 
 
 def test_factory_rejects_unknown_backend_options():
