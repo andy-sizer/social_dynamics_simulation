@@ -444,7 +444,7 @@ def test_versioned_json_fixtures_define_canonical_round_trip_and_rejection():
     valid_text = (fixture_dir / "v3_config_v1_minimal.json").read_text(encoding="utf-8")
     valid_raw = json.loads(valid_text)
     parsed = parse_v3_config(valid_raw)
-    assert canonical_config_json(parsed) + "\\n" == valid_text
+    assert canonical_config_json(parsed) + "\n" == valid_text
     assert parse_v3_config(json.loads(canonical_config_json(parsed))) == parsed
 
     unsupported_text = (fixture_dir / "v3_config_v2_unsupported.json").read_text(
