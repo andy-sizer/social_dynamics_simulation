@@ -160,3 +160,54 @@ def test_run_horizon_cannot_move_backwards():
     env.run(until=3)
     with pytest.raises(ValueError, match="earlier than current time"):
         env.run(until=2)
+
+
+def test_live_waiter_is_quiescent_not_complete_when_queue_is_empty():
+    env = Environment()
+    event = env.event()
+
+    def waiter():
+        yield event
+
+    process = env.process(waiter())
+    assert env.run_before(1) == 1
+    assert process.alive
+    assert env.active_process_count == 1
+    assert env.pending_event_count == 0
+    assert env.is_quiescent
+    assert not env.is_complete
+
+
+def test_environment_reports_completion_after_all_processes_terminate():
+    env = Environment()
+
+    def worker():
+        yield env.timeout(1)
+
+    env.process(worker())
+    assert not env.is_complete
+    env.run()
+    assert env.active_process_count == 0
+    assert env.is_complete
+    assert not env.is_quiescent
+
+
+def test_close_closes_live_generators_and_is_idempotent():
+    env = Environment()
+    finalized = []
+
+    def worker():
+        try:
+            yield env.event()
+        finally:
+            finalized.append("closed")
+
+    process = env.process(worker())
+    env.run_before(1)
+    assert process.alive
+    env.close()
+    env.close()
+    assert finalized == ["closed"]
+    assert not process.alive
+    with pytest.raises(RuntimeError, match="environment is closed"):
+        env.run()
