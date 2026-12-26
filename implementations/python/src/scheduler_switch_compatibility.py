@@ -1,5 +1,7 @@
 """Evidence-gated directed scheduler-switch compatibility matrix."""
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 from dataclasses import dataclass
