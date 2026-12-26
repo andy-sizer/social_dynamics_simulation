@@ -58,7 +58,8 @@ Proposed result fields:
 - model tick at the safe point;
 - compatibility/capability profile identifier;
 - stable reason/error code and human-readable diagnostic;
-- cleanup warning/diagnostic, if old-backend disposal was incomplete.
+- cleanup warning/diagnostic, if old-backend resource disposal was incomplete;
+- run-history continuity identifier and the switch-history sequence/revision.
 
 The result must not expose a backend, mutable model state, RNG object, event handle, generator frame, or arbitrary exception object.
 
@@ -151,16 +152,19 @@ The proposed protocol is a two-phase transfer:
 
 Any failure before commit must dispose of the staged target and leave the source backend, model state, RNG streams, lifecycle state, selected scheduler and operation revision unchanged. The failure is returned as a typed rejection/unsupported result; cleanup failures are retained as secondary diagnostics.
 
-### Phase B — commit and source disposal
+### Phase B — commit, history continuity and backend resource disposal
 
-1. Atomically publish the target backend and target scheduler ID in the runtime's run record; increment operation revision and publish a new immutable snapshot.
-2. Release external ingress to the new backend.
-3. Dispose of the old source backend after the target is authoritative.
-4. If old-backend disposal fails after commit, retain the successful switch and publish a cleanup warning/diagnostic. Do not roll back to a source backend that may already have been partially disposed.
+1. Atomically publish the target backend and target scheduler ID in the existing run record; increment operation revision and publish a new immutable snapshot. **The logical run ID does not change and the run is not ended, replaced, or deleted.**
+2. Close the source scheduler's execution segment in the run history and open a target-scheduler segment at the same model tick. Record the switch attempt, outcome, source/target scheduler IDs, transfer schema/profile, state-validation evidence, and operation revision.
+3. Release external ingress to the new backend.
+4. Dispose of the old source backend's live execution resources only after the target is authoritative. This means closing/releasing the old adapter instance, queues, handles and other resources; it does **not** mean deleting the logical run, its prior execution segment, checkpoints, event/observation history, diagnostics, or audit records.
+5. If old-backend resource disposal fails after commit, retain the successful switch and the complete run history, and publish a cleanup warning/diagnostic. Do not roll back to a source backend that may already have been partially disposed.
 
-The exact commit point must be a single runtime-owned publication operation. No observer may see a mixed state (new scheduler ID with old backend, or vice versa).
+The complete history of the logical run must remain available for inspection/export after the run terminates. It spans all scheduler segments and must not be reset, replaced, or silently truncated by a switch. At minimum, the run-history record must preserve the ordered segment boundaries and scheduler identity, every switch attempt and outcome, and the model/event/observation history that the configured run recorder captures. The history format and retention/storage policy must be explicit; if full model-event recording is not yet implemented, that gap must be declared and resolved rather than implying that switch audit records alone constitute the whole simulation history.
 
-No rollback promise is made after the commit point. Before commit, source preservation is mandatory. This distinction must be tested explicitly.
+The exact commit point must be a single runtime-owned publication operation. No observer may see a mixed state (new scheduler ID with old backend, or vice versa), and no observer may see a gap or reset in the run-history sequence.
+
+No rollback promise is made after the commit point. Before commit, source execution state and run history remain authoritative and unchanged. This distinction must be tested explicitly.
 
 ## 9. Errors, diagnostics and audit
 
@@ -182,7 +186,7 @@ Proposed stable error/outcome codes include:
 - `SWITCH_SOURCE_CLEANUP_FAILED` (post-commit diagnostic; not a rollback);
 - `SWITCH_INTEGRITY_FAILED`.
 
-Every attempt should create an immutable switch record with timestamp/operation revision, source and target IDs, outcome, capability profile, model tick, stable reason code, transfer schema version and diagnostic reference. Do not store secrets or arbitrary live objects in audit records.
+Every attempt should create an immutable switch record with timestamp/operation revision, source and target IDs, outcome, capability profile, model tick, stable reason code, transfer schema version and diagnostic reference. Do not store secrets or arbitrary live objects in audit records. Switch records are appended to the same logical run's history; they do not create a replacement run or sever earlier history.
 
 ## 10. Acceptance and verification plan
 
@@ -202,6 +206,8 @@ A switch implementation is not accepted merely because a target backend can be c
 12. Run-isolation tests across independent concurrent runs.
 13. Full Python suite, Ruff lint/format, applicable five-adapter workflows, and new pairwise transfer workflows in GitHub Actions.
 14. Regression checks proving V1/V2 sources and behaviour remain unchanged.
+15. Multi-switch history tests (A→B→C→A where supported) proving one stable run ID, contiguous segment boundaries, append-only switch/audit records, no history reset/truncation, and complete post-termination inspection/export.
+16. History persistence/reload tests covering event/observation records, checkpoints, switch records, retention policy and integrity across process restart.
 
 Testing must preserve the six-layer project test model: unit, API contract, property-based, integration, regression, and statistical/reproducibility tests. Hypothesis and Ruff checks should run in GitHub Actions where the local Linux environment lacks network/dependencies.
 
@@ -217,7 +223,7 @@ No task below is authorised for implementation until the owner approves the rele
 | SW-T04 | Implement two-phase target preparation, validation, atomic commit and pre-commit cleanup | SW-D7–D9 | Failure-injection tests prove source unchanged before commit |
 | SW-T05 | Preserve run context, RNG streams, manifest and configuration across transfer | SW-T01, SW-T04 | Cross-scheduler RNG/manifest continuity tests |
 | SW-T06 | Implement pair-specific import/export only for approved, supported profiles | SW-T03–SW-T05 | Exact model-semantic continuation tests for each enabled pair |
-| SW-T07 | Add immutable switch result, diagnostics and audit history | SW-D1, SW-D8 | API contract, schema, audit and cleanup-warning tests |
+| SW-T07 | Add immutable switch result, diagnostics and append-only run/switch history across scheduler segments | SW-D1, SW-D8, SW-D10, SW-D12 | API contract, schema, multi-switch continuity, post-termination inspection/export and cleanup-warning tests |
 | SW-T08 | Add common pairwise conformance/property-based/regression coverage | SW-T03–SW-T07 | All 20 cells assessed; all supported cells pass required test layers |
 | SW-T09 | Update user/operator documentation and CI workflow coverage | SW-T01–SW-T08 | Read-back verified docs, passing relevant CI, capability matrix published |
 
@@ -247,6 +253,7 @@ Please approve, amend or defer each decision independently. The recommendations 
 | SW-D9 | Legacy arbitrary SimPy generator continuations remain non-switchable; only explicit portable logical-process mode may be assessed. | Approve | PENDING |
 | SW-D10 | Record immutable audit/diagnostic evidence for every attempt and stable typed outcomes/errors. | Approve | PENDING |
 | SW-D11 | Implement in gated phases; no pair capability is enabled until its own tests pass; no default change or scheduler ranking. | Approve | PENDING |
+| SW-D12 | A scheduler switch changes the execution engine of the same logical run. Preserve the complete ordered run history across all scheduler segments and make it available after termination. Dispose only of obsolete live backend resources after commit; never dispose of the logical run or its history. Define explicit event-history recording and retention/storage semantics, and disclose any recorder gaps. | Approve | PENDING |
 
 **Approval boundary:** approval of this packet authorises implementation only within the decisions explicitly approved. Any material API or semantic change outside the approved decisions requires a new owner proposal. The project owner retains PR review and merge authority; no PR may be merged by the assistant.
 
@@ -277,3 +284,4 @@ This packet consolidates and supersedes neither the source records nor their his
 | Date | Change |
 |---|---|
 | 27 Dec 2026 | Initial consolidated live scheduler switching owner decision packet and task/dependency plan. Proposed only; no implementation authority granted. |
+| 27 Dec 2026 | Owner raised concern about disposing of the old run. Clarified same-logical-run semantics, append-only cross-scheduler history and backend-resource-only disposal; added SW-D12 and history acceptance tests. Pending owner decision. |
