@@ -141,3 +141,7 @@ Both directed Mesa/engine pairs remain NOT_ASSESSED. No transfer translator was 
 ## Mesa/engine lifecycle and semantic evidence update (27 December 2026)
 
 Added five executable dual-protocol semantic probes covering aligned no-event safe points, non-aligned safe points, events inside intervals, events on integration boundaries, and same-time process ordering. The probes demonstrate observable divergence despite a process implementing both `step` and `advance`. This reinforces that adapter lifecycle/checkpoint conformance is distinct from cross-scheduler semantic equivalence. No Mesa/engine transfer profile is registered and both directed pairs remain `NOT_ASSESSED`. CI is pending; no result is claimed.
+
+## Mesa/engine portable-state translation probe (27 December 2026)
+
+Added an eight-test semantic suite. It now includes an uninterrupted-versus-switched comparison using a test-only translator between the actual portable Mesa and Engine state formats. A single event-free dual-protocol process matches at an aligned switch tick; non-aligned switching is rejected by the restricted path and demonstrably diverges if that guard is bypassed. This does not establish adapter pair conformance: the fixture omits multiple processes, callback/event sequence lifecycle, RNG and runtime transaction integration. Both directed production pairs remain NOT_ASSESSED. Python Code Quality run 52006420024 passed; Python CI run 52006420079 is pending/in progress.
