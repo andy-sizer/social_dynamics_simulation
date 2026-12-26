@@ -22,11 +22,7 @@ def mason_to_mesa_state(source_state):
         "next_sequence": source_state["next_sequence"],
         "processes": [],
         "events": [
-            {
-                key: value
-                for key, value in event.items()
-                if key != "interval"
-            }
+            {key: value for key, value in event.items() if key != "interval"}
             for event in source_state["events"]
         ],
     }
@@ -41,9 +37,7 @@ def mesa_to_mason_state(source_state):
         "now": source_state["now"],
         "next_event_id": source_state["next_event_id"],
         "next_sequence": source_state["next_sequence"],
-        "events": [
-            {**event, "interval": None} for event in source_state["events"]
-        ],
+        "events": [{**event, "interval": None} for event in source_state["events"]],
     }
 
 
@@ -79,7 +73,9 @@ def test_mason_to_mesa_event_only_uninterrupted_and_switched_traces_match():
     source.run_before(3)
 
     target_trace = []
-    target = PortableHybridABM(step_size=1, callback_registry=make_registry(target_trace))
+    target = PortableHybridABM(
+        step_size=1, callback_registry=make_registry(target_trace)
+    )
     target.import_state(mason_to_mesa_state(source.export_state()))
     target.run_before(6)
 
@@ -89,13 +85,17 @@ def test_mason_to_mesa_event_only_uninterrupted_and_switched_traces_match():
 def test_mesa_to_mason_event_only_uninterrupted_and_switched_traces_match():
     events = [(2, 1, "late-priority"), (2, 0, "early-priority"), (5, 0, "later")]
     reference_trace = []
-    reference = PortableHybridABM(step_size=1, callback_registry=make_registry(reference_trace))
+    reference = PortableHybridABM(
+        step_size=1, callback_registry=make_registry(reference_trace)
+    )
     schedule_events(reference, events)
     reference.run_before(3)
     reference.run_before(6)
 
     source_trace = []
-    source = PortableHybridABM(step_size=1, callback_registry=make_registry(source_trace))
+    source = PortableHybridABM(
+        step_size=1, callback_registry=make_registry(source_trace)
+    )
     schedule_events(source, events)
     source.run_before(3)
 
@@ -186,7 +186,10 @@ def test_event_only_translation_preserves_cancelled_and_rescheduled_queue_state(
 def test_mason_to_mesa_property_trace_equivalence(events, switch_tick, final_tick):
     assume(final_tick > switch_tick)
     labels = [f"{index}:{item[2]}" for index, item in enumerate(events)]
-    normalized = [(time, priority, labels[index]) for index, (time, priority, _) in enumerate(events)]
+    normalized = [
+        (time, priority, labels[index])
+        for index, (time, priority, _) in enumerate(events)
+    ]
     reference_trace = []
     reference = PortableMasonEventScheduler(make_registry(reference_trace))
     schedule_events(reference, normalized)
