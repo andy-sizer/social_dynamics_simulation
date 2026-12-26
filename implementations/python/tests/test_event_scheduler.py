@@ -182,7 +182,6 @@ def test_large_integer_model_times_are_supported_without_float_overflow():
     assert calls == [large_time]
 
 
-
 class CheckpointableCallback:
     checkpoint_callback_id = "record-event"
     checkpoint_state_schema_version = "record-event-v1"
