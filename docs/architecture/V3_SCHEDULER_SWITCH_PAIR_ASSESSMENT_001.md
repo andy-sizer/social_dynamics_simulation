@@ -124,3 +124,17 @@ Added `implementations/python/tests/test_hybrid_scheduler_pair_semantics.py` wit
 These are deliberate counterexamples, not failed tests. They show that a dual-protocol process alone is insufficient to guarantee equivalence. A restricted profile would need at least aligned switch horizons, event placement/observability restrictions, compatible process ordering, and a model-level contract for whether events observe pre- or post-activation state. No such restrictions are currently part of the public runtime contract, so no translator or pair enablement has been added. Both Mesa/engine directions remain `NOT_ASSESSED`; the other 18 pairs are unchanged.
 
 The tests are committed but CI has not yet been observed for this test commit. Results must be recorded only after the workflow completes.
+
+## Uninterrupted-versus-switched trace probes — implementation update (27 December 2026)
+
+The semantic test fixture now also exercises a test-only Mesa-to-Engine state translator over the actual portable scheduler state classes. It is intentionally restricted to one dual-protocol process, no active events, and aligned safe-point ticks. The tests show:
+
+- An uninterrupted Mesa run and a Mesa→Engine continuation produce the same process state at tick eight when switching at aligned tick four in the event-free fixture.
+- The restricted translator rejects a switch at non-aligned tick two.
+- A deliberately unsafe translation that ignores this guard produces a different trace at tick four (uninterrupted Mesa state four; switched Engine state six).
+
+Together with the prior probes, the module now contains eight tests: aligned baseline, aligned switch equivalence, alignment rejection, non-aligned switch divergence, non-aligned horizon divergence, event-split observation divergence, integration-boundary observation divergence, and same-time process-order divergence.
+
+This is a test-only restricted translator, not a production `SchedulerTransferProfile`. It does not cover multiple processes, callback creation during process execution, event history/sequence semantics, event cancellation/rescheduling, RNG, or the runtime transaction. The aligned equivalence result is therefore only a bounded fixture result and is not sufficient to mark either production direction supported. Both Mesa/engine directions remain `NOT_ASSESSED`.
+
+CI: Python Code Quality run `52006420024` passed (Ruff lint and formatting). Python CI run `52006420079` (run 1448) is still in progress/queued at this documentation update; no test result is claimed for the eight-test version yet. An earlier test run failed on the first draft of the non-aligned counterexample because the test called the restricted translator without bypassing its alignment guard; the fixture was corrected to separately assert rejection by the restricted path and demonstrate divergence only through an explicitly unsafe test path.
