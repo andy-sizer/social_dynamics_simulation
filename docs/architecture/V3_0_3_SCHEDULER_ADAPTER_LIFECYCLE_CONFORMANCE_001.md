@@ -181,3 +181,7 @@ These translators are not registered in runtime profiles. Scheduler-specific eve
 ### Fifth dynamic model-history producer
 
 Added explicit recorder support to `AffiliationExperiment`: encounter opportunities and association observations enter run history before the evidence ledger is mutated. RunContext binding tests now include this producer. Dedicated CI `52010303597` passed 30 tests, 100% line/branch coverage and compilation; full Python CI was still running at this update. H0Ledger remains a static scenario-input snapshot, and registry_event_adapters is a read-only projection rather than a producer.
+
+### Final verification — complete V3 evidence producer recorder support
+
+Python CI `52010303565` passed 1,027 tests, compilation and 100.00% line/branch coverage; Python Code Quality `52010303551` passed. Dedicated AffiliationExperiment CI `52010303597` passed 30 tests with 100.00% coverage and compilation. Five dynamic V3 producer ledgers now support recorder binding. Static H0 input is treated as model/configuration state, not a live producer; V2 social dynamics remains unchanged.
