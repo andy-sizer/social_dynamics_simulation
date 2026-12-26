@@ -102,7 +102,7 @@ class FixedStepABM:
                 or not schema_version
                 or not callable(export_state)
             ):
-                raise RuntimeError(
+                raise NotImplementedError(
                     f"process {process.name!r} does not implement the checkpoint process protocol"
                 )
             state = export_state()
@@ -153,7 +153,10 @@ class FixedStepABM:
             }:
                 raise ValueError("fixed-step process checkpoint fields are invalid")
             if (
-                record["name"] != process.name
+                not isinstance(record["name"], str)
+                or type(record["stage"]) is not int
+                or type(record["registration_order"]) is not int
+                or record["name"] != process.name
                 or record["stage"] != stage
                 or record["registration_order"] != registration_order
             ):
@@ -166,7 +169,9 @@ class FixedStepABM:
                 raise ValueError("fixed-step process identity or schema mismatch")
             restore_state = getattr(process, "restore_checkpoint_state", None)
             if not callable(restore_state) or not isinstance(record["state"], dict):
-                raise ValueError("fixed-step process cannot restore its checkpoint state")
+                raise NotImplementedError(
+                    "fixed-step process does not implement checkpoint state restoration"
+                )
             restore_state(record["state"])
         self._tick = tick
         self._started = True
