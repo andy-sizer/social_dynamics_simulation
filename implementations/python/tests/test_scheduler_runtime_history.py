@@ -4,6 +4,8 @@
 
 import json
 
+import pytest
+
 from checkpointing import StateCodecRegistry
 from run_history import RunHistory
 from run_history_store import AtomicRunHistoryStore
@@ -254,16 +256,36 @@ class PopulationCodec:
 
 
 class TransferBackend:
-    def __init__(self, mutate_model=False, fail_close=False):
+    def __init__(
+        self,
+        mutate_model=False,
+        fail_close=False,
+        fail_initialize=False,
+        fail_import=False,
+        consume_rng=False,
+        record_history=False,
+    ):
         self.tick = 0
         self.closed = False
         self.mutate_model = mutate_model
         self.fail_close = fail_close
+        self.fail_initialize = fail_initialize
+        self.fail_import = fail_import
+        self.consume_rng = consume_rng
+        self.record_history = record_history
 
     def initialize(self, context):
         self.context = context
+        if self.fail_initialize:
+            raise RuntimeError("injected target initialize failure")
         if self.mutate_model:
             self.context.simulation_state["population"] += 1
+        if self.consume_rng:
+            self.context.rng.stream("target-initialize").random()
+        if self.record_history:
+            self.context.history_recorder.record_model_event(
+                1, "target-initialize", {"temporary": True}
+            )
 
     def advance_to(self, horizon):
         self.tick = horizon
@@ -273,6 +295,8 @@ class TransferBackend:
         return {"tick": self.tick, "pending": []}
 
     def import_state(self, state):
+        if self.fail_import:
+            raise RuntimeError("injected target import failure")
         self.tick = state["tick"]
         self.imported_state = dict(state)
 
@@ -308,7 +332,13 @@ def make_transfer_runtime(
     def target_factory(config):
         if target_factory_fails:
             raise RuntimeError("injected target factory failure")
-        backend = TransferBackend(mutate_model=target_mutates_model)
+        backend = TransferBackend(
+            mutate_model=target_mutates_model,
+            fail_initialize=target_init_fails,
+            fail_import=target_import_fails,
+            consume_rng=target_consumes_rng,
+            record_history=target_records_history,
+        )
         target_instances.append(backend)
         return backend
 
@@ -562,6 +592,53 @@ def test_target_factory_failure_leaves_source_run_and_history_intact():
     assert model == {"population": 10}
     assert source_instances[0].closed is False
     assert target_instances == []
+    assert runtime.inspect_run(created.run_id).state == "running"
+    history = RunHistory.from_json(runtime.run_history_json(created.run_id))
+    assert history.active_scheduler == "fixed_step"
+    assert history.records[-1].payload["outcome"] == "failed"
+
+
+
+@pytest.mark.parametrize(
+    "failure_mode",
+    [
+        "target_init_fails",
+        "target_import_fails",
+        "target_consumes_rng",
+        "target_records_history",
+    ],
+)
+def test_target_preparation_failures_roll_back_without_touching_source(
+    failure_mode,
+):
+    runtime, source_instances, target_instances = make_transfer_runtime(
+        **{failure_mode: True}
+    )
+    model = {"population": 11}
+    created = runtime.create_run(
+        RunConfig(scheduler_id="fixed_step", rng_seed=852), initial_state=model
+    )
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 1)
+    source_rng_before = runtime._record(created.run_id).context.rng.to_snapshot_json()
+
+    result = runtime.switch_scheduler(
+        created.run_id,
+        "mason_event",
+        state_codecs=StateCodecRegistry([PopulationCodec()]),
+        model_state_exporter=export_population,
+        model_state_factory=clone_population,
+    )
+
+    assert result.outcome == "failed"
+    assert result.resulting_scheduler_id == "fixed_step"
+    assert model == {"population": 11}
+    assert source_instances[0].closed is False
+    assert target_instances[0].closed is True
+    assert (
+        runtime._record(created.run_id).context.rng.to_snapshot_json()
+        == source_rng_before
+    )
     assert runtime.inspect_run(created.run_id).state == "running"
     history = RunHistory.from_json(runtime.run_history_json(created.run_id))
     assert history.active_scheduler == "fixed_step"
