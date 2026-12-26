@@ -1,4 +1,9 @@
-"""Canonical public V3 model-time validation helpers."""
+"""Canonical V3 public time contract.
+
+Public model time is a non-negative integer tick. Every V3 time interval is
+half-open [start, end): start is included and end is excluded. A point event
+at tick T belongs to an interval beginning at T, never one ending at T.
+"""
 
 from __future__ import annotations
 
