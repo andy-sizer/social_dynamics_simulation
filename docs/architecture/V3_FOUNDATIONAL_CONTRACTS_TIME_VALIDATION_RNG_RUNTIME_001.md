@@ -33,10 +33,8 @@ A contract may be approved independently only where its dependencies are explici
 
 
 - **TIME-D3 — APPROVED:** exclusive-horizon advancement. Advancing to target tick `T` processes scheduled work strictly earlier than `T`; work scheduled exactly at `T` remains pending for the next advancement. This approval applies to the proposed shared V3 scheduler contract and its conformance tests.
-- **TIME-D1 — Pending:** integer tick as the initial V3 public time domain.
-- **TIME-D2 — Pending:** half-open intervals and point-event boundary rule.
-- **TIME-D4 — Pending:** public value classes versus validated integer tick parameters.
-- All CFG/VAL, RNG and RUN decisions remain pending. No source implementation is authorised by this single decision.
+- **TIME-D4 — APPROVED (owner approval, 26 December 2026):** the initial public V3 API accepts validated integer tick parameters, using centralised validation. `ModelTime` and `TimeInterval` are not public value-object classes in the initial API. Shared internal helpers remain permissible, provided public signatures and serialized data retain the approved integer representation.
+- **Remaining decisions:** all CFG/VAL, RNG and RUN decisions remain pending. TIME-D1 through TIME-D4 are approved; implementation evidence is recorded separately.
 
 ## 3. TIME-01 — Canonical V3 time contract
 
@@ -44,20 +42,7 @@ A contract may be approved independently only where its dependencies are explici
 
 Initial V3 model time is a non-negative integer tick. Python booleans are invalid even though `bool` subclasses `int`. Floating-point values, NaN, infinity, negative values and implicit unit conversions are rejected.
 
-Proposed public value types:
-
-```python
-@dataclass(frozen=True, slots=True, order=True)
-class ModelTime:
-    tick: int
-
-@dataclass(frozen=True, slots=True)
-class TimeInterval:
-    start: ModelTime
-    end: ModelTime  # exclusive
-```
-
-Construction validates exact integer type (not bool), non-negativity and `start.tick < end.tick`. If a legitimate model requirement later needs sub-tick time, add a separately versioned representation (for example integer sub-ticks with a declared scale); do not silently widen this contract to floats.
+Public API parameters and returned model-time values use validated non-negative integers. Centralise validation in the shared tick validator; reject bool, floats, strings, negative values and implicit conversions. Do not expose `ModelTime` or `TimeInterval` as public value-object classes in the initial API. Internal helper types may be used privately if they do not leak into public signatures or serialized contracts. If a legitimate model requirement later needs sub-tick time, add a separately versioned representation (for example integer sub-ticks with a declared scale); do not silently widen this contract to floats.
 
 ### 3.2 Interval and event boundaries
 
@@ -72,7 +57,7 @@ Construction validates exact integer type (not bool), non-negativity and `start.
 Standardize adapter advancement as:
 
 ```python
-advance_to(target: ModelTime) -> AdvanceResult
+advance_to(target_tick: int) -> AdvanceResult
 ```
 
 The proposed semantics are exclusive-horizon advancement: process scheduled work with model time strictly earlier than `target`, then expose the run at boundary `target`. Work scheduled exactly at `target` remains pending for the next advancement. The target must not precede the current model time. Advancing to the current time is a valid no-op.
@@ -100,7 +85,7 @@ Reject invalid time values, backward advancement and unsupported scheduler state
 **TIME-D1:** approve integer tick as the initial V3 public time domain.  
 **TIME-D2:** approve half-open intervals and point-event boundary rule.  
 **TIME-D3:** approve exclusive-horizon `advance_to(T)` semantics (events at T remain pending).  
-**TIME-D4:** approve whether `ModelTime` / `TimeInterval` are public value classes or whether the API exposes validated integer ticks with equivalent guarantees.
+**TIME-D4 — APPROVED:** expose validated integer tick parameters in the initial public API, with centralised validation; do not expose public `ModelTime` / `TimeInterval` value classes.
 
 ## 4. VAL-01 / CFG-01 — V3 validation and configuration contract
 
@@ -258,7 +243,7 @@ start_run(config: V3RunConfig) -> RunHandle
 pause_run(run_id: RunId) -> RunSnapshot
 resume_run(run_id: RunId) -> RunSnapshot
 stop_run(run_id: RunId) -> RunSnapshot
-advance_run(run_id: RunId, target: ModelTime) -> AdvanceResult
+advance_run(run_id: RunId, target_tick: int) -> AdvanceResult
 inspect_run(run_id: RunId) -> RunSnapshot
 list_runs() -> tuple[RunSummary, ...]
 ```
@@ -322,7 +307,7 @@ The following invariants apply across all four contracts:
 
 | Task | Scope | Exit evidence |
 |---|---|---|
-| FND-01 | Implement ModelTime/TimeInterval and shared time validation | Unit/property tests; V3 ledger boundary tests |
+| FND-01 | Maintain shared integer tick validation and public integer-time signatures; no public time value classes | Unit/property tests; V3 ledger boundary tests |
 | FND-02 | Specify and implement V3 config schema/parser/report | Schema tests; V2 unchanged regression |
 | FND-03 | Select RNG algorithm and publish vectors | Decision record; independent implementation vectors |
 | FND-04 | Implement run-owned stream derivation/injection | Determinism/isolation/property tests |
@@ -344,11 +329,11 @@ No silence, continued discussion or implementation convenience counts as approva
 
 ## 10. Current readiness
 
-This packet is **ready for owner decision**, not approved. The principal unresolved policy choices are the exclusive horizon boundary, V3 config composition with the V2 model, strict unknown-key handling, RNG algorithm/root-seed policy, and runtime concurrency behaviour. No source implementation is authorized by this document.
+This packet remains a consolidated proposal for the still-open CFG/VAL, RNG and RUN decisions. TIME-D1 through TIME-D4 are approved. The principal unresolved policy choices are V3 config composition with the V2 model, strict unknown-key handling, RNG algorithm/root-seed policy, and runtime concurrency behaviour. No implementation of those other contracts is authorized by this document.
 
 
 ## Implementation status for approved time decisions — 26 December 2026
 
 TIME-D1 (integer ticks), TIME-D2 (half-open intervals) and TIME-D3 (exclusive advancement horizon) have been implemented in the V3.0.3 review branch. Shared `validate_tick` validation, integer scheduler timestamps, `run_before(T)` operations, exclusive runtime adapter advancement, capability metadata and boundary tests are now present. H0 episode-linked point records at the exclusive end tick are rejected. See [V3 Time Contract Implementation 001](V3_TIME_CONTRACT_IMPLEMENTATION_001.md) and the [scheduler conformance audit](V3_SCHEDULER_EXCLUSIVE_HORIZON_CONFORMANCE_AUDIT_001.md).
 
-This implementation does not decide TIME-D4 and does not approve or implement the remaining CFG/VAL, RNG or RUN contracts. Native inclusive methods are retained as legacy prototype compatibility operations; V3 runtime adapters use exclusive advancement only. Verification is recorded in the implementation note after GitHub Actions completes.
+TIME-D4 is approved: the initial public API uses validated integer tick parameters with centralised validation and no public `ModelTime` / `TimeInterval` value classes. The existing implementation's public representation is aligned with that decision. This does not approve or implement the remaining CFG/VAL, RNG or RUN contracts. Native inclusive methods are retained as legacy prototype compatibility operations; V3 runtime adapters use exclusive advancement only. Verification is recorded in the implementation note after GitHub Actions completes.
