@@ -47,6 +47,36 @@ class WorkerProcess:
         self.stage = payload["stage"]
 
 
+@dataclass
+class SignalProcess:
+    state: dict
+    environment: object
+    process_id: str
+    factory_payload: dict
+    state_schema_version: str = "signal-state-v1"
+    stage: int = 0
+
+    def resume(self, value, now):
+        if self.stage == 0:
+            self.state["trace"].append((self.process_id, "start", now))
+            self.stage = 1
+            return self.environment.timeout(self.factory_payload["delay"])
+        if self.stage == 1:
+            self.state["trace"].append((self.process_id, "trigger", now))
+            self.environment.event_by_id(self.factory_payload["event_id"]).succeed(
+                self.factory_payload["value"]
+            )
+            self.stage = 2
+            return ProcessComplete("sent")
+        raise RuntimeError("signal process resumed after completion")
+
+    def export_state(self):
+        return {"stage": self.stage}
+
+    def import_state(self, payload):
+        self.stage = payload["stage"]
+
+
 class TraceStateCodec:
     component_id = "logical-trace"
     schema_version = "logical-trace-v1"
@@ -64,6 +94,13 @@ def registry_factory(run_context):
         "worker",
         "worker-factory-v1",
         lambda context, environment, process_id, payload: WorkerProcess(
+            context.simulation_state, environment, process_id, dict(payload)
+        ),
+    )
+    registry.register(
+        "signal",
+        "signal-factory-v1",
+        lambda context, environment, process_id, payload: SignalProcess(
             context.simulation_state, environment, process_id, dict(payload)
         ),
     )
@@ -198,3 +235,70 @@ def test_logical_process_environment_exports_data_not_generator_frames():
     assert exported["processes"][0]["suspension"]["kind"] == "runnable"
     assert "generator" not in exported["processes"][0]
     assert exported["events"][0]["triggered"] is False
+
+
+def test_logical_process_restore_preserves_untriggered_event_waiter_order():
+    config = RunConfig(scheduler_id="simpy_process", rng_seed=8812)
+    source_state = {"trace": []}
+
+    def provider(run_context, environment):
+        event = environment.event()
+        payload = {"event_id": event.event_id, "delay": 2}
+        environment.process("worker-a", "worker", "worker-factory-v1", payload)
+        environment.process("worker-b", "worker", "worker-factory-v1", payload)
+        environment.process(
+            "signal",
+            "signal",
+            "signal-factory-v1",
+            {"event_id": event.event_id, "delay": 4, "value": "wake"},
+        )
+
+    source_registry = SchedulerRegistry(default_scheduler_id="simpy_process")
+    source_registry.register(
+        build_simpy_process_registration(
+            provider, logical_process_registry_factory=registry_factory
+        )
+    )
+    source_runtime = SchedulerRuntime(source_registry)
+    source_run = source_runtime.create_run(config, initial_state=source_state)
+    source_runtime.start_run(source_run.run_id)
+    source_runtime.advance_run(source_run.run_id, 3)
+
+    codecs = StateCodecRegistry([TraceStateCodec()])
+    checkpoint = source_runtime.checkpoint_run(
+        source_run.run_id,
+        state_codecs=codecs,
+        model_components={"logical-trace": source_state},
+    )
+    source_runtime.advance_run(source_run.run_id, 6)
+    uninterrupted = list(source_state["trace"])
+
+    restored_registry = SchedulerRegistry(default_scheduler_id="simpy_process")
+    restored_registry.register(
+        build_simpy_process_registration(
+            provider, logical_process_registry_factory=registry_factory
+        )
+    )
+    restored_runtime = SchedulerRuntime(restored_registry)
+    restored_states = []
+
+    def restore_model(decoded):
+        state = decoded["logical-trace"]
+        restored_states.append(state)
+        return state
+
+    restored = restored_runtime.restore_checkpoint(
+        checkpoint,
+        config=config,
+        state_codecs=codecs,
+        model_state_factory=restore_model,
+    )
+    restored_runtime.resume_run(restored.run_id)
+    restored_runtime.advance_run(restored.run_id, 6)
+
+    assert restored_states[0]["trace"] == uninterrupted
+    assert restored_states[0]["trace"][-3:] == [
+        ("signal", "trigger", 4),
+        ("worker-a", "event", 4, "wake"),
+        ("worker-b", "event", 4, "wake"),
+    ]
