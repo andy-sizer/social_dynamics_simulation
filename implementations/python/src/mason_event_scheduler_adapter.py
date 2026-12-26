@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
+from callback_registry import CallbackRegistry
 from event_scheduler import EventScheduler
 from model_time import validate_tick
+from portable_mason_scheduler import PortableMasonEventScheduler
 from scheduler_runtime import (
     RunConfig,
     RunContext,
@@ -14,31 +16,52 @@ from scheduler_runtime import (
 )
 
 EventProvider = Callable[[RunContext, EventScheduler], None]
+CallbackRegistryFactory = Callable[[RunContext], CallbackRegistry]
 
 
 class MasonEventSchedulerBackend:
-    """Adapt EventScheduler to the scheduler-neutral runtime contract.
+    """Adapt the native or portable MASON queue to the runtime contract.
 
-    The application supplies an event provider that translates authoritative
-    model state into scheduled callbacks. The adapter owns the native event
-    queue for this run; it does not inspect or own model state.
+    In portable mode the callback-registry factory creates run-scoped callback
+    factories bound to that run's model state. The event provider only registers
+    events; it must not mutate model state during initialization.
     """
 
-    def __init__(self, event_provider: EventProvider) -> None:
+    def __init__(
+        self,
+        event_provider: EventProvider,
+        callback_registry_factory: CallbackRegistryFactory | None = None,
+    ) -> None:
         if not callable(event_provider):
             raise TypeError("event_provider must be callable")
+        if callback_registry_factory is not None and not callable(
+            callback_registry_factory
+        ):
+            raise TypeError("callback_registry_factory must be callable")
         self._event_provider = event_provider
+        self._callback_registry_factory = callback_registry_factory
+        self._callback_registry: CallbackRegistry | None = None
         self._scheduler: EventScheduler | None = None
         self._closed = False
 
     def initialize(self, run_context: RunContext) -> None:
-        """Create a fresh native scheduler and populate this run's events."""
+        """Create a fresh run-scoped queue and populate its initial events."""
         if self._closed:
             raise RuntimeError("backend is closed")
         if self._scheduler is not None:
             raise RuntimeError("backend is already initialized")
-        scheduler = EventScheduler()
+        registry = None
+        if self._callback_registry_factory is None:
+            scheduler: EventScheduler = EventScheduler()
+        else:
+            registry = self._callback_registry_factory(run_context)
+            if not isinstance(registry, CallbackRegistry):
+                raise TypeError(
+                    "callback_registry_factory must return a CallbackRegistry"
+                )
+            scheduler = PortableMasonEventScheduler(registry)
         self._event_provider(run_context, scheduler)
+        self._callback_registry = registry
         self._scheduler = scheduler
 
     def advance_to(self, horizon: int) -> int:
@@ -47,6 +70,27 @@ class MasonEventSchedulerBackend:
             raise RuntimeError("backend must be initialized before advancing")
         horizon = validate_tick(horizon, "MASON horizon")
         return self._scheduler.run_before(horizon)
+
+    def export_state(self) -> dict[str, object]:
+        """Export portable event records at a completed advancement boundary."""
+        if not isinstance(self._scheduler, PortableMasonEventScheduler):
+            raise RuntimeError(
+                "MASON checkpoint export requires a portable callback registry"
+            )
+        return self._scheduler.export_state()
+
+    def import_state(self, state: Mapping[str, object]) -> None:
+        """Validate and replace the queue with portable records atomically."""
+        if self._closed or self._scheduler is None:
+            raise RuntimeError("backend must be initialized before state import")
+        if self._callback_registry is None:
+            raise RuntimeError(
+                "MASON checkpoint import requires a portable callback registry"
+            )
+        restored = PortableMasonEventScheduler.from_state(
+            state, self._callback_registry
+        )
+        self._scheduler = restored
 
     @property
     def failed(self) -> bool:
@@ -62,6 +106,7 @@ class MasonEventSchedulerBackend:
 
     def close(self) -> None:
         self._scheduler = None
+        self._callback_registry = None
         self._closed = True
 
     @property
@@ -74,15 +119,27 @@ class MasonEventSchedulerBackend:
 
 def build_mason_event_registration(
     event_provider: EventProvider,
+    *,
+    callback_registry_factory: CallbackRegistryFactory | None = None,
 ) -> SchedulerRegistration:
-    """Build an executable registry entry for the MASON-style prototype."""
+    """Build an executable MASON registration.
+
+    Portable checkpoint support is advertised only when a run-scoped callback
+    registry factory is supplied. Legacy arbitrary-callable providers retain
+    their existing behavior and remain non-checkpointable.
+    """
     if not callable(event_provider):
         raise TypeError("event_provider must be callable")
+    if callback_registry_factory is not None and not callable(
+        callback_registry_factory
+    ):
+        raise TypeError("callback_registry_factory must be callable")
+    portable = callback_registry_factory is not None
 
     def factory(config: RunConfig) -> MasonEventSchedulerBackend:
         if config.scheduler_id != "mason_event":
             raise ValueError("MASON factory received an unexpected scheduler id")
-        return MasonEventSchedulerBackend(event_provider)
+        return MasonEventSchedulerBackend(event_provider, callback_registry_factory)
 
     return SchedulerRegistration(
         scheduler_id="mason_event",
@@ -101,8 +158,8 @@ def build_mason_event_registration(
                 "half_open_intervals",
             }
         ),
-        supports_state_export=False,
-        supports_state_import=False,
+        supports_state_export=portable,
+        supports_state_import=portable,
     )
 
 
@@ -110,6 +167,7 @@ def build_mason_scheduler_registry(
     event_provider: EventProvider,
     *,
     default_scheduler_id: str = "fixed_step",
+    callback_registry_factory: CallbackRegistryFactory | None = None,
 ) -> SchedulerRegistry:
     """Create a registry containing the MASON adapter.
 
@@ -119,5 +177,9 @@ def build_mason_scheduler_registry(
     if not isinstance(default_scheduler_id, str) or not default_scheduler_id.strip():
         raise ValueError("default_scheduler_id must be a non-empty string")
     registry = SchedulerRegistry(default_scheduler_id=default_scheduler_id)
-    registry.register(build_mason_event_registration(event_provider))
+    registry.register(
+        build_mason_event_registration(
+            event_provider, callback_registry_factory=callback_registry_factory
+        )
+    )
     return registry

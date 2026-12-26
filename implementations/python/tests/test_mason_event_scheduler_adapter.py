@@ -4,7 +4,10 @@ from dataclasses import dataclass
 
 import pytest
 
+from callback_registry import CallbackRegistry
+from checkpointing import StateCodecRegistry
 from event_scheduler import EventScheduler
+from portable_mason_scheduler import PortableMasonEventScheduler
 from mason_event_scheduler_adapter import (
     MasonEventSchedulerBackend,
     build_mason_event_registration,
@@ -185,3 +188,161 @@ def test_registry_builder_can_register_mason_as_default():
 def test_registry_builder_rejects_blank_default_id():
     with pytest.raises(ValueError, match="non-empty string"):
         build_mason_scheduler_registry(provider, default_scheduler_id=" ")
+
+
+
+def portable_callback_registry_factory(run_context):
+    state = run_context.simulation_state
+    registry = CallbackRegistry()
+    registry.register(
+        "counter.append_tick",
+        "counter-tick-v1",
+        lambda payload: lambda handle, tick: state.values.append(
+            tick + payload.get("offset", 0)
+        ),
+    )
+    return registry
+
+
+def portable_event_provider(run_context, scheduler):
+    assert isinstance(scheduler, PortableMasonEventScheduler)
+    scheduler.schedule_registered_at(1, "counter.append_tick")
+    scheduler.schedule_registered_at(
+        3, "counter.append_tick", {"offset": 10}, priority=2
+    )
+
+
+class CounterStateCodec:
+    component_id = "counter"
+    schema_version = "counter-state-v1"
+
+    def encode(self, state):
+        return {"values": list(state.values)}
+
+    def decode(self, payload):
+        return CounterState(list(payload["values"]))
+
+
+def portable_registration():
+    return build_mason_event_registration(
+        portable_event_provider,
+        callback_registry_factory=portable_callback_registry_factory,
+    )
+
+
+def test_portable_registration_advertises_checkpoint_support_only_with_registry():
+    portable = portable_registration()
+    legacy = build_mason_event_registration(provider)
+
+    assert portable.supports_state_export is True
+    assert portable.supports_state_import is True
+    assert legacy.supports_state_export is False
+    assert legacy.supports_state_import is False
+
+
+def test_portable_backend_exports_and_imports_registered_event_records():
+    original_state = CounterState([])
+    original = MasonEventSchedulerBackend(
+        portable_event_provider, portable_callback_registry_factory
+    )
+    original.initialize(type("Context", (), {"simulation_state": original_state})())
+    original.advance_to(2)
+    checkpoint_state = original.export_state()
+
+    restored_state = CounterState(list(original_state.values))
+    restored = MasonEventSchedulerBackend(
+        portable_event_provider, portable_callback_registry_factory
+    )
+    restored.initialize(type("Context", (), {"simulation_state": restored_state})())
+    restored.import_state(checkpoint_state)
+    restored.advance_to(4)
+
+    assert original_state.values == [1]
+    assert restored_state.values == [1, 13]
+    assert restored.current_time == 4
+
+
+def test_portable_backend_import_failure_does_not_replace_live_queue():
+    state = CounterState([])
+    backend = MasonEventSchedulerBackend(
+        portable_event_provider, portable_callback_registry_factory
+    )
+    backend.initialize(type("Context", (), {"simulation_state": state})())
+
+    with pytest.raises(ValueError, match="schema or fields"):
+        backend.import_state({"schema_version": "wrong"})
+
+    backend.advance_to(2)
+    assert state.values == [1]
+
+
+def test_runtime_checkpoint_restore_continues_mason_events_exactly():
+    config = RunConfig(scheduler_id="mason_event", rng_seed=8821)
+    source_state = CounterState([])
+    source_runtime = SchedulerRuntime(
+        SchedulerRegistry(default_scheduler_id="mason_event")
+    )
+    source_runtime.registry.register(portable_registration())
+    source_run = source_runtime.create_run(config, initial_state=source_state)
+    source_runtime.start_run(source_run.run_id)
+    source_runtime.advance_run(source_run.run_id, 2)
+
+    codecs = StateCodecRegistry([CounterStateCodec()])
+    checkpoint = source_runtime.checkpoint_run(
+        source_run.run_id,
+        state_codecs=codecs,
+        model_components={"counter": source_state},
+    )
+
+    source_runtime.advance_run(source_run.run_id, 5)
+    uninterrupted_trace = list(source_state.values)
+
+    restored_runtime = SchedulerRuntime(
+        SchedulerRegistry(default_scheduler_id="mason_event")
+    )
+    restored_runtime.registry.register(portable_registration())
+    restored_states = []
+
+    def restore_model(decoded):
+        state = decoded["counter"]
+        restored_states.append(state)
+        return state
+
+    restored_run = restored_runtime.restore_checkpoint(
+        checkpoint,
+        config=config,
+        state_codecs=codecs,
+        model_state_factory=restore_model,
+    )
+    assert restored_run.state == "paused"
+    assert restored_run.tick == 2
+
+    restored_runtime.resume_run(restored_run.run_id)
+    restored_runtime.advance_run(restored_run.run_id, 5)
+
+    assert restored_states[0] is not source_state
+    assert restored_states[0].values == uninterrupted_trace == [1, 13]
+
+
+def test_portable_restore_rebinds_callbacks_to_restored_model_state():
+    source_state = CounterState([])
+    source_backend = MasonEventSchedulerBackend(
+        portable_event_provider, portable_callback_registry_factory
+    )
+    source_context = type("Context", (), {"simulation_state": source_state})()
+    source_backend.initialize(source_context)
+    source_backend.advance_to(2)
+    state = source_backend.export_state()
+
+    restored_state = CounterState(list(source_state.values))
+    restored_backend = MasonEventSchedulerBackend(
+        portable_event_provider, portable_callback_registry_factory
+    )
+    restored_backend.initialize(
+        type("Context", (), {"simulation_state": restored_state})()
+    )
+    restored_backend.import_state(state)
+    restored_backend.advance_to(4)
+
+    assert source_state.values == [1]
+    assert restored_state.values == [1, 13]
