@@ -63,7 +63,6 @@ class RunConfig:
             )
         object.__setattr__(self, "options", MappingProxyType(dict(self.options)))
 
-
 @runtime_checkable
 class SchedulerBackend(Protocol):
     """Lifecycle-aware adapter boundary."""
@@ -474,20 +473,28 @@ class SchedulerRuntime:
                     "run has no live scheduler backend to checkpoint",
                 )
             registration = next(
-                (item for item in self.registry.available_schedulers()
-                 if item.scheduler_id == record.scheduler_id),
+                (
+                    item
+                    for item in self.registry.available_schedulers()
+                    if item.scheduler_id == record.scheduler_id
+                ),
                 None,
             )
             if registration is None or not (
-                registration.supports_state_export and registration.supports_state_import
+                registration.supports_state_export
+                and registration.supports_state_import
             ):
                 raise RuntimeLifecycleError(
                     RuntimeErrorCode.CHECKPOINT_UNSUPPORTED,
                     f"scheduler {record.scheduler_id!r} does not advertise checkpoint export/import",
                 )
             export_state = getattr(backend, "export_checkpoint_state", None)
-            implementation_version = getattr(backend, "checkpoint_implementation_version", None)
-            state_schema_version = getattr(backend, "checkpoint_state_schema_version", None)
+            implementation_version = getattr(
+                backend, "checkpoint_implementation_version", None
+            )
+            state_schema_version = getattr(
+                backend, "checkpoint_state_schema_version", None
+            )
             if not callable(export_state) or not all(
                 isinstance(value, str) and value
                 for value in (implementation_version, state_schema_version)
@@ -544,7 +551,8 @@ class SchedulerRuntime:
                     "options": dict(record.config.options),
                     "rng_seed": (
                         str(record.config.rng_seed)
-                        if record.config.rng_seed is not None else None
+                        if record.config.rng_seed is not None
+                        else None
                     ),
                     "rng_seed_source": record.config.rng_seed_source,
                     "source_config_fingerprint": record.config.source_config_fingerprint,
@@ -564,7 +572,9 @@ class SchedulerRuntime:
             if store is not None:
                 writer = getattr(store, "write_atomic", None)
                 if not callable(writer):
-                    raise TypeError("store must implement write_atomic(checkpoint_id, bytes)")
+                    raise TypeError(
+                        "store must implement write_atomic(checkpoint_id, bytes)"
+                    )
                 writer(envelope.checkpoint_id, envelope.to_bytes())
             return envelope
         finally:
@@ -623,7 +633,9 @@ class SchedulerRuntime:
             root_seed = rng_snapshot.descriptor.root_seed
             seed_source = rng_snapshot.descriptor.seed_origin
             if seed_source != config_payload["rng_seed_source"]:
-                raise ValueError("RNG descriptor seed origin does not match run configuration")
+                raise ValueError(
+                    "RNG descriptor seed origin does not match run configuration"
+                )
             expected_seed = str(root_seed) if seed_source == "caller" else None
             if config_payload["rng_seed"] != expected_seed:
                 raise ValueError("RNG root seed does not match run configuration")
@@ -639,10 +651,14 @@ class SchedulerRuntime:
                 "algorithm_id": rng_snapshot.descriptor.algorithm_id,
                 "algorithm_version": rng_snapshot.descriptor.algorithm_version,
                 "root_seed": str(rng_snapshot.descriptor.root_seed),
-                "derivation_schema_version": rng_snapshot.descriptor.derivation_schema_version,
+                "derivation_schema_version": (
+                    rng_snapshot.descriptor.derivation_schema_version
+                ),
                 "seed_origin": rng_snapshot.descriptor.seed_origin,
             }:
-                raise ValueError("run manifest RNG provenance does not match RNG snapshot")
+                raise ValueError(
+                    "run manifest RNG provenance does not match RNG snapshot"
+                )
             model_state = model_codec.decode_state(model["state"])
         except Exception as exc:
             raise RuntimeLifecycleError(
@@ -650,8 +666,11 @@ class SchedulerRuntime:
                 f"checkpoint preflight or model reconstruction failed: {exc}",
             ) from exc
         registration = next(
-            (item for item in self.registry.available_schedulers()
-             if item.scheduler_id == scheduler["id"]),
+            (
+                item
+                for item in self.registry.available_schedulers()
+                if item.scheduler_id == scheduler["id"]
+            ),
             None,
         )
         if registration is None or not (
@@ -671,8 +690,12 @@ class SchedulerRuntime:
                     "checkpoint scheduler identity does not match the selected backend",
                 )
         restore_state = getattr(backend, "restore_checkpoint_state", None)
-        implementation_version = getattr(backend, "checkpoint_implementation_version", None)
-        state_schema_version = getattr(backend, "checkpoint_state_schema_version", None)
+        implementation_version = getattr(
+            backend, "checkpoint_implementation_version", None
+        )
+        state_schema_version = getattr(
+            backend, "checkpoint_state_schema_version", None
+        )
         if not callable(restore_state) or (
             implementation_version != scheduler["implementation_version"]
             or state_schema_version != scheduler["state_schema_version"]
@@ -689,9 +712,13 @@ class SchedulerRuntime:
         try:
             restore_state(context, scheduler["state"])
             if rng.snapshot() != rng_before:
-                raise RuntimeError("scheduler restoration consumed or changed RNG state")
+                raise RuntimeError(
+                    "scheduler restoration consumed or changed RNG state"
+                )
             if backend.current_time != payload["tick"]:
-                raise RuntimeError("restored scheduler time does not match checkpoint tick")
+                raise RuntimeError(
+                    "restored scheduler time does not match checkpoint tick"
+                )
             if backend.failed:
                 raise RuntimeError("restored scheduler reports failed state")
             manifest_rng = rng_snapshot.descriptor
@@ -712,8 +739,15 @@ class SchedulerRuntime:
                         f"logical run ID already exists in this runtime: {run_id}",
                     )
                 record = _RunRecord(
-                    run_id, config, scheduler_id, backend, context, manifest,
-                    state="paused", revision=payload["revision"], tick=payload["tick"],
+                    run_id,
+                    config,
+                    scheduler_id,
+                    backend,
+                    context,
+                    manifest,
+                    state="paused",
+                    revision=payload["revision"],
+                    tick=payload["tick"],
                     recovery_instance_id=str(uuid4()),
                     source_checkpoint_id=checkpoint.checkpoint_id,
                     checkpoint_safe=True,
