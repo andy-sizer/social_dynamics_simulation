@@ -1,6 +1,8 @@
 """Restricted semantic probes for fixed-step and Mesa hybrid continuation."""
 
 import pytest
+from hypothesis import assume, given, settings
+from hypothesis import strategies as st
 
 from callback_registry import CallbackRegistry
 from fixed_step_abm import FixedStepABM
@@ -251,3 +253,77 @@ def test_mesa_to_fixed_rejects_event_history_even_after_event_is_cancelled():
 
     with pytest.raises(ValueError, match="event scheduling history"):
         mesa_to_fixed_state(source.export_state())
+
+
+def make_processes_from_stages(stages):
+    return [
+        DualStepProcess(f"process-{index}", stage)
+        for index, stage in enumerate(stages)
+    ]
+
+
+@settings(max_examples=30, deadline=None)
+@given(
+    stages=st.lists(st.integers(min_value=-2, max_value=2), min_size=1, max_size=5),
+    switch_tick=st.integers(min_value=0, max_value=5),
+    final_tick=st.integers(min_value=1, max_value=8),
+)
+def test_fixed_to_mesa_property_trace_equivalence(stages, switch_tick, final_tick):
+    assume(final_tick > switch_tick)
+    reference_processes = make_processes_from_stages(stages)
+    reference = FixedStepABM()
+    for process in reference_processes:
+        reference.register(process)
+    reference.run(final_tick)
+
+    source_processes = make_processes_from_stages(stages)
+    source = FixedStepABM()
+    for process in source_processes:
+        source.register(process)
+    source.run(switch_tick)
+
+    target_processes = make_processes_from_stages(stages)
+    target = PortableHybridABM(step_size=1, callback_registry=CallbackRegistry())
+    for process in target_processes:
+        target.register(process)
+    target.import_state(fixed_to_mesa_state(source.export_state()))
+    target.run_before(final_tick)
+
+    for index in range(len(stages)):
+        assert source_processes[index].trace + target_processes[index].trace == (
+            reference_processes[index].trace
+        )
+
+
+@settings(max_examples=30, deadline=None)
+@given(
+    stages=st.lists(st.integers(min_value=-2, max_value=2), min_size=1, max_size=5),
+    switch_tick=st.integers(min_value=0, max_value=5),
+    final_tick=st.integers(min_value=1, max_value=8),
+)
+def test_mesa_to_fixed_property_trace_equivalence(stages, switch_tick, final_tick):
+    assume(final_tick > switch_tick)
+    reference_processes = make_processes_from_stages(stages)
+    reference = PortableHybridABM(step_size=1, callback_registry=CallbackRegistry())
+    for process in reference_processes:
+        reference.register(process)
+    reference.run_before(switch_tick)
+    reference.run_before(final_tick)
+
+    source_processes = make_processes_from_stages(stages)
+    source = PortableHybridABM(step_size=1, callback_registry=CallbackRegistry())
+    for process in source_processes:
+        source.register(process)
+    source.run_before(switch_tick)
+
+    target_processes = make_processes_from_stages(stages)
+    target = FixedStepABM()
+    for process in target_processes:
+        target.register(process)
+    target.import_state(mesa_to_fixed_state(source.export_state()))
+    target.run(final_tick - switch_tick)
+
+    for index in range(len(stages)):
+        assert source_processes[index].trace + target_processes[index].trace == (
+            reference_processes[index].trace
+        )
