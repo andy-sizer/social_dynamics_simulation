@@ -6,6 +6,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from run_history import RunHistory, RunHistoryError, RunHistoryRecorder
 from social_groups import GroupRegistry
 
 
@@ -254,3 +255,34 @@ def test_membership_episode_ids_are_unique_and_logged():
     assert (party_first.party_membership_id, party_second.party_membership_id) == (1, 2)
     assert registry.events[-2].party_membership_id == party_first.party_membership_id
     assert registry.events[-1].party_membership_id == party_second.party_membership_id
+
+
+def test_group_registry_records_model_events_in_run_history():
+    history = RunHistory("group-history")
+    history.start_segment("fixed_step", 0)
+    registry = GroupRegistry()
+    registry.bind_history_recorder(RunHistoryRecorder(history))
+    registry.add_individual("i1")
+    registry.create_group("g1", 1)
+    registry.join_group("i1", "g1", 2)
+    registry.leave_group("i1", "g1", 3)
+
+    events = [item.payload for item in history.records if item.kind == "model_event"]
+    assert [item["event_type"] for item in events] == [
+        "GROUP_CREATED",
+        "MEMBER_JOINED",
+        "MEMBER_LEFT",
+    ]
+    assert events[1]["data"]["individual_id"] == "i1"
+
+
+def test_group_registry_history_failure_prevents_partial_group_mutation():
+    history = RunHistory("group-history-failure")
+    history.start_segment("fixed_step", 2)
+    registry = GroupRegistry(RunHistoryRecorder(history))
+
+    with pytest.raises(RunHistoryError, match="non-decreasing"):
+        registry.create_group("g1", 1)
+
+    assert registry.groups == ()
+    assert registry.events == ()
