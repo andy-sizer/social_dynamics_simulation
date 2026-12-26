@@ -185,3 +185,9 @@ Added `RunContext.bind_history_to(*producers)`. The method validates all produce
 ### Run-history continuity test across target initialization
 
 Added a runtime-level test showing the intended provider contract: each backend initialization binds its model-owned GroupRegistry through that segment's `RunContext`; a model event before the switch and a second event after the switch are both present in the same run history. `GroupRegistry.add_individual` now requires an explicit tick when recording is bound and emits `INDIVIDUAL_ADDED`. CI for these latest additions is pending.
+
+### Latest CI verification — run-history hand-off and pair probes
+
+Added two Hypothesis property tests (30 examples each) for bidirectional fixed-step↔Mesa restricted trace equivalence across generated process counts, stages, same-stage ordering, switch ticks and horizons. Added a runtime integration test confirming explicitly bound GroupRegistry producers append model events to one continuous run history across generic two-phase backend replacement. Timed individual additions emit `INDIVIDUAL_ADDED` and require a tick when history-bound.
+
+Python CI `52008348505`: **1,012 passed**, compilation passed, 100.00% line/branch coverage. Python Code Quality `52008348543`: passed. V3 Prototype CI `52008314146`: 49 focused tests passed, compile and deterministic probe passed, 100% coverage. No production pair is enabled; fixed-step↔Mesa remains NOT_ASSESSED.
