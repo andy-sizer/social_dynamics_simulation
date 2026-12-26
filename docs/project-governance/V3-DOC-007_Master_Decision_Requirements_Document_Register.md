@@ -839,3 +839,10 @@ An intermediate implementation head (`2c9dcc28faff4d13fcf851b770c2d26a49609de6`)
 ### 17.4 Atomic run-history persistence foundation (27 December 2026)
 
 Added `run_history_store.py` and tests. `AtomicRunHistoryStore` atomically persists complete history snapshots, accepts only exact-prefix progression (therefore rejects truncation or rewriting of earlier records), reloads through integrity/schema validation, and exposes no delete operation. It uses hashed run-ID filenames and same-directory temporary-file replacement with fsync. It is not yet integrated into `SchedulerRuntime`; runtime-level serialization and persistence calls at run lifecycle/switch boundaries remain to be implemented. Ruff passed at intermediate head `b5f44821c26515bc3687be90eaf28be28542b750`; CI for the added store is pending on the current branch head.
+
+
+### 17.5 Latest verification checkpoint and remaining integration work (27 December 2026)
+
+At intermediate head `f80cb561fd8a87c7aa5fa52666e0e922f5bdd106`, Python Code Quality passed and Python CI reported 963 passed with one failed run-history ordering assertion. The expected test sequence was corrected to match the designed order (switch attempt while source segment is active, then source-segment close). Code Quality at `06ed3707fd9a036d7b02c8aeec69ca460f36f56f` failed only on formatting of that test; Ruff formatting was corrected at `71fa69f68f7c127d81a1a419a00fac13d5675dfa`. Python CI and Python Code Quality for `71fa69f68f7c127d81a1a419a00fac13d5675dfa` are queued at this update; latest-head success is not claimed.
+
+The implementation is not yet PR-ready. Remaining work includes wiring the history object and persistence into `SchedulerRuntime`, ensuring complete model event/observation capture, preserving history through checkpoint/restore, implementing adapter transfer/export/import, assessing all 20 directed pairs, and adding exact continuation plus two-phase rollback/failure-injection tests. No scheduler pair is enabled and the integration branch is unchanged.
