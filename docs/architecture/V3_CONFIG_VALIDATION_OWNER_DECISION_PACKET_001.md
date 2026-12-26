@@ -416,7 +416,7 @@ Added:
 - `implementations/python/tests/fixtures/v3_config_v1_minimal.json`
 - `implementations/python/tests/fixtures/v3_config_v2_unsupported.json`
 
-Tests assert byte-for-byte canonical JSON output for the v1 fixture, parse/serialize/parse equivalence, and explicit rejection of the unsupported v2 schema version. No implicit migration or downgrade is provided.
+Tests assert byte-for-byte canonical JSON output for the v1 fixture, parse/serialize/parse equivalence, and explicit rejection of the unsupported v2 schema version. Omitted `runtime.scheduler_id` remains omitted in canonical JSON; explicit null is rejected, preserving the approved omission/null distinction. No implicit migration or downgrade is provided.
 
 ### VAL-T07 — validation side-effect freedom
 
