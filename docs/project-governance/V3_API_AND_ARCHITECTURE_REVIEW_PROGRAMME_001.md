@@ -292,3 +292,22 @@ Implementation of approved TIME-D1, TIME-D2 and TIME-D3 is recorded in [V3 Time 
 - Together with TIME-D1 (integer ticks), TIME-D2 (half-open intervals) and TIME-D3 (exclusive advancement), all four foundational time decisions are now approved.
 - The implementation already uses the approved integer representation through the shared `validate_tick` validator and integer scheduler/runtime signatures. No new source-code change was needed for TIME-D4; the foundational contract and implementation records have been reconciled to this decision.
 - This approval does not approve CFG/VAL, RNG, RUN, checkpoint/restore, or live scheduler-switching contracts. No PR has been opened and no merge has been performed.
+
+
+## CFG/VAL owner decision packet prepared — 26 December 2026
+
+A source-informed owner-decision package is now available:
+
+- `docs/architecture/V3_CONFIG_VALIDATION_OWNER_DECISION_PACKET_001.md`
+
+The packet records the source-level boundary between the frozen V2 `Config` / `validate_config` path and the current scheduler runtime `RunConfig`. It proposes a distinct versioned V3 schema and parser, separation of scientific model configuration from operational runtime configuration, deterministic aggregate validation reports, strict type/range handling, rejection of unknown fields by default, deep immutability, and side-effect-free validation.
+
+Six owner decisions are presented:
+- CFG-D1 — separate V3 schema and validation entry point; V2 unchanged.
+- CFG-D2 — reject unknown fields by default, with explicit extension namespace only.
+- CFG-D3 — separate model and runtime configuration.
+- CFG-D4 — independent native V3 model schema, with an explicit V2 adapter only where comparison requires it.
+- VAL-D1 — aggregate deterministic reports for whole configurations; fail-fast for single-value/single-operation boundaries.
+- VAL-D2 — strict types, no implicit coercion, detached inputs and deeply immutable parsed configuration.
+
+**Status:** ready for owner decision; all six decisions remain pending. This is a proposal and source-level review, not implementation approval. No source files or tests were changed, no PR was opened and no merge was performed. The README index has been updated to include the decision packet.
