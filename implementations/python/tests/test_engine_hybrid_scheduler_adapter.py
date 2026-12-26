@@ -67,7 +67,9 @@ def test_explicit_selection_and_integration_step_option_are_applied():
     registry = SchedulerRegistry(default_scheduler_id="fixed_step")
     registry.register(build_engine_hybrid_registration(provider))
     runtime = SchedulerRuntime(registry)
-    run = runtime.create_run(RunConfig("engine_hybrid", {"integration_step": 1}, rng_seed=1234))
+    run = runtime.create_run(
+        RunConfig("engine_hybrid", {"integration_step": 1}, rng_seed=1234)
+    )
     runtime.start_run(run.run_id)
     runtime.advance_run(run.run_id, 2)
     assert run.scheduler_id == "engine_hybrid"
@@ -87,7 +89,9 @@ def test_unsupported_factory_options_are_rejected():
     registry = SchedulerRegistry(default_scheduler_id="engine_hybrid")
     registry.register(build_engine_hybrid_registration(lambda state, engine: None))
     with pytest.raises(ValueError, match="unsupported engine hybrid"):
-        SchedulerRuntime(registry).create_run(RunConfig(options={"step_size": 2}, rng_seed=1234))
+        SchedulerRuntime(registry).create_run(
+            RunConfig(options={"step_size": 2}, rng_seed=1234)
+        )
 
 
 def test_backend_rejects_advance_before_initialization_and_double_initialization():
