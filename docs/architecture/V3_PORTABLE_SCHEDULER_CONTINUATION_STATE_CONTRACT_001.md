@@ -1,6 +1,6 @@
 # Portable Scheduler Continuation State Contract
 
-**Status:** Owner-approved design; MASON, Mesa hybrid, and engine hybrid portable modes implemented and verified; SimPy pending  
+**Status:** Owner-approved design; portable continuation implemented and verified for all five scheduler prototypes, with adapter-specific capability conditions.  
 **Applies to:** SimPy process, MASON event, Mesa hybrid ABM, and engine hybrid scheduler adapters  
 **Baseline:** V3.0.3 checkpoint/restore foundation
 
@@ -105,8 +105,50 @@ Portable mode requires each time-advance process to implement the versioned proc
 
 The adapter capability flags are conditional: each adapter advertises export/import only in its portable callback-registry mode. The legacy provider modes continue to report both capabilities as unsupported. The adapters validate required process-state protocols during initialization, before a run is published.
 
-### Remaining work
+### Remaining work at this milestone
 
-SimPy remains non-checkpointable. Its explicit logical-process protocol must preserve process identity/state, suspension reason, timeout/event waits, triggered event state/value, waiter order, and resume payloads. Existing arbitrary generator providers remain usable for ordinary execution but must continue to report checkpoint export/import as unsupported.
+At this earlier milestone, SimPy remained non-checkpointable. Its explicit logical-process protocol was the outstanding adapter task; that work is completed in section 9 below.
 
 Same-scheduler restore remains required. No scheduler ranking, default selection, or live scheduler switching has been changed.
+
+
+## 9. SimPy logical-process continuation — implemented and verified 27 December 2026
+
+The SimPy-style adapter now has a separate explicit logical-process execution mode in `implementations/python/src/logical_process_des.py`. The existing generator-based `Environment` remains available for ordinary execution; generator frames are never serialised, and the legacy generator mode continues to advertise checkpoint export/import as unsupported.
+
+### Logical-process contract
+
+A logical process is a state machine, not a Python generator. It provides:
+- a non-empty `state_schema_version`;
+- `resume(value, now)`, returning a `Timeout`, an `Event`, or `ProcessComplete`;
+- `export_state()` and `import_state(state)` using JSON-compatible process-owned state.
+
+`LogicalProcessFactoryRegistry` registers stable process-type IDs and factory schema versions. A run-scoped registry creates processes bound to that run's `RunContext`, environment, stable process ID and JSON-compatible factory payload. Restore validates the checkpoint's process set, registration order, factory identity/version, factory payload and process-state schema against the provider registration before constructing replacement logical processes.
+
+### Portable environment state
+
+`LogicalProcessEnvironment` records:
+- stable process IDs, process type IDs, factory schema versions and factory payloads;
+- registration order, process-owned state schema and payload, lifecycle status and completion result;
+- suspension reason: runnable, timeout, event wait, or completed;
+- for queued resumptions, wake time, deterministic queue sequence and resume payload;
+- stable event IDs, triggered status/value and ordered waiter process IDs;
+- current model time and next event/queue identity counters.
+
+Restore cross-validates each event wait against the event's ordered waiter list, validates queued resume times/sequences and event values, and verifies the provider's process definitions. It stages checkpoint events for factory rebinding, creates and imports replacement process objects, and only then publishes the restored process/event/queue state. No generator frame, closure, arbitrary callable, or executable object is included in the portable record.
+
+### Adapter capability and compatibility
+
+The SimPy registration advertises export/import only when configured with a `LogicalProcessFactoryRegistry` factory. In that mode, providers register processes by stable ID, process type, factory version and payload. The legacy generator-provider path remains unchanged for execution and continues to report checkpoint export/import as unsupported.
+
+### Verification
+
+- SimPy-specific workflow `51990338347`: success; 42 focused tests passed, including timeout continuation, untriggered event waiters, triggered event values, resume payloads and deterministic waiter order.
+- Python Code Quality `51990338361`: success; Ruff lint and formatting passed.
+- Python CI `51990338362`: success; **941 tests passed**, source/test compilation and coverage upload completed.
+
+### Complete scheduler capability position
+
+The fixed-step adapter has portable process-state export/import. MASON, Mesa hybrid, engine hybrid and SimPy now each provide a portable mode using registered callback/process factories and versioned JSON-compatible state. Each adapter's capability flags are conditional on selecting that portable mode; legacy arbitrary-callback or generator modes remain non-checkpointable. Capability declarations must continue to reflect the configured mode and the process protocols actually enforced by that adapter.
+
+Same-scheduler restore remains required. All five schedulers remain supported alternatives. No scheduler ranking, default selection or live scheduler switching has been introduced.

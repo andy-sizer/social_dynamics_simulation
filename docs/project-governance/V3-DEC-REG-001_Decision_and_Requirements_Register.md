@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 2.6  
+**Version:** 2.7  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -792,3 +792,31 @@ Capability reporting is conditional. Each adapter advertises export/import suppo
 **Still outstanding:** SimPy's logical-process protocol. Generator frames remain non-serialisable; ordinary arbitrary-generator execution remains available but checkpoint capability must stay false until the explicit protocol and exact-continuation tests are complete.
 
 The five schedulers remain supported alternatives. No scheduler ranking, default change, or live switching has been introduced. Restore continues with the same scheduler. The current branch remains a development branch; no PR has been opened and no merge has occurred.
+
+
+### Portable scheduler continuation — SimPy logical-process protocol completed (27 December 2026)
+
+The approved checkpoint/restore implementation sequence has now reached the SimPy adapter. The four non-fixed-step adapters have portable modes, while the fixed-step adapter already supports explicit process-state export/import. All five scheduler prototypes therefore have a checkpoint-capable path, subject to the capability conditions below.
+
+**SimPy logical-process implementation**
+- Added `implementations/python/src/logical_process_des.py` with `LogicalProcessFactoryRegistry`, the explicit `LogicalProcess` state-machine protocol, `ProcessComplete`, and `LogicalProcessEnvironment`.
+- Stable process IDs and process-type IDs are separate. Factories are registered by process type and factory schema version, and receive the run context, environment, process ID and portable factory payload.
+- Process state is versioned and exported/imported through explicit methods. A logical process resumes with a value and current tick, then returns a timeout, event wait, or completion result.
+- The environment records runnable/timeout/event-wait/completed suspension state, timeout wake times, queue sequences, resume payloads, event IDs, triggered values, and ordered waiter IDs.
+- Restore cross-validates process suspensions against event waiter order, checks provider process definitions and factory schemas, stages event records for factory rebinding, and publishes restored process/queue state only after factory construction and process-state import succeed.
+- Generator frames, closures and arbitrary callables are never serialised. Existing generator-based SimPy-style execution remains available but advertises checkpoint export/import as unsupported.
+- Adapter capability flags are enabled only when a run-scoped logical-process factory registry is configured.
+
+**SimPy verification**
+- SimPy-specific workflow `51990338347`: success; 42 focused tests passed, including multiple checkpoint split points, timeout suspension, event waiting, triggered event state/value, resume payloads and deterministic waiter order.
+- Python Code Quality `51990338361`: success; Ruff lint and formatting passed.
+- Python CI `51990338362`: success; **941 tests passed**, source/test compilation and coverage upload succeeded.
+
+**Overall checkpoint/restore status**
+- Fixed-step: explicit process state export/import supported; processes must implement the versioned state protocol.
+- MASON: portable registered callback mode supports event queue export/import; legacy arbitrary-callback mode remains unsupported.
+- Mesa hybrid: portable registered callback mode supports process/event state; processes must implement the versioned process-state protocol.
+- Engine hybrid: portable registered callback mode supports process/event state and integration-boundary continuation; processes must implement the versioned process-state protocol.
+- SimPy: portable logical-process factory mode supports process/event continuation; legacy generator mode remains unsupported.
+
+All five schedulers remain supported alternatives. Restore continues with the same scheduler. No scheduler ranking, default change or live switching has been introduced. The development branch remains unmerged and no PR has been opened.
