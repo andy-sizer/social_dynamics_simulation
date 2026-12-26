@@ -1070,6 +1070,14 @@ class SchedulerRuntime:
                                 raise SchedulerTransferError(
                                     "source run has no live scheduler backend"
                                 )
+                            if source_backend.failed:
+                                raise SchedulerTransferError(
+                                    "source scheduler is failed and cannot be transferred"
+                                )
+                            if source_backend.current_time != record.tick:
+                                raise SchedulerTransferError(
+                                    "source scheduler is not at the runtime's recorded safe-point tick"
+                                )
                             source_exporter = getattr(
                                 source_backend, "export_state", None
                             )
@@ -1141,6 +1149,7 @@ class SchedulerRuntime:
                             staged_history.start_segment(
                                 target_scheduler_id, record.tick
                             )
+                            staged_history_json = staged_history.to_json()
                             target_manifest = RunManifest(
                                 "sds-run-manifest-v2",
                                 record.run_id,
@@ -1191,6 +1200,10 @@ class SchedulerRuntime:
                             )
                             target_backend.initialize(target_context)
                             target_importer(envelope.scheduler_state)
+                            if staged_history.to_json() != staged_history_json:
+                                raise SchedulerTransferError(
+                                    "target initialization/import mutated run history"
+                                )
                             if (
                                 target_backend.failed
                                 or target_backend.current_time != record.tick
