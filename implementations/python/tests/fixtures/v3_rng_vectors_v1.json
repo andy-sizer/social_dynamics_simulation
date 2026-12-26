@@ -1,0 +1,47 @@
+{
+  "schema_version": "sds-rng-test-vectors-v1",
+  "algorithm": "philox4x64-10",
+  "reference_vectors": [
+    {
+      "source": "Random123 Philox4x64-10 zero-counter/zero-key known-answer vector",
+      "counter_words_hex": ["0000000000000000", "0000000000000000", "0000000000000000", "0000000000000000"],
+      "key_words_hex": ["0000000000000000", "0000000000000000"],
+      "output_words_hex": ["16554d9eca36314c", "db20fe9d672d0fdc", "d7e772cee186176b", "7e68b68aec7ba23b"]
+    }
+  ],
+  "project_stream_vectors": [
+    {
+      "derivation_schema": "v1",
+      "root_seed_hex": "00000000000000000000000000000000",
+      "seed_origin": "caller",
+      "name": "resources",
+      "indices": [],
+      "first_eight_words_hex": [
+        "58b3b1f6af5fa626", "5db24dbdbbd2e893", "74b452ab9220f688", "598700367fc4e633",
+        "a02853cf8b459cd7", "4a0ed7440e121ad2", "0c86dc4052a2cf6f", "9cc81c7791bd9cb5"
+      ]
+    },
+    {
+      "derivation_schema": "v1",
+      "root_seed_hex": "00000000000000000000000000000001",
+      "seed_origin": "caller",
+      "name": "demography",
+      "indices": [0],
+      "first_eight_words_hex": [
+        "1a59f2070d660eaa", "1dac07e702b71807", "6141d390bbd0f978", "cff438a17d77546b",
+        "8edb49dabfb096f4", "1ea4a3082d7167e3", "3c44d97eaf631e79", "12f30908a5f2a8ea"
+      ]
+    },
+    {
+      "derivation_schema": "v1",
+      "root_seed_hex": "0123456789abcdef0123456789abcdef",
+      "seed_origin": "caller",
+      "name": "interaction",
+      "indices": [42, 7],
+      "first_eight_words_hex": [
+        "3bf77ca48a4c320d", "08ec80c5cea78d8d", "cd0e69fde02ba2be", "f94888daa5b13c3b",
+        "9da2562fb139d4d3", "12edf593439dd75a", "7357325c9c54e05e", "6466493f50cc99a5"
+      ]
+    }
+  ]
+}
