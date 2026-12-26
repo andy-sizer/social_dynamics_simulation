@@ -327,8 +327,6 @@ class EventScheduler:
             )
             restored_events[event_id] = event
             restored_queue.append((time, priority, sequence, event_id, generation))
-        if len({event.callback for event in restored_events.values()}) > len(callbacks):
-            raise ValueError("MASON callback identity records are inconsistent")
         used_callback_ids = {
             record["callback_instance_id"] for record in event_records
         }
