@@ -32,7 +32,10 @@ jobs:
       - name: Check formatting and lint
         run: |
           ruff check implementations/python/src/fixed_step_abm.py implementations/python/tests/test_fixed_step_abm.py
-          ruff format --check implementations/python/src/fixed_step_abm.py implementations/python/tests/test_fixed_step_abm.py
+          ruff format --check implementations/python/src/fixed_step_abm.py implementations/python/tests/test_fixed_step_abm.py || {
+            ruff format --diff implementations/python/src/fixed_step_abm.py implementations/python/tests/test_fixed_step_abm.py
+            exit 1
+          }
       - name: Run fixed-step contract tests
         env:
           PYTHONPATH: implementations/python/src
