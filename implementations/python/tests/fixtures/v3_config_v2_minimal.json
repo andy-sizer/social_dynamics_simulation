@@ -1,1 +1,1 @@
-{"model":{"parameters":{},"schema_version":"1"},"runtime":{"rng_seed":1234,"rng_seed_source":"caller"},"schema_version":"2"}
+{"model":{"parameters":{},"schema_version":"1"},"runtime":{"rng_seed":"1234","rng_seed_source":"caller"},"schema_version":"2"}
