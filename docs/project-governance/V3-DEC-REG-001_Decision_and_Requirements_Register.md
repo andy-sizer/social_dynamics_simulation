@@ -858,3 +858,10 @@ The project owner raised an objection to disposal of the old run when a schedule
 The live scheduler-switch decision packet has therefore been amended to add SW-D12 (pending owner approval): preserve one stable run identity and the complete ordered run history across all scheduler execution segments, make that history available for inspection/export after termination, and dispose only of obsolete live backend resources after the target scheduler is committed. The run history must include segment boundaries and scheduler identities, all switch attempts/outcomes, and the model/event/observation history captured by the run recorder. Recording and retention semantics must be explicit; an audit log alone must not be represented as the full simulation history.
 
 **Status:** OWNER CONCERN INCORPORATED INTO PROPOSAL; SW-D12 PENDING. No switching implementation authorised.
+
+
+### Owner approval — live scheduler switching (27 December 2026)
+
+The project owner explicitly approved all twelve decisions SW-D1 through SW-D12 in `V3_LIVE_SCHEDULER_SWITCH_OWNER_DECISION_PACKET_001.md`. This authorises implementation within the approved scope: runtime-owned switching at safe points, pair-specific evidence-based compatibility, portable data-only transfer, atomic target publication, source preservation before commit, same-logical-run continuity, and complete append-only run history available after termination. Only obsolete live backend resources may be disposed after successful commit. No scheduler ranking/default change is authorised. The owner retains PR review and merge authority.
+
+**Implementation branch:** `v3.0.3-live-scheduler-switch-implementation` (created from the approved decision packet). Initial engineering foundations added: JSON-only `SchedulerTransferEnvelope`, all-20-pair `NOT_ASSESSED` matrix initializer, and append-only `RunHistory` records with integrity-checked export/restore. These are foundational components only; runtime integration, model event/observation capture, pairwise adapters, and exact continuation tests remain outstanding. No pair is enabled.
