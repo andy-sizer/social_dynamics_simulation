@@ -605,7 +605,6 @@ def test_target_factory_failure_leaves_source_run_and_history_intact():
     assert history.records[-1].payload["outcome"] == "failed"
 
 
-
 @pytest.mark.parametrize(
     "failure_mode",
     [
