@@ -225,18 +225,21 @@ def test_counter_exhaustion_fails_instead_of_wrapping():
 
 
 def test_explicit_entropy_mode_records_seed_before_first_draw(monkeypatch):
-    monkeypatch.setattr("run_rng.secrets.token_bytes", lambda count: b"\\x01" * count)
+    monkeypatch.setattr("run_rng.secrets.token_bytes", lambda count: b"\x01" * count)
     rng = RunRandomStreams.from_entropy()
 
-    assert rng.descriptor.root_seed == int.from_bytes(b"\\x01" * 16, "big")
+    assert rng.descriptor.root_seed == int.from_bytes(b"\x01" * 16, "big")
     assert rng.descriptor.seed_origin == "os_entropy"
     assert isinstance(rng.stream("resources").next_uint64(), int)
 
 
 def test_entropy_seed_snapshot_can_be_replayed():
     original = RunRandomStreams.from_entropy()
-    expected = [original.stream("resources").next_uint64() for _ in range(12)]
-    replay = RunRandomStreams.from_snapshot_json(original.to_snapshot_json())
+    stream = original.stream("resources")
+    [stream.next_uint64() for _ in range(5)]
+    snapshot = original.to_snapshot_json()
+    expected = [stream.next_uint64() for _ in range(12)]
+    replay = RunRandomStreams.from_snapshot_json(snapshot)
 
     assert replay.descriptor == original.descriptor
     assert [replay.stream("resources").next_uint64() for _ in range(12)] == expected
