@@ -648,9 +648,7 @@ def test_os_entropy_checkpoint_restores_generated_seed_and_stream_position():
     )
     expected = stream.next_uint64()
 
-    restored_runtime = make_runtime(
-        checkpoint_registration(CheckpointBackend())
-    )
+    restored_runtime = make_runtime(checkpoint_registration(CheckpointBackend()))
     restored = restored_runtime.restore_checkpoint(
         checkpoint,
         config=config,
