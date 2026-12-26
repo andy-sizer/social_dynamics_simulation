@@ -936,3 +936,7 @@ Added bidirectional 30-example Hypothesis trace-equivalence tests for the restri
 ### Restricted scheduler-pair translator record
 
 Added strict source translators and bidirectional 30-example Hypothesis trace tests for fixed-step↔Mesa unit-step/event-free process continuation and MASON↔Mesa one-off event-only queue continuation. Same-time ordering and cancellation/rescheduling are tested; recurring events/processes and non-portable callback payloads are rejected. Production transfer profiles remain disabled because scheduler-specific event handles lack a portable rebinding contract and production callback/process equivalence is not established. All 20 production directed pairs remain NOT_ASSESSED. Python CI `52009462946` passed 1,023 tests, compilation and 100.00% line/branch coverage; Python Code Quality `52009462958` passed Ruff.
+
+### New owner decision packet — scheduler-pair compatibility
+
+Added `docs/architecture/V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md`. It requests owner decisions D13 (portable event references and scheduler-neutral callback handles) and D14 (shared scheduler-neutral recurring-process/context protocol for fixed-step and Mesa). Both are pending. No implementation or production pair enablement should proceed until approved; approval alone will not mark any pair supported.
