@@ -367,3 +367,10 @@ The project owner explicitly approved all six recommendations in the [V3 Configu
 The initial structural V3 configuration records are implemented in `implementations/python/src/v3_config.py`, with focused tests in `implementations/python/tests/test_v3_config.py`. The top-level config schema and model schema have independent version identifiers; scientific model parameters remain an empty, fail-closed catalogue until concrete fields are authorised by the scientific specification. Runtime currently contains only optional scheduler selection; omission delegates to the registry default, without changing the multi-scheduler requirement. A deterministic canonical JSON representation is provided.
 
 This implementation supersedes the earlier illustrative field list in Section 4.4: no RNG seed field is included at this stage because root-seed/entropy policy remains part of the unapproved RNG contract. The initial V3 model record is structural only; raw-input parsing, stable aggregate validation reports and full unknown-field validation are the next tasks. The V2 validator and V2 source were not modified. CI verification is pending.
+
+
+## CFG-T02 / VAL-T01 implementation status — 26 December 2026
+
+The V3 configuration module now includes a strict raw-mapping parser and deterministic aggregate validation report. The parser rejects unknown fields at every defined schema level, requires explicit top-level and model schema versions, defaults omitted runtime configuration to an empty runtime record, and rejects explicit null/blank scheduler IDs. It returns an immutable typed record or raises a structured exception carrying the complete validation report.
+
+The current scientific parameter catalogue remains empty; no scientific parameters have been invented. The initial stable issue-code set and focused tests are recorded in the CFG/VAL decision packet. CI verification for this increment is pending.
