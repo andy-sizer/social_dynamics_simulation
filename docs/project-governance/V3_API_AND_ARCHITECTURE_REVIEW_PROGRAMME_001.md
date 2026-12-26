@@ -519,3 +519,19 @@ The next foundational review item after merged RNG-01 (PR #70) is full simulatio
 The proposal is grounded in the current runtime and scheduler adapters. The runtime has a run-owned model/RNG context, manifest, mutation lock and lifecycle boundary, but the five scheduler registrations currently advertise state export/import as unsupported. A detached `RunSnapshot` is not a resumable checkpoint. Scheduler continuation requires native queue/time/counter state and explicit model-process state. Arbitrary Python generator frames and callback closures must not be serialised.
 
 **Review status:** CR-01 through CR-09 are proposed for owner decision. Implementation is not authorised until the owner approves or amends the contract. Targeted scope is exact same-scheduler restore at safe points; live scheduler switching/cross-scheduler migration remains separate. The packet defines staged all-scheduler support, truthful capability reporting, a verification programme and review-ready PR requirements.
+
+
+## Implementation update — Phase 1 foundation (26 December 2026)
+
+CR-01 through CR-09 were explicitly approved by the project owner. Phase 1 implementation is underway on branch `v3.0.3-checkpoint-phase1`, based on the approved contract branch.
+
+Implemented so far:
+- `implementations/python/src/checkpointing.py`: immutable detached checkpoint envelope, schema `sds-v3-checkpoint-v1`, canonical JSON encoding, SHA-256 integrity verification, strict field/version/duplicate-key/non-finite-number/size validation, 128 MiB maximum envelope, and atomic local-file storage with temporary-file verification before publication. No pickle or executable deserialisation.
+- `SchedulerRuntime.create_checkpoint`: safe-point capture under the per-run mutation lock; requires a live backend, explicit registration export/import capability, backend state export protocol and explicit model state codec. It checks that export did not consume RNG state.
+- `SchedulerRuntime.restore_checkpoint`: strict model/scheduler/config/manifest/RNG provenance validation, staged model/RNG reconstruction, scheduler restore without calling normal initialisation, no-draw check, tick consistency check, and publish-after-success. Restored runs are paused and retain the logical run ID.
+- `recovery_provenance`: records a distinct recovery-instance ID and source checkpoint ID.
+- Tests cover canonical round trips, detached payloads, digest corruption, duplicate keys, non-finite values, schema validation, atomic storage, unsupported schedulers, mutation-lock safe points, RNG no-draw behaviour, restoration and recovery provenance.
+
+Current limitation: **none of the five production scheduler adapters has been enabled for checkpoint export/import yet**; their registrations still advertise both capabilities as false. This is intentional and prevents unsupported checkpoints being offered. Scheduler-specific queue/process continuation codecs and full all-scheduler split-run equivalence remain subsequent implementation work. Producer cursors and external-input cursors currently have empty payloads because those integrations are not yet attached to the runtime.
+
+CI on the branch has exposed test-fixture issues which are being corrected. The latest observed Python Code Quality run passed Ruff lint and formatting; Python CI is still running on the then-current head. This is not yet a review-ready implementation PR.
