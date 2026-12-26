@@ -633,7 +633,10 @@ class SchedulerRuntime:
             context = RunContext(model_state, rng)
             importer_backend.initialize(context)
             importer(checkpoint.scheduler_state)
-            if importer_backend.failed or importer_backend.current_time != checkpoint.tick:
+            if (
+                importer_backend.failed
+                or importer_backend.current_time != checkpoint.tick
+            ):
                 raise ValueError("restored scheduler tick/state validation failed")
             manifest = RunManifest(
                 manifest_raw["schema_version"],
