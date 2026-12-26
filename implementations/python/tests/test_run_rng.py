@@ -39,6 +39,14 @@ def test_philox4x64_10_matches_random123_reference_zero_vector():
     assert _hex_words(philox4x64_10(counter, key)) == vector["output_words_hex"]
 
 
+def test_project_block_vectors_cover_maximum_words_and_counter_boundaries():
+    for vector in _vectors()["project_block_vectors"]:
+        counter = tuple(int(word, 16) for word in vector["counter_words_hex"])
+        key = tuple(int(word, 16) for word in vector["key_words_hex"])
+
+        assert _hex_words(philox4x64_10(counter, key)) == vector["output_words_hex"]
+
+
 def test_project_named_stream_vectors_are_language_neutral_and_stable():
     for vector in _vectors()["project_stream_vectors"]:
         seed = int(vector["root_seed_hex"], 16)
