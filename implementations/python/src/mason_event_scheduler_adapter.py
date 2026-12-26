@@ -33,12 +33,27 @@ class MasonEventSchedulerBackend:
         self._event_provider(simulation_state, scheduler)
         self._scheduler = scheduler
 
-    def advance_to(self, horizon: int) -> None:
+    def advance_to(self, horizon: int) -> int:
         """Advance to an absolute exclusive integer-tick horizon."""
         if self._scheduler is None:
             raise RuntimeError("backend must be initialized before advancing")
         horizon = validate_tick(horizon, "MASON horizon")
-        self._scheduler.run_before(horizon)
+        return self._scheduler.run_before(horizon)
+
+    @property
+    def failed(self) -> bool:
+        if self._scheduler is None:
+            raise RuntimeError("backend has not been initialized")
+        return self._scheduler.failed
+
+    @property
+    def completion_status(self) -> str:
+        if self._scheduler is None:
+            raise RuntimeError("backend has not been initialized")
+        return "active" if self._scheduler.pending_count else "quiescent"
+
+    def close(self) -> None:
+        self._scheduler = None
 
     @property
     def current_time(self) -> int:
