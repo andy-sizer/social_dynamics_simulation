@@ -163,7 +163,9 @@ class LogicalProcessEnvironment(Environment):
         if self._closed:
             raise RuntimeError("environment is closed")
         if self._staged_events is not None:
-            raise RuntimeError("process factories must rebind events by ID during restore")
+            raise RuntimeError(
+                "process factories must rebind events by ID during restore"
+            )
         event = Event(self, self._next_event_id)
         self._next_event_id += 1
         self._logical_events[event.event_id] = event
