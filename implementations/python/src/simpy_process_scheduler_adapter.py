@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from process_des import Environment
+from model_time import validate_tick
 from scheduler_runtime import RunConfig, SchedulerRegistration, SchedulerRegistry
 
 ProcessProvider = Callable[[object, Environment], None]
@@ -28,10 +29,11 @@ class SimPyProcessSchedulerBackend:
         self._environment = environment
 
     def advance_to(self, horizon: int | float) -> None:
-        """Advance to an absolute inclusive model-time horizon."""
+        """Advance to an absolute exclusive integer-tick horizon."""
         if self._environment is None:
             raise RuntimeError("backend must be initialized before advancing")
-        self._environment.run(until=horizon)
+        horizon = validate_tick(horizon, "SimPy horizon")
+        self._environment.run_before(horizon)
 
     @property
     def current_time(self) -> int | float:
@@ -71,6 +73,8 @@ def build_simpy_process_registration(
                 "single_fire_events",
                 "deterministic_same_time_order",
                 "sparse_time_advance",
+                "integer_model_time",
+                "exclusive_horizon",
             }
         ),
         supports_state_export=False,
