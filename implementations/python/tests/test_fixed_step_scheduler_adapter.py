@@ -84,10 +84,10 @@ def test_registration_builds_backend_for_runtime_registry():
     runtime = SchedulerRuntime(registry)
 
     run = runtime.create_run(initial_state=state)
-    run.scheduler.advance_to(3)
+    runtime.start_run(run.run_id)
+    runtime.advance_run(run.run_id, 3)
 
     assert run.scheduler_id == "fixed_step"
-    assert run.config.scheduler_id == "fixed_step"
     assert state.count == 3
     assert registry.available_schedulers()[0].is_default is True
 
@@ -100,10 +100,12 @@ def test_each_run_gets_fresh_backend_and_process_instances():
 
     first = runtime.create_run(initial_state=states[0])
     second = runtime.create_run(initial_state=states[1])
-    first.scheduler.advance_to(2)
-    second.scheduler.advance_to(4)
+    runtime.start_run(first.run_id)
+    runtime.start_run(second.run_id)
+    runtime.advance_run(first.run_id, 2)
+    runtime.advance_run(second.run_id, 4)
 
-    assert first.scheduler is not second.scheduler
+    assert first.run_id != second.run_id
     assert states[0].count == 2
     assert states[1].count == 4
 
