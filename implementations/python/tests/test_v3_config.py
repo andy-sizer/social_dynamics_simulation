@@ -223,7 +223,7 @@ def test_non_mapping_configuration_and_nested_objects_are_reported():
 
     report = validate_v3_config(
         {
-            "schema_version": "1",
+            "schema_version": "2",
             "model": None,
             "runtime": [],
         }
