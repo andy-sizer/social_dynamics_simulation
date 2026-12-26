@@ -471,3 +471,8 @@ The initial pure-Python implementation is committed on `v3.0.3-rng-01-owner-deci
 ### RNG-01 verification checkpoint — 26 December 2026
 
 Latest head `1371c87239ff6c7ca2769cbc09b97eadcb973e05`: Ruff run `51949611746` passed; Python CI run `51949611773` remained in progress. The preceding head passed 814 tests and compileall, with 100% coverage only for configured V2 targets. The latest pending run includes duplicate-JSON-key rejection coverage. PR #70 remains draft and unmerged.
+
+
+### RNG-01 first-slice verification — 26 December 2026
+
+Implementation/test commit `1371c87239ff6c7ca2769cbc09b97eadcb973e05`: Python CI `51949611773` passed (815 tests, compileall); Python Code Quality `51949611746` passed (Ruff lint/format). Coverage is 100% only for configured V2 targets, not the RNG module. Subsequent branch commits changed documentation only. Runtime/model injection and run-manifest integration remain follow-on work.
