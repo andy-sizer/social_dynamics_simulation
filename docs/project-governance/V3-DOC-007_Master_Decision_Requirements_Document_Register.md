@@ -815,3 +815,10 @@ The packet proposes 11 independently reviewable decisions (SW-D1–SW-D11) and n
 No implementation, PR, merge or scheduler default change is authorised by this proposal. Owner approval is required before implementation.
 
 **Document-control status:** the decision ledger records the confirmed architectural requirement separately from the pending detailed contract decisions. This master register and the V3 decision ledger were updated together on 27 December 2026.
+
+
+### 17.1 Owner feedback — preserve logical run and complete history across scheduler switches (27 December 2026)
+
+The live scheduler-switch owner decision packet was amended after owner feedback. It now distinguishes the logical simulation run from a scheduler adapter's live backend resources. A successful switch continues the same run under a new scheduler; only the obsolete backend resources may be disposed after commit. The ordered history across all scheduler segments, switch attempts/outcomes, and recorded model/event/observation history must remain available after run termination. Explicit history recording, persistence and retention semantics are required.
+
+**Decision:** SW-D12 added to V3-SWITCH-001; pending owner approval. No implementation authorised. See docs/architecture/V3_LIVE_SCHEDULER_SWITCH_OWNER_DECISION_PACKET_001.md.
