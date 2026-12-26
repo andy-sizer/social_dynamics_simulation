@@ -655,3 +655,15 @@ Verification on implementation commit `f4c4580aa346f453e3a4ff660a1634ee17a1f7e3`
 - Python Code Quality / Ruff run `51977754221`: **success**.
 
 The preceding run on `396f60938be3a40f148cad92a277da4302b58ee5` also passed 885 tests; its only failure was Ruff's requested module-level blank-line formatting, corrected in `f4c4580`. The tick-mismatch regression itself was included in the passing 885-test run. No production code or public contract changed. The four-adapter portable continuation design remains a separate approval gate.
+
+
+## Checkpoint/restore validation follow-up — 2026-12-26
+
+The approved CR-01–CR-09 implementation remains within its approved scope. This follow-up adds regression coverage only; it introduces no new public API or scheduler-state contract.
+
+- Runtime restore must reject and clean up a backend that reports `failed=True` after scheduler-state import, without publishing a run.
+- Runtime restore must reject a backend that lacks callable `import_state()`, even if its registration declares import support; the partially constructed backend is closed and no run is published.
+- Fixed-step restore validates the complete process-record set before invoking any process importer. A malformed later process record must leave all earlier process-owned state untouched.
+- These tests are committed on `v3.0.3-checkpoint-restore-foundation`; GitHub Actions Python CI, Ruff and the fixed-step scheduler workflow were queued at the time of this register update. Results must be checked before review-readiness is claimed.
+
+No additional owner decision is needed for these regression tests. The outstanding owner decision remains the design of portable, versioned event/process continuation state for SimPy process, MASON event, Mesa hybrid ABM and engine hybrid schedulers. No implementation of those new public contracts is authorised until that proposal is presented and approved.
