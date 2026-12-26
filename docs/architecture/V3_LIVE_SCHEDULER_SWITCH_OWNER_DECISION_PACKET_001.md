@@ -290,3 +290,16 @@ This packet consolidates and supersedes neither the source records nor their his
 | 27 Dec 2026 | Owner raised concern about disposing of the old run. Clarified same-logical-run semantics, append-only cross-scheduler history and backend-resource-only disposal; added SW-D12 and history acceptance tests. Owner approved SW-D1–SW-D12; implementation authorised within scope. |
 | 27 Dec 2026 | Transfer-envelope implementation foundation now carries the integrity-checked complete run-history JSON alongside model/scheduler state, RNG snapshot and run manifest. Runtime integration and end-to-end transfer remain outstanding. |
 | 27 Dec 2026 | Added `AtomicRunHistoryStore` with atomic persistence, prefix-only append progression, integrity-checked reload, and no delete operation. Runtime integration and end-of-run persistence invocation remain outstanding. |
+
+## 16. Runtime history integration — implementation checkpoint (27 December 2026)
+
+The implementation branch now wires the append-only RunHistory into newly created SchedulerRuntime runs:
+
+- A logical run opens its first scheduler segment at creation and closes it on normal stop, successful completion, initialization failure or advancement failure.
+- SchedulerRuntime accepts an optional AtomicRunHistoryStore; when configured, the complete snapshot is persisted at creation, model-event/observation append, and segment closure. Persistence uses the store's exact-prefix rule and the runtime's per-run mutation gate serializes runtime writes.
+- New runtime operations record_model_event, record_observation and run_history_json provide explicit model-visible history append and full-history export. The records retain stable logical run identity and tick ordering.
+- A focused runtime-history test covers event/observation ordering, stop closure, JSON round-trip and persisted read-back.
+
+**Important coverage boundary:** this is an explicit recording API, not yet automatic instrumentation of every scientific model transition. Model and observation producers must call the recording operations at safe points. Checkpoint schema v1 does not embed run history. A run restored from an older checkpoint therefore has no fabricated or falsely complete history; run_history_json reports history unavailable for that restored run. Sidecar history hand-off into restore, checkpoint/history atomicity, automatic event-pipeline integration, and scheduler switching remain outstanding. No scheduler pair is enabled.
+
+The runtime-history implementation was committed on the development branch and CI was triggered. The first Code Quality run exposed a syntax error in the new runtime constructor; that was corrected in a follow-up commit. The subsequent CI runs are queued/in progress at the time of this entry; no pass is claimed yet.
