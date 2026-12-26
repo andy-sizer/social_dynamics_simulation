@@ -77,7 +77,14 @@ def build_fixed_step_registration(
         factory=factory,
         description="Deterministic global fixed-step ABM scheduler",
         capabilities=frozenset(
-            {"fixed_step", "integer_time", "deterministic_stage_order", "integer_model_time", "exclusive_horizon", "half_open_intervals"}
+            {
+                "fixed_step",
+                "integer_time",
+                "deterministic_stage_order",
+                "integer_model_time",
+                "exclusive_horizon",
+                "half_open_intervals",
+            }
         ),
         supports_state_export=False,
         supports_state_import=False,
