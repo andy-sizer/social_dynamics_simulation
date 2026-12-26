@@ -16,6 +16,8 @@ from typing import Protocol, runtime_checkable
 from uuid import uuid4
 
 from checkpointing import CheckpointEnvelope, StateCodecRegistry
+from run_history import RunHistory, RunHistoryError
+from run_history_store import AtomicRunHistoryStore
 from run_rng import RNGDescriptor, RunRandomStreams
 
 
@@ -216,6 +218,7 @@ class _RunRecord:
     backend: SchedulerBackend | None
     context: RunContext
     manifest: RunManifest
+    history: RunHistory | None = None
     state: str = "created"
     revision: int = 0
     failure_summary: str | None = None
@@ -314,11 +317,21 @@ class SchedulerRuntime:
     ADVANCE_VERSION = "advance-result-v1"
     TERMINAL = frozenset({"stopped", "completed", "failed"})
 
-    def __init__(self, registry: SchedulerRegistry) -> None:
+    def __init__(
+        self,
+        registry: SchedulerRegistry,
+        *,
+        history_store: AtomicRunHistoryStore | None = None,
+    ) -> None:
         if not isinstance(registry, SchedulerRegistry):
             raise TypeError("registry must be a SchedulerRegistry")
+        if history_store is not None and not isinstance(
+            history_store, AtomicRunHistoryStore
+        ):
+            raise TypeError("history_store must be an AtomicRunHistoryStore or None")
         self.registry = registry
-        self._runs: dict[str, _RunRecord] = {}
+        self.history_store = history_store
+        self._runs: dict[str, _RunRecord] =
         self._lock = RLock()
 
     @staticmethod
@@ -341,6 +354,15 @@ class SchedulerRuntime:
         except (TypeError, ValueError):
             return None
         return hashlib.sha256(encoded).hexdigest()
+
+    def _persist_history(self, record: _RunRecord) -> None:
+        if self.history_store is not None and record.history is not None:
+            self.history_store.save(record.history)
+
+    def _close_history_segment(self, record: _RunRecord, reason: str) -> None:
+        if record.history is not None and record.history.active_scheduler is not None:
+            record.history.end_segment(record.scheduler_id, record.tick, reason)
+            self._persist_history(record)
 
     def _publish(self, record: _RunRecord) -> RunSnapshot:
         tick = record.tick
@@ -401,7 +423,11 @@ class SchedulerRuntime:
             rng.descriptor,
         )
         context = RunContext(initial_state, rng)
-        record = _RunRecord(run_id, resolved, scheduler_id, backend, context, manifest)
+        history = RunHistory(run_id)
+        history.start_segment(scheduler_id, 0)
+        record = _RunRecord(
+            run_id, resolved, scheduler_id, backend, context, manifest, history=history
+        )
         with self._lock:
             self._runs[record.run_id] = record
         try:
@@ -409,6 +435,7 @@ class SchedulerRuntime:
         except Exception as exc:
             record.state = "failed"
             record.failure_summary = f"initialization: {type(exc).__name__}: {exc}"
+            self._close_history_segment(record, "initialization_failed")
             try:
                 backend.close()
             except Exception as cleanup_exc:
@@ -416,6 +443,7 @@ class SchedulerRuntime:
                     f"; cleanup: {type(cleanup_exc).__name__}: {cleanup_exc}"
                 )
             return self._publish(record)
+        self._persist_history(record)
         return self._publish(record)
 
     def checkpoint_run(
@@ -777,6 +805,7 @@ class SchedulerRuntime:
                 if status == "completed":
                     record.state = "completed"
                     record.backend.close()
+                    self._close_history_segment(record, "completed")
                     outcome = "completed"
                 else:
                     outcome = "quiescent" if status == "quiescent" else "advanced"
@@ -795,6 +824,7 @@ class SchedulerRuntime:
             except Exception as exc:
                 record.state = "failed"
                 record.failure_summary = f"advancement: {type(exc).__name__}: {exc}"
+                self._close_history_segment(record, "advancement_failed")
                 try:
                     record.backend.close()
                 except Exception as cleanup_exc:
@@ -824,7 +854,76 @@ class SchedulerRuntime:
                     RuntimeErrorCode.CLEANUP_FAILED, record.failure_summary
                 ) from exc
             record.state = "stopped"
+            self._close_history_segment(record, "stopped")
             return self._publish(record)
+        finally:
+            record.mutation_lock.release()
+
+    def run_history_json(self, run_id: str) -> str:
+        """Return the complete persisted/in-memory history for a run.
+
+        Restored checkpoints created before history was part of the checkpoint
+        contract deliberately report history unavailable rather than fabricate
+        an incomplete history and present it as complete.
+        """
+        record = self._record(run_id)
+        self._begin_mutation(record)
+        try:
+            if record.history is None:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADAPTER_CONTRACT,
+                    "run history is unavailable: checkpoint did not carry history",
+                )
+            self._persist_history(record)
+            return record.history.to_json()
+        finally:
+            record.mutation_lock.release()
+
+    def record_model_event(
+        self, run_id: str, event_type: str, data: Mapping[str, object]
+    ) -> None:
+        """Append a model-visible event between completed runtime advances."""
+        record = self._record(run_id)
+        self._begin_mutation(record)
+        try:
+            if record.history is None or record.state in self.TERMINAL:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADAPTER_CONTRACT,
+                    "model event cannot be recorded for this run state/history",
+                )
+            try:
+                record.history.record_model_event(record.tick, event_type, dict(data))
+                self._persist_history(record)
+            except (RunHistoryError, OSError) as exc:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADAPTER_CONTRACT,
+                    f"model event history append failed: {exc}",
+                ) from exc
+        finally:
+            record.mutation_lock.release()
+
+    def record_observation(
+        self, run_id: str, observation_type: str, data: Mapping[str, object]
+    ) -> None:
+        """Append a model observation between completed runtime advances."""
+        record = self._record(run_id)
+        self._begin_mutation(record)
+        try:
+            if record.history is None or record.state in self.TERMINAL:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADAPTER_CONTRACT,
+                    "observation cannot be recorded for this run state/history",
+                )
+            try:
+                record.history.record_observation(
+                    record.tick, observation_type, dict(data)
+                )
+                self._persist_history(record)
+            except (RunHistoryError, OSError) as exc:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADAPTER_CONTRACT,
+                    f"observation history append failed: {exc}",
+                ) from exc
         finally:
             record.mutation_lock.release()
 
