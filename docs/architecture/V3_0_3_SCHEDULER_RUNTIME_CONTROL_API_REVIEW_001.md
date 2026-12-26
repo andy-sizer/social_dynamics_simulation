@@ -124,3 +124,18 @@ CI should run the pinned Ruff quality checks and the complete Python suite. Beca
 The next review should settle the public API names and lifecycle semantics, the definition of a safe point, the boundary between model and execution state, and whether checkpoint/restore is a prerequisite for switching or a separate capability. The proposed names and sequence above should be treated as a concrete starting point for that review, not as a claim that the functionality already exists.
 
 No scheduler has been selected as the winner, no default has been changed, and no live-switch capability is claimed by this review.
+
+## 10. Implementation reconciliation — 27 December 2026
+
+This section supersedes the earlier statement that live switching is only a proposal. The implementation branch now has a runtime-owned `switch_scheduler` transaction with the following contract:
+
+- The operation executes under the per-run mutation gate at a completed scheduler-advance safe point.
+- A cross-scheduler request is considered only when its directed matrix entry is `SUPPORTED`, a matching directed `SchedulerTransferProfile` exists, profile identity/evidence match the matrix entry, the source advertises state export and the target advertises state import.
+- The caller supplies a `StateCodecRegistry`, `model_state_exporter` and `model_state_factory`. The source model is encoded through explicit codecs; the factory reconstructs a detached target model. The source RNG snapshot is cloned into a separate target RNG object.
+- The source scheduler state is exported and translated through the directed profile. The target backend is initialized with detached model/RNG state and imports the translated scheduler state. Before commit, the runtime validates target tick, failure/completion status, encoded model-state equality, unchanged RNG snapshot, transfer-envelope integrity, and continuous run history.
+- The run-history transition is staged as a single logical run: record switch attempt, close source segment, start target segment. The staged full history is persisted before runtime ownership changes. Only then is the target backend committed and the source backend closed. A target preparation/validation failure closes the target and leaves the source backend/model/RNG active; the failed attempt is appended to the source history. Source cleanup failure after commit is surfaced as `switched_cleanup_failed` and terminates the run rather than silently claiming a clean switch.
+- `RunManifest` v2 records both initial and active scheduler IDs. Checkpoint v2 embeds the full history so restore can continue the same logical run after a scheduler change.
+
+The generic transaction has been exercised with a deterministic fake source/target pair, including success, model-mutation rollback and checkpoint/restore after switching. This does **not** constitute evidence for any of the five production scheduler pairs. All 20 directed production pairs remain `NOT_ASSESSED`; no pair is enabled and no default scheduler is changed. Each real pair still requires a production adapter-state translator and exact trace-equivalence/failure-injection evidence before assessment as supported.
+
+Current verification: Python Code Quality passed at `638d90b2e7903598e7c6dfa711873194867b9fea`. Full Python CI passed at immediately preceding implementation head `3f467e3dc02dc0c37f22b9b81d3f0bf7b30bbba8` with 976 tests; CI for the latest formatting/test-only head `638d90b2...` is still in progress. No PR is open.
