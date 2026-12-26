@@ -876,3 +876,10 @@ Following owner approval of SW-D1–SW-D12, the implementation branch now contai
 - Corresponding focused tests and additions to the Python Code Quality Ruff allow-list.
 
 **Verification:** the Python CI run at intermediate head `2c9dcc28faff4d13fcf851b770c2d26a49609de6` passed 954 tests; Python Code Quality passed at that head. Later additions to transfer-history binding and the 20-pair compatibility model have newer workflows still running or queued; no claim is made that the current branch head is fully verified. No runtime switch operation is yet implemented, no scheduler pair is enabled, and full event/observation capture through the live runtime/model adapters remains outstanding.
+
+
+### Run-history persistence foundation (27 December 2026)
+
+Added `implementations/python/src/run_history_store.py` (`AtomicRunHistoryStore`) and focused tests. The store writes complete history snapshots using a same-directory temporary file, flush/fsync and atomic replacement; it verifies the previous record sequence is an exact prefix of the new sequence, rejects history replacement/truncation, reloads through the history integrity/schema validator, uses a hashed run-ID filename, and provides no delete operation. Runtime integration must serialize writes per run and invoke persistence at the required lifecycle/switch points. The component is a persistence primitive, not yet wired into `SchedulerRuntime` or the model event pipeline.
+
+**Current verification boundary:** Python Code Quality/Ruff passed at intermediate head `b5f44821c26515bc3687be90eaf28be28542b750` after the switch-history sequencing validation. New store module/tests are undergoing CI at later heads; latest-head result pending. No full switch runtime implementation or pair capability is enabled.
