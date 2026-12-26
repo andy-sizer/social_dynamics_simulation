@@ -7,7 +7,12 @@ from dataclasses import dataclass
 
 from hybrid_abm import HybridABM
 from model_time import validate_tick
-from scheduler_runtime import RunConfig, RunContext, SchedulerRegistration, SchedulerRegistry
+from scheduler_runtime import (
+    RunConfig,
+    RunContext,
+    SchedulerRegistration,
+    SchedulerRegistry,
+)
 
 ProcessProvider = Callable[[RunContext, HybridABM], None]
 
