@@ -1,0 +1,411 @@
+"""Explicit restricted state translators for scheduler-pair experiments.
+
+These translators preserve only the documented subsets they validate. They
+are deliberately not registered as runtime transfer profiles: exact model,
+callback-handle and producer semantics must be established before a directed
+pair can be marked SUPPORTED.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping
+from typing import Any
+
+from portable_hybrid_abm import PortableHybridABM
+from portable_mason_scheduler import PortableMasonEventScheduler
+
+
+class SchedulerPairTranslationError(ValueError):
+    """Raised when a scheduler state falls outside a restricted pair profile."""
+
+
+def _mapping(value: object, label: str) -> Mapping[str, Any]:
+    if not isinstance(value, Mapping):
+        raise SchedulerPairTranslationError(f"{label} must be a mapping")
+    if any(not isinstance(key, str) for key in value):
+        raise SchedulerPairTranslationError(f"{label} keys must be strings")
+    return value
+
+
+def _integer(value: object, label: str, *, minimum: int = 0) -> int:
+    if type(value) is not int or value < minimum:
+        raise SchedulerPairTranslationError(
+            f"{label} must be an integer >= {minimum}"
+        )
+    return value
+
+
+def _json_mapping(value: object, label: str) -> dict[str, Any]:
+    mapping = dict(_mapping(value, label))
+    try:
+        json.dumps(
+            mapping,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=True,
+            allow_nan=False,
+        )
+    except (TypeError, ValueError) as exc:
+        raise SchedulerPairTranslationError(
+            f"{label} must contain portable JSON data"
+        ) from exc
+    return mapping
+
+
+def fixed_step_to_mesa_hybrid(source_state: Mapping[str, object]) -> dict[str, object]:
+    """Translate fixed-step point activations into Mesa unit-step activations.
+
+    The fixed-step process API and Mesa recurring-process API are not declared
+    universally interchangeable. This function only maps scheduler state;
+    callers must separately establish a dual-compatible process contract.
+    """
+    state = _mapping(source_state, "fixed-step state")
+    required = {"schema_version", "tick", "started", "failed", "processes"}
+    if set(state) != required or state["schema_version"] != "fixed-step-state-v1":
+        raise SchedulerPairTranslationError("fixed-step state schema or fields invalid")
+    tick = _integer(state["tick"], "fixed-step tick")
+    if state["started"] is not True or state["failed"] is not False:
+        raise SchedulerPairTranslationError("source must be started and healthy")
+    raw_processes = state["processes"]
+    if not isinstance(raw_processes, list):
+        raise SchedulerPairTranslationError("fixed-step processes must be a list")
+
+    by_registration: list[dict[str, Any]] = []
+    names: set[str] = set()
+    for raw in raw_processes:
+        process = _mapping(raw, "fixed-step process record")
+        if set(process) != {
+            "name",
+            "stage",
+            "registration_order",
+            "state_schema_version",
+            "state",
+        }:
+            raise SchedulerPairTranslationError("fixed-step process fields invalid")
+        name = process["name"]
+        stage = process["stage"]
+        order = process["registration_order"]
+        schema = process["state_schema_version"]
+        if not isinstance(name, str) or not name.strip() or name in names:
+            raise SchedulerPairTranslationError("fixed-step process names invalid")
+        if type(stage) is not int:
+            raise SchedulerPairTranslationError("process stage must be an integer")
+        order = _integer(order, "process registration_order")
+        if not isinstance(schema, str) or not schema.strip():
+            raise SchedulerPairTranslationError("process state schema is invalid")
+        by_registration.append(
+            {
+                "name": name,
+                "stage": stage,
+                "registration_order": order,
+                "state_schema_version": schema,
+                "state": _json_mapping(process["state"], "process state"),
+            }
+        )
+        names.add(name)
+
+    count = len(by_registration)
+    if sorted(item["registration_order"] for item in by_registration) != list(
+        range(count)
+    ):
+        raise SchedulerPairTranslationError(
+            "process registration order must be contiguous"
+        )
+    execution_order = sorted(
+        by_registration,
+        key=lambda item: (item["stage"], item["registration_order"]),
+    )
+    sequence_by_registration = {
+        item["registration_order"]: count * tick + rank
+        for rank, item in enumerate(execution_order)
+    }
+    mesa_processes = []
+    for item in sorted(by_registration, key=lambda item: item["registration_order"]):
+        order = item["registration_order"]
+        mesa_processes.append(
+            {
+                "process_id": order + 1,
+                "name": item["name"],
+                "stage": item["stage"],
+                "registration_order": order,
+                "step_index": tick,
+                "state_schema_version": item["state_schema_version"],
+                "state": item["state"],
+                "next_activation": {
+                    "time": tick,
+                    "priority": item["stage"],
+                    "sequence": sequence_by_registration[order],
+                    "generation": tick,
+                },
+            }
+        )
+    return {
+        "schema_version": PortableHybridABM.STATE_SCHEMA_VERSION,
+        "now": tick,
+        "step_size": 1,
+        "started": True,
+        "next_event_id": 1,
+        "next_sequence": count * (tick + 1),
+        "processes": mesa_processes,
+        "events": [],
+    }
+
+
+def mesa_hybrid_to_fixed_step(source_state: Mapping[str, object]) -> dict[str, object]:
+    """Translate Mesa recurring activations into fixed-step process state.
+
+    Requires step_size=1, no irregular events or prior event scheduling, and
+    every recurring process activation aligned to the next integer tick.
+    """
+    state = _mapping(source_state, "Mesa state")
+    required = {
+        "schema_version",
+        "now",
+        "step_size",
+        "started",
+        "next_event_id",
+        "next_sequence",
+        "processes",
+        "events",
+    }
+    if set(state) != required or state["schema_version"] != PortableHybridABM.STATE_SCHEMA_VERSION:
+        raise SchedulerPairTranslationError("Mesa state schema or fields invalid")
+    tick = _integer(state["now"], "Mesa time")
+    if _integer(state["step_size"], "Mesa step_size", minimum=1) != 1:
+        raise SchedulerPairTranslationError("restricted translation requires step_size=1")
+    if state["started"] is not True:
+        raise SchedulerPairTranslationError("Mesa source must be started")
+    if state["events"]:
+        raise SchedulerPairTranslationError("Mesa pending events are not supported")
+    raw_processes = state["processes"]
+    if not isinstance(raw_processes, list):
+        raise SchedulerPairTranslationError("Mesa processes must be a list")
+    count = len(raw_processes)
+    if _integer(state["next_event_id"], "Mesa next_event_id", minimum=1) != 1:
+        raise SchedulerPairTranslationError("Mesa event scheduling history is unsupported")
+    if _integer(state["next_sequence"], "Mesa next_sequence") != count * (tick + 1):
+        raise SchedulerPairTranslationError("Mesa event scheduling history is unsupported")
+
+    processes = []
+    seen_ids: set[int] = set()
+    seen_names: set[str] = set()
+    for raw in raw_processes:
+        process = _mapping(raw, "Mesa process record")
+        if set(process) != {
+            "process_id",
+            "name",
+            "stage",
+            "registration_order",
+            "step_index",
+            "state_schema_version",
+            "state",
+            "next_activation",
+        }:
+            raise SchedulerPairTranslationError("Mesa process fields invalid")
+        process_id = _integer(process["process_id"], "process_id", minimum=1)
+        name = process["name"]
+        stage = process["stage"]
+        order = _integer(process["registration_order"], "registration_order")
+        step_index = _integer(process["step_index"], "step_index")
+        schema = process["state_schema_version"]
+        if (
+            not isinstance(name, str)
+            or not name.strip()
+            or name in seen_names
+            or type(stage) is not int
+            or process_id != order + 1
+            or step_index != tick
+            or not isinstance(schema, str)
+            or not schema.strip()
+        ):
+            raise SchedulerPairTranslationError("Mesa process identity/state invalid")
+        activation = _mapping(process["next_activation"], "Mesa next_activation")
+        if set(activation) != {"time", "priority", "sequence", "generation"}:
+            raise SchedulerPairTranslationError("Mesa activation fields invalid")
+        if (
+            _integer(activation["time"], "activation time") != tick
+            or type(activation["priority"]) is not int
+            or activation["priority"] != stage
+            or _integer(activation["generation"], "activation generation") != tick
+        ):
+            raise SchedulerPairTranslationError("Mesa activation is not tick-aligned")
+        sequence = _integer(activation["sequence"], "activation sequence")
+        seen_ids.add(process_id)
+        seen_names.add(name)
+        processes.append(
+            {
+                "name": name,
+                "stage": stage,
+                "registration_order": order,
+                "state_schema_version": schema,
+                "state": _json_mapping(process["state"], "process state"),
+                "_sequence": sequence,
+            }
+        )
+    if seen_ids != set(range(1, count + 1)):
+        raise SchedulerPairTranslationError("Mesa process IDs must be contiguous")
+    execution_order = sorted(
+        processes,
+        key=lambda item: (item["stage"], item["registration_order"]),
+    )
+    expected_sequences = {
+        item["registration_order"]: count * tick + rank
+        for rank, item in enumerate(execution_order)
+    }
+    for process in processes:
+        if process.pop("_sequence") != expected_sequences[process["registration_order"]]:
+            raise SchedulerPairTranslationError("Mesa activation sequence is not canonical")
+    return {
+        "schema_version": "fixed-step-state-v1",
+        "tick": tick,
+        "started": True,
+        "failed": False,
+        "processes": [
+            {
+                key: value
+                for key, value in process.items()
+            }
+            for process in execution_order
+        ],
+    }
+
+
+def mason_event_to_mesa_event_only(
+    source_state: Mapping[str, object],
+) -> dict[str, object]:
+    """Translate portable MASON one-off events to an event-only Mesa queue."""
+    state = _mapping(source_state, "MASON state")
+    required = {"schema_version", "now", "next_event_id", "next_sequence", "events"}
+    if set(state) != required or state["schema_version"] != PortableMasonEventScheduler.STATE_SCHEMA_VERSION:
+        raise SchedulerPairTranslationError("MASON state schema or fields invalid")
+    now = _integer(state["now"], "MASON time")
+    next_event_id = _integer(state["next_event_id"], "MASON next_event_id", minimum=1)
+    next_sequence = _integer(state["next_sequence"], "MASON next_sequence")
+    raw_events = state["events"]
+    if not isinstance(raw_events, list):
+        raise SchedulerPairTranslationError("MASON events must be a list")
+    events = []
+    for raw in raw_events:
+        event = _mapping(raw, "MASON event record")
+        if set(event) != {
+            "event_id",
+            "time",
+            "priority",
+            "sequence",
+            "generation",
+            "interval",
+            "callback",
+        }:
+            raise SchedulerPairTranslationError("MASON event fields invalid")
+        if event["interval"] is not None:
+            raise SchedulerPairTranslationError("MASON recurring events are unsupported")
+        callback = _mapping(event["callback"], "MASON callback binding")
+        events.append(
+            {
+                "event_id": _integer(event["event_id"], "event_id", minimum=1),
+                "time": _integer(event["time"], "event time"),
+                "priority": event["priority"],
+                "sequence": _integer(event["sequence"], "event sequence"),
+                "generation": _integer(event["generation"], "event generation"),
+                "callback": dict(callback),
+            }
+        )
+        if type(event["priority"]) is not int:
+            raise SchedulerPairTranslationError("event priority must be an integer")
+    _validate_event_counters(events, now, next_event_id, next_sequence)
+    return {
+        "schema_version": PortableHybridABM.STATE_SCHEMA_VERSION,
+        "now": now,
+        "step_size": 1,
+        "started": True,
+        "next_event_id": next_event_id,
+        "next_sequence": next_sequence,
+        "processes": [],
+        "events": events,
+    }
+
+
+def mesa_event_only_to_mason(
+    source_state: Mapping[str, object],
+) -> dict[str, object]:
+    """Translate process-free portable Mesa one-off events to MASON."""
+    state = _mapping(source_state, "Mesa state")
+    required = {
+        "schema_version",
+        "now",
+        "step_size",
+        "started",
+        "next_event_id",
+        "next_sequence",
+        "processes",
+        "events",
+    }
+    if set(state) != required or state["schema_version"] != PortableHybridABM.STATE_SCHEMA_VERSION:
+        raise SchedulerPairTranslationError("Mesa state schema or fields invalid")
+    if state["processes"]:
+        raise SchedulerPairTranslationError("Mesa recurring processes are unsupported")
+    if state["started"] not in {True, False}:
+        raise SchedulerPairTranslationError("Mesa started flag must be boolean")
+    now = _integer(state["now"], "Mesa time")
+    _integer(state["step_size"], "Mesa step_size", minimum=1)
+    next_event_id = _integer(state["next_event_id"], "Mesa next_event_id", minimum=1)
+    next_sequence = _integer(state["next_sequence"], "Mesa next_sequence")
+    raw_events = state["events"]
+    if not isinstance(raw_events, list):
+        raise SchedulerPairTranslationError("Mesa events must be a list")
+    events = []
+    for raw in raw_events:
+        event = _mapping(raw, "Mesa event record")
+        if set(event) != {
+            "event_id",
+            "time",
+            "priority",
+            "sequence",
+            "generation",
+            "callback",
+        }:
+            raise SchedulerPairTranslationError("Mesa event fields invalid")
+        callback = _mapping(event["callback"], "Mesa callback binding")
+        events.append(
+            {
+                "event_id": _integer(event["event_id"], "event_id", minimum=1),
+                "time": _integer(event["time"], "event time"),
+                "priority": event["priority"],
+                "sequence": _integer(event["sequence"], "event sequence"),
+                "generation": _integer(event["generation"], "event generation"),
+                "interval": None,
+                "callback": dict(callback),
+            }
+        )
+        if type(event["priority"]) is not int:
+            raise SchedulerPairTranslationError("event priority must be an integer")
+    _validate_event_counters(events, now, next_event_id, next_sequence)
+    return {
+        "schema_version": PortableMasonEventScheduler.STATE_SCHEMA_VERSION,
+        "now": now,
+        "next_event_id": next_event_id,
+        "next_sequence": next_sequence,
+        "events": events,
+    }
+
+
+def _validate_event_counters(
+    events: list[dict[str, Any]],
+    now: int,
+    next_event_id: int,
+    next_sequence: int,
+) -> None:
+    seen_ids: set[int] = set()
+    seen_sequences: set[int] = set()
+    for event in events:
+        if event["time"] < now:
+            raise SchedulerPairTranslationError("pending event precedes scheduler time")
+        if event["event_id"] in seen_ids or event["sequence"] in seen_sequences:
+            raise SchedulerPairTranslationError("event IDs/sequences must be unique")
+        seen_ids.add(event["event_id"])
+        seen_sequences.add(event["sequence"])
+    if seen_ids and next_event_id <= max(seen_ids):
+        raise SchedulerPairTranslationError("next_event_id does not exceed pending IDs")
+    if seen_sequences and next_sequence <= max(seen_sequences):
+        raise SchedulerPairTranslationError("next_sequence does not exceed pending sequences")
