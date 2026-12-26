@@ -43,7 +43,7 @@ class FixedStepSchedulerBackend:
         self._scheduler = scheduler
         self._initialized = True
 
-    def advance_to(self, horizon: int | float) -> None:
+    def advance_to(self, horizon: int) -> None:
         """Advance to an absolute integer tick boundary."""
         if not self._initialized or self._scheduler is None:
             raise RuntimeError("backend must be initialized before advancing")
