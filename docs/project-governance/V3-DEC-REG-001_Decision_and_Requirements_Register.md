@@ -911,3 +911,13 @@ SchedulerRuntime now exposes switch_scheduler under the per-run mutation gate wi
 ### Latest CI checkpoint — runtime history and switch request (27 December 2026)
 
 Python Code Quality passed at b0038575ebba24b9b6883e92f401a8a205fa8850. Python CI passed at preceding implementation head 658bc83a530ecc7fc76fee19f6617ae3750055b6 with 968 tests passed. The subsequent b0038575 change adds a guard preventing switches when a restored run lacks its required history sidecar; its Python CI run remains in progress. V3 Collective Action H0 CI passed on the latest documentation commits. No latest-head Python CI pass is claimed yet.
+
+### Checkpoint v2, history recorder and directed transfer profiles (27 December 2026)
+
+Checkpoint schema `sds-checkpoint-v2` embeds complete canonical run history and validates integrity, schema, run ID, active scheduler and history tick against the checkpoint. Restore now recovers history automatically. Optional sidecar history must exactly match the embedded history. Legacy v1 checkpoints remain readable but have no history, so their restored runs still cannot claim complete history unless a valid sidecar is supplied.
+
+`RunContext.history_recorder` exposes synchronous model-facing event/observation append methods with explicit ticks. The runtime persists accumulated records after completed advances. Model/event producers must call these methods; capture is not inferred automatically from arbitrary model internals.
+
+Added a directed scheduler transfer profile registry. Each profile defines a specific source-to-target scheduler-state translator, state schema identifiers and evidence references. Translation operates on detached JSON state and validates output. The runtime now requires a supported matrix assessment to match a registered profile's identity/evidence. This does not enable any pair or complete the switch transaction; model-state clone/reconstruction, target staging, RNG checks, atomic commit/rollback and exact semantic equivalence tests remain outstanding.
+
+Python CI passed at `3faec5d31f1133beb36b411a4af2cf1c5e685979`. Code Quality at that commit failed only on formatting of the runtime-history test; formatting was corrected at `f5fc6ec5b2717eba3c213d4e094de806d26b9518`. Latest-head verification remains pending.
