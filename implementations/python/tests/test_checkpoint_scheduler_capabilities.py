@@ -71,3 +71,39 @@ def test_all_five_scheduler_capabilities_are_visible_without_selecting_a_winner(
         assert available[scheduler_id].supports_state_import is False
     assert available["fixed_step"].is_default is True
     assert sum(item.is_default for item in available.values()) == 1
+
+@pytest.mark.parametrize(
+    ("builder", "scheduler_id"),
+    [
+        (build_simpy_process_registration, "simpy_process"),
+        (build_mason_event_registration, "mason_event"),
+        (build_mesa_hybrid_registration, "mesa_hybrid_abm"),
+        (build_engine_hybrid_registration, "engine_hybrid"),
+    ],
+)
+def test_runtime_fails_closed_when_checkpointing_unsupported_schedulers(
+    provider, builder, scheduler_id
+):
+    from checkpointing import StateCodecRegistry
+    from scheduler_runtime import (
+        RunConfig,
+        RuntimeErrorCode,
+        RuntimeLifecycleError,
+        SchedulerRuntime,
+    )
+
+    registry = SchedulerRegistry(default_scheduler_id=scheduler_id)
+    registry.register(builder(provider))
+    runtime = SchedulerRuntime(registry)
+    run = runtime.create_run(RunConfig(scheduler_id=scheduler_id, rng_seed=73))
+    runtime.start_run(run.run_id)
+
+    with pytest.raises(RuntimeLifecycleError) as error:
+        runtime.checkpoint_run(
+            run.run_id,
+            state_codecs=StateCodecRegistry(),
+            model_components={},
+        )
+
+    assert error.value.code == RuntimeErrorCode.ADAPTER_CONTRACT
+    assert "does not support checkpoint export and import" in str(error.value)
