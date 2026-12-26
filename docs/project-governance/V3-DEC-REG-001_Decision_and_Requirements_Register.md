@@ -713,3 +713,12 @@ Final verification on branch head 552cc92bddc0aab69669529b603a259ceda2fdab:
 - Fixed-Step ABM workflow run 51980823211: success; formatting/lint, fixed-step contract tests, and compilation passed.
 
 The first attempts exposed formatting-only failures in the new files; these were corrected and the final-head workflows above passed. No new public API was added. The fixed-step scheduler remains the only scheduler adapter declaring checkpoint export/import. The portable event/process continuation design for SimPy, MASON, Mesa hybrid, and engine hybrid remains an owner-approval gate. No PR has been opened and no merge has occurred.
+### Portable scheduler continuation-state design — owner approval received 27 December 2026
+
+The owner has approved proceeding with the portable continuation-state design previously identified as an approval gate. The approved direction is recorded in `docs/architecture/V3_PORTABLE_SCHEDULER_CONTINUATION_STATE_CONTRACT_001.md`.
+
+The contract requires stable process/event identities, a versioned callback registry and JSON payloads, preservation of deterministic queue ordering and pending-event lifecycle (including cancellation/rescheduling), and scheduler-specific process state. SimPy generator frames remain explicitly non-serialisable: checkpoint support must use a logical-process protocol and registered factories, while arbitrary generator providers remain unsupported.
+
+Implementation began with a shared callback registry and tests in `implementations/python/src/callback_registry.py` and `implementations/python/tests/test_callback_registry.py`. This is a foundation only; no scheduler adapter has yet been enabled for checkpoint export/import by this work. Capability flags must remain false until each adapter passes exact-continuation and failure-path tests.
+
+All five schedulers remain supported alternatives. This approval does not select a preferred scheduler, change the default, or authorise live scheduler switching. Same-scheduler restore remains the rule.
