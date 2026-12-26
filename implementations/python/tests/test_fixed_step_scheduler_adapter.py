@@ -28,7 +28,8 @@ class IncrementProcess:
         self.state.count += 1
 
 
-def provider(state):
+def provider(run_context):
+    state = getattr(run_context, "simulation_state", run_context)
     return [IncrementProcess(state)]
 
 
