@@ -43,7 +43,7 @@ def test_runtime_selects_engine_hybrid_and_runs_provider_registered_work():
     registry = SchedulerRegistry(default_scheduler_id="engine_hybrid")
     registry.register(build_engine_hybrid_registration(provider))
     runtime = SchedulerRuntime(registry)
-    run = runtime.create_run(initial_state=state)
+    run = runtime.create_run(RunConfig(rng_seed=1234), initial_state=state)
     runtime.start_run(run.run_id)
     first_result = runtime.advance_run(run.run_id, 1)
     assert first_result.scheduler_actions_executed == 1
@@ -66,7 +66,7 @@ def test_explicit_selection_and_integration_step_option_are_applied():
     registry = SchedulerRegistry(default_scheduler_id="fixed_step")
     registry.register(build_engine_hybrid_registration(provider))
     runtime = SchedulerRuntime(registry)
-    run = runtime.create_run(RunConfig("engine_hybrid", {"integration_step": 1}))
+    run = runtime.create_run(RunConfig("engine_hybrid", {"integration_step": 1}, rng_seed=1234))
     runtime.start_run(run.run_id)
     runtime.advance_run(run.run_id, 2)
     assert run.scheduler_id == "engine_hybrid"
@@ -77,8 +77,8 @@ def test_each_runtime_run_gets_an_independent_engine_instance():
     registry = SchedulerRegistry(default_scheduler_id="engine_hybrid")
     registry.register(build_engine_hybrid_registration(lambda state, engine: None))
     runtime = SchedulerRuntime(registry)
-    first = runtime.create_run()
-    second = runtime.create_run()
+    first = runtime.create_run(RunConfig(rng_seed=1234))
+    second = runtime.create_run(RunConfig(rng_seed=1234))
     assert first.run_id != second.run_id
 
 
@@ -86,7 +86,7 @@ def test_unsupported_factory_options_are_rejected():
     registry = SchedulerRegistry(default_scheduler_id="engine_hybrid")
     registry.register(build_engine_hybrid_registration(lambda state, engine: None))
     with pytest.raises(ValueError, match="unsupported engine hybrid"):
-        SchedulerRuntime(registry).create_run(RunConfig(options={"step_size": 2}))
+        SchedulerRuntime(registry).create_run(RunConfig(options={"step_size": 2}, rng_seed=1234))
 
 
 def test_backend_rejects_advance_before_initialization_and_double_initialization():
@@ -110,7 +110,7 @@ def test_standalone_registry_defaults_to_engine_hybrid():
 
     registry = build_engine_hybrid_scheduler_registry(lambda state, engine: None)
     assert registry.default_scheduler_id == "engine_hybrid"
-    run = SchedulerRuntime(registry).create_run()
+    run = SchedulerRuntime(registry).create_run(RunConfig(rng_seed=1234))
     assert run.scheduler_id == "engine_hybrid"
 
 
