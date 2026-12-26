@@ -125,7 +125,7 @@ class Environment:
     def close(self) -> None:
         """Close all live generator continuations; safe to call repeatedly."""
         self._assert_owner_thread()
-        if self._closed:
+        if self._closed and self.active_process_count == 0:
             return
         if self._running:
             raise RuntimeError("cannot close an environment while it is running")
