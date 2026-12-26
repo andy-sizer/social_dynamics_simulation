@@ -656,6 +656,7 @@ def test_os_entropy_checkpoint_restores_generated_seed_and_stream_position():
     assert restored_rng.descriptor.seed_origin == "os_entropy"
     assert restored_rng.stream("resources", 5).next_uint64() == expected
 
+
 def test_restore_import_failure_closes_partial_backend_and_does_not_publish_run():
     class ImportFailureBackend(CheckpointBackend):
         def __init__(self):
