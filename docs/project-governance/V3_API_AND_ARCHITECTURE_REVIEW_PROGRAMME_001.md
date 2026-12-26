@@ -36,7 +36,7 @@ No item in this register is marked approved merely because a draft or prototype 
 | Explicit-input collective action H0 | `V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md`; `collective_action_h0.py` | Existing draft — review field completeness, controlled vocabularies, interval/event boundaries, cross-record constraints and immutable construction |
 | Multi-individual group-party schedule | `V3_MULTI_INDIVIDUAL_GROUP_PARTY_SCHEDULE_API_CONTRACT_004.md` | Existing draft — review cross-entity schedule semantics and reconcile with group/party registry lifecycle |
 | Group registry API | `V3_GROUP_REGISTRY_API_CONTRACT_001.md` | Existing draft — reconcile with schedule, H0, relationship and event-ledger contracts |
-| Scheduler runtime | `V3_0_3_SCHEDULER_RUNTIME_CONTROL_API_REVIEW_001.md` plus implementation-gap review | Review in progress — contract proposal required for runtime ownership, lifecycle, execution, snapshots, checkpoints and switching |
+| Scheduler runtime | `V3_0_3_SCHEDULER_RUNTIME_CONTROL_API_REVIEW_001.md` plus implementation-gap review | Runtime lifecycle contract approved and implementation in progress; checkpoint/restore and live switching remain separate contracts |
 
 The API-contract folder README establishes that these documents govern public interfaces, behavioural contracts, validation, errors and conformance tests. The review must therefore reconcile contract prose with actual implementation and test behaviour; no contract is complete while its tests or neighbouring contracts contradict it.
 
@@ -319,7 +319,7 @@ The project owner approved all six recommendations in CFG-D1 through CFG-D4 and 
 
 **Implementation is authorised** within the approved scope: separate versioned V3 schema/parser, strict unknown-field policy, model/runtime separation, independent native V3 schema, deterministic aggregate whole-configuration validation, strict non-coercing types and deeply immutable parsed values. Frozen V2 validation and model behaviour must remain unchanged.
 
-The next work is implementation planning against the packet's task/acceptance matrix, followed by source changes and CI verification. No PR has been opened and no merge has been performed. RNG and RUN decisions remain pending.
+The next work is implementation planning against the packet's task/acceptance matrix, followed by source changes and CI verification. No PR has been opened and no merge has been performed. RNG remains pending; RUN-D1 through RUN-D8 have since been approved as recorded in the runtime lifecycle approval section.
 
 
 ## CFG-T01 progress — 26 December 2026
@@ -421,7 +421,7 @@ Following the merge of PR #68, the next contract-first work item is the basic V3
 
 The package is on branch `v3.0.3-runtime-lifecycle-decision`, created from `v3.0.3` at baseline `9bca547ccdba175aa9cebc730b8e03b7108696cb`. It proposes eight decisions covering lifecycle states/transitions, create/start/advance separation, immutable snapshots, per-run concurrency, cleanup, failure semantics, completion versus quiescence, and synchronous explicit advancement.
 
-**Status:** proposal ready for owner decision; all RUN-D1 through RUN-D8 remain pending. No runtime source or tests were changed, no implementation is authorised by this packet, no PR has been opened, and no merge has been performed. RNG policy, checkpoint/restore, live scheduler switching, state editing, CLI/interchange and cross-language conformance remain separate contracts.
+**Historical status at preparation:** proposal ready for owner decision. Superseded by the owner approval recorded immediately below; RUN-D1 through RUN-D8 are approved and implementation is authorised on `v3.0.3-runtime-lifecycle-decision`. Initial process-DES lifecycle and SimPy adapter changes are now committed; remaining adapters and runtime implementation are in progress. RNG policy, checkpoint/restore, live scheduler switching, state editing, CLI/interchange and cross-language conformance remain separate contracts.
 
 ### Runtime lifecycle owner approval — 26 December 2026
 
