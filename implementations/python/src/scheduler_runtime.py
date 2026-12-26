@@ -19,6 +19,7 @@ from checkpointing import CheckpointEnvelope, StateCodecRegistry
 from run_history import RunHistory, RunHistoryError
 from run_history_store import AtomicRunHistoryStore
 from run_rng import RNGDescriptor, RunRandomStreams
+from scheduler_switch_compatibility import SwitchCompatibilityMatrix
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,6 +136,9 @@ class RuntimeErrorCode:
     ADVANCEMENT_FAILED = "ADVANCEMENT_FAILED"
     CLEANUP_FAILED = "CLEANUP_FAILED"
     ADAPTER_CONTRACT = "ADAPTER_CONTRACT"
+    SWITCH_NOT_ASSESSED = "SWITCH_NOT_ASSESSED"
+    SWITCH_UNSUPPORTED = "SWITCH_UNSUPPORTED"
+    SWITCH_PREPARE_FAILED = "SWITCH_PREPARE_FAILED"
 
 
 class RuntimeLifecycleError(RuntimeError):
@@ -194,6 +198,22 @@ class RunSnapshot:
     rng_derivation_schema_version: str
     rng_seed_origin: str
     failure_summary: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class SchedulerSwitchResult:
+    """Detached, versioned outcome of a scheduler-switch request."""
+
+    schema_version: str
+    run_id: str
+    operation_revision: int
+    source_scheduler_id: str
+    requested_target_scheduler_id: str
+    outcome: str
+    resulting_scheduler_id: str
+    model_tick: int
+    reason_code: str | None = None
+    diagnostic: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -315,6 +335,7 @@ class SchedulerRuntime:
     CONFIG_VERSION = "runtime-config-v2"
     SNAPSHOT_VERSION = "run-snapshot-v2"
     ADVANCE_VERSION = "advance-result-v1"
+    SWITCH_RESULT_VERSION = "scheduler-switch-result-v1"
     TERMINAL = frozenset({"stopped", "completed", "failed"})
 
     def __init__(
@@ -331,6 +352,7 @@ class SchedulerRuntime:
             raise TypeError("history_store must be an AtomicRunHistoryStore or None")
         self.registry = registry
         self.history_store = history_store
+        self.compatibility_matrix = SwitchCompatibilityMatrix()
         self._runs: dict[str, _RunRecord] = {}
         self._lock = RLock()
 
@@ -860,6 +882,78 @@ class SchedulerRuntime:
                 raise RuntimeLifecycleError(
                     RuntimeErrorCode.ADVANCEMENT_FAILED, record.failure_summary
                 ) from exc
+        finally:
+            record.mutation_lock.release()
+
+    def switch_scheduler(
+        self, run_id: str, target_scheduler_id: str
+    ) -> SchedulerSwitchResult:
+        """Audit a safe-point switch request; never guess pair compatibility.
+
+        Until a directed pair has evidence and a two-phase adapter transfer
+        implementation, the request is rejected without touching the source.
+        """
+        if not isinstance(target_scheduler_id, str) or not target_scheduler_id.strip():
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.INVALID_TARGET,
+                "target_scheduler_id must be a non-empty string",
+            )
+        record = self._record(run_id)
+        self._begin_mutation(record)
+        try:
+            self._require_state(record, {"created", "running", "paused"}, "switch")
+            source_id = record.scheduler_id
+            outcome = "not_assessed"
+            reason_code = RuntimeErrorCode.SWITCH_NOT_ASSESSED
+            diagnostic = "directed scheduler pair has not been assessed or enabled"
+            if target_scheduler_id == source_id:
+                outcome = "already_selected"
+                reason_code = None
+                diagnostic = "requested scheduler is already selected; no transfer performed"
+            else:
+                try:
+                    self.registry.registration(target_scheduler_id)
+                    entry = self.compatibility_matrix.get(source_id, target_scheduler_id)
+                    if entry.status == "UNSUPPORTED":
+                        outcome = "unsupported"
+                        reason_code = RuntimeErrorCode.SWITCH_UNSUPPORTED
+                        diagnostic = entry.reason or "scheduler pair is unsupported"
+                    elif entry.status == "SUPPORTED":
+                        outcome = "rejected"
+                        reason_code = RuntimeErrorCode.SWITCH_PREPARE_FAILED
+                        diagnostic = (
+                            "pair evidence exists but the runtime two-phase transfer "
+                            "path is not implemented"
+                        )
+                except KeyError:
+                    outcome = "rejected"
+                    reason_code = RuntimeErrorCode.INVALID_TARGET
+                    diagnostic = f"unknown target scheduler: {target_scheduler_id}"
+            if record.history is not None:
+                record.history.record_switch_attempt(
+                    record.tick,
+                    source_id,
+                    target_scheduler_id,
+                    outcome,
+                    reason_code,
+                )
+                self._persist_history(record)
+            snapshot = record.snapshot
+            if outcome != "already_selected":
+                snapshot = self._publish(record)
+            assert snapshot is not None
+            return SchedulerSwitchResult(
+                self.SWITCH_RESULT_VERSION,
+                run_id,
+                snapshot.revision,
+                source_id,
+                target_scheduler_id,
+                outcome,
+                record.scheduler_id,
+                record.tick,
+                reason_code,
+                diagnostic,
+            )
         finally:
             record.mutation_lock.release()
 
