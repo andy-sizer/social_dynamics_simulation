@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Optional
 
+from run_history import RunHistoryRecorder
+
 
 @dataclass(frozen=True)
 class SocialGroup:
@@ -67,7 +69,10 @@ class GroupRegistry:
     [start_tick, end_tick); a null end denotes an active interval.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, history_recorder: RunHistoryRecorder | None = None) -> None:
+        if history_recorder is not None and not isinstance(history_recorder, RunHistoryRecorder):
+            raise TypeError("history_recorder must be a RunHistoryRecorder or None")
+        self._history_recorder = history_recorder
         self._individuals: set[str] = set()
         self._groups: dict[str, SocialGroup] = {}
         self._group_memberships: list[GroupMembership] = []
@@ -76,6 +81,12 @@ class GroupRegistry:
         self._events: list[RegistryEvent] = []
         self._next_membership_id = 1
         self._next_party_membership_id = 1
+
+    def bind_history_recorder(self, recorder: RunHistoryRecorder | None) -> None:
+        """Attach or detach this ledger from a run-scoped history recorder."""
+        if recorder is not None and not isinstance(recorder, RunHistoryRecorder):
+            raise TypeError("recorder must be a RunHistoryRecorder or None")
+        self._history_recorder = recorder
 
     @property
     def events(self) -> tuple[RegistryEvent, ...]:
@@ -125,19 +136,31 @@ class GroupRegistry:
         party_membership_id: Optional[int] = None,
         reason: Optional[str] = None,
     ) -> None:
-        self._events.append(
-            RegistryEvent(
-                sequence=len(self._events) + 1,
-                event_type=event_type,
-                tick=tick,
-                individual_id=individual_id,
-                group_id=group_id,
-                party_id=party_id,
-                membership_id=membership_id,
-                party_membership_id=party_membership_id,
-                reason=reason,
-            )
+        event = RegistryEvent(
+            sequence=len(self._events) + 1,
+            event_type=event_type,
+            tick=tick,
+            individual_id=individual_id,
+            group_id=group_id,
+            party_id=party_id,
+            membership_id=membership_id,
+            party_membership_id=party_membership_id,
+            reason=reason,
         )
+        if self._history_recorder is not None:
+            self._history_recorder.record_model_event(
+                tick,
+                event_type,
+                {
+                    "individual_id": individual_id,
+                    "group_id": group_id,
+                    "party_id": party_id,
+                    "membership_id": membership_id,
+                    "party_membership_id": party_membership_id,
+                    "reason": reason,
+                },
+            )
+        self._events.append(event)
 
     def add_individual(self, individual_id: str) -> None:
         individual_id = self._require_id("individual_id", individual_id)
