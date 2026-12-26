@@ -41,7 +41,7 @@ class MasonEventSchedulerBackend:
         self._scheduler.run_before(horizon)
 
     @property
-    def current_time(self) -> int | float:
+    def current_time(self) -> int:
         """Return the native scheduler's current model time."""
         if self._scheduler is None:
             raise RuntimeError("backend has not been initialized")
