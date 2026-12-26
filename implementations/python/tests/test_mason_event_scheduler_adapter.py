@@ -10,7 +10,7 @@ from mason_event_scheduler_adapter import (
     build_mason_event_registration,
     build_mason_scheduler_registry,
 )
-from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
+from scheduler_runtime import (\n    RunConfig,\n    RuntimeErrorCode,\n    RuntimeLifecycleError,\n    SchedulerRegistry,\n    SchedulerRuntime,\n)
 
 
 @dataclass
@@ -275,6 +275,28 @@ def test_mason_checkpoint_registration_requires_explicit_callback_resolver():
 
     assert registration.supports_state_export is True
     assert registration.supports_state_import is True
+
+
+
+def test_mason_checkpoint_fails_closed_for_opaque_callback_even_with_resolver():
+    registration = build_mason_event_registration(
+        lambda context, scheduler: scheduler.schedule_at(
+            10, lambda handle, time: None
+        ),
+        checkpoint_callback_resolver,
+    )
+    registry = SchedulerRegistry(default_scheduler_id="mason_event")
+    registry.register(registration, make_default=True)
+    runtime = SchedulerRuntime(registry)
+    created = runtime.create_run(
+        RunConfig(rng_seed=19), initial_state={"events": []}
+    )
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 1)
+
+    with pytest.raises(RuntimeLifecycleError) as error:
+        runtime.create_checkpoint(created.run_id, EventModelCodec())
+    assert error.value.code == RuntimeErrorCode.CHECKPOINT_UNSUPPORTED
 
 
 def test_registry_builder_can_register_mason_as_default():
