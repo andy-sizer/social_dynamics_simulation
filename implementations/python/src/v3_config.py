@@ -7,6 +7,7 @@ authorises concrete fields. Runtime settings are kept in a separate object.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from collections.abc import Mapping
@@ -534,4 +535,7 @@ def build_scheduler_run_config(config: V3RunConfig):
         scheduler_id=config.runtime.scheduler_id,
         rng_seed=config.runtime.rng_seed,
         rng_seed_source=config.runtime.rng_seed_source,
+        source_config_fingerprint=hashlib.sha256(
+            canonical_config_json(config).encode("utf-8")
+        ).hexdigest(),
     )
