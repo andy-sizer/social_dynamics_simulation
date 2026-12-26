@@ -115,7 +115,9 @@ class RecurrentAssociationPolicy:
         rate = evidence.association_rate
         candidate = eligible and rate is not None and rate >= self.candidate_threshold
         if evidence.observation_count == 0:
-            rationale = "No observed association evidence; missing data are not negative evidence."
+            rationale = (
+                "No observed association evidence; missing data are not negative evidence."
+            )
         elif candidate:
             rationale = (
                 "Threshold met; candidate dyadic evidence only, not group membership."
@@ -136,7 +138,9 @@ class AffiliationExperiment:
     """Deterministic event ledger for comparing replaceable dyadic policies."""
 
     def __init__(self, history_recorder: RunHistoryRecorder | None = None) -> None:
-        if history_recorder is not None and not isinstance(history_recorder, RunHistoryRecorder):
+        if history_recorder is not None and not isinstance(
+            history_recorder, RunHistoryRecorder
+        ):
             raise TypeError("history_recorder must be a RunHistoryRecorder or None")
         self._history_recorder = history_recorder
         self._opportunities: list[EncounterOpportunity] = []
