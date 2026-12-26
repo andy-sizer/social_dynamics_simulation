@@ -1,8 +1,8 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 2.4  
-**Issue date:** 23 December 2026  
+**Version:** 2.5  
+**Issue date:** 26 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
 **Format:** Markdown (authoritative)
@@ -436,3 +436,21 @@ The proposal does not select storage, serialization, UI, scheduler, default reco
 | Version | Date | Change |
 |---|---|---|
 | 2.5 | 24 Dec 2026 | Adds current-head adapter static review, execution-acceptance boundary, refined source-channel classification and proposed event-log integration responsibilities. No new implementation or technology decision approved. |
+
+
+## V3-RNG-01-ODP-001 — Run-owned deterministic random streams (26 December 2026)
+
+**Status:** PROPOSED; owner decision pending. No RNG policy is approved by this entry.
+
+The owner-decision packet [V3 RNG-01 — Run-Owned Deterministic Random Streams: Owner Decision Packet 001](../architecture/V3_RNG_01_OWNER_DECISION_PACKET_001.md) proposes five decisions:
+- RNG-D1: per-run ownership and injection into all stochastic V3 operations;
+- RNG-D2: deterministic named streams derived from stable semantic labels and explicit integer index paths;
+- RNG-D3: Philox4x64-10 as the initial normative bit generator with a versioned V3 derivation schema;
+- RNG-D4: immutable versioned RNG snapshots and language-neutral conformance vectors;
+- RNG-D5: caller-supplied seed by default; explicitly requested entropy mode with the generated 128-bit seed recorded before the first draw.
+
+The algorithm comparison includes Philox4x32-10, Threefry and PCG64DXSM. Recommendations remain proposals until explicit owner approval. The packet authorises no source changes, V2 changes, full simulation checkpoint/restore or live scheduler switching. After approval, the decision ledger must record each accepted/amended/deferred decision and implementation may proceed only within the approved scope.
+
+## V3 runtime lifecycle merge confirmation — 26 December 2026
+
+PR #69 was merged by the project owner into `v3.0.3` at `18c79f878b86573051dede939675ab2faacca772`; its development branch was deleted. This supersedes the earlier open/unmerged PR status in the review programme. RUN-D1 through RUN-D8 remain approved. The merge does not approve RNG-D1 through RNG-D5.
