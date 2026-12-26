@@ -18,7 +18,9 @@ class CounterState:
     values: list[tuple[str, int | float]]
 
 
-def provider(state: CounterState, environment: Environment) -> None:
+def provider(run_context, environment: Environment) -> None:
+    state = getattr(run_context, "simulation_state", run_context)
+
     def worker():
         state.values.append(("start", environment.now))
         yield environment.timeout(2)
