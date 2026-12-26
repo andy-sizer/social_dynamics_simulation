@@ -965,3 +965,7 @@ This is not a production transfer profile. Multiple processes, callback creation
 ### Verification correction — Mesa/engine semantic suite
 
 Python CI run `52006420079` failed one non-aligned switched-trace test because the unsafe comparison still encountered an activation-alignment guard. The test fixture now bypasses that guard only for the explicitly unsafe counterexample; the restricted translator rejection is asserted separately. Latest code commit `646e515e5629d5dff6f64f67a4da91aacb05f723`. Python Code Quality `52006619738` and Python CI `52006619742` remain pending/in progress. H0 CI `52006567420` passed. No final Python test pass is claimed.
+
+### Final verification — Mesa/engine semantic suite
+
+Python CI run `52006619742` passed with **991 tests**, successful source/test compilation, and 100.00% line and branch coverage under the existing gate. Python Code Quality run `52006619738` passed. The eight Mesa/Engine semantic probes are included. H0 run `52006730227` passed lint and H0 API/property tests; the non-gating scale benchmark remained in progress at this update. This is test-suite evidence only; both production Mesa/Engine directions remain NOT_ASSESSED.
