@@ -145,3 +145,7 @@ Added five executable dual-protocol semantic probes covering aligned no-event sa
 ## Mesa/engine portable-state translation probe (27 December 2026)
 
 Added an eight-test semantic suite. It now includes an uninterrupted-versus-switched comparison using a test-only translator between the actual portable Mesa and Engine state formats. A single event-free dual-protocol process matches at an aligned switch tick; non-aligned switching is rejected by the restricted path and demonstrably diverges if that guard is bypassed. This does not establish adapter pair conformance: the fixture omits multiple processes, callback/event sequence lifecycle, RNG and runtime transaction integration. Both directed production pairs remain NOT_ASSESSED. Python Code Quality run 52006420024 passed; Python CI run 52006420079 is pending/in progress.
+
+### Verification correction — switched-trace test fixture
+
+Python CI run `52006420079` failed one test because the unsafe non-aligned comparison still encountered the activation-alignment guard. The test-only fixture now bypasses that guard only for the explicit unsafe counterexample and separately tests rejection by the restricted translator. Latest code commit `646e515e5629d5dff6f64f67a4da91aacb05f723`; Python Code Quality `52006619738` and Python CI `52006619742` are pending/in progress. H0 CI `52006567420` passed.
