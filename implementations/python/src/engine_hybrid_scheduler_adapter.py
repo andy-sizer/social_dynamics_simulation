@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from typing import ClassVar
 
-from engine_hybrid import EngineHybrid
+from engine_hybrid import EngineHybrid, EventCallback, TimeAdvanceProcess
 from model_time import validate_tick
 from scheduler_runtime import (
     RunConfig,
@@ -15,6 +16,8 @@ from scheduler_runtime import (
 )
 
 ProcessProvider = Callable[[RunContext, EngineHybrid], None]
+ProcessResolver = Callable[[RunContext, str, str, Mapping[str, object]], TimeAdvanceProcess]
+CallbackResolver = Callable[[RunContext, str, str, Mapping[str, object]], EventCallback]
 
 
 @dataclass(slots=True)
@@ -28,12 +31,21 @@ class EngineHybridSchedulerBackend:
 
     process_provider: ProcessProvider
     integration_step: int = 1
+    process_resolver: ProcessResolver | None = None
+    callback_resolver: CallbackResolver | None = None
     _engine: EngineHybrid | None = None
     _closed: bool = False
+
+    checkpoint_implementation_version: ClassVar[str] = "1.0.0"
+    checkpoint_state_schema_version: ClassVar[str] = "engine-hybrid-state-v1"
 
     def __post_init__(self) -> None:
         if not callable(self.process_provider):
             raise TypeError("process_provider must be callable")
+        if self.process_resolver is not None and not callable(self.process_resolver):
+            raise TypeError("process_resolver must be callable or None")
+        if self.callback_resolver is not None and not callable(self.callback_resolver):
+            raise TypeError("callback_resolver must be callable or None")
 
     def initialize(self, run_context: RunContext) -> None:
         """Create a fresh hybrid engine and populate this run."""
@@ -43,6 +55,41 @@ class EngineHybridSchedulerBackend:
             raise RuntimeError("backend is already initialized")
         engine = EngineHybrid(integration_step=self.integration_step)
         self.process_provider(run_context, engine)
+        self._engine = engine
+
+    def export_checkpoint_state(self) -> dict[str, object]:
+        """Export time-advance process state and pending discrete events."""
+        if self._engine is None:
+            raise RuntimeError("backend must be initialized before checkpoint export")
+        return self._engine.export_checkpoint_state()
+
+    def restore_checkpoint_state(
+        self, run_context: RunContext, payload: object
+    ) -> None:
+        """Restore engine continuation without calling the initial process provider."""
+        if self._closed or self._engine is not None:
+            raise RuntimeError("engine checkpoint restore requires a fresh backend")
+        if self.process_resolver is None or self.callback_resolver is None:
+            raise NotImplementedError(
+                "engine checkpoint restore requires process and callback resolvers"
+            )
+        engine = EngineHybrid(integration_step=self.integration_step)
+
+        def resolve_process(
+            process_id: str, schema_version: str, state: Mapping[str, object]
+        ) -> TimeAdvanceProcess:
+            return self.process_resolver(
+                run_context, process_id, schema_version, state
+            )
+
+        def resolve_callback(
+            callback_id: str, schema_version: str, state: Mapping[str, object]
+        ) -> EventCallback:
+            return self.callback_resolver(
+                run_context, callback_id, schema_version, state
+            )
+
+        engine.restore_checkpoint_state(payload, resolve_process, resolve_callback)
         self._engine = engine
 
     def advance_to(self, horizon: int) -> int:
@@ -90,10 +137,17 @@ class EngineHybridSchedulerBackend:
 
 def build_engine_hybrid_registration(
     process_provider: ProcessProvider,
+    *,
+    process_resolver: ProcessResolver | None = None,
+    callback_resolver: CallbackResolver | None = None,
 ) -> SchedulerRegistration:
     """Build an executable registry entry for the engine hybrid prototype."""
     if not callable(process_provider):
         raise TypeError("process_provider must be callable")
+    if process_resolver is not None and not callable(process_resolver):
+        raise TypeError("process_resolver must be callable or None")
+    if callback_resolver is not None and not callable(callback_resolver):
+        raise TypeError("callback_resolver must be callable or None")
 
     def factory(config: RunConfig) -> EngineHybridSchedulerBackend:
         if config.scheduler_id != "engine_hybrid":
@@ -107,6 +161,8 @@ def build_engine_hybrid_registration(
         return EngineHybridSchedulerBackend(
             process_provider=process_provider,
             integration_step=config.options.get("integration_step", 1),
+            process_resolver=process_resolver,
+            callback_resolver=callback_resolver,
         )
 
     return SchedulerRegistration(
@@ -129,8 +185,8 @@ def build_engine_hybrid_registration(
                 "half_open_intervals",
             }
         ),
-        supports_state_export=False,
-        supports_state_import=False,
+        supports_state_export=(process_resolver is not None and callback_resolver is not None),
+        supports_state_import=(process_resolver is not None and callback_resolver is not None),
     )
 
 
@@ -138,10 +194,18 @@ def build_engine_hybrid_scheduler_registry(
     process_provider: ProcessProvider,
     *,
     default_scheduler_id: str = "engine_hybrid",
+    process_resolver: ProcessResolver | None = None,
+    callback_resolver: CallbackResolver | None = None,
 ) -> SchedulerRegistry:
     """Create a registry containing the engine hybrid adapter."""
     if not isinstance(default_scheduler_id, str) or not default_scheduler_id.strip():
         raise ValueError("default_scheduler_id must be a non-empty string")
     registry = SchedulerRegistry(default_scheduler_id=default_scheduler_id)
-    registry.register(build_engine_hybrid_registration(process_provider))
+    registry.register(
+        build_engine_hybrid_registration(
+            process_provider,
+            process_resolver=process_resolver,
+            callback_resolver=callback_resolver,
+        )
+    )
     return registry
