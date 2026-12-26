@@ -912,11 +912,15 @@ class SchedulerRuntime:
             if target_scheduler_id == source_id:
                 outcome = "already_selected"
                 reason_code = None
-                diagnostic = "requested scheduler is already selected; no transfer performed"
+                diagnostic = (
+                    "requested scheduler is already selected; no transfer performed"
+                )
             else:
                 try:
                     self.registry.registration(target_scheduler_id)
-                    entry = self.compatibility_matrix.get(source_id, target_scheduler_id)
+                    entry = self.compatibility_matrix.get(
+                        source_id, target_scheduler_id
+                    )
                     if entry.status == "UNSUPPORTED":
                         outcome = "unsupported"
                         reason_code = RuntimeErrorCode.SWITCH_UNSUPPORTED
