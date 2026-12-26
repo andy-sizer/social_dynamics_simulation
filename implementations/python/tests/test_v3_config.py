@@ -4,8 +4,8 @@ import json
 import math
 from dataclasses import FrozenInstanceError
 
-from hypothesis import given, strategies as st
 import pytest
+from hypothesis import given, strategies as st
 
 from v3_config import (
     V3_CONFIG_SCHEMA_VERSION,
