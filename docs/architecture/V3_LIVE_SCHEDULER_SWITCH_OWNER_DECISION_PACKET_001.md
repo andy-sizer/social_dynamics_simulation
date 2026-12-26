@@ -365,3 +365,9 @@ The comparison found a material semantic distinction: Mesa recurring processes e
 Both directed pairs remain NOT_ASSESSED. This is not a finding of impossibility and does not authorise UNSUPPORTED; it means no safe general translation has been demonstrated. No transfer profile was added and no production switch was enabled. The next evidence task is a constrained dual-protocol semantic fixture, if its model meaning can be defined independently, with exact traces around event splitting, integration boundaries, same-time ordering, process priorities and non-unit steps.
 
 V3 Collective Action H0 CI run 52000638015 passed after the previous documentation commits. This validates the H0 workflow only and does not provide scheduler compatibility evidence. The owner-approved SW-D1–SW-D12 scope remains unchanged; no additional owner decision is required for this assessment work.
+
+## 16.10 Executable Mesa/engine semantic counterexamples (27 December 2026)
+
+Added a dual-protocol process fixture and five tests in `implementations/python/tests/test_hybrid_scheduler_pair_semantics.py`. The aligned no-event baseline agrees at tick eight when both scheduler intervals are four ticks. Four additional probes deliberately demonstrate semantic divergence: non-aligned horizon five; event observation inside an integration interval; event observation at an integration boundary; and same-time process ordering when Mesa stage order differs from Engine registration order.
+
+These tests narrow the possible restricted profile but do not justify enabling it. A dual-protocol process does not by itself solve horizon alignment, event visibility, activation phase, or ordering differences. The public runtime currently permits arbitrary safe-point horizons and event schedules, so the Mesa/engine pairs remain `NOT_ASSESSED`. No translator, matrix change or runtime gate change was made. CI for the new test commit is pending verification.
