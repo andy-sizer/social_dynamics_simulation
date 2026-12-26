@@ -345,3 +345,10 @@ No silence, continued discussion or implementation convenience counts as approva
 ## 10. Current readiness
 
 This packet is **ready for owner decision**, not approved. The principal unresolved policy choices are the exclusive horizon boundary, V3 config composition with the V2 model, strict unknown-key handling, RNG algorithm/root-seed policy, and runtime concurrency behaviour. No source implementation is authorized by this document.
+
+
+## Implementation status for approved time decisions — 26 December 2026
+
+TIME-D1 (integer ticks), TIME-D2 (half-open intervals) and TIME-D3 (exclusive advancement horizon) have been implemented in the V3.0.3 review branch. Shared `validate_tick` validation, integer scheduler timestamps, `run_before(T)` operations, exclusive runtime adapter advancement, capability metadata and boundary tests are now present. H0 episode-linked point records at the exclusive end tick are rejected. See [V3 Time Contract Implementation 001](V3_TIME_CONTRACT_IMPLEMENTATION_001.md) and the [scheduler conformance audit](V3_SCHEDULER_EXCLUSIVE_HORIZON_CONFORMANCE_AUDIT_001.md).
+
+This implementation does not decide TIME-D4 and does not approve or implement the remaining CFG/VAL, RNG or RUN contracts. Native inclusive methods are retained as legacy prototype compatibility operations; V3 runtime adapters use exclusive advancement only. Verification is recorded in the implementation note after GitHub Actions completes.
