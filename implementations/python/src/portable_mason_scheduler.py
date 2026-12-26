@@ -9,7 +9,7 @@ import heapq
 from collections.abc import Mapping
 from typing import Any
 
-from callback_registry import CallbackBinding, CallbackRegistry
+from callback_registry import CallbackBinding, CallbackRegistry, CallbackRegistryError
 from event_scheduler import EventHandle, EventScheduler, _Event
 
 

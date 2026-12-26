@@ -17,6 +17,11 @@ on:
     paths:
       - "implementations/python/src/event_scheduler.py"
       - "implementations/python/tests/test_event_scheduler.py"
+      - "implementations/python/src/mason_event_scheduler_adapter.py"
+      - "implementations/python/tests/test_mason_event_scheduler_adapter.py"
+      - "implementations/python/src/callback_registry.py"
+      - "implementations/python/src/portable_mason_scheduler.py"
+      - "implementations/python/tests/test_portable_mason_scheduler.py"
       - ".github/workflows/v3-mason-event-scheduler-prototype-ci.yml"
 
 permissions:
