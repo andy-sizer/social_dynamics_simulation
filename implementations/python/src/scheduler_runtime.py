@@ -373,6 +373,7 @@ class SchedulerRuntime:
             options=config.options,
             rng_seed=config.rng_seed,
             rng_seed_source=config.rng_seed_source,
+            source_config_fingerprint=config.source_config_fingerprint,
         )
         rng = (
             RunRandomStreams(resolved.rng_seed)
