@@ -84,7 +84,6 @@ def test_initial_compatibility_matrix_has_all_twenty_directed_pairs_unassessed()
     assert set(matrix.values()) == {"NOT_ASSESSED"}
 
 
-
 def test_directed_transfer_profile_translates_detached_scheduler_state():
     source = {"events": [{"time": 5, "callback": "birth"}]}
     profile = SchedulerTransferProfile(
