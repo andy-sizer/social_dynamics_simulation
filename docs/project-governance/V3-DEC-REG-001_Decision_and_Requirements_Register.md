@@ -1005,3 +1005,7 @@ Both recommendations are pending owner approval. They also gate the preliminary 
 ### Run-history producer inventory — affiliation evidence
 
 Added recorder binding to AffiliationExperiment for encounter-opportunity and association observations; each is appended to run history before local evidence mutation. The five dynamic producer ledgers now covered are GroupRegistry, RelationshipEpisodeLedger, SocialInteractionEvidence, ObservationEvidenceLedger and AffiliationExperiment. H0Ledger is an immutable scenario-input snapshot, not a dynamic producer; registry_event_adapters is read-only; V2 social_dynamics.py was not changed. Dedicated CI `52010303597` passed 30 tests, 100% line/branch coverage and compilation. Full Python CI pending at update time.
+
+### Final CI verification — dynamic model-history producers
+
+Python CI `52010303565`: **1,027 tests passed**, compilation passed, 100.00% line/branch coverage. Python Code Quality `52010303551`: passed Ruff. Dedicated AffiliationExperiment CI `52010303597`: 30 tests passed, compilation passed, 100.00% line/branch coverage. Five dynamic V3 producer ledgers support RunHistoryRecorder binding; H0Ledger is static scenario input and V2 social_dynamics.py remains untouched.
