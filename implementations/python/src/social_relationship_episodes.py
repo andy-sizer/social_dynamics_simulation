@@ -173,8 +173,8 @@ class RelationshipEpisodeLedger:
             end_tick=None,
             evidence_ref=evidence_ref,
         )
-        self._episodes.append(episode)
         self._record("RELATIONSHIP_STARTED", start_tick, episode)
+        self._episodes.append(episode)
         return episode
 
     def end_episode(
@@ -195,8 +195,8 @@ class RelationshipEpisodeLedger:
             raise ValueError("episode end must be after its start")
         index = self._episodes.index(episode)
         closed = replace(episode, end_tick=end_tick, evidence_ref=evidence_ref)
-        self._episodes[index] = closed
         self._record("RELATIONSHIP_ENDED", end_tick, closed)
+        self._episodes[index] = closed
         return closed
 
     def active_at(self, tick: int) -> tuple[RelationshipEpisode, ...]:
