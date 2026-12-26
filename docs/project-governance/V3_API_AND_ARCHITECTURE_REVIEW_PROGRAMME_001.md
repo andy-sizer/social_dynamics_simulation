@@ -384,3 +384,13 @@ The owner-approved CFG-D1 through CFG-D4 and VAL-D1 through VAL-D2 implementatio
 The implementation record and exact scope/deferred boundaries are in `V3_CONFIG_VALIDATION_OWNER_DECISION_PACKET_001.md`. Final Python CI and Code Quality results are recorded in the verification follow-up. This completion does not approve RNG, runtime lifecycle, checkpoint/restore, live scheduler switching, CLI/interchange or cross-language contracts.
 
 The branch remains unmerged. PR preparation follows final CI verification; merge remains subject to explicit owner approval.
+
+
+### Final verification and PR readiness — 26 December 2026
+
+- **Python CI:** run `51916655951` passed on code/test commit `afaffd7020e307e9f573b2c9a7d5c11be027b9e0`; 743 tests passed, compileall passed, and configured V2 line/branch coverage was 100% / 100%.
+- **Python Code Quality:** run `51916655913` passed; Ruff lint and formatting checks succeeded.
+- **V3 Affiliation Scenario CI:** push run `51916501747` passed, including its focused 100% line/branch coverage and compile checks. The workflow now runs on matching V3 pushes and pull requests.
+- Earlier remediation evidence remains: 17/17 triggered push workflows passed; common scheduler scenario harness and comparative scheduler benchmark workflows passed. The separately expected SimPy workflow remains unverified.
+
+The CFG/VAL package is implementation-complete and verified within its approved scope. The current scientific parameter catalogue remains empty pending scientific field approval; no model parameters or defaults were invented. V2 source remains unchanged. The branch is ready for a review-ready PR to `v3.0.3`; merge remains reserved to the project owner.
