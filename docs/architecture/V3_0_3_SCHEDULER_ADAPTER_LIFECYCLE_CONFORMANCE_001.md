@@ -1,6 +1,6 @@
 # V3.0.3 Scheduler Adapter Lifecycle Conformance — Implementation Record 001
 
-**Status:** In progress; RUN-D1 through RUN-D8 owner-approved  
+**Status:** Implemented and CI-verified; RUN-D1 through RUN-D8 owner-approved  
 **Branch:** `v3.0.3-runtime-lifecycle-decision`  
 **Date:** 26 December 2026
 
@@ -74,7 +74,7 @@ Completed in the current development branch:
 6. Added six-state transition enforcement, per-run non-blocking mutation locks (`RUN_BUSY`), immutable detached snapshots, failure summaries, configuration fingerprints, and terminal cleanup semantics.
 7. Added runtime state-machine, failure-injection, concurrency, process-quiescence, thread-affinity and all-five-adapter conformance tests.
 
-The remaining work is to complete and verify the full GitHub Actions matrix, resolve any test/format findings, and update the final acceptance/verification record. No PR is opened until that is complete.
+The implementation and applicable GitHub Actions verification are complete. No PR has been opened and no merge has been performed; PR creation remains subject to explicit project-owner approval.
 
 ## 7. Known semantic limits to preserve
 
@@ -94,6 +94,6 @@ Verified results:
 - **V3 Engine-Level Hybrid Prototype CI** run `51936211303` passed, including lint, formatting, engine contract tests and compile checks.
 - **V3 Mesa-Style Hybrid ABM Prototype CI** run `51936304888` passed, including lint, formatting, hybrid contract tests and compile checks.
 
-The current branch head `9bd89dd5eafa89c1eaa1dacc3b072f819973b32e` contains a formatting-only correction to the Mesa adapter after the 776-test Python CI run. Its matching Python CI run `51936304846` is still in progress; its test step has started. The immediately preceding source/test commit passed the full suite, and the current head has passed Code Quality and both scheduler-specific workflows.
+The current branch head `9bd89dd5eafa89c1eaa1dacc3b072f819973b32e` passed Python CI run `51936304846`: 776 tests passed, compileall passed, and the configured V2 coverage targets reported 100.00% line and branch coverage. Python Code Quality run `51936304837`, Engine Hybrid CI run `51936211303`, and Mesa Hybrid CI run `51936304888` also passed on the current head or its implementation-equivalent source commit.
 
-No PR has been opened and no merge has been performed. The implementation is functionally complete and is awaiting final Python CI confirmation on the exact branch head before PR preparation.
+No PR has been opened and no merge has been performed. The branch is implementation-complete and review-ready, subject to explicit project-owner approval to open the PR.
