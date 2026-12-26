@@ -267,7 +267,7 @@ The runtime must define ownership and cleanup when backend construction or initi
 
 ### 6.6 Adapter contract dependency
 
-The common adapter lifecycle contract has been implemented across all five schedulers: initialization, exclusive-horizon advancement, action counts, failure reporting, conservative quiescence/completion, cleanup and runtime ownership are exposed consistently. The runtime does not infer a capability from a scheduler's name or benchmark score. Final conformance and CI verification remain in progress.
+The common adapter lifecycle contract has been implemented across all five schedulers: initialization, exclusive-horizon advancement, action counts, failure reporting, conservative quiescence/completion, cleanup and runtime ownership are exposed consistently. The runtime does not infer a capability from a scheduler's name or benchmark score. Python CI (776 tests), Code Quality, and applicable engine/Mesa scheduler workflows passed on the implementation branch.
 
 ### 6.7 Acceptance tests
 
