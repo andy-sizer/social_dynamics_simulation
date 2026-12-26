@@ -182,6 +182,73 @@ def test_large_integer_model_times_are_supported_without_float_overflow():
     assert calls == [large_time]
 
 
+
+class CheckpointableCallback:
+    checkpoint_callback_id = "record-event"
+    checkpoint_state_schema_version = "record-event-v1"
+
+    def __init__(self, calls, label):
+        self.calls = calls
+        self.label = label
+
+    def __call__(self, handle, time):
+        self.calls.append((self.label, time))
+
+    def export_checkpoint_state(self):
+        return {"label": self.label}
+
+
+def test_checkpoint_restore_preserves_pending_order_reschedule_and_shared_callback():
+    calls = []
+    callback = CheckpointableCallback(calls, "shared")
+    scheduler = EventScheduler()
+    first = scheduler.schedule_at(2, callback, priority=1)
+    scheduler.schedule_at(3, callback, priority=2)
+    scheduler.reschedule(first, 4, priority=0)
+    scheduler.run_before(2)
+
+    payload = scheduler.export_checkpoint_state()
+    assert len(payload["callbacks"]) == 1
+    assert scheduler.now == 2
+
+    restored = EventScheduler()
+
+    def resolve(callback_id, schema_version, state):
+        assert callback_id == "record-event"
+        assert schema_version == "record-event-v1"
+        return CheckpointableCallback(calls, state["label"])
+
+    restored.restore_checkpoint_state(payload, resolve)
+    assert restored.now == scheduler.now
+    assert restored.pending_count == scheduler.pending_count
+    assert restored.run_before(5) == scheduler.run_before(5)
+    assert calls == [("shared", 3), ("shared", 4)]
+    assert restored.now == 5
+
+
+def test_checkpoint_export_rejects_opaque_callbacks():
+    scheduler = EventScheduler()
+    scheduler.schedule_at(1, lambda handle, time: None)
+
+    with pytest.raises(NotImplementedError, match="checkpoint callback protocol"):
+        scheduler.export_checkpoint_state()
+
+
+def test_checkpoint_restore_rejects_callback_schema_mismatch():
+    calls = []
+    scheduler = EventScheduler()
+    scheduler.schedule_at(1, CheckpointableCallback(calls, "x"))
+    payload = scheduler.export_checkpoint_state()
+
+    class WrongCallback(CheckpointableCallback):
+        checkpoint_state_schema_version = "wrong-v2"
+
+    with pytest.raises(ValueError, match="incompatible callback"):
+        EventScheduler().restore_checkpoint_state(
+            payload, lambda callback_id, schema, state: WrongCallback(calls, state["label"])
+        )
+
+
 def test_event_handle_cannot_be_used_with_another_scheduler():
     first = EventScheduler()
     second = EventScheduler()
