@@ -36,10 +36,10 @@ def test_backend_initializes_provider_and_advances_with_exclusive_horizon():
     backend = MesaHybridSchedulerBackend(provider)
     backend.initialize(state)
 
-    backend.advance_to(1)
+    assert backend.advance_to(1) == 2
     assert state["calls"] == [("early", 0, 0), ("later", 0, 0)]
     assert backend.pending_event_count == 1
-    backend.advance_to(2)
+    assert backend.advance_to(2) == 3
 
     assert state["calls"] == [
         ("early", 0, 0),
