@@ -58,7 +58,7 @@ def test_v3_model_parameter_catalogue_fails_closed_until_scientific_fields_are_a
 def test_v3_schema_versions_are_explicit_and_checked():
     with pytest.raises(ValueError, match="unsupported V3 configuration schema"):
         V3RunConfig(
-            schema_version="2",
+            schema_version="1",
             model=V3ModelConfig(),
             runtime=V3RuntimeConfig(),
         )
@@ -196,7 +196,7 @@ def test_whole_config_validation_aggregates_independent_type_errors():
 
 def test_unsupported_top_level_and_model_versions_are_reported():
     raw = valid_raw_config()
-    raw["schema_version"] = "2"
+    raw["schema_version"] = "3"
     raw["model"]["schema_version"] = "2"
 
     report = validate_v3_config(raw)
@@ -446,13 +446,13 @@ def test_versioned_json_fixtures_define_canonical_round_trip_and_rejection():
     from pathlib import Path
 
     fixture_dir = Path(__file__).parent / "fixtures"
-    valid_text = (fixture_dir / "v3_config_v1_minimal.json").read_text(encoding="utf-8")
+    valid_text = (fixture_dir / "v3_config_v2_minimal.json").read_text(encoding="utf-8")
     valid_raw = json.loads(valid_text)
     parsed = parse_v3_config(valid_raw)
     assert canonical_config_json(parsed) + "\n" == valid_text
     assert parse_v3_config(json.loads(canonical_config_json(parsed))) == parsed
 
-    unsupported_text = (fixture_dir / "v3_config_v2_unsupported.json").read_text(
+    unsupported_text = (fixture_dir / "v3_config_v3_unsupported.json").read_text(
         encoding="utf-8"
     )
     unsupported = validate_v3_config(json.loads(unsupported_text))
@@ -526,3 +526,20 @@ def test_v3_config_can_select_explicit_os_entropy_policy():
 
     assert runtime_config.rng_seed is None
     assert runtime_config.rng_seed_source == "os_entropy"
+
+
+
+def test_legacy_v3_config_schema_v1_is_rejected_without_implicit_seed_migration():
+    from pathlib import Path
+
+    legacy = json.loads(
+        (Path(__file__).parent / "fixtures" / "v3_config_v1_minimal.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    report = validate_v3_config(legacy)
+
+    assert [(issue.code, issue.path) for issue in report.issues] == [
+        ("SCHEMA_VERSION_UNSUPPORTED", "schema_version"),
+        ("RNG_SEED_REQUIRED", "runtime.rng_seed"),
+    ]
