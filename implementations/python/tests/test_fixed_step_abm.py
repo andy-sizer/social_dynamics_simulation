@@ -177,3 +177,18 @@ def test_export_import_roundtrip_preserves_process_owned_state():
 
     assert restored.tick == 5
     assert restored_process.calls == 5
+
+
+
+def test_import_rejects_boolean_process_registration_order():
+    process = RecordingProcess("process", 0, [])
+    scheduler = FixedStepABM()
+    scheduler.register(process)
+    scheduler.run(1)
+    saved = scheduler.export_state()
+    saved["processes"][0]["registration_order"] = False
+
+    restored = FixedStepABM()
+    restored.register(RecordingProcess("process", 0, []))
+    with pytest.raises(ValueError, match="identity/order"):
+        restored.import_state(saved)
