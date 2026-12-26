@@ -126,7 +126,9 @@ def require_v3_integer(
     """Validate an exact integer without bool or float coercion."""
     if type(value) is not int:
         raise V3ValueValidationError(
-            ValidationIssue("TYPE_INTEGER_REQUIRED", path, "value must be an exact integer")
+            ValidationIssue(
+                "TYPE_INTEGER_REQUIRED", path, "value must be an exact integer"
+            )
         )
     if value < minimum:
         raise V3ValueValidationError(
