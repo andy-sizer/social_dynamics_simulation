@@ -82,3 +82,31 @@ Python CI run `52000343432` passed at `48ba4e465393b9153aa4f37bb63cf17f62072b34`
 ### Final verification update (27 December 2026)
 
 Python CI run `52000388687` passed at code head `e8dde90fcc607e99e14288240a49d02af0369156`: **983 tests passed**, compile step passed and coverage reports uploaded. Python Code Quality run `52000388696` passed at the same code head.
+
+## Focused production contract comparison — Mesa hybrid ↔ engine hybrid (27 December 2026)
+
+A source-level comparison was completed for both directions of the Mesa/engine hybrid pair. This is a contract assessment, not a compatibility result.
+
+**Mesa hybrid execution contract (mesa-hybrid-continuation-v1):**
+- Each registered process exposes a point-in-time step(HybridContext(time, step_index)) operation.
+- Each process has an integer stage; that stage is used as the priority for its recurring activation.
+- A process is rescheduled at time + step_size after each activation. Its continuation includes process step index and the exact next activation (time, priority, sequence, generation).
+- Irregular one-off callbacks and recurring process activations share one priority queue ordered by time, priority and insertion sequence.
+
+**Engine hybrid execution contract (engine-hybrid-continuation-v1):**
+- Each registered process exposes advance(AdvanceContext(start_time, end_time)) over a positive-duration half-open interval.
+- The engine calls every time-advance process whenever time moves, including when an irregular event splits an integration interval; it also advances at integration-grid boundaries.
+- At a shared boundary, time-advance processes run before discrete callbacks. The next integration boundary and integration step are explicit continuation state.
+- Engine process records preserve registration order and process-owned state, but do not contain Mesa-style per-process activation time, stage, step index or recurring queue entry.
+
+**Assessment for both directions:** the common irregular-event record shape is not enough to establish process equivalence. Mesa point activations and engine interval advancement are different execution semantics. In particular, an engine event can split an interval and cause every time-advance process to receive a partial interval; Mesa does not automatically invoke every recurring process at such an event time. Conversely, mapping Mesa stage/step-index/next-activation state into engine time-advance processes would require an explicit process adapter with a proven interpretation of each activation as interval evolution. Equal values of step_size and integration_step do not remove event-driven interval splitting, priority/order, or process-lifecycle differences.
+
+A restricted profile might eventually be possible for dual-protocol model processes under declared constraints (including event-splitting behaviour, interval composability, activation phase, same-time ordering and callback semantics). No such dual-protocol contract or exact trace evidence currently exists. A generic field-copy translator would be unsafe and is not implemented.
+
+**Disposition:** mesa_hybrid_abm → engine_hybrid and engine_hybrid → mesa_hybrid_abm remain NOT_ASSESSED. This comparison does not justify marking either pair UNSUPPORTED: it identifies concrete proof obligations rather than proving impossibility. No production transfer profile was registered and no compatibility gate was relaxed.
+
+**Next bounded work:** define a small shared semantic scenario and dual-protocol process fixture only if its model semantics can be stated independently of either scheduler; compare uninterrupted and switched traces around (1) an event inside an integration interval, (2) an event exactly on an integration boundary, (3) same-time process/event ties, (4) differing process stages/priorities, and (5) non-unit step sizes. If a sound restricted profile cannot be specified without changing the model's meaning, retain NOT_ASSESSED and record the limitation rather than forcing a translator.
+
+### CI status refresh — 27 December 2026
+
+V3 Collective Action H0 CI run 52000638015 completed successfully after the preceding documentation commits. All job steps passed, including formatting/lint, H0 API and property tests, the non-gating scale benchmark and source/test compilation. This is repository integration evidence only; it is not scheduler-pair semantic evidence. The Python CI and Python Code Quality results recorded above remain the latest scheduler-implementation verification; no new Python test run was triggered by this documentation-only update.
