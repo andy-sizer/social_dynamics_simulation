@@ -417,3 +417,9 @@ Added source-level, schema-checked translators in `scheduler_pair_translators.py
 Both pairs now have bidirectional Hypothesis trace tests (30 examples per direction), plus deterministic same-time ordering and cancellation/rescheduling checks. These are restricted translator tests, not production compatibility approval. Runtime profiles remain unregistered because event handles are scheduler-specific and there is no portable handle/reference rebinding contract; callback factories may also depend on scheduler-specific handle semantics. The MASON/Mesa test callbacks intentionally ignore handles. All 20 production directed pairs remain NOT_ASSESSED.
 
 Python CI `52009462946` passed **1,023 tests**, compilation and 100.00% line/branch coverage; Python Code Quality `52009462958` passed Ruff. V3 Prototype CI `52008314146` passed 49 focused tests and its 100% coverage gate.
+
+## 16.19 Additional run-history producer — affiliation evidence ledger
+
+Added optional run-history recorder binding to `AffiliationExperiment`. Encounter opportunities and association observations are recorded as observations, with recorder append occurring before local ledger mutation. `RunContext.bind_history_to(...)` can bind this producer alongside GroupRegistry, RelationshipEpisodeLedger, SocialInteractionEvidence and ObservationEvidenceLedger. Dedicated CI `52010303597` passed 30 tests, 100.00% line/branch coverage and compilation. Overall Python CI remained in progress at this update.
+
+Producer inventory boundary: H0Ledger is an immutable scenario-input snapshot, not a live producer; supplied H0 events/outcomes/distributions should be included in initial model state/config provenance where relevant. `registry_event_adapters.py` is read-only projection of already-recorded registry events. V2 `social_dynamics.py` remains unchanged.
