@@ -8,6 +8,7 @@ The Git repository is the authoritative, version-controlled home for current pro
 - [V3 scheduler, validation and operations API review](architecture/V3_API_AND_ARCHITECTURE_REVIEW_SCHEDULER_VALIDATION_OPERATIONS_002.md)
 - [V3 API contract reconciliation and remediation](architecture/V3_API_CONTRACT_RECONCILIATION_AND_REMEDIATION_001.md)
 - [V3 foundational contracts: time, validation, RNG and runtime](architecture/V3_FOUNDATIONAL_CONTRACTS_TIME_VALIDATION_RNG_RUNTIME_001.md)
+- [V3 scheduler exclusive-horizon conformance audit](architecture/V3_SCHEDULER_EXCLUSIVE_HORIZON_CONFORMANCE_AUDIT_001.md)
 
 - [Documentation governance](project-governance/DOCUMENTATION_GOVERNANCE.md)
 - [Project structure and document control](project-governance/PROJECT_STRUCTURE_AND_DOCUMENT_CONTROL.md)
