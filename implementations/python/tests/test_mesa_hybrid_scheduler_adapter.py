@@ -10,7 +10,12 @@ from mesa_hybrid_scheduler_adapter import (
     build_mesa_hybrid_registration,
     build_mesa_hybrid_scheduler_registry,
 )
-from scheduler_runtime import (\n    RunConfig,\n    RuntimeErrorCode,\n    RuntimeLifecycleError,\n    SchedulerRuntime,\n)
+from scheduler_runtime import (
+    RunConfig,
+    RuntimeErrorCode,
+    RuntimeLifecycleError,
+    SchedulerRuntime,
+)
 
 
 
@@ -196,7 +201,7 @@ def test_mesa_checkpoint_fails_closed_when_registered_process_lacks_codec():
     )
     runtime = SchedulerRuntime(registry)
     created = runtime.create_run(
-        RunConfig(rng_seed=4), initial_state={"calls": []}
+        RunConfig(rng_seed=4), initial_state={"calls": [], "count": 0, "events": []}
     )
     runtime.start_run(created.run_id)
     runtime.advance_run(created.run_id, 2)
