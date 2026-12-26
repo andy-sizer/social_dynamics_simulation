@@ -9,9 +9,11 @@ from logical_process_des import (
     LogicalProcessFactoryRegistry,
     ProcessComplete,
 )
-from process_des import Event, Timeout
 from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
-from simpy_process_scheduler_adapter import build_simpy_process_registration
+from simpy_process_scheduler_adapter import (
+    SimPyProcessSchedulerBackend,
+    build_simpy_process_registration,
+)
 
 
 @dataclass
@@ -164,25 +166,18 @@ def test_portable_simpy_registration_advertises_support_only_for_logical_process
 
 def test_logical_process_restore_rejects_unknown_factory_before_importing_process_state():
     event_holder = []
-    backend_registration = build_simpy_process_registration(
-        provider_factory(event_holder),
-        logical_process_registry_factory=registry_factory,
-    )
-    registry = SchedulerRegistry(default_scheduler_id="simpy_process")
-    registry.register(backend_registration)
-    runtime = SchedulerRuntime(registry)
     state = {"trace": []}
-    run = runtime.create_run(RunConfig(scheduler_id="simpy_process"), initial_state=state)
-    runtime.start_run(run.run_id)
-    runtime.advance_run(run.run_id, 1)
-
-    # The runtime backend exposes only the portable environment through its
-    # adapter contract; malformed factory identities are rejected by import.
-    record = runtime._runs[run.run_id]
-    scheduler_state = record.backend.export_state()
+    backend = SimPyProcessSchedulerBackend(
+        provider_factory(event_holder), registry_factory
+    )
+    context = type("Context", (), {"simulation_state": state})()
+    backend.initialize(context)
+    backend.advance_to(1)
+    scheduler_state = backend.export_state()
     scheduler_state["processes"][0]["process_type_id"] = "unknown-process"
+
     with pytest.raises(ValueError, match="unknown process factory"):
-        record.backend.import_state(scheduler_state)
+        backend.import_state(scheduler_state)
 
 
 def test_logical_process_environment_exports_data_not_generator_frames():
