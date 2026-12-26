@@ -152,7 +152,11 @@ class EventScheduler:
         self._running = True
         executed = 0
         try:
-            while self._queue and (self._queue[0][0] <= until_time if inclusive else self._queue[0][0] < until_time):
+            while self._queue and (
+                self._queue[0][0] <= until_time
+                if inclusive
+                else self._queue[0][0] < until_time
+            ):
                 time, _, _, event_id, generation = heapq.heappop(self._queue)
                 event = self._events.get(event_id)
                 if event is None or event.generation != generation:
