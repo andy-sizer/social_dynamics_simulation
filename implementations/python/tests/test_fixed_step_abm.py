@@ -2,9 +2,8 @@
 
 from dataclasses import dataclass
 
-from fixed_step_abm import FixedStepABM, StepContext
-
 import pytest
+from fixed_step_abm import FixedStepABM, StepContext
 
 @dataclass
 class RecordingProcess:
