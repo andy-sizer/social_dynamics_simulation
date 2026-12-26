@@ -210,6 +210,7 @@ def test_atomic_store_fsync_failure_preserves_previous_checkpoint_and_cleans_tem
     assert store.read(path) == original
     assert list(path.parent.glob(".*.tmp")) == []
 
+
 @pytest.mark.parametrize(
     "state",
     [
