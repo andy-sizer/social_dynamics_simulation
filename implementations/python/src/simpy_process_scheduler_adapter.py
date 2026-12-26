@@ -48,7 +48,6 @@ class SimPyProcessSchedulerBackend:
         horizon = validate_tick(horizon, "SimPy horizon")
         return self._environment.run_before(horizon)
 
-
     @property
     def completion_status(self) -> str:
         """Return conservative active, quiescent, or process-completed status."""
