@@ -114,7 +114,9 @@ class PortableHybridABM(HybridABM):
                     f"started process {process.name!r} has no pending activation"
                 )
             if not self._started and activation is not None:
-                raise RuntimeError("unstarted scheduler has a pending process activation")
+                raise RuntimeError(
+                    "unstarted scheduler has a pending process activation"
+                )
             next_activation = None
             if activation is not None:
                 time, priority, sequence, generation = activation
@@ -173,8 +175,14 @@ class PortableHybridABM(HybridABM):
         if not isinstance(state, Mapping):
             raise ValueError("hybrid scheduler state must be a mapping")
         required = {
-            "schema_version", "now", "step_size", "started", "next_event_id",
-            "next_sequence", "processes", "events",
+            "schema_version",
+            "now",
+            "step_size",
+            "started",
+            "next_event_id",
+            "next_sequence",
+            "processes",
+            "events",
         }
         if (
             set(state) != required
@@ -210,8 +218,14 @@ class PortableHybridABM(HybridABM):
         for order, (raw, registered) in enumerate(zip(raw_processes, self._processes)):
             stage, process_id, process = registered
             if not isinstance(raw, Mapping) or set(raw) != {
-                "process_id", "name", "stage", "registration_order", "step_index",
-                "state_schema_version", "state", "next_activation",
+                "process_id",
+                "name",
+                "stage",
+                "registration_order",
+                "step_index",
+                "state_schema_version",
+                "state",
+                "next_activation",
             }:
                 raise ValueError("process record fields are invalid")
             raw_process_id = integer(raw["process_id"], "process_id", minimum=1)
@@ -246,7 +260,10 @@ class PortableHybridABM(HybridABM):
                 raise ValueError("unstarted process cannot have a next activation")
             if activation is not None:
                 if not isinstance(activation, Mapping) or set(activation) != {
-                    "time", "priority", "sequence", "generation",
+                    "time",
+                    "priority",
+                    "sequence",
+                    "generation",
                 }:
                     raise ValueError("process activation record fields are invalid")
                 time = integer(activation["time"], "process activation time")
@@ -272,7 +289,12 @@ class PortableHybridABM(HybridABM):
         max_sequence = max(seen_sequences, default=-1)
         for raw in raw_events:
             if not isinstance(raw, Mapping) or set(raw) != {
-                "event_id", "time", "priority", "sequence", "generation", "callback",
+                "event_id",
+                "time",
+                "priority",
+                "sequence",
+                "generation",
+                "callback",
             }:
                 raise ValueError("event record fields are invalid")
             event_id = integer(raw["event_id"], "event_id", minimum=1)

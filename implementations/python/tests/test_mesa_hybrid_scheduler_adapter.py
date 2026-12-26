@@ -236,7 +236,9 @@ def test_portable_mesa_backend_requires_registered_event_callbacks():
 
 
 @pytest.mark.parametrize("split_tick", [1, 2, 3])
-def test_portable_mesa_runtime_checkpoint_restore_continues_processes_and_events(split_tick):
+def test_portable_mesa_runtime_checkpoint_restore_continues_processes_and_events(
+    split_tick,
+):
     config = RunConfig(
         scheduler_id="mesa_hybrid_abm",
         options={"step_size": 1},
