@@ -3,6 +3,7 @@
 Only registered callback factories cross the checkpoint boundary. Live Python
 callables, closures, bound methods and generator frames are never serialised.
 """
+
 from __future__ import annotations
 
 import json
@@ -73,6 +74,7 @@ class CallbackRegistry:
             elif isinstance(value, (list, tuple)):
                 for index, child in enumerate(value):
                     validate(child, f"{path}[{index}]")
+
         validate(copied)
         try:
             json.dumps(

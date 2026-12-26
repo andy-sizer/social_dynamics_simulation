@@ -113,6 +113,8 @@ def test_reschedule_preserves_callback_binding_and_generation():
 def test_cancelled_event_is_not_exported():
     registry = build_registry([])
     scheduler = PortableMasonEventScheduler(registry)
-    handle = scheduler.schedule_registered_at(2, "counter.append.v1", {"label": "x"})
+    handle = scheduler.schedule_registered_at(
+        2, "counter.append.v1", {"label": "x"}
+    )
     assert scheduler.cancel(handle)
     assert scheduler.export_state()["events"] == []
