@@ -95,7 +95,7 @@ def test_factory_uses_configured_step_size():
         )
     )
     runtime = SchedulerRuntime(registry)
-    run = runtime.create_run(RunConfig(options={"step_size": 1}), initial_state=state)
+    run = runtime.create_run(RunConfig(options={"step_size": 1}, rng_seed=1234), initial_state=state)
     runtime.start_run(run.run_id)
     runtime.advance_run(run.run_id, 2)
 
@@ -123,8 +123,8 @@ def test_registry_selection_creates_independent_backends_per_run():
     registry = build_mesa_hybrid_scheduler_registry(provider)
     runtime = SchedulerRuntime(registry)
 
-    first = runtime.create_run(initial_state=state_a)
-    second = runtime.create_run(initial_state=state_b)
+    first = runtime.create_run(RunConfig(rng_seed=1234), initial_state=state_a)
+    second = runtime.create_run(RunConfig(rng_seed=1234), initial_state=state_b)
 
     assert first.scheduler_id == "mesa_hybrid_abm"
     assert first.run_id != second.run_id
