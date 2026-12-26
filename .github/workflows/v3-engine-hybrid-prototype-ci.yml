@@ -39,10 +39,9 @@ jobs:
         run: python -m pip install pytest ruff==0.14.10
       - name: Lint and check formatting
         run: |
-          ruff check implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/src/scheduler_registry_factory.py implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_scheduler_registry_factory.py || {
-            ruff check --fix --diff implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/src/scheduler_registry_factory.py implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_scheduler_registry_factory.py
-            exit 1
-          }
+          ruff check --fix implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/src/scheduler_registry_factory.py implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_scheduler_registry_factory.py || true
+          git diff -- implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/src/scheduler_registry_factory.py implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_scheduler_registry_factory.py
+          exit 1
           ruff format --check implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/src/scheduler_registry_factory.py implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_scheduler_registry_factory.py || {
             ruff format --diff implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/src/scheduler_registry_factory.py implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_scheduler_registry_factory.py
             exit 1
