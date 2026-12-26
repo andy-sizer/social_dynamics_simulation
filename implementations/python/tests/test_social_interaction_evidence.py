@@ -4,6 +4,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
+from run_history import RunHistory, RunHistoryRecorder
 from social_interaction_evidence import (
     INTERACTION_TYPES,
     SocialInteractionEvidence,
@@ -150,3 +151,21 @@ def test_records_are_immutable_and_failed_operations_are_atomic():
     with pytest.raises(ValueError):
         ledger.record_interaction("a", "b", 0, "not-a-type")
     assert (ledger.windows, ledger.events) == before
+
+
+def test_interaction_evidence_records_observation_history():
+    history = RunHistory("interaction-history")
+    history.start_segment("fixed_step", 0)
+    ledger = SocialInteractionEvidence()
+    ledger.bind_history_recorder(RunHistoryRecorder(history))
+    ledger.record_window("a", "b", 1, complete=True)
+    ledger.record_interaction("a", "b", 1, "cooperation")
+
+    observations = [
+        item.payload for item in history.records if item.kind == "observation"
+    ]
+    assert [item["observation_type"] for item in observations] == [
+        "interaction_observation_window",
+        "typed_social_interaction",
+    ]
+    assert observations[1]["data"]["interaction_type"] == "cooperation"
