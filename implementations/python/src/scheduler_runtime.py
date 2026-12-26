@@ -10,6 +10,7 @@ import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from threading import Lock, RLock
+from types import MappingProxyType
 from typing import Protocol, runtime_checkable
 from uuid import uuid4
 
@@ -27,7 +28,7 @@ class RunConfig:
             raise ValueError("scheduler_id must be a non-empty string or None")
         if not isinstance(self.options, Mapping):
             raise TypeError("options must be a mapping")
-        object.__setattr__(self, "options", dict(self.options))
+        object.__setattr__(self, "options", MappingProxyType(dict(self.options)))
 
 
 @runtime_checkable
@@ -132,6 +133,7 @@ class _RunRecord:
     state: str = "created"
     revision: int = 0
     failure_summary: str | None = None
+    tick: int = 0
     mutation_lock: Lock = field(default_factory=Lock)
     snapshot: RunSnapshot | None = None
 
@@ -220,10 +222,11 @@ class SchedulerRuntime:
         return hashlib.sha256(encoded).hexdigest()
 
     def _publish(self, record: _RunRecord) -> RunSnapshot:
-        tick = 0
+        tick = record.tick
         if record.backend is not None:
             try:
                 tick = record.backend.current_time
+                record.tick = tick
             except Exception:
                 pass
         record.revision += 1
@@ -320,6 +323,7 @@ class SchedulerRuntime:
                 status = record.backend.completion_status
                 if status not in {"active", "quiescent", "completed"}:
                     raise TypeError(f"invalid adapter completion_status: {status!r}")
+                record.tick = record.backend.current_time
                 if status == "completed":
                     record.state = "completed"
                     record.backend.close()
