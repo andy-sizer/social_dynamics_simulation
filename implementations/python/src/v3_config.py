@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import json
 import math
-from numbers import Real
 from collections.abc import Mapping
 from dataclasses import dataclass
+from numbers import Real
 from types import MappingProxyType
 from typing import Any
 
