@@ -929,3 +929,7 @@ Python CI passed at `3faec5d31f1133beb36b411a4af2cf1c5e685979`. Code Quality at 
 Run manifest v2 records both initial and active scheduler IDs. Checkpoint v2 embeds full run history and restores it automatically, allowing checkpoint/restore after a scheduler change under the same logical run ID. Generic transaction tests with fake adapters cover successful transfer, target-mutation rollback and post-switch checkpoint/restore. These are transaction-mechanics tests, not production pair compatibility evidence. All 20 real scheduler pairs remain `NOT_ASSESSED`; each needs its own adapter-state mapping, exact trace equivalence and failure-injection evidence.
 
 Python CI passed at `3f467e3dc02dc0c37f22b9b81d3f0bf7b30bbba8` (976 tests); Python Code Quality passed at `638d90b2e7903598e7c6dfa711873194867b9fea`. Latest-head Python CI is still in progress.
+
+### Production pair assessment register and latest CI (27 December 2026)
+
+The new architecture register `V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md` enumerates all 20 directed production scheduler pairs, their current `NOT_ASSESSED` status and the principal state/time/process/event mapping gaps. It is an assessment worklist, not a ranking or a declaration of incompatibility. Python CI run `51999307575` passed at `638d90b2e7903598e7c6dfa711873194867b9fea` with 976 tests; compilation and coverage upload passed. Python Code Quality run `51999307675` also passed at that code head.
