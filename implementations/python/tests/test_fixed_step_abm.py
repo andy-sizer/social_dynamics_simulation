@@ -1,11 +1,13 @@
-"""Contract and deterministic-order tests for the fixed-step ABM prototype."""
-
 from dataclasses import dataclass
 
-from fixed_step_abm import FixedStepABM, StepContext
 import pytest
 
+from fixed_step_abm import FixedStepABM, StepContext
+
+
 @dataclass
+
+
 class RecordingProcess:
     name: str
     stage: int
@@ -21,6 +23,7 @@ class RecordingProcess:
     def import_state(self, state):
         if state != {}:
             raise ValueError("recording process state must be empty")
+
 
 def test_processes_run_once_per_tick_in_stage_then_registration_order():
     calls: list[tuple[str, int]] = []
@@ -42,6 +45,7 @@ def test_processes_run_once_per_tick_in_stage_then_registration_order():
     assert scheduler.tick == 2
     assert scheduler.process_names == ("early-a", "early-b", "late")
 
+
 def test_run_can_continue_without_resetting_global_tick():
     calls: list[tuple[str, int]] = []
     scheduler = FixedStepABM()
@@ -54,9 +58,12 @@ def test_run_can_continue_without_resetting_global_tick():
     assert scheduler.tick == 3
 
 @pytest.mark.parametrize("steps", [-1, True, 1.5, "2", None])
+
+
 def test_invalid_step_counts_are_rejected(steps):
     with pytest.raises(ValueError, match="non-negative integer"):
         FixedStepABM().run(steps)
+
 
 def test_zero_steps_does_not_invoke_processes_and_closes_registration():
     scheduler = FixedStepABM()
@@ -70,6 +77,7 @@ def test_zero_steps_does_not_invoke_processes_and_closes_registration():
     with pytest.raises(RuntimeError, match="registration is closed"):
         scheduler.register(RecordingProcess("another", 0, calls))
 
+
 def test_duplicate_names_are_rejected():
     scheduler = FixedStepABM()
     calls: list[tuple[str, int]] = []
@@ -77,6 +85,7 @@ def test_duplicate_names_are_rejected():
 
     with pytest.raises(ValueError, match="duplicate process name"):
         scheduler.register(RecordingProcess("same", 1, calls))
+
 
 def test_invalid_process_contract_is_rejected():
     scheduler = FixedStepABM()
@@ -86,12 +95,14 @@ def test_invalid_process_contract_is_rejected():
     with pytest.raises(ValueError, match="stage must be an integer"):
         scheduler.register(RecordingProcess("bad-stage", True, []))
 
+
 def test_registration_after_execution_starts_is_rejected():
     scheduler = FixedStepABM()
     scheduler.run(1)
 
     with pytest.raises(RuntimeError, match="registration is closed"):
         scheduler.register(RecordingProcess("late", 0, []))
+
 
 def test_process_failure_marks_scheduler_failed_and_prevents_replay():
     class FailingProcess:
@@ -120,6 +131,7 @@ def test_process_failure_marks_scheduler_failed_and_prevents_replay():
     with pytest.raises(RuntimeError, match="after a process failure"):
         scheduler.run(1)
 
+
 def test_export_requires_explicit_process_state_contract():
     class ProcessWithoutCodec:
         name = "no-codec"
@@ -135,6 +147,7 @@ def test_export_requires_explicit_process_state_contract():
 
     with pytest.raises(RuntimeError, match="lacks explicit state export/import"):
         scheduler.export_state()
+
 
 def test_export_import_roundtrip_preserves_process_owned_state():
     class StatefulProcess:
@@ -169,6 +182,7 @@ def test_export_import_roundtrip_preserves_process_owned_state():
     assert restored.tick == 5
     assert restored_process.calls == 5
 
+
 def test_import_rejects_boolean_process_registration_order():
     process = RecordingProcess("process", 0, [])
     scheduler = FixedStepABM()
@@ -182,6 +196,7 @@ def test_import_rejects_boolean_process_registration_order():
     with pytest.raises(ValueError, match="identity/order"):
         restored.import_state(saved)
 
+
 def test_import_rejects_process_state_schema_mismatch():
     first = FixedStepABM()
     first.register(RecordingProcess("process", 0, []))
@@ -193,6 +208,7 @@ def test_import_rejects_process_state_schema_mismatch():
     restored.register(RecordingProcess("process", 0, []))
     with pytest.raises(ValueError, match="identity/order"):
         restored.import_state(saved)
+
 
 def test_import_validates_all_process_records_before_mutating_any_process():
     class StatefulProcess:
