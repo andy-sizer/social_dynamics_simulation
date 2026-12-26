@@ -53,7 +53,7 @@ def mesa_to_engine_state(source_state, *, enforce_alignment=True):
     if len(source_state["processes"]) != 1:
         raise ValueError("fixture translator expects exactly one process")
     process = source_state["processes"][0]
-    if process["next_activation"]["time"] != now:
+    if enforce_alignment and process["next_activation"]["time"] != now:
         raise ValueError("source activation is not aligned to the switch tick")
     return {
         "schema_version": PortableEngineHybrid.STATE_SCHEMA_VERSION,
