@@ -25,8 +25,16 @@ class SimPyProcessSchedulerBackend:
         if self._environment is not None:
             raise RuntimeError("backend is already initialized")
         environment = Environment()
-        self._process_provider(simulation_state, environment)
         self._environment = environment
+        try:
+            self._process_provider(simulation_state, environment)
+        except Exception:
+            try:
+                environment.close()
+            except Exception:
+                pass
+            self._environment = None
+            raise
 
     def advance_to(self, horizon: int) -> int:
         """Advance to an absolute exclusive integer-tick horizon."""
