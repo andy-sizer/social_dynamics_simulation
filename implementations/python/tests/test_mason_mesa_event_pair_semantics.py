@@ -256,3 +256,41 @@ def test_mesa_to_mason_property_trace_equivalence(events, switch_tick, final_tic
     target.run_before(final_tick)
 
     assert source_trace + target_trace == reference_trace
+
+
+def test_event_only_mesa_to_mason_preserves_cancelled_and_rescheduled_queue_state():
+    source_trace = []
+    source = PortableHybridABM(
+        step_size=1, callback_registry=make_registry(source_trace)
+    )
+    cancelled = source.schedule_registered_at(8, "record", {"label": "cancel"})
+    moved = source.schedule_registered_at(7, "record", {"label": "moved"}, priority=3)
+    source.schedule_registered_at(4, "record", {"label": "stable"}, priority=0)
+    assert source.cancel(cancelled) is True
+    source.reschedule(moved, 4, priority=-1)
+    source.run_before(2)
+
+    state = source.export_state()
+    target_trace = []
+    target = PortableMasonEventScheduler.from_state(
+        mesa_to_mason_state(state), make_registry(target_trace)
+    )
+    restored = target.export_state()
+
+    assert restored["now"] == state["now"]
+    assert restored["next_event_id"] == state["next_event_id"]
+    assert restored["next_sequence"] == state["next_sequence"]
+    assert [
+        (event["time"], event["priority"], event["sequence"], event["callback"])
+        for event in restored["events"]
+    ] == [
+        (
+            event["time"],
+            event["priority"],
+            event["sequence"],
+            {**event["callback"]},
+        )
+        for event in state["events"]
+    ]
+    target.run_before(6)
+    assert source_trace + target_trace == [(4, "moved"), (4, "stable")]
