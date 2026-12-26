@@ -21,9 +21,7 @@ def test_export_restore_preserves_order_and_exact_pending_event_trace():
     registry = build_registry(original_calls)
     scheduler = PortableMasonEventScheduler(registry)
     scheduler.schedule_registered_at(2, "counter.append.v1", {"label": "a"})
-    scheduler.schedule_registered_at(
-        4, "counter.append.v1", {"label": "b"}, priority=2
-    )
+    scheduler.schedule_registered_at(4, "counter.append.v1", {"label": "b"}, priority=2)
     scheduler.schedule_registered_every(
         3, "counter.append.v1", {"label": "repeat"}, start_time=3, priority=1
     )
@@ -113,8 +111,6 @@ def test_reschedule_preserves_callback_binding_and_generation():
 def test_cancelled_event_is_not_exported():
     registry = build_registry([])
     scheduler = PortableMasonEventScheduler(registry)
-    handle = scheduler.schedule_registered_at(
-        2, "counter.append.v1", {"label": "x"}
-    )
+    handle = scheduler.schedule_registered_at(2, "counter.append.v1", {"label": "x"})
     assert scheduler.cancel(handle)
     assert scheduler.export_state()["events"] == []
