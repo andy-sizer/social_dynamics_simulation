@@ -12,6 +12,7 @@ class RecordingProcess:
     name: str
     stage: int
     calls: list[tuple[str, int]]
+    state_schema_version: str = "recording-process-v1"
 
     def step(self, context: StepContext) -> None:
         self.calls.append((self.name, context.tick))
@@ -106,6 +107,7 @@ def test_process_failure_marks_scheduler_failed_and_prevents_replay():
     class FailingProcess:
         name = "failure"
         stage = 0
+        state_schema_version = "failing-process-v1"
 
         def step(self, context: StepContext) -> None:
             raise LookupError("process failed")
@@ -134,6 +136,7 @@ def test_export_requires_explicit_process_state_contract():
     class ProcessWithoutCodec:
         name = "no-codec"
         stage = 0
+        state_schema_version = "no-codec-v1"
 
         def step(self, context):
             return None
@@ -150,6 +153,7 @@ def test_export_import_roundtrip_preserves_process_owned_state():
     class StatefulProcess:
         name = "stateful"
         stage = 0
+        state_schema_version = "stateful-v1"
 
         def __init__(self):
             self.calls = 0
@@ -187,6 +191,20 @@ def test_import_rejects_boolean_process_registration_order():
     scheduler.run(1)
     saved = scheduler.export_state()
     saved["processes"][0]["registration_order"] = False
+
+    restored = FixedStepABM()
+    restored.register(RecordingProcess("process", 0, []))
+    with pytest.raises(ValueError, match="identity/order"):
+        restored.import_state(saved)
+
+
+
+def test_import_rejects_process_state_schema_mismatch():
+    first = FixedStepABM()
+    first.register(RecordingProcess("process", 0, []))
+    first.run(1)
+    saved = first.export_state()
+    saved["processes"][0]["state_schema_version"] = "future-v2"
 
     restored = FixedStepABM()
     restored.register(RecordingProcess("process", 0, []))
