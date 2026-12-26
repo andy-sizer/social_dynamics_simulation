@@ -28,11 +28,11 @@ def test_adapter_advances_to_absolute_exclusive_horizon():
     backend = MasonEventSchedulerBackend(provider)
     backend.initialize(state)
 
-    backend.advance_to(1)
+    assert backend.advance_to(1) == 0
     assert state.values == []
-    backend.advance_to(3)
+    assert backend.advance_to(3) == 1
     assert state.values == [1]
-    backend.advance_to(4)
+    assert backend.advance_to(4) == 1
 
     assert state.values == [1, 3]
     assert backend.current_time == 4
