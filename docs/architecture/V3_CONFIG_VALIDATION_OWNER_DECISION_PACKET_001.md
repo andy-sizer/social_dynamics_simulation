@@ -361,3 +361,11 @@ The implementation now extends `v3_config.py` with:
 The current model parameter schema intentionally accepts no scientific parameter keys. There is no extension namespace in schema version 1. A field cannot be accepted merely because it is supplied by a caller; the scientific specification and schema must be updated first.
 
 Focused tests cover valid parsing, defaults, strict unknown keys, deterministic issue order, missing fields, malformed types, unsupported versions, non-string keys and immutable validation reports. GitHub Actions verification for this parser/test update is pending; do not treat these tasks as closed until the final source/test commit has passing Python CI and Python Code Quality.
+
+
+### CFG-T02 / VAL-T01 verification update
+
+- Python Code Quality passed on the parser/test implementation and on the latest formatting-only test update (`d0b4125c81fbf01513182d9f6d7d81dfdbc3aa5c`).
+- Python CI passed on `f27e2bf2f6125742c466a07677a82c5eaf7136b4`, including the parser, aggregate-report implementation and focused test logic.
+- Python CI for the latest commit `d0b4125c81fbf01513182d9f6d7d81dfdbc3aa5c` (which only applies Ruff's blank-line formatting correction to the test file) remained in progress at the latest check.
+- Therefore implementation and tests are present, quality checks pass, and Python CI has passed on the immediately preceding semantically identical test state; final latest-commit CI closure remains outstanding.
