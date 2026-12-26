@@ -85,3 +85,55 @@ def test_runtime_preserves_model_history_and_persists_it_through_stop(tmp_path):
         "scheduler_id": "history-test",
         "reason": "stopped",
     }
+
+
+
+def test_switch_request_is_audited_but_not_performed_without_pair_evidence(tmp_path):
+    registry = SchedulerRegistry(default_scheduler_id="fixed_step")
+    source_backend = HistoryBackend()
+    target_backend = HistoryBackend()
+    registry.register(
+        SchedulerRegistration(
+            scheduler_id="fixed_step",
+            factory=lambda config: source_backend,
+            description="fixed-step test backend",
+        ),
+        make_default=True,
+    )
+    registry.register(
+        SchedulerRegistration(
+            scheduler_id="mason_event",
+            factory=lambda config: target_backend,
+            description="MASON test backend",
+        )
+    )
+    runtime = SchedulerRuntime(
+        registry, history_store=AtomicRunHistoryStore(tmp_path)
+    )
+    created = runtime.create_run(RunConfig(rng_seed=456))
+    runtime.start_run(created.run_id)
+
+    result = runtime.switch_scheduler(created.run_id, "mason_event")
+
+    assert result.outcome == "not_assessed"
+    assert result.resulting_scheduler_id == "fixed_step"
+    assert result.run_id == created.run_id
+    assert source_backend.closed is False
+    assert target_backend.closed is False
+    history = RunHistory.from_json(runtime.run_history_json(created.run_id))
+    assert history.records[-1].kind == "switch_attempt"
+    assert history.records[-1].payload["outcome"] == "not_assessed"
+
+
+def test_switch_to_current_scheduler_is_audited_without_rebuilding_backend(tmp_path):
+    runtime, _store = make_runtime(tmp_path)
+    created = runtime.create_run(RunConfig(rng_seed=789))
+    snapshot_before = runtime.inspect_run(created.run_id)
+
+    result = runtime.switch_scheduler(created.run_id, "history-test")
+
+    assert result.outcome == "already_selected"
+    assert result.operation_revision == snapshot_before.revision
+    assert runtime.inspect_run(created.run_id) == snapshot_before
+    history = RunHistory.from_json(runtime.run_history_json(created.run_id))
+    assert history.records[-1].payload["outcome"] == "already_selected"
