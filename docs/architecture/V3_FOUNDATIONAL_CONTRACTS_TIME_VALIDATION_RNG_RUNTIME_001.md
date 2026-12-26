@@ -360,3 +360,10 @@ The project owner explicitly approved all six recommendations in the [V3 Configu
 - VAL-D2 — strict types and ranges, no implicit coercion, detached inputs and deeply immutable parsed configuration.
 
 **Status:** approved; implementation authorised within this scope. RNG, RUN, CLI and cross-language decisions remain deferred. Approval does not permit changes to frozen V2 behaviour. Implementation must be tested and reviewed on the current development branch; PR creation and merging remain subject to the established owner-approval workflow.
+
+
+## CFG-T01 implementation status — 26 December 2026
+
+The initial structural V3 configuration records are implemented in `implementations/python/src/v3_config.py`, with focused tests in `implementations/python/tests/test_v3_config.py`. The top-level config schema and model schema have independent version identifiers; scientific model parameters remain an empty, fail-closed catalogue until concrete fields are authorised by the scientific specification. Runtime currently contains only optional scheduler selection; omission delegates to the registry default, without changing the multi-scheduler requirement. A deterministic canonical JSON representation is provided.
+
+This implementation supersedes the earlier illustrative field list in Section 4.4: no RNG seed field is included at this stage because root-seed/entropy policy remains part of the unapproved RNG contract. The initial V3 model record is structural only; raw-input parsing, stable aggregate validation reports and full unknown-field validation are the next tasks. The V2 validator and V2 source were not modified. CI verification is pending.
