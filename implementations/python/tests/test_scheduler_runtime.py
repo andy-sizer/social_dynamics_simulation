@@ -115,6 +115,11 @@ def test_create_run_initializes_but_does_not_advance_and_returns_detached_snapsh
     assert snapshot.tick == 0
     assert backend.initialized_with.simulation_state is state
     assert backend.initialized_with.rng.descriptor.root_seed == 123456789
+    assert backend.initialized_with.rng.snapshot().streams == ()
+    assert snapshot.rng_algorithm_id == "philox4x64"
+    assert snapshot.rng_algorithm_version == "10"
+    assert snapshot.rng_derivation_schema_version == "v1"
+    assert snapshot.rng_seed_origin == "caller"
     manifest = runtime.run_manifest(snapshot.run_id)
     assert manifest.rng_descriptor.root_seed == 123456789
     assert manifest.rng_descriptor.seed_origin == "caller"
