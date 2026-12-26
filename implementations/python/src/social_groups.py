@@ -162,10 +162,24 @@ class GroupRegistry:
             )
         self._events.append(event)
 
-    def add_individual(self, individual_id: str) -> None:
+    def add_individual(self, individual_id: str, tick: int | None = None) -> None:
+        """Register an individual.
+
+        When history recording is bound, a tick is mandatory so dynamic
+        population additions cannot silently bypass the logical-run history.
+        """
         individual_id = self._require_id("individual_id", individual_id)
         if individual_id in self._individuals:
             raise ValueError("individual already exists")
+        if tick is None:
+            if self._history_recorder is not None:
+                raise ValueError(
+                    "tick is required when recording individual additions"
+                )
+        else:
+            tick = self._require_tick(tick)
+            self._check_event_tick(tick)
+            self._record("INDIVIDUAL_ADDED", tick, individual_id=individual_id)
         self._individuals.add(individual_id)
 
     def create_group(self, group_id: str, tick: int) -> SocialGroup:
