@@ -169,11 +169,16 @@ def mesa_hybrid_to_fixed_step(source_state: Mapping[str, object]) -> dict[str, o
         "processes",
         "events",
     }
-    if set(state) != required or state["schema_version"] != PortableHybridABM.STATE_SCHEMA_VERSION:
+    if (
+        set(state) != required
+        or state["schema_version"] != PortableHybridABM.STATE_SCHEMA_VERSION
+    ):
         raise SchedulerPairTranslationError("Mesa state schema or fields invalid")
     tick = _integer(state["now"], "Mesa time")
     if _integer(state["step_size"], "Mesa step_size", minimum=1) != 1:
-        raise SchedulerPairTranslationError("restricted translation requires step_size=1")
+        raise SchedulerPairTranslationError(
+            "restricted translation requires step_size=1"
+        )
     if state["started"] is not True:
         raise SchedulerPairTranslationError("Mesa source must be started")
     raw_events = state["events"]
@@ -186,7 +191,9 @@ def mesa_hybrid_to_fixed_step(source_state: Mapping[str, object]) -> dict[str, o
         raise SchedulerPairTranslationError("Mesa processes must be a list")
     count = len(raw_processes)
     if _integer(state["next_event_id"], "Mesa next_event_id", minimum=1) != 1:
-        raise SchedulerPairTranslationError("Mesa event scheduling history is unsupported")
+        raise SchedulerPairTranslationError(
+            "Mesa event scheduling history is unsupported"
+        )
     if _integer(state["next_sequence"], "Mesa next_sequence") != count * (tick + 1):
         raise SchedulerPairTranslationError("Mesa event scheduling history is unsupported")
 
@@ -257,8 +264,13 @@ def mesa_hybrid_to_fixed_step(source_state: Mapping[str, object]) -> dict[str, o
         for rank, item in enumerate(execution_order)
     }
     for process in processes:
-        if process.pop("_sequence") != expected_sequences[process["registration_order"]]:
-            raise SchedulerPairTranslationError("Mesa activation sequence is not canonical")
+        if (
+            process.pop("_sequence")
+            != expected_sequences[process["registration_order"]]
+        ):
+            raise SchedulerPairTranslationError(
+                "Mesa activation sequence is not canonical"
+            )
     return {
         "schema_version": "fixed-step-state-v1",
         "tick": tick,
@@ -274,7 +286,11 @@ def mason_event_to_mesa_event_only(
     """Translate portable MASON one-off events to an event-only Mesa queue."""
     state = _mapping(source_state, "MASON state")
     required = {"schema_version", "now", "next_event_id", "next_sequence", "events"}
-    if set(state) != required or state["schema_version"] != PortableMasonEventScheduler.STATE_SCHEMA_VERSION:
+    if (
+        set(state) != required
+        or state["schema_version"]
+        != PortableMasonEventScheduler.STATE_SCHEMA_VERSION
+    ):
         raise SchedulerPairTranslationError("MASON state schema or fields invalid")
     now = _integer(state["now"], "MASON time")
     next_event_id = _integer(state["next_event_id"], "MASON next_event_id", minimum=1)
@@ -296,7 +312,9 @@ def mason_event_to_mesa_event_only(
         }:
             raise SchedulerPairTranslationError("MASON event fields invalid")
         if event["interval"] is not None:
-            raise SchedulerPairTranslationError("MASON recurring events are unsupported")
+            raise SchedulerPairTranslationError(
+                "MASON recurring events are unsupported"
+            )
         callback = _mapping(event["callback"], "MASON callback binding")
         events.append(
             {
@@ -408,4 +426,6 @@ def _validate_event_counters(
     if seen_ids and next_event_id <= max(seen_ids):
         raise SchedulerPairTranslationError("next_event_id does not exceed pending IDs")
     if seen_sequences and next_sequence <= max(seen_sequences):
-        raise SchedulerPairTranslationError("next_sequence does not exceed pending sequences")
+        raise SchedulerPairTranslationError(
+            "next_sequence does not exceed pending sequences"
+        )
