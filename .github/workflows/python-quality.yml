@@ -117,6 +117,7 @@ jobs:
             "implementations/python/tests/test_collective_action_h0.py"
             "implementations/python/tests/test_hybrid_scheduler_pair_semantics.py"
             "implementations/python/tests/test_fixed_step_mesa_pair_semantics.py"
+            "implementations/python/tests/test_mason_mesa_event_pair_semantics.py"
           )
           ruff check "${python_files[@]}"
       - name: Check formatting of changed V3 Python files
