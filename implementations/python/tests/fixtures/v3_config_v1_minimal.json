@@ -1,0 +1,10 @@
+{
+  "model": {
+    "parameters": {},
+    "schema_version": "1"
+  },
+  "runtime": {
+    "scheduler_id": null
+  },
+  "schema_version": "1"
+}
