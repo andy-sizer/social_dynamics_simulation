@@ -211,3 +211,32 @@ def test_close_closes_live_generators_and_is_idempotent():
     assert not process.alive
     with pytest.raises(RuntimeError, match="environment is closed"):
         env.run()
+
+
+def test_external_thread_cannot_trigger_process_environment_event():
+    from threading import Thread
+
+    env = Environment()
+    event = env.event()
+    failures = []
+
+    def waiter():
+        yield event
+
+    env.process(waiter())
+    env.run_before(1)
+
+    def trigger():
+        try:
+            event.succeed("external")
+        except RuntimeError as exc:
+            failures.append(str(exc))
+
+    thread = Thread(target=trigger)
+    thread.start()
+    thread.join(2)
+    assert not thread.is_alive()
+    assert failures == [
+        "process environment operations are confined to the creating thread"
+    ]
+    assert event.triggered is False
