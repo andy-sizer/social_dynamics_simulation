@@ -281,7 +281,7 @@ class TransferBackend:
         if self.mutate_model:
             self.context.simulation_state["population"] += 1
         if self.consume_rng:
-            self.context.rng.stream("target-initialize").random()
+            self.context.rng.stream("target-initialize").next_uint64()
         if self.record_history:
             self.context.history_recorder.record_model_event(
                 1, "target-initialize", {"temporary": True}
