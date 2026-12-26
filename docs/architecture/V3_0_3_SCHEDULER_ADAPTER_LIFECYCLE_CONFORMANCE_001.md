@@ -74,7 +74,7 @@ Completed in the current development branch:
 6. Added six-state transition enforcement, per-run non-blocking mutation locks (`RUN_BUSY`), immutable detached snapshots, failure summaries, configuration fingerprints, and terminal cleanup semantics.
 7. Added runtime state-machine, failure-injection, concurrency, process-quiescence, thread-affinity and all-five-adapter conformance tests.
 
-The implementation and applicable GitHub Actions verification are complete. No PR has been opened and no merge has been performed; PR creation remains subject to explicit project-owner approval.
+The implementation and applicable GitHub Actions verification are complete. Review-ready PR #69 was opened on 26 December 2026 from this branch into `v3.0.3`. It remains open and unmerged; final review and merge are reserved to the project owner.
 
 ## 7. Known semantic limits to preserve
 
@@ -96,4 +96,4 @@ Verified results:
 
 The current branch head `9bd89dd5eafa89c1eaa1dacc3b072f819973b32e` passed Python CI run `51936304846`: 776 tests passed, compileall passed, and the configured V2 coverage targets reported 100.00% line and branch coverage. Python Code Quality run `51936304837`, Engine Hybrid CI run `51936211303`, and Mesa Hybrid CI run `51936304888` also passed on the current head or its implementation-equivalent source commit.
 
-No PR has been opened and no merge has been performed. The branch is implementation-complete and review-ready, subject to explicit project-owner approval to open the PR.
+PR #69 is open and review-ready at https://github.com/andy-sizer/social_dynamics_simulation/pull/69. GitHub currently reports the PR as mergeable with a clean merge state. No merge has been performed; merge remains subject to explicit project-owner approval.
