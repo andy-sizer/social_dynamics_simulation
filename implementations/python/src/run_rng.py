@@ -62,7 +62,7 @@ class RNGDescriptor:
                 "unsupported stream derivation schema: "
                 f"{self.derivation_schema_version!r}"
             )
-        if self.seed_origin not in {"caller", "os_entropy"}:
+        if not isinstance(self.seed_origin, str) or self.seed_origin not in {"caller", "os_entropy"}:
             raise RNGError("seed_origin must be 'caller' or 'os_entropy'")
 
 
@@ -161,7 +161,7 @@ class RNGSnapshot:
             }:
                 raise RNGError("snapshot descriptor fields are invalid")
             seed_text = descriptor_raw["root_seed"]
-            if not isinstance(seed_text, str) or not seed_text.isdecimal():
+            if not isinstance(seed_text, str) or re.fullmatch(r"0|[1-9][0-9]*", seed_text) is None:
                 raise RNGError(
                     "root_seed must be encoded as an unsigned decimal string"
                 )
