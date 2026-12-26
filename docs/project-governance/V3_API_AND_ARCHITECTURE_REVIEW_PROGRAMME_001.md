@@ -92,7 +92,7 @@ The following source modules and boundaries must be reviewed. An interface may b
 
 ## 6. Initial high-priority review findings
 
-### 6.1 Scheduler runtime — high priority, owner-approved implementation in progress
+### 6.1 Scheduler runtime — high priority, owner-approved implementation complete and CI-verified
 
 The initial audit identified live mutable `SimulationRun` exposure, missing runtime-owned advancement, absent per-run mutation protection and incomplete cleanup/completion semantics. These gaps have been addressed in the current implementation: public APIs return immutable detached snapshots, mutations are serialized per run with `RUN_BUSY`, all five adapters implement the lifecycle protocol, and process-DES enforces thread affinity, reverse-order cleanup and live-waiter quiescence. Python CI (776 tests), Code Quality, and applicable scheduler workflows have passed; see `V3_0_3_SCHEDULER_ADAPTER_LIFECYCLE_CONFORMANCE_001.md`.
 
@@ -421,7 +421,7 @@ Following the merge of PR #68, the next contract-first work item is the basic V3
 
 The package is on branch `v3.0.3-runtime-lifecycle-decision`, created from `v3.0.3` at baseline `9bca547ccdba175aa9cebc730b8e03b7108696cb`. It proposes eight decisions covering lifecycle states/transitions, create/start/advance separation, immutable snapshots, per-run concurrency, cleanup, failure semantics, completion versus quiescence, and synchronous explicit advancement.
 
-**Historical status at preparation:** proposal ready for owner decision. Superseded by the owner approval recorded immediately below; RUN-D1 through RUN-D8 are approved and implementation is authorised on `v3.0.3-runtime-lifecycle-decision`. The runtime-owned state machine, detached snapshots, per-run mutation guard, and lifecycle surface for all five adapters are now committed. Process-DES quiescence, cleanup and thread-affinity handling are included. Full CI verification remains in progress. RNG policy, checkpoint/restore, live scheduler switching, state editing, CLI/interchange and cross-language conformance remain separate contracts.
+**Historical status at preparation:** proposal ready for owner decision. Superseded by the owner approval recorded immediately below; RUN-D1 through RUN-D8 are approved and implementation is authorised on `v3.0.3-runtime-lifecycle-decision`. The runtime-owned state machine, detached snapshots, per-run mutation guard, and lifecycle surface for all five adapters are now committed. Process-DES quiescence, cleanup and thread-affinity handling are included. Full CI verification has since passed on the implementation branch. RNG policy, checkpoint/restore, live scheduler switching, state editing, CLI/interchange and cross-language conformance remain separate contracts.
 
 ### Runtime lifecycle owner approval — 26 December 2026
 
