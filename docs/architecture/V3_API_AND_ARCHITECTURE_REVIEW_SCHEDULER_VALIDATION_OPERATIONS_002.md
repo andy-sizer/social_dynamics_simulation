@@ -624,3 +624,8 @@ After the branch-filter changes, GitHub Actions reported successful push-trigger
 The affiliation-scenario workflow is pull-request-triggered only, so it did not produce a push run in this verification. Its branch filter was updated and read back; it still requires a PR event or manual execution if one is later added. The separately expected SimPy workflow filename could not be fetched from the workflow directory and is not included in the 17-run verification.
 
 These are workflow execution results for the workflow-file commits on the review branch. They do not establish that every future PR path triggers every relevant workflow, nor do they prove that the entire V3 codebase is correct. The workflow runs were caused by changes to the workflow files themselves, and their focused test suites completed successfully.
+
+
+### Affiliation-scenario push verification — 26 December 2026
+
+The affiliation-scenario workflow now runs on both matching V3 branch pushes and pull requests. Push run 51916501747 completed successfully on the review branch. The workflow retains its focused 100% line/branch coverage check and compile step.
