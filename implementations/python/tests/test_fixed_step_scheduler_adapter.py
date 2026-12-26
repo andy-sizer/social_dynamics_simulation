@@ -189,7 +189,6 @@ def test_default_registry_registers_fixed_step_as_default():
     assert registry.available_schedulers()[0].is_default is True
 
 
-
 class CounterStateCodec:
     component_id = "counter"
     schema_version = "counter-v1"
