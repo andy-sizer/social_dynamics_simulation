@@ -195,7 +195,9 @@ def mesa_hybrid_to_fixed_step(source_state: Mapping[str, object]) -> dict[str, o
             "Mesa event scheduling history is unsupported"
         )
     if _integer(state["next_sequence"], "Mesa next_sequence") != count * (tick + 1):
-        raise SchedulerPairTranslationError("Mesa event scheduling history is unsupported")
+        raise SchedulerPairTranslationError(
+            "Mesa event scheduling history is unsupported"
+        )
 
     processes = []
     seen_ids: set[int] = set()
@@ -356,7 +358,10 @@ def mesa_event_only_to_mason(
         "processes",
         "events",
     }
-    if set(state) != required or state["schema_version"] != PortableHybridABM.STATE_SCHEMA_VERSION:
+    if (
+        set(state) != required
+        or state["schema_version"] != PortableHybridABM.STATE_SCHEMA_VERSION
+    ):
         raise SchedulerPairTranslationError("Mesa state schema or fields invalid")
     raw_processes = state["processes"]
     if not isinstance(raw_processes, list):
