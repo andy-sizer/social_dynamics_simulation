@@ -4,12 +4,12 @@ from dataclasses import dataclass
 
 import pytest
 
+from checkpointing import StateCodecRegistry
 from fixed_step_scheduler_adapter import (
     FixedStepSchedulerBackend,
     build_default_scheduler_registry,
     build_fixed_step_registration,
 )
-from checkpointing import StateCodecRegistry
 from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
 
 
