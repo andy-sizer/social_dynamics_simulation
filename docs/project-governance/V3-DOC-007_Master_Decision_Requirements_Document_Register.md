@@ -932,3 +932,7 @@ Timed individual additions now emit `INDIVIDUAL_ADDED`, with a mandatory tick wh
 ### Latest scheduler/history verification record
 
 Added bidirectional 30-example Hypothesis trace-equivalence tests for the restricted fixed-step↔Mesa fixture and a runtime test for model-history producer continuity across a generic scheduler switch. Timed individual additions are recorded when a GroupRegistry is history-bound. Python CI `52008348505` passed 1,012 tests with 100.00% line/branch coverage and successful compilation; Python Code Quality `52008348543` passed; V3 Prototype CI `52008314146` passed 49 focused tests, compilation, deterministic probe and 100% coverage. No production scheduler pair is enabled; all 20 remain NOT_ASSESSED.
+
+### Restricted scheduler-pair translator record
+
+Added strict source translators and bidirectional 30-example Hypothesis trace tests for fixed-step↔Mesa unit-step/event-free process continuation and MASON↔Mesa one-off event-only queue continuation. Same-time ordering and cancellation/rescheduling are tested; recurring events/processes and non-portable callback payloads are rejected. Production transfer profiles remain disabled because scheduler-specific event handles lack a portable rebinding contract and production callback/process equivalence is not established. All 20 production directed pairs remain NOT_ASSESSED. Python CI `52009462946` passed 1,023 tests, compilation and 100.00% line/branch coverage; Python Code Quality `52009462958` passed Ruff.
