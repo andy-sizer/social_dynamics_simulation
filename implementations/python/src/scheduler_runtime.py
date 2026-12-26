@@ -19,7 +19,10 @@ from checkpointing import CheckpointEnvelope, StateCodecRegistry
 from run_history import RunHistory, RunHistoryError
 from run_history_store import AtomicRunHistoryStore
 from run_rng import RNGDescriptor, RunRandomStreams
-from scheduler_switch_compatibility import SwitchCompatibilityMatrix
+from scheduler_switch_compatibility import (
+    CompatibilityMatrixError,
+    SwitchCompatibilityMatrix,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -925,6 +928,10 @@ class SchedulerRuntime:
                             "pair evidence exists but the runtime two-phase transfer "
                             "path is not implemented"
                         )
+                except CompatibilityMatrixError:
+                    outcome = "not_assessed"
+                    reason_code = RuntimeErrorCode.SWITCH_NOT_ASSESSED
+                    diagnostic = "scheduler pair is outside the assessed scheduler matrix"
                 except KeyError:
                     outcome = "rejected"
                     reason_code = RuntimeErrorCode.INVALID_TARGET
