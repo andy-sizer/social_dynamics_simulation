@@ -374,7 +374,7 @@ def test_two_phase_switch_preserves_run_history_model_rng_and_checkpoint_restore
         model_state_factory=clone_population,
     )
 
-    assert result.outcome == "switched"
+    assert result.outcome == "switched", result.diagnostic
     assert result.resulting_scheduler_id == "mason_event"
     assert source_instances[0].closed is True
     assert target_instances[0].closed is False
