@@ -422,3 +422,9 @@ Following the merge of PR #68, the next contract-first work item is the basic V3
 The package is on branch `v3.0.3-runtime-lifecycle-decision`, created from `v3.0.3` at baseline `9bca547ccdba175aa9cebc730b8e03b7108696cb`. It proposes eight decisions covering lifecycle states/transitions, create/start/advance separation, immutable snapshots, per-run concurrency, cleanup, failure semantics, completion versus quiescence, and synchronous explicit advancement.
 
 **Status:** proposal ready for owner decision; all RUN-D1 through RUN-D8 remain pending. No runtime source or tests were changed, no implementation is authorised by this packet, no PR has been opened, and no merge has been performed. RNG policy, checkpoint/restore, live scheduler switching, state editing, CLI/interchange and cross-language conformance remain separate contracts.
+
+### Runtime lifecycle owner approval — 26 December 2026
+
+The project owner explicitly accepted all eight recommendations in [V3.0.3 Runtime Lifecycle — Owner Decision Document 001](../architecture/V3_0_3_RUNTIME_LIFECYCLE_OWNER_DECISION_001.md): RUN-D1 through RUN-D8 are approved without amendment. This authorises implementation of the lifecycle contract within its stated scope and exclusions on branch `v3.0.3-runtime-lifecycle-decision`.
+
+The approved policy includes six lifecycle states, distinct create/start/advance operations, immutable detached snapshots, per-run reject-while-busy concurrency (`RUN_BUSY`), explicit cleanup, terminal failure semantics without an unsupported rollback promise, completion/quiescence distinction, and synchronous explicit advancement. Checkpoint/restore, live scheduler switching, RNG policy, state editing, CLI/interchange and cross-language conformance remain separate work and are not approved by this decision.
