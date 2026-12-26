@@ -466,3 +466,8 @@ The initial pure-Python implementation is committed on `v3.0.3-rng-01-owner-deci
 - `implementations/python/tests/fixtures/v3_rng_vectors_v1.json` — reference and project vectors.
 
 **Verification:** GitHub Actions pending. Runtime/model injection, run-manifest integration and performance benchmarking remain follow-on implementation tasks. No V2 changes; no full simulation checkpoint/restore or live scheduler switching is included.
+
+
+### RNG-01 verification checkpoint — 26 December 2026
+
+Latest head `1371c87239ff6c7ca2769cbc09b97eadcb973e05`: Ruff run `51949611746` passed; Python CI run `51949611773` remained in progress. The preceding head passed 814 tests and compileall, with 100% coverage only for configured V2 targets. The latest pending run includes duplicate-JSON-key rejection coverage. PR #70 remains draft and unmerged.
