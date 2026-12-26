@@ -318,3 +318,33 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
             raise RunHistoryError(f"duplicate JSON key: {key}")
         result[key] = value
     return result
+
+
+
+class RunHistoryRecorder:
+    """Run-scoped model-facing recorder for events and observations.
+
+    The scheduler runtime supplies this facade in RunContext. Model/event
+    producers call it synchronously while the runtime owns the run's mutation
+    gate; the runtime persists the accumulated history after each completed
+    advancement.
+    """
+
+    def __init__(self, history: RunHistory) -> None:
+        if not isinstance(history, RunHistory):
+            raise TypeError("history must be a RunHistory")
+        self._history = history
+
+    @property
+    def run_id(self) -> str:
+        return self._history.run_id
+
+    def record_model_event(
+        self, tick: int, event_type: str, data: dict[str, Any]
+    ) -> None:
+        self._history.record_model_event(tick, event_type, data)
+
+    def record_observation(
+        self, tick: int, observation_type: str, data: dict[str, Any]
+    ) -> None:
+        self._history.record_observation(tick, observation_type, data)
