@@ -116,7 +116,8 @@ class RecurrentAssociationPolicy:
         candidate = eligible and rate is not None and rate >= self.candidate_threshold
         if evidence.observation_count == 0:
             rationale = (
-                "No observed association evidence; missing data are not negative evidence."
+                "No observed association evidence; missing data are not "
+                "negative evidence."
             )
         elif candidate:
             rationale = (
