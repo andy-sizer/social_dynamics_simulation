@@ -169,7 +169,7 @@ class EngineHybrid:
             raise RuntimeError("engine cannot continue after process or event failure")
         self._started = True
         self._running = True
-        event_count = 0
+        actions_executed = 0
         try:
             while self._now < until_time:
                 next_event_time = self._queue[0][0] if self._queue else until_time
@@ -183,6 +183,7 @@ class EngineHybrid:
                     try:
                         for _, process in self._processes:
                             process.advance(context)
+                        actions_executed += len(self._processes)
                     except Exception:
                         self._failed = True
                         raise
@@ -205,7 +206,7 @@ class EngineHybrid:
                     except Exception:
                         self._failed = True
                         raise
-                    event_count += 1
+                    actions_executed += 1
                     current = self._events.get(event_id)
                     if current is not None and current.generation == generation:
                         del self._events[event_id]
@@ -223,6 +224,7 @@ class EngineHybrid:
                 try:
                     for _, process in self._processes:
                         process.advance(context)
+                    actions_executed += len(self._processes)
                 except Exception:
                     self._failed = True
                     raise
@@ -241,12 +243,12 @@ class EngineHybrid:
                 except Exception:
                     self._failed = True
                     raise
-                event_count += 1
+                actions_executed += 1
                 current = self._events.get(event_id)
                 if current is not None and current.generation == generation:
                     del self._events[event_id]
             self._now = until_time
-            return event_count
+            return actions_executed
         finally:
             self._running = False
 
