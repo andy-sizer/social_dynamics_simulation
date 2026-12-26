@@ -168,7 +168,11 @@ class HybridABM:
                     self._processes, key=lambda item: (item[0], item[1])
                 ):
                     self._push(self._now, stage, "process", process_id, 0)
-            while self._queue and (self._queue[0][0] <= until_time if inclusive else self._queue[0][0] < until_time):
+            while self._queue and (
+                self._queue[0][0] <= until_time
+                if inclusive
+                else self._queue[0][0] < until_time
+            ):
                 time, _, _, kind, item_id, generation = heapq.heappop(self._queue)
                 self._now = time
                 try:
