@@ -163,7 +163,5 @@ def build_mason_scheduler_registry(
     if not isinstance(default_scheduler_id, str) or not default_scheduler_id.strip():
         raise ValueError("default_scheduler_id must be a non-empty string")
     registry = SchedulerRegistry(default_scheduler_id=default_scheduler_id)
-    registry.register(
-        build_mason_event_registration(event_provider, callback_resolver)
-    )
+    registry.register(build_mason_event_registration(event_provider, callback_resolver))
     return registry
