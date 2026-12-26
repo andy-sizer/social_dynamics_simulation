@@ -403,3 +403,9 @@ This is explicit opt-in, not automatic discovery. A scheduler process provider/m
 ## 16.16 History producer continuity across a scheduler segment boundary
 
 Added timed individual-registration history. `GroupRegistry.add_individual(..., tick=...)` emits `INDIVIDUAL_ADDED`; if a run recorder is attached, omitting the tick is rejected. Added a runtime-level test in which both source and target backend initializers bind their group registries through their own `RunContext`. The test records a model event before switching and another after switching, then checks both events appear in the same logical-run history in order. This tests recorder hand-off across a successful two-phase switch with the generic test adapters; it does not establish a production scheduler pair's semantic compatibility. CI is pending.
+
+## 16.17 Latest verification — property tests and model-history segment continuity
+
+Two Hypothesis property tests now generate 30 examples each across process counts, stage assignments (including same-stage ordering), switch ticks and final horizons. For the restricted event-free, unit-step fixed-step↔Mesa fixture, both directions compare combined pre-/post-switch per-process traces with uninterrupted execution. A runtime integration test also proves that explicitly bound GroupRegistry producers can append model events on both sides of a generic successful two-phase switch into one continuous run history. Timed individual additions are recorded as `INDIVIDUAL_ADDED`; recorder-bound registries require a tick.
+
+Python CI `52008348505` passed **1,012 tests**, compilation, 100.00% line and branch coverage. Python Code Quality `52008348543` passed Ruff. V3 Python Prototype CI `52008314146` passed **49 tests**, compilation, deterministic example probe and its 100% coverage gate. These tests validate bounded fixtures and recorder hand-off, not production cross-scheduler compatibility. All 20 production directed pairs remain NOT_ASSESSED.
