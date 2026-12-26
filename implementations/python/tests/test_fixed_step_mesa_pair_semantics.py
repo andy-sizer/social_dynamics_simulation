@@ -222,6 +222,12 @@ def test_mesa_to_fixed_rejects_non_unit_step_size():
 
 
 def test_mesa_to_fixed_rejects_pending_events():
-    source = PortableHybridABM(step_size=1, callback_registry=CallbackRegistry())
+    registry = CallbackRegistry()
+    registry.register("noop", "noop-v1", lambda _payload: lambda *_args: None)
+    source = PortableHybridABM(step_size=1, callback_registry=registry)
     source.register(DualStepProcess("process", stage=0))
-    source.schedule_registered_at(5, "never.registered")
+    source.schedule_registered_at(5, "noop")
+    source.run_before(1)
+
+    with pytest.raises(ValueError, match="pending events"):
+        mesa_to_fixed_state(source.export_state())
