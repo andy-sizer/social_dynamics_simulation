@@ -69,12 +69,13 @@ def test_event_inside_integration_interval_observes_different_process_state():
     engine_observations = []
     mesa.register(mesa_process)
     engine.register(engine_process)
-    mesa.schedule_at(2, lambda _handle, time: mesa_observations.append(
-        (time, mesa_process.value)
-    ))
-    engine.schedule_at(2, lambda _handle, time: engine_observations.append(
-        (time, engine_process.value)
-    ))
+    mesa.schedule_at(
+        2, lambda _handle, time: mesa_observations.append((time, mesa_process.value))
+    )
+    engine.schedule_at(
+        2,
+        lambda _handle, time: engine_observations.append((time, engine_process.value)),
+    )
 
     mesa.run_before(4)
     engine.run_before(4)
@@ -93,12 +94,13 @@ def test_event_at_integration_boundary_has_different_process_visibility():
     engine_observations = []
     mesa.register(mesa_process)
     engine.register(engine_process)
-    mesa.schedule_at(4, lambda _handle, time: mesa_observations.append(
-        (time, mesa_process.value)
-    ))
-    engine.schedule_at(4, lambda _handle, time: engine_observations.append(
-        (time, engine_process.value)
-    ))
+    mesa.schedule_at(
+        4, lambda _handle, time: mesa_observations.append((time, mesa_process.value))
+    )
+    engine.schedule_at(
+        4,
+        lambda _handle, time: engine_observations.append((time, engine_process.value)),
+    )
 
     mesa.run_before(5)
     engine.run_before(5)
