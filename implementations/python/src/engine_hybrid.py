@@ -383,7 +383,7 @@ class EngineHybrid:
                 "instance_id",
                 "callback_id",
                 "state_schema_version",
-                "state"
+                "state",
             }:
                 raise ValueError("engine callback checkpoint fields are invalid")
             callback_id = record["callback_id"]
@@ -461,7 +461,7 @@ class EngineHybrid:
                 "priority",
                 "sequence",
                 "event_id",
-                "generation"
+                "generation",
             }:
                 raise ValueError("engine event queue checkpoint fields are invalid")
             time = record["time"]
