@@ -32,7 +32,13 @@ def payload(checkpoint_id=None):
             "state_schema_version": "test-model-state-v1",
             "state": {"population": 12},
         },
-        "config": {"scheduler_id": "fixed_step", "options": {}},
+        "config": {
+            "scheduler_id": "fixed_step",
+            "options": {},
+            "rng_seed": "123",
+            "rng_seed_source": "caller",
+            "source_config_fingerprint": None,
+        },
         "manifest": {"run_id": "run-123", "rng": {"algorithm_id": "philox4x64"}},
         "rng_snapshot": {"schema_version": "sds-rng-snapshot-v1", "streams": []},
         "producer_cursors": {},
@@ -131,7 +137,6 @@ def test_store_rejects_mismatched_storage_key(tmp_path):
 def test_truncated_checkpoint_is_rejected(tmp_path):
     source = payload()
     store = LocalFileCheckpointStore(tmp_path)
-    store.directory.mkdir()
     (store.directory / f"{source['checkpoint_id']}.sdsckpt").write_bytes(b'{"partial"')
     with pytest.raises(CheckpointError):
         store.read(source["checkpoint_id"])
