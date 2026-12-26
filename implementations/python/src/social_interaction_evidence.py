@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from run_history import RunHistoryRecorder
+
 INTERACTION_TYPES = (
     "cooperation",
     "care",
@@ -49,9 +51,18 @@ class InteractionCount:
 class SocialInteractionEvidence:
     """Append-only ledger of observation windows and typed directed events."""
 
-    def __init__(self) -> None:
+    def __init__(self, history_recorder: RunHistoryRecorder | None = None) -> None:
+        if history_recorder is not None and not isinstance(history_recorder, RunHistoryRecorder):
+            raise TypeError("history_recorder must be a RunHistoryRecorder or None")
+        self._history_recorder = history_recorder
         self._windows: list[ObservationWindow] = []
         self._events: list[InteractionEvent] = []
+
+    def bind_history_recorder(self, recorder: RunHistoryRecorder | None) -> None:
+        """Attach or detach this ledger from a run-scoped history recorder."""
+        if recorder is not None and not isinstance(recorder, RunHistoryRecorder):
+            raise TypeError("recorder must be a RunHistoryRecorder or None")
+        self._history_recorder = recorder
 
     @staticmethod
     def _validate_id(value: str, label: str) -> None:
@@ -85,6 +96,12 @@ class SocialInteractionEvidence:
         if any(item.pair == pair and item.tick == tick for item in self._windows):
             raise ValueError("duplicate observation window for dyad and tick")
         item = ObservationWindow(pair, tick, complete)
+        if self._history_recorder is not None:
+            self._history_recorder.record_observation(
+                tick,
+                "interaction_observation_window",
+                {"pair": list(pair), "complete": complete},
+            )
         self._windows.append(item)
         return item
 
@@ -116,6 +133,17 @@ class SocialInteractionEvidence:
         event = InteractionEvent(
             len(self._events) + 1, actor_id, target_id, tick, interaction_type
         )
+        if self._history_recorder is not None:
+            self._history_recorder.record_observation(
+                tick,
+                "typed_social_interaction",
+                {
+                    "event_id": event.event_id,
+                    "actor_id": actor_id,
+                    "target_id": target_id,
+                    "interaction_type": interaction_type,
+                },
+            )
         self._events.append(event)
         return event
 
