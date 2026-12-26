@@ -820,3 +820,32 @@ The approved checkpoint/restore implementation sequence has now reached the SimP
 - SimPy: portable logical-process factory mode supports process/event continuation; legacy generator mode remains unsupported.
 
 All five schedulers remain supported alternatives. Restore continues with the same scheduler. No scheduler ranking, default change or live switching has been introduced. The development branch remains unmerged and no PR has been opened.
+
+
+## 16. Live scheduler switching — architectural requirement and proposed contract (27 December 2026)
+
+### Confirmed architectural requirement
+
+The project requirement is that all five scheduler prototypes remain supported alternatives, users can select a scheduler when creating a run, and users can switch the scheduler of an active run. Scheduler selection is per run; the architecture must not select a winner or silently change the configured default. This records the architectural requirement only; it does not approve the detailed API, transfer protocol, pair compatibility, or implementation.
+
+**Status:** CONFIRMED — ARCHITECTURAL REQUIREMENT; detailed contract and implementation pending.  
+**Affected documents:** scheduler runtime architecture; adapter contracts; transfer schema; pairwise compatibility matrix; API and conformance tests; V3-DOC-007.
+
+### Proposed owner decision packet
+
+- **Document ID:** V3-SWITCH-001
+- **Title:** V3.0.3 Live Scheduler Switching — Owner Decision Packet 001
+- **Location:** `docs/architecture/V3_LIVE_SCHEDULER_SWITCH_OWNER_DECISION_PACKET_001.md`
+- **Branch:** `v3.0.3-live-scheduler-switch-contract`
+- **Status:** PROPOSED — owner decision required; no switching implementation authorised.
+- **Purpose:** Define runtime-owned switching API, safe-point semantics, versioned transfer envelope, RNG/model-state continuity, directed 20-pair capability matrix, two-phase atomic transfer, failure semantics, acceptance tests and implementation tasks.
+- **Dependencies:** merged runtime lifecycle (PR #69), RNG-01 (PR #70), and portable same-scheduler checkpoint/restore (PR #72).
+- **Boundary:** same-scheduler checkpoint/restore does not imply cross-scheduler transfer. No source/target pair is declared supported by this proposal.
+
+### Owner decisions outstanding
+
+SW-D1 through SW-D11 in V3-SWITCH-001 remain PENDING. They cover API shape, safe-point and concurrency rules, model/RNG continuity, transfer format, directed capability mapping, exact semantic fidelity, two-phase commit/rollback, lifecycle-state handling, SimPy generator limits, audit/diagnostics, and gated implementation. No code changes are authorised until the owner approves the relevant decisions.
+
+### Checkpoint/restore integration status correction
+
+PR #72 was merged by the project owner into `v3.0.3` at `59e29b78ef3a7957cebfa6e0a9812f78bf050aee`; its feature branch was deleted. The portable continuation implementation supports same-scheduler restore conditionally across all five scheduler paths. This does not enable live switching. The next decision gate is V3-SWITCH-001.
