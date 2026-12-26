@@ -436,3 +436,8 @@ The project owner explicitly accepted all five recommendations in [V3 RNG-01 —
 The approved normative generator is Philox4x64-10 with a 128-bit per-run root seed and derivation schema `v1`. Stable named streams use canonical semantic labels and explicit unsigned 64-bit index paths; stream identity excludes scheduler and worker ordering. Caller-supplied seeds are mandatory by default; OS entropy is permitted only through explicit selection and must be recorded before the first draw. Immutable versioned RNG snapshots and language-neutral exact vectors are required. These decisions do not approve full simulation checkpoint/restore or live scheduler switching.
 
 The first pure-Python implementation slice is present in `implementations/python/src/run_rng.py`, with focused tests and versioned vectors in `implementations/python/tests/test_run_rng.py` and `implementations/python/tests/fixtures/v3_rng_vectors_v1.json`. GitHub Actions verification is pending. Runtime/model injection, run-manifest integration and performance benchmarking remain subsequent implementation tasks. V2 source and behaviour remain unchanged.
+
+
+### RNG-01 verification checkpoint — 26 December 2026
+
+Latest RNG implementation/test head: `1371c87239ff6c7ca2769cbc09b97eadcb973e05`. Ruff run `51949611746` passed. Python CI run `51949611773` was still in progress at this checkpoint. The preceding head `d645911bbf7ff80a2084e0b6d32326edc13fe157` passed Python CI run `51949476021` with 814 tests, compileall and 100.00% line/branch coverage for the configured V2 targets only. The latest pending run includes an additional duplicate-JSON-key rejection test. Do not claim the latest head verified until that run concludes.
