@@ -16,6 +16,13 @@ class RecordingProcess:
     def step(self, context: StepContext) -> None:
         self.calls.append((self.name, context.tick))
 
+    def export_state(self):
+        return {}
+
+    def import_state(self, state):
+        if state != {}:
+            raise ValueError("recording process state must be empty")
+
 
 def test_processes_run_once_per_tick_in_stage_then_registration_order():
     calls: list[tuple[str, int]] = []
@@ -103,6 +110,13 @@ def test_process_failure_marks_scheduler_failed_and_prevents_replay():
         def step(self, context: StepContext) -> None:
             raise LookupError("process failed")
 
+        def export_state(self):
+            return {}
+
+        def import_state(self, state):
+            if state != {}:
+                raise ValueError("failing process state must be empty")
+
     scheduler = FixedStepABM()
     scheduler.register(FailingProcess())
 
@@ -113,3 +127,53 @@ def test_process_failure_marks_scheduler_failed_and_prevents_replay():
     assert scheduler.tick == 0
     with pytest.raises(RuntimeError, match="after a process failure"):
         scheduler.run(1)
+
+
+
+def test_export_requires_explicit_process_state_contract():
+    class ProcessWithoutCodec:
+        name = "no-codec"
+        stage = 0
+
+        def step(self, context):
+            return None
+
+    scheduler = FixedStepABM()
+    scheduler.register(ProcessWithoutCodec())
+    scheduler.run(1)
+
+    with pytest.raises(RuntimeError, match="lacks explicit state export/import"):
+        scheduler.export_state()
+
+
+def test_export_import_roundtrip_preserves_process_owned_state():
+    class StatefulProcess:
+        name = "stateful"
+        stage = 0
+
+        def __init__(self):
+            self.calls = 0
+
+        def step(self, context):
+            self.calls += 1
+
+        def export_state(self):
+            return {"calls": self.calls}
+
+        def import_state(self, state):
+            self.calls = state["calls"]
+
+    first_process = StatefulProcess()
+    first = FixedStepABM()
+    first.register(first_process)
+    first.run(3)
+    saved = first.export_state()
+
+    restored_process = StatefulProcess()
+    restored = FixedStepABM()
+    restored.register(restored_process)
+    restored.import_state(saved)
+    restored.run(2)
+
+    assert restored.tick == 5
+    assert restored_process.calls == 5
