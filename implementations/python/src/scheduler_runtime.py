@@ -278,7 +278,8 @@ class SchedulerRuntime:
             )
 
     def start_run(self, run_id: str) -> RunSnapshot:
-        record = self._record(run_id); self._begin_mutation(record)
+        record = self._record(run_id)
+        self._begin_mutation(record)
         try:
             self._require_state(record, {"created"}, "start")
             record.state = "running"
@@ -357,7 +358,7 @@ class SchedulerRuntime:
             except Exception as exc:
                 record.state = "failed"
                 record.failure_summary = f"cleanup: {type(exc).__name__}: {exc}"
-                snap = self._publish(record)
+                self._publish(record)
                 raise RuntimeLifecycleError(RuntimeErrorCode.CLEANUP_FAILED, record.failure_summary) from exc
             record.state = "stopped"
             return self._publish(record)
