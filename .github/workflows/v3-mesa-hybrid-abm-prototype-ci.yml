@@ -8,6 +8,8 @@ on:
       - "implementations/python/tests/test_hybrid_abm.py"
       - "implementations/python/src/mesa_hybrid_scheduler_adapter.py"
       - "implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py"
+      - "implementations/python/src/callback_registry.py"
+      - "implementations/python/src/portable_hybrid_abm.py"
       - ".github/workflows/v3-mesa-hybrid-abm-prototype-ci.yml"
   push:
     branches: ["main", "v3.*", "v3/**"]
@@ -35,13 +37,13 @@ jobs:
         run: python -m pip install pytest ruff==0.14.10
       - name: Lint and check formatting
         run: |
-          ruff check implementations/python/src/hybrid_abm.py implementations/python/tests/test_hybrid_abm.py implementations/python/src/mesa_hybrid_scheduler_adapter.py implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py
-          ruff format --check implementations/python/src/hybrid_abm.py implementations/python/tests/test_hybrid_abm.py implementations/python/src/mesa_hybrid_scheduler_adapter.py implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py
+          ruff check implementations/python/src/hybrid_abm.py implementations/python/tests/test_hybrid_abm.py implementations/python/src/mesa_hybrid_scheduler_adapter.py implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py implementations/python/src/callback_registry.py implementations/python/src/portable_hybrid_abm.py
+          ruff format --check implementations/python/src/hybrid_abm.py implementations/python/tests/test_hybrid_abm.py implementations/python/src/mesa_hybrid_scheduler_adapter.py implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py implementations/python/src/callback_registry.py implementations/python/src/portable_hybrid_abm.py
       - name: Run hybrid ABM and runtime adapter contract tests
         env:
           PYTHONPATH: implementations/python/src
         run: python -m pytest -q implementations/python/tests/test_hybrid_abm.py implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py
       - name: Compile source and tests
         run: |
-          python -m compileall -q implementations/python/src/hybrid_abm.py implementations/python/src/mesa_hybrid_scheduler_adapter.py
+          python -m compileall -q implementations/python/src/hybrid_abm.py implementations/python/src/mesa_hybrid_scheduler_adapter.py implementations/python/src/portable_hybrid_abm.py
           python -m compileall -q implementations/python/tests/test_hybrid_abm.py implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py

@@ -95,6 +95,7 @@ jobs:
             "implementations/python/src/run_rng.py"
             "implementations/python/src/callback_registry.py"
             "implementations/python/src/portable_mason_scheduler.py"
+            "implementations/python/src/portable_hybrid_abm.py"
             "implementations/python/tests/test_run_rng.py"
             "implementations/python/tests/test_callback_registry.py"
             "implementations/python/tests/test_portable_mason_scheduler.py"
