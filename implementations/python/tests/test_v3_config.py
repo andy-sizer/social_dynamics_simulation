@@ -1,6 +1,7 @@
 """Tests for the initial versioned V3 configuration schema and parser."""
 
 import json
+from dataclasses import FrozenInstanceError
 
 import pytest
 
@@ -254,3 +255,20 @@ def test_validation_report_detaches_mutable_issue_sequences():
     assert isinstance(report.issues, tuple)
     with pytest.raises(TypeError):
         ValidationReport([object()])
+
+
+
+def test_parsed_configuration_is_detached_and_deeply_immutable():
+    raw = valid_raw_config()
+    raw["runtime"]["scheduler_id"] = "fixed_step"
+    config = parse_v3_config(raw)
+
+    raw["runtime"]["scheduler_id"] = "mesa_hybrid_abm"
+    raw["model"]["parameters"]["later_field"] = 10
+
+    assert config.runtime.scheduler_id == "fixed_step"
+    assert dict(config.model.parameters) == {}
+    with pytest.raises(TypeError):
+        config.model.parameters["later_field"] = 10
+    with pytest.raises(FrozenInstanceError):
+        config.runtime.scheduler_id = "engine_hybrid"
