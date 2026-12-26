@@ -928,3 +928,7 @@ The fixed-step and Mesa hybrid scheduler contracts share point activations, inte
 ### Run-history producer continuity update
 
 Timed individual additions now emit `INDIVIDUAL_ADDED`, with a mandatory tick whenever the group registry is history-bound. A runtime test verifies a bound producer records events before and after a generic scheduler switch into one continuous run history. Binding remains an explicit responsibility of each backend/model provider. Latest CI pending.
+
+### Latest scheduler/history verification record
+
+Added bidirectional 30-example Hypothesis trace-equivalence tests for the restricted fixed-step↔Mesa fixture and a runtime test for model-history producer continuity across a generic scheduler switch. Timed individual additions are recorded when a GroupRegistry is history-bound. Python CI `52008348505` passed 1,012 tests with 100.00% line/branch coverage and successful compilation; Python Code Quality `52008348543` passed; V3 Prototype CI `52008314146` passed 49 focused tests, compilation, deterministic probe and 100% coverage. No production scheduler pair is enabled; all 20 remain NOT_ASSESSED.
