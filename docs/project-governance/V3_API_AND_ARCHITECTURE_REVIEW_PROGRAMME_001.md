@@ -447,3 +447,12 @@ GitHub confirms PR #69 was merged into `v3.0.3` by the project owner on 26 Decem
 ## RNG-01 owner-decision packet prepared — 26 December 2026
 
 The next foundational review item is RNG-01. The proposal [V3 RNG-01 — Run-Owned Deterministic Random Streams: Owner Decision Packet 001](../architecture/V3_RNG_01_OWNER_DECISION_PACKET_001.md) is prepared on `v3.0.3-rng-01-owner-decision`, based on the merged `v3.0.3` baseline. It compares Philox4x64-10, Philox4x32-10, Threefry and PCG64DXSM, and presents recommendations for RNG-D1 through RNG-D5. Status is **ready for owner decision; not approved; no implementation authorised**. Checkpoint/restore and live scheduler switching remain separate future contracts.
+
+
+## RNG-01 owner approval and implementation — 26 December 2026
+
+The project owner explicitly accepted all five recommendations in [V3 RNG-01 — Run-Owned Deterministic Random Streams: Owner Decision Packet 001](../architecture/V3_RNG_01_OWNER_DECISION_PACKET_001.md), without amendment. RNG-D1 through RNG-D5 are approved: per-run ownership/injection; deterministic named streams; Philox4x64-10 with derivation schema v1; immutable versioned snapshots and language-neutral vectors; and mandatory caller-supplied 128-bit seed by default with explicitly requested, recorded OS entropy mode.
+
+The first implementation slice is committed on `v3.0.3-rng-01-owner-decision`: `run_rng.py`, `test_run_rng.py` and `v3_rng_vectors_v1.json`. It implements the pure-Python bit generator, path derivation, raw 64-bit stream access, seed provenance, snapshot serialization and restore validation. Focused tests cover the Random123 known-answer vector, project vectors, stream isolation, snapshot continuation, invalid inputs, entropy provenance and counter exhaustion.
+
+**Status:** implementation slice committed; GitHub Actions verification pending. The current slice does not yet wire the RNG into runtime/model stochastic call sites or the run manifest. Those are follow-on tasks. V2 remains unchanged; full simulation checkpoint/restore and live scheduler switching remain separate.
