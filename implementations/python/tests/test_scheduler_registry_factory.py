@@ -119,9 +119,8 @@ def test_all_five_scheduler_adapters_receive_same_run_owned_rng_stream():
 
     def capture(name):
         def provider(run_context, scheduler):
-            observed[name] = run_context.rng.stream(
-                "scheduler_parity", 5
-            ).next_uint64()
+            observed[name] = run_context.rng.stream("scheduler_parity", 5).next_uint64()
+
         return provider
 
     def fixed_provider(run_context):
