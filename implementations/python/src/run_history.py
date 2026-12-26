@@ -238,10 +238,7 @@ class RunHistory:
                 or item["run_id"] != result.run_id
             ):
                 raise RunHistoryError("history sequence or run identity mismatch")
-            if (
-                not isinstance(item["kind"], str)
-                or item["kind"] not in _ALLOWED_KINDS
-            ):
+            if not isinstance(item["kind"], str) or item["kind"] not in _ALLOWED_KINDS:
                 raise RunHistoryError("unknown history record kind")
             payload = item["payload"]
             if not isinstance(payload, dict):
