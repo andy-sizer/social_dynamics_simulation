@@ -258,3 +258,20 @@ def test_close_can_retry_generator_that_temporarily_refuses_closure():
     assert process.alive
     env.close()
     assert not process.alive
+
+
+def test_close_releases_process_generators_in_reverse_creation_order():
+    env = Environment()
+    closed = []
+
+    def worker(name):
+        try:
+            yield env.event()
+        finally:
+            closed.append(name)
+
+    env.process(worker("first"))
+    env.process(worker("second"))
+    env.run_before(1)
+    env.close()
+    assert closed == ["second", "first"]
