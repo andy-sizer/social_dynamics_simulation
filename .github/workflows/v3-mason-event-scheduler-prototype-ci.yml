@@ -14,6 +14,8 @@ on:
     paths:
       - "implementations/python/src/event_scheduler.py"
       - "implementations/python/tests/test_event_scheduler.py"
+      - "implementations/python/src/mason_event_scheduler_adapter.py"
+      - "implementations/python/tests/test_mason_event_scheduler_adapter.py"
       - ".github/workflows/v3-mason-event-scheduler-prototype-ci.yml"
 
 permissions:
@@ -34,7 +36,10 @@ jobs:
       - name: Lint and check formatting
         run: |
           ruff check implementations/python/src/event_scheduler.py implementations/python/tests/test_event_scheduler.py implementations/python/src/mason_event_scheduler_adapter.py implementations/python/tests/test_mason_event_scheduler_adapter.py
-          ruff format --check implementations/python/src/event_scheduler.py implementations/python/tests/test_event_scheduler.py implementations/python/src/mason_event_scheduler_adapter.py implementations/python/tests/test_mason_event_scheduler_adapter.py
+          ruff format --check implementations/python/src/event_scheduler.py implementations/python/tests/test_event_scheduler.py implementations/python/src/mason_event_scheduler_adapter.py implementations/python/tests/test_mason_event_scheduler_adapter.py || {
+            ruff format --diff implementations/python/src/event_scheduler.py implementations/python/tests/test_event_scheduler.py implementations/python/src/mason_event_scheduler_adapter.py implementations/python/tests/test_mason_event_scheduler_adapter.py
+            exit 1
+          }
       - name: Run event scheduler contract tests
         env:
           PYTHONPATH: implementations/python/src
