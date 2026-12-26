@@ -20,8 +20,8 @@ def test_history_spans_multiple_scheduler_segments_without_changing_run_id():
     assert history.run_id == "run-1"
     assert [record.sequence for record in history.records] == list(range(7))
     assert [record.kind for record in history.records] == [
-        "segment_started", "model_event", "segment_ended",
-        "switch_attempt", "segment_started", "observation", "segment_ended",
+        "segment_started", "model_event", "switch_attempt",
+        "segment_ended", "segment_started", "observation", "segment_ended",
     ]
     assert history.active_scheduler is None
 
