@@ -32,9 +32,7 @@ class PortableEngineHybrid(EngineHybrid):
         *,
         priority: int = 0,
     ) -> EventHandle:
-        raise TypeError(
-            "portable engine scheduling requires schedule_registered_at()"
-        )
+        raise TypeError("portable engine scheduling requires schedule_registered_at()")
 
     def schedule_registered_at(
         self,
@@ -225,7 +223,9 @@ class PortableEngineHybrid(EngineHybrid):
                 or raw["state_schema_version"] != schema_version
                 or not callable(importer)
             ):
-                raise ValueError("checkpoint process identity/order/schema does not match")
+                raise ValueError(
+                    "checkpoint process identity/order/schema does not match"
+                )
             staged_processes.append(
                 (
                     process,
