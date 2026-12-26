@@ -142,3 +142,7 @@ CI: Python Code Quality run `52006420024` passed (Ruff lint and formatting). Pyt
 ### Verification correction — latest test commit (27 December 2026)
 
 The first switched-trace CI attempt (`52006420079`) failed one test because the deliberately unsafe non-aligned counterexample still encountered a second alignment guard in the test-only translator. The fixture now bypasses both alignment guards only for the explicitly unsafe comparison, while a separate test asserts that the restricted path rejects the same non-aligned state. The latest code commit is `646e515e5629d5dff6f64f67a4da91aacb05f723`; Python Code Quality and Python CI runs `52006619738` and `52006619742` are queued/in progress. H0 CI run `52006567420` passed. No final test result is claimed yet.
+
+### Final verification — eight-test semantic suite (27 December 2026)
+
+Latest code commit `646e515e5629d5dff6f64f67a4da91aacb05f723` passed Python CI run `52006619742`: **991 tests passed**, compile step passed, and the existing V2.0.5 coverage gate reported **100.00% line and 100.00% branch coverage**. Python Code Quality run `52006619738` passed Ruff lint and formatting. The new eight-test Mesa/Engine semantic suite is included in this successful run. V3 Collective Action H0 CI run `52006730227` has passed formatting/lint and H0 API/property tests; its non-gating scale benchmark was still in progress at this update. These results validate the test suite and existing workflows; they do not establish production pair compatibility. Both Mesa/engine directions remain `NOT_ASSESSED`.
