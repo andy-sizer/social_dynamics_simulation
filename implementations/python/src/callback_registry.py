@@ -61,6 +61,7 @@ class CallbackRegistry:
         if not isinstance(payload, Mapping):
             raise CallbackRegistryError("callback payload must be a mapping")
         copied = dict(payload)
+
         def validate(value: object, path: str = "$") -> None:
             if isinstance(value, dict):
                 for key, child in value.items():
@@ -74,9 +75,13 @@ class CallbackRegistry:
                     validate(child, f"{path}[{index}]")
         validate(copied)
         try:
-            json.dumps(copied, sort_keys=True, separators=(",", ":"), allow_nan=False)
+            json.dumps(
+                copied, sort_keys=True, separators=(",", ":"), allow_nan=False
+            )
         except (TypeError, ValueError) as exc:
-            raise CallbackRegistryError(f"callback payload is not portable JSON: {exc}") from exc
+            raise CallbackRegistryError(
+                f"callback payload is not portable JSON: {exc}"
+            ) from exc
         return copied
 
     def bind(
