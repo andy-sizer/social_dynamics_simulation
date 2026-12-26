@@ -402,7 +402,7 @@ class HybridABM:
                 "instance_id",
                 "callback_id",
                 "state_schema_version",
-                "state"
+                "state",
             }:
                 raise ValueError("Mesa callback checkpoint fields are invalid")
             callback_id = record["callback_id"]
@@ -434,7 +434,11 @@ class HybridABM:
         restored_events: dict[int, _Event] = {}
         for record in event_records:
             if not isinstance(record, dict) or set(record) != {
-                "event_id", "time", "priority", "sequence", "generation",
+                "event_id",
+                "time",
+                "priority",
+                "sequence",
+                "generation",
                 "callback_instance_id",
             }:
                 raise ValueError("Mesa event checkpoint fields are invalid")
@@ -462,7 +466,11 @@ class HybridABM:
             ):
                 raise ValueError("Mesa event continuation record is invalid")
             restored_events[event_id] = _Event(
-                time, priority, event_sequence, generation, callbacks[callback_instance_id]
+                time,
+                priority,
+                event_sequence,
+                generation,
+                callbacks[callback_instance_id],
             )
         restored_queue = []
         seen_sequences: set[int] = set()
@@ -470,7 +478,12 @@ class HybridABM:
         event_queue_ids: set[int] = set()
         for record in queue_records:
             if not isinstance(record, dict) or set(record) != {
-                "kind", "time", "priority", "sequence", "item_id", "generation"
+                "kind",
+                "time",
+                "priority",
+                "sequence",
+                "item_id",
+                "generation",
             }:
                 raise ValueError("Mesa queue checkpoint fields are invalid")
             kind = record["kind"]
@@ -516,16 +529,22 @@ class HybridABM:
                     or event.sequence != item_sequence
                     or item_id in event_queue_ids
                 ):
-                    raise ValueError("Mesa event queue is inconsistent with event records")
+                    raise ValueError(
+                        "Mesa event queue is inconsistent with event records"
+                    )
                 event_queue_ids.add(item_id)
             seen_sequences.add(item_sequence)
             restored_queue.append(
                 (time, priority, item_sequence, kind, item_id, item_generation)
             )
         if process_queue_ids != {item[1] for item in self._processes}:
-            raise ValueError("Mesa checkpoint must contain one pending activation per process")
+            raise ValueError(
+                "Mesa checkpoint must contain one pending activation per process"
+            )
         if event_queue_ids != set(restored_events):
-            raise ValueError("Mesa checkpoint must contain one queue entry per pending event")
+            raise ValueError(
+                "Mesa checkpoint must contain one queue entry per pending event"
+            )
         if set(callbacks) != {
             record["callback_instance_id"] for record in event_records
         }:
