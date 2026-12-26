@@ -245,7 +245,6 @@ def test_parse_failure_raises_exception_with_complete_report():
     assert captured.value.report.issues[0].code == "FIELD_UNKNOWN"
 
 
-
 def test_validation_report_detaches_mutable_issue_sequences():
     issues = [ValidationIssue("FIELD_UNKNOWN", "extra", "unknown")]
     report = ValidationReport(issues)
