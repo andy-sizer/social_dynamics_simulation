@@ -981,3 +981,9 @@ Added `RunContext.bind_history_to(*producers)` and recorder support in four V3 l
 ### Run-history producer completeness — timed individual registration and segment continuity
 
 `GroupRegistry.add_individual` now accepts a tick and records `INDIVIDUAL_ADDED`; when history recording is bound, a tick is mandatory. A runtime test binds the group registry in source and target backend initialization, records events on each side of a generic successful switch, and verifies that the continuous run history retains both. This demonstrates explicit producer binding across a backend replacement, not automatic capture of every model producer or production pair compatibility. Latest CI pending.
+
+### Scheduler switching and run-history verification update (27 December 2026)
+
+The fixed-step↔Mesa test-only translator now has bidirectional Hypothesis trace-equivalence tests (30 examples per direction), varying process counts, stage assignments including same-stage ordering, switch ticks and final horizons. A runtime integration test confirms an explicitly bound GroupRegistry producer appends events before and after a generic two-phase scheduler switch into one continuous run history. Recorder-bound `GroupRegistry.add_individual` requires a tick and emits `INDIVIDUAL_ADDED`.
+
+Python CI `52008348505`: 1,012 tests passed, compilation passed, 100.00% line/branch coverage. Python Code Quality `52008348543`: passed. V3 Prototype CI `52008314146`: 49 focused tests passed, compilation and deterministic probe passed, 100% coverage. The pair translator remains test-only; all 20 production directed pairs remain NOT_ASSESSED.
