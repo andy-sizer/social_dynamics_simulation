@@ -6,6 +6,7 @@ from threading import Event, Thread
 import pytest
 
 from checkpointing import StateCodecRegistry
+from run_history import RunHistory
 from scheduler_runtime import (
     RunConfig,
     RuntimeErrorCode,
@@ -843,3 +844,50 @@ def test_restore_rejects_backend_missing_import_method_even_when_declared_suppor
     with pytest.raises(RuntimeLifecycleError) as error:
         restore_runtime.inspect_run(checkpoint.run_id)
     assert error.value.code == RuntimeErrorCode.UNKNOWN_RUN
+
+
+
+def test_checkpoint_restore_can_continue_complete_history_from_sidecar():
+    config = RunConfig(scheduler_id="checkpoint", rng_seed=987)
+    source_runtime = make_runtime(checkpoint_registration(CheckpointBackend()))
+    created = source_runtime.create_run(config)
+    source_runtime.record_model_event(
+        created.run_id, "population-change", {"delta": 3}
+    )
+    source_runtime.start_run(created.run_id)
+    source_runtime.advance_run(created.run_id, 5)
+    checkpoint = source_runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 12}},
+    )
+    history = RunHistory.from_json(source_runtime.run_history_json(created.run_id))
+
+    restore_runtime = make_runtime(checkpoint_registration(CheckpointBackend()))
+    restored = restore_runtime.restore_checkpoint(
+        checkpoint,
+        config=config,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_factory=lambda decoded: decoded["counter"],
+        run_history=history,
+    )
+    assert restored.run_id == created.run_id
+    assert restore_runtime.run_history_json(created.run_id) == history.to_json()
+
+    restore_runtime.resume_run(created.run_id)
+    restore_runtime.advance_run(created.run_id, 6)
+    restore_runtime.record_observation(
+        created.run_id, "population", {"individuals": 15}
+    )
+    restore_runtime.stop_run(created.run_id)
+    continued = RunHistory.from_json(
+        restore_runtime.run_history_json(created.run_id)
+    )
+    assert continued.run_id == created.run_id
+    assert [record.kind for record in continued.records] == [
+        "segment_started",
+        "model_event",
+        "observation",
+        "segment_ended",
+    ]
+    assert continued.records[-2].tick == 6
