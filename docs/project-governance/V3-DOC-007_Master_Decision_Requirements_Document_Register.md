@@ -3,9 +3,9 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.40 (V3.0.3 runtime lifecycle merge and RNG-01 owner-decision packet recorded)  
+**Version:** 0.41 (live scheduler switching owner decision packet recorded; checkpoint/restore PR #72 merge recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
-**Issue date:** 26 December 2026  
+**Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
 **Authoritative format:** Markdown
 
@@ -148,6 +148,7 @@ The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, r
 
 | Version | Date | Change |
 |---|---|---|
+| 0.41 | 27 Dec 2026 | Records V3-SWITCH-001 as a proposed owner decision packet, distinguishes the confirmed architectural requirement from unapproved API/transfer details, records the PR #72 checkpoint/restore merge, and updates PR #70 status. |
 | 0.36 | 21 Dec 2026 | Adds draft API-01 contract and test matrix for H0, alongside the explicit-input baseline design; all remain proposals, with no implementation authorised. |
 | 0.35 | 21 Dec 2026 | Records the merged interest-group/collective-action research design (PR #48; issue #47 closed) and adds a draft H0 explicit-input baseline design; no schema, causal mechanism or implementation is approved. |
 | 0.34 | 21 Dec 2026 | Opens the interest-group and collective-action research-design workstream; adds a draft research design and records that no causal mechanism or institutional form is approved. |
@@ -769,7 +770,7 @@ Benchmark baseline (GitHub-hosted Ubuntu 26.04, Python 3.13.18, 50,000 operation
 
 These are machine- and load-dependent descriptive baselines, not optimisation targets or comparative scheduler results. The workflow stores raw samples, checksums, environment metadata and commit provenance in the artifact. The 100.00% line/branch coverage result above applies only to the repository's configured V2 coverage targets; it is not a claim of full coverage for the new RNG/runtime modules.
 
-PR #70 remains open and unmerged. The project owner retains review and merge authority. Full simulation checkpoint/restore, live scheduler switching, and model-specific stochastic call sites remain separate follow-on work.
+PR #70 was merged by the project owner into `v3.0.3` at `47ce785412583433bd2ebabe7952350ebec14aa3`. The project owner retains review and merge authority. Full simulation checkpoint/restore, live scheduler switching, and model-specific stochastic call sites remain separate follow-on work.
 
 
 ### Final PR-head verification — 26 December 2026
@@ -779,7 +780,7 @@ Verified against PR #70 head `22f54c28dd696294884c61148d0e4b830e201760`:
 - Python CI reports **839 passed in 35.44s**, compileall passed, and the configured coverage gate reported 100.00% line and branch coverage for its configured V2 targets. The Python command explicitly excludes `tests/test_scheduler_experiment.py` and `tests/test_scheduler_adapters.py`; the separate adapter/contract workflows listed above passed. The coverage percentage is not a claim of 100% coverage for the new RNG/runtime modules.
 - Ruff lint and formatting passed.
 - The RNG benchmark completed with 50,000 operations and five repeats and uploaded artifact [v3-rng-benchmark-22f54c28dd696294884c61148d0e4b830e201760](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51955085509/artifacts/17915200596). Reported approximate throughput: reused stream 304,820 draws/s; named-stream lookup plus draw 145,339 operations/s; per-entity stream creation plus draw 70,259 operations/s; materialised-stream snapshot JSON 183,856 operations/s. These are descriptive, machine-dependent measurements, not scheduler rankings or timing gates.
-- PR #70 remains open, draft, and unmerged. The project owner retains review and merge authority. Full simulation checkpoint/restore, live scheduler switching, and future model-specific stochastic call-site adoption remain outside this completed implementation slice.
+- PR #70 was merged by the project owner into `v3.0.3` at `47ce785412583433bd2ebabe7952350ebec14aa3`. The project owner retains review and merge authority. Full simulation checkpoint/restore, live scheduler switching, and future model-specific stochastic call-site adoption remain outside this completed implementation slice.
 
 
 
@@ -793,3 +794,24 @@ Verified against PR #70 head `22f54c28dd696294884c61148d0e4b830e201760`:
 - **Purpose:** Define exact safe-point checkpoint capture and same-scheduler restore, including model, scheduler, RNG, manifest, producer/input cursors, integrity, schema evolution and atomic persistence.
 - **Dependencies:** merged runtime lifecycle (PR #69) and RNG-01 (PR #70).
 - **Explicit boundary:** no cross-scheduler migration or live scheduler switching; those require a separate contract.
+
+
+## 17. Live scheduler switching — proposed owner decision gate (27 December 2026)
+
+The architectural requirement is confirmed: users choose a scheduler per run and must be able to switch schedulers during an active run. All five schedulers remain supported alternatives; no winner or benchmark-selected default is implied.
+
+The detailed public API, safe-point semantics, transfer envelope, directed compatibility matrix, exact semantic fidelity, atomic commit/rollback, diagnostics and implementation sequence are **not yet approved**. They are consolidated in:
+
+- **Document:** `V3.0.3 Live Scheduler Switching — Owner Decision Packet 001`
+- **Document ID:** `V3-SWITCH-001`
+- **Path:** `docs/architecture/V3_LIVE_SCHEDULER_SWITCH_OWNER_DECISION_PACKET_001.md`
+- **Branch:** `v3.0.3-live-scheduler-switch-contract`
+- **Status:** PROPOSED — owner decision required; no switching implementation authorised.
+
+The packet proposes 11 independently reviewable decisions (SW-D1–SW-D11) and nine dependent implementation tasks (SW-T01–SW-T09). It requires assessment of all 20 directed non-self scheduler pairs and exact model-semantic continuation evidence before any pair is enabled. Unsupported pairs remain explicitly unsupported; the proposal does not require universal compatibility.
+
+**Dependencies and status:** PR #69 (runtime lifecycle), PR #70 (RNG-01), and PR #72 (portable same-scheduler checkpoint/restore) are merged into `v3.0.3`. Same-scheduler checkpoint/restore does not establish cross-scheduler transfer.
+
+No implementation, PR, merge or scheduler default change is authorised by this proposal. Owner approval is required before implementation.
+
+**Document-control status:** the decision ledger records the confirmed architectural requirement separately from the pending detailed contract decisions. This master register and the V3 decision ledger were updated together on 27 December 2026.
