@@ -26,6 +26,7 @@ class RunConfig:
     options: Mapping[str, object] = field(default_factory=dict)
     rng_seed: int | None = None
     rng_seed_source: str = "caller"
+    source_config_fingerprint: str | None = None
 
     def __post_init__(self) -> None:
         if self.scheduler_id is not None and (
@@ -34,6 +35,12 @@ class RunConfig:
             raise ValueError("scheduler_id must be a non-empty string or None")
         if not isinstance(self.options, Mapping):
             raise TypeError("options must be a mapping")
+        if self.source_config_fingerprint is not None and (
+            not isinstance(self.source_config_fingerprint, str)
+            or len(self.source_config_fingerprint) != 64
+            or any(char not in "0123456789abcdef" for char in self.source_config_fingerprint)
+        ):
+            raise ValueError("source_config_fingerprint must be a lowercase SHA-256 hex digest")
         if not isinstance(self.rng_seed_source, str) or self.rng_seed_source not in {
             "caller",
             "os_entropy",
@@ -271,6 +278,7 @@ class SchedulerRegistry:
             options=config.options,
             rng_seed=config.rng_seed,
             rng_seed_source=config.rng_seed_source,
+            source_config_fingerprint=config.source_config_fingerprint,
         )
         backend = registration.factory(resolved)
         if not isinstance(backend, SchedulerBackend):
@@ -308,6 +316,7 @@ class SchedulerRuntime:
                     if config.rng_seed is not None
                     else None,
                     "rng_seed_source": config.rng_seed_source,
+                    "source_config_fingerprint": config.source_config_fingerprint,
                 },
                 sort_keys=True,
                 separators=(",", ":"),
