@@ -86,8 +86,14 @@ The remaining work is to complete and verify the full GitHub Actions matrix, res
 
 ## 8. Verification and progress record
 
-Implementation commits are present on `v3.0.3-runtime-lifecycle-decision`. The process-DES and SimPy-specific tests, runtime lifecycle tests, and five-adapter lifecycle tests have been added.
+The runtime lifecycle implementation and five-adapter conformance tests are committed on `v3.0.3-runtime-lifecycle-decision`.
 
-GitHub Actions has been used for remote execution because the development Linux environment does not have the required test/lint packages or network access. Earlier CI attempts exposed formatting and lint issues; those were corrected, and the engine-hybrid contract and Python Code Quality passed on intermediate commits. The latest full Python CI and Code Quality runs are still in progress at the time of this update. Therefore, the implementation is **not yet verified or PR-ready**.
+Verified results:
+- **Python CI** run `51936211306` passed on implementation/test commit `e62d6692777fda1086bc2f8c0af9f2cfb606acc0`: **776 tests passed**, Python compileall passed, and the workflow's configured V2 coverage targets reported 100.00% line and 100.00% branch coverage. These coverage percentages apply only to the configured V2 targets (`social_dynamics`, `input_validation`, `sensitivity_runner`, `targeted_interactions`, and `benchmarks.run_baseline)); they are not a claim of 100% coverage for the new runtime/adapters.
+- **Python Code Quality** run `51936304837` passed on current head `9bd89dd5eafa89c1eaa1dacc3b072f819973b32e`: Ruff lint and formatting checks passed.
+- **V3 Engine-Level Hybrid Prototype CI** run `51936211303` passed, including lint, formatting, engine contract tests and compile checks.
+- **V3 Mesa-Style Hybrid ABM Prototype CI** run `51936304888` passed, including lint, formatting, hybrid contract tests and compile checks.
 
-The exact final test count, workflow conclusions, compile results, and any remaining failures will be recorded only after the latest source/test commit has completed all applicable workflows.
+The current branch head `9bd89dd5eafa89c1eaa1dacc3b072f819973b32e` contains a formatting-only correction to the Mesa adapter after the 776-test Python CI run. Its matching Python CI run `51936304846` is still in progress; its test step has started. The immediately preceding source/test commit passed the full suite, and the current head has passed Code Quality and both scheduler-specific workflows.
+
+No PR has been opened and no merge has been performed. The implementation is functionally complete and is awaiting final Python CI confirmation on the exact branch head before PR preparation.
