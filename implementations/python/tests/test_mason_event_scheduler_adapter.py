@@ -23,16 +23,19 @@ def provider(state: CounterState, scheduler: EventScheduler) -> None:
     scheduler.schedule_at(3, lambda handle, time: state.values.append(time))
 
 
-def test_adapter_advances_to_absolute_inclusive_horizon():
+def test_adapter_advances_to_absolute_exclusive_horizon():
     state = CounterState([])
     backend = MasonEventSchedulerBackend(provider)
     backend.initialize(state)
 
     backend.advance_to(1)
+    assert state.values == []
     backend.advance_to(3)
+    assert state.values == [1]
+    backend.advance_to(4)
 
     assert state.values == [1, 3]
-    assert backend.current_time == 3
+    assert backend.current_time == 4
 
 
 def test_adapter_rejects_advance_before_initialization():
@@ -61,6 +64,8 @@ def test_event_provider_receives_authoritative_state_and_fresh_scheduler():
     backend = MasonEventSchedulerBackend(event_provider)
     backend.initialize(state)
     backend.advance_to(2)
+    assert state.values == []
+    backend.advance_to(3)
 
     assert seen[0][0] is state
     assert isinstance(seen[0][1], EventScheduler)
@@ -81,6 +86,8 @@ def test_native_priority_order_is_preserved_by_adapter():
     backend = MasonEventSchedulerBackend(event_provider)
     backend.initialize(state)
     backend.advance_to(1)
+    assert state.values == []
+    backend.advance_to(2)
 
     assert state.values == [1, 2]
 
@@ -123,7 +130,7 @@ def test_explicit_selection_works_when_another_scheduler_is_default():
     runtime = SchedulerRuntime(registry)
 
     run = runtime.create_run(RunConfig(scheduler_id="mason_event"), initial_state=state)
-    run.scheduler.advance_to(3)
+    run.scheduler.advance_to(4)
 
     assert run.scheduler_id == "mason_event"
     assert state.values == [1, 3]
@@ -137,8 +144,8 @@ def test_each_run_gets_an_independent_native_event_scheduler():
 
     first = runtime.create_run(initial_state=states[0])
     second = runtime.create_run(initial_state=states[1])
-    first.scheduler.advance_to(1)
-    second.scheduler.advance_to(3)
+    first.scheduler.advance_to(2)
+    second.scheduler.advance_to(4)
 
     assert first.scheduler is not second.scheduler
     assert states[0].values == [1]
