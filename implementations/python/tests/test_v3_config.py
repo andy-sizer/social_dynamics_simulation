@@ -542,13 +542,13 @@ def test_legacy_v3_config_schema_v1_is_rejected_without_implicit_seed_migration(
     ]
 
 
-
 def test_scheduler_run_config_carries_canonical_v3_config_fingerprint():
     import hashlib
 
     config = parse_v3_config(valid_raw_config())
     runtime_config = build_scheduler_run_config(config)
 
-    assert runtime_config.source_config_fingerprint == hashlib.sha256(
-        canonical_config_json(config).encode("utf-8")
-    ).hexdigest()
+    assert (
+        runtime_config.source_config_fingerprint
+        == hashlib.sha256(canonical_config_json(config).encode("utf-8")).hexdigest()
+    )
