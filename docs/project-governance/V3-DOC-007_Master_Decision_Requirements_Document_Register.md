@@ -3,9 +3,9 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.39 (V3.0.2 integration branch and PR targets recorded)  
+**Version:** 0.40 (V3.0.3 runtime lifecycle merge and RNG-01 owner-decision packet recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
-**Issue date:** 22 December 2026  
+**Issue date:** 26 December 2026  
 **Authority:** Project-level control document for V3  
 **Authoritative format:** Markdown
 
@@ -702,3 +702,16 @@ New records:
 The source-channel audit confirms that typed interaction observations, observer reports, H0 supplied coordination evidence, scheduler traces and derived diagnostics remain separate from the initial registry event history. No expansion of the approved event scope is made.
 
 **Status:** static review complete; adapter execution acceptance pending; complete logging integration not implemented. PR #59 remains draft/open/unmerged. No scheduler, storage, UI, recording default or release is selected. GitHub Actions and Python execution constraints remain. Library copy not updated.
+
+
+## 16.20 V3.0.3 runtime lifecycle merge and RNG-01 owner-decision packet — 26 December 2026
+
+### Runtime lifecycle merge reconciliation
+
+PR #69, **Implement V3 runtime lifecycle across all scheduler adapters**, was merged by the project owner into `v3.0.3` at merge commit `18c79f878b86573051dede939675ab2faacca772`. The development branch `v3.0.3-runtime-lifecycle-decision` was deleted after merge. The final PR-head checks passed: Python CI (776 tests and compileall), Python Code Quality, Engine Hybrid, Mesa Hybrid and MASON Event Scheduler. The earlier PR #69 entries describing it as open/unmerged are historical and superseded by this reconciliation. The merge does not imply that checkpoint/restore or live scheduler switching is implemented.
+
+### RNG-01 decision packet
+
+A new owner-decision proposal is recorded at `docs/architecture/V3_RNG_01_OWNER_DECISION_PACKET_001.md` (document ID `V3-RNG-01-ODP-001`). It is on branch `v3.0.3-rng-01-owner-decision`, created from the merged `v3.0.3` baseline. It compares Philox4x64-10, Philox4x32-10, Threefry and PCG64DXSM and recommends decisions RNG-D1 through RNG-D5 covering run ownership/injection, named stream derivation, algorithm/version, snapshots/conformance and seed policy.
+
+**Status:** proposal prepared; owner approval pending; no RNG implementation authorised. V2 remains unchanged. Full checkpoint/restore and live scheduler switching remain separate work. The decision ledger and foundational contract cross-reference the packet.
