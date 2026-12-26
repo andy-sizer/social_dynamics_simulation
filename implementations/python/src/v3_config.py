@@ -94,6 +94,12 @@ class ValidationReport:
 
     issues: tuple[ValidationIssue, ...]
 
+    def __post_init__(self) -> None:
+        issues = tuple(self.issues)
+        if not all(isinstance(issue, ValidationIssue) for issue in issues):
+            raise TypeError("issues must contain only ValidationIssue records")
+        object.__setattr__(self, "issues", issues)
+
     @property
     def is_valid(self) -> bool:
         """Whether validation found no issues."""
