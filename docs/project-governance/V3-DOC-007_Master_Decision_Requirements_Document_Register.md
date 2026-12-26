@@ -904,3 +904,7 @@ H0 workflow run 52000638015 passed after the previous documentation commits. Thi
 ### Mesa/engine semantic test evidence added (27 December 2026)
 
 The scheduler-pair assessment now has an executable test module at `implementations/python/tests/test_hybrid_scheduler_pair_semantics.py`. It contains an aligned no-event baseline and four counterexamples: non-aligned horizon, event-split observation, integration-boundary event visibility, and same-time process ordering. The evidence confirms that dual-protocol process methods do not alone establish switch equivalence. The public runtime does not currently constrain horizon alignment, event placement/observability or cross-scheduler ordering, so both Mesa/engine directions remain `NOT_ASSESSED`; no transfer profile was added. CI result pending.
+
+### Mesa/engine switched-trace test extension (27 December 2026)
+
+The eight-test semantic suite now includes a test-only translation between actual portable Mesa and Engine state. A single-process event-free continuation matches an uninterrupted Mesa reference at aligned tick eight after switching at tick four. The restricted path rejects non-aligned tick two, while an explicitly unsafe test path demonstrates divergence. This narrow fixture is not a production transfer profile and does not establish multi-process, callback/event lifecycle, RNG or runtime transaction equivalence. Both production directions remain NOT_ASSESSED. Python Code Quality run 52006420024 passed; Python CI run 52006420079 is pending/in progress.
