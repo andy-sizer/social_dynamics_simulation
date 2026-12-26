@@ -383,3 +383,7 @@ Python Code Quality run 52006420024 passed. Python CI run 52006420079 (run 1448)
 ### 16.12 Verification correction — latest switched-trace fixture
 
 Python CI run `52006420079` failed one test because the unsafe non-aligned comparison still hit the second activation-alignment guard. The test fixture was corrected so that only the explicitly unsafe path bypasses that guard; the restricted translator still rejects non-aligned switches in its own test. Latest code commit: `646e515e5629d5dff6f64f67a4da91aacb05f723`. Python Code Quality run `52006619738` and Python CI run `52006619742` are pending/in progress. H0 CI run `52006567420` passed. Do not treat the eight-test suite as passed until run 1449 completes.
+
+### 16.13 Final verification — eight-test switched-trace suite
+
+Python CI run `52006619742` passed at code commit `646e515e5629d5dff6f64f67a4da91aacb05f723`: **991 tests passed**, compilation passed, and the existing coverage gate reported 100.00% line and 100.00% branch coverage. Python Code Quality run `52006619738` passed Ruff lint and formatting. The eight Mesa/Engine semantic tests, including the test-only aligned switched continuation and non-aligned rejection/divergence, are included. H0 run `52006730227` passed lint and H0 API/property tests; its scale benchmark was still running at this update. This does not enable a production scheduler pair; both Mesa/Engine directions remain NOT_ASSESSED.
