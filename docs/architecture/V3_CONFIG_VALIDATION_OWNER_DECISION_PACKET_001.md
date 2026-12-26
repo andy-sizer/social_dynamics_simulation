@@ -436,3 +436,24 @@ The final Python CI and Python Code Quality results are recorded in the follow-o
 - No scientific model parameters, numeric defaults or scheduler winner have been introduced.
 - Runtime lifecycle, RNG policy, checkpoint/restore, live scheduler switching, CLI/interchange and cross-language contracts remain separately deferred.
 - No PR has been opened and no merge has been performed by this implementation record.
+
+
+## Final CI verification — 26 December 2026
+
+All final checks for the approved CFG/VAL implementation have passed.
+
+| Check | GitHub Actions run | Result |
+|---|---:|---|
+| Python CI | `51916655951` | **Passed** — 743 tests; compileall passed |
+| Python Code Quality | `51916655913` | **Passed** — Ruff lint and formatting |
+| V3 Affiliation Scenario CI | `51916501747` | **Passed** — focused scenario tests, 100% line/branch coverage and compile step |
+
+Python CI ran on commit `afaffd7020e307e9f573b2c9a7d5c11be027b9e0`. The configured coverage targets reported 100.00% line and 100.00% branch coverage (719 statements / 272 branches across the existing V2 coverage targets). This is not a 100% coverage claim for `v3_config.py`; its new behaviour is exercised by the focused tests described above.
+
+The affiliation-scenario workflow was changed to run on matching V3 branch pushes as well as pull requests so that its focused coverage gate can be checked before PR creation. Its push run completed successfully.
+
+Earlier branch-filter remediation evidence remains valid: 17/17 triggered push workflows passed, the common scheduler scenario harness passed, and the scheduler comparative benchmark workflow passed on both configured Ubuntu environments. The separately expected SimPy workflow filename remains unverified because it could not be fetched during the earlier audit.
+
+**Implementation status:** CFG-T01, CFG-T02, VAL-T01, VAL-T02, VAL-T03, VAL-T04, VAL-T05, CFG-T06 and VAL-T07 are implemented and verified for the current schema. The empty scientific parameter catalogue and deferred contracts remain explicit limitations, not hidden defaults.
+
+**PR readiness:** implementation, documentation and applicable push checks are complete. The branch is ready for owner review against `v3.0.3`; no merge has been performed.
