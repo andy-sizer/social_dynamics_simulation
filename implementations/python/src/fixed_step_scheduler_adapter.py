@@ -8,6 +8,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 
 from fixed_step_abm import FixedStepABM, StepProcess
+from model_time import validate_tick
 from scheduler_runtime import RunConfig, SchedulerRegistration, SchedulerRegistry
 
 
@@ -46,8 +47,7 @@ class FixedStepSchedulerBackend:
         """Advance to an absolute integer tick boundary."""
         if not self._initialized or self._scheduler is None:
             raise RuntimeError("backend must be initialized before advancing")
-        if isinstance(horizon, bool) or not isinstance(horizon, int):
-            raise ValueError("fixed-step horizon must be an integer tick")
+        horizon = validate_tick(horizon, "fixed-step horizon")
         if horizon < self._scheduler.tick:
             raise ValueError("horizon cannot move simulation time backwards")
         self._scheduler.run(horizon - self._scheduler.tick)
