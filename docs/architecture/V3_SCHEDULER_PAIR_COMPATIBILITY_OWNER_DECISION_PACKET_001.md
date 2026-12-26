@@ -81,7 +81,7 @@ After owner approval:
 5. Re-run uninterrupted-versus-switched trace tests.
 6. Update the compatibility matrix only when all relevant evidence passes.
 
-Approval of these recommendations would authorise implementation of the contracts, not automatic enablement of either scheduler pair. Pair support still requires separate evidence.
+Approval of these recommendations would authorise implementation of the contracts, not automatic enablement of either scheduler pair. The D13/D14 contract work also gates the preliminary fixed-step ↔ MASON recurring-event candidate: MASON would need to invoke the same scheduler-neutral process protocol through registered callbacks, with portable event references. Pair support still requires separate evidence.
 
 ## 5. Current implementation and verification boundary
 
