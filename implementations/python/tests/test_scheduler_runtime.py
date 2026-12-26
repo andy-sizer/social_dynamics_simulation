@@ -755,3 +755,92 @@ def test_restore_tick_mismatch_closes_backend_and_does_not_publish_run():
     with pytest.raises(RuntimeLifecycleError) as error:
         restore_runtime.inspect_run(checkpoint.run_id)
     assert error.value.code == RuntimeErrorCode.UNKNOWN_RUN
+
+
+
+def test_restore_rejects_backend_that_reports_failed_after_state_import():
+    class FailedAfterImportBackend(CheckpointBackend):
+        @property
+        def failed(self):
+            return True
+
+    source_runtime = make_runtime(checkpoint_registration(CheckpointBackend()))
+    config = RunConfig(scheduler_id="checkpoint", rng_seed=987)
+    created = source_runtime.create_run(config)
+    source_runtime.start_run(created.run_id)
+    checkpoint = source_runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 12}},
+    )
+
+    restore_backend = FailedAfterImportBackend()
+    restore_runtime = make_runtime(checkpoint_registration(restore_backend))
+    with pytest.raises(RuntimeLifecycleError, match="tick/state validation failed"):
+        restore_runtime.restore_checkpoint(
+            checkpoint,
+            config=config,
+            state_codecs=StateCodecRegistry([CounterCodec()]),
+            model_state_factory=lambda decoded: decoded["counter"],
+        )
+
+    assert restore_backend.closed is True
+    with pytest.raises(RuntimeLifecycleError) as error:
+        restore_runtime.inspect_run(checkpoint.run_id)
+    assert error.value.code == RuntimeErrorCode.UNKNOWN_RUN
+
+
+def test_restore_rejects_backend_missing_import_method_even_when_declared_supported():
+    class MissingImportBackend:
+        def __init__(self):
+            self.tick = 0
+            self.closed = False
+            self.initialized = False
+
+        def initialize(self, context):
+            self.initialized = True
+
+        def advance_to(self, horizon):
+            self.tick = horizon
+            return horizon
+
+        @property
+        def current_time(self):
+            return self.tick
+
+        @property
+        def failed(self):
+            return False
+
+        @property
+        def completion_status(self):
+            return "active"
+
+        def close(self):
+            self.closed = True
+
+    source_runtime = make_runtime(checkpoint_registration(CheckpointBackend()))
+    config = RunConfig(scheduler_id="checkpoint", rng_seed=987)
+    created = source_runtime.create_run(config)
+    source_runtime.start_run(created.run_id)
+    checkpoint = source_runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 12}},
+    )
+
+    restore_backend = MissingImportBackend()
+    restore_runtime = make_runtime(checkpoint_registration(restore_backend))
+    with pytest.raises(RuntimeLifecycleError, match="has no import_state"):
+        restore_runtime.restore_checkpoint(
+            checkpoint,
+            config=config,
+            state_codecs=StateCodecRegistry([CounterCodec()]),
+            model_state_factory=lambda decoded: decoded["counter"],
+        )
+
+    assert restore_backend.initialized is False
+    assert restore_backend.closed is True
+    with pytest.raises(RuntimeLifecycleError) as error:
+        restore_runtime.inspect_run(checkpoint.run_id)
+    assert error.value.code == RuntimeErrorCode.UNKNOWN_RUN
