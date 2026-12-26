@@ -601,3 +601,29 @@ def test_restore_rejects_duplicate_run_manifest_keys():
             state_codecs=StateCodecRegistry([CounterCodec()]),
             model_state_factory=lambda decoded: decoded["counter"],
         )
+
+
+
+def test_restore_rejects_scheduler_missing_from_registry():
+    backend = CheckpointBackend()
+    runtime = make_runtime(checkpoint_registration(backend))
+    config = RunConfig(scheduler_id="checkpoint", rng_seed=987)
+    created = runtime.create_run(config)
+    runtime.start_run(created.run_id)
+    checkpoint = runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 12}},
+    )
+
+    fresh_runtime = SchedulerRuntime(SchedulerRegistry())
+    with pytest.raises(RuntimeLifecycleError) as err:
+        fresh_runtime.restore_checkpoint(
+            checkpoint,
+            config=config,
+            state_codecs=StateCodecRegistry([CounterCodec()]),
+            model_state_factory=lambda decoded: decoded["counter"],
+        )
+
+    assert err.value.code == RuntimeErrorCode.ADAPTER_CONTRACT
+    assert "not registered for restore" in str(err.value)
