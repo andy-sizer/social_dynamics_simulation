@@ -9,6 +9,7 @@ from checkpointing import (
     AtomicCheckpointStore,
     CheckpointEnvelope,
     CheckpointError,
+    StateCodecRegistry,
 )
 
 
@@ -102,3 +103,51 @@ def test_atomic_store_refuses_wrong_type(tmp_path):
 def test_store_reports_missing_checkpoint(tmp_path):
     with pytest.raises(CheckpointError, match="cannot read"):
         AtomicCheckpointStore().read(tmp_path / "missing.json")
+
+
+class IntegerCodec:
+    component_id = "population"
+    schema_version = "population-v1"
+
+    def encode(self, state):
+        return {"count": state}
+
+    def decode(self, payload):
+        return payload["count"]
+
+
+def test_codec_registry_round_trip():
+    registry = StateCodecRegistry([IntegerCodec()])
+    encoded = registry.encode_components({"population": 42})
+    assert encoded == {
+        "population": {
+            "schema_version": "population-v1",
+            "payload": {"count": 42},
+        }
+    }
+    assert registry.decode_components(encoded) == {"population": 42}
+
+
+def test_codec_registry_rejects_duplicate_component_ids():
+    with pytest.raises(ValueError, match="already registered"):
+        StateCodecRegistry([IntegerCodec(), IntegerCodec()])
+
+
+def test_codec_registry_requires_exact_component_set():
+    registry = StateCodecRegistry([IntegerCodec()])
+    with pytest.raises(CheckpointError, match="component set mismatch"):
+        registry.encode_components({})
+
+
+def test_codec_registry_rejects_incompatible_schema_version():
+    registry = StateCodecRegistry([IntegerCodec()])
+    encoded = registry.encode_components({"population": 42})
+    encoded["population"]["schema_version"] = "population-v2"
+    with pytest.raises(CheckpointError, match="schema version"):
+        registry.decode_components(encoded)
+
+
+def test_codec_registry_rejects_malformed_component_record():
+    registry = StateCodecRegistry([IntegerCodec()])
+    with pytest.raises(CheckpointError, match="component record"):
+        registry.decode_components({"population": {"payload": {}}})
