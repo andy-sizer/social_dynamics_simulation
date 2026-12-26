@@ -1,0 +1,44 @@
+name: V3 RNG Descriptive Benchmark
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "implementations/python/src/run_rng.py"
+      - "implementations/python/src/scheduler_runtime.py"
+      - "implementations/python/src/v3_config.py"
+      - "implementations/python/benchmarks/benchmark_run_rng.py"
+      - "implementations/python/tests/test_benchmark_run_rng.py"
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    name: non-gating RNG performance baseline
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run descriptive RNG benchmark
+        working-directory: implementations/python
+        run: >-
+          python benchmarks/benchmark_run_rng.py
+          --seed 123456789
+          --draws 50000
+          --repeats 5
+          --json-out rng-benchmark-results.json
+
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-rng-benchmark-${{ github.sha }}
+          path: implementations/python/rng-benchmark-results.json
+          if-no-files-found: error
+          retention-days: 90
