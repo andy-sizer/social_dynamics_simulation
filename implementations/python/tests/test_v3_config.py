@@ -425,3 +425,22 @@ def test_v3_validation_and_preflight_have_no_execution_rng_or_filesystem_side_ef
     assert registry.available_schedulers() == before
     assert factory_calls == []
     assert not (tmp_path / "unexpected-output").exists()
+
+
+def test_versioned_json_fixtures_define_canonical_round_trip_and_rejection():
+    from pathlib import Path
+
+    fixture_dir = Path(__file__).parent / "fixtures"
+    valid_text = (fixture_dir / "v3_config_v1_minimal.json").read_text(encoding="utf-8")
+    valid_raw = json.loads(valid_text)
+    parsed = parse_v3_config(valid_raw)
+    assert canonical_config_json(parsed) + "\\n" == valid_text
+    assert parse_v3_config(json.loads(canonical_config_json(parsed))) == parsed
+
+    unsupported_text = (
+        fixture_dir / "v3_config_v2_unsupported.json"
+    ).read_text(encoding="utf-8")
+    unsupported = validate_v3_config(json.loads(unsupported_text))
+    assert [(issue.code, issue.path) for issue in unsupported.issues] == [
+        ("SCHEMA_VERSION_UNSUPPORTED", "schema_version")
+    ]
