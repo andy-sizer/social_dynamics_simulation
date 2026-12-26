@@ -398,9 +398,7 @@ class SchedulerRuntime:
             return None
         return hashlib.sha256(encoded).hexdigest()
 
-    def _persist_history_for(
-        self, record: _RunRecord, history: RunHistory
-    ) -> None:
+    def _persist_history_for(self, record: _RunRecord, history: RunHistory) -> None:
         if self.history_store is not None:
             self.history_store.save(history)
 
