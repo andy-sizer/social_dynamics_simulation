@@ -5,9 +5,13 @@ from dataclasses import dataclass
 import pytest
 
 from engine_hybrid import AdvanceContext, EngineHybrid
+from engine_hybrid_scheduler_adapter import EngineHybridSchedulerBackend
 from event_scheduler import EventScheduler
 from fixed_step_scheduler_adapter import FixedStepSchedulerBackend
 from hybrid_abm import HybridABM, HybridContext
+from mason_event_scheduler_adapter import MasonEventSchedulerBackend
+from mesa_hybrid_scheduler_adapter import MesaHybridSchedulerBackend
+from simpy_process_scheduler_adapter import SimPyProcessSchedulerBackend
 from model_time import validate_tick
 from process_des import Environment
 
@@ -134,6 +138,21 @@ def test_all_native_event_schedulers_reject_non_integer_public_time(bad_tick):
 
 def test_fixed_step_backend_rejects_non_integer_advance_target():
     backend = FixedStepSchedulerBackend(lambda state: [])
+    backend.initialize(None)
+    with pytest.raises(ValueError, match="non-negative integer tick"):
+        backend.advance_to(1.5)
+
+
+@pytest.mark.parametrize(
+    "backend",
+    [
+        MasonEventSchedulerBackend(lambda state, scheduler: None),
+        MesaHybridSchedulerBackend(lambda state, scheduler: None),
+        EngineHybridSchedulerBackend(lambda state, engine: None),
+        SimPyProcessSchedulerBackend(lambda state, environment: None),
+    ],
+)
+def test_non_fixed_runtime_adapters_reject_fractional_horizons(backend):
     backend.initialize(None)
     with pytest.raises(ValueError, match="non-negative integer tick"):
         backend.advance_to(1.5)
