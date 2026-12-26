@@ -95,7 +95,6 @@ def test_registration_after_execution_starts_is_rejected():
         scheduler.register(RecordingProcess("late", 0, []))
 
 
-
 def test_checkpoint_export_requires_explicit_process_state_codec():
     scheduler = FixedStepABM()
     scheduler.register(RecordingProcess("ordinary", 0, []))
