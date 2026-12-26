@@ -93,7 +93,9 @@ class FixedStepABM:
         process_records = []
         for stage, registration_order, process in self._processes:
             process_id = getattr(process, "checkpoint_process_id", None)
-            schema_version = getattr(process, "checkpoint_state_schema_version", None)
+            schema_version = getattr(
+                process, "checkpoint_state_schema_version", None
+            )
             export_state = getattr(process, "export_checkpoint_state", None)
             if (
                 not isinstance(process_id, str)
@@ -103,7 +105,10 @@ class FixedStepABM:
                 or not callable(export_state)
             ):
                 raise NotImplementedError(
-                    f"process {process.name!r} does not implement the checkpoint process protocol"
+                    (
+                        f"process {process.name!r} does not implement the "
+                        "checkpoint process protocol"
+                    )
                 )
             state = export_state()
             if not isinstance(state, Mapping):
@@ -130,9 +135,14 @@ class FixedStepABM:
     def restore_checkpoint_state(self, payload: object) -> None:
         """Restore scheduler counters and explicit process states without stepping."""
         if self._running or self._started or self._failed:
-            raise RuntimeError("checkpoint state can only be restored into a fresh scheduler")
+            raise RuntimeError(
+                "checkpoint state can only be restored into a fresh scheduler"
+            )
         if not isinstance(payload, dict) or set(payload) != {
-            "schema_version", "tick", "started", "processes"
+            "schema_version",
+            "tick",
+            "started",
+            "processes",
         }:
             raise ValueError("fixed-step checkpoint fields are invalid")
         tick = payload["tick"]
@@ -144,12 +154,18 @@ class FixedStepABM:
             raise ValueError("fixed-step checkpoint must represent a started scheduler")
         records = payload["processes"]
         if not isinstance(records, list) or len(records) != len(self._processes):
-            raise ValueError("fixed-step checkpoint process set does not match registration")
+            raise ValueError(
+                "fixed-step checkpoint process set does not match registration"
+            )
         for expected, record in zip(self._processes, records, strict=True):
             stage, registration_order, process = expected
             if not isinstance(record, dict) or set(record) != {
-                "name", "stage", "registration_order", "process_id",
-                "state_schema_version", "state",
+                "name",
+                "stage",
+                "registration_order",
+                "process_id",
+                "state_schema_version",
+                "state",
             }:
                 raise ValueError("fixed-step process checkpoint fields are invalid")
             if (
@@ -162,7 +178,8 @@ class FixedStepABM:
             ):
                 raise ValueError("fixed-step process registration identity mismatch")
             if (
-                record["process_id"] != getattr(process, "checkpoint_process_id", None)
+                record["process_id"]
+                != getattr(process, "checkpoint_process_id", None)
                 or record["state_schema_version"]
                 != getattr(process, "checkpoint_state_schema_version", None)
             ):
