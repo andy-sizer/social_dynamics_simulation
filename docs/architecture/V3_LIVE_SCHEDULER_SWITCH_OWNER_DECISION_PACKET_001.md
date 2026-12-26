@@ -355,3 +355,13 @@ Verification: Python CI `52000343432` passed at `48ba4e465393b9153aa4f37bb63cf17
 ### 16.8 Final code verification checkpoint (27 December 2026)
 
 Python CI `52000388687` passed at `e8dde90fcc607e99e14288240a49d02af0369156`: **983 tests passed**, source/test compilation passed and coverage reports uploaded. Python Code Quality `52000388696` also passed at that code head. Subsequent branch commits only update project documentation; the integration branch remains unchanged.
+
+## 16.9 Production pair assessment continuation — Mesa/engine hybrid comparison (27 December 2026)
+
+A source-level comparison of the Mesa-style hybrid and engine-level hybrid adapter contracts has been recorded in V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md.
+
+The comparison found a material semantic distinction: Mesa recurring processes execute point activations with a stage priority, step index and explicit next activation; engine time-advance processes execute over positive-duration half-open intervals and are called at event-induced interval splits as well as integration boundaries. The engine executes time-advance processes before discrete events at a shared boundary. The state schemas therefore cannot be translated by copying similarly named event fields or by equating step-size and integration-step values.
+
+Both directed pairs remain NOT_ASSESSED. This is not a finding of impossibility and does not authorise UNSUPPORTED; it means no safe general translation has been demonstrated. No transfer profile was added and no production switch was enabled. The next evidence task is a constrained dual-protocol semantic fixture, if its model meaning can be defined independently, with exact traces around event splitting, integration boundaries, same-time ordering, process priorities and non-unit steps.
+
+V3 Collective Action H0 CI run 52000638015 passed after the previous documentation commits. This validates the H0 workflow only and does not provide scheduler compatibility evidence. The owner-approved SW-D1–SW-D12 scope remains unchanged; no additional owner decision is required for this assessment work.
