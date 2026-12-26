@@ -389,7 +389,6 @@ def test_initialization_failure_retains_secondary_cleanup_failure():
     assert "close exploded" in snap.failure_summary
 
 
-
 def test_run_context_owns_independent_rng_streams_and_manifest_provenance():
     runtime = make_runtime(registration())
     first = runtime.create_run(RunConfig(rng_seed=41))
@@ -408,14 +407,15 @@ def test_run_context_owns_independent_rng_streams_and_manifest_provenance():
 
 def test_os_entropy_is_explicit_and_manifest_records_generated_seed_before_draw():
     runtime = make_runtime(registration())
-    snapshot = runtime.create_run(
-        RunConfig(rng_seed_source="os_entropy")
-    )
+    snapshot = runtime.create_run(RunConfig(rng_seed_source="os_entropy"))
     manifest = runtime.run_manifest(snapshot.run_id)
 
     assert manifest.rng_descriptor.seed_origin == "os_entropy"
     assert 0 <= manifest.rng_descriptor.root_seed < (1 << 128)
-    assert manifest.rng_descriptor.root_seed == runtime._record(snapshot.run_id).context.rng.descriptor.root_seed
+    assert (
+        manifest.rng_descriptor.root_seed
+        == runtime._record(snapshot.run_id).context.rng.descriptor.root_seed
+    )
 
 
 @pytest.mark.parametrize(
