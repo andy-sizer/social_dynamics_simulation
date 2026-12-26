@@ -24,7 +24,6 @@ class CounterState:
     values: list[int | float]
 
 
-
 class AppendEventCallback:
     checkpoint_callback_id = "append-event"
     checkpoint_state_schema_version = "append-event-v1"
@@ -55,9 +54,7 @@ class EventModelCodec:
 def checkpoint_event_provider(run_context, scheduler):
     state = run_context.simulation_state
     scheduler.schedule_at(2, AppendEventCallback(state, "once"))
-    scheduler.schedule_every(
-        3, AppendEventCallback(state, "repeat"), start_time=3
-    )
+    scheduler.schedule_every(3, AppendEventCallback(state, "repeat"), start_time=3)
 
 
 def checkpoint_callback_resolver(run_context, callback_id, schema_version, state):
@@ -249,9 +246,7 @@ def test_mason_checkpoint_restore_matches_uninterrupted_event_trace():
 
     restored_registry = SchedulerRegistry(default_scheduler_id="mason_event")
     restored_registry.register(
-        build_mason_event_registration(
-            tracked_provider, checkpoint_callback_resolver
-        ),
+        build_mason_event_registration(tracked_provider, checkpoint_callback_resolver),
         make_default=True,
     )
     restored_runtime = SchedulerRuntime(restored_registry)
@@ -264,14 +259,18 @@ def test_mason_checkpoint_restore_matches_uninterrupted_event_trace():
     restored_runtime.advance_run(restored.run_id, 6)
     restored_runtime.advance_run(restored.run_id, 7)
 
-    restored_events = restored_runtime._record(restored.run_id).context.simulation_state[
-        "events"
-    ]
-    assert restored_events == expected_events == [
-        ("once", 2),
-        ("repeat", 3),
-        ("repeat", 6),
-    ]
+    restored_events = restored_runtime._record(
+        restored.run_id
+    ).context.simulation_state["events"]
+    assert (
+        restored_events
+        == expected_events
+        == [
+            ("once", 2),
+            ("repeat", 3),
+            ("repeat", 6),
+        ]
+    )
 
 
 def test_mason_checkpoint_registration_requires_explicit_callback_resolver():
