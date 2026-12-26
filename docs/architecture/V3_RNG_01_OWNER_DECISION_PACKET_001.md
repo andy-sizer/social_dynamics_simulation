@@ -248,3 +248,14 @@ Latest implementation/test head at this checkpoint: `1371c87239ff6c7ca2769cbc09b
 - The duplicate-JSON-key rejection test was added after that 814-test run and is included in the latest pending run.
 
 Do not mark the current head fully verified until run `51949611773` completes successfully. PR #70 remains draft/open/unmerged.
+
+
+### Final first-slice verification — 26 December 2026
+
+The final RNG source/test commit `1371c87239ff6c7ca2769cbc09b97eadcb973e05` is verified:
+- Python CI run `51949611773`: passed; **815 tests passed in 38.37s**, compileall passed, coverage artifact uploaded.
+- Python Code Quality run `51949611746`: passed; Ruff lint and changed-file formatting passed.
+- Coverage qualification: 100.00% line and branch coverage applies to the workflow's configured V2 coverage targets only. It is not a claim of 100% coverage for `run_rng.py`.
+- The duplicate JSON-key rejection test is included in the 815-test run.
+
+The latest branch head after documentation-only verification-record commits is `ed83fe0d38da626a2f3eb3ae7a9a35f604498d78`; no Python source/test changed after the verified implementation commit. PR #70 remains draft/open/unmerged while runtime/model injection and run-manifest integration are still outstanding.
