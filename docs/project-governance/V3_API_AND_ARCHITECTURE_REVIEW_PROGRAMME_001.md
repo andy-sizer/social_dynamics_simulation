@@ -333,9 +333,9 @@ The first approved CFG/VAL implementation task has begun on `v3.0.3-api-contract
 
 The scientific parameter catalogue is intentionally empty pending the approved scientific specification. The initial runtime record contains only optional scheduler selection; RNG seed policy and other operational options remain deferred. The V2 validator and V2 source have not been modified.
 
-**Status:** code and focused tests committed to the development branch; GitHub Actions results pending. CFG-T01 is not yet declared verified. CFG-T02 and VAL-T01 through VAL-T07 remain outstanding. No PR or merge.
+**Status:** CFG-T01 implemented and verified. Final-source Python CI passed with 708 tests, 100% line and branch coverage for the configured V2 coverage targets, and compileall passed. Python Code Quality (Ruff lint/format) also passed. CFG-T02 and VAL-T01 through VAL-T07 remain outstanding. No PR or merge.
 
 
 ### CFG-T01 verification status
 
-Ruff lint/format checks passed on the final source commit, and Python CI passed on the test-addition commit. Python CI for the final source commit was still in progress at the latest check; therefore CFG-T01 remains implemented with verification pending, not fully closed. The detailed evidence and commit references are in the CFG/VAL decision packet.
+CFG-T01 is now fully verified: final-source Python CI passed with 708 tests, 100% line and branch coverage for the configured V2 coverage targets, and compileall passed; Python Code Quality passed. Detailed evidence and commit references are in the CFG/VAL decision packet.
