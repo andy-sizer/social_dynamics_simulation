@@ -156,7 +156,6 @@ def test_event_only_translation_preserves_cancelled_and_rescheduled_queue_state(
     target_trace = []
     target = PortableHybridABM(step_size=1, callback_registry=make_registry(target_trace))
     target.import_state(mason_to_mesa_state(state))
-    target.run_before(6)
     restored = target.export_state()
 
     assert restored["now"] == state["now"]
@@ -165,7 +164,11 @@ def test_event_only_translation_preserves_cancelled_and_rescheduled_queue_state(
     assert [
         (event["time"], event["priority"], event["sequence"], event["callback"])
         for event in restored["events"]
-    ] == []
+    ] == [
+        (event["time"], event["priority"], event["sequence"], event["callback"])
+        for event in state["events"]
+    ]
+    target.run_before(6)
     assert source_trace + target_trace == [(4, "moved"), (4, "stable")]
 
 
