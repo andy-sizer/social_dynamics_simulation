@@ -409,8 +409,7 @@ def validate_v3_config(raw: object) -> ValidationReport:
                     )
                 )
             elif len(seed) > len(_MAX_RNG_SEED_TEXT) or (
-                len(seed) == len(_MAX_RNG_SEED_TEXT)
-                and seed > _MAX_RNG_SEED_TEXT
+                len(seed) == len(_MAX_RNG_SEED_TEXT) and seed > _MAX_RNG_SEED_TEXT
             ):
                 issues.append(
                     ValidationIssue(
@@ -450,9 +449,7 @@ def parse_v3_config(raw: object) -> V3RunConfig:
         ),
         runtime=V3RuntimeConfig(
             scheduler_id=runtime.get("scheduler_id"),
-            rng_seed=(
-                int(runtime["rng_seed"]) if "rng_seed" in runtime else None
-            ),
+            rng_seed=(int(runtime["rng_seed"]) if "rng_seed" in runtime else None),
             rng_seed_source=runtime.get("rng_seed_source", "caller"),
         ),
     )
