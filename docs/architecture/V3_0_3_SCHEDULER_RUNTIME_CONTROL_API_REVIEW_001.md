@@ -165,3 +165,7 @@ A new test module, `implementations/python/tests/test_hybrid_scheduler_pair_sema
 ## Mesa/engine uninterrupted-versus-switched trace update (27 December 2026)
 
 The semantic test module now exercises a test-only translation between actual portable Mesa and Engine scheduler state. In a one-process, event-free, aligned-tick fixture, uninterrupted Mesa and Mesa→Engine continuation agree at tick eight. The restricted translator rejects non-aligned tick two; an explicitly unsafe translation demonstrates divergence at tick four. The module now contains eight semantic tests. The test-only translator is not registered in the runtime profile registry and does not establish production support: multiple processes, callback/event sequence semantics, RNG and runtime transaction equivalence remain unproven. Both production directions remain NOT_ASSESSED. Python Code Quality run 52006420024 passed; Python CI run 52006420079 is pending/in progress.
+
+### Verification correction — switched-trace test fixture
+
+The previous Python CI run `52006420079` failed one non-aligned switched-trace test because the unsafe test path still encountered an activation-alignment guard. The fixture now bypasses that guard only for the explicit unsafe counterexample, while the restricted path has a separate rejection test. Latest code commit `646e515e5629d5dff6f64f67a4da91aacb05f723`; Python Code Quality `52006619738` and Python CI `52006619742` are pending/in progress. H0 CI `52006567420` passed. No final Python test result claimed.
