@@ -77,6 +77,6 @@ Verified on code commit `57cb69c20733aea1c470d780574edccc46f69cd8` (the current 
 - **V3 Engine-Level Hybrid Prototype CI:** passed on `e165551ccdc837546dd0aadd98a984f5956bbe04`.
 - **V3 Mesa-Style Hybrid ABM Prototype CI:** passed on `235ab00673d45cce2560c9df4004cfe6b2f780eb`.
 - **V3 Collective Action H0 CI:** passed on `013c168dc7ed6b7a060e21c097420b6781b1c3c8`; the subsequent exclusive-end distribution-record correction is covered by the passing 702-test Python CI run.
-- **V3 Scheduler Comparative Benchmark CI:** the ubuntu-latest job passed correctness/repeatability tests, comparative benchmark, compilation and report upload. The ubuntu-24.04 repeated comparative benchmark was still running at the time of this record; its final outcome and stress report remain pending.
+- **V3 Scheduler Comparative Benchmark CI:** the ubuntu-latest job passed correctness/repeatability tests, comparative benchmark, compilation and report upload. The ubuntu-24.04 repeated comparative benchmark, compilation, stress-results report generation and artifact upload also passed. The ubuntu-latest run passed the same correctness/repeatability and comparative benchmark steps; stress report generation is configured only for ubuntu-24.04.
 
 Earlier intermediate CI failures were corrected; the final source/test commit above has passing Python CI, Code Quality and common-harness checks. A green workflow is evidence for the checks it actually executes, not proof of whole-model scientific correctness.
