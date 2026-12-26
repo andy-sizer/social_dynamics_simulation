@@ -498,7 +498,12 @@ class SchedulerRuntime:
                 )
             before_rng = record.context.rng.snapshot()
             model_state = model_codec.encode_state(record.context.simulation_state)
-            scheduler_state = export_state()
+            try:
+                scheduler_state = export_state()
+            except NotImplementedError as exc:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.CHECKPOINT_UNSUPPORTED, str(exc)
+                ) from exc
             after_rng = record.context.rng.snapshot()
             if before_rng != after_rng:
                 raise RuntimeLifecycleError(
@@ -722,9 +727,13 @@ class SchedulerRuntime:
                 pass
             if isinstance(exc, RuntimeLifecycleError):
                 raise
+            code = (
+                RuntimeErrorCode.CHECKPOINT_UNSUPPORTED
+                if isinstance(exc, NotImplementedError)
+                else RuntimeErrorCode.CHECKPOINT_INVALID
+            )
             raise RuntimeLifecycleError(
-                RuntimeErrorCode.CHECKPOINT_INVALID,
-                f"checkpoint restoration failed: {exc}",
+                code, f"checkpoint restoration failed: {exc}"
             ) from exc
 
     def recovery_provenance(self, run_id: str) -> RecoveryProvenance | None:
