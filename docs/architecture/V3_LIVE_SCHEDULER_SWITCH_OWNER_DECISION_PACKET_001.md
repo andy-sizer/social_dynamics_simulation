@@ -1,7 +1,7 @@
 # V3.0.3 Live Scheduler Switching — Owner Decision Packet 001
 
 **Document ID:** V3-SWITCH-001  
-**Status:** PROPOSED — owner decision required; no switching implementation authorised by this packet  
+**Status:** OWNER-APPROVED — implementation authorised within SW-D1–SW-D12 (27 December 2026)  
 **Prepared:** 27 December 2026  
 **Decision branch:** `v3.0.3-live-scheduler-switch-contract`  
 **Integration baseline:** `v3.0.3` at `59e29b78ef3a7957cebfa6e0a9812f78bf050aee`  
@@ -213,7 +213,7 @@ Testing must preserve the six-layer project test model: unit, API contract, prop
 
 ## 11. Proposed implementation tasks and dependencies
 
-No task below is authorised for implementation until the owner approves the relevant contract decisions in Section 12.
+The owner approved SW-D1 through SW-D12 on 27 December 2026. Implementation is authorised within their scope; material changes outside that scope require a new owner decision.
 
 | Task ID | Deliverable | Depends on | Completion evidence |
 |---|---|---|---|
@@ -238,22 +238,22 @@ The phases do not imply that all 20 pairs must eventually be supported. A stable
 
 ## 12. Owner decisions required
 
-Please approve, amend or defer each decision independently. The recommendations are proposals, not accepted requirements.
+Please approve, amend or defer each decision independently. The owner approved all twelve recommendations as written on 27 December 2026. The approval is limited to the scope and constraints stated in each decision.
 
 | ID | Decision required | Recommendation | Owner response |
 |---|---|---|---|
-| SW-D1 | Add runtime-owned `switch_scheduler(run_id, target_scheduler_id)` returning a detached immutable, versioned result. | Approve | PENDING |
-| SW-D2 | Permit switching only at safe points after completed runtime operations; use existing per-run gate and return `RUN_BUSY` for concurrent mutation. | Approve | PENDING |
-| SW-D3 | Preserve model state, exact integer model clock, lifecycle state and run identity; keep run context/RNG streams and manifest continuous without reseeding. | Approve | PENDING |
-| SW-D4 | Use a separate versioned portable transfer envelope; never serialize Python/native executable objects or internals. | Approve | PENDING |
-| SW-D5 | Make compatibility directed, pair-specific and feature-profile-specific; assess all 20 non-self pairs; do not assume universal compatibility. | Approve | PENDING |
-| SW-D6 | Require exact model-semantic continuation evidence before enabling any pair; compare normalized model-visible traces rather than scheduler-internal action counts. | Approve | PENDING |
-| SW-D7 | Use two-phase prepare/validate/commit; before commit any failure leaves source unchanged; atomically publish target; post-commit source cleanup failure is a visible warning, not rollback. | Approve | PENDING |
-| SW-D8 | Preserve lifecycle state; permit switching in created/running/paused at safe points; reject terminal runs; same-scheduler request returns already-selected. | Approve | PENDING |
-| SW-D9 | Legacy arbitrary SimPy generator continuations remain non-switchable; only explicit portable logical-process mode may be assessed. | Approve | PENDING |
-| SW-D10 | Record immutable audit/diagnostic evidence for every attempt and stable typed outcomes/errors. | Approve | PENDING |
-| SW-D11 | Implement in gated phases; no pair capability is enabled until its own tests pass; no default change or scheduler ranking. | Approve | PENDING |
-| SW-D12 | A scheduler switch changes the execution engine of the same logical run. Preserve the complete ordered run history across all scheduler segments and make it available after termination. Dispose only of obsolete live backend resources after commit; never dispose of the logical run or its history. Define explicit event-history recording and retention/storage semantics, and disclose any recorder gaps. | Approve | PENDING |
+| SW-D1 | Add runtime-owned `switch_scheduler(run_id, target_scheduler_id)` returning a detached immutable, versioned result. | Approve | APPROVED BY OWNER — 27 DEC 2026 |
+| SW-D2 | Permit switching only at safe points after completed runtime operations; use existing per-run gate and return `RUN_BUSY` for concurrent mutation. | Approve | APPROVED BY OWNER — 27 DEC 2026 |
+| SW-D3 | Preserve model state, exact integer model clock, lifecycle state and run identity; keep run context/RNG streams and manifest continuous without reseeding. | Approve | APPROVED BY OWNER — 27 DEC 2026 |
+| SW-D4 | Use a separate versioned portable transfer envelope; never serialize Python/native executable objects or internals. | Approve | APPROVED BY OWNER — 27 DEC 2026 |
+| SW-D5 | Make compatibility directed, pair-specific and feature-profile-specific; assess all 20 non-self pairs; do not assume universal compatibility. | Approve | APPROVED BY OWNER — 27 DEC 2026 |
+| SW-D6 | Require exact model-semantic continuation evidence before enabling any pair; compare normalized model-visible traces rather than scheduler-internal action counts. | Approve | APPROVED BY OWNER — 27 DEC 2026 |
+| SW-D7 | Use two-phase prepare/validate/commit; before commit any failure leaves source unchanged; atomically publish target; post-commit source cleanup failure is a visible warning, not rollback. | Approve | APPROVED BY OWNER — 27 DEC 2026 |
+| SW-D8 | Preserve lifecycle state; permit switching in created/running/paused at safe points; reject terminal runs; same-scheduler request returns already-selected. | Approve | APPROVED BY OWNER — 27 DEC 2026 |
+| SW-D9 | Legacy arbitrary SimPy generator continuations remain non-switchable; only explicit portable logical-process mode may be assessed. | Approve | APPROVED BY OWNER — 27 DEC 2026 |
+| SW-D10 | Record immutable audit/diagnostic evidence for every attempt and stable typed outcomes/errors. | Approve | APPROVED BY OWNER — 27 DEC 2026 |
+| SW-D11 | Implement in gated phases; no pair capability is enabled until its own tests pass; no default change or scheduler ranking. | Approve | APPROVED BY OWNER — 27 DEC 2026 |
+| SW-D12 | A scheduler switch changes the execution engine of the same logical run. Preserve the complete ordered run history across all scheduler segments and make it available after termination. Dispose only of obsolete live backend resources after commit; never dispose of the logical run or its history. Define explicit event-history recording and retention/storage semantics, and disclose any recorder gaps. | Approve | APPROVED BY OWNER — 27 DEC 2026 |
 
 **Approval boundary:** approval of this packet authorises implementation only within the decisions explicitly approved. Any material API or semantic change outside the approved decisions requires a new owner proposal. The project owner retains PR review and merge authority; no PR may be merged by the assistant.
 
@@ -284,4 +284,4 @@ This packet consolidates and supersedes neither the source records nor their his
 | Date | Change |
 |---|---|
 | 27 Dec 2026 | Initial consolidated live scheduler switching owner decision packet and task/dependency plan. Proposed only; no implementation authority granted. |
-| 27 Dec 2026 | Owner raised concern about disposing of the old run. Clarified same-logical-run semantics, append-only cross-scheduler history and backend-resource-only disposal; added SW-D12 and history acceptance tests. Pending owner decision. |
+| 27 Dec 2026 | Owner raised concern about disposing of the old run. Clarified same-logical-run semantics, append-only cross-scheduler history and backend-resource-only disposal; added SW-D12 and history acceptance tests. Owner approved SW-D1–SW-D12; implementation authorised within scope. |
