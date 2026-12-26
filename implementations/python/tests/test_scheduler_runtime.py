@@ -126,7 +126,7 @@ def test_create_run_initializes_but_does_not_advance_and_returns_detached_snapsh
     assert '"root_seed":"123456789"' in manifest.to_json()
     assert not hasattr(snapshot, "scheduler")
     assert not hasattr(snapshot, "simulation_state")
-    assert snapshot.config_version == "runtime-config-v1"
+    assert snapshot.config_version == "runtime-config-v2"
     assert snapshot.config_fingerprint
 
 
