@@ -6,9 +6,9 @@ from collections.abc import Callable
 
 from event_scheduler import EventScheduler
 from model_time import validate_tick
-from scheduler_runtime import RunConfig, SchedulerRegistration, SchedulerRegistry
+from scheduler_runtime import RunConfig, RunContext, SchedulerRegistration, SchedulerRegistry
 
-EventProvider = Callable[[object, EventScheduler], None]
+EventProvider = Callable[[RunContext, EventScheduler], None]
 
 
 class MasonEventSchedulerBackend:
@@ -26,14 +26,14 @@ class MasonEventSchedulerBackend:
         self._scheduler: EventScheduler | None = None
         self._closed = False
 
-    def initialize(self, simulation_state: object) -> None:
+    def initialize(self, run_context: RunContext) -> None:
         """Create a fresh native scheduler and populate this run's events."""
         if self._closed:
             raise RuntimeError("backend is closed")
         if self._scheduler is not None:
             raise RuntimeError("backend is already initialized")
         scheduler = EventScheduler()
-        self._event_provider(simulation_state, scheduler)
+        self._event_provider(run_context, scheduler)
         self._scheduler = scheduler
 
     def advance_to(self, horizon: int) -> int:
