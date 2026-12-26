@@ -9,6 +9,8 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
+from run_history import RunHistory, RunHistoryError
+
 
 TRANSFER_SCHEMA_VERSION = "sds-scheduler-transfer-v1"
 
@@ -59,6 +61,7 @@ class SchedulerTransferEnvelope:
     scheduler_state: dict[str, Any]
     rng_snapshot: str
     run_manifest: str
+    run_history_json: str
     config_fingerprint: str
     schema_version: str = TRANSFER_SCHEMA_VERSION
 
@@ -99,6 +102,10 @@ class SchedulerTransferEnvelope:
             raise SchedulerTransferError(
                 "run_manifest must be non-empty canonical JSON"
             )
+        if not isinstance(self.run_history_json, str) or not self.run_history_json:
+            raise SchedulerTransferError(
+                "run_history_json must be non-empty canonical JSON"
+            )
         for label, encoded in (
             ("rng_snapshot", self.rng_snapshot),
             ("run_manifest", self.run_manifest),
@@ -109,6 +116,14 @@ class SchedulerTransferEnvelope:
                 raise SchedulerTransferError(f"{label} is invalid JSON") from exc
             if _canonical(parsed) != encoded:
                 raise SchedulerTransferError(f"{label} must be canonical JSON")
+        try:
+            run_history = RunHistory.from_json(self.run_history_json)
+        except RunHistoryError as exc:
+            raise SchedulerTransferError("run history is invalid") from exc
+        if run_history.run_id != self.run_id:
+            raise SchedulerTransferError(
+                "run history identity does not match transfer run_id"
+            )
         # Round-trip validates nested values and detaches mutable input.
         object.__setattr__(
             self, "model_state", json.loads(_canonical(self.model_state))
@@ -132,6 +147,7 @@ class SchedulerTransferEnvelope:
             "scheduler_state": self.scheduler_state,
             "rng_snapshot": self.rng_snapshot,
             "run_manifest": self.run_manifest,
+            "run_history_json": self.run_history_json,
             "config_fingerprint": self.config_fingerprint,
         }
 
@@ -163,6 +179,7 @@ class SchedulerTransferEnvelope:
             "scheduler_state",
             "rng_snapshot",
             "run_manifest",
+            "run_history_json",
             "config_fingerprint",
         }
         if not isinstance(body, dict) or set(body) != expected:
