@@ -112,7 +112,6 @@ class FixedStepABM:
                     f"process {process.name!r} export_state() must return a mapping"
                 )
             _require_string_object_keys(dict(payload))
-            _require_string_object_keys(dict(payload))
             try:
                 json.dumps(
                     dict(payload),
@@ -207,6 +206,7 @@ class FixedStepABM:
                 )
             if not isinstance(payload, Mapping):
                 raise ValueError(f"process {process.name!r} state must be a mapping")
+            _require_string_object_keys(dict(payload))
             try:
                 json.dumps(
                     dict(payload),
