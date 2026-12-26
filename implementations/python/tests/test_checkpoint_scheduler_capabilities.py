@@ -72,6 +72,7 @@ def test_all_five_scheduler_capabilities_are_visible_without_selecting_a_winner(
     assert available["fixed_step"].is_default is True
     assert sum(item.is_default for item in available.values()) == 1
 
+
 @pytest.mark.parametrize(
     ("builder", "scheduler_id"),
     [
