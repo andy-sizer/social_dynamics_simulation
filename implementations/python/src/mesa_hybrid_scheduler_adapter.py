@@ -99,6 +99,7 @@ def build_mesa_hybrid_registration(
                 "event_rescheduling",
                 "integer_model_time",
                 "exclusive_horizon",
+                "half_open_intervals",
             }
         ),
         supports_state_export=False,
