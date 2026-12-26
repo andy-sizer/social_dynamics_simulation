@@ -133,7 +133,14 @@ class Environment:
         self._running = True
         executed = 0
         try:
-            while self._queue and (until is None or (self._queue[0][0] <= until if inclusive else self._queue[0][0] < until)):
+            while self._queue and (
+                until is None
+                or (
+                    self._queue[0][0] <= until
+                    if inclusive
+                    else self._queue[0][0] < until
+                )
+            ):
                 time, _, process_id, value = heapq.heappop(self._queue)
                 process = self._processes[process_id]
                 if not process._alive:
