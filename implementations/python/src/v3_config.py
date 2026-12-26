@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from numbers import Real
@@ -395,15 +396,18 @@ def validate_v3_config(raw: object) -> ValidationReport:
                         "caller seed policy requires an unsigned 128-bit root seed",
                     )
                 )
-            elif type(seed) is not int:
+            elif (
+                not isinstance(seed, str)
+                or re.fullmatch(r"0|[1-9][0-9]*", seed) is None
+            ):
                 issues.append(
                     ValidationIssue(
                         "RNG_SEED_TYPE_INVALID",
                         "runtime.rng_seed",
-                        "rng_seed must be an exact integer",
+                        "rng_seed must be a canonical unsigned decimal string",
                     )
                 )
-            elif not 0 <= seed < (1 << 128):
+            elif int(seed) >= (1 << 128):
                 issues.append(
                     ValidationIssue(
                         "RNG_SEED_RANGE_INVALID",
@@ -442,7 +446,9 @@ def parse_v3_config(raw: object) -> V3RunConfig:
         ),
         runtime=V3RuntimeConfig(
             scheduler_id=runtime.get("scheduler_id"),
-            rng_seed=runtime.get("rng_seed"),
+            rng_seed=(
+                int(runtime["rng_seed"]) if "rng_seed" in runtime else None
+            ),
             rng_seed_source=runtime.get("rng_seed_source", "caller"),
         ),
     )
@@ -506,7 +512,7 @@ def canonical_config_json(config: V3RunConfig) -> str:
     if config.runtime.scheduler_id is not None:
         runtime_payload["scheduler_id"] = config.runtime.scheduler_id
     if config.runtime.rng_seed is not None:
-        runtime_payload["rng_seed"] = config.runtime.rng_seed
+        runtime_payload["rng_seed"] = str(config.runtime.rng_seed)
     runtime_payload["rng_seed_source"] = config.runtime.rng_seed_source
     payload = {
         "schema_version": config.schema_version,
