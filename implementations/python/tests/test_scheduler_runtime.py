@@ -434,7 +434,6 @@ def test_run_config_rejects_invalid_rng_seed_policies(kwargs):
         RunConfig(**kwargs)
 
 
-
 def test_run_manifest_fingerprint_includes_canonical_source_config_identity():
     fingerprint = "a" * 64
     runtime = make_runtime(registration())
