@@ -44,9 +44,8 @@ def test_project_named_stream_vectors_are_language_neutral_and_stable():
         rng = RunRandomStreams(seed)
         stream = rng.stream(vector["name"], *vector["indices"])
 
-        assert _hex_words([stream.next_uint64() for _ in range(8)]) == (
-            vector["first_eight_words_hex"]
-        )
+        actual = _hex_words([stream.next_uint64() for _ in range(8)])
+        assert actual == vector["first_eight_words_hex"]
         assert rng.descriptor.algorithm_id == ALGORITHM_ID
         assert rng.descriptor.algorithm_version == ALGORITHM_VERSION
         assert rng.descriptor.derivation_schema_version == DERIVATION_SCHEMA_VERSION
@@ -145,9 +144,8 @@ def test_snapshot_json_round_trip_and_fresh_instance_restore():
 
     assert parsed == rng.snapshot()
     assert restored.to_snapshot_json() == encoded
-    assert restored.stream("disease", 2, 3).next_uint64() == (
-        stream.next_uint64()
-    )
+    expected_next = stream.next_uint64()
+    assert restored.stream("disease", 2, 3).next_uint64() == expected_next
 
 
 def test_snapshot_is_immutable_and_canonically_sorted():
