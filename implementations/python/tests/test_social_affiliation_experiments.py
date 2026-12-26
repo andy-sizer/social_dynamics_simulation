@@ -1,5 +1,7 @@
 import pytest
 
+from run_history import RunHistory, RunHistoryError, RunHistoryRecorder
+
 from social_affiliation_experiments import (
     AffiliationExperiment,
     ExplicitMembershipBaseline,
@@ -198,3 +200,53 @@ def test_sufficient_observations_below_threshold_are_not_candidates():
     assert assessment.score == 0.0
     assert assessment.candidate is False
     assert "below screening threshold" in assessment.rationale
+
+
+def test_affiliation_opportunities_and_observations_append_to_run_history():
+    history = RunHistory("affiliation-evidence")
+    history.start_segment("fixed_step", 0)
+    experiment = AffiliationExperiment(RunHistoryRecorder(history))
+    experiment.record_opportunity("b", "a", 1)
+    experiment.record_association("a", "b", 1, associated=False)
+
+    records = [item for item in history.records if item.kind == "observation"]
+    assert [item.payload["observation_type"] for item in records] == [
+        "encounter_opportunity",
+        "association_observation",
+    ]
+    assert records[0].payload["data"]["pair"] == ["a", "b"]
+    assert records[1].payload["data"]["associated"] is False
+
+
+def test_affiliation_history_failure_does_not_partially_append_opportunity():
+    history = RunHistory("affiliation-history-failure")
+    history.start_segment("fixed_step", 2)
+    experiment = AffiliationExperiment(RunHistoryRecorder(history))
+
+    with pytest.raises(RunHistoryError, match="non-decreasing"):
+        experiment.record_opportunity("a", "b", 1)
+
+    assert experiment.opportunities == ()
+    assert experiment.observations == ()
+
+
+def test_affiliation_history_failure_does_not_partially_append_observation():
+    history = RunHistory("affiliation-observation-failure")
+    history.start_segment("fixed_step", 0)
+    experiment = AffiliationExperiment(RunHistoryRecorder(history))
+    experiment.record_opportunity("a", "b", 1)
+
+    with pytest.raises(RunHistoryError, match="non-decreasing"):
+        experiment.record_association("a", "b", 0, associated=True)
+
+    assert len(experiment.opportunities) == 1
+    assert experiment.observations == ()
+
+
+def test_affiliation_experiment_rejects_invalid_history_recorder():
+    with pytest.raises(TypeError, match="history_recorder"):
+        AffiliationExperiment(object())
+
+    experiment = AffiliationExperiment()
+    with pytest.raises(TypeError, match="recorder"):
+        experiment.bind_history_recorder(object())
