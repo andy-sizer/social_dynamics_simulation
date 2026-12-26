@@ -173,3 +173,7 @@ The previous Python CI run `52006420079` failed one non-aligned switched-trace t
 ### Final verification — Mesa/engine switched-trace tests
 
 Python CI run `52006619742` passed: **991 tests**, compilation passed, and the existing V2.0.5 coverage gate reported 100.00% line and branch coverage. Python Code Quality run `52006619738` passed Ruff lint and formatting. The eight semantic tests are included. H0 run `52006730227` passed lint and H0 API/property tests; scale benchmark was in progress at this update. This validates the implementation test suite, not production cross-scheduler compatibility; both Mesa/Engine directions remain NOT_ASSESSED.
+
+## Fixed-step/Mesa candidate pair API assessment (27 December 2026)
+
+A test-only bidirectional state translation between fixed-step and Mesa hybrid has been added for a restricted event-free, unit-step fixture. Both use point activations ordered by stage then registration order. Six tests cover exact uninterrupted-versus-switched traces in both directions, stage ordering, and rejection of non-unit steps, pending events, and prior event scheduling (including cancelled events). The translator is not registered in the production runtime, and the current public process contract does not make the event-free restriction enforceable after a switch. Runtime transaction/RNG/model-history equivalence remains outstanding. Both production matrix entries remain NOT_ASSESSED; CI is pending.
