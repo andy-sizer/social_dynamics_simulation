@@ -969,3 +969,7 @@ Python CI run `52006420079` failed one non-aligned switched-trace test because t
 ### Final verification — Mesa/engine semantic suite
 
 Python CI run `52006619742` passed with **991 tests**, successful source/test compilation, and 100.00% line and branch coverage under the existing gate. Python Code Quality run `52006619738` passed. The eight Mesa/Engine semantic probes are included. H0 run `52006730227` passed lint and H0 API/property tests; the non-gating scale benchmark remained in progress at this update. This is test-suite evidence only; both production Mesa/Engine directions remain NOT_ASSESSED.
+
+## Scheduler switching — fixed-step/Mesa candidate pair (27 December 2026)
+
+A source-level comparison found that fixed-step and Mesa hybrid share point-activation process semantics, integer ticks and stage-then-registration ordering. Added a test-only bidirectional translator plus six tests. The event-free unit-step fixture reproduces uninterrupted traces in both directions, including two processes registered in an order different from stage order. Mesa→fixed translation rejects non-unit step size, pending events, and event scheduling history (including a cancelled event) using a recurring-process-only sequence-count invariant. This is not production enablement: no transfer profile or matrix status changed, and the public process contract does not guarantee event-free continuation after switching. Runtime transaction, RNG and full history equivalence remain to be proven. Both production pairs remain NOT_ASSESSED; CI pending.
