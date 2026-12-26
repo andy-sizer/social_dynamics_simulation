@@ -294,9 +294,7 @@ class TransferBackend:
             raise RuntimeError("injected source close failure")
 
 
-def make_transfer_runtime(
-    target_mutates_model=False, source_close_fails=False
-):
+def make_transfer_runtime(target_mutates_model=False, source_close_fails=False):
     source_instances = []
     target_instances = []
 
@@ -496,7 +494,6 @@ def test_all_twenty_unassessed_production_pairs_are_rejected_without_target_crea
         history = RunHistory.from_json(runtime.run_history_json(created.run_id))
         assert history.active_scheduler == source_id
         assert sum(item.kind == "switch_attempt" for item in history.records) == 4
-
 
 
 def test_source_cleanup_failure_after_commit_is_explicit_and_terminal():
