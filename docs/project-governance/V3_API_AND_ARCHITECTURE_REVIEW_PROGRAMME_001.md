@@ -236,7 +236,7 @@ The review branch remains a review branch. Do not open a PR until implementation
 
 ### CI remediation execution result
 
-The generalised branch filters were committed on the review branch. GitHub Actions subsequently reported 17/17 triggered push workflows completed successfully, including the shared Python CI and quality workflows and the focused V3 workflows. The affiliation-scenario workflow is PR-only and was not exercised by a push event. One separately expected SimPy workflow filename could not be fetched and remains outside this verification. See the scheduler/operations review for the workflow-by-workflow result and limitations.
+The generalised branch filters were committed on the review branch. GitHub Actions subsequently reported 17/17 triggered push workflows completed successfully, including the shared Python CI and quality workflows and the focused V3 workflows. The affiliation-scenario workflow was subsequently updated to run on V3 branch pushes as well as pull requests; push run 51916501747 completed successfully. One separately expected SimPy workflow filename could not be fetched and remains outside this verification. See the scheduler/operations review for the workflow-by-workflow result and limitations.
 
 
 ## Foundational contract decision packet — 26 December 2026
