@@ -146,3 +146,16 @@ The first switched-trace CI attempt (`52006420079`) failed one test because the 
 ### Final verification — eight-test semantic suite (27 December 2026)
 
 Latest code commit `646e515e5629d5dff6f64f67a4da91aacb05f723` passed Python CI run `52006619742`: **991 tests passed**, compile step passed, and the existing V2.0.5 coverage gate reported **100.00% line and 100.00% branch coverage**. Python Code Quality run `52006619738` passed Ruff lint and formatting. The new eight-test Mesa/Engine semantic suite is included in this successful run. V3 Collective Action H0 CI run `52006730227` has passed formatting/lint and H0 API/property tests; its non-gating scale benchmark was still in progress at this update. These results validate the test suite and existing workflows; they do not establish production pair compatibility. Both Mesa/engine directions remain `NOT_ASSESSED`.
+
+## Focused production contract comparison — fixed-step ↔ Mesa hybrid (27 December 2026)
+
+A second candidate pair has been examined: `fixed_step` and `mesa_hybrid_abm`. Their recurring process semantics are substantially closer than the Mesa/Engine pair: both invoke point-activation processes ordered by integer stage and registration order, and both use integer tick time. A restricted mapping is possible when Mesa `step_size == 1` and the run has no event scheduling history.
+
+A test-only bidirectional translator and six tests were added in `implementations/python/tests/test_fixed_step_mesa_pair_semantics.py`:
+- Fixed-step → Mesa and Mesa → fixed-step both reproduce the uninterrupted process trace in a two-process fixture whose registration order differs from stage execution order.
+- The translators preserve per-process identity, registration order, stage, state schema and process-owned state; Mesa activation sequence values are reconstructed in stage/registration execution order.
+- Mesa → fixed-step rejects non-unit step size, pending events, and event history even when a scheduled event was subsequently cancelled. The event-history guard checks that the Mesa next-sequence counter equals the exact recurring-process-only count `process_count * (tick + 1)`; extra sequence consumption means an event has been scheduled, completed or cancelled and the restricted mapping is refused.
+
+This is bounded evidence for a possible restricted profile, not a production transfer profile. The test-only translator is not registered with `SchedulerTransferProfileRegistry`, and no compatibility matrix entry was changed. The fixture does not establish that production model processes cannot create event side effects after switching, nor does it cover full runtime transaction, RNG/model-history or all production provider semantics. Both directed production pairs remain `NOT_ASSESSED` pending a production-level contract that makes the event-free restriction enforceable, and exact runtime-level uninterrupted-versus-switched tests.
+
+CI for this new test module is pending at the time of this update.
