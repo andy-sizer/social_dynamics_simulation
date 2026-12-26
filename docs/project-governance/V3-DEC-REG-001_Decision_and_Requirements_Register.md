@@ -1,8 +1,8 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 2.5  
-**Issue date:** 26 December 2026  
+**Version:** 2.6  
+**Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
 **Format:** Markdown (authoritative)
@@ -756,3 +756,39 @@ All five scheduler prototypes remain supported alternatives; no default, ranking
 ### Final Python CI result for portable MASON queue foundation — 27 December 2026
 
 The exact implementation commit `241d383e7c3c4ad61b71edbda48aa45082bf8cc0` has now completed Python CI successfully: run `51984976956` passed **913 tests**, source/test compilation, and coverage artifact upload. This closes the pending result recorded above. Together with the successful Ruff run `51984976951` and MASON-specific workflow `51984976930`, all three required CI workflows passed on the exact implementation commit. The subsequent decision-register-only commit does not change implementation code.
+
+
+### Portable scheduler continuation — MASON, Mesa hybrid, and engine hybrid verified (27 December 2026)
+
+The approved portable continuation design has now been implemented for three of the four previously unsupported scheduler adapters. The shared callback registry and each adapter's portable mode are run-scoped; callback factories bind to the current run's model state. Portable modes accept registered callback IDs, schema versions and JSON-compatible payloads only. They reject arbitrary Python callbacks. The legacy provider modes retain their existing behaviour and continue to advertise checkpoint export/import as unsupported.
+
+**MASON event scheduler**
+- Added `PortableMasonEventScheduler` with versioned logical event records, preserving event identity, time, priority, insertion sequence, generation, recurring interval, and registered callback binding.
+- Queue reconstruction uses logical event records, not serialised heap internals.
+- Runtime exact-continuation tests compare uninterrupted runs with checkpoint/restore at split ticks 1, 2 and 3.
+- MASON workflow `51987430008`: success, 60 focused tests passed.
+- Full Python CI run `51987430001`: success, 926 tests passed.
+
+**Mesa hybrid ABM scheduler**
+- Added `PortableHybridABM` with stable process identity/name, stage, registration order, process step index, versioned process-owned state and next activation time/priority/sequence/generation.
+- Registered irregular events share the callback-registry record format. Restore validates the complete process set and callback factories before importing process state and rebuilding the combined queue.
+- Runtime exact-continuation tests cover split ticks 1, 2 and 3.
+- Mesa workflow `51987827701`: success, 25 focused tests passed.
+- Full Python CI run `51987827563`: success, 926 tests passed.
+
+**Engine hybrid scheduler**
+- Added `PortableEngineHybrid` with stable time-advance process identity/order, versioned process-owned state, model time, integration step, next integration boundary and registered pending-event records.
+- Restore validates the integration configuration, all process records and callback factories before restoring process state and rebuilding the event queue.
+- Runtime exact-continuation tests cover split ticks 1, 2, 3 and 4, including event-time splitting between integration boundaries.
+- Engine workflow `51988669944`: success, 40 focused tests passed.
+
+**Combined verification on the current implementation line**
+- Python CI run `51988639522`: success, **934 tests passed**, source/test compilation and coverage upload succeeded.
+- Python Code Quality run `51988639529`: success; Ruff lint and formatting passed.
+- Engine-specific workflow `51988669944`: success; lint, formatting, focused tests and compilation passed.
+
+Capability reporting is conditional. Each adapter advertises export/import support only when configured with its portable callback-registry factory; legacy callback-provider modes remain unsupported. Mesa and engine portable initialization also verifies that each registered process implements the versioned state export/import protocol. This keeps capability claims tied to the actual portable mode rather than enabling them for arbitrary legacy providers.
+
+**Still outstanding:** SimPy's logical-process protocol. Generator frames remain non-serialisable; ordinary arbitrary-generator execution remains available but checkpoint capability must stay false until the explicit protocol and exact-continuation tests are complete.
+
+The five schedulers remain supported alternatives. No scheduler ranking, default change, or live switching has been introduced. Restore continues with the same scheduler. The current branch remains a development branch; no PR has been opened and no merge has occurred.

@@ -1,6 +1,6 @@
 # Portable Scheduler Continuation State Contract
 
-**Status:** Owner-approved design; implementation in progress  
+**Status:** Owner-approved design; MASON, Mesa hybrid, and engine hybrid portable modes implemented and verified; SimPy pending  
 **Applies to:** SimPy process, MASON event, Mesa hybrid ABM, and engine hybrid scheduler adapters  
 **Baseline:** V3.0.3 checkpoint/restore foundation
 
@@ -67,3 +67,46 @@ All five scheduler prototypes remain supported alternatives. This work does not 
 4. Define and implement the explicit logical-process protocol for SimPy; retain generator compatibility without checkpoint claims.
 5. Add runtime exact-continuation tests, malformed-input tests, and capability matrix updates.
 6. Enable capability flags only for adapters that pass their full test suite.
+
+
+## 8. Verified implementation progress — 27 December 2026
+
+The shared callback registry and the first three scheduler-specific portable implementations are now in place. The implementations use explicit JSON-compatible state records and rebuild scheduler queues from logical records; they do not serialise Python callables, closures, heap arrays, or generator frames.
+
+### Shared callback registry
+
+`implementations/python/src/callback_registry.py` provides stable callback IDs, schema versions, JSON-compatible payload validation, factory resolution, and portable callback-binding records. Each portable adapter obtains a callback registry per run from a factory bound to that run's `RunContext`, so restored callbacks close over the restored model state rather than the source run's state.
+
+### MASON event scheduler
+
+`PortableMasonEventScheduler` records pending one-off and recurring events, event IDs, model time, priority, insertion sequence, generation, recurring interval, and callback binding. It preserves reschedule/cancel semantics and rebuilds the event heap deterministically. Portable mode rejects arbitrary callable scheduling; providers must use the registered callback API.
+
+The runtime adapter advertises export/import support only when a callback-registry factory is supplied. Legacy arbitrary-callable mode remains non-checkpointable. Runtime exact-continuation tests exercise split points at ticks 1, 2, and 3.
+
+### Mesa hybrid ABM scheduler
+
+`PortableHybridABM` records process identity, name, stage, registration order, process step index, versioned process-owned state, and next activation time/priority/sequence/generation. It also records registered irregular events and the scheduler's current tick and step size. Restore validates the entire process set and all callback factories before applying process state and rebuilding the combined queue.
+
+Portable mode requires every process to implement `state_schema_version`, `export_state()`, and `import_state()`; arbitrary event callbacks are rejected. Runtime exact-continuation tests exercise split points at ticks 1, 2, and 3.
+
+### Engine hybrid scheduler
+
+`PortableEngineHybrid` records stable time-advance process identity and registration order, versioned process-owned state, current model time, integration step, next integration boundary, and all pending registered event records. Restore validates the configured integration step and next integration boundary, resolves callback factories, restores process-owned state, and rebuilds the event queue.
+
+Portable mode requires each time-advance process to implement the versioned process-state protocol and requires registered event callbacks. Runtime exact-continuation tests exercise split points at ticks 1, 2, 3, and 4, including event-time splitting between integration boundaries.
+
+### Verification
+
+- MASON-specific workflow `51987430008`: success; 60 focused tests passed.
+- Mesa-specific workflow `51987827701`: success; 25 focused tests passed.
+- Engine-specific workflow `51988669944`: success; 40 focused tests passed.
+- Python CI `51988639522`: success; 934 tests passed, source/test compilation and coverage upload completed.
+- Python Code Quality `51988639529`: success; Ruff lint and formatting passed.
+
+The adapter capability flags are conditional: each adapter advertises export/import only in its portable callback-registry mode. The legacy provider modes continue to report both capabilities as unsupported. The adapters validate required process-state protocols during initialization, before a run is published.
+
+### Remaining work
+
+SimPy remains non-checkpointable. Its explicit logical-process protocol must preserve process identity/state, suspension reason, timeout/event waits, triggered event state/value, waiter order, and resume payloads. Existing arbitrary generator providers remain usable for ordinary execution but must continue to report checkpoint export/import as unsupported.
+
+Same-scheduler restore remains required. No scheduler ranking, default selection, or live scheduler switching has been changed.
