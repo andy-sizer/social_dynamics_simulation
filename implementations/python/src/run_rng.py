@@ -193,6 +193,7 @@ class RNGSnapshot:
 class _StreamState:
     next_block: int = 0
     word_offset: int = 4
+    block: tuple[int, int, int, int] | None = None
 
 
 def _validate_path(name: object, indices: object) -> tuple[str, tuple[int, ...]]:
@@ -339,10 +340,11 @@ class RunRandomStreams:
                 if state.next_block >= _COUNTER_LIMIT:
                     raise RNGCounterExhausted("Philox stream counter exhausted")
                 counter = (*namespace, state.next_block)
-                state._block = philox4x64_10(counter, self._key())
+                state.block = philox4x64_10(counter, self._key())
                 state.next_block += 1
                 state.word_offset = 0
-            value = state._block[state.word_offset]
+            assert state.block is not None
+            value = state.block[state.word_offset]
             state.word_offset += 1
             return value
 
@@ -378,7 +380,7 @@ class RunRandomStreams:
                 block = philox4x64_10(
                     (*namespace, state.next_block - 1), self._key()
                 )
-                state._block = block
+                state.block = block
             restored[path] = state
         with self._lock:
             self._states = restored
