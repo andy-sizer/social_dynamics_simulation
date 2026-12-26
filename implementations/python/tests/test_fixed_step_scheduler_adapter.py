@@ -1,5 +1,6 @@
 """Contract tests for the fixed-step runtime adapter."""
 
+from copy import deepcopy
 from dataclasses import dataclass
 
 import pytest
@@ -20,12 +21,33 @@ class CounterState:
 class IncrementProcess:
     name = "increment"
     stage = 0
+    checkpoint_process_id = "counter-increment"
+    checkpoint_state_schema_version = "counter-increment-v1"
 
     def __init__(self, state: CounterState) -> None:
         self.state = state
 
     def step(self, context) -> None:
         self.state.count += 1
+
+    def export_checkpoint_state(self):
+        return {}
+
+    def restore_checkpoint_state(self, payload):
+        if payload != {}:
+            raise ValueError("increment process has no process-local state")
+
+
+class CounterStateCodec:
+    model_id = "fixed-step-counter"
+    model_version = "1"
+    state_schema_version = "fixed-step-counter-v1"
+
+    def encode_state(self, state):
+        return {"count": state.count}
+
+    def decode_state(self, payload):
+        return CounterState(**deepcopy(payload))
 
 
 def provider(run_context):
@@ -128,11 +150,48 @@ def test_factory_rejects_unexpected_scheduler_id():
         registration.factory(RunConfig(scheduler_id="other", rng_seed=1234))
 
 
-def test_registration_does_not_claim_state_transfer_support():
+def test_registration_advertises_backend_checkpoint_protocol_support():
     registration = build_fixed_step_registration(provider)
 
-    assert registration.supports_state_export is False
-    assert registration.supports_state_import is False
+    assert registration.supports_state_export is True
+    assert registration.supports_state_import is True
+
+
+
+def test_fixed_step_runtime_checkpoint_restore_matches_uninterrupted_execution():
+    original_state = CounterState()
+    original_registry = build_default_scheduler_registry(provider)
+    original_runtime = SchedulerRuntime(original_registry)
+    created = original_runtime.create_run(
+        RunConfig(rng_seed=987654321), initial_state=original_state
+    )
+    original_runtime.start_run(created.run_id)
+    original_runtime.advance_run(created.run_id, 2)
+    checkpoint = original_runtime.create_checkpoint(
+        created.run_id, CounterStateCodec()
+    )
+
+    original_runtime.advance_run(created.run_id, 5)
+    uninterrupted_count = original_state.count
+
+    restored_state_holder = []
+
+    def restored_provider(context):
+        restored_state_holder.append(context.simulation_state)
+        return provider(context)
+
+    restored_registry = build_default_scheduler_registry(restored_provider)
+    restored_runtime = SchedulerRuntime(restored_registry)
+    restored = restored_runtime.restore_checkpoint(checkpoint, CounterStateCodec())
+
+    assert restored.state == "paused"
+    assert restored.tick == 2
+    assert restored_state_holder[0].count == 2
+    restored_runtime.resume_run(restored.run_id)
+    restored_runtime.advance_run(restored.run_id, 5)
+
+    assert restored_state_holder[0].count == uninterrupted_count == 5
+    assert restored_runtime.inspect_run(restored.run_id).tick == 5
 
 
 def test_default_registry_registers_fixed_step_as_default():
