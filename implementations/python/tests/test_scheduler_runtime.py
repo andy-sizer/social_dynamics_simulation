@@ -626,3 +626,41 @@ def test_restore_rejects_scheduler_missing_from_registry():
 
     assert err.value.code == RuntimeErrorCode.ADAPTER_CONTRACT
     assert "not registered for restore" in str(err.value)
+
+
+
+def test_os_entropy_checkpoint_restores_generated_seed_and_stream_position():
+    backend = CheckpointBackend()
+    runtime = make_runtime(checkpoint_registration(backend))
+    config = RunConfig(
+        scheduler_id="checkpoint",
+        rng_seed_source="os_entropy",
+    )
+    created = runtime.create_run(config)
+    runtime.start_run(created.run_id)
+    rng = runtime._record(created.run_id).context.rng
+    stream = rng.stream("resources", 5)
+    stream.next_uint64()
+    checkpoint = runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 23}},
+    )
+    expected = stream.next_uint64()
+
+    restored_runtime = make_runtime(
+        checkpoint_registration(CheckpointBackend())
+    )
+    restored = restored_runtime.restore_checkpoint(
+        checkpoint,
+        config=config,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_factory=lambda decoded: decoded["counter"],
+    )
+
+    restored_rng = restored_runtime._record(restored.run_id).context.rng
+    assert restored_rng.descriptor.seed_origin == "os_entropy"
+    assert (
+        restored_rng.stream("resources", 5).next_uint64()
+        == expected
+    )
