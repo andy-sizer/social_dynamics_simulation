@@ -461,3 +461,8 @@ The first implementation slice is committed on `v3.0.3-rng-01-owner-decision`: `
 ### RNG-01 verification checkpoint — 26 December 2026
 
 Latest implementation/test head `1371c87239ff6c7ca2769cbc09b97eadcb973e05`: Ruff passed (run `51949611746`); Python CI run `51949611773` remained in progress. The preceding head passed 814 tests and compileall, with coverage qualified to configured V2 targets only. Final verification is not complete until the latest Python CI run concludes successfully. PR #70 remains draft/open/unmerged.
+
+
+### RNG-01 first-slice verification — 26 December 2026
+
+The initial RNG core source/test commit `1371c87239ff6c7ca2769cbc09b97eadcb973e05` passed Python CI run `51949611773` (815 tests and compileall) and Python Code Quality run `51949611746` (Ruff lint and formatting). Coverage qualification: 100% applies only to configured V2 coverage targets, not the RNG module. Documentation-only commits followed; runtime/model injection and run-manifest integration remain outstanding.
