@@ -29,6 +29,7 @@ def test_export_restore_preserves_order_and_exact_pending_event_trace():
         3, "counter.append.v1", {"label": "repeat"}, start_time=3, priority=1
     )
     scheduler.run_before(3)
+    prefix_calls = list(original_calls)
 
     state = scheduler.export_state()
     restored_calls = []
@@ -37,7 +38,7 @@ def test_export_restore_preserves_order_and_exact_pending_event_trace():
 
     scheduler.run_before(10)
     restored.run_before(10)
-    assert original_calls == restored_calls
+    assert original_calls == prefix_calls + restored_calls
     assert scheduler.now == restored.now == 10
     assert scheduler.export_state() == restored.export_state()
 
