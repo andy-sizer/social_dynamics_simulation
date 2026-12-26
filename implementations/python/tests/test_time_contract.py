@@ -11,9 +11,9 @@ from fixed_step_scheduler_adapter import FixedStepSchedulerBackend
 from hybrid_abm import HybridABM, HybridContext
 from mason_event_scheduler_adapter import MasonEventSchedulerBackend
 from mesa_hybrid_scheduler_adapter import MesaHybridSchedulerBackend
-from simpy_process_scheduler_adapter import SimPyProcessSchedulerBackend
 from model_time import validate_tick
 from process_des import Environment
+from simpy_process_scheduler_adapter import SimPyProcessSchedulerBackend
 
 
 @dataclass
