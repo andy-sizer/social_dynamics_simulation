@@ -723,3 +723,34 @@ def test_restore_duplicate_run_id_closes_new_backend_without_replacing_existing_
 
     assert restore_backend.closed is True
     assert restore_runtime._record(checkpoint.run_id) is original_record
+
+def test_restore_tick_mismatch_closes_backend_and_does_not_publish_run():
+    class TickMismatchBackend(CheckpointBackend):
+        def import_state(self, state):
+            self.tick = state["tick"] + 1
+
+    source_runtime = make_runtime(checkpoint_registration(CheckpointBackend()))
+    config = RunConfig(scheduler_id="checkpoint", rng_seed=987)
+    created = source_runtime.create_run(config)
+    source_runtime.start_run(created.run_id)
+    source_runtime.advance_run(created.run_id, 4)
+    checkpoint = source_runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 12}},
+    )
+
+    restore_backend = TickMismatchBackend()
+    restore_runtime = make_runtime(checkpoint_registration(restore_backend))
+    with pytest.raises(RuntimeLifecycleError, match="tick/state validation failed"):
+        restore_runtime.restore_checkpoint(
+            checkpoint,
+            config=config,
+            state_codecs=StateCodecRegistry([CounterCodec()]),
+            model_state_factory=lambda decoded: decoded["counter"],
+        )
+
+    assert restore_backend.closed is True
+    with pytest.raises(RuntimeLifecycleError) as error:
+        restore_runtime.inspect_run(checkpoint.run_id)
+    assert error.value.code == RuntimeErrorCode.UNKNOWN_RUN
