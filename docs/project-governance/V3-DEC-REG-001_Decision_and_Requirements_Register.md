@@ -554,3 +554,16 @@ Implemented explicit state export/import for the fixed-step scheduler prototype:
 This is scheduler-owned state only. It does not serialise process objects or authoritative model state. The process provider must rebuild compatible processes from separately restored model state; explicit model codecs and runtime-level checkpoint/restore are still required before an end-to-end run can be checkpointed or restored. The other four scheduler adapters remain unsupported. No claim of full checkpoint/restore capability is made.
 
 Verification at the time of this record: the prior codec-foundation head 0a7490310fb67c690f785e5b204799aff1bb4ae3 passed its H0 contract workflow. On implementation head 104a6818fd9129da2f45f5644cf1a874100a1c21, GitHub Actions test and ruff checks were still in progress; no pass is claimed for this new slice. No PR has been opened and no merge has occurred.
+
+
+### Checkpoint/restore — runtime capture and fixed-step restore integration (26 December 2026)
+
+The checkpoint foundation now includes runtime-level capture and restore operations:
+- `SchedulerRuntime.checkpoint_run()` captures only while a run is running or paused and holds the per-run mutation lock, so capture cannot overlap a runtime advancement. It requires the selected scheduler registration to advertise export support, requires a callable backend exporter, checks the runtime/backend tick agreement, and encodes the exact named model-component set through `StateCodecRegistry`.
+- Captured envelope content includes explicit model component payloads, scheduler state, canonical RNG snapshot and run manifest/config fingerprint. The existing `AtomicCheckpointStore` provides the portable file persistence boundary.
+- `SchedulerRuntime.restore_checkpoint()` validates the scheduler selection, config fingerprint, run manifest and RNG descriptor; decodes model components through registered codecs; rebuilds application model state through a caller-supplied factory; initializes a fresh backend; imports scheduler state; checks the restored tick; and publishes the restored run in `paused` state. The caller must explicitly resume it.
+- Added runtime tests for supported/unsupported capture and incomplete codec sets, plus a fixed-step end-to-end test comparing restored continuation with an uninterrupted run and checking the next RNG word for exact continuation. Added a configuration-mismatch rejection test.
+
+The fixed-step adapter is currently the only scheduler declaring both state export and import. The other four adapters remain fail-closed and cannot yet be restored. Application model state remains application-owned: each model must provide explicit codecs and a state reconstruction factory. The restore API intentionally does not use pickle or serialize executable process objects.
+
+Verification: Ruff lint passed on commit `b5120e14d17b8cec79a615329107925e64427f9b`, but its changed-file format check identified one extra blank line in the fixed-step restore test; that was corrected in commit `f7a8f47d064cc1c6ed5e26549a166b1e970136b7`, whose Ruff check passed. The full Python test workflow on that head was still running at the time this record was written. No full-suite pass is claimed until that workflow completes. No PR has been opened and no merge has occurred.
