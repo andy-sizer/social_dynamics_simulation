@@ -206,7 +206,9 @@ def test_mason_to_mesa_property_trace_equivalence(events, switch_tick, final_tic
     source.run_before(switch_tick)
 
     target_trace = []
-    target = PortableHybridABM(step_size=1, callback_registry=make_registry(target_trace))
+    target = PortableHybridABM(
+        step_size=1, callback_registry=make_registry(target_trace)
+    )
     target.import_state(mason_to_mesa_state(source.export_state()))
     target.run_before(final_tick)
 
