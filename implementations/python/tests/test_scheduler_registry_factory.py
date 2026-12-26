@@ -114,17 +114,20 @@ def test_all_five_adapters_support_idempotent_close_and_reject_reuse(scheduler_i
         backend.initialize(None)
 
 
-
 def test_all_five_scheduler_adapters_receive_same_run_owned_rng_stream():
     observed = {}
 
     def capture(name):
         def provider(run_context, scheduler):
-            observed[name] = run_context.rng.stream("scheduler_parity", 5).next_uint64()
+            observed[name] = run_context.rng.stream(
+                "scheduler_parity", 5
+            ).next_uint64()
         return provider
 
     def fixed_provider(run_context):
-        observed["fixed_step"] = run_context.rng.stream("scheduler_parity", 5).next_uint64()
+        observed["fixed_step"] = run_context.rng.stream(
+            "scheduler_parity", 5
+        ).next_uint64()
         return ()
 
     registry = build_v3_scheduler_registry(
