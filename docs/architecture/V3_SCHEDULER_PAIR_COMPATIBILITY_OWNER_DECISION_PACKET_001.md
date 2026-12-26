@@ -88,3 +88,6 @@ Approval of these recommendations would authorise implementation of the contract
 The source translators in `implementations/python/src/scheduler_pair_translators.py` remain deliberately unregistered. The event-only MASON/Mesa probes use callbacks that ignore native handles. The fixed-step/Mesa probes use a dual-context fixture and do not prove that all production process providers meet a shared protocol.
 
 Python CI run `52009462946` passed 1,023 tests, source/test compilation and 100.00% line/branch coverage under the existing CI gate. Python Code Quality run `52009462958` passed Ruff lint and formatting. These results validate the tested code paths; they do not close D13 or D14.
+## 6. Subsequent integration verification
+
+The run-history producer inventory has since been extended to five dynamic V3 ledgers: GroupRegistry, RelationshipEpisodeLedger, SocialInteractionEvidence, ObservationEvidenceLedger and AffiliationExperiment. Python CI 52010303565 passed 1,027 tests, compilation and 100.00% line/branch coverage; Python Code Quality 52010303551 passed; dedicated AffiliationExperiment CI 52010303597 passed 30 tests with 100.00% coverage and compilation. V3 Collective Action H0 CI 52009923576 also passed lint, H0 API/property tests, the non-gating scale benchmark and compilation. These results do not resolve D13 or D14.
