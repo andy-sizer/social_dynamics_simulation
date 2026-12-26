@@ -530,6 +530,9 @@ class SchedulerRuntime:
                     scheduler_state=dict(scheduler_state),
                     rng_snapshot=rng_snapshot,
                     run_manifest=record.manifest.to_json(),
+                    run_history_json=(
+                        record.history.to_json() if record.history is not None else None
+                    ),
                 )
             except RuntimeLifecycleError:
                 raise
@@ -568,9 +571,20 @@ class SchedulerRuntime:
             raise TypeError("run_history must be a RunHistory or None")
         scheduler_id = checkpoint.scheduler_id
         restored_history = None
-        if run_history is not None:
-            try:
-                restored_history = RunHistory.from_json(run_history.to_json())
+        try:
+            if checkpoint.run_history_json is not None:
+                restored_history = RunHistory.from_json(checkpoint.run_history_json)
+            if run_history is not None:
+                supplied_history = RunHistory.from_json(run_history.to_json())
+                if (
+                    restored_history is not None
+                    and supplied_history.to_json() != restored_history.to_json()
+                ):
+                    raise ValueError(
+                        "supplied history sidecar differs from checkpoint history"
+                    )
+                restored_history = supplied_history
+            if restored_history is not None:
                 last_history_tick = (
                     restored_history.records[-1].tick if restored_history.records else 0
                 )
@@ -582,11 +596,11 @@ class SchedulerRuntime:
                     raise ValueError(
                         "run history identity, active scheduler or tick does not match checkpoint"
                     )
-            except Exception as exc:
-                raise RuntimeLifecycleError(
-                    RuntimeErrorCode.ADAPTER_CONTRACT,
-                    f"checkpoint run-history validation failed: {exc}",
-                ) from exc
+        except Exception as exc:
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.ADAPTER_CONTRACT,
+                f"checkpoint run-history validation failed: {exc}",
+            ) from exc
         if config.scheduler_id not in {None, scheduler_id}:
             raise RuntimeLifecycleError(
                 RuntimeErrorCode.ADAPTER_CONTRACT,
