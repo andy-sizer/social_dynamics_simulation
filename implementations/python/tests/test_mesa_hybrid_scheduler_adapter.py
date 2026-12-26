@@ -235,7 +235,8 @@ def test_portable_mesa_backend_requires_registered_event_callbacks():
         backend.initialize(type("Context", (), {"simulation_state": state})())
 
 
-def test_portable_mesa_runtime_checkpoint_restore_continues_processes_and_events():
+@pytest.mark.parametrize("split_tick", [1, 2, 3])
+def test_portable_mesa_runtime_checkpoint_restore_continues_processes_and_events(split_tick):
     config = RunConfig(
         scheduler_id="mesa_hybrid_abm",
         options={"step_size": 1},
@@ -247,7 +248,7 @@ def test_portable_mesa_runtime_checkpoint_restore_continues_processes_and_events
     source_runtime = SchedulerRuntime(source_registry)
     source_run = source_runtime.create_run(config, initial_state=source_state)
     source_runtime.start_run(source_run.run_id)
-    source_runtime.advance_run(source_run.run_id, 2)
+    source_runtime.advance_run(source_run.run_id, split_tick)
 
     codecs = StateCodecRegistry([MesaStateCodec()])
     checkpoint = source_runtime.checkpoint_run(
@@ -275,7 +276,7 @@ def test_portable_mesa_runtime_checkpoint_restore_continues_processes_and_events
         model_state_factory=restore_model,
     )
     assert restored.state == "paused"
-    assert restored.tick == 2
+    assert restored.tick == split_tick
 
     restored_runtime.resume_run(restored.run_id)
     restored_runtime.advance_run(restored.run_id, 5)

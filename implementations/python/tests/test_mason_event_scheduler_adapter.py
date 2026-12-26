@@ -275,7 +275,8 @@ def test_portable_backend_import_failure_does_not_replace_live_queue():
     assert state.values == [1]
 
 
-def test_runtime_checkpoint_restore_continues_mason_events_exactly():
+@pytest.mark.parametrize("split_tick", [1, 2, 3])
+def test_runtime_checkpoint_restore_continues_mason_events_exactly(split_tick):
     config = RunConfig(scheduler_id="mason_event", rng_seed=8821)
     source_state = CounterState([])
     source_runtime = SchedulerRuntime(
@@ -284,7 +285,7 @@ def test_runtime_checkpoint_restore_continues_mason_events_exactly():
     source_runtime.registry.register(portable_registration())
     source_run = source_runtime.create_run(config, initial_state=source_state)
     source_runtime.start_run(source_run.run_id)
-    source_runtime.advance_run(source_run.run_id, 2)
+    source_runtime.advance_run(source_run.run_id, split_tick)
 
     codecs = StateCodecRegistry([CounterStateCodec()])
     checkpoint = source_runtime.checkpoint_run(
@@ -314,7 +315,7 @@ def test_runtime_checkpoint_restore_continues_mason_events_exactly():
         model_state_factory=restore_model,
     )
     assert restored_run.state == "paused"
-    assert restored_run.tick == 2
+    assert restored_run.tick == split_tick
 
     restored_runtime.resume_run(restored_run.run_id)
     restored_runtime.advance_run(restored_run.run_id, 5)
