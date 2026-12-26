@@ -693,3 +693,22 @@ Verification on code commit `07b00076b8a2e8298a973f79d21c7f33e2465e5c`:
 - Python Code Quality run `51980060713`: success; Ruff lint and formatting checks passed.
 
 These additions are tests only. They do not change the checkpoint-store implementation or introduce a new public contract.
+### Checkpoint JSON object-key validation — 27 December 2026
+
+A further validation audit identified a portability hazard: Python's JSON encoder silently converts non-string dictionary keys (for example, integer and boolean keys) into strings. That can alter the identity of model or scheduler state during checkpoint serialisation while still producing valid JSON and a matching integrity digest.
+
+The approved explicit-JSON checkpoint boundary now rejects non-string object keys recursively, including keys nested inside lists. The same rule is enforced for fixed-step process state on both export and import. Regression tests cover checkpoint model state, nested codec payloads, fixed-step process export, and fixed-step process import; the import test confirms rejection occurs before process state or scheduler lifecycle state is mutated.
+
+Implementation commits:
+- 5acb7ce59b61348bc918518575e7227a7f7a5064 — checkpoint envelope and codec validation.
+- dade5ceb91a3474706e7f3fe0c49cb968a38ed1a — checkpoint/codec regression tests.
+- bd7428605b02b0de095bfdd53668dbca8fce6a44 and 0c0cbabdfa82b6c1406d29578e60803be6b94a7d — fixed-step validation implementation.
+- e8aeb392ae8b58e41679626efd3f2a21f0d872ca — fixed-step regression tests.
+- de987770f9e67f355e46cdb729e4d07184e46a29 and bcfe6e5042a923f162bf420fb83d8ec6c8d63c22 — formatting corrections.
+
+Final verification on branch head 552cc92bddc0aab69669529b603a259ceda2fdab:
+- Python CI run 51980823296: success; 896 tests passed; configured coverage scope reports 100.00% line and branch coverage; compilation and coverage artifact upload succeeded.
+- Python Code Quality run 51980823212: success; Ruff lint and formatting passed.
+- Fixed-Step ABM workflow run 51980823211: success; formatting/lint, fixed-step contract tests, and compilation passed.
+
+The first attempts exposed formatting-only failures in the new files; these were corrected and the final-head workflows above passed. No new public API was added. The fixed-step scheduler remains the only scheduler adapter declaring checkpoint export/import. The portable event/process continuation design for SimPy, MASON, Mesa hybrid, and engine hybrid remains an owner-approval gate. No PR has been opened and no merge has occurred.
