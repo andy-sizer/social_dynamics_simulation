@@ -373,9 +373,7 @@ class SchedulerRuntime:
             raise TypeError(
                 "transfer_profiles must be a SchedulerTransferProfileRegistry or None"
             )
-        self.transfer_profiles = (
-            transfer_profiles or SchedulerTransferProfileRegistry()
-        )
+        self.transfer_profiles = transfer_profiles or SchedulerTransferProfileRegistry()
         self._runs: dict[str, _RunRecord] = {}
         self._lock = RLock()
 
@@ -690,13 +688,15 @@ class SchedulerRuntime:
             if not isinstance(manifest_raw, dict):
                 raise ValueError("run manifest fields are invalid")
             manifest_schema = manifest_raw.get("schema_version")
-            if manifest_schema == "sds-run-manifest-v1" and set(
-                manifest_raw
-            ) == required_manifest_v1:
+            if (
+                manifest_schema == "sds-run-manifest-v1"
+                and set(manifest_raw) == required_manifest_v1
+            ):
                 initial_scheduler_id = manifest_raw["scheduler_id"]
-            elif manifest_schema == "sds-run-manifest-v2" and set(
-                manifest_raw
-            ) == required_manifest_v2:
+            elif (
+                manifest_schema == "sds-run-manifest-v2"
+                and set(manifest_raw) == required_manifest_v2
+            ):
                 initial_scheduler_id = manifest_raw["initial_scheduler_id"]
                 if (
                     not isinstance(initial_scheduler_id, str)
@@ -784,7 +784,9 @@ class SchedulerRuntime:
             context = RunContext(
                 model_state,
                 rng,
-                RunHistoryRecorder(restored_history) if restored_history is not None else None,
+                RunHistoryRecorder(restored_history)
+                if restored_history is not None
+                else None,
             )
             importer_backend.initialize(context)
             importer(checkpoint.scheduler_state)
@@ -1007,8 +1009,12 @@ class SchedulerRuntime:
                 )
             else:
                 try:
-                    target_registration = self.registry.registration(target_scheduler_id)
-                    entry = self.compatibility_matrix.get(source_id, target_scheduler_id)
+                    target_registration = self.registry.registration(
+                        target_scheduler_id
+                    )
+                    entry = self.compatibility_matrix.get(
+                        source_id, target_scheduler_id
+                    )
                 except (KeyError, CompatibilityMatrixError) as exc:
                     outcome = "rejected"
                     reason_code = RuntimeErrorCode.INVALID_TARGET
@@ -1027,12 +1033,9 @@ class SchedulerRuntime:
                             profile = self.transfer_profiles.resolve(
                                 source_id, target_scheduler_id
                             )
-                            if (
-                                profile.profile_id != entry.feature_profile
-                                or not set(profile.evidence_refs).issubset(
-                                    set(entry.evidence_refs)
-                                )
-                            ):
+                            if profile.profile_id != entry.feature_profile or not set(
+                                profile.evidence_refs
+                            ).issubset(set(entry.evidence_refs)):
                                 raise SchedulerTransferError(
                                     "transfer profile identity/evidence does not match "
                                     "the compatibility assessment"
@@ -1062,7 +1065,9 @@ class SchedulerRuntime:
                                 raise SchedulerTransferError(
                                     "source run has no live scheduler backend"
                                 )
-                            source_exporter = getattr(source_backend, "export_state", None)
+                            source_exporter = getattr(
+                                source_backend, "export_state", None
+                            )
                             if not callable(source_exporter):
                                 raise SchedulerTransferError(
                                     "source backend does not implement export_state()"
@@ -1091,7 +1096,9 @@ class SchedulerRuntime:
                             encoded_model = state_codecs.encode_components(
                                 source_components
                             )
-                            decoded_model = state_codecs.decode_components(encoded_model)
+                            decoded_model = state_codecs.decode_components(
+                                encoded_model
+                            )
                             target_model = model_state_factory(decoded_model)
                             if (
                                 target_model is None
@@ -1192,9 +1199,10 @@ class SchedulerRuntime:
                                 raise SchedulerTransferError(
                                     "target model exporter did not return a mapping"
                                 )
-                            if state_codecs.encode_components(
-                                target_components
-                            ) != encoded_model:
+                            if (
+                                state_codecs.encode_components(target_components)
+                                != encoded_model
+                            ):
                                 raise SchedulerTransferError(
                                     "target initialization/import changed authoritative model state"
                                 )
