@@ -299,3 +299,34 @@ All six CFG/VAL decisions below were explicitly approved by the project owner on
 **Implementation status:** authorised to proceed, not yet implemented by this decision-record update.  
 **Source changes:** none in this approval-recording change.  
 **PR / merge:** none; normal review-ready PR and explicit owner merge approval still apply.
+
+
+## 10. CFG-T01 structural schema foundation — implementation started
+
+The first structural schema slice has been added on the review branch:
+
+- `implementations/python/src/v3_config.py`
+- `implementations/python/tests/test_v3_config.py`
+
+The initial record structure is:
+
+```python
+V3RunConfig(
+    schema_version="1",
+    model=V3ModelConfig(
+        schema_version="1",
+        parameters={},
+    ),
+    runtime=V3RuntimeConfig(
+        scheduler_id=None,  # or an explicitly selected scheduler ID
+    ),
+)
+```
+
+The top-level configuration schema and the scientific model schema have separate version identifiers. Scientific parameters are intentionally not populated: the initial model parameter catalogue is empty, and the structural model record rejects non-empty parameter mappings. This is a deliberate fail-closed boundary, not a claim that the scientific model has no parameters. Concrete fields must be added only from an approved V3 scientific specification.
+
+Runtime currently contains only optional `scheduler_id`. Omission leaves scheduler-default resolution to the runtime registry. The record does not choose a default scheduler, restrict the system to one scheduler, or imply a scheduler ranking. Runtime backend options, diagnostics, checkpoint controls and RNG seed policy remain deferred to their own contracts.
+
+The records are frozen dataclasses. The model parameter mapping is detached and read-only. A deterministic JSON serializer emits sorted keys and compact separators. The configuration constructor is a structural record boundary, not yet the complete raw-input parser or aggregate validation API; those are subsequent CFG-T02 / VAL-T01 tasks.
+
+**CFG-T01 status:** structural record types and initial canonical serialization implemented; focused tests added; GitHub Actions verification pending. The public parser, stable validation reports and full raw-input schema validation are not yet implemented. V2 source and validation code were not changed.
