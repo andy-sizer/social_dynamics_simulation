@@ -4,12 +4,17 @@ These tests intentionally document both an aligned no-event equivalence case
 and counterexamples to unrestricted equivalence. They do not enable switching.
 """
 
+from callback_registry import CallbackRegistry
 from engine_hybrid import AdvanceContext, EngineHybrid
 from hybrid_abm import HybridABM, HybridContext
+from portable_engine_hybrid import PortableEngineHybrid
+from portable_hybrid_abm import PortableHybridABM
 
 
 class DualProtocolProcess:
     """A deliberately dual-protocol process with explicit interval semantics."""
+
+    state_schema_version = "dual-protocol-state-v1"
 
     def __init__(self, name: str = "population", stage: int = 0, step_size: int = 4):
         self.name = name
@@ -28,6 +33,63 @@ class DualProtocolProcess:
             ("advance", context.start_time, context.end_time, self.value)
         )
 
+    def export_state(self):
+        return {"value": self.value}
+
+    def import_state(self, state):
+        self.value = state["value"]
+
+
+def mesa_to_engine_state(source_state):
+    """Test-only restricted translator for an event-free dual-protocol process."""
+    step_size = source_state["step_size"]
+    now = source_state["now"]
+    if now % step_size:
+        raise ValueError("restricted translation requires an aligned safe point")
+    if source_state["events"]:
+        raise ValueError("restricted translation does not support pending events")
+    if len(source_state["processes"]) != 1:
+        raise ValueError("fixture translator expects exactly one process")
+    process = source_state["processes"][0]
+    if process["next_activation"]["time"] != now:
+        raise ValueError("source activation is not aligned to the switch tick")
+    return {
+        "schema_version": PortableEngineHybrid.STATE_SCHEMA_VERSION,
+        "now": now,
+        "integration_step": step_size,
+        "next_integration_time": now + step_size,
+        "started": source_state["started"],
+        "next_event_id": source_state["next_event_id"],
+        "next_sequence": source_state["next_sequence"],
+        "processes": [
+            {
+                "process_id": process["process_id"],
+                "name": process["name"],
+                "registration_order": process["registration_order"],
+                "state_schema_version": process["state_schema_version"],
+                "state": process["state"],
+            }
+        ],
+        "events": [],
+    }
+
+
+def run_mesa_to_engine_continuation(switch_tick, horizon):
+    source_process = DualProtocolProcess()
+    source = PortableHybridABM(
+        step_size=4, callback_registry=CallbackRegistry()
+    )
+    source.register(source_process)
+    source.run_before(switch_tick)
+    target_process = DualProtocolProcess()
+    target = PortableEngineHybrid(
+        integration_step=4, callback_registry=CallbackRegistry()
+    )
+    target.register(target_process)
+    target.import_state(mesa_to_engine_state(source.export_state()))
+    target.run_before(horizon)
+    return target_process.value
+
 
 def test_dual_protocol_process_matches_at_aligned_safe_points_without_events():
     mesa = HybridABM(step_size=4)
@@ -42,6 +104,31 @@ def test_dual_protocol_process_matches_at_aligned_safe_points_without_events():
 
     assert mesa.now == engine.now == 8
     assert mesa_process.value == engine_process.value == 8
+
+
+def test_uninterrupted_and_switched_traces_match_only_for_aligned_event_free_case():
+    reference_process = DualProtocolProcess()
+    reference = HybridABM(step_size=4)
+    reference.register(reference_process)
+    reference.run_before(4)
+    reference.run_before(8)
+
+    switched_value = run_mesa_to_engine_continuation(4, 8)
+
+    assert reference_process.value == switched_value == 8
+
+
+def test_uninterrupted_and_switched_traces_diverge_at_non_aligned_switch_tick():
+    reference_process = DualProtocolProcess()
+    reference = HybridABM(step_size=4)
+    reference.register(reference_process)
+    reference.run_before(2)
+    reference.run_before(4)
+
+    switched_value = run_mesa_to_engine_continuation(2, 4)
+
+    assert reference_process.value == 4
+    assert switched_value == 6
 
 
 def test_non_aligned_safe_point_diverges_for_point_activation_vs_interval_advance():
