@@ -920,3 +920,7 @@ Python CI run `52006619742` passed: **991 tests**, compilation passed, and line/
 ### Fixed-step/Mesa candidate pair assessment (27 December 2026)
 
 The fixed-step and Mesa hybrid scheduler contracts share point activations, integer ticks and stage/registration ordering. A test-only bidirectional translator and six tests were added for a unit-step, event-free two-process fixture; uninterrupted and switched traces match in both directions. Mesa→fixed refuses non-unit steps, pending events and prior event scheduling including cancelled events. No production transfer profile was registered and no matrix status changed because future event creation and full runtime/RNG/history equivalence remain unproven. Both production directions remain NOT_ASSESSED; CI pending.
+
+### V3 model event/observation producer binding
+
+`RunContext.bind_history_to(*producers)` now binds model ledgers to the run's append-only history recorder. Group/party and relationship lifecycle events, interaction observation windows, typed interaction observations and dyadic observation reports are captured. Binding is explicit and must be performed by the model/provider initializer for all relevant producers. The recorder is called before local ledger mutation. Tests added; CI pending. Complete history still depends on wiring every producer.
