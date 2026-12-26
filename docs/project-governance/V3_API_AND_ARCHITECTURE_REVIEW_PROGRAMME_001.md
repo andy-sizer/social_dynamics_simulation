@@ -310,7 +310,7 @@ Six owner decisions are presented:
 - VAL-D1 — aggregate deterministic reports for whole configurations; fail-fast for single-value/single-operation boundaries.
 - VAL-D2 — strict types, no implicit coercion, detached inputs and deeply immutable parsed configuration.
 
-**Status:** ready for owner decision; all six decisions remain pending. This is a proposal and source-level review, not implementation approval. No source files or tests were changed, no PR was opened and no merge was performed. The README index has been updated to include the decision packet.
+**Status at preparation:** ready for owner decision. **Subsequent owner decision (26 December 2026): all six CFG/VAL decisions approved and implementation authorised.** The decision packet and foundational contracts now record that approval. No source files or tests were changed as part of the approval-recording update; no PR was opened and no merge was performed. The README index includes the decision packet.
 
 
 ## CFG/VAL owner approval recorded — 26 December 2026
