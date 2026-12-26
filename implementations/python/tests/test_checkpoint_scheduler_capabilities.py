@@ -50,7 +50,7 @@ def test_all_five_scheduler_capabilities_are_visible_without_selecting_a_winner(
         registry.register(registration)
 
     runtime = SchedulerRuntime(registry)
-    available = {item.scheduler_id: item for item in runtime.available_schedulers()}
+    available = {item.scheduler_id: item for item in registry.available_schedulers()}
 
     assert set(available) == {
         "fixed_step",
