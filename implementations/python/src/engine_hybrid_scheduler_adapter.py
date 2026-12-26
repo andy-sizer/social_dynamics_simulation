@@ -54,9 +54,7 @@ class EngineHybridSchedulerBackend:
             raise RuntimeError("backend is already initialized")
         registry = None
         if self.callback_registry_factory is None:
-            engine: EngineHybrid = EngineHybrid(
-                integration_step=self.integration_step
-            )
+            engine: EngineHybrid = EngineHybrid(integration_step=self.integration_step)
         else:
             registry = self.callback_registry_factory(run_context)
             if not isinstance(registry, CallbackRegistry):
