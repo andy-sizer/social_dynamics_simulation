@@ -38,8 +38,7 @@ jobs:
       - name: Lint and check formatting
         run: |
           ruff check implementations/python/src/hybrid_abm.py implementations/python/tests/test_hybrid_abm.py implementations/python/src/mesa_hybrid_scheduler_adapter.py implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py implementations/python/src/callback_registry.py implementations/python/src/portable_hybrid_abm.py
-          ruff format --check implementations/python/src/hybrid_abm.py implementations/python/tests/test_hybrid_abm.py implementations/python/src/mesa_hybrid_scheduler_adapter.py implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py implementations/python/src/callback_registry.py implementations/python/src/portable_hybrid_abm.py
-      - name: Run hybrid ABM and runtime adapter contract tests
+          ruff format --check implementations/python/src/hybrid_abm.py implementations/python/tests/test_hybrid_abm.py implementations/python/src/mesa_hybrid_scheduler_adapter.py implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py implementations/python/src/callback_registry.py implementations/python/src/portable_hybrid_abm.py || {\n            ruff format --diff implementations/python/src/hybrid_abm.py implementations/python/tests/test_hybrid_abm.py implementations/python/src/mesa_hybrid_scheduler_adapter.py implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py implementations/python/src/callback_registry.py implementations/python/src/portable_hybrid_abm.py\n            exit 1\n          }\n      - name: Run hybrid ABM and runtime adapter contract tests
         env:
           PYTHONPATH: implementations/python/src
         run: python -m pytest -q implementations/python/tests/test_hybrid_abm.py implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py
