@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from run_history import RunHistory, RunHistoryError
+
 
 CHECKPOINT_SCHEMA_VERSION = "sds-checkpoint-v2"
 LEGACY_CHECKPOINT_SCHEMA_VERSION = "sds-checkpoint-v1"
@@ -100,15 +102,15 @@ class CheckpointEnvelope:
             if not isinstance(self.run_history_json, str) or not self.run_history_json:
                 raise CheckpointError("run_history_json must be non-empty JSON text")
             try:
-                history_raw = json.loads(self.run_history_json, object_pairs_hook=_unique_object)
-                if not isinstance(history_raw, dict) or not isinstance(history_raw.get("run_history"), dict):
-                    raise ValueError("history document root is invalid")
-                if _canonical_json(history_raw) != self.run_history_json:
-                    raise ValueError("history JSON must be canonical")
-                history_body = history_raw["run_history"]
-                if history_body.get("run_id") != self.run_id:
+                history = RunHistory.from_json(self.run_history_json)
+                last_tick = history.records[-1].tick if history.records else 0
+                if history.run_id != self.run_id:
                     raise ValueError("history run ID does not match checkpoint")
-            except (TypeError, ValueError, json.JSONDecodeError) as exc:
+                if history.active_scheduler != self.scheduler_id:
+                    raise ValueError("history active scheduler does not match checkpoint")
+                if last_tick > self.tick:
+                    raise ValueError("history tick is later than checkpoint tick")
+            except (RunHistoryError, TypeError, ValueError) as exc:
                 raise CheckpointError(f"invalid checkpoint run history: {exc}") from exc
         for name in ("run_id", "scheduler_id", "config_fingerprint"):
             value = getattr(self, name)
