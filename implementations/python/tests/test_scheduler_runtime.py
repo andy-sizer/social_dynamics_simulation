@@ -847,7 +847,7 @@ def test_restore_rejects_backend_missing_import_method_even_when_declared_suppor
 
 
 
-def test_checkpoint_restore_can_continue_complete_history_from_sidecar():
+def test_checkpoint_embeds_and_restores_complete_run_history_automatically():
     config = RunConfig(scheduler_id="checkpoint", rng_seed=987)
     source_runtime = make_runtime(checkpoint_registration(CheckpointBackend()))
     created = source_runtime.create_run(config)
@@ -862,6 +862,8 @@ def test_checkpoint_restore_can_continue_complete_history_from_sidecar():
         model_components={"counter": {"value": 12}},
     )
     history = RunHistory.from_json(source_runtime.run_history_json(created.run_id))
+    assert checkpoint.schema_version == "sds-checkpoint-v2"
+    assert checkpoint.run_history_json == history.to_json()
 
     restore_runtime = make_runtime(checkpoint_registration(CheckpointBackend()))
     restored = restore_runtime.restore_checkpoint(
@@ -869,7 +871,6 @@ def test_checkpoint_restore_can_continue_complete_history_from_sidecar():
         config=config,
         state_codecs=StateCodecRegistry([CounterCodec()]),
         model_state_factory=lambda decoded: decoded["counter"],
-        run_history=history,
     )
     assert restored.run_id == created.run_id
     assert restore_runtime.run_history_json(created.run_id) == history.to_json()
