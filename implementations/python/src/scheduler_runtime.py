@@ -935,7 +935,9 @@ class SchedulerRuntime:
                 except CompatibilityMatrixError:
                     outcome = "not_assessed"
                     reason_code = RuntimeErrorCode.SWITCH_NOT_ASSESSED
-                    diagnostic = "scheduler pair is outside the assessed scheduler matrix"
+                    diagnostic = (
+                        "scheduler pair is outside the assessed scheduler matrix"
+                    )
                 except KeyError:
                     outcome = "rejected"
                     reason_code = RuntimeErrorCode.INVALID_TARGET
