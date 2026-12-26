@@ -114,7 +114,9 @@ def test_factory_rejects_unknown_backend_options():
     registration = build_mesa_hybrid_registration(lambda state, scheduler: None)
     with pytest.raises(ValueError, match="unsupported Mesa scheduler option"):
         registration.factory(
-            RunConfig(scheduler_id="mesa_hybrid_abm", options={"unknown": True}, rng_seed=1234)
+            RunConfig(
+                scheduler_id="mesa_hybrid_abm", options={"unknown": True}, rng_seed=1234
+            )
         )
 
 
