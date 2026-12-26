@@ -76,9 +76,7 @@ def mesa_to_engine_state(source_state):
 
 def run_mesa_to_engine_continuation(switch_tick, horizon):
     source_process = DualProtocolProcess()
-    source = PortableHybridABM(
-        step_size=4, callback_registry=CallbackRegistry()
-    )
+    source = PortableHybridABM(step_size=4, callback_registry=CallbackRegistry())
     source.register(source_process)
     source.run_before(switch_tick)
     target_process = DualProtocolProcess()
