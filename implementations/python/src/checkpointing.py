@@ -41,8 +41,23 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return result
 
 
+def _require_string_object_keys(value: object, path: str = "$") -> None:
+    """Reject Python mapping keys that JSON would silently coerce to strings."""
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if not isinstance(key, str):
+                raise CheckpointError(
+                    f"checkpoint object key at {path} must be a string"
+                )
+            _require_string_object_keys(child, f"{path}.{key}")
+    elif isinstance(value, (list, tuple)):
+        for index, child in enumerate(value):
+            _require_string_object_keys(child, f"{path}[{index}]")
+
+
 def _canonical_json(value: object) -> str:
     try:
+        _require_string_object_keys(value)
         return json.dumps(
             value, sort_keys=True, separators=(",", ":"),
             ensure_ascii=True, allow_nan=False,
