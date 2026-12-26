@@ -907,3 +907,7 @@ This is not yet automatic capture of every model transition: model/event/observa
 ### Runtime switch-request API foundation (27 December 2026)
 
 SchedulerRuntime now exposes switch_scheduler under the per-run mutation gate with a detached versioned SchedulerSwitchResult. Same-scheduler requests return already_selected without backend recreation or revision change. Unknown targets are rejected. Directed compatibility is checked against the evidence matrix; every pair remains NOT_ASSESSED, so no scheduler is switched. Each valid attempt is appended to the same run's history and optionally persisted. Focused tests verify that an unassessed request is auditable and leaves both backends untouched. This is an API/audit foundation only: no cross-scheduler transfer, two-phase commit/rollback or supported pair is implemented. Ruff formatting issues identified on the first API commit were corrected; current CI is pending.
+
+### Latest CI checkpoint — runtime history and switch request (27 December 2026)
+
+Python Code Quality passed at b0038575ebba24b9b6883e92f401a8a205fa8850. Python CI passed at preceding implementation head 658bc83a530ecc7fc76fee19f6617ae3750055b6 with 968 tests passed. The subsequent b0038575 change adds a guard preventing switches when a restored run lacks its required history sidecar; its Python CI run remains in progress. V3 Collective Action H0 CI passed on the latest documentation commits. No latest-head Python CI pass is claimed yet.
