@@ -637,35 +637,41 @@ class SchedulerRuntime:
                 RuntimeErrorCode.CHECKPOINT_INVALID,
                 f"checkpoint preflight or model reconstruction failed: {exc}",
             ) from exc
-        scheduler_id, backend = self.registry.create_backend(config)
-        if scheduler_id != scheduler["id"]:
-            raise RuntimeLifecycleError(
-                RuntimeErrorCode.CHECKPOINT_INCOMPATIBLE,
-                "checkpoint scheduler identity does not match the selected backend",
-            )
         registration = next(
             (item for item in self.registry.available_schedulers()
-             if item.scheduler_id == scheduler_id),
+             if item.scheduler_id == scheduler["id"]),
             None,
         )
+        if registration is None or not (
+            registration.supports_state_export and registration.supports_state_import
+        ):
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.CHECKPOINT_UNSUPPORTED,
+                f"scheduler {scheduler['id']!r} does not support checkpoint restoration",
+            )
+        scheduler_id, backend = self.registry.create_backend(config)
+        if scheduler_id != scheduler["id"]:
+            try:
+                backend.close()
+            finally:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.CHECKPOINT_INCOMPATIBLE,
+                    "checkpoint scheduler identity does not match the selected backend",
+                )
         restore_state = getattr(backend, "restore_checkpoint_state", None)
         implementation_version = getattr(backend, "checkpoint_implementation_version", None)
         state_schema_version = getattr(backend, "checkpoint_state_schema_version", None)
-        if registration is None or not (
-            registration.supports_state_export and registration.supports_state_import
-        ) or not callable(restore_state):
-            raise RuntimeLifecycleError(
-                RuntimeErrorCode.CHECKPOINT_UNSUPPORTED,
-                f"scheduler {scheduler_id!r} does not support checkpoint restoration",
-            )
-        if (
+        if not callable(restore_state) or (
             implementation_version != scheduler["implementation_version"]
             or state_schema_version != scheduler["state_schema_version"]
         ):
-            raise RuntimeLifecycleError(
-                RuntimeErrorCode.CHECKPOINT_INCOMPATIBLE,
-                "scheduler implementation or state schema version mismatch",
-            )
+            try:
+                backend.close()
+            finally:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.CHECKPOINT_INCOMPATIBLE,
+                    "scheduler checkpoint protocol or implementation version mismatch",
+                )
         context = RunContext(model_state, rng)
         rng_before = rng.snapshot()
         try:
