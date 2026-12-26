@@ -1,5 +1,6 @@
 """Contract tests for runtime-owned lifecycle and detached run inspection."""
 
+from dataclasses import replace
 from threading import Event, Thread
 
 import pytest
@@ -573,3 +574,30 @@ def test_restore_refuses_scheduler_without_declared_import_support():
 
     assert err.value.code == RuntimeErrorCode.ADAPTER_CONTRACT
     assert "does not support state import" in str(err.value)
+
+
+
+def test_restore_rejects_duplicate_run_manifest_keys():
+    backend = CheckpointBackend()
+    runtime = make_runtime(checkpoint_registration(backend))
+    config = RunConfig(scheduler_id="checkpoint", rng_seed=987)
+    created = runtime.create_run(config)
+    runtime.start_run(created.run_id)
+    checkpoint = runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 12}},
+    )
+    duplicate_manifest = checkpoint.run_manifest.replace(
+        '"schema_version":', '"schema_version":"shadow", "schema_version":', 1
+    )
+    tampered = replace(checkpoint, run_manifest=duplicate_manifest)
+
+    fresh_runtime = make_runtime(checkpoint_registration(CheckpointBackend()))
+    with pytest.raises(RuntimeLifecycleError, match="duplicate run manifest key"):
+        fresh_runtime.restore_checkpoint(
+            tampered,
+            config=config,
+            state_codecs=StateCodecRegistry([CounterCodec()]),
+            model_state_factory=lambda decoded: decoded["counter"],
+        )
