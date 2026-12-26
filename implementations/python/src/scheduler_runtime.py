@@ -331,7 +331,7 @@ class SchedulerRuntime:
             raise TypeError("history_store must be an AtomicRunHistoryStore or None")
         self.registry = registry
         self.history_store = history_store
-        self._runs: dict[str, _RunRecord] =
+        self._runs: dict[str, _RunRecord] = {}
         self._lock = RLock()
 
     @staticmethod
