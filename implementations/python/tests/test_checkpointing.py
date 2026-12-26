@@ -122,7 +122,6 @@ def test_store_writes_reads_and_lists_atomically(tmp_path):
     assert not list(tmp_path.glob("*.tmp"))
 
 
-
 def test_store_does_not_overwrite_an_immutable_checkpoint(tmp_path):
     envelope = CheckpointEnvelope.create(payload())
     store = LocalFileCheckpointStore(tmp_path)
