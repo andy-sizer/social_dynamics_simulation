@@ -5,16 +5,16 @@ from dataclasses import dataclass
 import pytest
 
 from hybrid_abm import HybridContext
-from mesa_hybrid_scheduler_adapter import (
-    MesaHybridSchedulerBackend,
-    build_mesa_hybrid_registration,
-    build_mesa_hybrid_scheduler_registry,
-)
 from scheduler_runtime import (
     RunConfig,
     RuntimeErrorCode,
     RuntimeLifecycleError,
     SchedulerRuntime,
+)
+from mesa_hybrid_scheduler_adapter import (
+    MesaHybridSchedulerBackend,
+    build_mesa_hybrid_registration,
+    build_mesa_hybrid_scheduler_registry,
 )
 
 
