@@ -26,6 +26,7 @@ class StepProcess(Protocol):
 
     name: str
     stage: int
+    state_schema_version: str
 
     def step(self, context: StepContext) -> None:
         """Execute this process for the supplied model interval."""
@@ -86,6 +87,11 @@ class FixedStepABM:
                 raise RuntimeError(
                     f"process {process.name!r} lacks explicit state export/import"
                 )
+            schema_version = getattr(process, "state_schema_version", None)
+            if not isinstance(schema_version, str) or not schema_version.strip():
+                raise RuntimeError(
+                    f"process {process.name!r} lacks a state schema version"
+                )
             payload = exporter()
             if not isinstance(payload, Mapping):
                 raise TypeError(
@@ -104,6 +110,7 @@ class FixedStepABM:
                 "name": process.name,
                 "stage": stage,
                 "registration_order": order,
+                "state_schema_version": schema_version,
                 "state": dict(payload),
             })
         return {
@@ -138,22 +145,30 @@ class FixedStepABM:
         imports = []
         for raw, (stage, order, process) in zip(raw_processes, ordered, strict=True):
             if not isinstance(raw, Mapping) or set(raw) != {
-                "name", "stage", "registration_order", "state"
+                "name", "stage", "registration_order", "state_schema_version", "state"
             }:
                 raise ValueError("fixed-step process state record is invalid")
             if (
                 not isinstance(raw["name"], str)
                 or type(raw["stage"]) is not int
                 or type(raw["registration_order"]) is not int
+                or not isinstance(raw["state_schema_version"], str)
                 or raw["name"] != process.name
                 or raw["stage"] != stage
                 or raw["registration_order"] != order
+                or raw["state_schema_version"]
+                != getattr(process, "state_schema_version", None)
             ):
                 raise ValueError("registered process identity/order does not match checkpoint")
             payload = raw["state"]
             importer = getattr(process, "import_state", None)
             exporter = getattr(process, "export_state", None)
-            if not callable(importer) or not callable(exporter):
+            if (
+                not callable(importer)
+                or not callable(exporter)
+                or not isinstance(getattr(process, "state_schema_version", None), str)
+                or not process.state_schema_version.strip()
+            ):
                 raise ValueError(
                     f"process {process.name!r} lacks explicit state export/import"
                 )
