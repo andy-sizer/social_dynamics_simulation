@@ -300,8 +300,8 @@ class SchedulerRegistry:
 class SchedulerRuntime:
     """Owns run state, serializes mutations per run, and publishes snapshots."""
 
-    CONFIG_VERSION = "runtime-config-v1"
-    SNAPSHOT_VERSION = "run-snapshot-v1"
+    CONFIG_VERSION = "runtime-config-v2"
+    SNAPSHOT_VERSION = "run-snapshot-v2"
     ADVANCE_VERSION = "advance-result-v1"
     TERMINAL = frozenset({"stopped", "completed", "failed"})
 
