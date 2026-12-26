@@ -175,7 +175,6 @@ def test_restore_rejects_model_codec_mismatch_before_publishing_run():
     assert restored.list_runs() == ()
 
 
-
 def test_checkpoint_before_first_completed_advance_is_not_a_safe_point():
     backend = CheckpointBackend()
     runtime = make_runtime(backend)
