@@ -399,7 +399,7 @@ def validate_scenario(scenario: H0Scenario) -> None:
         _require_id(item.event_type, "event.event_type")
         episode = episode_by_id[item.episode_id]
         if item.tick < episode.start_tick or (
-            episode.end_tick is not None and item.tick > episode.end_tick
+            episode.end_tick is not None and item.tick >= episode.end_tick
         ):
             raise ValueError("event tick falls outside episode interval")
         key = (item.episode_id, item.tick, item.sequence)
