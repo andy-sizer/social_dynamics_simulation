@@ -1,0 +1,279 @@
+# V3.0.3 Live Scheduler Switching — Owner Decision Packet 001
+
+**Document ID:** V3-SWITCH-001  
+**Status:** PROPOSED — owner decision required; no switching implementation authorised by this packet  
+**Prepared:** 27 December 2026  
+**Decision branch:** `v3.0.3-live-scheduler-switch-contract`  
+**Integration baseline:** `v3.0.3` at `59e29b78ef3a7957cebfa6e0a9812f78bf050aee`  
+**Dependencies:** merged runtime lifecycle (PR #69), RNG-01 (PR #70), portable same-scheduler checkpoint/restore (PR #72)
+
+## 1. Purpose and authority
+
+This packet consolidates the existing scheduler runtime-control API review and implementation-gap review into a decision-ready contract for **live scheduler switching**.
+
+The architectural requirement is already established: all five scheduler prototypes remain supported alternatives; users choose a scheduler when creating a run and must be able to switch schedulers during an active run. This packet proposes the public API, transfer semantics, capability model, failure behaviour, compatibility assessment and implementation tasks needed to deliver that requirement.
+
+This is a design and task approval packet only. It does not authorise source-code implementation, change a default scheduler, rank schedulers, or declare any source/target pair switchable. Each decision below requires explicit owner approval or amendment before implementation begins.
+
+## 2. Confirmed constraints and completed foundations
+
+The following are binding project constraints or completed foundations:
+
+1. All five scheduler IDs remain supported alternatives: `fixed_step`, `mason_event`, `simpy_process`, `mesa_hybrid_abm`, and `engine_hybrid`.
+2. Scheduler selection is per run. The configured default is only a creation-time convenience; it is not a winning scheduler.
+3. Users must be able to request a scheduler change during an active run.
+4. Runtime lifecycle is implemented under the approved RUN-D1–RUN-D8 contract: six lifecycle states, runtime-owned synchronous advancement, immutable snapshots, per-run mutation exclusion (`RUN_BUSY`), and explicit cleanup/failure semantics.
+5. RNG-01 is implemented: a run-owned context, deterministic named streams, immutable versioned RNG snapshots, and run provenance. Scheduler identity is not part of stream derivation.
+6. Portable checkpoint/restore is implemented conditionally for all five scheduler paths. It guarantees same-scheduler continuation only; it does not establish cross-scheduler transfer.
+7. Portable transfer must use explicit versioned data records. No Python pickle, generator-frame serialization, closures, arbitrary callable serialization, or native heap serialization.
+8. V2 remains unchanged. No scheduler default, scheduler ranking, benchmark winner, or scientific model mechanism is selected by this work.
+
+## 3. Terms and ownership boundaries
+
+- **Authoritative model state:** scientific entities, relationships, resources, model clock, model-level pending actions and model-owned state. It is owned by the model layer.
+- **Run context:** run-scoped RNG streams and immutable run manifest/provenance. It remains owned by the run/runtime and must not be reseeded or recreated during a switch.
+- **Scheduler execution state:** pending scheduler events, process continuations, ordering counters, event lifecycle, integration boundaries and other scheduler-specific state. It is owned by the adapter.
+- **Operational state:** run ID, lifecycle status, selected scheduler ID, operation revision, diagnostics and switch history. It is owned by the runtime.
+- **Safe point:** a boundary after a complete runtime operation has returned and published its result, with no adapter advancement or mutation in progress. The runtime's per-run operation gate is available. A partially applied advance or in-flight native callback is never a safe point.
+
+The target adapter may not become an alternative owner of authoritative model state or run RNG policy. Scheduler-specific execution state is transferred only through an explicit adapter contract.
+
+## 4. Proposed public API
+
+Add one runtime-owned operation:
+
+```python
+switch_scheduler(run_id: str, target_scheduler_id: str) -> SchedulerSwitchResult
+```
+
+The operation is synchronous, uses the existing per-run mutation gate, and returns a detached immutable, versioned result. It does not advance model time.
+
+Proposed result fields:
+
+- result schema version;
+- run ID and operation revision;
+- source and requested target scheduler IDs;
+- outcome: `switched`, `unsupported`, or `rejected`;
+- resulting selected scheduler ID;
+- model tick at the safe point;
+- compatibility/capability profile identifier;
+- stable reason/error code and human-readable diagnostic;
+- cleanup warning/diagnostic, if old-backend disposal was incomplete.
+
+The result must not expose a backend, mutable model state, RNG object, event handle, generator frame, or arbitrary exception object.
+
+The selected scheduler in `RunSnapshot` changes only after the switch commit point. The run's lifecycle state (created, running, or paused) is preserved. Terminal runs (stopped, completed, failed) cannot be switched.
+
+A request to switch to the already selected scheduler should return a typed `already_selected` outcome without rebuilding the backend or changing the operation revision. This is a proposal for owner approval.
+
+## 5. Safe-point and lifecycle semantics
+
+1. A switch is accepted only when the run is not executing another mutating operation. A concurrent request receives the existing `RUN_BUSY` result; no hidden command queue is introduced.
+2. Because the approved runtime uses synchronous explicit advancement, a completed `advance_run` call is a safe point. A run may be in lifecycle state `running` between explicit advances; that does not mean a backend is executing continuously.
+3. Switching is permitted in `created`, `running`, or `paused` states, provided the safe-point and capability checks pass.
+4. A successful switch preserves the lifecycle state and model tick. It changes only the selected scheduler and the scheduler-owned execution representation.
+5. A switch never implicitly pauses, resumes, advances, restarts, or completes the model.
+6. External event triggering must not bypass the runtime operation gate. Existing thread-affinity and runtime-owned ingress rules remain in force.
+7. A terminal run cannot be switched. A failed or unsupported request must not silently reset or recreate a run.
+
+## 6. Portable transfer record and fidelity requirements
+
+Propose a distinct, versioned transfer envelope (initial schema identifier: `sds-scheduler-transfer-v1`). It is related to, but not interchangeable with, a persisted checkpoint. It must contain or securely reference:
+
+- transfer schema and compatibility versions;
+- run ID, source scheduler ID, target scheduler ID and operation revision;
+- model-state codec records and model-state schema/version;
+- exact integer model tick and approved time/horizon semantics;
+- portable scheduler execution records, including pending events/processes and deterministic ordering metadata;
+- RNG snapshot/reference and stream-derivation identity, without reseeding;
+- immutable run manifest and configuration fingerprints;
+- capability profile and source/target adapter schema versions;
+- integrity digest and validation metadata.
+
+The transfer format must represent logical state, not implementation internals. It must not contain Python objects, callables, closures, generators, generator frames, heaps, native event handles, or arbitrary class instances.
+
+### 6.1 Semantic fidelity
+
+A pair is switchable only for a declared feature profile where the target can preserve all required semantics:
+
+- authoritative model state and model clock;
+- pending event/process identity and lifecycle (including triggered, waiting, cancelled, rescheduled and recurring states where relevant);
+- same-time ordering and deterministic tie-breaking;
+- process suspension/resumption state;
+- integration step and next integration boundary where relevant;
+- RNG state and semantic stream paths;
+- run manifest, configuration and provenance;
+- future model-visible event/observation trace.
+
+Scheduler-internal action counts and implementation-specific trace details need not match. The comparison is against a normalised **model-semantic trace**: model-visible events, state transitions, timestamps, ordering guarantees, RNG draws/stream positions where observable, and final state.
+
+A pair must not be declared supported if the only way to transfer is to drop, duplicate, reorder, approximate or silently reinterpret pending work.
+
+### 6.2 SimPy generator boundary
+
+The legacy generator-based SimPy path remains executable but is not portable. A run using arbitrary generator continuations is not switchable unless it has migrated to the explicit logical-process protocol. The portable logical-process path may be assessed pairwise; its existence does not automatically make every target pair compatible.
+
+## 7. Capability model and directed compatibility matrix
+
+Capability is pair-specific and feature-profile-specific, not a single global boolean.
+
+The initial matrix covers all 20 directed, non-self pairs across the five schedulers. Each cell must be one of:
+
+- **SUPPORTED** — exact semantic continuation demonstrated for a declared feature profile;
+- **UNSUPPORTED** — a specific, documented missing or incompatible capability;
+- **NOT ASSESSED** — evidence is not yet sufficient.
+
+Self-pairs are covered by the existing same-scheduler checkpoint/restore tests and are not counted as cross-scheduler switches.
+
+| Source → target | fixed_step | mason_event | simpy_process | mesa_hybrid_abm | engine_hybrid |
+|---|---|---|---|---|---|
+| fixed_step | Same-scheduler restore | NOT ASSESSED | NOT ASSESSED | NOT ASSESSED | NOT ASSESSED |
+| mason_event | NOT ASSESSED | Same-scheduler restore | NOT ASSESSED | NOT ASSESSED | NOT ASSESSED |
+| simpy_process | NOT ASSESSED | NOT ASSESSED | Same-scheduler restore | NOT ASSESSED | NOT ASSESSED |
+| mesa_hybrid_abm | NOT ASSESSED | NOT ASSESSED | NOT ASSESSED | Same-scheduler restore | NOT ASSESSED |
+| engine_hybrid | NOT ASSESSED | NOT ASSESSED | NOT ASSESSED | NOT ASSESSED | Same-scheduler restore |
+
+No pair is marked supported by this proposal. Existing same-scheduler checkpoint capability is not evidence of cross-scheduler import. Capability declarations must include the applicable feature profile and schema versions; a pair may support a restricted profile while rejecting unsupported process/event constructs.
+
+## 8. Atomic switch protocol and failure semantics
+
+The proposed protocol is a two-phase transfer:
+
+### Phase A — preflight and prepare (source remains authoritative)
+
+1. Acquire the run's existing mutation gate; otherwise return `RUN_BUSY`.
+2. Validate lifecycle state, target scheduler registration, target capability and source export capability.
+3. Freeze external ingress at the safe point and obtain a detached, validated transfer record from the source adapter.
+4. Validate model codecs, clock, event/process references, ordering, RNG identity, manifest and all target-required schemas.
+5. Construct and initialise a target backend in an isolated, unpublished staging context using the same run context/RNG identity. The source backend remains retained and operational.
+6. Import the portable execution records and run target-side consistency checks.
+7. Verify target state and a scheduler-specific continuation probe without advancing the scientific model or consuming RNG draws.
+
+Any failure before commit must dispose of the staged target and leave the source backend, model state, RNG streams, lifecycle state, selected scheduler and operation revision unchanged. The failure is returned as a typed rejection/unsupported result; cleanup failures are retained as secondary diagnostics.
+
+### Phase B — commit and source disposal
+
+1. Atomically publish the target backend and target scheduler ID in the runtime's run record; increment operation revision and publish a new immutable snapshot.
+2. Release external ingress to the new backend.
+3. Dispose of the old source backend after the target is authoritative.
+4. If old-backend disposal fails after commit, retain the successful switch and publish a cleanup warning/diagnostic. Do not roll back to a source backend that may already have been partially disposed.
+
+The exact commit point must be a single runtime-owned publication operation. No observer may see a mixed state (new scheduler ID with old backend, or vice versa).
+
+No rollback promise is made after the commit point. Before commit, source preservation is mandatory. This distinction must be tested explicitly.
+
+## 9. Errors, diagnostics and audit
+
+Proposed stable error/outcome codes include:
+
+- `RUN_BUSY` — another mutating operation owns the run gate;
+- `UNKNOWN_RUN`;
+- `INVALID_LIFECYCLE_TRANSITION`;
+- `TERMINAL_RUN`;
+- `UNKNOWN_SCHEDULER`;
+- `SCHEDULER_ALREADY_SELECTED`;
+- `SWITCH_SOURCE_EXPORT_UNSUPPORTED`;
+- `SWITCH_TARGET_IMPORT_UNSUPPORTED`;
+- `SWITCH_PAIR_UNSUPPORTED`;
+- `SWITCH_SCHEMA_INCOMPATIBLE`;
+- `SWITCH_STATE_INVALID`;
+- `SWITCH_PREPARE_FAILED`;
+- `SWITCH_TARGET_VALIDATION_FAILED`;
+- `SWITCH_SOURCE_CLEANUP_FAILED` (post-commit diagnostic; not a rollback);
+- `SWITCH_INTEGRITY_FAILED`.
+
+Every attempt should create an immutable switch record with timestamp/operation revision, source and target IDs, outcome, capability profile, model tick, stable reason code, transfer schema version and diagnostic reference. Do not store secrets or arbitrary live objects in audit records.
+
+## 10. Acceptance and verification plan
+
+A switch implementation is not accepted merely because a target backend can be constructed. Required evidence includes:
+
+1. Contract tests for API validation, immutable result shape, schema version and stable error codes.
+2. Tests for each allowed lifecycle state and rejection of terminal states.
+3. Tests proving switch does not advance time, alter model state, consume RNG, reseed, or change lifecycle state.
+4. Safe-point tests: switch after completed advance; reject while a run mutation is active; reject external ingress that bypasses the runtime gate.
+5. All 20 directed matrix cells explicitly assessed, including a documented reason for every unsupported cell.
+6. Exact continuation tests for each supported pair, comparing normalised model-semantic trace, state, model tick, event/process lifecycle, RNG state/stream positions and provenance.
+7. Pending event tests: same-time order, cancellation, rescheduling, recurring events, triggered events, waiters, timeouts, process stages and integration boundaries as applicable.
+8. Failure injection at every pre-commit phase; verify source backend remains operational and all source-visible state, RNG and revision remain unchanged.
+9. Commit-point concurrency tests proving no mixed backend/scheduler publication.
+10. Post-commit source cleanup failure tests proving target remains authoritative and warning is visible.
+11. Malformed, unknown, stale, duplicate and incompatible transfer record tests; no partial target publication.
+12. Run-isolation tests across independent concurrent runs.
+13. Full Python suite, Ruff lint/format, applicable five-adapter workflows, and new pairwise transfer workflows in GitHub Actions.
+14. Regression checks proving V1/V2 sources and behaviour remain unchanged.
+
+Testing must preserve the six-layer project test model: unit, API contract, property-based, integration, regression, and statistical/reproducibility tests. Hypothesis and Ruff checks should run in GitHub Actions where the local Linux environment lacks network/dependencies.
+
+## 11. Proposed implementation tasks and dependencies
+
+No task below is authorised for implementation until the owner approves the relevant contract decisions in Section 12.
+
+| Task ID | Deliverable | Depends on | Completion evidence |
+|---|---|---|---|
+| SW-T01 | Freeze the transfer-envelope schema, versioning and codec boundaries | SW-D1–D4 | Schema document, strict parser/validator, malformed-record tests |
+| SW-T02 | Define adapter source-export and target-import capability contracts | SW-D3–D6 | Typed capability declarations and adapter contract tests |
+| SW-T03 | Produce evidence-backed assessment of all 20 directed pairs | SW-T01, SW-T02 | Completed matrix with feature profiles and explicit unsupported reasons |
+| SW-T04 | Implement two-phase target preparation, validation, atomic commit and pre-commit cleanup | SW-D7–D9 | Failure-injection tests prove source unchanged before commit |
+| SW-T05 | Preserve run context, RNG streams, manifest and configuration across transfer | SW-T01, SW-T04 | Cross-scheduler RNG/manifest continuity tests |
+| SW-T06 | Implement pair-specific import/export only for approved, supported profiles | SW-T03–SW-T05 | Exact model-semantic continuation tests for each enabled pair |
+| SW-T07 | Add immutable switch result, diagnostics and audit history | SW-D1, SW-D8 | API contract, schema, audit and cleanup-warning tests |
+| SW-T08 | Add common pairwise conformance/property-based/regression coverage | SW-T03–SW-T07 | All 20 cells assessed; all supported cells pass required test layers |
+| SW-T09 | Update user/operator documentation and CI workflow coverage | SW-T01–SW-T08 | Read-back verified docs, passing relevant CI, capability matrix published |
+
+### Suggested delivery phases
+
+- **Phase A — contract and capability inventory:** SW-T01 to SW-T03. No runtime switching implementation.
+- **Phase B — transfer transaction foundation:** SW-T04, SW-T05 and SW-T07. Keep every pair disabled until evidence exists.
+- **Phase C — pairwise adapters:** SW-T06 and SW-T08, one directed pair/profile at a time.
+- **Phase D — operational release:** SW-T09, after CI and owner review.
+
+The phases do not imply that all 20 pairs must eventually be supported. A stable and explicit unsupported matrix is an acceptable outcome where semantics cannot be preserved.
+
+## 12. Owner decisions required
+
+Please approve, amend or defer each decision independently. The recommendations are proposals, not accepted requirements.
+
+| ID | Decision required | Recommendation | Owner response |
+|---|---|---|---|
+| SW-D1 | Add runtime-owned `switch_scheduler(run_id, target_scheduler_id)` returning a detached immutable, versioned result. | Approve | PENDING |
+| SW-D2 | Permit switching only at safe points after completed runtime operations; use existing per-run gate and return `RUN_BUSY` for concurrent mutation. | Approve | PENDING |
+| SW-D3 | Preserve model state, exact integer model clock, lifecycle state and run identity; keep run context/RNG streams and manifest continuous without reseeding. | Approve | PENDING |
+| SW-D4 | Use a separate versioned portable transfer envelope; never serialize Python/native executable objects or internals. | Approve | PENDING |
+| SW-D5 | Make compatibility directed, pair-specific and feature-profile-specific; assess all 20 non-self pairs; do not assume universal compatibility. | Approve | PENDING |
+| SW-D6 | Require exact model-semantic continuation evidence before enabling any pair; compare normalized model-visible traces rather than scheduler-internal action counts. | Approve | PENDING |
+| SW-D7 | Use two-phase prepare/validate/commit; before commit any failure leaves source unchanged; atomically publish target; post-commit source cleanup failure is a visible warning, not rollback. | Approve | PENDING |
+| SW-D8 | Preserve lifecycle state; permit switching in created/running/paused at safe points; reject terminal runs; same-scheduler request returns already-selected. | Approve | PENDING |
+| SW-D9 | Legacy arbitrary SimPy generator continuations remain non-switchable; only explicit portable logical-process mode may be assessed. | Approve | PENDING |
+| SW-D10 | Record immutable audit/diagnostic evidence for every attempt and stable typed outcomes/errors. | Approve | PENDING |
+| SW-D11 | Implement in gated phases; no pair capability is enabled until its own tests pass; no default change or scheduler ranking. | Approve | PENDING |
+
+**Approval boundary:** approval of this packet authorises implementation only within the decisions explicitly approved. Any material API or semantic change outside the approved decisions requires a new owner proposal. The project owner retains PR review and merge authority; no PR may be merged by the assistant.
+
+## 13. Explicit non-decisions
+
+This packet does not decide:
+- which scheduler should be the default or preferred;
+- whether all 20 pairs can or should be supported;
+- any new scientific model mechanism or event semantics;
+- automatic migration of legacy generator processes;
+- background/continuous execution or asynchronous command queues;
+- cross-language transfer or Rust/Julia implementation;
+- changes to V1 or V2.
+
+## 14. Source documents and traceability
+
+This packet consolidates and supersedes neither the source records nor their historical content. Read it with:
+
+- `docs/architecture/V3_0_3_SCHEDULER_RUNTIME_CONTROL_API_REVIEW_001.md` — initial API and live-switch requirements review;
+- `docs/architecture/V3_0_3_SCHEDULER_RUNTIME_CONTROL_IMPLEMENTATION_GAP_REVIEW_001.md` — runtime and process-environment gaps;
+- `docs/architecture/V3_0_3_RUNTIME_LIFECYCLE_OWNER_DECISION_001.md` — approved lifecycle boundary and explicit exclusion of live switching;
+- `docs/architecture/V3_PORTABLE_SCHEDULER_CONTINUATION_STATE_CONTRACT_001.md` — portable same-scheduler continuation implementation and limitations;
+- `docs/architecture/V3_CHECKPOINT_RESTORE_OWNER_DECISION_PACKET_001.md` — approved checkpoint/restore contract and separation from cross-scheduler transfer;
+- `docs/architecture/V3_RNG_01_OWNER_DECISION_PACKET_001.md` — run-owned RNG and provenance contract.
+
+## 15. Change history
+
+| Date | Change |
+|---|---|
+| 27 Dec 2026 | Initial consolidated live scheduler switching owner decision packet and task/dependency plan. Proposed only; no implementation authority granted. |
