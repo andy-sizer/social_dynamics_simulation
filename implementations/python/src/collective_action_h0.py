@@ -440,7 +440,7 @@ def validate_scenario(scenario: H0Scenario) -> None:
             _require_id(item.unit, "distribution.unit")
         episode = episode_by_id[item.episode_id]
         if item.tick < episode.start_tick or (
-            episode.end_tick is not None and item.tick > episode.end_tick
+            episode.end_tick is not None and item.tick >= episode.end_tick
         ):
             raise ValueError("distribution tick falls outside episode interval")
         _require_optional_text(item.provenance, "distribution.provenance")
