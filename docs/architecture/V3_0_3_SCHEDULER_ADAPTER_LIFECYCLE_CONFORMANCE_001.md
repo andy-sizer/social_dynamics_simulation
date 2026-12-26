@@ -153,3 +153,7 @@ Python CI run `52006420079` failed one test because the unsafe non-aligned compa
 ### Final verification — portable hybrid semantic probes
 
 Python CI run `52006619742` passed with **991 tests**, compilation passed and 100.00% line/branch coverage under the existing coverage gate. Python Code Quality run `52006619738` passed Ruff lint and formatting. The eight Mesa/Engine semantic tests are included. H0 run `52006730227` passed formatting/lint and H0 API/property tests; the scale benchmark was still in progress at this update. These results do not establish production pair conformance; both directed pairs remain NOT_ASSESSED.
+
+## Fixed-step/Mesa continuation contract comparison (27 December 2026)
+
+Added a test-only bidirectional translator and six semantic tests for fixed-step ↔ Mesa hybrid. The adapters share point activations, integer ticks and stage/registration ordering. A unit-step, event-free two-process fixture reproduces uninterrupted traces in both directions. Mesa→fixed rejects non-unit step size, pending events and event-history sequence counts that cannot be explained by recurring process activations alone, including a cancelled event. This does not prove production lifecycle conformance: no runtime transfer profile is registered, future event creation is not constrained by the public process contract, and runtime transaction/RNG/history tests are not yet present. Both production directions remain NOT_ASSESSED; CI pending.
