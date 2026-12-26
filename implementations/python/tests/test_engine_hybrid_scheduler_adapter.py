@@ -83,7 +83,9 @@ def checkpoint_engine_process_resolver(run_context, process_id, schema_version, 
     return CheckpointableAdvanceProcess(run_context.simulation_state)
 
 
-def checkpoint_engine_callback_resolver(run_context, callback_id, schema_version, state):
+def checkpoint_engine_callback_resolver(
+    run_context, callback_id, schema_version, state
+):
     if callback_id != "engine-event" or schema_version != "engine-event-v1":
         raise ValueError("unknown engine callback codec")
     return CheckpointableEngineEvent(run_context.simulation_state, state["label"])
@@ -96,7 +98,6 @@ class Recorder:
 
     def advance(self, context: AdvanceContext) -> None:
         self.intervals.append((context.start_time, context.end_time))
-
 
 
 def test_engine_hybrid_checkpoint_restore_matches_uninterrupted_execution():
