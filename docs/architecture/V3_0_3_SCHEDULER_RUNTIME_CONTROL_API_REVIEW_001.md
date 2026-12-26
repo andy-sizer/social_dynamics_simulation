@@ -169,3 +169,7 @@ The semantic test module now exercises a test-only translation between actual po
 ### Verification correction — switched-trace test fixture
 
 The previous Python CI run `52006420079` failed one non-aligned switched-trace test because the unsafe test path still encountered an activation-alignment guard. The fixture now bypasses that guard only for the explicit unsafe counterexample, while the restricted path has a separate rejection test. Latest code commit `646e515e5629d5dff6f64f67a4da91aacb05f723`; Python Code Quality `52006619738` and Python CI `52006619742` are pending/in progress. H0 CI `52006567420` passed. No final Python test result claimed.
+
+### Final verification — Mesa/engine switched-trace tests
+
+Python CI run `52006619742` passed: **991 tests**, compilation passed, and the existing V2.0.5 coverage gate reported 100.00% line and branch coverage. Python Code Quality run `52006619738` passed Ruff lint and formatting. The eight semantic tests are included. H0 run `52006730227` passed lint and H0 API/property tests; scale benchmark was in progress at this update. This validates the implementation test suite, not production cross-scheduler compatibility; both Mesa/Engine directions remain NOT_ASSESSED.
