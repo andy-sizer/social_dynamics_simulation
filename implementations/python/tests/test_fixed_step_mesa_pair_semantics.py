@@ -257,8 +257,7 @@ def test_mesa_to_fixed_rejects_event_history_even_after_event_is_cancelled():
 
 def make_processes_from_stages(stages):
     return [
-        DualStepProcess(f"process-{index}", stage)
-        for index, stage in enumerate(stages)
+        DualStepProcess(f"process-{index}", stage) for index, stage in enumerate(stages)
     ]
 
 
