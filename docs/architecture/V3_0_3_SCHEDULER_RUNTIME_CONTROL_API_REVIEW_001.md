@@ -181,3 +181,7 @@ A test-only bidirectional state translation between fixed-step and Mesa hybrid h
 ## RunContext model-history binding API
 
 Added `RunContext.bind_history_to(*producers)`. The method validates all producer binders before mutating any, then binds each producer to the same run-scoped `RunHistoryRecorder` that is rebound across scheduler segment commits. GroupRegistry and RelationshipEpisodeLedger now emit model events; SocialInteractionEvidence and ObservationEvidenceLedger emit observations. Binding is explicit in model/provider initialization; runtime does not introspect arbitrary model objects. Tests cover producer binding and failure behaviour; CI pending.
+
+### Run-history continuity test across target initialization
+
+Added a runtime-level test showing the intended provider contract: each backend initialization binds its model-owned GroupRegistry through that segment's `RunContext`; a model event before the switch and a second event after the switch are both present in the same run history. `GroupRegistry.add_individual` now requires an explicit tick when recording is bound and emits `INDIVIDUAL_ADDED`. CI for these latest additions is pending.
