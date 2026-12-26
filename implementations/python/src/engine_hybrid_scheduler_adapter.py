@@ -7,7 +7,12 @@ from dataclasses import dataclass
 
 from engine_hybrid import EngineHybrid
 from model_time import validate_tick
-from scheduler_runtime import RunConfig, RunContext, SchedulerRegistration, SchedulerRegistry
+from scheduler_runtime import (
+    RunConfig,
+    RunContext,
+    SchedulerRegistration,
+    SchedulerRegistry,
+)
 
 ProcessProvider = Callable[[RunContext, EngineHybrid], None]
 
