@@ -883,3 +883,13 @@ Following owner approval of SW-D1–SW-D12, the implementation branch now contai
 Added `implementations/python/src/run_history_store.py` (`AtomicRunHistoryStore`) and focused tests. The store writes complete history snapshots using a same-directory temporary file, flush/fsync and atomic replacement; it verifies the previous record sequence is an exact prefix of the new sequence, rejects history replacement/truncation, reloads through the history integrity/schema validator, uses a hashed run-ID filename, and provides no delete operation. Runtime integration must serialize writes per run and invoke persistence at the required lifecycle/switch points. The component is a persistence primitive, not yet wired into `SchedulerRuntime` or the model event pipeline.
 
 **Current verification boundary:** Python Code Quality/Ruff passed at intermediate head `b5f44821c26515bc3687be90eaf28be28542b750` after the switch-history sequencing validation. New store module/tests are undergoing CI at later heads; latest-head result pending. No full switch runtime implementation or pair capability is enabled.
+
+
+### Latest verification checkpoint — scheduler switching foundations (27 December 2026)
+
+- Python Code Quality passed at intermediate head `f80cb561fd8a87c7aa5fa52666e0e922f5bdd106`, including the transfer, run-history, compatibility-matrix and atomic history-store source/test files then present in the Ruff allow-list.
+- Python CI at `f80cb561fd8a87c7aa5fa52666e0e922f5bdd106` reported **963 passed, 1 failed**. The sole failure was the expected ordering assertion in the new run-history segment/switch test; implementation ordering was correct (switch attempt is recorded while the source segment is active, then the source segment closes). The assertion was corrected.
+- Python Code Quality at `06ed3707fd9a036d7b02c8aeec69ca460f36f56f` failed only because the updated run-history test needed Ruff formatting. Formatting was corrected in `71fa69f68f7c127d81a1a419a00fac13d5675dfa`.
+- At the time of this register update, Python CI and Python Code Quality for `71fa69f68f7c127d81a1a419a00fac13d5675dfa` are queued; no latest-head pass is claimed.
+
+The current branch is intentionally not PR-ready: runtime wiring, complete model event/observation capture, checkpoint/history continuity, scheduler adapter transfer, all-pair assessment, two-phase switch transaction and exact cross-scheduler continuation/failure-injection tests remain outstanding.
