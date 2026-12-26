@@ -412,3 +412,13 @@ The PR is review-ready; it is **not merged**. No scheduler winner/default change
 ### PR #68 merge confirmation — 26 December 2026
 
 GitHub confirms PR #68 was merged by the project owner into `v3.0.3` on 26 December 2026. Merge commit: `28fe558203251bbc9f7cf3f98c9a384a35f8eb6d`. The review branch `v3.0.3-api-contract-review` was deleted after merge, as confirmed by the project owner. This supersedes earlier status statements in this document that described PR #68 as open or awaiting merge. The merge incorporates the approved TIME and CFG/VAL foundations and their recorded verification; it does not approve the separately deferred RNG, RUN, checkpoint/restore, live scheduler-switching, CLI/interchange or cross-language contracts.
+
+## Runtime lifecycle owner-decision package — 26 December 2026
+
+Following the merge of PR #68, the next contract-first work item is the basic V3 runtime lifecycle. A dedicated owner-decision document has been prepared:
+
+- [V3.0.3 Runtime Lifecycle — Owner Decision Document 001](../architecture/V3_0_3_RUNTIME_LIFECYCLE_OWNER_DECISION_001.md)
+
+The package is on branch `v3.0.3-runtime-lifecycle-decision`, created from `v3.0.3` at baseline `9bca547ccdba175aa9cebc730b8e03b7108696cb`. It proposes eight decisions covering lifecycle states/transitions, create/start/advance separation, immutable snapshots, per-run concurrency, cleanup, failure semantics, completion versus quiescence, and synchronous explicit advancement.
+
+**Status:** proposal ready for owner decision; all RUN-D1 through RUN-D8 remain pending. No runtime source or tests were changed, no implementation is authorised by this packet, no PR has been opened, and no merge has been performed. RNG policy, checkpoint/restore, live scheduler switching, state editing, CLI/interchange and cross-language conformance remain separate contracts.
