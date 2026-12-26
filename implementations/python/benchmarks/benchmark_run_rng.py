@@ -141,7 +141,8 @@ def run_benchmarks(
         "python_version": platform.python_version(),
         "platform": platform.platform(),
         "measured_at_utc": datetime.now(timezone.utc).isoformat(),
-        "commit_sha": os.environ.get("GITHUB_SHA"),
+        "commit_sha": os.environ.get("SDS_COMMIT_SHA"),
+        "workflow_sha": os.environ.get("GITHUB_SHA"),
         "cases": cases,
     }
 
