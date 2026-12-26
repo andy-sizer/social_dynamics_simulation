@@ -204,9 +204,13 @@ class RunHistory:
                 "sequence", "run_id", "kind", "tick", "payload"
             }:
                 raise RunHistoryError("malformed history record")
-            if item["sequence"] != index or item["run_id"] != result.run_id:
+            if (
+                type(item["sequence"]) is not int
+                or item["sequence"] != index
+                or item["run_id"] != result.run_id
+            ):
                 raise RunHistoryError("history sequence or run identity mismatch")
-            if item["kind"] not in _ALLOWED_KINDS:
+            if not isinstance(item["kind"], str) or item["kind"] not in _ALLOWED_KINDS:
                 raise RunHistoryError("unknown history record kind")
             payload = item["payload"]
             if not isinstance(payload, dict):
