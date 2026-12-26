@@ -92,7 +92,7 @@ def test_atomic_store_round_trip(tmp_path):
     store = AtomicCheckpointStore()
     store.write(path, checkpoint)
     assert store.read(path) == checkpoint
-    assert list(path.parent.glob("*.tmp")) == []
+    assert list(path.parent.glob(".*.tmp")) == []
 
 
 def test_atomic_store_refuses_wrong_type(tmp_path):
@@ -151,3 +151,62 @@ def test_codec_registry_rejects_malformed_component_record():
     registry = StateCodecRegistry([IntegerCodec()])
     with pytest.raises(CheckpointError, match="component record"):
         registry.decode_components({"population": {"payload": {}}})
+
+
+
+def test_atomic_store_replace_failure_preserves_previous_checkpoint_and_cleans_temp(
+    tmp_path, monkeypatch
+):
+    path = tmp_path / "run.checkpoint.json"
+    store = AtomicCheckpointStore()
+    original = sample_checkpoint()
+    replacement = CheckpointEnvelope(
+        run_id="run-1",
+        scheduler_id="fixed_step",
+        tick=13,
+        config_fingerprint="a" * 64,
+        model_state={"population": {"count": 8}},
+        scheduler_state={"next_tick": 14, "queue": []},
+        rng_snapshot='{"schema_version":"sds-rng-snapshot-v1"}',
+        run_manifest='{"run_id":"run-1"}',
+    )
+    store.write(path, original)
+
+    def fail_replace(source, destination):
+        raise OSError("replace failed")
+
+    monkeypatch.setattr("checkpointing.os.replace", fail_replace)
+    with pytest.raises(OSError, match="replace failed"):
+        store.write(path, replacement)
+
+    assert store.read(path) == original
+    assert list(path.parent.glob(".*.tmp")) == []
+
+
+def test_atomic_store_fsync_failure_preserves_previous_checkpoint_and_cleans_temp(
+    tmp_path, monkeypatch
+):
+    path = tmp_path / "run.checkpoint.json"
+    store = AtomicCheckpointStore()
+    original = sample_checkpoint()
+    replacement = CheckpointEnvelope(
+        run_id="run-1",
+        scheduler_id="fixed_step",
+        tick=14,
+        config_fingerprint="a" * 64,
+        model_state={"population": {"count": 9}},
+        scheduler_state={"next_tick": 15, "queue": []},
+        rng_snapshot='{"schema_version":"sds-rng-snapshot-v1"}',
+        run_manifest='{"run_id":"run-1"}',
+    )
+    store.write(path, original)
+
+    def fail_fsync(descriptor):
+        raise OSError("fsync failed")
+
+    monkeypatch.setattr("checkpointing.os.fsync", fail_fsync)
+    with pytest.raises(OSError, match="fsync failed"):
+        store.write(path, replacement)
+
+    assert store.read(path) == original
+    assert list(path.parent.glob(".*.tmp")) == []
