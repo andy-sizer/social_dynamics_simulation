@@ -139,3 +139,7 @@ This section supersedes the earlier statement that live switching is only a prop
 The generic transaction has been exercised with a deterministic fake source/target pair, including success, model-mutation rollback and checkpoint/restore after switching. This does **not** constitute evidence for any of the five production scheduler pairs. All 20 directed production pairs remain `NOT_ASSESSED`; no pair is enabled and no default scheduler is changed. Each real pair still requires a production adapter-state translator and exact trace-equivalence/failure-injection evidence before assessment as supported.
 
 Current verification: Python Code Quality passed at `638d90b2e7903598e7c6dfa711873194867b9fea`. Full Python CI passed at immediately preceding implementation head `3f467e3dc02dc0c37f22b9b81d3f0bf7b30bbba8` with 976 tests; CI for the latest formatting/test-only head `638d90b2...` is still in progress. No PR is open.
+
+### Verification update (27 December 2026)
+
+The full Python CI run `51999307575` passed at code head `638d90b2e7903598e7c6dfa711873194867b9fea`: **976 tests passed**, Python source/test compilation passed, and coverage reports uploaded. Python Code Quality run `51999307675` also passed at the same head (Ruff lint and changed-file formatting).
