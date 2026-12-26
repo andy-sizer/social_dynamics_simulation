@@ -457,3 +457,33 @@ Earlier branch-filter remediation evidence remains valid: 17/17 triggered push w
 **Implementation status:** CFG-T01, CFG-T02, VAL-T01, VAL-T02, VAL-T03, VAL-T04, VAL-T05, CFG-T06 and VAL-T07 are implemented and verified for the current schema. The empty scientific parameter catalogue and deferred contracts remain explicit limitations, not hidden defaults.
 
 **PR readiness:** implementation, documentation and applicable push checks are complete. The branch is ready for owner review against `v3.0.3`; no merge has been performed.
+
+
+## PR #68 integration verification — 26 December 2026
+
+PR #68 (`v3.0.3-api-contract-review` into `v3.0.3`) is open at head commit `f94eda798140b75cbf051504e20a7250915d589f`. All **16/16 PR-triggered workflows passed**; no checks remain pending and none failed on the final head.
+
+| Workflow | Run | Result |
+|---|---:|---|
+| Python CI | `51916975867` | Passed — 743 tests; compileall; configured V2 line/branch coverage 100% |
+| Python Code Quality | `51916975937` | Passed — Ruff lint and formatting |
+| V3 Scheduler Comparative Benchmark CI | `51916975928` | Passed on ubuntu-latest and ubuntu-24.04; repeated comparison, scaling, RSS and medium stress report completed |
+| V3 Common Scheduler Scenario Harness CI | `51916975894` | Passed |
+| V3 Fixed-Step ABM Prototype CI | `51916975857` | Passed |
+| V3 Engine-Level Hybrid Prototype CI | `51916975876` | Passed |
+| V3 Mesa-Style Hybrid ABM Prototype CI | `51916975950` | Passed |
+| V3 MASON-Style Event Scheduler Prototype CI | `51916975874` | Passed after applying Ruff formatting to the event scheduler source |
+| V3 Python Prototype CI | `51916975895` | Passed |
+| V3 Affiliation Experiment CI | `51916975871` | Passed |
+| V3 Affiliation Scenario CI | `51916975853` | Passed |
+| V3 Collective Action H0 CI | `51916975955` | Passed |
+| V3 Interaction Evidence CI | `51916975938` | Passed |
+| V3 Observation Measurement Evidence CI | `51916975896` | Passed |
+| V3 Relationship Episode CI | `51916975965` | Passed |
+| V3 Registry Event Adapter CI | `51916975969` | Passed |
+
+The latest matching push runs also passed: Python CI `51916970524` and Python Code Quality `51916970492`.
+
+The comparative benchmark remains a characterisation exercise; no scheduler ranking, winner or default change is inferred. The focused stress report was generated on ubuntu-24.04 and retained as a workflow artifact.
+
+**Review status:** PR #68 is open and all applicable PR checks are green. It has not been merged. Merge remains exclusively subject to explicit project-owner approval.
