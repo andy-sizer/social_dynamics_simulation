@@ -168,9 +168,7 @@ def test_fixed_to_mesa_uninterrupted_and_switched_traces_match():
 
 def test_mesa_to_fixed_uninterrupted_and_switched_traces_match():
     reference_processes = make_processes()
-    reference = PortableHybridABM(
-        step_size=1, callback_registry=CallbackRegistry()
-    )
+    reference = PortableHybridABM(step_size=1, callback_registry=CallbackRegistry())
     for process in reference_processes:
         reference.register(process)
     reference.run_before(3)
