@@ -438,3 +438,12 @@ The approved runtime lifecycle implementation and five-adapter conformance work 
 ### PR #69 check remediation — 26 December 2026
 
 The initial PR check failure was isolated to Ruff formatting in `scheduler_runtime.py`; lint and the other workflow checks were not failing. The formatting-only correction was committed as `42663fca116d07bf3a2518ce01b1e06752d62621`. The subsequent PR-triggered Python CI (776 tests and compileall), Python Code Quality, Engine Hybrid, Mesa Hybrid and MASON Event Scheduler workflows all passed (run IDs `51938700253`, `51938700252`, `51938700289`, `51938700266`, and `51938700299` respectively). PR #69 remains open and unmerged pending project-owner review.
+
+
+## PR #69 merge confirmation — 26 December 2026
+
+GitHub confirms PR #69 was merged into `v3.0.3` by the project owner on 26 December 2026. Merge commit: `18c79f878b86573051dede939675ab2faacca772`. The development branch `v3.0.3-runtime-lifecycle-decision` was deleted after merge. This supersedes the earlier PR #69 entries in this register that described the PR as open and unmerged. All five PR workflows passed on the final PR head; the merged runtime lifecycle is now part of the integration baseline. No merge was performed by the assistant.
+
+## RNG-01 owner-decision packet prepared — 26 December 2026
+
+The next foundational review item is RNG-01. The proposal [V3 RNG-01 — Run-Owned Deterministic Random Streams: Owner Decision Packet 001](../architecture/V3_RNG_01_OWNER_DECISION_PACKET_001.md) is prepared on `v3.0.3-rng-01-owner-decision`, based on the merged `v3.0.3` baseline. It compares Philox4x64-10, Philox4x32-10, Threefry and PCG64DXSM, and presents recommendations for RNG-D1 through RNG-D5. Status is **ready for owner decision; not approved; no implementation authorised**. Checkpoint/restore and live scheduler switching remain separate future contracts.
