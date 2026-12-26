@@ -368,3 +368,12 @@ def test_published_snapshot_stays_stable_after_later_run_mutations():
     assert result.resulting_tick == 7
     with pytest.raises((AttributeError, TypeError)):
         result.outcome = "completed"
+
+
+def test_initialization_failure_retains_secondary_cleanup_failure():
+    backend = FakeBackend(init_fail=True, close_fail=True)
+    runtime = make_runtime(registration(factory=lambda config: backend))
+    snap = runtime.create_run()
+    assert snap.state == "failed"
+    assert "initialization exploded" in snap.failure_summary
+    assert "close exploded" in snap.failure_summary
