@@ -727,7 +727,11 @@ class SchedulerRuntime:
                 raise TypeError(
                     "scheduler advertises state import but has no import_state()"
                 )
-            context = RunContext(model_state, rng)
+            context = RunContext(
+                model_state,
+                rng,
+                RunHistoryRecorder(restored_history) if restored_history is not None else None,
+            )
             importer_backend.initialize(context)
             importer(checkpoint.scheduler_state)
             if (
