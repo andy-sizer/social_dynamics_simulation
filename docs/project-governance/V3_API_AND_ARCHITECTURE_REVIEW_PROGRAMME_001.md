@@ -346,3 +346,8 @@ CFG-T01 is now fully verified: final-source Python CI passed with 708 tests, 100
 Implemented on the review branch: strict V3 raw-configuration parsing, immutable aggregate validation report, structured parse exception, schema-version checks, deterministic unknown-field reporting and documented omission defaults. The focused test suite has been expanded. The scientific model parameter catalogue remains intentionally empty pending scientific approval.
 
 **Verification:** Python Code Quality has passed for the parser source commit; final Python CI and the subsequent test-file formatting/verification runs are still pending. Do not mark CFG-T02 / VAL-T01 closed until both workflows pass on the final source/test commit. No PR or merge.
+
+
+### CFG-T02 / VAL-T01 verification update
+
+Python Code Quality passed on the latest test formatting commit. Python CI passed on the immediately preceding semantically identical implementation/test commit; CI for the latest commit, which differs only by a Ruff blank-line formatting correction in the test file, remained in progress at the latest check. The detailed commit and run evidence is recorded in the CFG/VAL decision packet. Final latest-commit CI closure remains outstanding.
