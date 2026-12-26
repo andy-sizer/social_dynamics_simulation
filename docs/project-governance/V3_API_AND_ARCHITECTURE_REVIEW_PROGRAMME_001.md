@@ -350,4 +350,9 @@ Implemented on the review branch: strict V3 raw-configuration parsing, immutable
 
 ### CFG-T02 / VAL-T01 verification update
 
-Python Code Quality passed on the latest test formatting commit. Python CI passed on the immediately preceding semantically identical implementation/test commit; CI for the latest commit, which differs only by a Ruff blank-line formatting correction in the test file, remained in progress at the latest check. The detailed commit and run evidence is recorded in the CFG/VAL decision packet. Final latest-commit CI closure remains outstanding.
+CFG-T02 and VAL-T01 are now implemented and verified on the latest source/test commit. Python Code Quality and Python CI passed; Python CI reported 721 tests passed, 100% line and branch coverage for the configured V2 coverage targets, and compileall passed. The detailed commit and run evidence is recorded in the CFG/VAL decision packet.
+
+
+### CFG-T02 / VAL-T01 closed
+
+The V3 configuration parser and deterministic aggregate validation report are implemented and verified. Final Python CI: 721 tests passed; configured V2 line and branch coverage each 100%; compileall passed. Python Code Quality passed. The implementation remains on the development branch; no PR or merge has been performed.
