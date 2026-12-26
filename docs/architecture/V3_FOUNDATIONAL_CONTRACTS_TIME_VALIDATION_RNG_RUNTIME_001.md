@@ -1,6 +1,6 @@
 # V3 Foundational Contracts — Time, Validation, RNG and Runtime 001
 
-**Status:** Consolidated proposal for project-owner decision; not approved for implementation.  
+**Status:** Consolidated foundational decision record; approval and implementation status are recorded per contract section. TIME, CFG/VAL and RUN decisions have since been owner-approved; RNG policy remains separately pending.  
 **Review branch:** `v3.0.3-api-contract-review`  
 **Baseline:** V3.0.2 released; V3.0.3 remains the integration line.  
 **Date:** 26 December 2026
