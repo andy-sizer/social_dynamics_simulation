@@ -367,5 +367,10 @@ Focused tests cover valid parsing, defaults, strict unknown keys, deterministic 
 
 - Python Code Quality passed on the parser/test implementation and on the latest formatting-only test update (`d0b4125c81fbf01513182d9f6d7d81dfdbc3aa5c`).
 - Python CI passed on `f27e2bf2f6125742c466a07677a82c5eaf7136b4`, including the parser, aggregate-report implementation and focused test logic.
-- Python CI for the latest commit `d0b4125c81fbf01513182d9f6d7d81dfdbc3aa5c` (which only applies Ruff's blank-line formatting correction to the test file) remained in progress at the latest check.
-- Therefore implementation and tests are present, quality checks pass, and Python CI has passed on the immediately preceding semantically identical test state; final latest-commit CI closure remains outstanding.
+- Python CI passed on the latest commit `d0b4125c81fbf01513182d9f6d7d81dfdbc3aa5c` (which includes the final Ruff blank-line formatting correction to the test file): 721 tests passed, line coverage 100.00%, branch coverage 100.00%, and compileall passed.
+- Therefore CFG-T02 and VAL-T01 implementation and tests are verified on the latest source/test commit.
+
+
+### CFG-T02 / VAL-T01 closure
+
+**Status: implemented and verified.** The final source/test commit `d0b4125c81fbf01513182d9f6d7d81dfdbc3aa5c` passed Python Code Quality and Python CI. Python CI reported **721 tests passed in 34.91 seconds**, **100.00% line coverage**, **100.00% branch coverage** for the configured V2 coverage targets, and successful `compileall`. The full suite includes the new V3 configuration tests; the 100% coverage figures must not be misrepresented as full V3-module coverage.
