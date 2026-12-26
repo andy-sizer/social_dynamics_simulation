@@ -3,6 +3,7 @@
 Scheduler changes create execution segments inside a run; they never create a
 replacement run or erase earlier history. Records contain JSON data only.
 """
+
 # ruff: noqa: I001
 
 from __future__ import annotations
@@ -26,7 +27,10 @@ class RunHistoryError(ValueError):
 def _canonical_json(value: Any) -> str:
     try:
         return json.dumps(
-            value, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+            value,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=True,
             allow_nan=False,
         )
     except (TypeError, ValueError) as exc:
@@ -85,7 +89,9 @@ class RunHistory:
     def records(self) -> tuple[RunHistoryRecord, ...]:
         return tuple(self._records)
 
-    def _append(self, kind: str, tick: int, payload: dict[str, Any]) -> RunHistoryRecord:
+    def _append(
+        self, kind: str, tick: int, payload: dict[str, Any]
+    ) -> RunHistoryRecord:
         if type(tick) is not int or tick < self._last_tick:
             raise RunHistoryError("history tick must be a non-decreasing integer")
         record = RunHistoryRecord(
@@ -108,7 +114,9 @@ class RunHistory:
         self._active_scheduler = scheduler_id
         return record
 
-    def end_segment(self, scheduler_id: str, tick: int, reason: str) -> RunHistoryRecord:
+    def end_segment(
+        self, scheduler_id: str, tick: int, reason: str
+    ) -> RunHistoryRecord:
         if scheduler_id != self._active_scheduler:
             raise RunHistoryError("only the active scheduler segment may be ended")
         if not isinstance(reason, str) or not reason.strip():
@@ -119,7 +127,9 @@ class RunHistory:
         self._active_scheduler = None
         return record
 
-    def record_model_event(self, tick: int, event_type: str, data: dict[str, Any]) -> RunHistoryRecord:
+    def record_model_event(
+        self, tick: int, event_type: str, data: dict[str, Any]
+    ) -> RunHistoryRecord:
         if self._active_scheduler is None:
             raise RunHistoryError("model events require an active scheduler segment")
         if not isinstance(event_type, str) or not event_type.strip():
@@ -127,9 +137,13 @@ class RunHistory:
         copied = _json_copy(data)
         if not isinstance(copied, dict):
             raise RunHistoryError("model event data must be an object")
-        return self._append("model_event", tick, {"event_type": event_type, "data": copied})
+        return self._append(
+            "model_event", tick, {"event_type": event_type, "data": copied}
+        )
 
-    def record_observation(self, tick: int, observation_type: str, data: dict[str, Any]) -> RunHistoryRecord:
+    def record_observation(
+        self, tick: int, observation_type: str, data: dict[str, Any]
+    ) -> RunHistoryRecord:
         if self._active_scheduler is None:
             raise RunHistoryError("observations require an active scheduler segment")
         if not isinstance(observation_type, str) or not observation_type.strip():
@@ -137,18 +151,25 @@ class RunHistory:
         copied = _json_copy(data)
         if not isinstance(copied, dict):
             raise RunHistoryError("observation data must be an object")
-        return self._append("observation", tick, {"observation_type": observation_type, "data": copied})
+        return self._append(
+            "observation", tick, {"observation_type": observation_type, "data": copied}
+        )
 
     def record_switch_attempt(
-        self, tick: int, source_scheduler: str, target_scheduler: str,
-        outcome: str, reason_code: str | None = None,
+        self,
+        tick: int,
+        source_scheduler: str,
+        target_scheduler: str,
+        outcome: str,
+        reason_code: str | None = None,
     ) -> RunHistoryRecord:
         if not source_scheduler or not target_scheduler:
             raise RunHistoryError("source and target scheduler IDs are required")
         if not isinstance(outcome, str) or not outcome.strip():
             raise RunHistoryError("switch outcome must be non-empty")
         return self._append(
-            "switch_attempt", tick,
+            "switch_attempt",
+            tick,
             {
                 "source_scheduler": source_scheduler,
                 "target_scheduler": target_scheduler,
@@ -187,7 +208,10 @@ class RunHistory:
             raise RunHistoryError("invalid run-history envelope")
         body = envelope["body"]
         if not isinstance(body, dict) or set(body) != {
-            "schema_version", "run_id", "active_scheduler", "records"
+            "schema_version",
+            "run_id",
+            "active_scheduler",
+            "records",
         }:
             raise RunHistoryError("invalid run-history body")
         if body["schema_version"] != RUN_HISTORY_SCHEMA_VERSION:
@@ -201,7 +225,11 @@ class RunHistory:
         result = cls(body["run_id"])
         for index, item in enumerate(records):
             if not isinstance(item, dict) or set(item) != {
-                "sequence", "run_id", "kind", "tick", "payload"
+                "sequence",
+                "run_id",
+                "kind",
+                "tick",
+                "payload",
             }:
                 raise RunHistoryError("malformed history record")
             if (
