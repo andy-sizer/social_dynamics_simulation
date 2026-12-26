@@ -33,7 +33,9 @@ class LogicalProcess(Protocol):
         """Restore process-owned state."""
 
 
-ProcessFactory = Callable[[Any, "LogicalProcessEnvironment", str, Mapping[str, Any]], LogicalProcess]
+ProcessFactory = Callable[
+    [Any, "LogicalProcessEnvironment", str, Mapping[str, Any]], LogicalProcess
+]
 
 
 def _portable_json(value: object, label: str) -> object:
@@ -282,16 +284,12 @@ class LogicalProcessEnvironment(Environment):
                     action = handle.process.resume(value, self._now)
                     if isinstance(action, Timeout):
                         self._validate_time(action.delay, "timeout delay")
-                        self._enqueue(
-                            handle, self._now + action.delay, None, "timeout"
-                        )
+                        self._enqueue(handle, self._now + action.delay, None, "timeout")
                     elif isinstance(action, Event):
                         if action._environment is not self:
                             raise ValueError("event belongs to another environment")
                         if action.triggered:
-                            self._enqueue(
-                                handle, self._now, action._value, "runnable"
-                            )
+                            self._enqueue(handle, self._now, action._value, "runnable")
                         else:
                             action._waiters.append(process_id)
                             handle.suspension = {
@@ -513,15 +511,15 @@ class LogicalProcessEnvironment(Environment):
                     state_version,
                 )
             ):
-                raise ValueError("logical process identities and schemas must be non-empty")
+                raise ValueError(
+                    "logical process identities and schemas must be non-empty"
+                )
             if process_id in process_ids:
                 raise ValueError("duplicate stable process ID")
             process_ids.add(process_id)
             if integer(raw["registration_order"], "registration_order") != order:
                 raise ValueError("logical process registration order does not match")
-            if not self._factory_registry.has_factory(
-                process_type_id, factory_version
-            ):
+            if not self._factory_registry.has_factory(process_type_id, factory_version):
                 raise ValueError(
                     f"unknown process factory or schema: {process_type_id}@{factory_version}"
                 )
@@ -558,24 +556,28 @@ class LogicalProcessEnvironment(Environment):
             elif alive and kind == "event_wait":
                 if set(suspension) != {"kind", "event_id", "waiter_order"}:
                     raise ValueError("event-wait suspension fields are invalid")
-                event_id = integer(suspension["event_id"], "waiting event ID", minimum=1)
-                waiter_order = integer(
-                    suspension["waiter_order"], "event waiter order"
+                event_id = integer(
+                    suspension["event_id"], "waiting event ID", minimum=1
                 )
+                waiter_order = integer(suspension["waiter_order"], "event waiter order")
                 event = staged_events.get(event_id)
                 if event is None or event.triggered:
                     raise ValueError("process waits on a missing or triggered event")
                 if waiter_order >= len(event._waiters):
                     raise ValueError("event waiter order is out of range")
                 if event._waiters[waiter_order] != process_id:
-                    raise ValueError("event waiter order does not match process suspension")
+                    raise ValueError(
+                        "event waiter order does not match process suspension"
+                    )
                 waiter_refs[event_id].append((process_id, waiter_order))
             elif not alive and kind == "completed":
                 if set(suspension) != {"kind"}:
                     raise ValueError("completed process suspension fields are invalid")
                 _portable_json(result, "process completion value")
             else:
-                raise ValueError("process lifecycle and suspension reason are inconsistent")
+                raise ValueError(
+                    "process lifecycle and suspension reason are inconsistent"
+                )
             if alive and result is not None:
                 raise ValueError("live process cannot have a completion result")
             process_specs.append(
@@ -608,8 +610,7 @@ class LogicalProcessEnvironment(Environment):
             registered = self._processes[spec["process_id"]]
             if (
                 registered.process_type_id != spec["process_type_id"]
-                or registered.factory_schema_version
-                != spec["factory_schema_version"]
+                or registered.factory_schema_version != spec["factory_schema_version"]
                 or registered.process.state_schema_version
                 != spec["state_schema_version"]
                 or json.dumps(
@@ -646,7 +647,9 @@ class LogicalProcessEnvironment(Environment):
                 spec["factory_payload"],
             )
             if process.state_schema_version != spec["state_schema_version"]:
-                raise ValueError("logical process state schema does not match checkpoint")
+                raise ValueError(
+                    "logical process state schema does not match checkpoint"
+                )
             process.import_state(spec["state"])
             handle = LogicalProcessHandle(
                 spec["process_id"],
