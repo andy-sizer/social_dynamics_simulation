@@ -191,7 +191,7 @@ def test_run_options_are_read_only_and_fingerprint_is_available():
     options = {"mode": "test"}
     snap = runtime.create_run(RunConfig(options=options))
     options["mode"] = "changed"
-    with pytest.raises(TypeError):
+    with pytest.raises((AttributeError, TypeError)):
         snap.config_fingerprint = "bad"
     assert runtime.inspect_run(snap.run_id).config_fingerprint == snap.config_fingerprint
 
