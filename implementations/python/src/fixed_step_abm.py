@@ -63,6 +63,51 @@ class FixedStepABM:
         """Whether a process failure has made this scheduler unusable."""
         return self._failed
 
+    def export_state(self) -> dict[str, object]:
+        """Export scheduler-owned continuation state at a completed safe point."""
+        if self._running:
+            raise RuntimeError("cannot export scheduler state while running")
+        if self._failed:
+            raise RuntimeError("cannot export a failed scheduler")
+        ordered = sorted(self._processes, key=lambda item: (item[0], item[1]))
+        return {
+            "schema_version": "fixed-step-state-v1",
+            "tick": self._tick,
+            "started": self._started,
+            "failed": self._failed,
+            "processes": [
+                {"name": process.name, "stage": stage, "registration_order": order}
+                for stage, order, process in ordered
+            ],
+        }
+
+    def import_state(self, state: object) -> None:
+        """Restore scheduler-owned state after the process provider re-registers processes."""
+        if self._running or self._started or self._tick != 0:
+            raise RuntimeError("scheduler state can only be imported before execution")
+        if not isinstance(state, dict) or set(state) != {
+            "schema_version", "tick", "started", "failed", "processes"
+        }:
+            raise ValueError("fixed-step state fields are invalid")
+        if state["schema_version"] != "fixed-step-state-v1":
+            raise ValueError("unsupported fixed-step state schema")
+        tick = state["tick"]
+        if type(tick) is not int or tick < 0:
+            raise ValueError("fixed-step state tick must be a non-negative integer")
+        if state["started"] is not True or state["failed"] is not False:
+            raise ValueError("only a started, non-failed safe-point state can be restored")
+        expected = [
+            {"name": process.name, "stage": stage, "registration_order": order}
+            for stage, order, process in sorted(
+                self._processes, key=lambda item: (item[0], item[1])
+            )
+        ]
+        if state["processes"] != expected:
+            raise ValueError("registered process identity/order does not match checkpoint")
+        self._tick = tick
+        self._started = True
+        self._failed = False
+
     def register(self, process: StepProcess) -> None:
         """Register a process before execution begins."""
         if self._started:
