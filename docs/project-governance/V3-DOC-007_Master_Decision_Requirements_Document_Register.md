@@ -714,4 +714,16 @@ PR #69, **Implement V3 runtime lifecycle across all scheduler adapters**, was me
 
 A new owner-decision proposal is recorded at `docs/architecture/V3_RNG_01_OWNER_DECISION_PACKET_001.md` (document ID `V3-RNG-01-ODP-001`). It is on branch `v3.0.3-rng-01-owner-decision`, created from the merged `v3.0.3` baseline. It compares Philox4x64-10, Philox4x32-10, Threefry and PCG64DXSM and recommends decisions RNG-D1 through RNG-D5 covering run ownership/injection, named stream derivation, algorithm/version, snapshots/conformance and seed policy.
 
-**Status:** proposal prepared; owner approval pending; no RNG implementation authorised. V2 remains unchanged. Full checkpoint/restore and live scheduler switching remain separate work. The decision ledger and foundational contract cross-reference the packet.
+**Historical status at packet preparation:** proposal prepared. Superseded by explicit owner approval on 26 December 2026: RNG-D1 through RNG-D5 were accepted without amendment and implementation is authorised within the packet's scope. The approved bit generator is Philox4x64-10; the 128-bit root seed and versioned derivation/snapshot formats are specified in the packet. V2 remains unchanged; full checkpoint/restore and live scheduler switching remain separate work.
+
+
+### RNG-01 owner approval and initial implementation — 26 December 2026
+
+The project owner accepted all five RNG-01 recommendations without amendment. The initial implementation slice is on `v3.0.3-rng-01-owner-decision`:
+- pure-Python Philox4x64-10 core and deterministic named streams;
+- 128-bit caller-seed default and explicit OS-entropy mode with provenance;
+- immutable versioned RNG snapshots and canonical JSON restore;
+- Random123 reference vector and project derivation vectors;
+- focused tests for vectors, stream isolation, seed/path validation, snapshots, entropy provenance and counter exhaustion.
+
+**Verification status:** implementation committed; GitHub Actions checks pending. Runtime/model injection and run-manifest integration are not yet complete. No V2 source changes. Full simulation checkpoint/restore and live scheduler switching remain separate milestones.
