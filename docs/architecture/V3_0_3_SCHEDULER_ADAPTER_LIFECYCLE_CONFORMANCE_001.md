@@ -89,7 +89,7 @@ The implementation and applicable GitHub Actions verification are complete. No P
 The runtime lifecycle implementation and five-adapter conformance tests are committed on `v3.0.3-runtime-lifecycle-decision`.
 
 Verified results:
-- **Python CI** run `51936211306` passed on implementation/test commit `e62d6692777fda1086bc2f8c0af9f2cfb606acc0`: **776 tests passed**, Python compileall passed, and the workflow's configured V2 coverage targets reported 100.00% line and 100.00% branch coverage. These coverage percentages apply only to the configured V2 targets (`social_dynamics`, `input_validation`, `sensitivity_runner`, `targeted_interactions`, and `benchmarks.run_baseline)); they are not a claim of 100% coverage for the new runtime/adapters.
+- **Python CI** run `51936211306` passed on implementation/test commit `e62d6692777fda1086bc2f8c0af9f2cfb606acc0`: **776 tests passed**, Python compileall passed, and the workflow's configured V2 coverage targets reported 100.00% line and 100.00% branch coverage. These coverage percentages apply only to the configured V2 targets (`social_dynamics`, `input_validation`, `sensitivity_runner`, `targeted_interactions`, and `benchmarks.run_baseline`); they are not a claim of 100% coverage for the new runtime/adapters.
 - **Python Code Quality** run `51936304837` passed on current head `9bd89dd5eafa89c1eaa1dacc3b072f819973b32e`: Ruff lint and formatting checks passed.
 - **V3 Engine-Level Hybrid Prototype CI** run `51936211303` passed, including lint, formatting, engine contract tests and compile checks.
 - **V3 Mesa-Style Hybrid ABM Prototype CI** run `51936304888` passed, including lint, formatting, hybrid contract tests and compile checks.
