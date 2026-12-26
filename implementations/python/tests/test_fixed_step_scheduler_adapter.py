@@ -9,6 +9,7 @@ from fixed_step_scheduler_adapter import (
     build_default_scheduler_registry,
     build_fixed_step_registration,
 )
+from checkpointing import StateCodecRegistry
 from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
 
 
@@ -186,3 +187,107 @@ def test_default_registry_registers_fixed_step_as_default():
 
     assert registry.default_scheduler_id == "fixed_step"
     assert registry.available_schedulers()[0].is_default is True
+
+
+
+class CounterStateCodec:
+    component_id = "counter"
+    schema_version = "counter-v1"
+
+    def encode(self, state):
+        return {"count": state.count}
+
+    def decode(self, payload):
+        return {"count": payload["count"]}
+
+
+def test_runtime_checkpoint_restore_matches_uninterrupted_fixed_step_run():
+    config = RunConfig(scheduler_id="fixed_step", rng_seed=24680)
+    codecs = StateCodecRegistry([CounterStateCodec()])
+
+    original_state = CounterState()
+    original_registry = SchedulerRegistry()
+    original_registry.register(
+        build_fixed_step_registration(provider), make_default=True
+    )
+    original_runtime = SchedulerRuntime(original_registry)
+    original = original_runtime.create_run(config, initial_state=original_state)
+    original_runtime.start_run(original.run_id)
+    original_runtime.advance_run(original.run_id, 4)
+    original_rng = original_runtime._record(original.run_id).context.rng
+    original_stream = original_rng.stream("resources", 3)
+    original_stream.next_uint64()
+
+    checkpoint = original_runtime.checkpoint_run(
+        original.run_id,
+        state_codecs=codecs,
+        model_components={"counter": original_state},
+    )
+    expected_next_random = original_stream.next_uint64()
+
+    uninterrupted_state = CounterState()
+    uninterrupted_registry = SchedulerRegistry()
+    uninterrupted_registry.register(
+        build_fixed_step_registration(provider), make_default=True
+    )
+    uninterrupted_runtime = SchedulerRuntime(uninterrupted_registry)
+    uninterrupted = uninterrupted_runtime.create_run(
+        config, initial_state=uninterrupted_state
+    )
+    uninterrupted_runtime.start_run(uninterrupted.run_id)
+    uninterrupted_runtime.advance_run(uninterrupted.run_id, 7)
+
+    restored_registry = SchedulerRegistry()
+    restored_registry.register(
+        build_fixed_step_registration(provider), make_default=True
+    )
+    restored_runtime = SchedulerRuntime(restored_registry)
+    restored = restored_runtime.restore_checkpoint(
+        checkpoint,
+        config=config,
+        state_codecs=codecs,
+        model_state_factory=lambda decoded: CounterState(
+            count=decoded["counter"]["count"]
+        ),
+    )
+
+    assert restored.state == "paused"
+    assert restored.tick == 4
+    restored_runtime.resume_run(restored.run_id)
+    restored_runtime.advance_run(restored.run_id, 7)
+
+    restored_context = restored_runtime._record(restored.run_id).context
+    actual_next_random = restored_context.rng.stream("resources", 3).next_uint64()
+    restored_state = restored_context.simulation_state
+
+    assert restored_state.count == uninterrupted_state.count == 7
+    assert actual_next_random == expected_next_random
+
+
+def test_runtime_restore_rejects_configuration_fingerprint_mismatch():
+    config = RunConfig(scheduler_id="fixed_step", rng_seed=24680)
+    state = CounterState()
+    registry = SchedulerRegistry()
+    registry.register(build_fixed_step_registration(provider), make_default=True)
+    runtime = SchedulerRuntime(registry)
+    created = runtime.create_run(config, initial_state=state)
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 2)
+    checkpoint = runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterStateCodec()]),
+        model_components={"counter": state},
+    )
+
+    fresh_registry = SchedulerRegistry()
+    fresh_registry.register(build_fixed_step_registration(provider), make_default=True)
+    fresh_runtime = SchedulerRuntime(fresh_registry)
+    with pytest.raises(Exception, match="fingerprint"):
+        fresh_runtime.restore_checkpoint(
+            checkpoint,
+            config=RunConfig(scheduler_id="fixed_step", rng_seed=24681),
+            state_codecs=StateCodecRegistry([CounterStateCodec()]),
+            model_state_factory=lambda decoded: CounterState(
+                count=decoded["counter"]["count"]
+            ),
+        )
