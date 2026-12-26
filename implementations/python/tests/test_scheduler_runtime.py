@@ -655,3 +655,79 @@ def test_os_entropy_checkpoint_restores_generated_seed_and_stream_position():
     restored_rng = restored_runtime._record(restored.run_id).context.rng
     assert restored_rng.descriptor.seed_origin == "os_entropy"
     assert restored_rng.stream("resources", 5).next_uint64() == expected
+
+def test_restore_import_failure_closes_partial_backend_and_does_not_publish_run():
+    class ImportFailureBackend(CheckpointBackend):
+        def __init__(self):
+            super().__init__()
+            self.import_attempted = False
+
+        def import_state(self, state):
+            self.import_attempted = True
+            raise ValueError("scheduler state rejected")
+
+    source_runtime = make_runtime(
+        checkpoint_registration(CheckpointBackend())
+    )
+    config = RunConfig(scheduler_id="checkpoint", rng_seed=987)
+    created = source_runtime.create_run(config)
+    source_runtime.start_run(created.run_id)
+    checkpoint = source_runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 12}},
+    )
+
+    restore_backend = ImportFailureBackend()
+    restore_runtime = make_runtime(checkpoint_registration(restore_backend))
+    with pytest.raises(RuntimeLifecycleError, match="scheduler state rejected"):
+        restore_runtime.restore_checkpoint(
+            checkpoint,
+            config=config,
+            state_codecs=StateCodecRegistry([CounterCodec()]),
+            model_state_factory=lambda decoded: decoded["counter"],
+        )
+
+    assert restore_backend.import_attempted is True
+    assert restore_backend.closed is True
+    with pytest.raises(RuntimeLifecycleError) as error:
+        restore_runtime.inspect_run(checkpoint.run_id)
+    assert error.value.code == RuntimeErrorCode.UNKNOWN_RUN
+
+
+def test_restore_duplicate_run_id_closes_new_backend_without_replacing_existing_run():
+    source_runtime = make_runtime(
+        checkpoint_registration(CheckpointBackend())
+    )
+    config = RunConfig(scheduler_id="checkpoint", rng_seed=987)
+    created = source_runtime.create_run(config)
+    source_runtime.start_run(created.run_id)
+    checkpoint = source_runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 12}},
+    )
+
+    restore_backend = CheckpointBackend()
+    restore_runtime = make_runtime(checkpoint_registration(restore_backend))
+    existing = restore_runtime.create_run(config)
+    assert existing.run_id != checkpoint.run_id
+    # Seed the target runtime with a record using the checkpoint identity.
+    original_record = restore_runtime._runs.pop(existing.run_id)
+    original_record.run_id = checkpoint.run_id
+    original_record.manifest = replace(
+        original_record.manifest, run_id=checkpoint.run_id
+    )
+    restore_runtime._runs[checkpoint.run_id] = original_record
+
+    with pytest.raises(RuntimeLifecycleError, match="already exists"):
+        restore_runtime.restore_checkpoint(
+            checkpoint,
+            config=config,
+            state_codecs=StateCodecRegistry([CounterCodec()]),
+            model_state_factory=lambda decoded: decoded["counter"],
+        )
+
+    assert restore_backend.closed is True
+    assert restore_runtime.inspect_run(checkpoint.run_id).run_id == checkpoint.run_id
+    assert restore_runtime._record(checkpoint.run_id) is original_record
