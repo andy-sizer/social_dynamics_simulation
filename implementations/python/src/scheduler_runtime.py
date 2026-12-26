@@ -103,6 +103,26 @@ class RunContext:
     rng: RunRandomStreams
     history_recorder: RunHistoryRecorder | None = None
 
+    def bind_history_to(self, *producers: object) -> None:
+        """Bind model event/observation producers to this run's append-only history.
+
+        Producers must expose bind_history_recorder(recorder). Validate every
+        producer before binding any of them, so a malformed provider cannot
+        leave only part of the model connected to run history.
+        """
+        if self.history_recorder is None:
+            raise RuntimeError("this run context has no history recorder")
+        binders = []
+        for producer in producers:
+            binder = getattr(producer, "bind_history_recorder", None)
+            if not callable(binder):
+                raise TypeError(
+                    "every history producer must provide bind_history_recorder()"
+                )
+            binders.append(binder)
+        for binder in binders:
+            binder(self.history_recorder)
+
 
 @dataclass(frozen=True, slots=True)
 class RunManifest:
