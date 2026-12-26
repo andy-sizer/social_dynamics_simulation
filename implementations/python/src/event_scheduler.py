@@ -7,7 +7,7 @@ are ordered by integer priority (lower values first), then insertion sequence.
 from __future__ import annotations
 
 import heapq
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import TypeAlias
 
@@ -132,6 +132,191 @@ class EventScheduler:
             current.interval,
             current.generation + 1,
         )
+
+    def export_checkpoint_state(self) -> dict[str, object]:
+        """Export pending events and callback state using explicit callback codecs."""
+        if self._running or self._failed:
+            raise RuntimeError("cannot checkpoint a running or failed event scheduler")
+        callback_ids: dict[int, int] = {}
+        callback_records: list[dict[str, object]] = []
+        event_records = []
+        for event_id, event in sorted(self._events.items()):
+            callback_key = id(event.callback)
+            callback_instance_id = callback_ids.get(callback_key)
+            if callback_instance_id is None:
+                callback_id = getattr(event.callback, "checkpoint_callback_id", None)
+                schema_version = getattr(
+                    event.callback, "checkpoint_state_schema_version", None
+                )
+                export_state = getattr(
+                    event.callback, "export_checkpoint_state", None
+                )
+                if (
+                    not isinstance(callback_id, str)
+                    or not callback_id
+                    or not isinstance(schema_version, str)
+                    or not schema_version
+                    or not callable(export_state)
+                ):
+                    raise NotImplementedError(
+                        "pending event callback does not implement the checkpoint callback protocol"
+                    )
+                state = export_state()
+                if not isinstance(state, Mapping):
+                    raise RuntimeError("event callback checkpoint state must be a JSON object")
+                callback_instance_id = len(callback_records)
+                callback_ids[callback_key] = callback_instance_id
+                callback_records.append(
+                    {
+                        "instance_id": callback_instance_id,
+                        "callback_id": callback_id,
+                        "state_schema_version": schema_version,
+                        "state": dict(state),
+                    }
+                )
+            event_records.append(
+                {
+                    "event_id": event_id,
+                    "time": event.time,
+                    "priority": event.priority,
+                    "sequence": event.sequence,
+                    "generation": event.generation,
+                    "interval": event.interval,
+                    "callback_instance_id": callback_instance_id,
+                }
+            )
+        return {
+            "schema_version": "mason-event-state-v1",
+            "now": self._now,
+            "next_event_id": self._next_event_id,
+            "next_sequence": self._next_sequence,
+            "callbacks": callback_records,
+            "events": event_records,
+        }
+
+    def restore_checkpoint_state(
+        self,
+        payload: object,
+        callback_resolver: Callable[[str, str, Mapping[str, object]], EventCallback],
+    ) -> None:
+        """Restore event queue and callback instances without executing callbacks."""
+        if self._running or self._failed or self._events or self._queue or self._now:
+            raise RuntimeError("event checkpoint restore requires a fresh scheduler")
+        if not callable(callback_resolver):
+            raise TypeError("callback_resolver must be callable")
+        if not isinstance(payload, dict) or set(payload) != {
+            "schema_version",
+            "now",
+            "next_event_id",
+            "next_sequence",
+            "callbacks",
+            "events",
+        }:
+            raise ValueError("MASON event checkpoint fields are invalid")
+        if payload["schema_version"] != "mason-event-state-v1":
+            raise ValueError("unsupported MASON event checkpoint schema")
+        now = payload["now"]
+        next_event_id = payload["next_event_id"]
+        next_sequence = payload["next_sequence"]
+        if type(now) is not int or now < 0:
+            raise ValueError("MASON checkpoint time must be non-negative")
+        if type(next_event_id) is not int or next_event_id < 1:
+            raise ValueError("MASON next_event_id must be a positive integer")
+        if type(next_sequence) is not int or next_sequence < 0:
+            raise ValueError("MASON next_sequence must be non-negative")
+        callback_records = payload["callbacks"]
+        event_records = payload["events"]
+        if not isinstance(callback_records, list) or not isinstance(event_records, list):
+            raise ValueError("MASON callbacks and events must be lists")
+        callbacks: dict[int, EventCallback] = {}
+        for expected_id, record in enumerate(callback_records):
+            if not isinstance(record, dict) or set(record) != {
+                "instance_id", "callback_id", "state_schema_version", "state"
+            }:
+                raise ValueError("MASON callback checkpoint fields are invalid")
+            if type(record["instance_id"]) is not int or record["instance_id"] != expected_id:
+                raise ValueError("MASON callback instance IDs must be canonical")
+            callback_id = record["callback_id"]
+            schema_version = record["state_schema_version"]
+            state = record["state"]
+            if (
+                not isinstance(callback_id, str)
+                or not callback_id
+                or not isinstance(schema_version, str)
+                or not schema_version
+                or not isinstance(state, dict)
+            ):
+                raise ValueError("MASON callback identity or state is invalid")
+            callback = callback_resolver(callback_id, schema_version, state)
+            if not callable(callback):
+                raise ValueError("MASON callback resolver must return a callable")
+            if (
+                getattr(callback, "checkpoint_callback_id", None) != callback_id
+                or getattr(callback, "checkpoint_state_schema_version", None)
+                != schema_version
+            ):
+                raise ValueError("MASON callback resolver returned an incompatible callback")
+            callbacks[expected_id] = callback
+        restored_events: dict[int, _Event] = {}
+        restored_queue = []
+        seen_sequences: set[int] = set()
+        for record in event_records:
+            if not isinstance(record, dict) or set(record) != {
+                "event_id", "time", "priority", "sequence", "generation",
+                "interval", "callback_instance_id",
+            }:
+                raise ValueError("MASON event checkpoint fields are invalid")
+            event_id = record["event_id"]
+            time = record["time"]
+            priority = record["priority"]
+            sequence = record["sequence"]
+            generation = record["generation"]
+            interval = record["interval"]
+            callback_instance_id = record["callback_instance_id"]
+            if (
+                type(event_id) is not int
+                or event_id < 1
+                or event_id >= next_event_id
+                or type(time) is not int
+                or time < now
+                or type(priority) is not int
+                or type(sequence) is not int
+                or sequence < 0
+                or sequence >= next_sequence
+                or sequence in seen_sequences
+                or type(generation) is not int
+                or generation < 0
+                or (
+                    interval is not None
+                    and (type(interval) is not int or interval <= 0)
+                )
+                or type(callback_instance_id) is not int
+                or callback_instance_id not in callbacks
+                or event_id in restored_events
+            ):
+                raise ValueError("MASON event continuation record is invalid")
+            seen_sequences.add(sequence)
+            event = _Event(
+                time,
+                priority,
+                sequence,
+                generation,
+                callbacks[callback_instance_id],
+                interval,
+            )
+            restored_events[event_id] = event
+            restored_queue.append((time, priority, sequence, event_id, generation))
+        if restored_events and (
+            next_event_id <= max(restored_events)
+            or next_sequence <= max(seen_sequences)
+        ):
+            raise ValueError("MASON checkpoint counters precede pending event identities")
+        heapq.heapify(restored_queue)
+        self._now = now
+        self._next_event_id = next_event_id
+        self._next_sequence = next_sequence
+        self._events = restored_events
+        self._queue = restored_queue
 
     def run_until(self, until_time: Time) -> int:
         """Execute events at or before the horizon (legacy inclusive operation)."""
