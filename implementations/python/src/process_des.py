@@ -132,7 +132,7 @@ class Environment:
         self._closed = True
         self._queue.clear()
         first_error = None
-        for process in self._processes.values():
+        for process in reversed(tuple(self._processes.values())):
             if not process.alive:
                 continue
             try:
