@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import TypeAlias
 
-Time: TypeAlias = int | float
+Time: TypeAlias = int
 Scalar: TypeAlias = str | int | float | bool | None
 
 
@@ -91,10 +90,8 @@ class TraceRecorder:
 
     @staticmethod
     def _validate_time(time: Time) -> None:
-        if isinstance(time, bool) or not isinstance(time, (int, float)):
-            raise ValueError("trace time must be a finite number")
-        if isinstance(time, float) and not math.isfinite(time):
-            raise ValueError("trace time must be a finite number")
+        if isinstance(time, bool) or not isinstance(time, int) or time < 0:
+            raise ValueError("trace time must be a non-negative integer tick")
 
 
 SCHEDULER_PROFILES: tuple[SchedulerProfile, ...] = (
