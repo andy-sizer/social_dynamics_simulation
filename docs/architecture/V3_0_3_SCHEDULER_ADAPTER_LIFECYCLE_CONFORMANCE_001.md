@@ -111,3 +111,11 @@ Verification on that commit (PR-triggered GitHub Actions):
 - V3 MASON Event Scheduler CI run `51938700299`: passed.
 
 All five PR-triggered workflows passed on the corrected implementation commit. The PR remains open and unmerged for project-owner review.
+
+## Current implementation reconciliation — 27 December 2026
+
+The earlier status above is historical and is superseded for current live-switch work by branch `v3.0.3-live-scheduler-switch-implementation`. Since that milestone, runtime history is now owned by each run, `RunContext` exposes a model-facing `RunHistoryRecorder`, and checkpoint schema v2 embeds the complete canonical run history. Run manifest v2 distinguishes the initial scheduler from the active scheduler so a checkpoint after a switch can be restored without changing logical run identity.
+
+The runtime now contains a staged two-phase `switch_scheduler` path. It requires an evidence-backed directed compatibility entry, matching transfer profile, source export/target import capability, explicit model codecs/exporter/factory, detached target model and RNG state, target import validation, exact model-state/RNG/tick checks, staged full-history persistence, then commit and source cleanup. A deterministic fake adapter pair tests successful commit, rollback when target initialization mutates model state, and checkpoint/restore continuity after a switch. Production scheduler pairs are not inferred from that fake test: all 20 real directed pairs remain `NOT_ASSESSED` until each has its own state translator and exact continuation/failure evidence.
+
+Verification: Python Code Quality passed at `638d90b2e7903598e7c6dfa711873194867b9fea`; Python CI passed at preceding implementation head `3f467e3dc02dc0c37f22b9b81d3f0bf7b30bbba8` with 976 tests. Python CI for the latest formatting/test-only head remains in progress. This development branch has no PR and has not been merged into `v3.0.3`.
