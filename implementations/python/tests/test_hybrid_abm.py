@@ -92,7 +92,7 @@ def test_invalid_step_size_is_rejected():
 
 def test_invalid_event_time_and_priority_are_rejected():
     scheduler = HybridABM()
-    with pytest.raises(ValueError, match="finite number"):
+    with pytest.raises(ValueError, match="non-negative integer tick"):
         scheduler.schedule_at(float("nan"), lambda h, t: None)
     with pytest.raises(ValueError, match="priority must be an integer"):
         scheduler.schedule_at(1, lambda h, t: None, priority=True)
