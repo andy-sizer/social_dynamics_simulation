@@ -4,6 +4,7 @@
 
 import json
 
+from checkpointing import StateCodecRegistry
 from run_history import RunHistory
 from run_history_store import AtomicRunHistoryStore
 from scheduler_transfer import (
@@ -238,3 +239,206 @@ def test_runtime_requires_transfer_profile_evidence_to_match_assessment(tmp_path
     assert source_backend.closed is False
     assert target_backend.closed is False
     assert "evidence" in result.diagnostic
+
+
+
+class PopulationCodec:
+    component_id = "population"
+    schema_version = "population-v1"
+
+    def encode(self, state):
+        return {"value": state}
+
+    def decode(self, payload):
+        return payload["value"]
+
+
+class TransferBackend:
+    def __init__(self, mutate_model=False):
+        self.tick = 0
+        self.closed = False
+        self.mutate_model = mutate_model
+
+    def initialize(self, context):
+        self.context = context
+        if self.mutate_model:
+            self.context.simulation_state["population"] += 1
+
+    def advance_to(self, horizon):
+        self.tick = horizon
+        return 1
+
+    def export_state(self):
+        return {"tick": self.tick, "pending": []}
+
+    def import_state(self, state):
+        self.tick = state["tick"]
+        self.imported_state = dict(state)
+
+    @property
+    def current_time(self):
+        return self.tick
+
+    @property
+    def failed(self):
+        return False
+
+    @property
+    def completion_status(self):
+        return "active"
+
+    def close(self):
+        self.closed = True
+
+
+def make_transfer_runtime(target_mutates_model=False):
+    source_instances = []
+    target_instances = []
+
+    def source_factory(config):
+        backend = TransferBackend()
+        source_instances.append(backend)
+        return backend
+
+    def target_factory(config):
+        backend = TransferBackend(mutate_model=target_mutates_model)
+        target_instances.append(backend)
+        return backend
+
+    registry = SchedulerRegistry(default_scheduler_id="fixed_step")
+    registry.register(
+        SchedulerRegistration(
+            scheduler_id="fixed_step",
+            factory=source_factory,
+            description="source transfer backend",
+            supports_state_export=True,
+            supports_state_import=True,
+        ),
+        make_default=True,
+    )
+    registry.register(
+        SchedulerRegistration(
+            scheduler_id="mason_event",
+            factory=target_factory,
+            description="target transfer backend",
+            supports_state_export=True,
+            supports_state_import=True,
+        )
+    )
+    evidence = ("test:fixed-to-mason:exact-continuation",)
+    profiles = SchedulerTransferProfileRegistry()
+    profiles.register(
+        SchedulerTransferProfile(
+            source_scheduler_id="fixed_step",
+            target_scheduler_id="mason_event",
+            profile_id="fixed-to-mason-v1",
+            source_schema="fixed-state-v1",
+            target_schema="mason-state-v1",
+            translate_state=lambda state: dict(state),
+            evidence_refs=evidence,
+        )
+    )
+    runtime = SchedulerRuntime(registry, transfer_profiles=profiles)
+    runtime.compatibility_matrix.assess(
+        "fixed_step",
+        "mason_event",
+        "SUPPORTED",
+        feature_profile="fixed-to-mason-v1",
+        evidence_refs=evidence,
+    )
+    return runtime, source_instances, target_instances
+
+
+def export_population(model):
+    return {"population": model["population"]}
+
+
+def clone_population(decoded):
+    return {"population": decoded["population"]}
+
+
+def test_two_phase_switch_preserves_run_history_model_rng_and_checkpoint_restore():
+    runtime, source_instances, target_instances = make_transfer_runtime()
+    model = {"population": 4}
+    created = runtime.create_run(
+        RunConfig(scheduler_id="fixed_step", rng_seed=654), initial_state=model
+    )
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 2)
+    rng_before = runtime._record(created.run_id).context.rng.to_snapshot_json()
+
+    result = runtime.switch_scheduler(
+        created.run_id,
+        "mason_event",
+        state_codecs=StateCodecRegistry([PopulationCodec()]),
+        model_state_exporter=export_population,
+        model_state_factory=clone_population,
+    )
+
+    assert result.outcome == "switched"
+    assert result.resulting_scheduler_id == "mason_event"
+    assert source_instances[0].closed is True
+    assert target_instances[0].closed is False
+    assert target_instances[0].context.simulation_state == model
+    assert target_instances[0].context.simulation_state is not model
+    assert target_instances[0].context.rng.to_snapshot_json() == rng_before
+    history = RunHistory.from_json(runtime.run_history_json(created.run_id))
+    assert history.active_scheduler == "mason_event"
+    assert [item.kind for item in history.records] == [
+        "segment_started",
+        "switch_attempt",
+        "segment_ended",
+        "segment_started",
+    ]
+    assert history.records[1].payload["outcome"] == "switched"
+
+    codecs = StateCodecRegistry([PopulationCodec()])
+    checkpoint = runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=codecs,
+        model_components={"population": 4},
+    )
+    assert checkpoint.run_history_json == history.to_json()
+
+    restored_runtime, _sources, _targets = make_transfer_runtime()
+    restored = restored_runtime.restore_checkpoint(
+        checkpoint,
+        config=RunConfig(scheduler_id="mason_event", rng_seed=654),
+        state_codecs=StateCodecRegistry([PopulationCodec()]),
+        model_state_factory=clone_population,
+    )
+    assert restored.scheduler_id == "mason_event"
+    restored_history = RunHistory.from_json(
+        restored_runtime.run_history_json(created.run_id)
+    )
+    assert restored_history.to_json() == history.to_json()
+    assert restored_history.records[0].payload["scheduler_id"] == "fixed_step"
+
+
+def test_two_phase_switch_rolls_back_when_target_initialization_changes_model():
+    runtime, source_instances, target_instances = make_transfer_runtime(
+        target_mutates_model=True
+    )
+    model = {"population": 8}
+    created = runtime.create_run(
+        RunConfig(scheduler_id="fixed_step", rng_seed=987), initial_state=model
+    )
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 3)
+
+    result = runtime.switch_scheduler(
+        created.run_id,
+        "mason_event",
+        state_codecs=StateCodecRegistry([PopulationCodec()]),
+        model_state_exporter=export_population,
+        model_state_factory=clone_population,
+    )
+
+    assert result.outcome == "failed"
+    assert result.resulting_scheduler_id == "fixed_step"
+    assert model == {"population": 8}
+    assert source_instances[0].closed is False
+    assert target_instances[0].closed is True
+    history = RunHistory.from_json(runtime.run_history_json(created.run_id))
+    assert history.active_scheduler == "fixed_step"
+    assert history.records[-1].payload["outcome"] == "failed"
