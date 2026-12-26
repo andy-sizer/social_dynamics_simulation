@@ -374,3 +374,12 @@ Focused tests cover valid parsing, defaults, strict unknown keys, deterministic 
 ### CFG-T02 / VAL-T01 closure
 
 **Status: implemented and verified.** The final source/test commit `d0b4125c81fbf01513182d9f6d7d81dfdbc3aa5c` passed Python Code Quality and Python CI. Python CI reported **721 tests passed in 34.91 seconds**, **100.00% line coverage**, **100.00% branch coverage** for the configured V2 coverage targets, and successful `compileall`. The full suite includes the new V3 configuration tests; the 100% coverage figures must not be misrepresented as full V3-module coverage.
+
+
+## 12. VAL-T03 — detached and deeply immutable parsed configuration
+
+A further focused test now verifies that parsing detaches the configuration from caller-owned input: changing the original runtime scheduler selection or adding a later model parameter does not change the parsed object. It also verifies that the model parameter mapping is read-only and frozen runtime records reject reassignment.
+
+The current schema has no nested scientific parameter fields, so its parsed model mapping is an immutable empty mapping. As scientific fields are approved and added, VAL-T03 must extend the recursive freeze/detach implementation and tests to cover every nested supported container type.
+
+**Status:** implementation/test added; final Python CI and Code Quality for the latest formatting-corrected test commit are pending.
