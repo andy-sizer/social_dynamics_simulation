@@ -53,9 +53,7 @@ def test_checkpoint_rejects_unknown_or_missing_body_fields():
 
 def test_checkpoint_rejects_duplicate_json_keys():
     with pytest.raises(CheckpointError, match="duplicate"):
-        CheckpointEnvelope.from_json(
-            '{"checkpoint":{},"checkpoint":{},"sha256":"x"}'
-        )
+        CheckpointEnvelope.from_json('{"checkpoint":{},"checkpoint":{},"sha256":"x"}')
 
 
 @pytest.mark.parametrize("tick", [-1, True, 1.5, "2"])
