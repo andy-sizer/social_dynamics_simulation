@@ -306,7 +306,7 @@ def test_v3_number_boundary_rejects_bool_and_implicit_coercion(value):
     assert captured.value.issue.code == "TYPE_NUMBER_REQUIRED"
 
 
-@pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf])
+@pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf, 10**10000])
 def test_v3_number_boundary_rejects_non_finite_values(value):
     from v3_config import V3ValueValidationError
 
