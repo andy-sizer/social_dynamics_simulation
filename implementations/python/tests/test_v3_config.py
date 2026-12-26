@@ -526,7 +526,6 @@ def test_v3_config_can_select_explicit_os_entropy_policy():
     assert runtime_config.rng_seed_source == "os_entropy"
 
 
-
 def test_legacy_v3_config_schema_v1_is_rejected_without_implicit_seed_migration():
     from pathlib import Path
 
