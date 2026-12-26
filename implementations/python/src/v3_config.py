@@ -112,8 +112,7 @@ class V3ConfigValidationError(ValueError):
     def __init__(self, report: ValidationReport) -> None:
         self.report = report
         summary = "; ".join(
-            f"{issue.code} at {issue.path}: {issue.message}"
-            for issue in report.issues
+            f"{issue.code} at {issue.path}: {issue.message}" for issue in report.issues
         )
         super().__init__(summary or "invalid V3 configuration")
 
@@ -205,9 +204,7 @@ def validate_v3_config(raw: object) -> ValidationReport:
         )
     elif not isinstance(model, Mapping):
         issues.append(
-            ValidationIssue(
-                "TYPE_MAPPING_REQUIRED", "model", "model must be a mapping"
-            )
+            ValidationIssue("TYPE_MAPPING_REQUIRED", "model", "model must be a mapping")
         )
     else:
         issues.extend(
