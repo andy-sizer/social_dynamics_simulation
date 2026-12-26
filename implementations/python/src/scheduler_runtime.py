@@ -993,6 +993,7 @@ class SchedulerRuntime:
         record = self._record(run_id)
         self._begin_mutation(record)
         target_backend: SchedulerBackend | None = None
+        target_preparation_started = False
         source_id = record.scheduler_id
         diagnostic = ""
         reason_code: str | None = None
@@ -1103,6 +1104,7 @@ class SchedulerRuntime:
                             decoded_model = state_codecs.decode_components(
                                 encoded_model
                             )
+                            target_preparation_started = True
                             target_model = model_state_factory(decoded_model)
                             if (
                                 target_model is None
@@ -1253,7 +1255,6 @@ class SchedulerRuntime:
                                     "RNG, tick and history validation"
                                 )
                         except Exception as exc:
-                            target_preparation_started = target_backend is not None
                             if target_backend is not None:
                                 try:
                                     target_backend.close()
