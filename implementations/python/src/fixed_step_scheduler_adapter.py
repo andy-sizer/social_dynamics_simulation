@@ -63,6 +63,18 @@ class FixedStepSchedulerBackend:
         self._scheduler.run(steps)
         return actions
 
+    def export_state(self) -> dict[str, object]:
+        """Export native scheduler state at a completed advancement boundary."""
+        if self._scheduler is None:
+            raise RuntimeError("backend has not been initialized")
+        return self._scheduler.export_state()
+
+    def import_state(self, state: object) -> None:
+        """Restore native scheduler state after fresh processes are registered."""
+        if not self._initialized or self._scheduler is None or self._closed:
+            raise RuntimeError("backend must be initialized before state import")
+        self._scheduler.import_state(state)
+
     @property
     def failed(self) -> bool:
         if self._scheduler is None:
@@ -114,8 +126,8 @@ def build_fixed_step_registration(
                 "half_open_intervals",
             }
         ),
-        supports_state_export=False,
-        supports_state_import=False,
+        supports_state_export=True,
+        supports_state_import=True,
     )
 
 
