@@ -1,4 +1,5 @@
 """Versioned JSON-only envelope for cross-scheduler state transfer."""
+# ruff: noqa: I001
 
 from __future__ import annotations
 
