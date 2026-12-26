@@ -15,7 +15,7 @@ from types import MappingProxyType
 from typing import Protocol, runtime_checkable
 from uuid import uuid4
 
-from checkpointing import CheckpointEnvelope, new_checkpoint_id
+from checkpointing import CheckpointEnvelope, CheckpointStore, new_checkpoint_id
 from run_rng import RNGDescriptor, RNGSnapshot, RunRandomStreams
 
 
@@ -448,7 +448,7 @@ class SchedulerRuntime:
         run_id: str,
         model_codec: ModelCheckpointCodec,
         *,
-        store: object | None = None,
+        store: CheckpointStore | None = None,
     ) -> CheckpointEnvelope:
         """Capture a detached checkpoint at an idle, completed runtime boundary.
 
