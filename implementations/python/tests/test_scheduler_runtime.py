@@ -467,6 +467,9 @@ class CheckpointBackend(FakeBackend):
             "tick": self.tick,
         }
 
+    def import_state(self, state):
+        self.tick = state["tick"]
+
 
 def checkpoint_registration(backend):
     return SchedulerRegistration(
@@ -540,15 +543,8 @@ def test_runtime_refuses_checkpoint_when_model_codec_set_is_incomplete():
 
 def test_restore_refuses_scheduler_without_declared_import_support():
     backend = CheckpointBackend()
-    exporter = SchedulerRegistration(
-        scheduler_id="export-only",
-        factory=lambda config: backend,
-        description="export-only test backend",
-        supports_state_export=True,
-        supports_state_import=False,
-    )
-    runtime = make_runtime(exporter)
-    config = RunConfig(scheduler_id="export-only", rng_seed=987)
+    runtime = make_runtime(checkpoint_registration(backend))
+    config = RunConfig(scheduler_id="checkpoint", rng_seed=987)
     created = runtime.create_run(config)
     runtime.start_run(created.run_id)
     checkpoint = runtime.checkpoint_run(
@@ -560,9 +556,9 @@ def test_restore_refuses_scheduler_without_declared_import_support():
     restore_backend = CheckpointBackend()
     restore_runtime = make_runtime(
         SchedulerRegistration(
-            scheduler_id="export-only",
+            scheduler_id="checkpoint",
             factory=lambda config: restore_backend,
-            description="export-only test backend",
+            description="checkpoint backend without import declaration",
             supports_state_export=True,
             supports_state_import=False,
         )
