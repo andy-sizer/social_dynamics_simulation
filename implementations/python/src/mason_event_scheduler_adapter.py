@@ -24,9 +24,12 @@ class MasonEventSchedulerBackend:
             raise TypeError("event_provider must be callable")
         self._event_provider = event_provider
         self._scheduler: EventScheduler | None = None
+        self._closed = False
 
     def initialize(self, simulation_state: object) -> None:
         """Create a fresh native scheduler and populate this run's events."""
+        if self._closed:
+            raise RuntimeError("backend is closed")
         if self._scheduler is not None:
             raise RuntimeError("backend is already initialized")
         scheduler = EventScheduler()
@@ -54,6 +57,7 @@ class MasonEventSchedulerBackend:
 
     def close(self) -> None:
         self._scheduler = None
+        self._closed = True
 
     @property
     def current_time(self) -> int:
