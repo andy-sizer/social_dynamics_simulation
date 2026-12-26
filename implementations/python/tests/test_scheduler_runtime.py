@@ -757,7 +757,6 @@ def test_restore_tick_mismatch_closes_backend_and_does_not_publish_run():
     assert error.value.code == RuntimeErrorCode.UNKNOWN_RUN
 
 
-
 def test_restore_rejects_backend_that_reports_failed_after_state_import():
     class FailedAfterImportBackend(CheckpointBackend):
         @property
