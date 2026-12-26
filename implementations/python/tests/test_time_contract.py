@@ -6,12 +6,10 @@ import pytest
 
 from engine_hybrid import AdvanceContext, EngineHybrid
 from event_scheduler import EventScheduler
-from fixed_step_abm import FixedStepABM
 from fixed_step_scheduler_adapter import FixedStepSchedulerBackend
 from hybrid_abm import HybridABM, HybridContext
 from model_time import validate_tick
 from process_des import Environment
-from scheduler_runtime import RunConfig, SchedulerRegistration
 
 
 @dataclass
