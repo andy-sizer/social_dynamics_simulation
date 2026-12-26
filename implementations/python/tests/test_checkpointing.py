@@ -153,7 +153,6 @@ def test_codec_registry_rejects_malformed_component_record():
         registry.decode_components({"population": {"payload": {}}})
 
 
-
 def test_atomic_store_replace_failure_preserves_previous_checkpoint_and_cleans_temp(
     tmp_path, monkeypatch
 ):
