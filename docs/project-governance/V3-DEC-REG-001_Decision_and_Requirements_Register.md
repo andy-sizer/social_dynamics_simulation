@@ -939,3 +939,7 @@ The new architecture register `V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md` enume
 A runtime test now exercises all 20 directed production scheduler pairs and confirms every unassessed request is rejected without target factory creation or source scheduler mutation. Fake-adapter transaction tests cover successful commit with persistent full history, checkpoint/restore after switching, transfer evidence mismatch, target factory/init/import failures, target model mutation, target RNG consumption, target history mutation, and source cleanup failure after commit. These are transaction-mechanics tests, not production pair compatibility evidence; all 20 real pairs remain `NOT_ASSESSED`.
 
 Python CI run `52000343432` passed with 983 tests, compilation and coverage upload. Python Code Quality run `52000388696` passed. CI for the subsequent formatting-only head was still in progress.
+
+### Final verification checkpoint (27 December 2026)
+
+Python CI run `52000388687` passed at code head `e8dde90fcc607e99e14288240a49d02af0369156` with 983 tests, source/test compilation and coverage upload. Python Code Quality run `52000388696` passed at the same code head.
