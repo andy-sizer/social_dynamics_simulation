@@ -248,7 +248,8 @@ def test_checkpoint_restore_rejects_callback_schema_mismatch():
 
     with pytest.raises(ValueError, match="incompatible callback"):
         EventScheduler().restore_checkpoint_state(
-            payload, lambda callback_id, schema, state: WrongCallback(calls, state["label"])
+            payload,
+            lambda callback_id, schema, state: WrongCallback(calls, state["label"]),
         )
 
 
