@@ -99,3 +99,12 @@ def test_irregular_event_scenario_excludes_fixed_step_without_time_quantisation(
         item for item in SCHEDULER_PROFILES if item.scheduler_id == "fixed_step"
     )
     assert not scenario_applicability(fixed, scenario).applicable
+
+
+def test_all_scheduler_profiles_advertise_approved_v3_time_semantics():
+    required = {
+        Capability.INTEGER_MODEL_TIME,
+        Capability.EXCLUSIVE_HORIZON,
+        Capability.HALF_OPEN_INTERVALS,
+    }
+    assert all(required <= profile.capabilities for profile in SCHEDULER_PROFILES)
