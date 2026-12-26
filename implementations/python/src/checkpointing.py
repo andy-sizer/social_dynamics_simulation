@@ -109,7 +109,9 @@ class CheckpointEnvelope:
                 if history.run_id != self.run_id:
                     raise ValueError("history run ID does not match checkpoint")
                 if history.active_scheduler != self.scheduler_id:
-                    raise ValueError("history active scheduler does not match checkpoint")
+                    raise ValueError(
+                        "history active scheduler does not match checkpoint"
+                    )
                 if last_tick > self.tick:
                     raise ValueError("history tick is later than checkpoint tick")
             except (RunHistoryError, TypeError, ValueError) as exc:
