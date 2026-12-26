@@ -394,3 +394,17 @@ The branch remains unmerged. PR preparation follows final CI verification; merge
 - Earlier remediation evidence remains: 17/17 triggered push workflows passed; common scheduler scenario harness and comparative scheduler benchmark workflows passed. The separately expected SimPy workflow remains unverified.
 
 The CFG/VAL package is implementation-complete and verified within its approved scope. The current scientific parameter catalogue remains empty pending scientific field approval; no model parameters or defaults were invented. V2 source remains unchanged. The branch is ready for a review-ready PR to `v3.0.3`; merge remains reserved to the project owner.
+
+
+### PR #68 final integration status — 26 December 2026
+
+PR #68 is open from `v3.0.3-api-contract-review` into `v3.0.3`. At final head `f94eda798140b75cbf051504e20a7250915d589f`, all 16 PR-triggered workflows passed:
+
+- Python CI: run `51916975867`, 743 tests passed, compileall passed, configured V2 coverage targets 100% line and branch.
+- Python Code Quality: run `51916975937`, Ruff lint and formatting passed.
+- Comparative scheduler benchmark: run `51916975928`, both Ubuntu matrix jobs passed, including repeated comparative and scaling runs, RSS measurements and the ubuntu-24.04 medium stress report.
+- All scheduler prototype, common harness, affiliation, H0, evidence, relationship and registry-event workflows passed. Full run IDs are recorded in the CFG/VAL owner decision packet.
+
+The earlier PR-triggered formatting failures in `event_scheduler.py`, `fixed_step_scheduler_adapter.py` and `process_des.py` were corrected. The final MASON-style event scheduler contract workflow then passed.
+
+The PR is review-ready; it is **not merged**. No scheduler winner/default change is proposed. V2 remains untouched. The scientific V3 parameter catalogue and other deferred contracts remain as documented.
