@@ -267,6 +267,7 @@ class TransferBackend:
         fail_import=False,
         consume_rng=False,
         record_history=False,
+        bind_group_history=False,
     ):
         self.tick = 0
         self.closed = False
@@ -276,9 +277,13 @@ class TransferBackend:
         self.fail_import = fail_import
         self.consume_rng = consume_rng
         self.record_history = record_history
+        self.bind_group_history = bind_group_history
 
     def initialize(self, context):
         self.context = context
+        if self.bind_group_history:
+            self.groups = GroupRegistry()
+            context.bind_history_to(self.groups)
         if self.fail_initialize:
             raise RuntimeError("injected target initialize failure")
         if self.mutate_model:
@@ -330,12 +335,16 @@ def make_transfer_runtime(
     target_import_fails=False,
     target_consumes_rng=False,
     target_records_history=False,
+    bind_group_history=False,
 ):
     source_instances = []
     target_instances = []
 
     def source_factory(config):
-        backend = TransferBackend(fail_close=source_close_fails)
+        backend = TransferBackend(
+            fail_close=source_close_fails,
+            bind_group_history=bind_group_history,
+        )
         source_instances.append(backend)
         return backend
 
@@ -348,6 +357,7 @@ def make_transfer_runtime(
             fail_import=target_import_fails,
             consume_rng=target_consumes_rng,
             record_history=target_records_history,
+            bind_group_history=bind_group_history,
         )
         target_instances.append(backend)
         return backend
@@ -690,3 +700,39 @@ def test_run_context_validates_all_producers_before_binding_any():
 
     groups.create_group("g1", 1)
     assert [item.kind for item in history.records] == ["segment_started"]
+
+
+def test_model_history_producers_remain_connected_across_scheduler_switch():
+    runtime, source_instances, target_instances = make_transfer_runtime(
+        bind_group_history=True
+    )
+    created = runtime.create_run(
+        RunConfig(scheduler_id="fixed_step", rng_seed=971),
+        initial_state={"population": 3},
+    )
+    runtime.start_run(created.run_id)
+    source_instances[0].groups.add_individual("i-1")
+    source_instances[0].groups.create_group("g-before", 1)
+
+    result = runtime.switch_scheduler(
+        created.run_id,
+        "mason_event",
+        state_codecs=StateCodecRegistry([PopulationCodec()]),
+        model_state_exporter=export_population,
+        model_state_factory=clone_population,
+    )
+    assert result.outcome == "switched", result.diagnostic
+
+    target_instances[0].groups.create_group("g-after", 2)
+    history = RunHistory.from_json(runtime.run_history_json(created.run_id))
+    model_events = [item for item in history.records if item.kind == "model_event"]
+    assert [item.payload["event_type"] for item in model_events] == [
+        "GROUP_CREATED",
+        "GROUP_CREATED",
+    ]
+    assert [item.payload["data"]["group_id"] for item in model_events] == [
+        "g-before",
+        "g-after",
+    ]
+    assert source_instances[0].closed is True
+    assert target_instances[0].closed is False
