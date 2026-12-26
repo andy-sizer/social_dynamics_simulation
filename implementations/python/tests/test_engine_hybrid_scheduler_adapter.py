@@ -112,3 +112,12 @@ def test_standalone_registry_defaults_to_engine_hybrid():
     assert registry.default_scheduler_id == "engine_hybrid"
     run = SchedulerRuntime(registry).create_run()
     assert run.scheduler_id == "engine_hybrid"
+
+
+def test_adapter_reports_active_while_time_advance_process_exists():
+    backend = EngineHybridSchedulerBackend(
+        lambda state, engine: engine.register(Recorder("continuous", []))
+    )
+    backend.initialize({})
+    assert backend.completion_status == "active"
+    backend.close()
