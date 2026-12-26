@@ -1,0 +1,176 @@
+"""Versioned, integrity-checked checkpoint envelopes and atomic file storage.
+
+This module deliberately stores explicit JSON-compatible state. It does not
+serialize Python objects, scheduler generators, or executable code.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import tempfile
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Protocol
+
+
+CHECKPOINT_SCHEMA_VERSION = "sds-checkpoint-v1"
+
+
+class CheckpointError(ValueError):
+    """Invalid, incompatible, or corrupt checkpoint."""
+
+
+class StateCodec(Protocol):
+    """Explicit codec for one named component of simulation state."""
+
+    component_id: str
+    schema_version: str
+
+    def encode(self, state: object) -> Mapping[str, object]: ...
+    def decode(self, payload: Mapping[str, object]) -> object: ...
+
+
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise CheckpointError(f"duplicate JSON object key: {key}")
+        result[key] = value
+    return result
+
+
+def _canonical_json(value: object) -> str:
+    try:
+        return json.dumps(
+            value, sort_keys=True, separators=(",", ":"),
+            ensure_ascii=True, allow_nan=False,
+        )
+    except (TypeError, ValueError) as exc:
+        raise CheckpointError(f"checkpoint contains non-JSON state: {exc}") from exc
+
+
+@dataclass(frozen=True, slots=True)
+class CheckpointEnvelope:
+    """Detached portable state captured at a scheduler safe point."""
+
+    run_id: str
+    scheduler_id: str
+    tick: int
+    config_fingerprint: str
+    model_state: Mapping[str, object]
+    scheduler_state: Mapping[str, object]
+    rng_snapshot: str
+    run_manifest: str
+    schema_version: str = CHECKPOINT_SCHEMA_VERSION
+
+    def __post_init__(self) -> None:
+        if self.schema_version != CHECKPOINT_SCHEMA_VERSION:
+            raise CheckpointError("unsupported checkpoint schema version")
+        for name in ("run_id", "scheduler_id", "config_fingerprint"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise CheckpointError(f"{name} must be a non-empty string")
+        if type(self.tick) is not int or self.tick < 0:
+            raise CheckpointError("tick must be a non-negative integer")
+        if not isinstance(self.model_state, Mapping):
+            raise CheckpointError("model_state must be a mapping")
+        if not isinstance(self.scheduler_state, Mapping):
+            raise CheckpointError("scheduler_state must be a mapping")
+        if not isinstance(self.rng_snapshot, str) or not self.rng_snapshot:
+            raise CheckpointError("rng_snapshot must be a non-empty string")
+        if not isinstance(self.run_manifest, str) or not self.run_manifest:
+            raise CheckpointError("run_manifest must be a non-empty string")
+        # Validate all component state before accepting the envelope.
+        _canonical_json(dict(self.model_state))
+        _canonical_json(dict(self.scheduler_state))
+
+    def _body(self) -> dict[str, object]:
+        return {
+            "schema_version": self.schema_version,
+            "run_id": self.run_id,
+            "scheduler_id": self.scheduler_id,
+            "tick": self.tick,
+            "config_fingerprint": self.config_fingerprint,
+            "model_state": dict(self.model_state),
+            "scheduler_state": dict(self.scheduler_state),
+            "rng_snapshot": self.rng_snapshot,
+            "run_manifest": self.run_manifest,
+        }
+
+    def to_json(self) -> str:
+        body = self._body()
+        digest = hashlib.sha256(_canonical_json(body).encode("utf-8")).hexdigest()
+        return _canonical_json({"checkpoint": body, "sha256": digest})
+
+    @classmethod
+    def from_json(cls, encoded: str) -> "CheckpointEnvelope":
+        if not isinstance(encoded, str):
+            raise TypeError("encoded checkpoint must be a string")
+        try:
+            raw = json.loads(encoded, object_pairs_hook=_unique_object)
+            if not isinstance(raw, dict) or set(raw) != {"checkpoint", "sha256"}:
+                raise CheckpointError("checkpoint document fields are invalid")
+            body = raw["checkpoint"]
+            if not isinstance(body, dict):
+                raise CheckpointError("checkpoint body must be an object")
+            expected = hashlib.sha256(_canonical_json(body).encode("utf-8")).hexdigest()
+            if not isinstance(raw["sha256"], str) or raw["sha256"] != expected:
+                raise CheckpointError("checkpoint integrity check failed")
+            required = {
+                "schema_version", "run_id", "scheduler_id", "tick",
+                "config_fingerprint", "model_state", "scheduler_state",
+                "rng_snapshot", "run_manifest",
+            }
+            if set(body) != required:
+                raise CheckpointError("checkpoint body fields are invalid")
+            return cls(**body)
+        except CheckpointError:
+            raise
+        except (TypeError, ValueError, json.JSONDecodeError) as exc:
+            raise CheckpointError(f"invalid checkpoint: {exc}") from exc
+
+
+class AtomicCheckpointStore:
+    """Persist a checkpoint using same-directory write, fsync, and replace."""
+
+    def write(self, path: str | os.PathLike[str], checkpoint: CheckpointEnvelope) -> None:
+        if not isinstance(checkpoint, CheckpointEnvelope):
+            raise TypeError("checkpoint must be a CheckpointEnvelope")
+        destination = Path(path)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        data = checkpoint.to_json().encode("utf-8")
+        fd, temporary = tempfile.mkstemp(
+            prefix=f".{destination.name}.", suffix=".tmp",
+            dir=str(destination.parent),
+        )
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, destination)
+            # Persist the directory entry where supported.
+            try:
+                directory_fd = os.open(destination.parent, os.O_RDONLY)
+            except OSError:
+                directory_fd = None
+            if directory_fd is not None:
+                try:
+                    os.fsync(directory_fd)
+                finally:
+                    os.close(directory_fd)
+        except Exception:
+            try:
+                os.unlink(temporary)
+            except FileNotFoundError:
+                pass
+            raise
+
+    def read(self, path: str | os.PathLike[str]) -> CheckpointEnvelope:
+        try:
+            encoded = Path(path).read_text(encoding="utf-8")
+        except OSError as exc:
+            raise CheckpointError(f"cannot read checkpoint: {exc}") from exc
+        return CheckpointEnvelope.from_json(encoded)
