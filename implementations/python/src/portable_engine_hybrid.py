@@ -8,7 +8,7 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from callback_registry import CallbackBinding, CallbackRegistry
-from engine_hybrid import EventHandle, EngineHybrid, _Event
+from engine_hybrid import EngineHybrid, EventHandle, _Event
 
 
 class PortableEngineHybrid(EngineHybrid):
