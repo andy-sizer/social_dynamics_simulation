@@ -254,10 +254,11 @@ class PopulationCodec:
 
 
 class TransferBackend:
-    def __init__(self, mutate_model=False):
+    def __init__(self, mutate_model=False, fail_close=False):
         self.tick = 0
         self.closed = False
         self.mutate_model = mutate_model
+        self.fail_close = fail_close
 
     def initialize(self, context):
         self.context = context
@@ -289,14 +290,18 @@ class TransferBackend:
 
     def close(self):
         self.closed = True
+        if self.fail_close:
+            raise RuntimeError("injected source close failure")
 
 
-def make_transfer_runtime(target_mutates_model=False):
+def make_transfer_runtime(
+    target_mutates_model=False, source_close_fails=False
+):
     source_instances = []
     target_instances = []
 
     def source_factory(config):
-        backend = TransferBackend()
+        backend = TransferBackend(fail_close=source_close_fails)
         source_instances.append(backend)
         return backend
 
@@ -491,3 +496,34 @@ def test_all_twenty_unassessed_production_pairs_are_rejected_without_target_crea
         history = RunHistory.from_json(runtime.run_history_json(created.run_id))
         assert history.active_scheduler == source_id
         assert sum(item.kind == "switch_attempt" for item in history.records) == 4
+
+
+
+def test_source_cleanup_failure_after_commit_is_explicit_and_terminal():
+    runtime, source_instances, target_instances = make_transfer_runtime(
+        source_close_fails=True
+    )
+    created = runtime.create_run(
+        RunConfig(scheduler_id="fixed_step", rng_seed=753),
+        initial_state={"population": 6},
+    )
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 1)
+
+    result = runtime.switch_scheduler(
+        created.run_id,
+        "mason_event",
+        state_codecs=StateCodecRegistry([PopulationCodec()]),
+        model_state_exporter=export_population,
+        model_state_factory=clone_population,
+    )
+
+    assert result.outcome == "switched_cleanup_failed"
+    assert result.resulting_scheduler_id == "mason_event"
+    assert result.reason_code == "CLEANUP_FAILED"
+    assert runtime.inspect_run(created.run_id).state == "failed"
+    assert source_instances[0].closed is True
+    assert target_instances[0].closed is True
+    history = RunHistory.from_json(runtime.run_history_json(created.run_id))
+    assert history.active_scheduler is None
+    assert history.records[-1].payload["reason"] == "switch_cleanup_failed"
