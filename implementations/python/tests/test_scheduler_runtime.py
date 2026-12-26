@@ -432,3 +432,17 @@ def test_os_entropy_is_explicit_and_manifest_records_generated_seed_before_draw(
 def test_run_config_rejects_invalid_rng_seed_policies(kwargs):
     with pytest.raises(ValueError):
         RunConfig(**kwargs)
+
+
+
+def test_run_manifest_fingerprint_includes_canonical_source_config_identity():
+    fingerprint = "a" * 64
+    runtime = make_runtime(registration())
+    snapshot = runtime.create_run(
+        RunConfig(rng_seed=1234, source_config_fingerprint=fingerprint)
+    )
+
+    manifest = runtime.run_manifest(snapshot.run_id)
+    assert manifest.config_fingerprint
+    assert manifest.config_fingerprint != fingerprint
+    assert fingerprint in manifest.to_json()
