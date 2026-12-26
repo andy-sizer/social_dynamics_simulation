@@ -1001,3 +1001,7 @@ Created `docs/architecture/V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET
 - **D14:** adopt one shared recurring-process/context protocol for fixed-step and Mesa, with stable process identity, integer tick/step index, versioned process state and no adapter-private scheduler dependency.
 
 Both recommendations are pending owner approval. They also gate the preliminary fixed-step ↔ MASON recurring-event candidate, where MASON would need to invoke scheduler-neutral processes through registered callbacks. No implementation of these new contracts or production pair enablement is authorised until the decisions are approved. Approval would authorise the contracts only; each directed pair would still require exact runtime and trace evidence. All 20 production pairs remain NOT_ASSESSED.
+
+### Run-history producer inventory — affiliation evidence
+
+Added recorder binding to AffiliationExperiment for encounter-opportunity and association observations; each is appended to run history before local evidence mutation. The five dynamic producer ledgers now covered are GroupRegistry, RelationshipEpisodeLedger, SocialInteractionEvidence, ObservationEvidenceLedger and AffiliationExperiment. H0Ledger is an immutable scenario-input snapshot, not a dynamic producer; registry_event_adapters is read-only; V2 social_dynamics.py was not changed. Dedicated CI `52010303597` passed 30 tests, 100% line/branch coverage and compilation. Full Python CI pending at update time.
