@@ -7,10 +7,12 @@ import pytest
 from callback_registry import CallbackRegistry
 from checkpointing import StateCodecRegistry
 from engine_hybrid import AdvanceContext
-from engine_hybrid_scheduler_adapter import build_engine_hybrid_registration
+from engine_hybrid_scheduler_adapter import (
+    EngineHybridSchedulerBackend,
+    build_engine_hybrid_registration,
+)
 from portable_engine_hybrid import PortableEngineHybrid
 from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
-from engine_hybrid_scheduler_adapter import EngineHybridSchedulerBackend
 
 
 @dataclass
