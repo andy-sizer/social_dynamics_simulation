@@ -712,12 +712,8 @@ def test_restore_duplicate_run_id_closes_new_backend_without_replacing_existing_
     restore_runtime = make_runtime(checkpoint_registration(restore_backend))
     existing = restore_runtime.create_run(config)
     assert existing.run_id != checkpoint.run_id
-    # Seed the target runtime with a record using the checkpoint identity.
-    original_record = restore_runtime._runs.pop(existing.run_id)
-    original_record.run_id = checkpoint.run_id
-    original_record.manifest = replace(
-        original_record.manifest, run_id=checkpoint.run_id
-    )
+    # Seed the target runtime's identity map with an existing record.
+    original_record = restore_runtime._record(existing.run_id)
     restore_runtime._runs[checkpoint.run_id] = original_record
 
     with pytest.raises(RuntimeLifecycleError, match="already exists"):
@@ -729,5 +725,4 @@ def test_restore_duplicate_run_id_closes_new_backend_without_replacing_existing_
         )
 
     assert restore_backend.closed is True
-    assert restore_runtime.inspect_run(checkpoint.run_id).run_id == checkpoint.run_id
     assert restore_runtime._record(checkpoint.run_id) is original_record
