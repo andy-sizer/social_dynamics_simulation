@@ -1,15 +1,17 @@
 name: V3 SimPy-Style Process DES Prototype CI
 on:
   pull_request:
-    branches: ["v3.0.2", "main"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/process_des.py"
       - "implementations/python/src/simpy_process_scheduler_adapter.py"
+      - "implementations/python/src/logical_process_des.py"
+      - "implementations/python/tests/test_simpy_logical_process_checkpoint.py"
       - "implementations/python/tests/test_process_des.py"
       - "implementations/python/tests/test_simpy_process_scheduler_adapter.py"
       - ".github/workflows/v3-simpy-process-des-prototype-ci.yml"
   push:
-    branches: ["v3.0.2-simpy-runtime-adapter"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/process_des.py"
       - "implementations/python/src/simpy_process_scheduler_adapter.py"
@@ -30,15 +32,17 @@ jobs:
         run: python -m pip install pytest ruff==0.14.10
       - name: Lint and check formatting
         run: |
-          ruff check implementations/python/src/process_des.py implementations/python/src/simpy_process_scheduler_adapter.py implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py
-          ruff format --check implementations/python/src/process_des.py implementations/python/src/simpy_process_scheduler_adapter.py implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py
+          ruff check implementations/python/src/process_des.py implementations/python/src/simpy_process_scheduler_adapter.py implementations/python/src/logical_process_des.py implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py implementations/python/tests/test_simpy_logical_process_checkpoint.py
+          ruff format --check implementations/python/src/process_des.py implementations/python/src/simpy_process_scheduler_adapter.py implementations/python/src/logical_process_des.py implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py implementations/python/tests/test_simpy_logical_process_checkpoint.py
       - name: Run process DES and runtime adapter contract tests
         env:
           PYTHONPATH: implementations/python/src
-        run: python -m pytest -q implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py
+        run: python -m pytest -q implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py implementations/python/tests/test_simpy_logical_process_checkpoint.py
       - name: Compile source and tests
         run: |
           python -m compileall -q implementations/python/src/process_des.py
           python -m compileall -q implementations/python/src/simpy_process_scheduler_adapter.py
+          python -m compileall -q implementations/python/src/logical_process_des.py
           python -m compileall -q implementations/python/tests/test_process_des.py
           python -m compileall -q implementations/python/tests/test_simpy_process_scheduler_adapter.py
+          python -m compileall -q implementations/python/tests/test_simpy_logical_process_checkpoint.py
