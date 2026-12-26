@@ -15,7 +15,7 @@ from numbers import Real
 from types import MappingProxyType
 from typing import Any
 
-V3_CONFIG_SCHEMA_VERSION = "1"
+V3_CONFIG_SCHEMA_VERSION = "2"
 V3_MODEL_SCHEMA_VERSION = "1"
 
 
