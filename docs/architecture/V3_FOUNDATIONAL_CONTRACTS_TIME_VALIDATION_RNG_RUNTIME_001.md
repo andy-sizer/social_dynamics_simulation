@@ -1,6 +1,6 @@
 # V3 Foundational Contracts — Time, Validation, RNG and Runtime 001
 
-**Status:** Consolidated foundational decision record; approval and implementation status are recorded per contract section. TIME, CFG/VAL and RUN decisions have since been owner-approved; RNG policy remains separately pending.  
+**Status:** Consolidated foundational decision record; approval and implementation status are recorded per contract section. TIME, CFG/VAL, RUN and RNG decisions have since been owner-approved; implementation evidence is recorded per contract.  
 **Review branch:** `v3.0.3-api-contract-review`  
 **Baseline:** V3.0.2 released; V3.0.3 remains the integration line.  
 **Date:** 26 December 2026
@@ -207,7 +207,7 @@ The contract must identify a specific algorithm and version before implementatio
 - test vectors are language-neutral and versioned;
 - missing seed policy is explicit and recorded; no hidden entropy source.
 
-### 5.5 Owner decisions required
+### 5.5 RNG owner decisions — approved 26 December 2026
 
 **RNG-D1:** approve per-run RNG ownership and mandatory injection.  
 **RNG-D2:** approve deterministic named stream derivation, independent of call order.  
@@ -329,7 +329,7 @@ No silence, continued discussion or implementation convenience counts as approva
 
 ## 10. Current readiness
 
-This packet remains a consolidated proposal for the still-open CFG/VAL, RNG and RUN decisions. TIME-D1 through TIME-D4 are approved. The principal unresolved policy choices are V3 config composition with the V2 model, strict unknown-key handling, RNG algorithm/root-seed policy, and runtime concurrency behaviour. No implementation of those other contracts is authorized by this document.
+This packet is a consolidated foundational decision record. TIME-D1 through TIME-D4, CFG/VAL, RNG-D1 through RNG-D5 and RUN-D1 through RUN-D8 are owner-approved. The V3 scientific parameter catalogue remains empty pending an approved scientific field specification. Full simulation checkpoint/restore, live scheduler switching, CLI/interchange and cross-language implementation remain separate work.
 
 
 ## Implementation status for approved time decisions — 26 December 2026
@@ -427,3 +427,12 @@ GitHub confirms PR #69 was merged by the project owner into `v3.0.3` on 26 Decem
 ## RNG-01 owner-decision packet prepared — 26 December 2026
 
 A dedicated proposal is available at [V3 RNG-01 — Run-Owned Deterministic Random Streams: Owner Decision Packet 001](V3_RNG_01_OWNER_DECISION_PACKET_001.md), on branch `v3.0.3-rng-01-owner-decision` from the verified `v3.0.3` merge baseline. It compares Philox4x64-10, Philox4x32-10, Threefry and PCG64DXSM, and recommends owner decisions RNG-D1 through RNG-D5. All five decisions remain proposed and unapproved. The packet does not authorise implementation or alter V2. RNG remains the next foundational contract; checkpoint/restore and live scheduler switching remain deferred.
+
+
+## RNG-01 owner approval and initial implementation status — 26 December 2026
+
+The project owner explicitly accepted all five recommendations in [V3 RNG-01 — Run-Owned Deterministic Random Streams: Owner Decision Packet 001](V3_RNG_01_OWNER_DECISION_PACKET_001.md), without amendment. RNG-D1 through RNG-D5 are approved and implementation is authorised within that packet's scope.
+
+The approved normative generator is Philox4x64-10 with a 128-bit per-run root seed and derivation schema `v1`. Stable named streams use canonical semantic labels and explicit unsigned 64-bit index paths; stream identity excludes scheduler and worker ordering. Caller-supplied seeds are mandatory by default; OS entropy is permitted only through explicit selection and must be recorded before the first draw. Immutable versioned RNG snapshots and language-neutral exact vectors are required. These decisions do not approve full simulation checkpoint/restore or live scheduler switching.
+
+The first pure-Python implementation slice is present in `implementations/python/src/run_rng.py`, with focused tests and versioned vectors in `implementations/python/tests/test_run_rng.py` and `implementations/python/tests/fixtures/v3_rng_vectors_v1.json`. GitHub Actions verification is pending. Runtime/model injection, run-manifest integration and performance benchmarking remain subsequent implementation tasks. V2 source and behaviour remain unchanged.
