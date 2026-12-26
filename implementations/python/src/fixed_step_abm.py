@@ -144,7 +144,9 @@ class FixedStepABM:
         if type(tick) is not int or tick < 0:
             raise ValueError("fixed-step state tick must be a non-negative integer")
         if state["started"] is not True or state["failed"] is not False:
-            raise ValueError("only a started, non-failed safe-point state can be restored")
+            raise ValueError(
+                "only a started, non-failed safe-point state can be restored"
+            )
         raw_processes = state["processes"]
         if not isinstance(raw_processes, list):
             raise ValueError("fixed-step process state must be a list")
@@ -152,9 +154,7 @@ class FixedStepABM:
         if len(raw_processes) != len(ordered):
             raise ValueError("registered process set does not match checkpoint")
         imports = []
-        for raw, (stage, order, process) in zip(
-            raw_processes, ordered, strict=True
-        ):
+        for raw, (stage, order, process) in zip(raw_processes, ordered, strict=True):
             if not isinstance(raw, Mapping) or set(raw) != {
                 "name",
                 "stage",
@@ -174,7 +174,9 @@ class FixedStepABM:
                 or raw["state_schema_version"]
                 != getattr(process, "state_schema_version", None)
             ):
-                raise ValueError("registered process identity/order does not match checkpoint")
+                raise ValueError(
+                    "registered process identity/order does not match checkpoint"
+                )
             payload = raw["state"]
             importer = getattr(process, "import_state", None)
             exporter = getattr(process, "export_state", None)
