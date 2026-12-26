@@ -1,5 +1,7 @@
 """Runtime integration tests for complete logical-run history."""
 
+# ruff: noqa: I001
+
 import json
 
 from run_history import RunHistory
