@@ -241,7 +241,6 @@ def test_runtime_requires_transfer_profile_evidence_to_match_assessment(tmp_path
     assert "evidence" in result.diagnostic
 
 
-
 class PopulationCodec:
     component_id = "population"
     schema_version = "population-v1"
