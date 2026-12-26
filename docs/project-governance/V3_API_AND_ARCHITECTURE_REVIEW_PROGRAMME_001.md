@@ -433,3 +433,8 @@ The approved policy includes six lifecycle states, distinct create/start/advance
 ### Runtime lifecycle PR #69 — 26 December 2026
 
 The approved runtime lifecycle implementation and five-adapter conformance work has been submitted in [PR #69](https://github.com/andy-sizer/social_dynamics_simulation/pull/69), from `v3.0.3-runtime-lifecycle-decision` into `v3.0.3`. GitHub reports the PR open and mergeable with a clean merge state. It is unmerged; project-owner review and approval are required before merge. The PR records 776 passing Python tests, compileall, Ruff lint/format, and passing Engine and Mesa workflow evidence. Coverage qualifications and deferred RNG, checkpoint/restore, live scheduler switching, CLI/interchange and cross-language work are stated in the PR description.
+
+
+### PR #69 check remediation — 26 December 2026
+
+The initial PR check failure was isolated to Ruff formatting in `scheduler_runtime.py`; lint and the other workflow checks were not failing. The formatting-only correction was committed as `42663fca116d07bf3a2518ce01b1e06752d62621`. The subsequent PR-triggered Python CI (776 tests and compileall), Python Code Quality, Engine Hybrid, Mesa Hybrid and MASON Event Scheduler workflows all passed (run IDs `51938700253`, `51938700252`, `51938700289`, `51938700266`, and `51938700299` respectively). PR #69 remains open and unmerged pending project-owner review.
