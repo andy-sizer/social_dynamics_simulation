@@ -7,9 +7,9 @@ from dataclasses import dataclass
 
 from hybrid_abm import HybridABM
 from model_time import validate_tick
-from scheduler_runtime import RunConfig, SchedulerRegistration, SchedulerRegistry
+from scheduler_runtime import RunConfig, RunContext, SchedulerRegistration, SchedulerRegistry
 
-ProcessProvider = Callable[[object, HybridABM], None]
+ProcessProvider = Callable[[RunContext, HybridABM], None]
 
 
 @dataclass(slots=True)
@@ -30,14 +30,14 @@ class MesaHybridSchedulerBackend:
         if not callable(self.process_provider):
             raise TypeError("process_provider must be callable")
 
-    def initialize(self, simulation_state: object) -> None:
+    def initialize(self, run_context: RunContext) -> None:
         """Create a fresh hybrid scheduler and populate this run."""
         if self._closed:
             raise RuntimeError("backend is closed")
         if self._scheduler is not None:
             raise RuntimeError("backend is already initialized")
         scheduler = HybridABM(step_size=self.step_size)
-        self.process_provider(simulation_state, scheduler)
+        self.process_provider(run_context, scheduler)
         self._scheduler = scheduler
 
     def advance_to(self, horizon: int) -> int:
