@@ -257,7 +257,6 @@ def test_validation_report_detaches_mutable_issue_sequences():
         ValidationReport([object()])
 
 
-
 def test_parsed_configuration_is_detached_and_deeply_immutable():
     raw = valid_raw_config()
     raw["runtime"]["scheduler_id"] = "fixed_step"
