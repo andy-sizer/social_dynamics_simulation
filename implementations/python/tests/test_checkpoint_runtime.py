@@ -112,6 +112,10 @@ def test_runtime_checkpoint_and_restore_preserve_model_scheduler_and_rng():
     restored_context = restored._record(snapshot.run_id).context
     assert restored_context.simulation_state == initial
     assert restored_context.rng.stream("resources", 9).next_uint64() == expected_next
+    provenance = restored.recovery_provenance(snapshot.run_id)
+    assert provenance.source_checkpoint_id == checkpoint.checkpoint_id
+    assert provenance.recovery_instance_id
+    assert provenance.recovery_instance_id != snapshot.run_id
 
 
 def test_checkpoint_rejects_scheduler_without_declared_export_import_support():
