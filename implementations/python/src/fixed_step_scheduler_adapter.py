@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
+from typing import ClassVar
 
 from fixed_step_abm import FixedStepABM, StepProcess
 from model_time import validate_tick
@@ -29,6 +30,9 @@ class FixedStepSchedulerBackend:
     does not inspect or own the model state.
     """
 
+    checkpoint_implementation_version: ClassVar[str] = "1.0.0"
+    checkpoint_state_schema_version: ClassVar[str] = "fixed-step-state-v1"
+
     process_provider: ProcessProvider
     _scheduler: FixedStepABM | None = field(init=False, default=None, repr=False)
     _initialized: bool = field(init=False, default=False, repr=False)
@@ -48,6 +52,30 @@ class FixedStepSchedulerBackend:
         processes = self.process_provider(run_context)
         for process in processes:
             scheduler.register(process)
+        self._scheduler = scheduler
+        self._initialized = True
+
+    def export_checkpoint_state(self) -> dict[str, object]:
+        """Export native scheduler state and registered process continuations."""
+        if not self._initialized or self._scheduler is None:
+            raise RuntimeError("backend must be initialized before checkpoint export")
+        return self._scheduler.export_checkpoint_state()
+
+    def restore_checkpoint_state(
+        self, run_context: RunContext, payload: object
+    ) -> None:
+        """Rebuild process objects and import their explicit state without stepping.
+
+        The process provider is a reconstruction factory: it must not execute
+        model callbacks, advance time, or consume RNG draws.
+        """
+        if self._closed or self._initialized or self._scheduler is not None:
+            raise RuntimeError("checkpoint restore requires a fresh backend")
+        scheduler = FixedStepABM()
+        processes = self.process_provider(run_context)
+        for process in processes:
+            scheduler.register(process)
+        scheduler.restore_checkpoint_state(payload)
         self._scheduler = scheduler
         self._initialized = True
 
@@ -114,8 +142,8 @@ def build_fixed_step_registration(
                 "half_open_intervals",
             }
         ),
-        supports_state_export=False,
-        supports_state_import=False,
+        supports_state_export=True,
+        supports_state_import=True,
     )
 
 
