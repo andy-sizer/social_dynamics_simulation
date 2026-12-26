@@ -266,4 +266,4 @@ Run the complete Python test suite, Ruff quality checks, relevant adapter-specif
 
 Prepared on branch `v3.0.3-runtime-lifecycle-decision` from integration branch `v3.0.3` at baseline `9bca547ccdba175aa9cebc730b8e03b7108696cb`.
 
-The owner has now approved RUN-D1 through RUN-D8. This approval authorises implementation of the lifecycle contract on this development branch, subject to the acceptance criteria and exclusions above. No runtime source or tests have yet been changed; no PR has been opened and no merge has been performed.
+The owner has approved RUN-D1 through RUN-D8 and implementation is underway on this development branch. The initial process-DES lifecycle and SimPy adapter changes are recorded in the adapter conformance implementation record. The remaining four adapters and runtime-owned state machine are not yet implemented; no PR has been opened and no merge has been performed.
