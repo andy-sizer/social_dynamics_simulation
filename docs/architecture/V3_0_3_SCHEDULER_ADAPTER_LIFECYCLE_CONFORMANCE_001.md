@@ -10,44 +10,46 @@ This record translates the approved runtime lifecycle contract into a common ada
 
 All five scheduler implementations remain supported alternatives. This work does not rank them, select a winner, or change the configured default.
 
-## 2. Audited baseline
+## 2. Audited baseline and implementation
 
-The five adapter implementations currently provide `initialize(state)`, `advance_to(horizon)`, and `current_time`. Their native advancement methods already preserve the approved exclusive-horizon convention. The current common protocol does not require cleanup, and `advance_to` returns no common action count or outcome.
+All five adapter implementations now expose the common lifecycle surface: `initialize`, exclusive-horizon `advance_to` returning an integer action count, `current_time`, `failed`, `completion_status`, and idempotent `close`.
 
-| Adapter | Native engine | Existing failure signal | Existing pending-work signal | Cleanup contract |
+| Adapter | Native engine | Action count | Conservative completion/quiescence | Cleanup |
 |---|---|---|---|---|
-| `fixed_step` | `FixedStepABM` | No common public signal | Recurring registered processes | None |
-| `mason_event` | `EventScheduler` | Native `failed` | Active event count | None |
-| `simpy_process` | `Environment` | Native `failed` | Queue plus process liveness/waiters | None |
-| `mesa_hybrid_abm` | `HybridABM` | Native `failed` | Recurring process queue plus event count | None |
-| `engine_hybrid` | `EngineHybrid` | Native `failed` | Active discrete event count plus time-advance processes | None |
+| `fixed_step` | `FixedStepABM` | Process activations (ticks × registered processes) | Active while recurring processes exist; otherwise quiescent | Detach native scheduler |
+| `mason_event` | `EventScheduler` | Executed event callbacks | Active while events remain; otherwise quiescent | Detach native scheduler |
+| `simpy_process` | `Environment` | Process resumptions | Completed only when a non-empty process set has terminated; live waiters with an empty queue are quiescent | Close live generators, clear queue, detach environment |
+| `mesa_hybrid_abm` | `HybridABM` | Recurring process activations and event callbacks | Active while recurring processes or events remain; otherwise quiescent | Detach native scheduler |
+| `engine_hybrid` | `EngineHybrid` | Time-advance process invocations and event callbacks | Active while time-advance processes or events remain; otherwise quiescent | Detach native engine |
 
-The process DES environment explicitly tracks process objects and their `alive` state. A process may remain alive while waiting on an event after the runnable queue becomes empty. Therefore an empty queue is not a completion test. The native MASON, Mesa and engine schedulers also cannot establish scientific model completion merely from their event counts.
+The process DES environment explicitly tracks registered and active processes. A process may remain alive while waiting on an event after the runnable queue becomes empty. That state is quiescent, not completed. Cross-thread event triggering and environment operations are rejected; the environment is confined to its creating thread.
 
-## 3. Common adapter boundary required by the approved contract
+The event-only and recurring schedulers do not claim scientific model completion from queue emptiness. They report quiescence when no work is currently scheduled. A future model-defined completion predicate may refine this, but is not invented by this lifecycle implementation.
 
-The runtime-facing adapter boundary must make the following operations and facts consistent:
+## 3. Common adapter boundary implemented
 
-- `initialize(simulation_state)`: one-time construction/population; must not advance model time.
-- `advance_to(exclusive_horizon)`: validate a non-negative integer horizon, reject backwards movement, execute strictly before the horizon, and report the number of native scheduler actions executed.
-- `current_time`: expose the authoritative adapter clock as a non-negative integer.
-- `failed`: expose native fail-stop state consistently.
-- `completion_status`: distinguish model-defined completion from quiescence and ordinary advancement. Absence of runnable work alone must never mean completed.
-- `close()`: idempotent cleanup, safe after partial initialization, and safe when called after an earlier failure.
+The common runtime-facing adapter boundary is implemented across all five schedulers:
 
-The runtime must treat completion as explicit model/adapter knowledge. For adapters without an explicit completion predicate, the safe result is not-completed; if no work is currently runnable, report quiescence rather than completion. The process adapter must additionally account for live waiting processes.
+- `initialize(simulation_state)`: constructs/populates a fresh backend and does not advance model time.
+- `advance_to(exclusive_horizon)`: validates a non-negative integer horizon, rejects backwards movement, executes strictly before the horizon, and returns a non-negative integer action count.
+- `current_time`: exposes the authoritative adapter clock.
+- `failed`: exposes native fail-stop state consistently.
+- `completion_status`: returns `active`, `quiescent`, or `completed`; queue emptiness alone never yields `completed`.
+- `close()`: idempotent cleanup, safe before or after partial initialization, and prevents backend reuse.
+
+The runtime requires this protocol at factory registration time. An adapter that does not satisfy the protocol is rejected before run creation.
 
 ## 4. Native action counts and result semantics
 
-The adapter action count is a count of native scheduler actions, not social events, individuals, or model-domain transitions. Each native engine already returns an integer count from its exclusive-horizon operation; adapters should preserve that value.
+The action count represents native scheduler work items executed, not social events, individuals, or model-domain transitions:
 
-A common runtime advance result is immutable and versioned and reports:
-- requested horizon and resulting model tick;
-- action count;
-- outcome `advanced`, `quiescent`, or `completed`;
-- structured diagnostics references.
+- fixed-step: one action per registered process activation per tick;
+- MASON event: one action per executed event callback;
+- SimPy-style process DES: one action per process resumption;
+- Mesa hybrid: one action per recurring process activation or event callback;
+- engine hybrid: one action per time-advance process invocation or event callback.
 
-A failed native advancement raises through the adapter and is recorded by the runtime as a terminal run failure. It must not be converted to a zero-action success.
+The immutable versioned `AdvanceResult` reports requested horizon, resulting tick, action count, and outcome `advanced`, `quiescent`, or `completed`. A failed native advancement is not converted into a zero-action success; the runtime records a terminal failure and attempts cleanup.
 
 ## 5. Cleanup semantics
 
@@ -60,14 +62,19 @@ The adapters own their native execution objects and are responsible for closing 
 
 For native in-memory schedulers with no external resources, cleanup may be implemented by detaching and clearing the adapter's native-engine reference. For generator-process DES, cleanup must also close live generator continuations where possible and must not claim successful cleanup if a generator refuses to close.
 
-## 6. Implementation sequence
+## 6. Implementation status
 
-1. Add shared immutable outcome/result types and a runtime-checkable adapter lifecycle protocol.
-2. Extend each of the five adapters with action-count reporting, explicit conservative completion/quiescence reporting, failure reporting, and idempotent cleanup.
-3. Add native process-DES liveness inspection needed to distinguish live waiters from completed processes.
-4. Replace the current live-run public API with runtime-owned lifecycle operations and detached immutable snapshots.
-5. Add transition, concurrency, failure-injection, cleanup, quiescence and five-adapter exclusive-horizon tests.
-6. Run the full GitHub Actions test, lint, formatting, and scheduler workflow matrix. Do not open a PR until the scoped implementation and CI are review-ready.
+Completed in the current development branch:
+
+1. Added immutable `RunSnapshot` and `AdvanceResult` records and a runtime-checkable lifecycle adapter protocol.
+2. Extended all five adapters with action counts, failure reporting, conservative completion/quiescence, and idempotent cleanup.
+3. Added process-DES process liveness, queue inspection, completion/quiescence and generator cleanup.
+4. Added process-environment thread affinity and rejected cross-thread event triggers.
+5. Replaced public live-run/backend access with runtime-owned create/start/pause/resume/advance/stop/inspect/list operations.
+6. Added six-state transition enforcement, per-run non-blocking mutation locks (`RUN_BUSY`), immutable detached snapshots, failure summaries, configuration fingerprints, and terminal cleanup semantics.
+7. Added runtime state-machine, failure-injection, concurrency, process-quiescence, thread-affinity and all-five-adapter conformance tests.
+
+The remaining work is to complete and verify the full GitHub Actions matrix, resolve any test/format findings, and update the final acceptance/verification record. No PR is opened until that is complete.
 
 ## 7. Known semantic limits to preserve
 
@@ -79,12 +86,8 @@ For native in-memory schedulers with no external resources, cleanup may be imple
 
 ## 8. Verification and progress record
 
-The source audit confirms the baseline facts in Sections 2 and 7.
+Implementation commits are present on `v3.0.3-runtime-lifecycle-decision`. The process-DES and SimPy-specific tests, runtime lifecycle tests, and five-adapter lifecycle tests have been added.
 
-Initial implementation progress:
-- Added process-DES inspection for active process count, queued resumptions, quiescence and process completion.
-- Added idempotent process-DES cleanup that closes live generator continuations and rejects further execution after closure.
-- Updated the SimPy adapter to return native action counts, expose conservative active/quiescent/completed status, and delegate cleanup.
-- Added tests for live waiting-process quiescence, eventual process completion, generator cleanup, adapter action counts, and adapter lifecycle behaviour.
+GitHub Actions has been used for remote execution because the development Linux environment does not have the required test/lint packages or network access. Earlier CI attempts exposed formatting and lint issues; those were corrected, and the engine-hybrid contract and Python Code Quality passed on intermediate commits. The latest full Python CI and Code Quality runs are still in progress at the time of this update. Therefore, the implementation is **not yet verified or PR-ready**.
 
-The changes are committed on this development branch. They have **not yet been executed locally or by GitHub Actions**. A workflow-run lookup for the latest commit found no push-triggered runs, so there is currently no test or lint result to report. The other four adapters and the runtime-owned state machine remain to be implemented. This is a partial implementation, not a completed lifecycle release.
+The exact final test count, workflow conclusions, compile results, and any remaining failures will be recorded only after the latest source/test commit has completed all applicable workflows.
