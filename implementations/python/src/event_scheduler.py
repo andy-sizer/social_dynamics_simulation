@@ -231,6 +231,7 @@ class EventScheduler:
         ):
             raise ValueError("MASON callbacks and events must be lists")
         callbacks: dict[int, EventCallback] = {}
+        callback_object_ids: set[int] = set()
         for expected_id, record in enumerate(callback_records):
             if not isinstance(record, dict) or set(record) != {
                 "instance_id",
@@ -266,6 +267,11 @@ class EventScheduler:
                 raise ValueError(
                     "MASON callback resolver returned an incompatible callback"
                 )
+            if id(callback) in callback_object_ids:
+                raise ValueError(
+                    "MASON callback resolver reused an object for distinct callback instances"
+                )
+            callback_object_ids.add(id(callback))
             callbacks[expected_id] = callback
         restored_events: dict[int, _Event] = {}
         restored_queue = []
@@ -321,6 +327,13 @@ class EventScheduler:
             )
             restored_events[event_id] = event
             restored_queue.append((time, priority, sequence, event_id, generation))
+        if len({event.callback for event in restored_events.values()}) > len(callbacks):
+            raise ValueError("MASON callback identity records are inconsistent")
+        used_callback_ids = {
+            record["callback_instance_id"] for record in event_records
+        }
+        if used_callback_ids != set(callbacks):
+            raise ValueError("MASON checkpoint contains unused callback records")
         if restored_events and (
             next_event_id <= max(restored_events)
             or next_sequence <= max(seen_sequences)
