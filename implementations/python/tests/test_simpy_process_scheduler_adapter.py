@@ -33,6 +33,7 @@ def test_adapter_advances_to_absolute_exclusive_horizon():
     state = CounterState([])
     backend = SimPyProcessSchedulerBackend(provider)
     backend.initialize(state)
+    assert backend.completion_status == "active"
     assert backend.advance_to(2) == 1
     assert state.values == [("start", 0)]
     assert backend.current_time == 2
