@@ -466,3 +466,36 @@ Latest implementation/test head `1371c87239ff6c7ca2769cbc09b97eadcb973e05`: Ruff
 ### RNG-01 first-slice verification — 26 December 2026
 
 The initial RNG core source/test commit `1371c87239ff6c7ca2769cbc09b97eadcb973e05` passed Python CI run `51949611773` (815 tests and compileall) and Python Code Quality run `51949611746` (Ruff lint and formatting). Coverage qualification: 100% applies only to configured V2 coverage targets, not the RNG module. Documentation-only commits followed; runtime/model injection and run-manifest integration remain outstanding.
+
+
+### Runtime integration, configuration migration and benchmark baseline — 26 December 2026
+
+The first RNG-01 implementation is now integrated into the run lifecycle:
+- `RunConfig` requires an explicit unsigned 128-bit caller seed, or an explicit `os_entropy` policy. No implicit default seed is permitted.
+- The runtime constructs a run-owned `RunContext` and injects it into all five scheduler adapter providers. The context exposes the original model state and the run-owned RNG.
+- Cross-adapter tests verify that the same root seed and semantic stream path produce the same word under all five scheduler choices. Scheduler identity is not part of stream derivation.
+- The runtime captures an immutable `RunManifest` before adapter initialization/first draw. It records scheduler and runtime schema identity, RNG algorithm/version, derivation schema, exact seed and origin, plus canonical V3 configuration and runtime fingerprints. `RunManifest.to_json()` provides canonical export; persistence to a user-selected filesystem location is intentionally not an implicit runtime side effect.
+- Runtime config and run snapshot schema identifiers are now `runtime-config-v2` and `run-snapshot-v2`. The V3 configuration schema was advanced from v1 to v2 because the seed policy is now required. The JSON seed is a canonical unsigned decimal string to preserve all 128 bits across languages. The v1 fixture remains preserved and is explicitly rejected rather than silently migrated.
+- A source audit found no process-global `random`/`numpy.random` use in the V3 implementation modules. Existing `numpy.random` use in the frozen V2 `social_dynamics.py` remains untouched; V2 source and behaviour are unchanged.
+- V3 model stochastic call sites are not yet present in the current model modules. The run-context injection point is now available; future stochastic V3 operations must obtain randomness through `RunContext.rng`, not process-global RNGs.
+- Added a descriptive, non-gating benchmark harness and pull-request workflow. It measures reused-stream draws, named-stream lookup, per-entity stream creation, and snapshot JSON serialization. It does not rank schedulers or impose timing thresholds.
+
+#### Verification on PR head `c52ec8ca450afa7797293fb880b34456415a0eaf`
+
+- Python CI run `51954792313`: **839 tests passed in 25.96s**, compileall passed, coverage artifact uploaded.
+- Python Code Quality run `51954792249`: Ruff lint and formatting passed.
+- Mesa adapter run `51954792239`: passed.
+- Engine hybrid adapter run `51954792222`: passed.
+- MASON event adapter run `51954792259`: passed.
+- Collective Action H0 run `51954792268`: passed.
+- RNG descriptive benchmark run `51954792263`: passed and uploaded artifact [v3-rng-benchmark-c52ec8ca450afa7797293fb880b34456415a0eaf](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51954792263/artifacts/17915000335).
+
+Benchmark baseline (GitHub-hosted Ubuntu 26.04, Python 3.13.18, 50,000 operations, five repeats, seed 123456789):
+- Reused stream: median 0.3083 s, approximately 162,168 uint64 draws/s.
+- Named-stream lookup plus draw: median 0.3889 s, approximately 128,570 operations/s.
+- Per-entity stream creation plus draw: median 0.8022 s, approximately 62,331 operations/s.
+- Snapshot JSON for 10,000 materialised streams: median 0.0388 s, approximately 257,520 streams/s.
+
+These are machine- and load-dependent descriptive baselines, not optimisation targets or comparative scheduler results. The workflow stores raw samples, checksums, environment metadata and commit provenance in the artifact. The 100.00% line/branch coverage result above applies only to the repository's configured V2 coverage targets; it is not a claim of full coverage for the new RNG/runtime modules.
+
+PR #70 remains open and unmerged. The project owner retains review and merge authority. Full simulation checkpoint/restore, live scheduler switching, and model-specific stochastic call sites remain separate follow-on work.
