@@ -450,7 +450,6 @@ def test_two_phase_switch_rolls_back_when_target_initialization_changes_model():
     assert history.records[-1].payload["outcome"] == "failed"
 
 
-
 def test_all_twenty_unassessed_production_pairs_are_rejected_without_target_creation():
     for source_id in SCHEDULER_IDS:
         source_backend = HistoryBackend()
@@ -458,7 +457,8 @@ def test_all_twenty_unassessed_production_pairs_are_rejected_without_target_crea
         registry = SchedulerRegistry(default_scheduler_id=source_id)
         for scheduler_id in SCHEDULER_IDS:
             if scheduler_id == source_id:
-                factory = lambda config, backend=source_backend: backend
+                def factory(config, backend=source_backend):
+                    return backend
             else:
                 def factory(config, target=scheduler_id):
                     target_factory_calls.append(target)
