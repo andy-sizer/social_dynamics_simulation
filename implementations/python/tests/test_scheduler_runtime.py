@@ -339,3 +339,18 @@ def test_independent_run_can_advance_while_another_run_is_busy():
     thread.join(3)
     assert not thread.is_alive()
     assert runtime.inspect_run(first.run_id).tick == 3
+
+
+def test_published_snapshot_stays_stable_after_later_run_mutations():
+    runtime = make_runtime(registration())
+    created = runtime.create_run()
+    runtime.start_run(created.run_id)
+    result = runtime.advance_run(created.run_id, 7)
+    latest = runtime.inspect_run(created.run_id)
+    assert created.state == "created"
+    assert created.tick == 0
+    assert latest.state == "running"
+    assert latest.tick == 7
+    assert result.resulting_tick == 7
+    with pytest.raises((AttributeError, TypeError)):
+        result.outcome = "completed"
