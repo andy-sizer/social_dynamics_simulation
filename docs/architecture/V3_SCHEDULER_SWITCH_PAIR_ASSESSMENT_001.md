@@ -110,3 +110,17 @@ A restricted profile might eventually be possible for dual-protocol model proces
 ### CI status refresh — 27 December 2026
 
 V3 Collective Action H0 CI run 52000638015 completed successfully after the preceding documentation commits. All job steps passed, including formatting/lint, H0 API and property tests, the non-gating scale benchmark and source/test compilation. This is repository integration evidence only; it is not scheduler-pair semantic evidence. The Python CI and Python Code Quality results recorded above remain the latest scheduler-implementation verification; no new Python test run was triggered by this documentation-only update.
+
+## Executable Mesa/engine semantic probes — 27 December 2026
+
+Added `implementations/python/tests/test_hybrid_scheduler_pair_semantics.py` with a dual-protocol process fixture and five executable probes:
+
+1. **Aligned no-event baseline:** with step size and integration step both four ticks, the process state agrees at aligned safe points (the fixture reaches the same value at tick eight).
+2. **Non-aligned safe point:** at tick five, Mesa has performed two point activations while the engine has advanced five units of interval time; process state differs (eight versus five).
+3. **Event inside an integration interval:** an event at tick two observes different process state (four in Mesa, two in Engine), even though the final process state at tick four agrees.
+4. **Event on an integration boundary:** when the Mesa process stage precedes the event priority, the Mesa callback observes the next point activation while the Engine callback observes only the interval just completed (eight versus four).
+5. **Same-time process ordering:** Mesa orders activations by stage then registration order; Engine time-advance processes follow registration order.
+
+These are deliberate counterexamples, not failed tests. They show that a dual-protocol process alone is insufficient to guarantee equivalence. A restricted profile would need at least aligned switch horizons, event placement/observability restrictions, compatible process ordering, and a model-level contract for whether events observe pre- or post-activation state. No such restrictions are currently part of the public runtime contract, so no translator or pair enablement has been added. Both Mesa/engine directions remain `NOT_ASSESSED`; the other 18 pairs are unchanged.
+
+The tests are committed but CI has not yet been observed for this test commit. Results must be recorded only after the workflow completes.
