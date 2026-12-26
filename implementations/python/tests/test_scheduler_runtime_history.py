@@ -10,6 +10,7 @@ from run_history_store import AtomicRunHistoryStore
 from scheduler_transfer import (
     SchedulerTransferProfile,
     SchedulerTransferProfileRegistry,
+    SCHEDULER_IDS,
 )
 from scheduler_runtime import (
     RunConfig,
@@ -447,3 +448,44 @@ def test_two_phase_switch_rolls_back_when_target_initialization_changes_model():
     history = RunHistory.from_json(runtime.run_history_json(created.run_id))
     assert history.active_scheduler == "fixed_step"
     assert history.records[-1].payload["outcome"] == "failed"
+
+
+
+def test_all_twenty_unassessed_production_pairs_are_rejected_without_target_creation():
+    for source_id in SCHEDULER_IDS:
+        source_backend = HistoryBackend()
+        target_factory_calls = []
+        registry = SchedulerRegistry(default_scheduler_id=source_id)
+        for scheduler_id in SCHEDULER_IDS:
+            if scheduler_id == source_id:
+                factory = lambda config, backend=source_backend: backend
+            else:
+                def factory(config, target=scheduler_id):
+                    target_factory_calls.append(target)
+                    return HistoryBackend()
+            registry.register(
+                SchedulerRegistration(
+                    scheduler_id=scheduler_id,
+                    factory=factory,
+                    description=f"test adapter for {scheduler_id}",
+                ),
+                make_default=scheduler_id == source_id,
+            )
+        runtime = SchedulerRuntime(registry)
+        created = runtime.create_run(
+            RunConfig(scheduler_id=source_id, rng_seed=111)
+        )
+        runtime.start_run(created.run_id)
+
+        for target_id in SCHEDULER_IDS:
+            if target_id == source_id:
+                continue
+            result = runtime.switch_scheduler(created.run_id, target_id)
+            assert result.outcome == "not_assessed"
+            assert result.resulting_scheduler_id == source_id
+            assert source_backend.closed is False
+            assert target_factory_calls == []
+
+        history = RunHistory.from_json(runtime.run_history_json(created.run_id))
+        assert history.active_scheduler == source_id
+        assert sum(item.kind == "switch_attempt" for item in history.records) == 4
