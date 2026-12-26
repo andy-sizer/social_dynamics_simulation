@@ -306,12 +306,20 @@ def test_v3_number_boundary_rejects_bool_and_implicit_coercion(value):
     assert captured.value.issue.code == "TYPE_NUMBER_REQUIRED"
 
 
-@pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf, 10**10000])
+@pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf])
 def test_v3_number_boundary_rejects_non_finite_values(value):
     from v3_config import V3ValueValidationError
 
     with pytest.raises(V3ValueValidationError) as captured:
         require_v3_number(value, path="model.example_rate")
+    assert captured.value.issue.code == "VALUE_NOT_FINITE"
+
+
+def test_v3_number_boundary_rejects_integer_overflow():
+    from v3_config import V3ValueValidationError
+
+    with pytest.raises(V3ValueValidationError) as captured:
+        require_v3_number(10**10000, path="model.example_rate")
     assert captured.value.issue.code == "VALUE_NOT_FINITE"
 
 
