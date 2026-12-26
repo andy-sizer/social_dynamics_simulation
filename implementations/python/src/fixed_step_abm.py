@@ -13,6 +13,20 @@ from dataclasses import dataclass
 from typing import Protocol
 
 
+def _require_string_object_keys(value: object, path: str = "$") -> None:
+    """Reject mapping keys that JSON encoding would silently coerce."""
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if not isinstance(key, str):
+                raise ValueError(
+                    f"process state object key at {path} must be a string"
+                )
+            _require_string_object_keys(child, f"{path}.{key}")
+    elif isinstance(value, (list, tuple)):
+        for index, child in enumerate(value):
+            _require_string_object_keys(child, f"{path}[{index}]")
+
+
 @dataclass(frozen=True, slots=True)
 class StepContext:
     """Temporal context supplied for one model interval."""
@@ -97,6 +111,8 @@ class FixedStepABM:
                 raise TypeError(
                     f"process {process.name!r} export_state() must return a mapping"
                 )
+            _require_string_object_keys(dict(payload))
+            _require_string_object_keys(dict(payload))
             try:
                 json.dumps(
                     dict(payload),
