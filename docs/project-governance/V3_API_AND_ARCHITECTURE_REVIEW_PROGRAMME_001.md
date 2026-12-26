@@ -438,3 +438,74 @@ The approved runtime lifecycle implementation and five-adapter conformance work 
 ### PR #69 check remediation — 26 December 2026
 
 The initial PR check failure was isolated to Ruff formatting in `scheduler_runtime.py`; lint and the other workflow checks were not failing. The formatting-only correction was committed as `42663fca116d07bf3a2518ce01b1e06752d62621`. The subsequent PR-triggered Python CI (776 tests and compileall), Python Code Quality, Engine Hybrid, Mesa Hybrid and MASON Event Scheduler workflows all passed (run IDs `51938700253`, `51938700252`, `51938700289`, `51938700266`, and `51938700299` respectively). PR #69 remains open and unmerged pending project-owner review.
+
+
+## PR #69 merge confirmation — 26 December 2026
+
+GitHub confirms PR #69 was merged into `v3.0.3` by the project owner on 26 December 2026. Merge commit: `18c79f878b86573051dede939675ab2faacca772`. The development branch `v3.0.3-runtime-lifecycle-decision` was deleted after merge. This supersedes the earlier PR #69 entries in this register that described the PR as open and unmerged. All five PR workflows passed on the final PR head; the merged runtime lifecycle is now part of the integration baseline. No merge was performed by the assistant.
+
+## RNG-01 owner-decision packet prepared — 26 December 2026
+
+The next foundational review item is RNG-01. The proposal [V3 RNG-01 — Run-Owned Deterministic Random Streams: Owner Decision Packet 001](../architecture/V3_RNG_01_OWNER_DECISION_PACKET_001.md) is prepared on `v3.0.3-rng-01-owner-decision`, based on the merged `v3.0.3` baseline. It compares Philox4x64-10, Philox4x32-10, Threefry and PCG64DXSM, and presents recommendations for RNG-D1 through RNG-D5. Status is **ready for owner decision; not approved; no implementation authorised**. Checkpoint/restore and live scheduler switching remain separate future contracts.
+
+
+## RNG-01 owner approval and implementation — 26 December 2026
+
+The project owner explicitly accepted all five recommendations in [V3 RNG-01 — Run-Owned Deterministic Random Streams: Owner Decision Packet 001](../architecture/V3_RNG_01_OWNER_DECISION_PACKET_001.md), without amendment. RNG-D1 through RNG-D5 are approved: per-run ownership/injection; deterministic named streams; Philox4x64-10 with derivation schema v1; immutable versioned snapshots and language-neutral vectors; and mandatory caller-supplied 128-bit seed by default with explicitly requested, recorded OS entropy mode.
+
+The first implementation slice is committed on `v3.0.3-rng-01-owner-decision`: `run_rng.py`, `test_run_rng.py` and `v3_rng_vectors_v1.json`. It implements the pure-Python bit generator, path derivation, raw 64-bit stream access, seed provenance, snapshot serialization and restore validation. Focused tests cover the Random123 known-answer vector, project vectors, stream isolation, snapshot continuation, invalid inputs, entropy provenance and counter exhaustion.
+
+**Status:** implementation slice committed; GitHub Actions verification pending. The current slice does not yet wire the RNG into runtime/model stochastic call sites or the run manifest. Those are follow-on tasks. V2 remains unchanged; full simulation checkpoint/restore and live scheduler switching remain separate.
+
+
+### RNG-01 verification checkpoint — 26 December 2026
+
+Latest implementation/test head `1371c87239ff6c7ca2769cbc09b97eadcb973e05`: Ruff passed (run `51949611746`); Python CI run `51949611773` remained in progress. The preceding head passed 814 tests and compileall, with coverage qualified to configured V2 targets only. Final verification is not complete until the latest Python CI run concludes successfully. PR #70 remains draft/open/unmerged.
+
+
+### RNG-01 first-slice verification — 26 December 2026
+
+The initial RNG core source/test commit `1371c87239ff6c7ca2769cbc09b97eadcb973e05` passed Python CI run `51949611773` (815 tests and compileall) and Python Code Quality run `51949611746` (Ruff lint and formatting). Coverage qualification: 100% applies only to configured V2 coverage targets, not the RNG module. Documentation-only commits followed; runtime/model injection and run-manifest integration remain outstanding.
+
+
+### Runtime integration, configuration migration and benchmark baseline — 26 December 2026
+
+The first RNG-01 implementation is now integrated into the run lifecycle:
+- `RunConfig` requires an explicit unsigned 128-bit caller seed, or an explicit `os_entropy` policy. No implicit default seed is permitted.
+- The runtime constructs a run-owned `RunContext` and injects it into all five scheduler adapter providers. The context exposes the original model state and the run-owned RNG.
+- Cross-adapter tests verify that the same root seed and semantic stream path produce the same word under all five scheduler choices. Scheduler identity is not part of stream derivation.
+- The runtime captures an immutable `RunManifest` before adapter initialization/first draw. It records scheduler and runtime schema identity, RNG algorithm/version, derivation schema, exact seed and origin, plus canonical V3 configuration and runtime fingerprints. `RunManifest.to_json()` provides canonical export; persistence to a user-selected filesystem location is intentionally not an implicit runtime side effect.
+- Runtime config and run snapshot schema identifiers are now `runtime-config-v2` and `run-snapshot-v2`. The V3 configuration schema was advanced from v1 to v2 because the seed policy is now required. The JSON seed is a canonical unsigned decimal string to preserve all 128 bits across languages. The v1 fixture remains preserved and is explicitly rejected rather than silently migrated.
+- A source audit found no process-global `random`/`numpy.random` use in the V3 implementation modules. Existing `numpy.random` use in the frozen V2 `social_dynamics.py` remains untouched; V2 source and behaviour are unchanged.
+- V3 model stochastic call sites are not yet present in the current model modules. The run-context injection point is now available; future stochastic V3 operations must obtain randomness through `RunContext.rng`, not process-global RNGs.
+- Added a descriptive, non-gating benchmark harness and pull-request workflow. It measures reused-stream draws, named-stream lookup, per-entity stream creation, and snapshot JSON serialization. It does not rank schedulers or impose timing thresholds.
+
+#### Verification on PR head `c52ec8ca450afa7797293fb880b34456415a0eaf`
+
+- Python CI run `51954792313`: **839 tests passed in 25.96s**, compileall passed, coverage artifact uploaded.
+- Python Code Quality run `51954792249`: Ruff lint and formatting passed.
+- Mesa adapter run `51954792239`: passed.
+- Engine hybrid adapter run `51954792222`: passed.
+- MASON event adapter run `51954792259`: passed.
+- Collective Action H0 run `51954792268`: passed.
+- RNG descriptive benchmark run `51954792263`: passed and uploaded artifact [v3-rng-benchmark-c52ec8ca450afa7797293fb880b34456415a0eaf](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51954792263/artifacts/17915000335).
+
+Benchmark baseline (GitHub-hosted Ubuntu 26.04, Python 3.13.18, 50,000 operations, five repeats, seed 123456789):
+- Reused stream: median 0.3083 s, approximately 162,168 uint64 draws/s.
+- Named-stream lookup plus draw: median 0.3889 s, approximately 128,570 operations/s.
+- Per-entity stream creation plus draw: median 0.8022 s, approximately 62,331 operations/s.
+- Snapshot JSON for 10,000 materialised streams: median 0.0388 s, approximately 257,520 streams/s.
+
+These are machine- and load-dependent descriptive baselines, not optimisation targets or comparative scheduler results. The workflow stores raw samples, checksums, environment metadata and commit provenance in the artifact. The 100.00% line/branch coverage result above applies only to the repository's configured V2 coverage targets; it is not a claim of full coverage for the new RNG/runtime modules.
+
+PR #70 remains open and unmerged. The project owner retains review and merge authority. Full simulation checkpoint/restore, live scheduler switching, and model-specific stochastic call sites remain separate follow-on work.
+
+
+### Final PR-head verification — 26 December 2026
+
+Verified against PR #70 head `22f54c28dd696294884c61148d0e4b830e201760`:
+- All seven GitHub Actions checks completed successfully: Python CI, Python Code Quality/Ruff, Mesa-style hybrid adapter contract, engine-level hybrid adapter contract, MASON-style event scheduler contract, Collective Action H0 contract, and the non-gating RNG descriptive benchmark.
+- Python CI reports **839 passed in 35.44s**, compileall passed, and the configured coverage gate reported 100.00% line and branch coverage for its configured V2 targets. The Python command explicitly excludes `tests/test_scheduler_experiment.py` and `tests/test_scheduler_adapters.py`; the separate adapter/contract workflows listed above passed. The coverage percentage is not a claim of 100% coverage for the new RNG/runtime modules.
+- Ruff lint and formatting passed.
+- The RNG benchmark completed with 50,000 operations and five repeats and uploaded artifact [v3-rng-benchmark-22f54c28dd696294884c61148d0e4b830e201760](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51955085509/artifacts/17915200596). Reported approximate throughput: reused stream 304,820 draws/s; named-stream lookup plus draw 145,339 operations/s; per-entity stream creation plus draw 70,259 operations/s; materialised-stream snapshot JSON 183,856 operations/s. These are descriptive, machine-dependent measurements, not scheduler rankings or timing gates.
+- PR #70 remains open, draft, and unmerged. The project owner retains review and merge authority. Full simulation checkpoint/restore, live scheduler switching, and future model-specific stochastic call-site adoption remain outside this completed implementation slice.

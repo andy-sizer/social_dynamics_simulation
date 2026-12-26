@@ -7,9 +7,14 @@ from dataclasses import dataclass
 
 from engine_hybrid import EngineHybrid
 from model_time import validate_tick
-from scheduler_runtime import RunConfig, SchedulerRegistration, SchedulerRegistry
+from scheduler_runtime import (
+    RunConfig,
+    RunContext,
+    SchedulerRegistration,
+    SchedulerRegistry,
+)
 
-ProcessProvider = Callable[[object, EngineHybrid], None]
+ProcessProvider = Callable[[RunContext, EngineHybrid], None]
 
 
 @dataclass(slots=True)
@@ -30,14 +35,14 @@ class EngineHybridSchedulerBackend:
         if not callable(self.process_provider):
             raise TypeError("process_provider must be callable")
 
-    def initialize(self, simulation_state: object) -> None:
+    def initialize(self, run_context: RunContext) -> None:
         """Create a fresh hybrid engine and populate this run."""
         if self._closed:
             raise RuntimeError("backend is closed")
         if self._engine is not None:
             raise RuntimeError("backend is already initialized")
         engine = EngineHybrid(integration_step=self.integration_step)
-        self.process_provider(simulation_state, engine)
+        self.process_provider(run_context, engine)
         self._engine = engine
 
     def advance_to(self, horizon: int) -> int:

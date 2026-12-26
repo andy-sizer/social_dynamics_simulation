@@ -18,7 +18,8 @@ class CounterState:
     values: list[int | float]
 
 
-def provider(state: CounterState, scheduler: EventScheduler) -> None:
+def provider(run_context, scheduler: EventScheduler) -> None:
+    state = getattr(run_context, "simulation_state", run_context)
     scheduler.schedule_at(1, lambda handle, time: state.values.append(time))
     scheduler.schedule_at(3, lambda handle, time: state.values.append(time))
 
@@ -115,7 +116,7 @@ def test_registration_builds_backend_for_runtime_registry():
     registry.register(build_mason_event_registration(provider), make_default=True)
     runtime = SchedulerRuntime(registry)
 
-    run = runtime.create_run(initial_state=state)
+    run = runtime.create_run(RunConfig(rng_seed=1234), initial_state=state)
     runtime.start_run(run.run_id)
     runtime.advance_run(run.run_id, 4)
 
@@ -130,7 +131,9 @@ def test_explicit_selection_works_when_another_scheduler_is_default():
     registry.register(build_mason_event_registration(provider))
     runtime = SchedulerRuntime(registry)
 
-    run = runtime.create_run(RunConfig(scheduler_id="mason_event"), initial_state=state)
+    run = runtime.create_run(
+        RunConfig(scheduler_id="mason_event", rng_seed=1234), initial_state=state
+    )
     runtime.start_run(run.run_id)
     runtime.advance_run(run.run_id, 4)
 
@@ -144,8 +147,8 @@ def test_each_run_gets_an_independent_native_event_scheduler():
     registry.register(build_mason_event_registration(provider), make_default=True)
     runtime = SchedulerRuntime(registry)
 
-    first = runtime.create_run(initial_state=states[0])
-    second = runtime.create_run(initial_state=states[1])
+    first = runtime.create_run(RunConfig(rng_seed=1234), initial_state=states[0])
+    second = runtime.create_run(RunConfig(rng_seed=1234), initial_state=states[1])
     runtime.start_run(first.run_id)
     runtime.start_run(second.run_id)
     runtime.advance_run(first.run_id, 2)
@@ -160,7 +163,7 @@ def test_factory_rejects_unexpected_scheduler_id():
     registration = build_mason_event_registration(provider)
 
     with pytest.raises(ValueError, match="unexpected scheduler id"):
-        registration.factory(RunConfig(scheduler_id="other"))
+        registration.factory(RunConfig(scheduler_id="other", rng_seed=1234))
 
 
 def test_registration_does_not_claim_state_transfer_support():

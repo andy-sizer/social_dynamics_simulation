@@ -15,6 +15,8 @@ from types import MappingProxyType
 from typing import Protocol, runtime_checkable
 from uuid import uuid4
 
+from run_rng import RNGDescriptor, RunRandomStreams
+
 
 @dataclass(frozen=True, slots=True)
 class RunConfig:
@@ -22,6 +24,9 @@ class RunConfig:
 
     scheduler_id: str | None = None
     options: Mapping[str, object] = field(default_factory=dict)
+    rng_seed: int | None = None
+    rng_seed_source: str = "caller"
+    source_config_fingerprint: str | None = None
 
     def __post_init__(self) -> None:
         if self.scheduler_id is not None and (
@@ -30,6 +35,31 @@ class RunConfig:
             raise ValueError("scheduler_id must be a non-empty string or None")
         if not isinstance(self.options, Mapping):
             raise TypeError("options must be a mapping")
+        if self.source_config_fingerprint is not None and (
+            not isinstance(self.source_config_fingerprint, str)
+            or len(self.source_config_fingerprint) != 64
+            or any(
+                char not in "0123456789abcdef"
+                for char in self.source_config_fingerprint
+            )
+        ):
+            raise ValueError(
+                "source_config_fingerprint must be a lowercase SHA-256 hex digest"
+            )
+        if not isinstance(self.rng_seed_source, str) or self.rng_seed_source not in {
+            "caller",
+            "os_entropy",
+        }:
+            raise ValueError("rng_seed_source must be 'caller' or 'os_entropy'")
+        if self.rng_seed_source == "caller":
+            if type(self.rng_seed) is not int or not 0 <= self.rng_seed < (1 << 128):
+                raise ValueError(
+                    "caller RNG policy requires an unsigned 128-bit rng_seed"
+                )
+        elif self.rng_seed is not None:
+            raise ValueError(
+                "rng_seed must be omitted when rng_seed_source is 'os_entropy'"
+            )
         object.__setattr__(self, "options", MappingProxyType(dict(self.options)))
 
 
@@ -37,7 +67,7 @@ class RunConfig:
 class SchedulerBackend(Protocol):
     """Lifecycle-aware adapter boundary."""
 
-    def initialize(self, simulation_state: object) -> None: ...
+    def initialize(self, run_context: RunContext) -> None: ...
     def advance_to(self, horizon: int) -> int: ...
     @property
     def current_time(self) -> int: ...
@@ -49,6 +79,48 @@ class SchedulerBackend(Protocol):
 
 
 SchedulerFactory = Callable[[RunConfig], SchedulerBackend]
+
+
+@dataclass(frozen=True, slots=True)
+class RunContext:
+    """Run-scoped inputs supplied to every scheduler adapter at initialization."""
+
+    simulation_state: object
+    rng: RunRandomStreams
+
+
+@dataclass(frozen=True, slots=True)
+class RunManifest:
+    """Immutable reproducibility metadata captured before the first RNG draw."""
+
+    schema_version: str
+    run_id: str
+    scheduler_id: str
+    config_version: str
+    config_fingerprint: str | None
+    source_config_fingerprint: str | None
+    rng_descriptor: RNGDescriptor
+
+    def to_json(self) -> str:
+        """Return canonical JSON with the exact root seed and its provenance."""
+        payload = {
+            "schema_version": self.schema_version,
+            "run_id": self.run_id,
+            "scheduler_id": self.scheduler_id,
+            "config_version": self.config_version,
+            "config_fingerprint": self.config_fingerprint,
+            "source_config_fingerprint": self.source_config_fingerprint,
+            "rng": {
+                "algorithm_id": self.rng_descriptor.algorithm_id,
+                "algorithm_version": self.rng_descriptor.algorithm_version,
+                "root_seed": str(self.rng_descriptor.root_seed),
+                "derivation_schema_version": self.rng_descriptor.derivation_schema_version,
+                "seed_origin": self.rng_descriptor.seed_origin,
+            },
+        }
+        return json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        )
 
 
 class RuntimeErrorCode:
@@ -114,6 +186,10 @@ class RunSnapshot:
     scheduler_id: str
     config_version: str
     config_fingerprint: str | None
+    rng_algorithm_id: str
+    rng_algorithm_version: str
+    rng_derivation_schema_version: str
+    rng_seed_origin: str
     failure_summary: str | None = None
 
 
@@ -137,7 +213,8 @@ class _RunRecord:
     config: RunConfig
     scheduler_id: str
     backend: SchedulerBackend | None
-    simulation_state: object
+    context: RunContext
+    manifest: RunManifest
     state: str = "created"
     revision: int = 0
     failure_summary: str | None = None
@@ -203,7 +280,13 @@ class SchedulerRegistry:
             registration = self._registrations.get(scheduler_id)
             if registration is None:
                 raise KeyError(f"unknown scheduler: {scheduler_id}")
-        resolved = RunConfig(scheduler_id=scheduler_id, options=config.options)
+        resolved = RunConfig(
+            scheduler_id=scheduler_id,
+            options=config.options,
+            rng_seed=config.rng_seed,
+            rng_seed_source=config.rng_seed_source,
+            source_config_fingerprint=config.source_config_fingerprint,
+        )
         backend = registration.factory(resolved)
         if not isinstance(backend, SchedulerBackend):
             raise TypeError(
@@ -217,8 +300,8 @@ class SchedulerRegistry:
 class SchedulerRuntime:
     """Owns run state, serializes mutations per run, and publishes snapshots."""
 
-    CONFIG_VERSION = "runtime-config-v1"
-    SNAPSHOT_VERSION = "run-snapshot-v1"
+    CONFIG_VERSION = "runtime-config-v2"
+    SNAPSHOT_VERSION = "run-snapshot-v2"
     ADVANCE_VERSION = "advance-result-v1"
     TERMINAL = frozenset({"stopped", "completed", "failed"})
 
@@ -233,7 +316,15 @@ class SchedulerRuntime:
     def _fingerprint(config: RunConfig) -> str | None:
         try:
             encoded = json.dumps(
-                {"scheduler_id": config.scheduler_id, "options": dict(config.options)},
+                {
+                    "scheduler_id": config.scheduler_id,
+                    "options": dict(config.options),
+                    "rng_seed": str(config.rng_seed)
+                    if config.rng_seed is not None
+                    else None,
+                    "rng_seed_source": config.rng_seed_source,
+                    "source_config_fingerprint": config.source_config_fingerprint,
+                },
                 sort_keys=True,
                 separators=(",", ":"),
                 allow_nan=False,
@@ -260,25 +351,52 @@ class SchedulerRuntime:
             record.scheduler_id,
             self.CONFIG_VERSION,
             self._fingerprint(record.config),
+            record.manifest.rng_descriptor.algorithm_id,
+            record.manifest.rng_descriptor.algorithm_version,
+            record.manifest.rng_descriptor.derivation_schema_version,
+            record.manifest.rng_descriptor.seed_origin,
             record.failure_summary,
         )
         return record.snapshot
 
     def create_run(
-        self, config: RunConfig | None = None, *, initial_state: object = None
+        self, config: RunConfig, *, initial_state: object = None
     ) -> RunSnapshot:
-        requested = config if config is not None else RunConfig()
-        if not isinstance(requested, RunConfig):
-            raise TypeError("config must be a RunConfig")
-        scheduler_id, backend = self.registry.create_backend(requested)
-        resolved = RunConfig(scheduler_id=scheduler_id, options=requested.options)
-        record = _RunRecord(
-            str(uuid4()), resolved, scheduler_id, backend, initial_state
+        """Create a run with explicit RNG provenance before adapter initialization."""
+        if not isinstance(config, RunConfig):
+            raise TypeError(
+                "config must be a RunConfig with an explicit RNG seed policy"
+            )
+        scheduler_id, backend = self.registry.create_backend(config)
+        resolved = RunConfig(
+            scheduler_id=scheduler_id,
+            options=config.options,
+            rng_seed=config.rng_seed,
+            rng_seed_source=config.rng_seed_source,
+            source_config_fingerprint=config.source_config_fingerprint,
         )
+        rng = (
+            RunRandomStreams(resolved.rng_seed)
+            if resolved.rng_seed_source == "caller"
+            else RunRandomStreams.from_entropy()
+        )
+        run_id = str(uuid4())
+        fingerprint = self._fingerprint(resolved)
+        manifest = RunManifest(
+            "sds-run-manifest-v1",
+            run_id,
+            scheduler_id,
+            self.CONFIG_VERSION,
+            fingerprint,
+            resolved.source_config_fingerprint,
+            rng.descriptor,
+        )
+        context = RunContext(initial_state, rng)
+        record = _RunRecord(run_id, resolved, scheduler_id, backend, context, manifest)
         with self._lock:
             self._runs[record.run_id] = record
         try:
-            backend.initialize(initial_state)
+            backend.initialize(context)
         except Exception as exc:
             record.state = "failed"
             record.failure_summary = f"initialization: {type(exc).__name__}: {exc}"
@@ -290,6 +408,10 @@ class SchedulerRuntime:
                 )
             return self._publish(record)
         return self._publish(record)
+
+    def run_manifest(self, run_id: str) -> RunManifest:
+        """Return immutable run provenance captured before scheduler execution."""
+        return self._record(run_id).manifest
 
     def _record(self, run_id: str) -> _RunRecord:
         with self._lock:

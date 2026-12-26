@@ -9,10 +9,15 @@ from dataclasses import dataclass, field
 
 from fixed_step_abm import FixedStepABM, StepProcess
 from model_time import validate_tick
-from scheduler_runtime import RunConfig, SchedulerRegistration, SchedulerRegistry
+from scheduler_runtime import (
+    RunConfig,
+    RunContext,
+    SchedulerRegistration,
+    SchedulerRegistry,
+)
 
 
-ProcessProvider = Callable[[object], Iterable[StepProcess]]
+ProcessProvider = Callable[[RunContext], Iterable[StepProcess]]
 
 
 @dataclass(slots=True)
@@ -33,14 +38,14 @@ class FixedStepSchedulerBackend:
         if not callable(self.process_provider):
             raise TypeError("process_provider must be callable")
 
-    def initialize(self, simulation_state: object) -> None:
+    def initialize(self, run_context: RunContext) -> None:
         """Create a fresh native scheduler and register this run's processes."""
         if self._closed:
             raise RuntimeError("backend is closed")
         if self._initialized:
             raise RuntimeError("backend is already initialized")
         scheduler = FixedStepABM()
-        processes = self.process_provider(simulation_state)
+        processes = self.process_provider(run_context)
         for process in processes:
             scheduler.register(process)
         self._scheduler = scheduler

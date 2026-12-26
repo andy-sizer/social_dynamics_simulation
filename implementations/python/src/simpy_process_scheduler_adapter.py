@@ -6,9 +6,14 @@ from collections.abc import Callable
 
 from model_time import validate_tick
 from process_des import Environment
-from scheduler_runtime import RunConfig, SchedulerRegistration, SchedulerRegistry
+from scheduler_runtime import (
+    RunConfig,
+    RunContext,
+    SchedulerRegistration,
+    SchedulerRegistry,
+)
 
-ProcessProvider = Callable[[object, Environment], None]
+ProcessProvider = Callable[[RunContext, Environment], None]
 
 
 class SimPyProcessSchedulerBackend:
@@ -21,7 +26,7 @@ class SimPyProcessSchedulerBackend:
         self._environment: Environment | None = None
         self._closed = False
 
-    def initialize(self, simulation_state: object) -> None:
+    def initialize(self, run_context: RunContext) -> None:
         """Create a fresh process environment and populate this run."""
         if self._closed:
             raise RuntimeError("backend is closed")
@@ -30,7 +35,7 @@ class SimPyProcessSchedulerBackend:
         environment = Environment()
         self._environment = environment
         try:
-            self._process_provider(simulation_state, environment)
+            self._process_provider(run_context, environment)
         except Exception:
             try:
                 environment.close()

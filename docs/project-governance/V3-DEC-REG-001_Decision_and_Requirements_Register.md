@@ -1,8 +1,8 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 2.4  
-**Issue date:** 23 December 2026  
+**Version:** 2.5  
+**Issue date:** 26 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
 **Format:** Markdown (authoritative)
@@ -436,3 +436,86 @@ The proposal does not select storage, serialization, UI, scheduler, default reco
 | Version | Date | Change |
 |---|---|---|
 | 2.5 | 24 Dec 2026 | Adds current-head adapter static review, execution-acceptance boundary, refined source-channel classification and proposed event-log integration responsibilities. No new implementation or technology decision approved. |
+
+
+## V3-RNG-01-ODP-001 — Run-owned deterministic random streams (26 December 2026)
+
+**Status:** OWNER-APPROVED on 26 December 2026; RNG-D1 through RNG-D5 approved without amendment.
+
+The owner-decision packet [V3 RNG-01 — Run-Owned Deterministic Random Streams: Owner Decision Packet 001](../architecture/V3_RNG_01_OWNER_DECISION_PACKET_001.md) proposes five decisions:
+- RNG-D1: per-run ownership and injection into all stochastic V3 operations;
+- RNG-D2: deterministic named streams derived from stable semantic labels and explicit integer index paths;
+- RNG-D3: Philox4x64-10 as the initial normative bit generator with a versioned V3 derivation schema;
+- RNG-D4: immutable versioned RNG snapshots and language-neutral conformance vectors;
+- RNG-D5: caller-supplied seed by default; explicitly requested entropy mode with the generated 128-bit seed recorded before the first draw.
+
+The project owner explicitly accepted all five recommendations without amendment: Philox4x64-10; per-run ownership and injection; call-order-independent named semantic streams; immutable versioned RNG snapshots and language-neutral vectors; caller-supplied unsigned 128-bit seed by default with explicit, recorded OS entropy mode. Implementation is authorised within the packet's scope. V2 remains unchanged. Full simulation checkpoint/restore and live scheduler switching are separate contracts.
+
+## V3 runtime lifecycle merge confirmation — 26 December 2026
+
+PR #69 was merged by the project owner into `v3.0.3` at `18c79f878b86573051dede939675ab2faacca772`; its development branch was deleted. This supersedes the earlier open/unmerged PR status in the review programme. RUN-D1 through RUN-D8 remain approved. The merge does not approve RNG-D1 through RNG-D5.
+
+
+## V3-RNG-01-ODP-001 — Owner approval and initial implementation (26 December 2026)
+
+**RNG-D1 through RNG-D5 are APPROVED without amendment.** The exact accepted decisions and canonical derivation/snapshot encodings are recorded in [V3 RNG-01 Owner Decision Packet 001](../architecture/V3_RNG_01_OWNER_DECISION_PACKET_001.md).
+
+The initial pure-Python implementation is committed on `v3.0.3-rng-01-owner-decision`:
+- `implementations/python/src/run_rng.py` — Philox4x64-10, per-run named streams, explicit seed provenance, immutable snapshots and restore.
+- `implementations/python/tests/test_run_rng.py` — conformance, isolation, validation, snapshot/restore and entropy tests.
+- `implementations/python/tests/fixtures/v3_rng_vectors_v1.json` — reference and project vectors.
+
+**Verification:** GitHub Actions pending. Runtime/model injection, run-manifest integration and performance benchmarking remain follow-on implementation tasks. No V2 changes; no full simulation checkpoint/restore or live scheduler switching is included.
+
+
+### RNG-01 verification checkpoint — 26 December 2026
+
+Latest head `1371c87239ff6c7ca2769cbc09b97eadcb973e05`: Ruff run `51949611746` passed; Python CI run `51949611773` remained in progress. The preceding head passed 814 tests and compileall, with 100% coverage only for configured V2 targets. The latest pending run includes duplicate-JSON-key rejection coverage. PR #70 remains draft and unmerged.
+
+
+### RNG-01 first-slice verification — 26 December 2026
+
+Implementation/test commit `1371c87239ff6c7ca2769cbc09b97eadcb973e05`: Python CI `51949611773` passed (815 tests, compileall); Python Code Quality `51949611746` passed (Ruff lint/format). Coverage is 100% only for configured V2 targets, not the RNG module. Subsequent branch commits changed documentation only. Runtime/model injection and run-manifest integration remain follow-on work.
+
+
+### Runtime integration, configuration migration and benchmark baseline — 26 December 2026
+
+The first RNG-01 implementation is now integrated into the run lifecycle:
+- `RunConfig` requires an explicit unsigned 128-bit caller seed, or an explicit `os_entropy` policy. No implicit default seed is permitted.
+- The runtime constructs a run-owned `RunContext` and injects it into all five scheduler adapter providers. The context exposes the original model state and the run-owned RNG.
+- Cross-adapter tests verify that the same root seed and semantic stream path produce the same word under all five scheduler choices. Scheduler identity is not part of stream derivation.
+- The runtime captures an immutable `RunManifest` before adapter initialization/first draw. It records scheduler and runtime schema identity, RNG algorithm/version, derivation schema, exact seed and origin, plus canonical V3 configuration and runtime fingerprints. `RunManifest.to_json()` provides canonical export; persistence to a user-selected filesystem location is intentionally not an implicit runtime side effect.
+- Runtime config and run snapshot schema identifiers are now `runtime-config-v2` and `run-snapshot-v2`. The V3 configuration schema was advanced from v1 to v2 because the seed policy is now required. The JSON seed is a canonical unsigned decimal string to preserve all 128 bits across languages. The v1 fixture remains preserved and is explicitly rejected rather than silently migrated.
+- A source audit found no process-global `random`/`numpy.random` use in the V3 implementation modules. Existing `numpy.random` use in the frozen V2 `social_dynamics.py` remains untouched; V2 source and behaviour are unchanged.
+- V3 model stochastic call sites are not yet present in the current model modules. The run-context injection point is now available; future stochastic V3 operations must obtain randomness through `RunContext.rng`, not process-global RNGs.
+- Added a descriptive, non-gating benchmark harness and pull-request workflow. It measures reused-stream draws, named-stream lookup, per-entity stream creation, and snapshot JSON serialization. It does not rank schedulers or impose timing thresholds.
+
+#### Verification on PR head `c52ec8ca450afa7797293fb880b34456415a0eaf`
+
+- Python CI run `51954792313`: **839 tests passed in 25.96s**, compileall passed, coverage artifact uploaded.
+- Python Code Quality run `51954792249`: Ruff lint and formatting passed.
+- Mesa adapter run `51954792239`: passed.
+- Engine hybrid adapter run `51954792222`: passed.
+- MASON event adapter run `51954792259`: passed.
+- Collective Action H0 run `51954792268`: passed.
+- RNG descriptive benchmark run `51954792263`: passed and uploaded artifact [v3-rng-benchmark-c52ec8ca450afa7797293fb880b34456415a0eaf](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51954792263/artifacts/17915000335).
+
+Benchmark baseline (GitHub-hosted Ubuntu 26.04, Python 3.13.18, 50,000 operations, five repeats, seed 123456789):
+- Reused stream: median 0.3083 s, approximately 162,168 uint64 draws/s.
+- Named-stream lookup plus draw: median 0.3889 s, approximately 128,570 operations/s.
+- Per-entity stream creation plus draw: median 0.8022 s, approximately 62,331 operations/s.
+- Snapshot JSON for 10,000 materialised streams: median 0.0388 s, approximately 257,520 streams/s.
+
+These are machine- and load-dependent descriptive baselines, not optimisation targets or comparative scheduler results. The workflow stores raw samples, checksums, environment metadata and commit provenance in the artifact. The 100.00% line/branch coverage result above applies only to the repository's configured V2 coverage targets; it is not a claim of full coverage for the new RNG/runtime modules.
+
+PR #70 remains open and unmerged. The project owner retains review and merge authority. Full simulation checkpoint/restore, live scheduler switching, and model-specific stochastic call sites remain separate follow-on work.
+
+
+### Final PR-head verification — 26 December 2026
+
+Verified against PR #70 head `22f54c28dd696294884c61148d0e4b830e201760`:
+- All seven GitHub Actions checks completed successfully: Python CI, Python Code Quality/Ruff, Mesa-style hybrid adapter contract, engine-level hybrid adapter contract, MASON-style event scheduler contract, Collective Action H0 contract, and the non-gating RNG descriptive benchmark.
+- Python CI reports **839 passed in 35.44s**, compileall passed, and the configured coverage gate reported 100.00% line and branch coverage for its configured V2 targets. The Python command explicitly excludes `tests/test_scheduler_experiment.py` and `tests/test_scheduler_adapters.py`; the separate adapter/contract workflows listed above passed. The coverage percentage is not a claim of 100% coverage for the new RNG/runtime modules.
+- Ruff lint and formatting passed.
+- The RNG benchmark completed with 50,000 operations and five repeats and uploaded artifact [v3-rng-benchmark-22f54c28dd696294884c61148d0e4b830e201760](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51955085509/artifacts/17915200596). Reported approximate throughput: reused stream 304,820 draws/s; named-stream lookup plus draw 145,339 operations/s; per-entity stream creation plus draw 70,259 operations/s; materialised-stream snapshot JSON 183,856 operations/s. These are descriptive, machine-dependent measurements, not scheduler rankings or timing gates.
+- PR #70 remains open, draft, and unmerged. The project owner retains review and merge authority. Full simulation checkpoint/restore, live scheduler switching, and future model-specific stochastic call-site adoption remain outside this completed implementation slice.

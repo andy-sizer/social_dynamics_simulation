@@ -18,7 +18,9 @@ class CounterState:
     values: list[tuple[str, int | float]]
 
 
-def provider(state: CounterState, environment: Environment) -> None:
+def provider(run_context, environment: Environment) -> None:
+    state = getattr(run_context, "simulation_state", run_context)
+
     def worker():
         state.values.append(("start", environment.now))
         yield environment.timeout(2)
@@ -84,7 +86,7 @@ def test_registration_builds_backend_for_runtime_registry():
     registry = SchedulerRegistry()
     registry.register(build_simpy_process_registration(provider), make_default=True)
     runtime = SchedulerRuntime(registry)
-    run = runtime.create_run(initial_state=state)
+    run = runtime.create_run(RunConfig(rng_seed=1234), initial_state=state)
     runtime.start_run(run.run_id)
     runtime.advance_run(run.run_id, 3)
     assert state.values == [("start", 0), ("after-2", 2)]
@@ -100,7 +102,7 @@ def test_explicit_selection_works_when_another_scheduler_is_default():
     registry.register(build_simpy_process_registration(provider))
     runtime = SchedulerRuntime(registry)
     run = runtime.create_run(
-        RunConfig(scheduler_id="simpy_process"), initial_state=state
+        RunConfig(scheduler_id="simpy_process", rng_seed=1234), initial_state=state
     )
     runtime.start_run(run.run_id)
     runtime.advance_run(run.run_id, 4)
@@ -113,8 +115,8 @@ def test_each_run_gets_an_independent_process_environment():
     registry = SchedulerRegistry()
     registry.register(build_simpy_process_registration(provider), make_default=True)
     runtime = SchedulerRuntime(registry)
-    first = runtime.create_run(initial_state=states[0])
-    second = runtime.create_run(initial_state=states[1])
+    first = runtime.create_run(RunConfig(rng_seed=1234), initial_state=states[0])
+    second = runtime.create_run(RunConfig(rng_seed=1234), initial_state=states[1])
     runtime.start_run(first.run_id)
     runtime.start_run(second.run_id)
     runtime.advance_run(first.run_id, 3)

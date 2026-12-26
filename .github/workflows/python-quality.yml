@@ -92,6 +92,8 @@ jobs:
             "implementations/python/src/collective_action_h0.py"
             "implementations/python/src/v3_config.py"
             "implementations/python/tests/test_v3_config.py"
+            "implementations/python/src/run_rng.py"
+            "implementations/python/tests/test_run_rng.py"
             "implementations/python/tests/test_collective_action_h0.py"
           )
           ruff check "${python_files[@]}"

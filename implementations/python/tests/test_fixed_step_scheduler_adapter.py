@@ -28,7 +28,8 @@ class IncrementProcess:
         self.state.count += 1
 
 
-def provider(state):
+def provider(run_context):
+    state = getattr(run_context, "simulation_state", run_context)
     return [IncrementProcess(state)]
 
 
@@ -84,7 +85,7 @@ def test_registration_builds_backend_for_runtime_registry():
     registry.register(build_fixed_step_registration(provider), make_default=True)
     runtime = SchedulerRuntime(registry)
 
-    run = runtime.create_run(initial_state=state)
+    run = runtime.create_run(RunConfig(rng_seed=1234), initial_state=state)
     runtime.start_run(run.run_id)
     runtime.advance_run(run.run_id, 3)
 
@@ -99,8 +100,8 @@ def test_each_run_gets_fresh_backend_and_process_instances():
     registry.register(build_fixed_step_registration(provider), make_default=True)
     runtime = SchedulerRuntime(registry)
 
-    first = runtime.create_run(initial_state=states[0])
-    second = runtime.create_run(initial_state=states[1])
+    first = runtime.create_run(RunConfig(rng_seed=1234), initial_state=states[0])
+    second = runtime.create_run(RunConfig(rng_seed=1234), initial_state=states[1])
     runtime.start_run(first.run_id)
     runtime.start_run(second.run_id)
     runtime.advance_run(first.run_id, 2)
@@ -124,7 +125,7 @@ def test_factory_rejects_unexpected_scheduler_id():
     registration = build_fixed_step_registration(provider)
 
     with pytest.raises(ValueError, match="unexpected scheduler id"):
-        registration.factory(RunConfig(scheduler_id="other"))
+        registration.factory(RunConfig(scheduler_id="other", rng_seed=1234))
 
 
 def test_registration_does_not_claim_state_transfer_support():

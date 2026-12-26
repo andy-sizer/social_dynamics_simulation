@@ -16,6 +16,7 @@ from v3_config import (
     V3RuntimeConfig,
     ValidationIssue,
     ValidationReport,
+    build_scheduler_run_config,
     canonical_config_json,
     parse_v3_config,
     preflight_v3_runtime_config,
@@ -32,7 +33,7 @@ def valid_raw_config():
             "schema_version": V3_MODEL_SCHEMA_VERSION,
             "parameters": {},
         },
-        "runtime": {},
+        "runtime": {"rng_seed": "1234"},
     }
 
 
@@ -40,12 +41,13 @@ def test_v3_run_config_separates_model_and_runtime_settings():
     config = V3RunConfig(
         schema_version=V3_CONFIG_SCHEMA_VERSION,
         model=V3ModelConfig(),
-        runtime=V3RuntimeConfig(scheduler_id="fixed_step"),
+        runtime=V3RuntimeConfig(scheduler_id="fixed_step", rng_seed=1234),
     )
 
     assert config.model.schema_version == V3_MODEL_SCHEMA_VERSION
     assert dict(config.model.parameters) == {}
     assert config.runtime.scheduler_id == "fixed_step"
+    assert config.runtime.rng_seed == 1234
 
 
 def test_v3_model_parameter_catalogue_fails_closed_until_scientific_fields_are_approved():
@@ -56,7 +58,7 @@ def test_v3_model_parameter_catalogue_fails_closed_until_scientific_fields_are_a
 def test_v3_schema_versions_are_explicit_and_checked():
     with pytest.raises(ValueError, match="unsupported V3 configuration schema"):
         V3RunConfig(
-            schema_version="2",
+            schema_version="1",
             model=V3ModelConfig(),
             runtime=V3RuntimeConfig(),
         )
@@ -66,7 +68,7 @@ def test_v3_schema_versions_are_explicit_and_checked():
 
 
 def test_runtime_scheduler_selection_is_optional_but_not_blank():
-    assert V3RuntimeConfig().scheduler_id is None
+    assert V3RuntimeConfig(rng_seed=1234).scheduler_id is None
     with pytest.raises(ValueError, match="non-empty string"):
         V3RuntimeConfig(scheduler_id="  ")
 
@@ -75,13 +77,13 @@ def test_canonical_config_json_is_stable_and_language_neutral():
     config = V3RunConfig(
         schema_version=V3_CONFIG_SCHEMA_VERSION,
         model=V3ModelConfig(),
-        runtime=V3RuntimeConfig(scheduler_id="fixed_step"),
+        runtime=V3RuntimeConfig(scheduler_id="fixed_step", rng_seed=1234),
     )
 
     encoded = canonical_config_json(config)
     assert encoded == (
         '{"model":{"parameters":{},"schema_version":"1"},'
-        '"runtime":{"scheduler_id":"fixed_step"},"schema_version":"1"}'
+        '"runtime":{"rng_seed":"1234","rng_seed_source":"caller","scheduler_id":"fixed_step"},"schema_version":"2"}'
     )
     assert json.loads(encoded)["runtime"]["scheduler_id"] == "fixed_step"
 
@@ -98,14 +100,16 @@ def test_validate_v3_config_accepts_the_initial_empty_model_schema():
     assert report.issues == ()
 
 
-def test_parse_v3_config_defaults_omitted_runtime_to_registry_default():
+def test_parse_v3_config_requires_seed_even_when_scheduler_uses_registry_default():
     raw = valid_raw_config()
     del raw["runtime"]
 
-    config = parse_v3_config(raw)
+    with pytest.raises(V3ConfigValidationError) as captured:
+        parse_v3_config(raw)
 
-    assert config.runtime.scheduler_id is None
-    assert config.model.parameters == {}
+    assert [(issue.code, issue.path) for issue in captured.value.report.issues] == [
+        ("RNG_SEED_REQUIRED", "runtime.rng_seed")
+    ]
 
 
 def test_parse_v3_config_preserves_explicit_scheduler_selection():
@@ -120,13 +124,13 @@ def test_parse_v3_config_preserves_explicit_scheduler_selection():
 def test_unknown_fields_are_rejected_at_every_schema_level():
     raw = {
         "zeta": 1,
-        "schema_version": "1",
+        "schema_version": "2",
         "model": {
             "z_model": 2,
             "schema_version": "1",
             "parameters": {"population": 100},
         },
-        "runtime": {"z_runtime": 3},
+        "runtime": {"z_runtime": 3, "rng_seed": "12"},
     }
 
     report = validate_v3_config(raw)
@@ -170,6 +174,7 @@ def test_whole_config_validation_aggregates_missing_required_fields():
     assert [(issue.code, issue.path) for issue in report.issues] == [
         ("FIELD_REQUIRED", "schema_version"),
         ("FIELD_REQUIRED", "model"),
+        ("RNG_SEED_REQUIRED", "runtime.rng_seed"),
     ]
 
 
@@ -178,7 +183,7 @@ def test_whole_config_validation_aggregates_independent_type_errors():
         {
             "schema_version": 1,
             "model": [],
-            "runtime": {"scheduler_id": None},
+            "runtime": {"scheduler_id": None, "rng_seed": "12"},
         }
     )
 
@@ -191,7 +196,7 @@ def test_whole_config_validation_aggregates_independent_type_errors():
 
 def test_unsupported_top_level_and_model_versions_are_reported():
     raw = valid_raw_config()
-    raw["schema_version"] = "2"
+    raw["schema_version"] = "3"
     raw["model"]["schema_version"] = "2"
 
     report = validate_v3_config(raw)
@@ -218,7 +223,7 @@ def test_non_mapping_configuration_and_nested_objects_are_reported():
 
     report = validate_v3_config(
         {
-            "schema_version": "1",
+            "schema_version": "2",
             "model": None,
             "runtime": [],
         }
@@ -379,7 +384,7 @@ def test_runtime_preflight_reports_unknown_and_unresolved_scheduler():
         ("RUNTIME_SCHEDULER_UNKNOWN", "runtime.scheduler_id")
     ]
 
-    raw["runtime"] = {}
+    raw["runtime"] = {"rng_seed": "1234"}
     unresolved = preflight_v3_runtime_config(parse_v3_config(raw), registry)
     assert [(item.code, item.path) for item in unresolved.issues] == [
         ("RUNTIME_SCHEDULER_UNRESOLVED", "runtime.scheduler_id")
@@ -441,13 +446,13 @@ def test_versioned_json_fixtures_define_canonical_round_trip_and_rejection():
     from pathlib import Path
 
     fixture_dir = Path(__file__).parent / "fixtures"
-    valid_text = (fixture_dir / "v3_config_v1_minimal.json").read_text(encoding="utf-8")
+    valid_text = (fixture_dir / "v3_config_v2_minimal.json").read_text(encoding="utf-8")
     valid_raw = json.loads(valid_text)
     parsed = parse_v3_config(valid_raw)
     assert canonical_config_json(parsed) + "\n" == valid_text
     assert parse_v3_config(json.loads(canonical_config_json(parsed))) == parsed
 
-    unsupported_text = (fixture_dir / "v3_config_v2_unsupported.json").read_text(
+    unsupported_text = (fixture_dir / "v3_config_v3_unsupported.json").read_text(
         encoding="utf-8"
     )
     unsupported = validate_v3_config(json.loads(unsupported_text))
@@ -472,3 +477,80 @@ def test_v3_number_validator_property_accepts_finite_real_values():
         assert require_v3_number(value, path="measurement") == value
 
     property_check()
+
+
+def test_v3_config_requires_caller_seed_or_explicit_entropy_policy():
+    raw = valid_raw_config()
+    raw["runtime"] = {}
+
+    report = validate_v3_config(raw)
+    assert [(issue.code, issue.path) for issue in report.issues] == [
+        ("RNG_SEED_REQUIRED", "runtime.rng_seed")
+    ]
+
+    raw["runtime"] = {"rng_seed_source": "os_entropy"}
+    assert validate_v3_config(raw).is_valid
+
+    raw["runtime"] = {"rng_seed_source": "os_entropy", "rng_seed": 4}
+    assert [(issue.code, issue.path) for issue in validate_v3_config(raw).issues] == [
+        ("RNG_SEED_CONFLICT", "runtime.rng_seed")
+    ]
+
+
+@pytest.mark.parametrize(
+    "seed", [True, -1, 1 << 128, 1.0, "+42", "042", "١", "9" * 10000]
+)
+def test_v3_config_rejects_invalid_root_seed_values(seed):
+    raw = valid_raw_config()
+    raw["runtime"]["rng_seed"] = seed
+    assert any(
+        issue.code in {"RNG_SEED_TYPE_INVALID", "RNG_SEED_RANGE_INVALID"}
+        for issue in validate_v3_config(raw).issues
+    )
+
+
+def test_validated_v3_config_builds_runtime_config_with_explicit_rng_policy():
+    config = parse_v3_config(valid_raw_config())
+    runtime_config = build_scheduler_run_config(config)
+
+    assert runtime_config.rng_seed == 1234
+    assert runtime_config.rng_seed_source == "caller"
+    assert runtime_config.scheduler_id is None
+
+
+def test_v3_config_can_select_explicit_os_entropy_policy():
+    raw = valid_raw_config()
+    raw["runtime"] = {"rng_seed_source": "os_entropy"}
+    parsed = parse_v3_config(raw)
+    runtime_config = build_scheduler_run_config(parsed)
+
+    assert runtime_config.rng_seed is None
+    assert runtime_config.rng_seed_source == "os_entropy"
+
+
+def test_legacy_v3_config_schema_v1_is_rejected_without_implicit_seed_migration():
+    from pathlib import Path
+
+    legacy = json.loads(
+        (Path(__file__).parent / "fixtures" / "v3_config_v1_minimal.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    report = validate_v3_config(legacy)
+
+    assert [(issue.code, issue.path) for issue in report.issues] == [
+        ("SCHEMA_VERSION_UNSUPPORTED", "schema_version"),
+        ("RNG_SEED_REQUIRED", "runtime.rng_seed"),
+    ]
+
+
+def test_scheduler_run_config_carries_canonical_v3_config_fingerprint():
+    import hashlib
+
+    config = parse_v3_config(valid_raw_config())
+    runtime_config = build_scheduler_run_config(config)
+
+    assert (
+        runtime_config.source_config_fingerprint
+        == hashlib.sha256(canonical_config_json(config).encode("utf-8")).hexdigest()
+    )
