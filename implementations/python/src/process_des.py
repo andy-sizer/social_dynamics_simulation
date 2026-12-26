@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import heapq
+from threading import get_ident
 from collections.abc import Generator
 from dataclasses import dataclass
 from typing import Any, TypeAlias
@@ -85,6 +86,7 @@ class Environment:
         self._running = False
         self._failed = False
         self._closed = False
+        self._owner_thread_id = get_ident()
 
     @property
     def now(self) -> Time:
@@ -122,6 +124,7 @@ class Environment:
 
     def close(self) -> None:
         """Close all live generator continuations; safe to call repeatedly."""
+        self._assert_owner_thread()
         if self._closed:
             return
         if self._running:
@@ -150,11 +153,13 @@ class Environment:
         return Timeout(delay)
 
     def event(self) -> Event:
+        self._assert_owner_thread()
         event = Event(self, self._next_event_id)
         self._next_event_id += 1
         return event
 
     def process(self, generator: Generator[Any, Any, Any]) -> Process:
+        self._assert_owner_thread()
         if self._closed:
             raise RuntimeError("environment is closed")
         if not isinstance(generator, Generator):
@@ -174,6 +179,7 @@ class Environment:
         return self._run(horizon, inclusive=False)
 
     def _run(self, until: Time | None, *, inclusive: bool) -> int:
+        self._assert_owner_thread()
         if self._closed:
             raise RuntimeError("environment is closed")
         if until is not None:
@@ -237,6 +243,9 @@ class Environment:
             self._running = False
 
     def _succeed_event(self, event: Event, value: Any) -> None:
+        self._assert_owner_thread()
+        if self._closed:
+            raise RuntimeError("environment is closed")
         if event._environment is not self:
             raise ValueError("event belongs to another environment")
         event._triggered = True
@@ -249,6 +258,12 @@ class Environment:
         sequence = self._sequence
         self._sequence += 1
         heapq.heappush(self._queue, (time, sequence, process_id, value))
+
+    def _assert_owner_thread(self) -> None:
+        if get_ident() != self._owner_thread_id:
+            raise RuntimeError(
+                "process environment operations are confined to the creating thread"
+            )
 
     @staticmethod
     def _validate_time(value: Time, label: str) -> None:
