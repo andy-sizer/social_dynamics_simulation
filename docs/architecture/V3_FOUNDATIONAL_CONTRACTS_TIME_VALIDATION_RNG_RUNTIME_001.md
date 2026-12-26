@@ -489,3 +489,13 @@ Verified against PR #70 head `22f54c28dd696294884c61148d0e4b830e201760`:
 - Ruff lint and formatting passed.
 - The RNG benchmark completed with 50,000 operations and five repeats and uploaded artifact [v3-rng-benchmark-22f54c28dd696294884c61148d0e4b830e201760](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51955085509/artifacts/17915200596). Reported approximate throughput: reused stream 304,820 draws/s; named-stream lookup plus draw 145,339 operations/s; per-entity stream creation plus draw 70,259 operations/s; materialised-stream snapshot JSON 183,856 operations/s. These are descriptive, machine-dependent measurements, not scheduler rankings or timing gates.
 - PR #70 remains open, draft, and unmerged. The project owner retains review and merge authority. Full simulation checkpoint/restore, live scheduler switching, and future model-specific stochastic call-site adoption remain outside this completed implementation slice.
+
+
+
+### Next foundational contract — checkpoint and restore proposal (26 December 2026)
+
+After RNG-01 merged in PR #70, the next recommended foundational task is full simulation checkpoint/restore. The owner-decision packet is `V3_CHECKPOINT_RESTORE_OWNER_DECISION_PACKET_001.md` on branch `v3.0.3-checkpoint-restore-contract`.
+
+The proposal distinguishes a detached runtime `RunSnapshot` from a resumable checkpoint and builds on the existing run-owned RNG snapshot. It requires complete model, scheduler, RNG and provenance continuation state, explicit versioned codecs, safe-point capture, fail-closed validation and atomic persistence. It does not assume any scheduler currently supports export/import: all five current registrations report those capabilities as false. The SimPy-style prototype's arbitrary generator frames require an explicit serialisable process-state design rather than Python frame serialisation.
+
+**Status:** proposed for owner decision; no checkpoint/restore implementation has been changed or authorised. Cross-scheduler migration and live scheduler switching remain separate contracts.
