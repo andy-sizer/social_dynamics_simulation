@@ -15,6 +15,7 @@ from types import MappingProxyType
 from typing import Protocol, runtime_checkable
 from uuid import uuid4
 
+from checkpointing import CheckpointEnvelope, StateCodecRegistry
 from run_rng import RNGDescriptor, RunRandomStreams
 
 
@@ -270,6 +271,14 @@ class SchedulerRegistry:
                 for item in self._registrations.values()
             )
 
+    def registration(self, scheduler_id: str) -> SchedulerRegistration:
+        """Return the immutable registration for a known scheduler."""
+        with self._lock:
+            registration = self._registrations.get(scheduler_id)
+        if registration is None:
+            raise KeyError(f"unknown scheduler: {scheduler_id}")
+        return registration
+
     def create_backend(self, config: RunConfig) -> tuple[str, SchedulerBackend]:
         if not isinstance(config, RunConfig):
             raise TypeError("config must be a RunConfig")
@@ -408,6 +417,72 @@ class SchedulerRuntime:
                 )
             return self._publish(record)
         return self._publish(record)
+
+    def checkpoint_run(
+        self,
+        run_id: str,
+        *,
+        state_codecs: StateCodecRegistry,
+        model_components: Mapping[str, object],
+    ) -> CheckpointEnvelope:
+        """Capture an explicit portable checkpoint at a completed safe point.
+
+        The caller supplies named authoritative model components; each must
+        have a registered explicit codec. No Python object serialization is
+        performed. The backend must advertise and implement state export.
+        """
+        if not isinstance(state_codecs, StateCodecRegistry):
+            raise TypeError("state_codecs must be a StateCodecRegistry")
+        record = self._record(run_id)
+        self._begin_mutation(record)
+        try:
+            self._require_state(record, {"running", "paused"}, "checkpoint")
+            registration = self.registry.registration(record.scheduler_id)
+            if not registration.supports_state_export:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADAPTER_CONTRACT,
+                    f"scheduler {record.scheduler_id!r} does not support state export",
+                )
+            backend = record.backend
+            if backend is None:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADAPTER_CONTRACT,
+                    "run has no live scheduler backend",
+                )
+            export_state = getattr(backend, "export_state", None)
+            if not callable(export_state):
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADAPTER_CONTRACT,
+                    "scheduler advertises state export but has no export_state()",
+                )
+            try:
+                scheduler_state = export_state()
+                if not isinstance(scheduler_state, Mapping):
+                    raise TypeError("scheduler export_state() must return a mapping")
+                tick = backend.current_time
+                if type(tick) is not int or tick != record.tick:
+                    raise ValueError("runtime and scheduler ticks do not match")
+                encoded_model = state_codecs.encode_components(model_components)
+                rng_snapshot = record.context.rng.to_snapshot_json()
+                return CheckpointEnvelope(
+                    run_id=record.run_id,
+                    scheduler_id=record.scheduler_id,
+                    tick=tick,
+                    config_fingerprint=self._fingerprint(record.config) or "",
+                    model_state=encoded_model,
+                    scheduler_state=dict(scheduler_state),
+                    rng_snapshot=rng_snapshot,
+                    run_manifest=record.manifest.to_json(),
+                )
+            except RuntimeLifecycleError:
+                raise
+            except Exception as exc:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADAPTER_CONTRACT,
+                    f"checkpoint capture failed: {type(exc).__name__}: {exc}",
+                ) from exc
+        finally:
+            record.mutation_lock.release()
 
     def run_manifest(self, run_id: str) -> RunManifest:
         """Return immutable run provenance captured before scheduler execution."""
