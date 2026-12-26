@@ -149,3 +149,7 @@ Added an eight-test semantic suite. It now includes an uninterrupted-versus-swit
 ### Verification correction — switched-trace test fixture
 
 Python CI run `52006420079` failed one test because the unsafe non-aligned comparison still encountered the activation-alignment guard. The test-only fixture now bypasses that guard only for the explicit unsafe counterexample and separately tests rejection by the restricted translator. Latest code commit `646e515e5629d5dff6f64f67a4da91aacb05f723`; Python Code Quality `52006619738` and Python CI `52006619742` are pending/in progress. H0 CI `52006567420` passed.
+
+### Final verification — portable hybrid semantic probes
+
+Python CI run `52006619742` passed with **991 tests**, compilation passed and 100.00% line/branch coverage under the existing coverage gate. Python Code Quality run `52006619738` passed Ruff lint and formatting. The eight Mesa/Engine semantic tests are included. H0 run `52006730227` passed formatting/lint and H0 API/property tests; the scale benchmark was still in progress at this update. These results do not establish production pair conformance; both directed pairs remain NOT_ASSESSED.
