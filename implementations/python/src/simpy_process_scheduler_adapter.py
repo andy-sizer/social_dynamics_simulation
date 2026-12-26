@@ -75,6 +75,7 @@ def build_simpy_process_registration(
                 "sparse_time_advance",
                 "integer_model_time",
                 "exclusive_horizon",
+                "half_open_intervals",
             }
         ),
         supports_state_export=False,
