@@ -209,3 +209,30 @@ def test_atomic_store_fsync_failure_preserves_previous_checkpoint_and_cleans_tem
 
     assert store.read(path) == original
     assert list(path.parent.glob(".*.tmp")) == []
+
+@pytest.mark.parametrize(
+    "state",
+    [
+        {1: "integer key"},
+        {"nested": {False: "boolean key"}},
+        {"nested": [{"deep": {2: "list-contained key"}}]},
+    ],
+)
+def test_checkpoint_rejects_non_string_object_keys(state):
+    with pytest.raises(CheckpointError, match="key.*must be a string"):
+        CheckpointEnvelope(
+            run_id="run-1",
+            scheduler_id="fixed_step",
+            tick=0,
+            config_fingerprint="a" * 64,
+            model_state=state,
+            scheduler_state={},
+            rng_snapshot="rng",
+            run_manifest="manifest",
+        )
+
+
+def test_codec_registry_rejects_non_string_nested_payload_keys():
+    registry = StateCodecRegistry([IntegerCodec()])
+    with pytest.raises(CheckpointError, match="key.*must be a string"):
+        registry.encode_components({"population": {1: "invalid key"}})
