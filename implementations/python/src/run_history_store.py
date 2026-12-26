@@ -45,12 +45,13 @@ class AtomicRunHistoryStore:
         encoded = history.to_json()
 
         if destination.exists():
-            previous = RunHistory.from_json(
-                destination.read_text(encoding="utf-8")
-            )
+            previous = RunHistory.from_json(destination.read_text(encoding="utf-8"))
             old_records = tuple(record.to_record() for record in previous.records)
             new_records = tuple(record.to_record() for record in history.records)
-            if previous.run_id != history.run_id or new_records[: len(old_records)] != old_records:
+            if (
+                previous.run_id != history.run_id
+                or new_records[: len(old_records)] != old_records
+            ):
                 raise RunHistoryError(
                     "run history persistence cannot replace or truncate prior records"
                 )
