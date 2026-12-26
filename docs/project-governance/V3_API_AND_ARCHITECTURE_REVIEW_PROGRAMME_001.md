@@ -94,7 +94,7 @@ The following source modules and boundaries must be reviewed. An interface may b
 
 ### 6.1 Scheduler runtime — high priority, owner-approved implementation in progress
 
-The initial audit identified live mutable `SimulationRun` exposure, missing runtime-owned advancement, absent per-run mutation protection and incomplete cleanup/completion semantics. These gaps have been addressed in the current implementation: public APIs return immutable detached snapshots, mutations are serialized per run with `RUN_BUSY`, all five adapters implement the lifecycle protocol, and process-DES enforces thread affinity and live-waiter quiescence. Final CI verification remains in progress; see `V3_0_3_SCHEDULER_ADAPTER_LIFECYCLE_CONFORMANCE_001.md`.
+The initial audit identified live mutable `SimulationRun` exposure, missing runtime-owned advancement, absent per-run mutation protection and incomplete cleanup/completion semantics. These gaps have been addressed in the current implementation: public APIs return immutable detached snapshots, mutations are serialized per run with `RUN_BUSY`, all five adapters implement the lifecycle protocol, and process-DES enforces thread affinity, reverse-order cleanup and live-waiter quiescence. Python CI (776 tests), Code Quality, and applicable scheduler workflows have passed; see `V3_0_3_SCHEDULER_ADAPTER_LIFECYCLE_CONFORMANCE_001.md`.
 
 ### 6.2 Registry/event chronology — high priority
 
@@ -425,6 +425,6 @@ The package is on branch `v3.0.3-runtime-lifecycle-decision`, created from `v3.0
 
 ### Runtime lifecycle owner approval — 26 December 2026
 
-The project owner explicitly accepted all eight recommendations in [V3.0.3 Runtime Lifecycle — Owner Decision Document 001](../architecture/V3_0_3_RUNTIME_LIFECYCLE_OWNER_DECISION_001.md): RUN-D1 through RUN-D8 are approved without amendment. The runtime-owned lifecycle and five-adapter conformance implementation are now present on branch `v3.0.3-runtime-lifecycle-decision`; final CI verification remains outstanding.
+The project owner explicitly accepted all eight recommendations in [V3.0.3 Runtime Lifecycle — Owner Decision Document 001](../architecture/V3_0_3_RUNTIME_LIFECYCLE_OWNER_DECISION_001.md): RUN-D1 through RUN-D8 are approved without amendment. The runtime-owned lifecycle and five-adapter conformance implementation are present and CI-verified on branch `v3.0.3-runtime-lifecycle-decision` (Python CI: 776 tests passed; Code Quality and applicable scheduler workflows passed).
 
 The approved policy includes six lifecycle states, distinct create/start/advance operations, immutable detached snapshots, per-run reject-while-busy concurrency (`RUN_BUSY`), explicit cleanup, terminal failure semantics without an unsupported rollback promise, completion/quiescence distinction, and synchronous explicit advancement. Checkpoint/restore, live scheduler switching, RNG policy, state editing, CLI/interchange and cross-language conformance remain separate work and are not approved by this decision.
