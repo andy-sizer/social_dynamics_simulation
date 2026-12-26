@@ -284,3 +284,11 @@ Implementation of approved TIME-D1, TIME-D2 and TIME-D3 is recorded in [V3 Time 
 - This is implementation progress, not closure of TIME-D4, CFG/VAL, RNG or RUN decisions. No source implementation is approved beyond the three time decisions; no PR has been opened or merged.
 
 - **V3 Scheduler Comparative Benchmark CI:** passed on both ubuntu-latest and ubuntu-24.04; correctness/repeatability tests, repeated comparative benchmark, compilation and artifact upload passed. Stress-results report generation also passed on ubuntu-24.04. No scheduler winner is selected from these results; the benchmark remains a characterization exercise.
+
+
+## Fourth time-domain decision — 26 December 2026
+
+- **TIME-D4 approved by the project owner:** the initial public V3 API uses validated integer tick parameters with centralised validation. Public `ModelTime` and `TimeInterval` value-object classes are not included in the initial API.
+- Together with TIME-D1 (integer ticks), TIME-D2 (half-open intervals) and TIME-D3 (exclusive advancement), all four foundational time decisions are now approved.
+- The implementation already uses the approved integer representation through the shared `validate_tick` validator and integer scheduler/runtime signatures. No new source-code change was needed for TIME-D4; the foundational contract and implementation records have been reconciled to this decision.
+- This approval does not approve CFG/VAL, RNG, RUN, checkpoint/restore, or live scheduler-switching contracts. No PR has been opened and no merge has been performed.
