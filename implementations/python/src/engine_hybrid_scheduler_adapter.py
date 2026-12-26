@@ -22,7 +22,7 @@ class EngineHybridSchedulerBackend:
     """
 
     process_provider: ProcessProvider
-    integration_step: int | float = 1
+    integration_step: int = 1
     _engine: EngineHybrid | None = None
 
     def __post_init__(self) -> None:
@@ -45,7 +45,7 @@ class EngineHybridSchedulerBackend:
         self._engine.run_before(horizon)
 
     @property
-    def current_time(self) -> int | float:
+    def current_time(self) -> int:
         """Return the native engine's current model time."""
         if self._engine is None:
             raise RuntimeError("backend has not been initialized")
