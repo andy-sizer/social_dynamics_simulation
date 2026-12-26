@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from process_des import Environment
 from model_time import validate_tick
+from process_des import Environment
 from scheduler_runtime import RunConfig, SchedulerRegistration, SchedulerRegistry
 
 ProcessProvider = Callable[[object, Environment], None]
