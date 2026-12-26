@@ -163,10 +163,19 @@ class RunHistory:
         outcome: str,
         reason_code: str | None = None,
     ) -> RunHistoryRecord:
-        if not source_scheduler or not target_scheduler:
+        if (
+            not isinstance(source_scheduler, str)
+            or not source_scheduler.strip()
+            or not isinstance(target_scheduler, str)
+            or not target_scheduler.strip()
+        ):
             raise RunHistoryError("source and target scheduler IDs are required")
+        if source_scheduler != self._active_scheduler:
+            raise RunHistoryError("switch source must be the active scheduler")
         if not isinstance(outcome, str) or not outcome.strip():
             raise RunHistoryError("switch outcome must be non-empty")
+        if reason_code is not None and not isinstance(reason_code, str):
+            raise RunHistoryError("switch reason_code must be a string or None")
         return self._append(
             "switch_attempt",
             tick,
@@ -247,14 +256,43 @@ class RunHistory:
             if item["kind"] == "segment_started":
                 if result._active_scheduler is not None:
                     raise RunHistoryError("overlapping scheduler segments")
-                result._active_scheduler = payload.get("scheduler_id")
+                scheduler_id = payload.get("scheduler_id")
+                if not isinstance(scheduler_id, str) or not scheduler_id.strip():
+                    raise RunHistoryError("invalid segment start scheduler ID")
+                if set(payload) != {"scheduler_id"}:
+                    raise RunHistoryError("invalid segment start payload")
+                result._active_scheduler = scheduler_id
             elif item["kind"] == "segment_ended":
                 if result._active_scheduler != payload.get("scheduler_id"):
                     raise RunHistoryError("scheduler segment close mismatch")
+                if set(payload) != {"scheduler_id", "reason"}:
+                    raise RunHistoryError("invalid segment end payload")
+                if not isinstance(payload["reason"], str) or not payload["reason"].strip():
+                    raise RunHistoryError("invalid segment end reason")
                 result._active_scheduler = None
+            elif item["kind"] == "switch_attempt":
+                if result._active_scheduler is None:
+                    raise RunHistoryError("switch attempt outside an execution segment")
+                if payload.get("source_scheduler") != result._active_scheduler:
+                    raise RunHistoryError("switch attempt source does not match active scheduler")
+                if set(payload) != {
+                    "source_scheduler", "target_scheduler", "outcome", "reason_code"
+                }:
+                    raise RunHistoryError("invalid switch attempt payload")
+                if not isinstance(payload["target_scheduler"], str) or not payload["target_scheduler"]:
+                    raise RunHistoryError("invalid switch target scheduler")
+                if not isinstance(payload["outcome"], str) or not payload["outcome"]:
+                    raise RunHistoryError("invalid switch outcome")
             elif item["kind"] in {"model_event", "observation"}:
                 if result._active_scheduler is None:
                     raise RunHistoryError("model record outside an execution segment")
+                expected_payload = (
+                    {"event_type", "data"}
+                    if item["kind"] == "model_event"
+                    else {"observation_type", "data"}
+                )
+                if set(payload) != expected_payload or not isinstance(payload["data"], dict):
+                    raise RunHistoryError("invalid model history payload")
         if result._active_scheduler != body["active_scheduler"]:
             raise RunHistoryError("active scheduler does not match history")
         return result
