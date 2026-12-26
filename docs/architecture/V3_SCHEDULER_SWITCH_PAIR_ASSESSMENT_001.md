@@ -159,3 +159,13 @@ A test-only bidirectional translator and six tests were added in `implementation
 This is bounded evidence for a possible restricted profile, not a production transfer profile. The test-only translator is not registered with `SchedulerTransferProfileRegistry`, and no compatibility matrix entry was changed. The fixture does not establish that production model processes cannot create event side effects after switching, nor does it cover full runtime transaction, RNG/model-history or all production provider semantics. Both directed production pairs remain `NOT_ASSESSED` pending a production-level contract that makes the event-free restriction enforceable, and exact runtime-level uninterrupted-versus-switched tests.
 
 CI for this new test module is pending at the time of this update.
+
+## Run-history producer integration — V3 model ledgers (27 December 2026)
+
+Extended the run-history integration beyond the recorder API. `RunContext.bind_history_to(*producers)` now explicitly binds model producers exposing `bind_history_recorder()`, validates the complete producer set before binding any, and rejects contexts without a history recorder. The following V3 ledgers now support optional recorder binding and append to the logical run history:
+- `GroupRegistry`: group/party lifecycle and membership changes as `model_event` records.
+- `RelationshipEpisodeLedger`: relationship start/end as `model_event` records.
+- `SocialInteractionEvidence`: observation windows and typed interaction observations as `observation` records.
+- `ObservationEvidenceLedger`: dyadic observation reports as `observation` records, timestamped when the sampling window closes.
+
+Recorder calls occur before local ledger mutation so a rejected history append does not leave that ledger partially changed. Wiring is explicit: the run's process/provider initialization should call `run_context.bind_history_to(...)` for the ledgers owned by the model. The runtime does not recursively inspect arbitrary model objects, and complete history still depends on all relevant producers being bound and all other event/observation producers using the recorder. Tests were added for binding, capture and failure behaviour; CI is pending.
