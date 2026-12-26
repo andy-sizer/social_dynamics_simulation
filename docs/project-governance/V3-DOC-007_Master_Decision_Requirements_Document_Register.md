@@ -890,3 +890,7 @@ Added `docs/architecture/V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md`, enumeratin
 Tests now exercise every one of the 20 directed production pair requests and verify that `NOT_ASSESSED` pairs do not create a target backend or mutate the source run. Fake-adapter transaction tests cover successful commit and persisted history, checkpoint/restore after a switch, transfer evidence mismatch, target factory/init/import failure, target model mutation, target RNG consumption, target history mutation, and source cleanup failure after commit. No production pair is thereby enabled; all remain `NOT_ASSESSED` pending real pair-specific state translation and exact trace evidence.
 
 Python CI `52000343432` passed at `48ba4e465393b9153aa4f37bb63cf17f62072b34` with 983 tests, compile and coverage upload. Python Code Quality `52000388696` passed at `e8dde90fcc607e99e14288240a49d02af0369156`; the Python CI run for that formatting-only head was in progress.
+
+### 17.15 Final verification checkpoint (27 December 2026)
+
+Python CI `52000388687` passed at code head `e8dde90fcc607e99e14288240a49d02af0369156` with 983 tests, compilation and coverage upload. Python Code Quality `52000388696` passed at the same code head. The latest branch commits after that code head are documentation updates only.
