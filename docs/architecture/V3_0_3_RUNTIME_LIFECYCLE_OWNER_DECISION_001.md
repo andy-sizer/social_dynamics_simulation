@@ -241,7 +241,7 @@ Run the complete Python test suite, Ruff quality checks, relevant adapter-specif
 
 - **Approved dependency:** integer tick validation, half-open intervals and exclusive horizon semantics (TIME-D1 through TIME-D4).
 - **Approved dependency:** V3 config/validation boundary and side-effect-free parser/preflight (CFG-D1 through CFG-D4, VAL-D1 and VAL-D2).
-- **Adapter contract still required:** initialization, exclusive advancement, completion/quiescence, cleanup, diagnostics, thread affinity and capability declarations must be reconciled across all five adapters before lifecycle implementation is considered complete.
+- **Adapter contract implemented:** initialization, exclusive advancement, action counts, failure reporting, conservative completion/quiescence, cleanup and process-DES thread affinity are now reconciled across all five adapters. Final CI verification remains required before lifecycle implementation is considered complete.
 - **RNG-01 remains pending:** this document does not choose algorithm, root-seed/entropy policy or stream derivation.
 - **Checkpoint/restore remains separate:** no checkpoint payload, fidelity level or process continuation portability is approved here.
 - **Live scheduler switching remains separate:** no directed pair is declared supported; the future 20-pair matrix remains required.
