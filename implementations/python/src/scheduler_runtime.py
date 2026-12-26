@@ -530,6 +530,7 @@ class SchedulerRuntime:
                 "restore configuration fingerprint does not match checkpoint",
             )
         try:
+
             def reject_duplicate_manifest_keys(
                 pairs: list[tuple[str, object]],
             ) -> dict[str, object]:
