@@ -272,3 +272,8 @@ The owner has approved RUN-D1 through RUN-D8. The runtime-owned lifecycle, detac
 ## Pull request status — 26 December 2026
 
 The implementation branch `v3.0.3-runtime-lifecycle-decision` has been submitted for review in [PR #69](https://github.com/andy-sizer/social_dynamics_simulation/pull/69), targeting `v3.0.3`. The PR is open and unmerged. The review description records the approved RUN-D1..RUN-D8 scope, CI evidence, coverage qualification, and deferred work. Merge remains reserved to the project owner.
+
+
+## PR #69 check remediation — 26 December 2026
+
+A Ruff formatting-only failure in `scheduler_runtime.py` was corrected on the PR branch; no runtime logic changed. Corrected commit: `42663fca116d07bf3a2518ce01b1e06752d62621`. The subsequent PR checks all passed: Python CI (776 tests and compileall), Python Code Quality (lint and formatting), Engine Hybrid, Mesa Hybrid, and MASON Event Scheduler. PR #69 remains open and unmerged for owner review.
