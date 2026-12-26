@@ -77,6 +77,10 @@ class HybridABM:
         return self._failed
 
     @property
+    def process_count(self) -> int:
+        return len(self._processes)
+
+    @property
     def pending_event_count(self) -> int:
         return len(self._events)
 
