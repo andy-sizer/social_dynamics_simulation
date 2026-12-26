@@ -1,0 +1,244 @@
+"""Restricted event-only semantic probes for MASON and Mesa hybrid schedulers."""
+
+import pytest
+from hypothesis import assume, given, settings
+from hypothesis import strategies as st
+
+from callback_registry import CallbackRegistry
+from portable_hybrid_abm import PortableHybridABM
+from portable_mason_scheduler import PortableMasonEventScheduler
+
+
+def mason_to_mesa_state(source_state):
+    """Translate one-off MASON events into an event-only Mesa queue."""
+    if any(event["interval"] is not None for event in source_state["events"]):
+        raise ValueError("MASON recurring events are outside the event-only profile")
+    return {
+        "schema_version": PortableHybridABM.STATE_SCHEMA_VERSION,
+        "now": source_state["now"],
+        "step_size": 1,
+        "started": True,
+        "next_event_id": source_state["next_event_id"],
+        "next_sequence": source_state["next_sequence"],
+        "processes": [],
+        "events": [
+            {
+                key: value
+                for key, value in event.items()
+                if key != "interval"
+            }
+            for event in source_state["events"]
+        ],
+    }
+
+
+def mesa_to_mason_state(source_state):
+    """Translate a process-free Mesa queue into one-off MASON events."""
+    if source_state["processes"]:
+        raise ValueError("Mesa recurring processes are outside the event-only profile")
+    return {
+        "schema_version": PortableMasonEventScheduler.STATE_SCHEMA_VERSION,
+        "now": source_state["now"],
+        "next_event_id": source_state["next_event_id"],
+        "next_sequence": source_state["next_sequence"],
+        "events": [
+            {**event, "interval": None} for event in source_state["events"]
+        ],
+    }
+
+
+def make_registry(trace):
+    registry = CallbackRegistry()
+
+    def record_factory(payload):
+        label = payload["label"]
+        return lambda _handle, time: trace.append((time, label))
+
+    registry.register("record", "record-event-v1", record_factory)
+    return registry
+
+
+def schedule_events(scheduler, events):
+    for time, priority, label in events:
+        scheduler.schedule_registered_at(
+            time, "record", {"label": label}, priority=priority
+        )
+
+
+def test_mason_to_mesa_event_only_uninterrupted_and_switched_traces_match():
+    events = [(2, 1, "late-priority"), (2, 0, "early-priority"), (5, 0, "later")]
+    reference_trace = []
+    reference = PortableMasonEventScheduler(make_registry(reference_trace))
+    schedule_events(reference, events)
+    reference.run_before(3)
+    reference.run_before(6)
+
+    source_trace = []
+    source = PortableMasonEventScheduler(make_registry(source_trace))
+    schedule_events(source, events)
+    source.run_before(3)
+
+    target_trace = []
+    target = PortableHybridABM(step_size=1, callback_registry=make_registry(target_trace))
+    target.import_state(mason_to_mesa_state(source.export_state()))
+    target.run_before(6)
+
+    assert source_trace + target_trace == reference_trace
+
+
+def test_mesa_to_mason_event_only_uninterrupted_and_switched_traces_match():
+    events = [(2, 1, "late-priority"), (2, 0, "early-priority"), (5, 0, "later")]
+    reference_trace = []
+    reference = PortableHybridABM(step_size=1, callback_registry=make_registry(reference_trace))
+    schedule_events(reference, events)
+    reference.run_before(3)
+    reference.run_before(6)
+
+    source_trace = []
+    source = PortableHybridABM(step_size=1, callback_registry=make_registry(source_trace))
+    schedule_events(source, events)
+    source.run_before(3)
+
+    target_trace = []
+    target = PortableMasonEventScheduler(make_registry(target_trace))
+    restored = PortableMasonEventScheduler.from_state(
+        mesa_to_mason_state(source.export_state()), make_registry(target_trace)
+    )
+    target = restored
+    target.run_before(6)
+
+    assert source_trace + target_trace == reference_trace
+
+
+def test_mason_to_mesa_rejects_recurring_events():
+    registry = make_registry([])
+    source = PortableMasonEventScheduler(registry)
+    source.schedule_registered_every(2, "record", {"label": "recurring"})
+    source.run_before(1)
+
+    with pytest.raises(ValueError, match="recurring events"):
+        mason_to_mesa_state(source.export_state())
+
+
+def test_mesa_to_mason_rejects_recurring_processes():
+    class Process:
+        name = "process"
+        stage = 0
+        state_schema_version = "process-v1"
+
+        def step(self, _context):
+            pass
+
+        def export_state(self):
+            return {}
+
+        def import_state(self, _state):
+            pass
+
+    source = PortableHybridABM(step_size=1, callback_registry=make_registry([]))
+    source.register(Process())
+    source.run_before(1)
+
+    with pytest.raises(ValueError, match="recurring processes"):
+        mesa_to_mason_state(source.export_state())
+
+
+def test_event_only_translation_preserves_cancelled_and_rescheduled_queue_state():
+    registry = make_registry([])
+    source = PortableMasonEventScheduler(registry)
+    cancelled = source.schedule_registered_at(8, "record", {"label": "cancel"})
+    moved = source.schedule_registered_at(7, "record", {"label": "moved"}, priority=3)
+    source.schedule_registered_at(4, "record", {"label": "stable"}, priority=0)
+    assert source.cancel(cancelled) is True
+    source.reschedule(moved, 4, priority=-1)
+    source.run_before(2)
+
+    state = source.export_state()
+    target = PortableHybridABM(step_size=1, callback_registry=make_registry([]))
+    target.import_state(mason_to_mesa_state(state))
+    restored = target.export_state()
+
+    assert restored["now"] == state["now"]
+    assert restored["next_event_id"] == state["next_event_id"]
+    assert restored["next_sequence"] == state["next_sequence"]
+    assert [
+        (event["time"], event["priority"], event["sequence"], event["callback"])
+        for event in restored["events"]
+    ] == [
+        (event["time"], event["priority"], event["sequence"], event["callback"])
+        for event in state["events"]
+    ]
+
+
+@settings(max_examples=30, deadline=None)
+@given(
+    events=st.lists(
+        st.tuples(
+            st.integers(min_value=0, max_value=10),
+            st.integers(min_value=-2, max_value=2),
+            st.text(min_size=1, max_size=8),
+        ),
+        min_size=1,
+        max_size=12,
+    ),
+    switch_tick=st.integers(min_value=0, max_value=5),
+    final_tick=st.integers(min_value=6, max_value=12),
+)
+def test_mason_to_mesa_property_trace_equivalence(events, switch_tick, final_tick):
+    assume(final_tick > switch_tick)
+    labels = [f"{index}:{item[2]}" for index, item in enumerate(events)]
+    normalized = [(time, priority, labels[index]) for index, (time, priority, _) in enumerate(events)]
+    reference_trace = []
+    reference = PortableMasonEventScheduler(make_registry(reference_trace))
+    schedule_events(reference, normalized)
+    reference.run_before(final_tick)
+
+    source_trace = []
+    source = PortableMasonEventScheduler(make_registry(source_trace))
+    schedule_events(source, normalized)
+    source.run_before(switch_tick)
+
+    target_trace = []
+    target = PortableHybridABM(step_size=1, callback_registry=make_registry(target_trace))
+    target.import_state(mason_to_mesa_state(source.export_state()))
+    target.run_before(final_tick)
+
+    assert source_trace + target_trace == reference_trace
+
+
+@settings(max_examples=30, deadline=None)
+@given(
+    events=st.lists(
+        st.tuples(
+            st.integers(min_value=0, max_value=10),
+            st.integers(min_value=-2, max_value=2),
+            st.text(min_size=1, max_size=8),
+        ),
+        min_size=1,
+        max_size=12,
+    ),
+    switch_tick=st.integers(min_value=0, max_value=5),
+    final_tick=st.integers(min_value=6, max_value=12),
+)
+def test_mesa_to_mason_property_trace_equivalence(events, switch_tick, final_tick):
+    assume(final_tick > switch_tick)
+    labels = [f"{index}:{item[2]}" for index, item in enumerate(events)]
+    normalized = [(time, priority, labels[index]) for index, (time, priority, _) in enumerate(events)]
+    reference_trace = []
+    reference = PortableHybridABM(step_size=1, callback_registry=make_registry(reference_trace))
+    schedule_events(reference, normalized)
+    reference.run_before(final_tick)
+
+    source_trace = []
+    source = PortableHybridABM(step_size=1, callback_registry=make_registry(source_trace))
+    schedule_events(source, normalized)
+    source.run_before(switch_tick)
+
+    target_trace = []
+    target_registry = make_registry(target_trace)
+    target = PortableMasonEventScheduler.from_state(
+        mesa_to_mason_state(source.export_state()), target_registry
+    )
+    target.run_before(final_tick)
+
+    assert source_trace + target_trace == reference_trace
