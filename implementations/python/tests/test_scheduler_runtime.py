@@ -449,7 +449,6 @@ def test_run_manifest_fingerprint_includes_canonical_source_config_identity():
     assert fingerprint in manifest.to_json()
 
 
-
 class CounterCodec:
     component_id = "counter"
     schema_version = "counter-v1"
