@@ -387,3 +387,9 @@ Python CI run `52006420079` failed one test because the unsafe non-aligned compa
 ### 16.13 Final verification — eight-test switched-trace suite
 
 Python CI run `52006619742` passed at code commit `646e515e5629d5dff6f64f67a4da91aacb05f723`: **991 tests passed**, compilation passed, and the existing coverage gate reported 100.00% line and 100.00% branch coverage. Python Code Quality run `52006619738` passed Ruff lint and formatting. The eight Mesa/Engine semantic tests, including the test-only aligned switched continuation and non-aligned rejection/divergence, are included. H0 run `52006730227` passed lint and H0 API/property tests; its scale benchmark was still running at this update. This does not enable a production scheduler pair; both Mesa/Engine directions remain NOT_ASSESSED.
+
+## 16.14 Second candidate pair — fixed-step ↔ Mesa hybrid
+
+The fixed-step and Mesa hybrid adapters share point-activation semantics, integer ticks, and stage-then-registration execution order. A test-only bidirectional translator and six tests now exercise a restricted event-free, unit-step subset. Both directions match uninterrupted traces for two processes registered in an order different from their stage order. Mesa→fixed rejects non-unit step size, pending events, and event history including an event that was cancelled before the checkpoint; the event-history check uses the recurring-process-only sequence-count invariant.
+
+This is not production enablement. The test-only translator is not registered, the compatibility matrix is unchanged, and the public model-process contract does not yet guarantee that an event-free run remains event-free after switching. Runtime transaction, RNG and complete model-history equivalence remain unproven for this pair. Both directed production entries remain NOT_ASSESSED. CI for the new tests is pending.
