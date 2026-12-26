@@ -84,3 +84,31 @@ def test_non_callable_providers_are_rejected(provider_name, provider):
     providers[provider_name] = provider
     with pytest.raises(TypeError, match=provider_name):
         build_v3_scheduler_registry(**providers)
+
+
+@pytest.mark.parametrize("scheduler_id", SUPPORTED_SCHEDULER_IDS)
+def test_all_five_adapters_obey_runtime_lifecycle_and_exclusive_horizon(scheduler_id):
+    runtime = SchedulerRuntime(make_registry())
+    run = runtime.create_run(RunConfig(scheduler_id))
+    assert run.state == "created"
+    assert run.tick == 0
+    assert runtime.start_run(run.run_id).state == "running"
+    result = runtime.advance_run(run.run_id, 2)
+    assert result.requested_target_tick == 2
+    assert result.resulting_tick == 2
+    assert result.outcome == "quiescent"
+    stopped = runtime.stop_run(run.run_id)
+    assert stopped.state == "stopped"
+    assert stopped.tick == 2
+
+
+@pytest.mark.parametrize("scheduler_id", SUPPORTED_SCHEDULER_IDS)
+def test_all_five_adapters_support_idempotent_close_and_reject_reuse(scheduler_id):
+    registry = make_registry()
+    backend_config = RunConfig(scheduler_id)
+    _, backend = registry.create_backend(backend_config)
+    backend.initialize(None)
+    backend.close()
+    backend.close()
+    with pytest.raises(RuntimeError, match="closed"):
+        backend.initialize(None)
