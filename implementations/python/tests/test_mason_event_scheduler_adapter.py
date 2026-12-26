@@ -7,12 +7,12 @@ import pytest
 from callback_registry import CallbackRegistry
 from checkpointing import StateCodecRegistry
 from event_scheduler import EventScheduler
-from portable_mason_scheduler import PortableMasonEventScheduler
 from mason_event_scheduler_adapter import (
     MasonEventSchedulerBackend,
     build_mason_event_registration,
     build_mason_scheduler_registry,
 )
+from portable_mason_scheduler import PortableMasonEventScheduler
 from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
 
 
