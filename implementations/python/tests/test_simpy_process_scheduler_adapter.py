@@ -98,7 +98,9 @@ def test_explicit_selection_works_when_another_scheduler_is_default():
     registry = SchedulerRegistry(default_scheduler_id="fixed_step")
     registry.register(build_simpy_process_registration(provider))
     runtime = SchedulerRuntime(registry)
-    run = runtime.create_run(RunConfig(scheduler_id="simpy_process"), initial_state=state)
+    run = runtime.create_run(
+        RunConfig(scheduler_id="simpy_process"), initial_state=state
+    )
     runtime.start_run(run.run_id)
     runtime.advance_run(run.run_id, 4)
     assert run.scheduler_id == "simpy_process"
