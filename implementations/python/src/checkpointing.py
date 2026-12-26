@@ -9,7 +9,7 @@ import hashlib
 import json
 import os
 import tempfile
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -179,9 +179,9 @@ class AtomicCheckpointStore:
 class StateCodecRegistry:
     """Resolve explicit codecs by stable component identifier."""
 
-    def __init__(self, codecs: object = ()) -> None:
+    def __init__(self, codecs: Iterable[StateCodec] = ()) -> None:
         self._codecs: dict[str, StateCodec] = {}
-        for codec in codecs:  # type: ignore[union-attr]
+        for codec in codecs:
             self.register(codec)
 
     def register(self, codec: StateCodec) -> None:
