@@ -514,3 +514,17 @@ def canonical_config_json(config: V3RunConfig) -> str:
         separators=(",", ":"),
         sort_keys=True,
     )
+
+
+
+def build_scheduler_run_config(config: V3RunConfig):
+    """Translate validated V3 runtime settings into the scheduler runtime API."""
+    from scheduler_runtime import RunConfig
+
+    if not isinstance(config, V3RunConfig):
+        raise TypeError("config must be a V3RunConfig")
+    return RunConfig(
+        scheduler_id=config.runtime.scheduler_id,
+        rng_seed=config.runtime.rng_seed,
+        rng_seed_source=config.runtime.rng_seed_source,
+    )
