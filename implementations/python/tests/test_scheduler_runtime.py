@@ -4,6 +4,7 @@ from threading import Event, Thread
 
 import pytest
 
+from checkpointing import StateCodecRegistry
 from scheduler_runtime import (
     RunConfig,
     RuntimeErrorCode,
@@ -445,3 +446,92 @@ def test_run_manifest_fingerprint_includes_canonical_source_config_identity():
     assert manifest.config_fingerprint
     assert manifest.config_fingerprint != fingerprint
     assert fingerprint in manifest.to_json()
+
+
+
+class CounterCodec:
+    component_id = "counter"
+    schema_version = "counter-v1"
+
+    def encode(self, state):
+        return {"value": state["value"]}
+
+    def decode(self, payload):
+        return {"value": payload["value"]}
+
+
+class CheckpointBackend(FakeBackend):
+    def export_state(self):
+        return {
+            "schema_version": "fake-state-v1",
+            "tick": self.tick,
+        }
+
+
+def checkpoint_registration(backend):
+    return SchedulerRegistration(
+        scheduler_id="checkpoint",
+        factory=lambda config: backend,
+        description="checkpoint test backend",
+        supports_state_export=True,
+        supports_state_import=True,
+    )
+
+
+def test_runtime_captures_explicit_model_scheduler_and_rng_state():
+    backend = CheckpointBackend()
+    runtime = make_runtime(checkpoint_registration(backend))
+    created = runtime.create_run(RunConfig(scheduler_id="checkpoint", rng_seed=987))
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 5)
+    run_context = runtime._record(created.run_id).context
+    run_context.rng.stream("resources", 2).next_uint64()
+
+    checkpoint = runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 41}},
+    )
+
+    assert checkpoint.run_id == created.run_id
+    assert checkpoint.scheduler_id == "checkpoint"
+    assert checkpoint.tick == 5
+    assert checkpoint.model_state["counter"]["payload"] == {"value": 41}
+    assert checkpoint.scheduler_state == {
+        "schema_version": "fake-state-v1",
+        "tick": 5,
+    }
+    assert '"root_seed":"987"' in checkpoint.run_manifest
+    assert '"streams":[' in checkpoint.rng_snapshot
+
+
+def test_runtime_refuses_checkpoint_when_scheduler_does_not_advertise_export():
+    backend = FakeBackend()
+    runtime = make_runtime(registration(factory=lambda config: backend))
+    created = runtime.create_run(RunConfig(rng_seed=987))
+    runtime.start_run(created.run_id)
+
+    with pytest.raises(RuntimeLifecycleError) as err:
+        runtime.checkpoint_run(
+            created.run_id,
+            state_codecs=StateCodecRegistry([CounterCodec()]),
+            model_components={"counter": {"value": 41}},
+        )
+
+    assert err.value.code == RuntimeErrorCode.ADAPTER_CONTRACT
+
+
+def test_runtime_refuses_checkpoint_when_model_codec_set_is_incomplete():
+    backend = CheckpointBackend()
+    runtime = make_runtime(checkpoint_registration(backend))
+    created = runtime.create_run(RunConfig(scheduler_id="checkpoint", rng_seed=987))
+    runtime.start_run(created.run_id)
+
+    with pytest.raises(RuntimeLifecycleError) as err:
+        runtime.checkpoint_run(
+            created.run_id,
+            state_codecs=StateCodecRegistry([CounterCodec()]),
+            model_components={},
+        )
+
+    assert err.value.code == RuntimeErrorCode.ADAPTER_CONTRACT
