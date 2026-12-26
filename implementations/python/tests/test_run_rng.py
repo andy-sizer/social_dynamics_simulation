@@ -259,7 +259,6 @@ def test_philox_rejects_invalid_word_widths():
         philox4x64_10((0, 0, 0), (0, 0))
 
 
-
 @hypothesis.given(
     seed=hypothesis.strategies.integers(min_value=0, max_value=(1 << 128) - 1),
     prefix_count=hypothesis.strategies.integers(min_value=0, max_value=40),
@@ -299,7 +298,6 @@ def test_property_stream_identity_is_repeatable_for_all_valid_paths(seed, indice
     assert [first.next_uint64() for _ in range(8)] == [
         second.next_uint64() for _ in range(8)
     ]
-
 
 
 @pytest.mark.parametrize("seed_text", ["00", "01", "١", "+1", "-1"])
