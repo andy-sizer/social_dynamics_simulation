@@ -441,3 +441,8 @@ The first pure-Python implementation slice is present in `implementations/python
 ### RNG-01 verification checkpoint — 26 December 2026
 
 Latest RNG implementation/test head: `1371c87239ff6c7ca2769cbc09b97eadcb973e05`. Ruff run `51949611746` passed. Python CI run `51949611773` was still in progress at this checkpoint. The preceding head `d645911bbf7ff80a2084e0b6d32326edc13fe157` passed Python CI run `51949476021` with 814 tests, compileall and 100.00% line/branch coverage for the configured V2 targets only. The latest pending run includes an additional duplicate-JSON-key rejection test. Do not claim the latest head verified until that run concludes.
+
+
+### RNG-01 first-slice verification — 26 December 2026
+
+The implementation/test commit `1371c87239ff6c7ca2769cbc09b97eadcb973e05` passed Python CI run `51949611773` (815 tests, compileall, artifact upload) and Python Code Quality run `51949611746` (Ruff lint/format). Workflow coverage was 100.00% line/branch for configured V2 targets only; this is not RNG-module coverage. The latest branch head after documentation-only commits is `ed83fe0d38da626a2f3eb3ae7a9a35f604498d78`; no source/test changed after the verified code commit. Runtime/model injection and run-manifest integration remain outstanding.
