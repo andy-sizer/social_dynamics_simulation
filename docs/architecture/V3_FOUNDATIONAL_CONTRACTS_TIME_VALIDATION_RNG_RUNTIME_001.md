@@ -28,6 +28,8 @@ This is a contract proposal only. It does not authorize source changes, alter V2
 A contract may be approved independently only where its dependencies are explicitly accepted. Implementation should follow this order; no implementation should infer a missing policy from current prototype behaviour.
 
 ## Decision record — 26 December 2026
+- **TIME-D1 — APPROVED:** integer ticks are the initial public V3 model-time domain. Public V3 time values are exact non-negative integers; booleans and floats are rejected. Fractional/sub-tick time, if later required, needs a separately versioned representation and must not be introduced through implicit float widening.
+
 
 - **TIME-D3 — APPROVED:** exclusive-horizon advancement. Advancing to target tick `T` processes scheduled work strictly earlier than `T`; work scheduled exactly at `T` remains pending for the next advancement. This approval applies to the proposed shared V3 scheduler contract and its conformance tests.
 - **TIME-D1 — Pending:** integer tick as the initial V3 public time domain.
