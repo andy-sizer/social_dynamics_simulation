@@ -127,6 +127,14 @@ class SchedulerTransferEnvelope:
             raise SchedulerTransferError(
                 "run history identity does not match transfer run_id"
             )
+        if run_history.active_scheduler != self.target_scheduler_id:
+            raise SchedulerTransferError(
+                "run history active scheduler does not match transfer target"
+            )
+        if run_history.records and run_history.records[-1].tick > self.model_tick:
+            raise SchedulerTransferError(
+                "run history tick is later than transfer model tick"
+            )
         # Round-trip validates nested values and detaches mutable input.
         object.__setattr__(
             self, "model_state", json.loads(_canonical(self.model_state))
