@@ -125,7 +125,7 @@ def test_factory_rejects_unexpected_scheduler_id():
     registration = build_fixed_step_registration(provider)
 
     with pytest.raises(ValueError, match="unexpected scheduler id"):
-        registration.factory(RunConfig(scheduler_id="other"))
+        registration.factory(RunConfig(scheduler_id="other", rng_seed=1234))
 
 
 def test_registration_does_not_claim_state_transfer_support():
