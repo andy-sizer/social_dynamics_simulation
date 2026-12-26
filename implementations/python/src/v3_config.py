@@ -89,6 +89,11 @@ class V3RunConfig:
             raise TypeError("model must be a V3ModelConfig")
         if not isinstance(self.runtime, V3RuntimeConfig):
             raise TypeError("runtime must be a V3RuntimeConfig")
+        if (
+            self.runtime.rng_seed_source == "caller"
+            and self.runtime.rng_seed is None
+        ):
+            raise ValueError("caller RNG policy requires an explicit V3 root seed")
 
 
 @dataclass(frozen=True, slots=True)
