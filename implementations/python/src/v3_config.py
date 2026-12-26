@@ -8,6 +8,8 @@ authorises concrete fields. Runtime settings are kept in a separate object.
 from __future__ import annotations
 
 import json
+import math
+from numbers import Real
 from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -104,6 +106,65 @@ class ValidationReport:
     def is_valid(self) -> bool:
         """Whether validation found no issues."""
         return not self.issues
+
+
+class V3ValueValidationError(ValueError):
+    """Fail-fast error for one V3 scalar boundary, with a stable issue."""
+
+    def __init__(self, issue: ValidationIssue) -> None:
+        self.issue = issue
+        super().__init__(f"{issue.code} at {issue.path}: {issue.message}")
+
+
+def require_v3_integer(
+    value: object,
+    *,
+    path: str,
+    minimum: int = 0,
+    maximum: int | None = None,
+) -> int:
+    """Validate an exact integer without bool or float coercion."""
+    if type(value) is not int:
+        raise V3ValueValidationError(
+            ValidationIssue("TYPE_INTEGER_REQUIRED", path, "value must be an exact integer")
+        )
+    if value < minimum:
+        raise V3ValueValidationError(
+            ValidationIssue("VALUE_BELOW_MINIMUM", path, f"value must be >= {minimum}")
+        )
+    if maximum is not None and value > maximum:
+        raise V3ValueValidationError(
+            ValidationIssue("VALUE_ABOVE_MAXIMUM", path, f"value must be <= {maximum}")
+        )
+    return value
+
+
+def require_v3_number(
+    value: object,
+    *,
+    path: str,
+    minimum: float | None = None,
+    maximum: float | None = None,
+) -> float:
+    """Validate a finite real number, rejecting bool and implicit string parsing."""
+    if isinstance(value, bool) or not isinstance(value, Real):
+        raise V3ValueValidationError(
+            ValidationIssue("TYPE_NUMBER_REQUIRED", path, "value must be a real number")
+        )
+    result = float(value)
+    if not math.isfinite(result):
+        raise V3ValueValidationError(
+            ValidationIssue("VALUE_NOT_FINITE", path, "value must be finite")
+        )
+    if minimum is not None and result < minimum:
+        raise V3ValueValidationError(
+            ValidationIssue("VALUE_BELOW_MINIMUM", path, f"value must be >= {minimum}")
+        )
+    if maximum is not None and result > maximum:
+        raise V3ValueValidationError(
+            ValidationIssue("VALUE_ABOVE_MAXIMUM", path, f"value must be <= {maximum}")
+        )
+    return result
 
 
 class V3ConfigValidationError(ValueError):
@@ -314,6 +375,49 @@ def parse_v3_config(raw: object) -> V3RunConfig:
         ),
         runtime=V3RuntimeConfig(scheduler_id=runtime.get("scheduler_id")),
     )
+
+
+def preflight_v3_runtime_config(
+    config: V3RunConfig, registry: object
+) -> ValidationReport:
+    """Check scheduler resolution without constructing or initialising a backend.
+
+    Capability checks are intentionally absent until runtime configuration
+    declares capability requirements. The current schema requests only a
+    scheduler identifier.
+    """
+    from scheduler_runtime import SchedulerRegistry
+
+    if not isinstance(config, V3RunConfig):
+        raise TypeError("config must be a V3RunConfig")
+    if not isinstance(registry, SchedulerRegistry):
+        raise TypeError("registry must be a SchedulerRegistry")
+
+    available = {item.scheduler_id for item in registry.available_schedulers()}
+    selected = config.runtime.scheduler_id
+    if selected is None:
+        selected = registry.default_scheduler_id
+        if selected is None:
+            return ValidationReport(
+                (
+                    ValidationIssue(
+                        "RUNTIME_SCHEDULER_UNRESOLVED",
+                        "runtime.scheduler_id",
+                        "no scheduler was selected and the registry has no default",
+                    ),
+                )
+            )
+    if selected not in available:
+        return ValidationReport(
+            (
+                ValidationIssue(
+                    "RUNTIME_SCHEDULER_UNKNOWN",
+                    "runtime.scheduler_id",
+                    f"scheduler is not registered: {selected}",
+                ),
+            )
+        )
+    return ValidationReport(())
 
 
 def canonical_config_json(config: V3RunConfig) -> str:
