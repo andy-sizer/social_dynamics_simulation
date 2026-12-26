@@ -43,7 +43,9 @@ class PortableMasonEventScheduler(EventScheduler):
         start_time: int | None = None,
         priority: int = 0,
     ) -> EventHandle:
-        raise TypeError("portable MASON scheduling requires schedule_registered_every()")
+        raise TypeError(
+            "portable MASON scheduling requires schedule_registered_every()"
+        )
 
     def schedule_registered_at(
         self,
