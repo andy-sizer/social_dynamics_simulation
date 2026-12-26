@@ -5,6 +5,7 @@ import math
 from dataclasses import FrozenInstanceError
 
 import pytest
+from hypothesis import given, strategies as st
 
 from v3_config import (
     V3_CONFIG_SCHEMA_VERSION,
@@ -444,3 +445,13 @@ def test_versioned_json_fixtures_define_canonical_round_trip_and_rejection():
     assert [(issue.code, issue.path) for issue in unsupported.issues] == [
         ("SCHEMA_VERSION_UNSUPPORTED", "schema_version")
     ]
+
+
+@given(st.integers(min_value=0, max_value=10**9))
+def test_v3_integer_validator_property_accepts_exact_non_negative_integers(value):
+    assert require_v3_integer(value, path="count") == value
+
+
+@given(st.floats(allow_nan=False, allow_infinity=False, width=64))
+def test_v3_number_validator_property_accepts_finite_real_values(value):
+    assert require_v3_number(value, path="measurement") == value
