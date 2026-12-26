@@ -42,14 +42,14 @@ def test_irregular_events_interleave_with_regular_process_activations():
     scheduler = HybridABM(step_size=1)
     trace = []
     scheduler.register(RecordingProcess("regular", 0, trace))
-    scheduler.schedule_at(0.5, lambda handle, time: trace.append(("event", time)))
+    scheduler.schedule_at(1, lambda handle, time: trace.append(("event", time)))
     scheduler.schedule_at(1, lambda handle, time: trace.append(("at-one", time)))
 
     scheduler.run_until(1)
 
     assert trace == [
         ("regular", 0, 0),
-        ("event", 0.5),
+        ("event", 1),
         ("at-one", 1),
         ("regular", 1, 1),
     ]
@@ -86,13 +86,13 @@ def test_process_registration_closes_after_run_starts():
 def test_invalid_step_size_is_rejected():
     with pytest.raises(ValueError, match="greater than zero"):
         HybridABM(step_size=0)
-    with pytest.raises(ValueError, match="finite number"):
+    with pytest.raises(ValueError, match="non-negative integer tick"):
         HybridABM(step_size=float("inf"))
 
 
 def test_invalid_event_time_and_priority_are_rejected():
     scheduler = HybridABM()
-    with pytest.raises(ValueError, match="finite number"):
+    with pytest.raises(ValueError, match="non-negative integer tick"):
         scheduler.schedule_at(float("nan"), lambda h, t: None)
     with pytest.raises(ValueError, match="priority must be an integer"):
         scheduler.schedule_at(1, lambda h, t: None, priority=True)

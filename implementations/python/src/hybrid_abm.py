@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import heapq
-import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Protocol, TypeAlias
 
-Time: TypeAlias = int | float
+Time: TypeAlias = int
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,6 +141,14 @@ class HybridABM:
         )
 
     def run_until(self, until_time: Time) -> int:
+        """Execute work at or before the horizon (legacy inclusive operation)."""
+        return self._run(until_time, inclusive=True)
+
+    def run_before(self, horizon: int) -> int:
+        """Execute work strictly before horizon; leave horizon work pending."""
+        return self._run(horizon, inclusive=False)
+
+    def _run(self, until_time: Time, *, inclusive: bool) -> int:
         self._validate_time(until_time, "run horizon")
         if until_time < self._now:
             raise ValueError("run horizon cannot be earlier than current time")
@@ -161,7 +168,11 @@ class HybridABM:
                     self._processes, key=lambda item: (item[0], item[1])
                 ):
                     self._push(self._now, stage, "process", process_id, 0)
-            while self._queue and self._queue[0][0] <= until_time:
+            while self._queue and (
+                self._queue[0][0] <= until_time
+                if inclusive
+                else self._queue[0][0] < until_time
+            ):
                 time, _, _, kind, item_id, generation = heapq.heappop(self._queue)
                 self._now = time
                 try:
@@ -235,7 +246,5 @@ class HybridABM:
 
     @staticmethod
     def _validate_time(value: Time, label: str) -> None:
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError(f"{label} must be a finite number")
-        if isinstance(value, float) and not math.isfinite(value):
-            raise ValueError(f"{label} must be a finite number")
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ValueError(f"{label} must be a non-negative integer tick")

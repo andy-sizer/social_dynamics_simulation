@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from event_scheduler import EventScheduler
+from model_time import validate_tick
 from scheduler_runtime import RunConfig, SchedulerRegistration, SchedulerRegistry
 
 EventProvider = Callable[[object, EventScheduler], None]
@@ -32,14 +33,15 @@ class MasonEventSchedulerBackend:
         self._event_provider(simulation_state, scheduler)
         self._scheduler = scheduler
 
-    def advance_to(self, horizon: int | float) -> None:
-        """Advance to an absolute inclusive model-time horizon."""
+    def advance_to(self, horizon: int) -> None:
+        """Advance to an absolute exclusive integer-tick horizon."""
         if self._scheduler is None:
             raise RuntimeError("backend must be initialized before advancing")
-        self._scheduler.run_until(horizon)
+        horizon = validate_tick(horizon, "MASON horizon")
+        self._scheduler.run_before(horizon)
 
     @property
-    def current_time(self) -> int | float:
+    def current_time(self) -> int:
         """Return the native scheduler's current model time."""
         if self._scheduler is None:
             raise RuntimeError("backend has not been initialized")
@@ -70,6 +72,9 @@ def build_mason_event_registration(
                 "event_rescheduling",
                 "recurring_events",
                 "sparse_time_advance",
+                "integer_model_time",
+                "exclusive_horizon",
+                "half_open_intervals",
             }
         ),
         supports_state_export=False,

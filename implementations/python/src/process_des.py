@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import heapq
-import math
 from collections.abc import Generator
 from dataclasses import dataclass
 from typing import Any, TypeAlias
 
-Time: TypeAlias = int | float
+Time: TypeAlias = int
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,6 +114,14 @@ class Environment:
         return process
 
     def run(self, until: Time | None = None) -> int:
+        """Run through the inclusive horizon (legacy native operation)."""
+        return self._run(until, inclusive=True)
+
+    def run_before(self, horizon: int) -> int:
+        """Run strictly before horizon; work at horizon remains pending."""
+        return self._run(horizon, inclusive=False)
+
+    def _run(self, until: Time | None, *, inclusive: bool) -> int:
         if until is not None:
             self._validate_time(until, "run horizon")
             if until < self._now:
@@ -126,7 +133,14 @@ class Environment:
         self._running = True
         executed = 0
         try:
-            while self._queue and (until is None or self._queue[0][0] <= until):
+            while self._queue and (
+                until is None
+                or (
+                    self._queue[0][0] <= until
+                    if inclusive
+                    else self._queue[0][0] < until
+                )
+            ):
                 time, _, process_id, value = heapq.heappop(self._queue)
                 process = self._processes[process_id]
                 if not process._alive:
@@ -184,7 +198,5 @@ class Environment:
 
     @staticmethod
     def _validate_time(value: Time, label: str) -> None:
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError(f"{label} must be a finite number")
-        if isinstance(value, float) and not math.isfinite(value):
-            raise ValueError(f"{label} must be a finite number")
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ValueError(f"{label} must be a non-negative integer tick")

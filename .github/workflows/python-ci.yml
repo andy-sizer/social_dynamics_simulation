@@ -2,12 +2,12 @@ name: Python CI
 
 on:
   push:
-    branches: ["main", "bootstrap/**", "development/**", "v2/**", "v3/**", "v3.0.1", "v3.0.2", "v3.0.1/**", "v3.0.1-*", "v3.0.2-simpy-runtime-adapter", "work/**"]
+    branches: ["main", "bootstrap/**", "development/**", "v2/**", "v3/**", "v3.0.1", "v3.0.2", "v3.0.1/**", "v3.0.1-*", "v3.0.2-simpy-runtime-adapter", "work/**", "v3.*"]
     paths:
       - "implementations/python/**"
       - ".github/workflows/python-ci.yml"
   pull_request:
-    branches: ["main", "v3.0.1", "v3.0.2", "v3/**", "work/**"]
+    branches: ["main", "v3.0.1", "v3.0.2", "v3/**", "work/**", "v3.*"]
     paths:
       - "implementations/python/**"
       - ".github/workflows/python-ci.yml"

@@ -1,8 +1,14 @@
 name: V3 Affiliation Scenario CI
 
 on:
+  push:
+    branches: ["main", "v3.*", "v3/**"]
+    paths:
+      - "implementations/python/src/social_affiliation_scenarios.py"
+      - "implementations/python/tests/test_social_affiliation_scenarios.py"
+      - ".github/workflows/v3-affiliation-scenario-ci.yml"
   pull_request:
-    branches: ["main"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/social_affiliation_scenarios.py"
       - "implementations/python/tests/test_social_affiliation_scenarios.py"

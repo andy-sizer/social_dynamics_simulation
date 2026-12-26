@@ -4,7 +4,9 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - "v3.0.2-scheduler-s10-s14-ci-refresh"
+      - "main"
+      - "v3.*"
+      - "v3/**"
     paths:
       - ".github/workflows/v3-runner-startup-diagnostic.yml"
 

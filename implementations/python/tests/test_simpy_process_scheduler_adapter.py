@@ -29,14 +29,16 @@ def provider(state: CounterState, environment: Environment) -> None:
     environment.process(worker())
 
 
-def test_adapter_advances_to_absolute_inclusive_horizon():
+def test_adapter_advances_to_absolute_exclusive_horizon():
     state = CounterState([])
     backend = SimPyProcessSchedulerBackend(provider)
     backend.initialize(state)
     backend.advance_to(2)
-    assert state.values == [("start", 0), ("after-2", 2)]
+    assert state.values == [("start", 0)]
     assert backend.current_time == 2
     backend.advance_to(3)
+    assert state.values == [("start", 0), ("after-2", 2)]
+    backend.advance_to(4)
     assert state.values == [("start", 0), ("after-2", 2), ("after-3", 3)]
 
 
@@ -69,6 +71,8 @@ def test_process_provider_receives_authoritative_state_and_environment():
     backend = SimPyProcessSchedulerBackend(process_provider)
     backend.initialize(state)
     backend.advance_to(1)
+    assert state.values == []
+    backend.advance_to(2)
     assert seen[0][0] is state
     assert isinstance(seen[0][1], Environment)
     assert state.values == [("signal", 1)]
@@ -80,6 +84,8 @@ def test_registration_builds_backend_for_runtime_registry():
     registry.register(build_simpy_process_registration(provider), make_default=True)
     run = SchedulerRuntime(registry).create_run(initial_state=state)
     run.scheduler.advance_to(3)
+    assert state.values == [("start", 0), ("after-2", 2)]
+    run.scheduler.advance_to(4)
     assert run.scheduler_id == "simpy_process"
     assert run.config.scheduler_id == "simpy_process"
     assert state.values == [("start", 0), ("after-2", 2), ("after-3", 3)]
@@ -93,7 +99,7 @@ def test_explicit_selection_works_when_another_scheduler_is_default():
     run = SchedulerRuntime(registry).create_run(
         RunConfig(scheduler_id="simpy_process"), initial_state=state
     )
-    run.scheduler.advance_to(3)
+    run.scheduler.advance_to(4)
     assert run.scheduler_id == "simpy_process"
     assert state.values[-1] == ("after-3", 3)
 
@@ -105,11 +111,11 @@ def test_each_run_gets_an_independent_process_environment():
     runtime = SchedulerRuntime(registry)
     first = runtime.create_run(initial_state=states[0])
     second = runtime.create_run(initial_state=states[1])
-    first.scheduler.advance_to(2)
-    second.scheduler.advance_to(3)
+    first.scheduler.advance_to(3)
+    second.scheduler.advance_to(4)
     assert first.scheduler is not second.scheduler
-    assert first.scheduler.current_time == 2
-    assert second.scheduler.current_time == 3
+    assert first.scheduler.current_time == 3
+    assert second.scheduler.current_time == 4
     assert states[0].values == [("start", 0), ("after-2", 2)]
     assert states[1].values == [("start", 0), ("after-2", 2), ("after-3", 3)]
 

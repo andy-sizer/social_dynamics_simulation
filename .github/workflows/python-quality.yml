@@ -2,7 +2,7 @@ name: Python Code Quality
 
 on:
   push:
-    branches: ["main", "v3.0.1", "v3.0.1-*", "v3.0.1/**", "v3.0.2", "v3.0.2-simpy-runtime-adapter"]
+    branches: ["main", "v3.0.1", "v3.0.1-*", "v3.0.1/**", "v3.0.2", "v3.0.2-simpy-runtime-adapter", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/**"
       - "implementations/python/tests/**"
@@ -10,7 +10,7 @@ on:
       - "pyproject.toml"
       - ".github/workflows/python-quality.yml"
   pull_request:
-    branches: ["main", "v3.0.1", "v3.0.2"]
+    branches: ["main", "v3.0.1", "v3.0.2", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/**"
       - "implementations/python/tests/**"
@@ -78,6 +78,21 @@ jobs:
             "implementations/python/src/simpy_process_scheduler_adapter.py"
             "implementations/python/tests/test_process_des.py"
             "implementations/python/tests/test_simpy_process_scheduler_adapter.py"
+            "implementations/python/src/model_time.py"
+            "implementations/python/tests/test_time_contract.py"
+            "implementations/python/src/fixed_step_abm.py"
+            "implementations/python/src/hybrid_abm.py"
+            "implementations/python/tests/test_hybrid_abm.py"
+            "implementations/python/src/engine_hybrid.py"
+            "implementations/python/src/engine_hybrid_scheduler_adapter.py"
+            "implementations/python/src/mesa_hybrid_scheduler_adapter.py"
+            "implementations/python/tests/test_engine_hybrid.py"
+            "implementations/python/tests/test_engine_hybrid_scheduler_adapter.py"
+            "implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py"
+            "implementations/python/src/collective_action_h0.py"
+            "implementations/python/src/v3_config.py"
+            "implementations/python/tests/test_v3_config.py"
+            "implementations/python/tests/test_collective_action_h0.py"
           )
           ruff check "${python_files[@]}"
       - name: Check formatting of changed V3 Python files

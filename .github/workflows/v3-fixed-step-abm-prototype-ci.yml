@@ -2,13 +2,13 @@ name: V3 Fixed-Step ABM Prototype CI
 
 on:
   pull_request:
-    branches: ["v3.0.1", "v3.0.2", "main"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/fixed_step_abm.py"
       - "implementations/python/tests/test_fixed_step_abm.py"
       - ".github/workflows/v3-fixed-step-abm-prototype-ci.yml"
   push:
-    branches: ["v3.0.2-fixed-step-abm-prototype"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/fixed_step_abm.py"
       - "implementations/python/tests/test_fixed_step_abm.py"

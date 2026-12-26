@@ -226,22 +226,20 @@ def test_contribution_rejects_unknown_commitment_reference():
 
 
 @given(st.integers(min_value=0, max_value=10_000))
-def test_property_episode_terminal_boundary_is_valid_for_outcome_and_event(tick_offset):
+def test_property_episode_end_boundary_is_excluded_from_point_records(tick_offset):
     data = scenario()
-    episode = replace(data.episodes[0], end_tick=10 + tick_offset)
-    terminal = episode.end_tick
+    terminal = 9 + tick_offset
+    episode = replace(data.episodes[0], end_tick=terminal)
     event = replace(data.coordination_events[0], tick=terminal)
     outcome = replace(data.outcomes[0], tick=terminal)
     distribution = replace(data.distributions[0], tick=terminal)
-    validate_scenario(
-        replace(
-            data,
-            episodes=(episode, data.episodes[1]),
-            coordination_events=(event,),
-            outcomes=(outcome,),
-            distributions=(distribution,),
-        )
-    )
+    base = replace(data, episodes=(episode, data.episodes[1]))
+    with pytest.raises(ValueError, match="outside episode"):
+        validate_scenario(replace(base, coordination_events=(event,)))
+    with pytest.raises(ValueError, match="outside episode"):
+        validate_scenario(replace(base, outcomes=(outcome,)))
+    with pytest.raises(ValueError, match="outside episode"):
+        validate_scenario(replace(base, distributions=(distribution,)))
 
 
 @given(st.integers(min_value=0, max_value=10_000))

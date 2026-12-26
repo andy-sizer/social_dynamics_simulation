@@ -1,0 +1,410 @@
+# V3 API and Architecture Review Programme — Contract Readiness Register
+
+**Status:** Active review programme; assessments are provisional until owner approval  
+**Review branch:** `v3.0.3-api-contract-review`  
+**Integration branch:** `v3.0.3`  
+**Baseline:** V3.0.2 released; V3.0.3 integration baseline at `4203fe205a015481a2dbde89ed86df55aa3ba27f`  
+**Date:** 25 December 2026
+
+## 1. Purpose
+
+This register defines the complete review scope needed to bring the V3 software architecture and public interfaces to the point where each has a reviewable API contract and an implementation task plan. It is not an approval of any proposed contract and does not authorise implementation.
+
+The review is broader than scheduler runtime control. It covers existing public Python modules, draft API contracts, scientific-domain boundaries, cross-cutting infrastructure, reproducibility, testing, and operational interfaces. Existing prototypes remain evidence to inspect, not automatic specifications.
+
+## 2. Contract-readiness status vocabulary
+
+- **Existing draft — review required:** a contract exists but has not passed cross-contract consistency and implementation-readiness review.
+- **Proposal required:** public behaviour exists or is intended, but no complete contract has been found.
+- **Conditional:** an interface can be specified, but a scientific or policy choice must be approved before implementation.
+- **Ready for owner decision:** a complete proposal will define signatures, schemas, invariants, validation, errors, state effects, ordering/concurrency and acceptance tests. “Ready” does not mean approved.
+- **Approved:** only after explicit project-owner approval is recorded.
+- **Implemented / verified:** only after code, tests and CI evidence are checked against the approved contract.
+
+No item in this register is marked approved merely because a draft or prototype exists.
+
+## 3. Existing API contract inventory
+
+| Area | Existing contract / implementation | Preliminary disposition |
+|---|---|---|
+| Group and party registry | `V3_GROUP_REGISTRY_API_CONTRACT_001.md`; `social_groups.py` | Existing draft — review lifecycle, identity, event atomicity, temporal ordering, concurrency and entity references |
+| Affiliation experiment | `V3_AFFILIATION_EXPERIMENT_API_CONTRACT_001.md`; `social_affiliation_experiments.py` | Existing experimental draft — keep H1 explicitly unvalidated; review evidence denominators, policy versioning and missingness |
+| Synthetic affiliation scenarios | `V3_SYNTHETIC_AFFILIATION_SCENARIO_API_CONTRACT_001.md`; `social_affiliation_scenarios.py` | Existing draft — review scenario schema, provenance, expected outcomes and separation from scientific inference |
+| Typed interaction evidence | `V3_INTERACTION_EVIDENCE_API_CONTRACT_001.md`; `social_interaction_evidence.py` | Existing draft — review directedness, completeness semantics, event identity, duplicate policy and time-window coverage |
+| Observation and measurement | `V3_OBSERVATION_MEASUREMENT_API_CONTRACT_001.md`; `social_observation_evidence.py` | Existing draft — review sampling effort, uncertainty bounds, comparability keys, missingness and conflict summaries |
+| Relationship episodes | `V3_RELATIONSHIP_EPISODE_API_CONTRACT_001.md`; `social_relationship_episodes.py` | Existing draft — review directed/undirected identity, overlapping episodes, temporal closure, provenance and event ordering |
+| Explicit-input collective action H0 | `V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md`; `collective_action_h0.py` | Existing draft — review field completeness, controlled vocabularies, interval/event boundaries, cross-record constraints and immutable construction |
+| Multi-individual group-party schedule | `V3_MULTI_INDIVIDUAL_GROUP_PARTY_SCHEDULE_API_CONTRACT_004.md` | Existing draft — review cross-entity schedule semantics and reconcile with group/party registry lifecycle |
+| Group registry API | `V3_GROUP_REGISTRY_API_CONTRACT_001.md` | Existing draft — reconcile with schedule, H0, relationship and event-ledger contracts |
+| Scheduler runtime | `V3_0_3_SCHEDULER_RUNTIME_CONTROL_API_REVIEW_001.md` plus implementation-gap review | Review in progress — contract proposal required for runtime ownership, lifecycle, execution, snapshots, checkpoints and switching |
+
+The API-contract folder README establishes that these documents govern public interfaces, behavioural contracts, validation, errors and conformance tests. The review must therefore reconcile contract prose with actual implementation and test behaviour; no contract is complete while its tests or neighbouring contracts contradict it.
+
+## 4. Additional public interfaces requiring contracts or explicit exclusion
+
+The following source modules and boundaries must be reviewed. An interface may be classified as internal/private, but that classification must be explicit and justified rather than accidental.
+
+### 4.1 Runtime and scheduler execution
+- `scheduler_runtime.py`: run creation, run advancement, lifecycle, immutable inspection, run listing, operation serialization, failure handling.
+- `scheduler_registry_factory.py`: supported scheduler catalogue, provider injection, default selection, registry construction and validation.
+- Five adapter modules: provider protocol, initialization, advance semantics, model-state ownership, cleanup, diagnostics and declared capabilities.
+- Native scheduler prototypes: common time/horizon semantics, event ordering, completion/quiescence, cancellation and failure behaviour.
+- `process_des.py`: process lifecycle, event ownership, external event triggering, deadlock/quiescence, failure and checkpoint limitations.
+- `scheduler_experiment.py` and `scheduler_adapters.py`: experimental harness API, scenario semantics, trace schema and separation from production runtime APIs.
+
+### 4.2 Social-domain ledgers and evidence
+- `social_groups.py`: group/party identity and membership lifecycle.
+- `social_affiliation_experiments.py` and `social_affiliation_scenarios.py`: opportunity/evidence/policy boundary and synthetic data generation.
+- `social_interaction_evidence.py`: directed typed events and observation windows.
+- `social_observation_evidence.py`: observer/method/protocol provenance, uncertain event time and report conflicts.
+- `social_relationship_episodes.py`: externally supplied relationship assertions and lifecycle.
+- `collective_action_h0.py`: explicit scenario ledger, with no endogenous behavioural mechanism.
+- `social_group_diagnostics.py`, `social_group_scenarios.py`, and `social_group_schedule_diagnostics.py`: diagnostics and scenario APIs, including read-only guarantees.
+
+### 4.3 Shared infrastructure and public tooling
+- `input_validation.py`: supported value domains, exception taxonomy, aggregation versus fail-fast, nested structures and schema evolution.
+- `registry_event_adapters.py`: event identity, schema version, producer sequence, provenance, event-type catalogue and deterministic adaptation.
+- Event catalogue and future event-log sink: distinguish local producer order from global chronology; define persistence, deduplication, replay and schema evolution before implementing a unified log.
+- Model/configuration boundary: preserve V2 frozen model semantics; specify V3 configuration separately rather than modifying V2 APIs.
+- RNG and reproducibility: seed ownership, named streams, deterministic scheduler tie-breaks, checkpoint state and cross-implementation conformance.
+- Checkpoint/restore: versioned data format, compatibility, integrity, provenance and recovery guarantees.
+- Diagnostics/observability: typed diagnostics, metrics, logs, traces, correlation IDs, error provenance and retention.
+- Experiment/benchmark interfaces: workload schema, seed blocks, output schemas, provenance, incomplete-run handling and statistical reporting.
+- CLI and user-facing run controls: config validation, scheduler selection, runtime switching, output destinations and exit/error contract.
+- Shared cross-language conformance fixtures: language-neutral input/output formats, numeric tolerances and reproducibility scope.
+
+## 5. Cross-contract design rules to apply everywhere
+
+1. **Identity:** distinguish entity IDs, episode IDs, event IDs, producer-local sequence IDs and run IDs. State each uniqueness scope and whether IDs are caller-supplied or generated.
+2. **Time:** define unit, integer/continuous domain, inclusivity, half-open intervals, same-time ordering, monotonicity and boundary-event rules. Do not assume every scheduler or social ledger has identical time semantics without evidence.
+3. **Missingness:** distinguish absent record, explicit negative, unknown, incomplete sampling and not applicable. Never turn missing evidence into a zero or a negative observation.
+4. **Directionality:** state whether pair identity is ordered, canonical undirected, or represented by separate directed observations. Do not lose actor/target direction in summary keys.
+5. **Provenance:** preserve source, observer, method, protocol, producer, version and transformation history where relevant.
+6. **Mutation:** state append-only versus mutable state, transaction atomicity, snapshot immutability and whether returned objects are detached.
+7. **Validation:** validate all public inputs before state mutation; reject booleans where integer/numeric values are intended; define cross-field and cross-record constraints.
+8. **Errors:** define exception/result types, stable error codes where useful, offending field/record context and atomicity after failure.
+9. **Determinism:** define stable ordering and reproducibility scope; avoid relying on dictionary insertion order or caller list order unless expressly part of the contract.
+10. **Concurrency:** specify thread/process ownership, operation serialization and safe external event ingress. A lock on a registry does not imply thread safety for the underlying ledger or scheduler.
+11. **Versioning:** version schemas and serialized artefacts; define forward/backward compatibility and unknown-field policy.
+12. **Scientific neutrality:** data structures must not quietly implement a scientific hypothesis. Explicit-input H0, evidence ledgers and experimental H1 remain distinct.
+13. **Scheduler neutrality:** all five scheduler alternatives remain supported. No benchmark winner, global ranking, or silent default change. Users select at run start and live switching remains a required capability, subject to safe pair-specific support.
+14. **Testing:** every public operation needs contract tests; stateful APIs need transition/property tests; integrations need cross-ledger tests; statistical claims need reproducible study protocols and uncertainty reporting.
+
+## 6. Initial high-priority review findings
+
+### 6.1 Scheduler runtime — high priority, review in progress
+
+The runtime currently exposes mutable `SimulationRun` objects and backend references; there is no runtime-owned `advance_run` operation; per-run operation serialization is absent; configuration freezing is shallow; backend cleanup on partial initialization is unspecified; and scheduler-neutral horizon semantics are not defined. These are recorded in `V3_0_3_SCHEDULER_RUNTIME_CONTROL_IMPLEMENTATION_GAP_REVIEW_001.md`.
+
+### 6.2 Registry/event chronology — high priority
+
+The group and relationship registries maintain their own append-only event sequences and reject local time regression. The event adapter preserves producer-local sequence and stamps run/stream identity, but explicitly does not establish chronology between producer streams. A global event log must not sort solely by tick or concatenate producer streams and pretend that this yields causal order. A global ordering policy needs a model-level causal/phase/priority contract, or the event log must preserve only partial order and producer-local order.
+
+### 6.3 Evidence ledgers — high priority
+
+Interaction windows, affiliation opportunities, observation reports and relationship episodes represent different evidence constructs. Their denominators, completeness, directionality, uncertainty and missingness must not be collapsed into a generic “social tie” API. Cross-ledger integration should use explicit typed references and transformations, with no implicit inference.
+
+### 6.4 H0 collective action — high priority
+
+H0 is a data-preservation and descriptive-summary layer. It must not infer interests, participation, coordination, contribution fulfilment, group formation or outcome causation. Its schema and temporal conventions need reconciliation with the group registry and event catalogue before implementation promotion.
+
+### 6.5 Configuration and validation — high priority
+
+The V3 shared validator and the V2 model's strict Config validator serve different versioned model boundaries. The review must specify whether V3 run configuration composes a V2 model configuration or defines a new model schema; it must not accidentally expand or mutate the frozen V2 public API.
+
+## 7. Required contract deliverables
+
+Each reviewed area must produce one of:
+- a complete API contract ready for owner approval;
+- a revised contract plus a short decision record for unresolved choices;
+- an explicit internal/private interface declaration;
+- a documented deferral with dependencies and acceptance criteria.
+
+A complete contract must include:
+1. status, module and scope;
+2. public types and field schemas;
+3. public operations and signatures;
+4. preconditions and validation;
+5. success results and deterministic ordering;
+6. state changes and atomicity;
+7. errors and failure recovery;
+8. time, identity, missingness and provenance semantics where applicable;
+9. concurrency and lifecycle semantics where applicable;
+10. invariants and property-based test obligations;
+11. integration and regression tests;
+12. versioning and compatibility;
+13. explicit exclusions and unresolved decisions.
+
+## 8. Proposed work packages and dependency order
+
+| Package | Deliverable | Depends on |
+|---|---|---|
+| WP-01 | Scheduler runtime API contract and lifecycle state machine | Runtime and adapter review |
+| WP-02 | Common scheduler adapter/provider contract and time semantics | WP-01; five adapter inspections |
+| WP-03 | Checkpoint/restore format and capability contract | Model-state ownership; RNG contract |
+| WP-04 | Safe live scheduler-switch protocol and 20 directed pair matrix | WP-02, WP-03, deterministic trace semantics |
+| WP-05 | Group/party registry contract reconciliation | Existing group and schedule contracts |
+| WP-06 | Unified evidence semantics and per-ledger contract revisions | Affiliation, interaction, observation, relationship contracts |
+| WP-07 | H0 collective-action contract finalisation | WP-05, WP-06, event/time semantics |
+| WP-08 | Event catalogue, producer adapter and log contract | Registry contracts; chronology policy |
+| WP-09 | Shared input/configuration validation contract | Model/version boundary and schema inventory |
+| WP-10 | Diagnostics, logging, tracing and run provenance contracts | WP-01, WP-08, WP-09 |
+| WP-11 | Experiment, benchmark and result-artifact contracts | WP-02, WP-09, reproducibility policy |
+| WP-12 | CLI and user-facing control contract | WP-01, WP-09, WP-10 |
+| WP-13 | Shared cross-language conformance contract | Scientific model specification and stable data schemas |
+
+The packages may be reviewed in parallel where dependencies allow, but implementation should not start for a package until its public contract and acceptance criteria are approved.
+
+## 9. Review exit criteria
+
+The review programme is ready for implementation planning when:
+- every public source module is classified as public API, internal implementation detail, or experimental-only;
+- every public API has an owner-reviewable contract;
+- all cross-contract conflicts are resolved or explicitly recorded as decisions;
+- scientific hypotheses are separated from data representation and infrastructure;
+- task dependencies, acceptance tests and CI requirements are identified;
+- no unresolved decision is hidden inside a source-code default.
+
+This register does not claim that the full review is complete. It establishes the inventory, common review rules, priority findings and work-package sequence.
+
+## 10. Explicit project constraints
+
+- V2.0.2 and other historical releases remain immutable; V2.0.4 and V2.0.7 release history is not rewritten by V3 work.
+- V3.0.2 is released and serves as the current scheduler-prototype baseline.
+- V3.0.3 is the integration branch; development/review branches are scoped and named by task.
+- All five scheduler prototypes remain supported alternatives; no winner is selected.
+- Runtime scheduler selection is available at run creation; live scheduler switching is a required architectural capability but is not claimed safe for any pair until proven.
+- Pull requests are opened only when review-ready; merge requires explicit owner approval.
+
+
+## Review progress update — 26 December 2026
+
+A further static implementation/API/CI review has been completed and recorded in:
+
+- `docs/architecture/V3_API_AND_ARCHITECTURE_REVIEW_SCHEDULER_VALIDATION_OPERATIONS_002.md`
+
+The review covers the runtime and all five scheduler adapters; time/horizon semantics; lifecycle, cleanup and immutable inspection; directed scheduler transfer and checkpoint proposals; V3 input validation; RNG ownership; event catalogue/service boundaries; H0 policy decisions; diagnostics/provenance; benchmark artefacts; CLI controls; cross-language conformance; and a static audit of all listed GitHub Actions workflow branch filters.
+
+**High-priority operational finding:** the inspected workflow branch filters generally target V3.0.1/V3.0.2 and do not match the active V3.0.3 integration or review branch. GitHub metadata also reports no branch protection or required status checks on main, v3.0.3 or the review branch. The detailed document defines a repair task set and retains the owner-controlled PR/merge policy; no protection-plan or paid-plan change is assumed.
+
+This is a static review only. No tests or workflows are claimed to have passed. No source code was changed. The review proposals are not approved implementation contracts until the owner decides the open items.
+
+The review programme remains open. Work packages are not marked complete merely because a proposal document exists.
+
+
+## Review programme closure — proposal-level review completed
+
+**Date:** 26 December 2026  
+**Status:** Review programme completed to API-contract/proposal level; owner approval and implementation remain outstanding.
+
+The following review outputs now exist:
+- `V3_API_IMPLEMENTATION_READINESS_AUDIT_001.md`
+- `V3_API_AND_ARCHITECTURE_REVIEW_SCHEDULER_VALIDATION_OPERATIONS_002.md`
+- `V3_CROSS_DOMAIN_API_REVIEW_EVIDENCE_REGISTRY_EVENTS_001.md`
+- `V3_API_CONTRACT_RECONCILIATION_AND_REMEDIATION_001.md`
+- `V3_SCHEDULER_RUNTIME_CONTROL_API_REVIEW_001.md`
+- `V3_SCHEDULER_RUNTIME_CONTROL_IMPLEMENTATION_GAP_REVIEW_001.md`
+
+All eight existing domain contract families have been reviewed to proposal level. The additional runtime, adapter, validation, RNG, checkpoint, event-service, diagnostics, benchmark, CI, CLI and cross-language areas have also been given proposed contracts, dependencies and task IDs. Public modules have been inventoried from the current Python source tree and corresponding tests/workflows have been inspected where available.
+
+**Closure means:** the identified review areas have a documented assessment, proposed remediation or explicit unresolved decision, and associated tasks. It does not mean all contracts are approved, all design decisions are settled, or implementation is ready as one package. The remaining owner decisions and task dependencies are recorded in the review documents. No source implementation changes are implied by this closure.
+
+### CI branch convention and V4 reminder
+
+V3 workflows now use generalised branch filters `v3.*` for dotted version branches (including versioned task/review branches) and retain `v3/**` for slash-style V3 branches. General Python CI and quality workflows include `v3.*` as well. This avoids editing branch filters for every V3 patch/minor branch.
+
+**At the V4 transition, update these filters to the agreed V4 equivalents (e.g. `v4.*` and `v4/**`), central CI documentation/policy, path filters and version-specific test/coverage matrices.** Keep V3 filters while V3 branches remain supported.
+
+### Remaining owner approval gates
+
+1. Shared time/interval and scheduler endpoint semantics.
+2. Runtime lifecycle, concurrency and failure cleanup.
+3. V3 config schema and structured validation — owner-approved and implementation completed; see the CFG/VAL decision packet for verification evidence and the explicit empty-scientific-schema limitation.
+4. RNG algorithm/stream derivation.
+5. Checkpoint fidelity levels and schema.
+6. Event service ordering, durability and idempotency.
+7. H0 statuses/intervals and validation aggregation.
+8. API-04 unknown-individual result semantics.
+9. API-05 observation-window directionality and codebook versioning.
+10. API-06 chronology/backfill and identity semantics.
+11. API-07 uncertainty-window and observer-comparability rules.
+12. CI dependency/coverage policy and workflow-trigger verification.
+13. CLI scope and language-neutral interchange/numeric policy.
+
+The review branch remains a review branch. Do not open a PR until implementation work is separately approved and the relevant tests/checks run successfully. The owner retains merge authority.
+
+
+### CI remediation execution result
+
+The generalised branch filters were committed on the review branch. GitHub Actions subsequently reported 17/17 triggered push workflows completed successfully, including the shared Python CI and quality workflows and the focused V3 workflows. The affiliation-scenario workflow was subsequently updated to run on V3 branch pushes as well as pull requests; push run 51916501747 completed successfully. One separately expected SimPy workflow filename could not be fetched and remains outside this verification. See the scheduler/operations review for the workflow-by-workflow result and limitations.
+
+
+## Foundational contract decision packet — 26 December 2026
+
+A consolidated owner-decision proposal has been added:
+
+- `docs/architecture/V3_FOUNDATIONAL_CONTRACTS_TIME_VALIDATION_RNG_RUNTIME_001.md`
+
+It specifies four dependency-ordered foundations: TIME-01 canonical integer ticks, half-open intervals and exclusive scheduler horizons; VAL-01/CFG-01 separate V3 validation/configuration while preserving V2; RNG-01 run-owned deterministic named streams with algorithm choice still open; and RUN-01 lifecycle, per-run operation serialization, immutable snapshots and cleanup/failure behaviour.
+
+**Readiness:** ready for owner decision, not approved. No source code has been changed and no implementation is authorised by this proposal. The owner decision IDs and unresolved alternatives are recorded in the contract packet. Implementation order is time, configuration/validation, RNG, common adapter contract, then runtime. Checkpoint/restore and live scheduler switching remain separately contracted work and are not implicitly approved.
+
+
+## Owner decision and follow-on audit — 26 December 2026
+
+- **TIME-D3 approved:** the common V3 adapter/runtime horizon is exclusive. Advancing to T processes scheduled work strictly before T and leaves work exactly at T pending.
+- The approval is recorded in `V3_FOUNDATIONAL_CONTRACTS_TIME_VALIDATION_RNG_RUNTIME_001.md`. TIME-D1, TIME-D2 and TIME-D4 remain pending; no other foundational contract decisions are implied.
+- Source-level inspection found current native inclusive semantics in the MASON, Mesa-style hybrid, engine-hybrid and custom process-DES prototypes; the fixed-step adapter's step-count mapping is already consistent with an exclusive boundary. All five require exact-boundary conformance coverage. The detailed gap and proposed TIME-T01 remediation are in `V3_SCHEDULER_EXCLUSIVE_HORIZON_CONFORMANCE_AUDIT_001.md`.
+- **Implementation status:** not started. This is a source-level review, not an execution test. Native inclusive methods should remain backward compatible while adapters are normalised through explicit exclusive operations; do not subtract an arbitrary epsilon.
+
+
+## Second time-domain decision — 26 December 2026
+
+- **TIME-D1 approved:** integer ticks are the initial public V3 model-time domain. Public V3 times and advancement targets are exact non-negative integers; bool and float inputs are rejected. Fractional/sub-tick model time requires a separately versioned representation.
+- The scheduler conformance audit now distinguishes internal numerical solver substeps from public model time. Internal substeps may remain an implementation detail only if they do not leak fractional model timestamps or schedule public events at fractional times; any genuine sub-tick model chronology requires a separate versioned decision.
+- **TIME-D2 and TIME-D4 remain pending.** The exclusive horizon (TIME-D3) and integer public time domain (TIME-D1) are approved; no other time or foundational policy is implied.
+
+
+## Third time-domain decision — 26 December 2026
+
+- **TIME-D2 approved:** all V3 time intervals use half-open boundaries `[start, end)`; start included, end excluded. A point event at tick `T` belongs to the interval starting at `T`, not the interval ending at `T`.
+- TIME-D1 (integer public ticks), TIME-D2 (half-open intervals), and TIME-D3 (exclusive advancement horizon) are now approved. TIME-D4 (public time value objects versus validated integer tick parameters) remains pending.
+- This approval is a contract decision, not implementation evidence. Scheduler native APIs and adapters still require conformance changes and exact-boundary tests as detailed in the scheduler audit.
+
+
+## Time-contract implementation progress — 26 December 2026
+
+Implementation of approved TIME-D1, TIME-D2 and TIME-D3 is recorded in [V3 Time Contract Implementation 001](../architecture/V3_TIME_CONTRACT_IMPLEMENTATION_001.md).
+
+- Shared integer tick validation is in place; all five runtime adapters expose integer `advance_to(T)` and use exclusive target semantics.
+- Event-capable native schedulers now provide `run_before(T)`; fixed-step advancement already executes the half-open tick range. Native inclusive methods remain legacy prototype operations and are not used by runtime adapters.
+- H0 point records at an episode's exclusive end are now rejected. Existing group, relationship and observation interval queries were checked against the half-open convention.
+- New boundary and validation tests were added; adapter and scheduler workload tests were updated. The scaling benchmark workload now uses integer ticks and exclusive horizons.
+- GitHub Actions Python CI passed on commit `b39baf1753137188b7d5dbc3f9e28fdbbe0f912b` (702 tests passed in that run). Python Code Quality passed on the final source/test commit `57cb69c20733aea1c470d780574edccc46f69cd8`. The common scheduler scenario harness also passed on that commit. Engine-hybrid and Mesa-hybrid focused workflows passed on subsequent source commits; H0 focused CI passed before the final endpoint correction, which is covered by the full passing Python suite.
+- This is implementation progress, not closure of TIME-D4, CFG/VAL, RNG or RUN decisions. No source implementation is approved beyond the three time decisions; no PR has been opened or merged.
+
+- **V3 Scheduler Comparative Benchmark CI:** passed on both ubuntu-latest and ubuntu-24.04; correctness/repeatability tests, repeated comparative benchmark, compilation and artifact upload passed. Stress-results report generation also passed on ubuntu-24.04. No scheduler winner is selected from these results; the benchmark remains a characterization exercise.
+
+
+## Fourth time-domain decision — 26 December 2026
+
+- **TIME-D4 approved by the project owner:** the initial public V3 API uses validated integer tick parameters with centralised validation. Public `ModelTime` and `TimeInterval` value-object classes are not included in the initial API.
+- Together with TIME-D1 (integer ticks), TIME-D2 (half-open intervals) and TIME-D3 (exclusive advancement), all four foundational time decisions are now approved.
+- The implementation already uses the approved integer representation through the shared `validate_tick` validator and integer scheduler/runtime signatures. No new source-code change was needed for TIME-D4; the foundational contract and implementation records have been reconciled to this decision.
+- This approval does not approve CFG/VAL, RNG, RUN, checkpoint/restore, or live scheduler-switching contracts. No PR has been opened and no merge has been performed.
+
+
+## CFG/VAL owner decision packet prepared — 26 December 2026
+
+A source-informed owner-decision package is now available:
+
+- `docs/architecture/V3_CONFIG_VALIDATION_OWNER_DECISION_PACKET_001.md`
+
+The packet records the source-level boundary between the frozen V2 `Config` / `validate_config` path and the current scheduler runtime `RunConfig`. It proposes a distinct versioned V3 schema and parser, separation of scientific model configuration from operational runtime configuration, deterministic aggregate validation reports, strict type/range handling, rejection of unknown fields by default, deep immutability, and side-effect-free validation.
+
+Six owner decisions are presented:
+- CFG-D1 — separate V3 schema and validation entry point; V2 unchanged.
+- CFG-D2 — reject unknown fields by default, with explicit extension namespace only.
+- CFG-D3 — separate model and runtime configuration.
+- CFG-D4 — independent native V3 model schema, with an explicit V2 adapter only where comparison requires it.
+- VAL-D1 — aggregate deterministic reports for whole configurations; fail-fast for single-value/single-operation boundaries.
+- VAL-D2 — strict types, no implicit coercion, detached inputs and deeply immutable parsed configuration.
+
+**Status at preparation:** ready for owner decision. **Subsequent owner decision (26 December 2026): all six CFG/VAL decisions approved and implementation authorised.** The decision packet and foundational contracts now record that approval. No source files or tests were changed as part of the approval-recording update; no PR was opened and no merge was performed. The README index includes the decision packet.
+
+
+## CFG/VAL owner approval recorded — 26 December 2026
+
+The project owner approved all six recommendations in CFG-D1 through CFG-D4 and VAL-D1 through VAL-D2. The decision packet and foundational contracts record the approval.
+
+**Implementation is authorised** within the approved scope: separate versioned V3 schema/parser, strict unknown-field policy, model/runtime separation, independent native V3 schema, deterministic aggregate whole-configuration validation, strict non-coercing types and deeply immutable parsed values. Frozen V2 validation and model behaviour must remain unchanged.
+
+The next work is implementation planning against the packet's task/acceptance matrix, followed by source changes and CI verification. No PR has been opened and no merge has been performed. RNG and RUN decisions remain pending.
+
+
+## CFG-T01 progress — 26 December 2026
+
+The first approved CFG/VAL implementation task has begun on `v3.0.3-api-contract-review`.
+
+- Added `implementations/python/src/v3_config.py` with separate versioned `V3RunConfig`, `V3ModelConfig` and `V3RuntimeConfig` records.
+- Added `implementations/python/tests/test_v3_config.py` for schema versions, model/runtime separation, fail-closed empty scientific parameter catalogue, optional scheduler selection and canonical JSON.
+- Added both files to the explicit Python Code Quality workflow allow-list.
+- Updated the CFG/VAL decision packet and foundational contract with the implementation boundary.
+
+The scientific parameter catalogue is intentionally empty pending the approved scientific specification. The initial runtime record contains only optional scheduler selection; RNG seed policy and other operational options remain deferred. The V2 validator and V2 source have not been modified.
+
+**Status:** CFG-T01 implemented and verified. Final-source Python CI passed with 708 tests, 100% line and branch coverage for the configured V2 coverage targets, and compileall passed. Python Code Quality (Ruff lint/format) also passed. CFG-T02 and VAL-T01 through VAL-T07 remain outstanding. No PR or merge.
+
+
+### CFG-T01 verification status
+
+CFG-T01 is now fully verified: final-source Python CI passed with 708 tests, 100% line and branch coverage for the configured V2 coverage targets, and compileall passed; Python Code Quality passed. Detailed evidence and commit references are in the CFG/VAL decision packet.
+
+
+## CFG-T02 / VAL-T01 progress — 26 December 2026
+
+Implemented on the review branch: strict V3 raw-configuration parsing, immutable aggregate validation report, structured parse exception, schema-version checks, deterministic unknown-field reporting and documented omission defaults. The focused test suite has been expanded. The scientific model parameter catalogue remains intentionally empty pending scientific approval.
+
+**Verification:** Python Code Quality has passed for the parser source commit; final Python CI and the subsequent test-file formatting/verification runs are still pending. Do not mark CFG-T02 / VAL-T01 closed until both workflows pass on the final source/test commit. No PR or merge.
+
+
+### CFG-T02 / VAL-T01 verification update
+
+CFG-T02 and VAL-T01 are now implemented and verified on the latest source/test commit. Python Code Quality and Python CI passed; Python CI reported 721 tests passed, 100% line and branch coverage for the configured V2 coverage targets, and compileall passed. The detailed commit and run evidence is recorded in the CFG/VAL decision packet.
+
+
+### CFG-T02 / VAL-T01 closed
+
+The V3 configuration parser and deterministic aggregate validation report are implemented and verified. Final Python CI: 721 tests passed; configured V2 line and branch coverage each 100%; compileall passed. Python Code Quality passed. The implementation remains on the development branch; no PR or merge has been performed.
+
+
+## VAL-T03 progress — 26 December 2026
+
+Added a test proving parsed configuration is detached from caller-owned input and its current model/runtime records are immutable. The model parameter mapping is currently empty by design; recursive handling for future nested scientific fields must be extended when those fields enter the approved schema. Latest test formatting correction has been committed; its Python CI and Code Quality runs are pending.
+
+
+## CFG/VAL implementation completion — 26 December 2026
+
+The owner-approved CFG-D1 through CFG-D4 and VAL-D1 through VAL-D2 implementation package has been completed on `v3.0.3-api-contract-review`.
+
+| Task | Status | Evidence |
+|---|---|---|
+| CFG-T01 | Implemented and verified | Versioned V3 model/runtime/run configuration records |
+| CFG-T02 | Implemented and verified | Strict parser, defaults and unknown-field rejection |
+| VAL-T01 | Implemented and verified | Stable issue codes/paths and deterministic aggregate report |
+| VAL-T02 | Implemented; tests added | Exact-integer and finite-real fail-fast validators, ranges, property-based tests |
+| VAL-T03 | Implemented and verified | Detached input and immutable parsed configuration tests |
+| VAL-T04 | Implemented; tests added | Pure scheduler registry preflight for all five supported IDs; no backend creation |
+| VAL-T05 | Implemented; tests added | V2 Config/validator regression; V2 source files unchanged |
+| CFG-T06 | Implemented; tests added | Versioned JSON fixtures and canonical round-trip/rejection tests |
+| VAL-T07 | Implemented; tests added | No run creation, RNG use, factory construction, registry mutation or output-directory side effects |
+
+**Scientific-schema limitation:** the native V3 scientific parameter catalogue remains intentionally empty because the approved scientific field specification has not yet supplied concrete parameters. Strict numeric scalar helpers are implemented and tested, but no model field or numeric default has been invented. Nested scientific-field validation must be extended alongside any future approved nested fields.
+
+The implementation record and exact scope/deferred boundaries are in `V3_CONFIG_VALIDATION_OWNER_DECISION_PACKET_001.md`. Final Python CI and Code Quality results are recorded in the verification follow-up. This completion does not approve RNG, runtime lifecycle, checkpoint/restore, live scheduler switching, CLI/interchange or cross-language contracts.
+
+The branch remains unmerged. PR preparation follows final CI verification; merge remains subject to explicit owner approval.
+
+
+### Final verification and PR readiness — 26 December 2026
+
+- **Python CI:** run `51916655951` passed on code/test commit `afaffd7020e307e9f573b2c9a7d5c11be027b9e0`; 743 tests passed, compileall passed, and configured V2 line/branch coverage was 100% / 100%.
+- **Python Code Quality:** run `51916655913` passed; Ruff lint and formatting checks succeeded.
+- **V3 Affiliation Scenario CI:** push run `51916501747` passed, including its focused 100% line/branch coverage and compile checks. The workflow now runs on matching V3 pushes and pull requests.
+- Earlier remediation evidence remains: 17/17 triggered push workflows passed; common scheduler scenario harness and comparative scheduler benchmark workflows passed. The separately expected SimPy workflow remains unverified.
+
+The CFG/VAL package is implementation-complete and verified within its approved scope. The current scientific parameter catalogue remains empty pending scientific field approval; no model parameters or defaults were invented. V2 source remains unchanged. The branch is ready for a review-ready PR to `v3.0.3`; merge remains reserved to the project owner.
+
+
+### PR #68 final integration status — 26 December 2026
+
+PR #68 is open from `v3.0.3-api-contract-review` into `v3.0.3`. At final head `f94eda798140b75cbf051504e20a7250915d589f`, all 16 PR-triggered workflows passed:
+
+- Python CI: run `51916975867`, 743 tests passed, compileall passed, configured V2 coverage targets 100% line and branch.
+- Python Code Quality: run `51916975937`, Ruff lint and formatting passed.
+- Comparative scheduler benchmark: run `51916975928`, both Ubuntu matrix jobs passed, including repeated comparative and scaling runs, RSS measurements and the ubuntu-24.04 medium stress report.
+- All scheduler prototype, common harness, affiliation, H0, evidence, relationship and registry-event workflows passed. Full run IDs are recorded in the CFG/VAL owner decision packet.
+
+The earlier PR-triggered formatting failures in `event_scheduler.py`, `fixed_step_scheduler_adapter.py` and `process_des.py` were corrected. The final MASON-style event scheduler contract workflow then passed.
+
+The PR is review-ready; it is **not merged**. No scheduler winner/default change is proposed. V2 remains untouched. The scientific V3 parameter catalogue and other deferred contracts remain as documented.

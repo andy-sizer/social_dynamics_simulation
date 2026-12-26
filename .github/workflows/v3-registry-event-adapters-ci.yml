@@ -2,7 +2,7 @@ name: V3 Registry Event Adapter CI
 
 on:
   pull_request:
-    branches: ["v3.0.1", "v3.0.2", "main"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/registry_event_adapters.py"
       - "implementations/python/src/social_groups.py"
@@ -10,7 +10,7 @@ on:
       - "implementations/python/tests/test_registry_event_adapters.py"
       - ".github/workflows/v3-registry-event-adapters-ci.yml"
   push:
-    branches: ["v3.0.2-scheduler-s10-s14-ci-refresh"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/registry_event_adapters.py"
       - "implementations/python/src/social_groups.py"
