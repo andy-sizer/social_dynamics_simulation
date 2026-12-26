@@ -6,8 +6,6 @@ from fixed_step_abm import FixedStepABM, StepContext
 
 
 @dataclass
-
-
 class RecordingProcess:
     name: str
     stage: int
@@ -59,8 +57,6 @@ def test_run_can_continue_without_resetting_global_tick():
 
 
 @pytest.mark.parametrize("steps", [-1, True, 1.5, "2", None])
-
-
 def test_invalid_step_counts_are_rejected(steps):
     with pytest.raises(ValueError, match="non-negative integer"):
         FixedStepABM().run(steps)
