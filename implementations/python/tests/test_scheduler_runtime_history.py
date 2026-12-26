@@ -4,6 +4,10 @@ import json
 
 from run_history import RunHistory
 from run_history_store import AtomicRunHistoryStore
+from scheduler_transfer import (
+    SchedulerTransferProfile,
+    SchedulerTransferProfileRegistry,
+)
 from scheduler_runtime import (
     RunConfig,
     SchedulerRegistration,
@@ -175,3 +179,63 @@ def test_model_provider_can_record_events_and_observations_through_run_context(
     assert history.records[-1].tick == 2
     store_records = AtomicRunHistoryStore(tmp_path).load(created.run_id)
     assert store_records.to_json() == history.to_json()
+
+
+
+def test_runtime_requires_transfer_profile_evidence_to_match_assessment(tmp_path):
+    source_backend = HistoryBackend()
+    target_backend = HistoryBackend()
+    registry = SchedulerRegistry(default_scheduler_id="fixed_step")
+    registry.register(
+        SchedulerRegistration(
+            scheduler_id="fixed_step",
+            factory=lambda config: source_backend,
+            description="fixed-step backend",
+            supports_state_export=True,
+            supports_state_import=True,
+        ),
+        make_default=True,
+    )
+    registry.register(
+        SchedulerRegistration(
+            scheduler_id="mason_event",
+            factory=lambda config: target_backend,
+            description="MASON backend",
+            supports_state_export=True,
+            supports_state_import=True,
+        )
+    )
+    transfer_profiles = SchedulerTransferProfileRegistry()
+    transfer_profiles.register(
+        SchedulerTransferProfile(
+            source_scheduler_id="fixed_step",
+            target_scheduler_id="mason_event",
+            profile_id="fixed-to-mason-v1",
+            source_schema="fixed-state-v1",
+            target_schema="mason-state-v1",
+            translate_state=lambda state: dict(state),
+            evidence_refs=("test:trace-1",),
+        )
+    )
+    runtime = SchedulerRuntime(
+        registry,
+        history_store=AtomicRunHistoryStore(tmp_path),
+        transfer_profiles=transfer_profiles,
+    )
+    runtime.compatibility_matrix.assess(
+        "fixed_step",
+        "mason_event",
+        "SUPPORTED",
+        feature_profile="fixed-to-mason-v1",
+        evidence_refs=("test:trace-2",),
+    )
+    created = runtime.create_run(RunConfig(rng_seed=654))
+    runtime.start_run(created.run_id)
+
+    result = runtime.switch_scheduler(created.run_id, "mason_event")
+
+    assert result.outcome == "rejected"
+    assert result.resulting_scheduler_id == "fixed_step"
+    assert source_backend.closed is False
+    assert target_backend.closed is False
+    assert "evidence" in result.diagnostic
