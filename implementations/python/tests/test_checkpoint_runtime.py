@@ -130,6 +130,7 @@ def test_checkpoint_rejects_scheduler_without_declared_export_import_support():
     runtime = SchedulerRuntime(registry)
     created = runtime.create_run(RunConfig(rng_seed=1))
     runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 1)
 
     with pytest.raises(RuntimeLifecycleError) as error:
         runtime.create_checkpoint(created.run_id, ModelCodec())
@@ -149,6 +150,7 @@ def test_checkpoint_export_that_consumes_rng_is_rejected():
     runtime = make_runtime(backend)
     created = runtime.create_run(RunConfig(rng_seed=1))
     runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 1)
 
     with pytest.raises(RuntimeLifecycleError) as error:
         runtime.create_checkpoint(created.run_id, ModelCodec())
@@ -170,6 +172,18 @@ def test_restore_rejects_model_codec_mismatch_before_publishing_run():
         restored.restore_checkpoint(checkpoint, WrongCodec())
     assert error.value.code == RuntimeErrorCode.CHECKPOINT_INCOMPATIBLE
     assert restored.list_runs() == ()
+
+
+
+def test_checkpoint_before_first_completed_advance_is_not_a_safe_point():
+    backend = CheckpointBackend()
+    runtime = make_runtime(backend)
+    created = runtime.create_run(RunConfig(rng_seed=3))
+    runtime.start_run(created.run_id)
+
+    with pytest.raises(RuntimeLifecycleError) as error:
+        runtime.create_checkpoint(created.run_id, ModelCodec())
+    assert error.value.code == RuntimeErrorCode.CHECKPOINT_NOT_SAFE
 
 
 def test_checkpoint_capture_is_rejected_while_run_is_mutating():
