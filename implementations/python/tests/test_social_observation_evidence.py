@@ -4,6 +4,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
+from run_history import RunHistory, RunHistoryRecorder
 from social_observation_evidence import ObservationEvidenceLedger
 
 
@@ -246,3 +247,17 @@ def test_non_numeric_effort_is_rejected():
     ledger = ObservationEvidenceLedger()
     with pytest.raises(ValueError, match="effort"):
         add(ledger, "o", "present", effort="many", effort_unit="minutes")
+
+
+def test_observation_evidence_records_report_in_run_history():
+    history = RunHistory("observation-history")
+    history.start_segment("fixed_step", 0)
+    ledger = ObservationEvidenceLedger(RunHistoryRecorder(history))
+    report = add(ledger, "observer-a", "present", effort=2.5, effort_unit="hours")
+
+    observations = [item for item in history.records if item.kind == "observation"]
+    assert len(observations) == 1
+    assert observations[0].tick == 20
+    assert observations[0].payload["observation_type"] == "dyadic_observation_report"
+    assert observations[0].payload["data"]["report_id"] == report.report_id
+    assert observations[0].payload["data"]["effort"] == 2.5
