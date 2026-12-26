@@ -1,4 +1,5 @@
 """Tests for portable MASON-style event queue continuation state."""
+
 import pytest
 
 from callback_registry import CallbackRegistry
@@ -10,9 +11,7 @@ def build_registry(calls):
     registry.register(
         "counter.append.v1",
         "counter-payload-v1",
-        lambda payload: lambda handle, tick: calls.append(
-            (payload["label"], tick)
-        ),
+        lambda payload: lambda handle, tick: calls.append((payload["label"], tick)),
     )
     return registry
 

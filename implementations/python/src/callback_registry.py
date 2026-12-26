@@ -77,9 +77,7 @@ class CallbackRegistry:
 
         validate(copied)
         try:
-            json.dumps(
-                copied, sort_keys=True, separators=(",", ":"), allow_nan=False
-            )
+            json.dumps(copied, sort_keys=True, separators=(",", ":"), allow_nan=False)
         except (TypeError, ValueError) as exc:
             raise CallbackRegistryError(
                 f"callback payload is not portable JSON: {exc}"
