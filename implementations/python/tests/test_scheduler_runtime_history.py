@@ -712,7 +712,7 @@ def test_model_history_producers_remain_connected_across_scheduler_switch():
     )
     runtime.start_run(created.run_id)
     runtime.advance_run(created.run_id, 1)
-    source_instances[0].groups.add_individual("i-1")
+    source_instances[0].groups.add_individual("i-1", tick=1)
     source_instances[0].groups.create_group("g-before", 1)
 
     result = runtime.switch_scheduler(
@@ -728,10 +728,12 @@ def test_model_history_producers_remain_connected_across_scheduler_switch():
     history = RunHistory.from_json(runtime.run_history_json(created.run_id))
     model_events = [item for item in history.records if item.kind == "model_event"]
     assert [item.payload["event_type"] for item in model_events] == [
+        "INDIVIDUAL_ADDED",
         "GROUP_CREATED",
         "GROUP_CREATED",
     ]
-    assert [item.payload["data"]["group_id"] for item in model_events] == [
+    assert model_events[0].payload["data"]["individual_id"] == "i-1"
+    assert [item.payload["data"]["group_id"] for item in model_events[1:]] == [
         "g-before",
         "g-after",
     ]
