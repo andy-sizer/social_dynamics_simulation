@@ -57,6 +57,7 @@ def test_run_can_continue_without_resetting_global_tick():
     assert calls == [("process", 0), ("process", 1), ("process", 2)]
     assert scheduler.tick == 3
 
+
 @pytest.mark.parametrize("steps", [-1, True, 1.5, "2", None])
 
 
