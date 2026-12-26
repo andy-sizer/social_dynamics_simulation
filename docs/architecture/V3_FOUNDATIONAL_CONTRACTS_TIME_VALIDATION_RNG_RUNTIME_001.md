@@ -337,3 +337,12 @@ This packet remains a consolidated proposal for the still-open CFG/VAL, RNG and 
 TIME-D1 (integer ticks), TIME-D2 (half-open intervals) and TIME-D3 (exclusive advancement horizon) have been implemented in the V3.0.3 review branch. Shared `validate_tick` validation, integer scheduler timestamps, `run_before(T)` operations, exclusive runtime adapter advancement, capability metadata and boundary tests are now present. H0 episode-linked point records at the exclusive end tick are rejected. See [V3 Time Contract Implementation 001](V3_TIME_CONTRACT_IMPLEMENTATION_001.md) and the [scheduler conformance audit](V3_SCHEDULER_EXCLUSIVE_HORIZON_CONFORMANCE_AUDIT_001.md).
 
 TIME-D4 is approved: the initial public API uses validated integer tick parameters with centralised validation and no public `ModelTime` / `TimeInterval` value classes. The existing implementation's public representation is aligned with that decision. This does not approve or implement the remaining CFG/VAL, RNG or RUN contracts. Native inclusive methods are retained as legacy prototype compatibility operations; V3 runtime adapters use exclusive advancement only. Verification is recorded in the implementation note after GitHub Actions completes.
+
+
+## Detailed CFG/VAL owner-decision package — 26 December 2026
+
+The configuration and validation proposal in Section 4 is expanded into a source-informed six-decision package in [V3 Configuration and Input Validation — Owner Decision Packet 001](V3_CONFIG_VALIDATION_OWNER_DECISION_PACKET_001.md).
+
+The detailed packet covers the V2/V3 compatibility boundary, separate model/runtime configuration, native V3 schema versus explicit V2 compatibility adapter, unknown-field policy, aggregate versus fail-fast validation, strict types/no coercion, deep immutability, side-effect freedom and acceptance tests.
+
+**CFG-D1, CFG-D2, CFG-D3, CFG-D4, VAL-D1 and VAL-D2 remain pending owner approval.** No implementation is authorised by the packet.
