@@ -143,8 +143,6 @@ def test_switch_to_current_scheduler_is_audited_without_rebuilding_backend(tmp_p
 def test_model_provider_can_record_events_and_observations_through_run_context(
     tmp_path,
 ):
-    backend = HistoryBackend()
-
     class RecordingBackend(HistoryBackend):
         def advance_to(self, horizon):
             self.context.history_recorder.record_model_event(
@@ -181,5 +179,5 @@ def test_model_provider_can_record_events_and_observations_through_run_context(
     assert history.records[1].payload["event_type"] == "birth"
     assert history.records[2].payload["observation_type"] == "household-count"
     assert history.records[-1].tick == 2
-    assert store_records := AtomicRunHistoryStore(tmp_path).load(created.run_id)
+    store_records = AtomicRunHistoryStore(tmp_path).load(created.run_id)
     assert store_records.to_json() == history.to_json()
