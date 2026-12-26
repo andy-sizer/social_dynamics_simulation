@@ -22,6 +22,7 @@ from run_history import RunHistory, RunHistoryError, RunHistoryRecorder
 from run_history_store import AtomicRunHistoryStore
 from run_rng import RNGDescriptor, RunRandomStreams
 from scheduler_transfer import (
+    SchedulerTransferEnvelope,
     SchedulerTransferProfileRegistry,
     SchedulerTransferError,
 )
@@ -963,12 +964,20 @@ class SchedulerRuntime:
             record.mutation_lock.release()
 
     def switch_scheduler(
-        self, run_id: str, target_scheduler_id: str
+        self,
+        run_id: str,
+        target_scheduler_id: str,
+        *,
+        state_codecs: StateCodecRegistry | None = None,
+        model_state_exporter: Callable[[object], Mapping[str, object]] | None = None,
+        model_state_factory: Callable[[Mapping[str, object]], object] | None = None,
     ) -> SchedulerSwitchResult:
-        """Audit a safe-point switch request; never guess pair compatibility.
+        """Switch at a completed safe point using staged target state and rollback.
 
-        Until a directed pair has evidence and a two-phase adapter transfer
-        implementation, the request is rejected without touching the source.
+        Cross-scheduler switching is enabled only for directed pairs with an
+        evidence-backed compatibility entry and matching transfer profile.
+        Model state is reconstructed into a detached target object; the source
+        model and RNG remain untouched until the target passes validation.
         """
         if not isinstance(target_scheduler_id, str) or not target_scheduler_id.strip():
             raise RuntimeLifecycleError(
@@ -977,12 +986,13 @@ class SchedulerRuntime:
             )
         record = self._record(run_id)
         self._begin_mutation(record)
+        target_backend: SchedulerBackend | None = None
+        source_id = record.scheduler_id
+        diagnostic = ""
+        reason_code: str | None = None
+        outcome = "not_assessed"
         try:
             self._require_state(record, {"created", "running", "paused"}, "switch")
-            source_id = record.scheduler_id
-            outcome = "not_assessed"
-            reason_code = RuntimeErrorCode.SWITCH_NOT_ASSESSED
-            diagnostic = "directed scheduler pair has not been assessed or enabled"
             if record.history is None:
                 outcome = "rejected"
                 reason_code = RuntimeErrorCode.ADAPTER_CONTRACT
@@ -992,74 +1002,295 @@ class SchedulerRuntime:
                 )
             elif target_scheduler_id == source_id:
                 outcome = "already_selected"
-                reason_code = None
                 diagnostic = (
                     "requested scheduler is already selected; no transfer performed"
                 )
             else:
                 try:
-                    self.registry.registration(target_scheduler_id)
-                    entry = self.compatibility_matrix.get(
-                        source_id, target_scheduler_id
-                    )
+                    target_registration = self.registry.registration(target_scheduler_id)
+                    entry = self.compatibility_matrix.get(source_id, target_scheduler_id)
+                except (KeyError, CompatibilityMatrixError) as exc:
+                    outcome = "rejected"
+                    reason_code = RuntimeErrorCode.INVALID_TARGET
+                    diagnostic = str(exc)
+                else:
                     if entry.status == "UNSUPPORTED":
                         outcome = "unsupported"
                         reason_code = RuntimeErrorCode.SWITCH_UNSUPPORTED
                         diagnostic = entry.reason or "scheduler pair is unsupported"
-                    elif entry.status == "SUPPORTED":
+                    elif entry.status == "NOT_ASSESSED":
+                        outcome = "not_assessed"
+                        reason_code = RuntimeErrorCode.SWITCH_NOT_ASSESSED
+                        diagnostic = "directed scheduler pair has not been assessed"
+                    else:
                         try:
                             profile = self.transfer_profiles.resolve(
                                 source_id, target_scheduler_id
                             )
-                        except SchedulerTransferError as exc:
-                            profile = None
-                            diagnostic = str(exc)
-                        if profile is None:
-                            outcome = "rejected"
-                            reason_code = RuntimeErrorCode.SWITCH_PREPARE_FAILED
-                        elif (
-                            profile.profile_id != entry.feature_profile
-                            or not set(profile.evidence_refs).issubset(
-                                set(entry.evidence_refs)
+                            if (
+                                profile.profile_id != entry.feature_profile
+                                or not set(profile.evidence_refs).issubset(
+                                    set(entry.evidence_refs)
+                                )
+                            ):
+                                raise SchedulerTransferError(
+                                    "transfer profile identity/evidence does not match "
+                                    "the compatibility assessment"
+                                )
+                            source_registration = self.registry.registration(source_id)
+                            if not source_registration.supports_state_export:
+                                raise SchedulerTransferError(
+                                    "source scheduler does not advertise state export"
+                                )
+                            if not target_registration.supports_state_import:
+                                raise SchedulerTransferError(
+                                    "target scheduler does not advertise state import"
+                                )
+                            if not isinstance(state_codecs, StateCodecRegistry):
+                                raise SchedulerTransferError(
+                                    "switch requires an explicit StateCodecRegistry"
+                                )
+                            if not callable(model_state_exporter) or not callable(
+                                model_state_factory
+                            ):
+                                raise SchedulerTransferError(
+                                    "switch requires model_state_exporter and "
+                                    "model_state_factory callbacks"
+                                )
+                            source_backend = record.backend
+                            if source_backend is None:
+                                raise SchedulerTransferError(
+                                    "source run has no live scheduler backend"
+                                )
+                            source_exporter = getattr(source_backend, "export_state", None)
+                            if not callable(source_exporter):
+                                raise SchedulerTransferError(
+                                    "source backend does not implement export_state()"
+                                )
+                            target_config = RunConfig(
+                                scheduler_id=target_scheduler_id,
+                                options=record.config.options,
+                                rng_seed=record.config.rng_seed,
+                                rng_seed_source=record.config.rng_seed_source,
+                                source_config_fingerprint=(
+                                    record.config.source_config_fingerprint
+                                ),
                             )
-                        ):
-                            outcome = "rejected"
-                            reason_code = RuntimeErrorCode.SWITCH_PREPARE_FAILED
-                            diagnostic = (
-                                "transfer profile identity/evidence does not match "
-                                "the compatibility assessment"
+                            target_fingerprint = self._fingerprint(target_config)
+                            if target_fingerprint is None:
+                                raise SchedulerTransferError(
+                                    "target run configuration is not fingerprintable"
+                                )
+                            source_components = model_state_exporter(
+                                record.context.simulation_state
                             )
-                        else:
-                            outcome = "rejected"
-                            reason_code = RuntimeErrorCode.SWITCH_PREPARE_FAILED
-                            diagnostic = (
-                                "pair evidence and transfer mapping exist, but "
-                                "two-phase model-state staging and rollback are "
-                                "not yet implemented"
+                            if not isinstance(source_components, Mapping):
+                                raise SchedulerTransferError(
+                                    "model_state_exporter must return a mapping"
+                                )
+                            encoded_model = state_codecs.encode_components(
+                                source_components
                             )
-                except CompatibilityMatrixError:
-                    outcome = "not_assessed"
-                    reason_code = RuntimeErrorCode.SWITCH_NOT_ASSESSED
-                    diagnostic = (
-                        "scheduler pair is outside the assessed scheduler matrix"
+                            decoded_model = state_codecs.decode_components(encoded_model)
+                            target_model = model_state_factory(decoded_model)
+                            if (
+                                target_model is None
+                                or target_model is record.context.simulation_state
+                            ):
+                                raise SchedulerTransferError(
+                                    "model_state_factory must return a detached model state"
+                                )
+                            source_rng_json = record.context.rng.to_snapshot_json()
+                            target_rng = RunRandomStreams.from_snapshot_json(
+                                source_rng_json
+                            )
+                            source_scheduler_state = source_exporter()
+                            if not isinstance(source_scheduler_state, Mapping):
+                                raise SchedulerTransferError(
+                                    "source export_state() must return a mapping"
+                                )
+                            target_scheduler_state = profile.translate(
+                                source_scheduler_state
+                            )
+                            staged_history = RunHistory.from_json(
+                                record.history.to_json()
+                            )
+                            staged_history.record_switch_attempt(
+                                record.tick,
+                                source_id,
+                                target_scheduler_id,
+                                "switched",
+                                None,
+                            )
+                            staged_history.end_segment(
+                                source_id, record.tick, "scheduler_switch"
+                            )
+                            staged_history.start_segment(
+                                target_scheduler_id, record.tick
+                            )
+                            target_manifest = RunManifest(
+                                "sds-run-manifest-v2",
+                                record.run_id,
+                                record.manifest.initial_scheduler_id,
+                                target_scheduler_id,
+                                self.CONFIG_VERSION,
+                                target_fingerprint,
+                                target_config.source_config_fingerprint,
+                                target_rng.descriptor,
+                            )
+                            envelope = SchedulerTransferEnvelope(
+                                run_id=record.run_id,
+                                source_scheduler_id=source_id,
+                                target_scheduler_id=target_scheduler_id,
+                                operation_revision=record.revision,
+                                model_tick=record.tick,
+                                capability_profile=profile.profile_id,
+                                source_adapter_schema=profile.source_schema,
+                                target_adapter_schema=profile.target_schema,
+                                model_state=encoded_model,
+                                scheduler_state=target_scheduler_state,
+                                rng_snapshot=source_rng_json,
+                                run_manifest=target_manifest.to_json(),
+                                run_history_json=staged_history.to_json(),
+                                config_fingerprint=target_fingerprint,
+                            )
+                            envelope = SchedulerTransferEnvelope.from_json(
+                                envelope.to_json()
+                            )
+                            actual_target_id, target_backend = (
+                                self.registry.create_backend(target_config)
+                            )
+                            if actual_target_id != target_scheduler_id:
+                                raise SchedulerTransferError(
+                                    "scheduler registry resolved a different target"
+                                )
+                            target_importer = getattr(
+                                target_backend, "import_state", None
+                            )
+                            if not callable(target_importer):
+                                raise SchedulerTransferError(
+                                    "target backend does not implement import_state()"
+                                )
+                            target_context = RunContext(
+                                target_model,
+                                target_rng,
+                                RunHistoryRecorder(staged_history),
+                            )
+                            target_backend.initialize(target_context)
+                            target_importer(envelope.scheduler_state)
+                            if (
+                                target_backend.failed
+                                or target_backend.current_time != record.tick
+                                or target_backend.completion_status
+                                not in {"active", "quiescent", "completed"}
+                            ):
+                                raise SchedulerTransferError(
+                                    "target scheduler failed safe-point/tick validation"
+                                )
+                            target_components = model_state_exporter(target_model)
+                            if not isinstance(target_components, Mapping):
+                                raise SchedulerTransferError(
+                                    "target model exporter did not return a mapping"
+                                )
+                            if state_codecs.encode_components(
+                                target_components
+                            ) != encoded_model:
+                                raise SchedulerTransferError(
+                                    "target initialization/import changed authoritative model state"
+                                )
+                            if target_rng.to_snapshot_json() != source_rng_json:
+                                raise SchedulerTransferError(
+                                    "target initialization/import consumed or changed RNG state"
+                                )
+                            self._persist_history_for(record, staged_history)
+                            record.history = staged_history
+                            record.context = target_context
+                            record.backend = target_backend
+                            record.scheduler_id = target_scheduler_id
+                            record.config = target_config
+                            record.manifest = target_manifest
+                            target_backend = None
+                            try:
+                                source_backend.close()
+                            except Exception as cleanup_exc:
+                                record.state = "failed"
+                                record.failure_summary = (
+                                    "source scheduler cleanup after committed switch: "
+                                    f"{type(cleanup_exc).__name__}: {cleanup_exc}"
+                                )
+                                if record.backend is not None:
+                                    try:
+                                        record.backend.close()
+                                    except Exception as target_cleanup_exc:
+                                        record.failure_summary += (
+                                            "; target cleanup: "
+                                            f"{type(target_cleanup_exc).__name__}: "
+                                            f"{target_cleanup_exc}"
+                                        )
+                                    record.backend = None
+                                self._close_history_segment(
+                                    record, "switch_cleanup_failed"
+                                )
+                                outcome = "switched_cleanup_failed"
+                                reason_code = RuntimeErrorCode.CLEANUP_FAILED
+                                diagnostic = record.failure_summary
+                            else:
+                                outcome = "switched"
+                                diagnostic = (
+                                    "target scheduler committed after state, model, "
+                                    "RNG, tick and history validation"
+                                )
+                        except Exception as exc:
+                            if target_backend is not None:
+                                try:
+                                    target_backend.close()
+                                except Exception as cleanup_exc:
+                                    diagnostic = (
+                                        f"{type(exc).__name__}: {exc}; target cleanup: "
+                                        f"{type(cleanup_exc).__name__}: {cleanup_exc}"
+                                    )
+                                target_backend = None
+                            if not diagnostic:
+                                diagnostic = f"{type(exc).__name__}: {exc}"
+                            outcome = "failed"
+                            reason_code = RuntimeErrorCode.SWITCH_PREPARE_FAILED
+                            failed_history = RunHistory.from_json(
+                                record.history.to_json()
+                            )
+                            failed_history.record_switch_attempt(
+                                record.tick,
+                                source_id,
+                                target_scheduler_id,
+                                "failed",
+                                reason_code,
+                            )
+                            try:
+                                self._persist_history_for(record, failed_history)
+                            except Exception as history_exc:
+                                diagnostic += (
+                                    f"; failure history persistence: "
+                                    f"{type(history_exc).__name__}: {history_exc}"
+                                )
+                            record.history = failed_history
+                            recorder = record.context.history_recorder
+                            if recorder is not None:
+                                recorder.replace_history(failed_history)
+            if record.history is not None and outcome != "switched":
+                if target_scheduler_id == source_id and outcome == "already_selected":
+                    record.history.record_switch_attempt(
+                        record.tick, source_id, target_scheduler_id, outcome, None
                     )
-                except KeyError:
-                    outcome = "rejected"
-                    reason_code = RuntimeErrorCode.INVALID_TARGET
-                    diagnostic = f"unknown target scheduler: {target_scheduler_id}"
-            if record.history is not None:
-                record.history.record_switch_attempt(
-                    record.tick,
-                    source_id,
-                    target_scheduler_id,
-                    outcome,
-                    reason_code,
-                )
-                self._persist_history(record)
-            snapshot = record.snapshot
-            if outcome != "already_selected":
-                snapshot = self._publish(record)
-            assert snapshot is not None
+                    self._persist_history(record)
+                elif outcome in {"not_assessed", "unsupported", "rejected"}:
+                    record.history.record_switch_attempt(
+                        record.tick,
+                        source_id,
+                        target_scheduler_id,
+                        outcome,
+                        reason_code,
+                    )
+                    self._persist_history(record)
+            snapshot = self._publish(record)
             return SchedulerSwitchResult(
                 self.SWITCH_RESULT_VERSION,
                 run_id,
@@ -1073,6 +1304,11 @@ class SchedulerRuntime:
                 diagnostic,
             )
         finally:
+            if target_backend is not None:
+                try:
+                    target_backend.close()
+                except Exception:
+                    pass
             record.mutation_lock.release()
 
     def stop_run(self, run_id: str) -> RunSnapshot:
