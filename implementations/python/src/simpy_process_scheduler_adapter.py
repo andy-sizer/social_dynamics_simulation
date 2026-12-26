@@ -6,7 +6,12 @@ from collections.abc import Callable
 
 from model_time import validate_tick
 from process_des import Environment
-from scheduler_runtime import RunConfig, RunContext, SchedulerRegistration, SchedulerRegistry
+from scheduler_runtime import (
+    RunConfig,
+    RunContext,
+    SchedulerRegistration,
+    SchedulerRegistry,
+)
 
 ProcessProvider = Callable[[RunContext, Environment], None]
 
