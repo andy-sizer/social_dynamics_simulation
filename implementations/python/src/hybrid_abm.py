@@ -154,9 +154,7 @@ class HybridABM:
         process_records = []
         for stage, process_id, process in self._processes:
             checkpoint_id = getattr(process, "checkpoint_process_id", None)
-            schema_version = getattr(
-                process, "checkpoint_state_schema_version", None
-            )
+            schema_version = getattr(process, "checkpoint_state_schema_version", None)
             export_state = getattr(process, "export_checkpoint_state", None)
             if (
                 not isinstance(checkpoint_id, str)
@@ -170,7 +168,9 @@ class HybridABM:
                 )
             state = export_state()
             if not isinstance(state, Mapping):
-                raise RuntimeError("hybrid process checkpoint state must be a JSON object")
+                raise RuntimeError(
+                    "hybrid process checkpoint state must be a JSON object"
+                )
             process_records.append(
                 {
                     "process_id": process_id,
@@ -206,7 +206,9 @@ class HybridABM:
                     )
                 state = export_state()
                 if not isinstance(state, Mapping):
-                    raise RuntimeError("hybrid callback checkpoint state must be a JSON object")
+                    raise RuntimeError(
+                        "hybrid callback checkpoint state must be a JSON object"
+                    )
                 callback_instance_id = len(callback_records)
                 callback_ids[callback_key] = callback_instance_id
                 callback_records.append(
@@ -258,14 +260,10 @@ class HybridABM:
                         }
                     )
         process_queue_ids = {
-            record["item_id"]
-            for record in queue_records
-            if record["kind"] == "process"
+            record["item_id"] for record in queue_records if record["kind"] == "process"
         }
         event_queue_ids = {
-            record["item_id"]
-            for record in queue_records
-            if record["kind"] == "event"
+            record["item_id"] for record in queue_records if record["kind"] == "event"
         }
         if process_queue_ids != {item[1] for item in self._processes}:
             raise RuntimeError("Mesa process activation queue is incomplete")
@@ -293,16 +291,33 @@ class HybridABM:
         callback_resolver: Callable[[str, str, Mapping[str, object]], Callable],
     ) -> None:
         """Restore process activations and event queue without executing model work."""
-        if self._running or self._started or self._failed or self._queue or self._events:
+        if (
+            self._running
+            or self._started
+            or self._failed
+            or self._queue
+            or self._events
+        ):
             raise RuntimeError("Mesa checkpoint restore requires a fresh scheduler")
         if not isinstance(payload, dict) or set(payload) != {
-            "schema_version", "now", "step_size", "started", "next_event_id",
-            "sequence", "processes", "callbacks", "events", "queue",
+            "schema_version",
+            "now",
+            "step_size",
+            "started",
+            "next_event_id",
+            "sequence",
+            "processes",
+            "callbacks",
+            "events",
+            "queue",
         }:
             raise ValueError("Mesa hybrid checkpoint fields are invalid")
         if payload["schema_version"] != "mesa-hybrid-state-v1":
             raise ValueError("unsupported Mesa hybrid checkpoint schema")
-        if type(payload["step_size"]) is not int or payload["step_size"] != self._step_size:
+        if (
+            type(payload["step_size"]) is not int
+            or payload["step_size"] != self._step_size
+        ):
             raise ValueError("Mesa hybrid step size does not match checkpoint")
         now = payload["now"]
         next_event_id = payload["next_event_id"]
@@ -321,13 +336,25 @@ class HybridABM:
         queue_records = payload["queue"]
         if not all(
             isinstance(value, list)
-            for value in (process_records, callback_records, event_records, queue_records)
+            for value in (
+                process_records,
+                callback_records,
+                event_records,
+                queue_records,
+            )
         ):
-            raise ValueError("Mesa checkpoint process, callback, event and queue values must be lists")
+            raise ValueError(
+                "Mesa checkpoint process, callback, event and queue values must be lists"
+            )
         for record in process_records:
             if not isinstance(record, dict) or set(record) != {
-                "process_id", "name", "stage", "checkpoint_process_id",
-                "state_schema_version", "step_count", "state",
+                "process_id",
+                "name",
+                "stage",
+                "checkpoint_process_id",
+                "state_schema_version",
+                "step_count",
+                "state",
             }:
                 raise ValueError("Mesa process checkpoint fields are invalid")
             process_id = record["process_id"]
@@ -357,10 +384,14 @@ class HybridABM:
                 or getattr(process, "name", None) != record["name"]
                 or getattr(process, "stage", None) != record["stage"]
             ):
-                raise ValueError("Mesa process resolver returned an incompatible process")
+                raise ValueError(
+                    "Mesa process resolver returned an incompatible process"
+                )
             restore_state = getattr(process, "restore_checkpoint_state", None)
             if not callable(restore_state):
-                raise NotImplementedError("Mesa process has no checkpoint restore codec")
+                raise NotImplementedError(
+                    "Mesa process has no checkpoint restore codec"
+                )
             restore_state(state)
             self.register(process)
             self._process_steps[process_id] = record["step_count"]
@@ -368,7 +399,10 @@ class HybridABM:
         callback_object_ids: set[int] = set()
         for expected_id, record in enumerate(callback_records):
             if not isinstance(record, dict) or set(record) != {
-                "instance_id", "callback_id", "state_schema_version", "state"
+                "instance_id",
+                "callback_id",
+                "state_schema_version",
+                "state"
             }:
                 raise ValueError("Mesa callback checkpoint fields are invalid")
             callback_id = record["callback_id"]
@@ -392,7 +426,9 @@ class HybridABM:
                 != schema_version
                 or id(callback) in callback_object_ids
             ):
-                raise ValueError("Mesa callback resolver returned an incompatible callback")
+                raise ValueError(
+                    "Mesa callback resolver returned an incompatible callback"
+                )
             callback_object_ids.add(id(callback))
             callbacks[expected_id] = callback
         restored_events: dict[int, _Event] = {}
