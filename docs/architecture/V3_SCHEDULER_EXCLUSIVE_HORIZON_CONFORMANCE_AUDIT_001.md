@@ -117,3 +117,9 @@ Do not rewrite historical V3.0.2 artefacts. Any new comparison that changes hori
 - **TIME-D1 — APPROVED:** integer ticks are the initial public V3 model-time domain. Public V3 model times and scheduler advancement targets are exact non-negative integers; booleans and floats are rejected. Fractional/sub-tick model time requires a separately versioned representation and must not enter through implicit float coercion.
 - This decision does not require every numerical integration substep to be an event or public model-time value. An adapter may use internal numerical substeps only if they are explicitly scoped as solver mechanics, do not expose fractional model timestamps or schedule public model events at fractional times, and preserve the integer public clock and exclusive-boundary contract. If a model mechanism genuinely requires sub-tick event chronology, it is a separate versioned design decision.
 - The current Mesa-style and engine-hybrid prototypes accept continuous numeric time; their public adapter boundary must therefore be normalised to integer ticks. Any fractional integration-step setting needs an explicit classification: internal solver step (permitted only under the rule above) or model-time interval (not permitted under the initial TIME-D1 contract). It must not be silently rounded or truncated.
+
+
+## Follow-on decision — half-open intervals
+
+- **TIME-D2 — APPROVED:** all V3 time intervals use half-open boundaries `[start, end)`. The start is included and the end is excluded; a point event at tick `T` belongs to an interval beginning at `T`, not one ending at `T`. Adjacent intervals do not double-count boundary events.
+- Together with TIME-D1 (integer public ticks) and TIME-D3 (exclusive advancement horizon), this establishes a consistent public boundary convention. Advancing to `T` processes work strictly before `T`, leaves work at `T` pending, and sets the public clock to `T`.
