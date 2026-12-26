@@ -78,9 +78,7 @@ class MesaHybridSchedulerBackend:
         def resolve_process(
             process_id: str, schema_version: str, state: Mapping[str, object]
         ) -> HybridProcess:
-            return self.process_resolver(
-                run_context, process_id, schema_version, state
-            )
+            return self.process_resolver(run_context, process_id, schema_version, state)
 
         def resolve_callback(
             callback_id: str, schema_version: str, state: Mapping[str, object]
@@ -180,8 +178,12 @@ def build_mesa_hybrid_registration(
                 "half_open_intervals",
             }
         ),
-        supports_state_export=(process_resolver is not None and callback_resolver is not None),
-        supports_state_import=(process_resolver is not None and callback_resolver is not None),
+        supports_state_export=(
+            process_resolver is not None and callback_resolver is not None
+        ),
+        supports_state_import=(
+            process_resolver is not None and callback_resolver is not None
+        ),
     )
 
 
