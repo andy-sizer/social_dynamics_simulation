@@ -894,3 +894,9 @@ Python CI `52000343432` passed at `48ba4e465393b9153aa4f37bb63cf17f62072b34` wit
 ### 17.15 Final verification checkpoint (27 December 2026)
 
 Python CI `52000388687` passed at code head `e8dde90fcc607e99e14288240a49d02af0369156` with 983 tests, compilation and coverage upload. Python Code Quality `52000388696` passed at the same code head. The latest branch commits after that code head are documentation updates only.
+
+### Live scheduler switching — pair assessment update (27 December 2026)
+
+The Mesa hybrid ↔ engine hybrid source-level contract comparison is recorded in docs/architecture/V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md. Mesa recurring processes use point activations, stage priority and per-process step indices; engine time-advance processes operate over positive-duration half-open intervals and are called at event-induced interval splits and integration boundaries. The common event queue representation does not establish process continuation equivalence. Both directed pairs remain NOT_ASSESSED; no translator or pair enablement was added. The assessment identifies proof obligations for a possible restricted dual-protocol profile and does not establish impossibility.
+
+H0 workflow run 52000638015 passed after the previous documentation commits. This confirms the H0 workflow only, not scheduler-switch semantics. The owner decision packet and decision register were updated to retain the same evidence boundary. No PR opened; no merge; integration branch unchanged.
