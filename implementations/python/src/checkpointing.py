@@ -174,3 +174,76 @@ class AtomicCheckpointStore:
         except OSError as exc:
             raise CheckpointError(f"cannot read checkpoint: {exc}") from exc
         return CheckpointEnvelope.from_json(encoded)
+
+
+class StateCodecRegistry:
+    """Resolve explicit codecs by stable component identifier."""
+
+    def __init__(self, codecs: object = ()) -> None:
+        self._codecs: dict[str, StateCodec] = {}
+        for codec in codecs:  # type: ignore[union-attr]
+            self.register(codec)
+
+    def register(self, codec: StateCodec) -> None:
+        if not isinstance(codec.component_id, str) or not codec.component_id.strip():
+            raise ValueError("codec component_id must be a non-empty string")
+        if not isinstance(codec.schema_version, str) or not codec.schema_version.strip():
+            raise ValueError("codec schema_version must be a non-empty string")
+        if not callable(codec.encode) or not callable(codec.decode):
+            raise TypeError("codec must provide callable encode and decode methods")
+        if codec.component_id in self._codecs:
+            raise ValueError(f"codec already registered: {codec.component_id}")
+        self._codecs[codec.component_id] = codec
+
+    @property
+    def component_ids(self) -> tuple[str, ...]:
+        return tuple(sorted(self._codecs))
+
+    def encode_components(self, states: Mapping[str, object]) -> dict[str, object]:
+        if not isinstance(states, Mapping):
+            raise TypeError("states must be a mapping")
+        if set(states) != set(self._codecs):
+            missing = sorted(set(self._codecs) - set(states))
+            extra = sorted(set(states) - set(self._codecs))
+            raise CheckpointError(
+                f"component set mismatch; missing={missing}, extra={extra}"
+            )
+        encoded: dict[str, object] = {}
+        for component_id in sorted(self._codecs):
+            codec = self._codecs[component_id]
+            payload = codec.encode(states[component_id])
+            if not isinstance(payload, Mapping):
+                raise CheckpointError(
+                    f"codec {component_id!r} did not return a mapping"
+                )
+            encoded[component_id] = {
+                "schema_version": codec.schema_version,
+                "payload": dict(payload),
+            }
+        _canonical_json(encoded)
+        return encoded
+
+    def decode_components(self, encoded: Mapping[str, object]) -> dict[str, object]:
+        if not isinstance(encoded, Mapping) or set(encoded) != set(self._codecs):
+            raise CheckpointError("encoded component set does not match registered codecs")
+        decoded: dict[str, object] = {}
+        for component_id in sorted(self._codecs):
+            codec = self._codecs[component_id]
+            record = encoded[component_id]
+            if not isinstance(record, Mapping) or set(record) != {
+                "schema_version", "payload"
+            }:
+                raise CheckpointError(
+                    f"invalid encoded component record: {component_id}"
+                )
+            if record["schema_version"] != codec.schema_version:
+                raise CheckpointError(
+                    f"unsupported schema version for component {component_id!r}"
+                )
+            payload = record["payload"]
+            if not isinstance(payload, Mapping):
+                raise CheckpointError(
+                    f"component payload must be a mapping: {component_id}"
+                )
+            decoded[component_id] = codec.decode(payload)
+        return decoded
