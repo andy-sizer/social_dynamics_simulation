@@ -37,6 +37,7 @@ class SimPyProcessSchedulerBackend:
             except Exception:
                 pass
             self._environment = None
+            self._closed = True
             raise
 
     def advance_to(self, horizon: int) -> int:
@@ -61,6 +62,7 @@ class SimPyProcessSchedulerBackend:
     def close(self) -> None:
         """Close live process continuations and release the native environment."""
         if self._environment is None:
+            self._closed = True
             return
         environment = self._environment
         environment.close()
