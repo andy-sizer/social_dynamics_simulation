@@ -924,3 +924,7 @@ The fixed-step and Mesa hybrid scheduler contracts share point activations, inte
 ### V3 model event/observation producer binding
 
 `RunContext.bind_history_to(*producers)` now binds model ledgers to the run's append-only history recorder. Group/party and relationship lifecycle events, interaction observation windows, typed interaction observations and dyadic observation reports are captured. Binding is explicit and must be performed by the model/provider initializer for all relevant producers. The recorder is called before local ledger mutation. Tests added; CI pending. Complete history still depends on wiring every producer.
+
+### Run-history producer continuity update
+
+Timed individual additions now emit `INDIVIDUAL_ADDED`, with a mandatory tick whenever the group registry is history-bound. A runtime test verifies a bound producer records events before and after a generic scheduler switch into one continuous run history. Binding remains an explicit responsibility of each backend/model provider. Latest CI pending.
