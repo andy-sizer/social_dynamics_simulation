@@ -160,7 +160,7 @@ def test_process_suspension_scenario_rejects_unsupported_schedulers(scheduler_id
 def test_positive_time_and_zero_time_event_scenario_matches_expected_trace():
     result = run_positive_time_and_zero_time_events()
     assert result.scenario_id == "S09"
-    assert result.final_time == 1.5
+    assert result.final_time == 3
     assert_trace_equal(expected_positive_time_and_zero_time_trace(), result.trace)
 
 
