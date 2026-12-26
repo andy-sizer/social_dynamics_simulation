@@ -187,7 +187,9 @@ class EngineHybrid:
                     self._now = next_time
                     if self._now == self._next_integration_time:
                         self._next_integration_time += self._integration_step
-                while self._queue and self._queue[0][0] <= self._now and (inclusive or self._queue[0][0] < until_time):
+                while self._queue and self._queue[0][0] <= self._now and (
+                    inclusive or self._queue[0][0] < until_time
+                ):
                     time, _, _, event_id, generation = heapq.heappop(self._queue)
                     event = self._events.get(event_id)
                     if event is None or event.generation != generation:
@@ -202,7 +204,12 @@ class EngineHybrid:
                     if current is not None and current.generation == generation:
                         del self._events[event_id]
                 if next_time == until_time and not (
-                    self._queue and (self._queue[0][0] <= until_time if inclusive else self._queue[0][0] < until_time)
+                    self._queue
+                    and (
+                        self._queue[0][0] <= until_time
+                        if inclusive
+                        else self._queue[0][0] < until_time
+                    )
                 ):
                     break
             if self._now < until_time:
@@ -214,7 +221,11 @@ class EngineHybrid:
                     self._failed = True
                     raise
                 self._now = until_time
-            while self._queue and (self._queue[0][0] <= until_time if inclusive else self._queue[0][0] < until_time):
+            while self._queue and (
+                self._queue[0][0] <= until_time
+                if inclusive
+                else self._queue[0][0] < until_time
+            ):
                 time, _, _, event_id, generation = heapq.heappop(self._queue)
                 event = self._events.get(event_id)
                 if event is None or event.generation != generation:
