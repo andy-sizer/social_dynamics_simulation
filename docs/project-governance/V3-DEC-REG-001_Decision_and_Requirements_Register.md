@@ -933,3 +933,9 @@ Python CI passed at `3f467e3dc02dc0c37f22b9b81d3f0bf7b30bbba8` (976 tests); Pyth
 ### Production pair assessment register and latest CI (27 December 2026)
 
 The new architecture register `V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md` enumerates all 20 directed production scheduler pairs, their current `NOT_ASSESSED` status and the principal state/time/process/event mapping gaps. It is an assessment worklist, not a ranking or a declaration of incompatibility. Python CI run `51999307575` passed at `638d90b2e7903598e7c6dfa711873194867b9fea` with 976 tests; compilation and coverage upload passed. Python Code Quality run `51999307675` also passed at that code head.
+
+### Expanded scheduler-switch failure-injection and pair-gate tests (27 December 2026)
+
+A runtime test now exercises all 20 directed production scheduler pairs and confirms every unassessed request is rejected without target factory creation or source scheduler mutation. Fake-adapter transaction tests cover successful commit with persistent full history, checkpoint/restore after switching, transfer evidence mismatch, target factory/init/import failures, target model mutation, target RNG consumption, target history mutation, and source cleanup failure after commit. These are transaction-mechanics tests, not production pair compatibility evidence; all 20 real pairs remain `NOT_ASSESSED`.
+
+Python CI run `52000343432` passed with 983 tests, compilation and coverage upload. Python Code Quality run `52000388696` passed. CI for the subsequent formatting-only head was still in progress.
