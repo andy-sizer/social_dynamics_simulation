@@ -9,7 +9,12 @@ from dataclasses import dataclass, field
 
 from fixed_step_abm import FixedStepABM, StepProcess
 from model_time import validate_tick
-from scheduler_runtime import RunConfig, RunContext, SchedulerRegistration, SchedulerRegistry
+from scheduler_runtime import (
+    RunConfig,
+    RunContext,
+    SchedulerRegistration,
+    SchedulerRegistry,
+)
 
 
 ProcessProvider = Callable[[RunContext], Iterable[StepProcess]]
