@@ -345,7 +345,9 @@ def make_transfer_runtime(
             evidence_refs=evidence,
         )
     )
-    runtime = SchedulerRuntime(registry, transfer_profiles=profiles)
+    runtime = SchedulerRuntime(
+        registry, transfer_profiles=profiles, history_store=history_store
+    )
     runtime.compatibility_matrix.assess(
         "fixed_step",
         "mason_event",
@@ -364,8 +366,13 @@ def clone_population(decoded):
     return {"population": decoded["population"]}
 
 
-def test_two_phase_switch_preserves_run_history_model_rng_and_checkpoint_restore():
-    runtime, source_instances, target_instances = make_transfer_runtime()
+def test_two_phase_switch_preserves_run_history_model_rng_and_checkpoint_restore(
+    tmp_path,
+):
+    store = AtomicRunHistoryStore(tmp_path)
+    runtime, source_instances, target_instances = make_transfer_runtime(
+        history_store=store
+    )
     model = {"population": 4}
     created = runtime.create_run(
         RunConfig(scheduler_id="fixed_step", rng_seed=654), initial_state=model
@@ -398,6 +405,7 @@ def test_two_phase_switch_preserves_run_history_model_rng_and_checkpoint_restore
         "segment_started",
     ]
     assert history.records[1].payload["outcome"] == "switched"
+    assert store.load(created.run_id).to_json() == history.to_json()
 
     codecs = StateCodecRegistry([PopulationCodec()])
     checkpoint = runtime.checkpoint_run(
