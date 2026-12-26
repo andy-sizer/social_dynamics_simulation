@@ -912,3 +912,7 @@ The eight-test semantic suite now includes a test-only translation between actua
 ### Verification status correction
 
 The previous Python CI attempt `52006420079` failed one non-aligned switched-trace test because the deliberately unsafe path still encountered an activation-alignment guard. The test-only fixture has been corrected and the restricted-path rejection is tested separately. Latest code commit `646e515e5629d5dff6f64f67a4da91aacb05f723`; Python Code Quality `52006619738` and Python CI `52006619742` are pending/in progress. H0 CI `52006567420` passed; no final Python test result is claimed yet.
+
+### Final verification — switched scheduler semantic test addition
+
+Python CI run `52006619742` passed: **991 tests**, compilation passed, and line/branch coverage both reported 100.00%. Python Code Quality run `52006619738` passed Ruff. The eight Mesa/Engine semantic tests are included. H0 run `52006730227` passed lint and H0 API/property tests; scale benchmark was still in progress at this update. No production pair was enabled; both Mesa/Engine directions remain NOT_ASSESSED.
