@@ -427,13 +427,16 @@ def canonical_config_json(config: V3RunConfig) -> str:
     """Return deterministic JSON for a validated structural V3 config record."""
     if not isinstance(config, V3RunConfig):
         raise TypeError("config must be a V3RunConfig")
+    runtime_payload: dict[str, str] = {}
+    if config.runtime.scheduler_id is not None:
+        runtime_payload["scheduler_id"] = config.runtime.scheduler_id
     payload = {
         "schema_version": config.schema_version,
         "model": {
             "schema_version": config.model.schema_version,
             "parameters": _thaw_json_value(config.model.parameters),
         },
-        "runtime": {"scheduler_id": config.runtime.scheduler_id},
+        "runtime": runtime_payload,
     }
     return json.dumps(
         payload,
