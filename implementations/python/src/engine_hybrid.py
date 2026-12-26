@@ -175,7 +175,9 @@ class EngineHybrid:
                 )
             state = export_state()
             if not isinstance(state, Mapping):
-                raise RuntimeError("engine process checkpoint state must be a JSON object")
+                raise RuntimeError(
+                    "engine process checkpoint state must be a JSON object"
+                )
             process_records.append(
                 {
                     "process_id": process_id,
@@ -209,7 +211,9 @@ class EngineHybrid:
                     )
                 state = export_state()
                 if not isinstance(state, Mapping):
-                    raise RuntimeError("engine callback checkpoint state must be a JSON object")
+                    raise RuntimeError(
+                        "engine callback checkpoint state must be a JSON object"
+                    )
                 callback_instance_id = len(callback_records)
                 callback_ids[callback_key] = callback_instance_id
                 callback_records.append(
@@ -264,7 +268,9 @@ class EngineHybrid:
     def restore_checkpoint_state(
         self,
         payload: object,
-        process_resolver: Callable[[str, str, Mapping[str, object]], TimeAdvanceProcess],
+        process_resolver: Callable[
+            [str, str, Mapping[str, object]], TimeAdvanceProcess
+        ],
         callback_resolver: Callable[[str, str, Mapping[str, object]], EventCallback],
     ) -> None:
         """Restore time-advance processes and event queue without executing work."""
@@ -278,9 +284,17 @@ class EngineHybrid:
         ):
             raise RuntimeError("engine checkpoint restore requires a fresh engine")
         if not isinstance(payload, dict) or set(payload) != {
-            "schema_version", "now", "integration_step", "next_integration_time",
-            "next_event_id", "sequence", "started", "processes", "callbacks",
-            "events", "queue",
+            "schema_version",
+            "now",
+            "integration_step",
+            "next_integration_time",
+            "next_event_id",
+            "sequence",
+            "started",
+            "processes",
+            "callbacks",
+            "events",
+            "queue",
         }:
             raise ValueError("engine hybrid checkpoint fields are invalid")
         if payload["schema_version"] != "engine-hybrid-state-v1":
@@ -310,13 +324,23 @@ class EngineHybrid:
         queue_records = payload["queue"]
         if not all(
             isinstance(value, list)
-            for value in (process_records, callback_records, event_records, queue_records)
+            for value in (
+                process_records,
+                callback_records,
+                event_records,
+                queue_records,
+            )
         ):
-            raise ValueError("engine checkpoint process, callback, event and queue values must be lists")
+            raise ValueError(
+                "engine checkpoint process, callback, event and queue values must be lists"
+            )
         for expected_id, record in enumerate(process_records):
             if not isinstance(record, dict) or set(record) != {
-                "process_id", "name", "checkpoint_process_id",
-                "state_schema_version", "state",
+                "process_id",
+                "name",
+                "checkpoint_process_id",
+                "state_schema_version",
+                "state",
             }:
                 raise ValueError("engine process checkpoint fields are invalid")
             process_id = record["process_id"]
@@ -342,17 +366,24 @@ class EngineHybrid:
                 != schema_version
                 or getattr(process, "name", None) != record["name"]
             ):
-                raise ValueError("engine process resolver returned an incompatible process")
+                raise ValueError(
+                    "engine process resolver returned an incompatible process"
+                )
             restore_state = getattr(process, "restore_checkpoint_state", None)
             if not callable(restore_state):
-                raise NotImplementedError("engine process has no checkpoint restore codec")
+                raise NotImplementedError(
+                    "engine process has no checkpoint restore codec"
+                )
             restore_state(state)
             self.register(process)
         callbacks: dict[int, EventCallback] = {}
         callback_object_ids: set[int] = set()
         for expected_id, record in enumerate(callback_records):
             if not isinstance(record, dict) or set(record) != {
-                "instance_id", "callback_id", "state_schema_version", "state"
+                "instance_id",
+                "callback_id",
+                "state_schema_version",
+                "state"
             }:
                 raise ValueError("engine callback checkpoint fields are invalid")
             callback_id = record["callback_id"]
@@ -376,13 +407,19 @@ class EngineHybrid:
                 != schema_version
                 or id(callback) in callback_object_ids
             ):
-                raise ValueError("engine callback resolver returned an incompatible callback")
+                raise ValueError(
+                    "engine callback resolver returned an incompatible callback"
+                )
             callback_object_ids.add(id(callback))
             callbacks[expected_id] = callback
         restored_events: dict[int, _Event] = {}
         for record in event_records:
             if not isinstance(record, dict) or set(record) != {
-                "event_id", "time", "priority", "sequence", "generation",
+                "event_id",
+                "time",
+                "priority",
+                "sequence",
+                "generation",
                 "callback_instance_id",
             }:
                 raise ValueError("engine event checkpoint fields are invalid")
@@ -410,13 +447,21 @@ class EngineHybrid:
             ):
                 raise ValueError("engine event continuation record is invalid")
             restored_events[event_id] = _Event(
-                time, priority, event_sequence, generation, callbacks[callback_instance_id]
+                time,
+                priority,
+                event_sequence,
+                generation,
+                callbacks[callback_instance_id],
             )
         restored_queue = []
         seen_sequences: set[int] = set()
         for record in queue_records:
             if not isinstance(record, dict) or set(record) != {
-                "time", "priority", "sequence", "event_id", "generation"
+                "time",
+                "priority",
+                "sequence",
+                "event_id",
+                "generation"
             }:
                 raise ValueError("engine event queue checkpoint fields are invalid")
             time = record["time"]
@@ -442,11 +487,17 @@ class EngineHybrid:
                 or event.sequence != event_sequence
                 or event.generation != generation
             ):
-                raise ValueError("engine event queue is inconsistent with event records")
+                raise ValueError(
+                    "engine event queue is inconsistent with event records"
+                )
             seen_sequences.add(event_sequence)
-            restored_queue.append((time, priority, event_sequence, event_id, generation))
+            restored_queue.append(
+                (time, priority, event_sequence, event_id, generation)
+            )
         if {record["event_id"] for record in queue_records} != set(restored_events):
-            raise ValueError("engine checkpoint must contain one queue entry per pending event")
+            raise ValueError(
+                "engine checkpoint must contain one queue entry per pending event"
+            )
         if set(callbacks) != {
             record["callback_instance_id"] for record in event_records
         }:
