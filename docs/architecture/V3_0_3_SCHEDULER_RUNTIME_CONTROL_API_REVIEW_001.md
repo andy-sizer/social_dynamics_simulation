@@ -147,3 +147,7 @@ The full Python CI run `51999307575` passed at code head `638d90b2e7903598e7c6df
 ### Expanded switch verification (27 December 2026)
 
 The transaction tests now cover the 20-pair production gate (no unassessed target factory is invoked), successful fake-adapter commit and persisted history, checkpoint/restore after a scheduler change, and failure injection for evidence mismatch, target factory/init/import, model mutation, RNG consumption, history mutation and source cleanup. This remains fake-adapter transaction evidence, not production pair compatibility evidence. Python CI `52000343432` passed with 983 tests and compilation/coverage upload; Python Code Quality `52000388696` passed. The Python CI run for the formatting-only head remains in progress.
+
+### Final verification update (27 December 2026)
+
+Python CI `52000388687` and Python Code Quality `52000388696` both passed at code head `e8dde90fcc607e99e14288240a49d02af0369156`. Python CI reports 983 passing tests, successful compilation and coverage upload.
