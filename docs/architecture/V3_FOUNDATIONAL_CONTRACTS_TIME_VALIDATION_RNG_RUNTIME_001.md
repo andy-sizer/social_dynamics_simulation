@@ -408,3 +408,7 @@ The approved CFG/VAL implementation is ready for PR review. The empty scientific
 PR #68 is open for review against `v3.0.3`. All 16 PR-triggered workflows passed on head `f94eda798140b75cbf051504e20a7250915d589f`. The final Python CI run passed 743 tests, compilation and the configured V2 100% line/branch coverage threshold; Python Code Quality passed Ruff lint/format; the comparative benchmark matrix passed on both Ubuntu versions, including the medium stress report on ubuntu-24.04. All focused scheduler, affiliation, evidence, H0, relationship and registry-event checks passed.
 
 The event scheduler source formatting corrections were included and its focused contract workflow passed. The PR remains unmerged pending project-owner review and approval.
+
+### PR #68 merge confirmation — 26 December 2026
+
+GitHub confirms PR #68 was merged by the project owner into `v3.0.3` on 26 December 2026. Merge commit: `28fe558203251bbc9f7cf3f98c9a384a35f8eb6d`. The review branch `v3.0.3-api-contract-review` was deleted after merge, as confirmed by the project owner. This supersedes earlier status statements in this document that described PR #68 as open or awaiting merge. The merge incorporates the approved TIME and CFG/VAL foundations and their recorded verification; it does not approve the separately deferred RNG, RUN, checkpoint/restore, live scheduler-switching, CLI/interchange or cross-language contracts.
