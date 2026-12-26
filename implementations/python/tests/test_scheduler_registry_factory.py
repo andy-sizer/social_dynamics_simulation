@@ -112,3 +112,32 @@ def test_all_five_adapters_support_idempotent_close_and_reject_reuse(scheduler_i
     backend.close()
     with pytest.raises(RuntimeError, match="closed"):
         backend.initialize(None)
+
+
+
+def test_all_five_scheduler_adapters_receive_same_run_owned_rng_stream():
+    observed = {}
+
+    def capture(name):
+        def provider(run_context, scheduler):
+            observed[name] = run_context.rng.stream("scheduler_parity", 5).next_uint64()
+        return provider
+
+    def fixed_provider(run_context):
+        observed["fixed_step"] = run_context.rng.stream("scheduler_parity", 5).next_uint64()
+        return ()
+
+    registry = build_v3_scheduler_registry(
+        fixed_step_process_provider=fixed_provider,
+        mason_event_provider=capture("mason_event"),
+        simpy_process_provider=capture("simpy_process"),
+        mesa_process_provider=capture("mesa_hybrid_abm"),
+        engine_hybrid_process_provider=capture("engine_hybrid"),
+    )
+    runtime = SchedulerRuntime(registry)
+
+    for scheduler_id in SUPPORTED_SCHEDULER_IDS:
+        runtime.create_run(RunConfig(scheduler_id, rng_seed=987654321))
+
+    assert tuple(observed) == SUPPORTED_SCHEDULER_IDS
+    assert len(set(observed.values())) == 1
