@@ -119,3 +119,7 @@ The earlier status above is historical and is superseded for current live-switch
 The runtime now contains a staged two-phase `switch_scheduler` path. It requires an evidence-backed directed compatibility entry, matching transfer profile, source export/target import capability, explicit model codecs/exporter/factory, detached target model and RNG state, target import validation, exact model-state/RNG/tick checks, staged full-history persistence, then commit and source cleanup. A deterministic fake adapter pair tests successful commit, rollback when target initialization mutates model state, and checkpoint/restore continuity after a switch. Production scheduler pairs are not inferred from that fake test: all 20 real directed pairs remain `NOT_ASSESSED` until each has its own state translator and exact continuation/failure evidence.
 
 Verification: Python Code Quality passed at `638d90b2e7903598e7c6dfa711873194867b9fea`; Python CI passed at preceding implementation head `3f467e3dc02dc0c37f22b9b81d3f0bf7b30bbba8` with 976 tests. Python CI for the latest formatting/test-only head remains in progress. This development branch has no PR and has not been merged into `v3.0.3`.
+
+### Latest verification update (27 December 2026)
+
+At code head `638d90b2e7903598e7c6dfa711873194867b9fea`, Python CI run `51999307575` completed successfully: **976 tests passed**, compile step passed and coverage reports uploaded. Python Code Quality run `51999307675` passed at the same head.
