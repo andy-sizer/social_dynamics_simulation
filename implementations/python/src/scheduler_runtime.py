@@ -19,6 +19,10 @@ from checkpointing import CheckpointEnvelope, StateCodecRegistry
 from run_history import RunHistory, RunHistoryError, RunHistoryRecorder
 from run_history_store import AtomicRunHistoryStore
 from run_rng import RNGDescriptor, RunRandomStreams
+from scheduler_transfer import (
+    SchedulerTransferProfileRegistry,
+    SchedulerTransferError,
+)
 from scheduler_switch_compatibility import (
     CompatibilityMatrixError,
     SwitchCompatibilityMatrix,
@@ -347,6 +351,7 @@ class SchedulerRuntime:
         registry: SchedulerRegistry,
         *,
         history_store: AtomicRunHistoryStore | None = None,
+        transfer_profiles: SchedulerTransferProfileRegistry | None = None,
     ) -> None:
         if not isinstance(registry, SchedulerRegistry):
             raise TypeError("registry must be a SchedulerRegistry")
@@ -357,6 +362,15 @@ class SchedulerRuntime:
         self.registry = registry
         self.history_store = history_store
         self.compatibility_matrix = SwitchCompatibilityMatrix()
+        if transfer_profiles is not None and not isinstance(
+            transfer_profiles, SchedulerTransferProfileRegistry
+        ):
+            raise TypeError(
+                "transfer_profiles must be a SchedulerTransferProfileRegistry or None"
+            )
+        self.transfer_profiles = (
+            transfer_profiles or SchedulerTransferProfileRegistry()
+        )
         self._runs: dict[str, _RunRecord] = {}
         self._lock = RLock()
 
@@ -953,12 +967,36 @@ class SchedulerRuntime:
                         reason_code = RuntimeErrorCode.SWITCH_UNSUPPORTED
                         diagnostic = entry.reason or "scheduler pair is unsupported"
                     elif entry.status == "SUPPORTED":
-                        outcome = "rejected"
-                        reason_code = RuntimeErrorCode.SWITCH_PREPARE_FAILED
-                        diagnostic = (
-                            "pair evidence exists but the runtime two-phase transfer "
-                            "path is not implemented"
-                        )
+                        try:
+                            profile = self.transfer_profiles.resolve(
+                                source_id, target_scheduler_id
+                            )
+                        except SchedulerTransferError as exc:
+                            profile = None
+                            diagnostic = str(exc)
+                        if profile is None:
+                            outcome = "rejected"
+                            reason_code = RuntimeErrorCode.SWITCH_PREPARE_FAILED
+                        elif (
+                            profile.profile_id != entry.feature_profile
+                            or not set(profile.evidence_refs).issubset(
+                                set(entry.evidence_refs)
+                            )
+                        ):
+                            outcome = "rejected"
+                            reason_code = RuntimeErrorCode.SWITCH_PREPARE_FAILED
+                            diagnostic = (
+                                "transfer profile identity/evidence does not match "
+                                "the compatibility assessment"
+                            )
+                        else:
+                            outcome = "rejected"
+                            reason_code = RuntimeErrorCode.SWITCH_PREPARE_FAILED
+                            diagnostic = (
+                                "pair evidence and transfer mapping exist, but "
+                                "two-phase model-state staging and rollback are "
+                                "not yet implemented"
+                            )
                 except CompatibilityMatrixError:
                     outcome = "not_assessed"
                     reason_code = RuntimeErrorCode.SWITCH_NOT_ASSESSED
