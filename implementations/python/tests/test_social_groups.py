@@ -286,3 +286,26 @@ def test_group_registry_history_failure_prevents_partial_group_mutation():
 
     assert registry.groups == ()
     assert registry.events == ()
+
+
+def test_bound_group_registry_follows_history_recorder_across_scheduler_segments():
+    history = RunHistory("group-history-switch")
+    history.start_segment("fixed_step", 0)
+    recorder = RunHistoryRecorder(history)
+    registry = GroupRegistry(recorder)
+    registry.create_group("g1", 1)
+
+    continued = RunHistory.from_json(history.to_json())
+    continued.end_segment("fixed_step", 1, "scheduler_switch")
+    continued.start_segment("mason_event", 1)
+    recorder.replace_history(continued)
+    registry.create_party("p1", 2, activity="foraging")
+
+    assert len([item for item in history.records if item.kind == "model_event"]) == 1
+    continued_events = [
+        item.payload for item in continued.records if item.kind == "model_event"
+    ]
+    assert [item["event_type"] for item in continued_events] == [
+        "GROUP_CREATED",
+        "PARTY_CREATED",
+    ]
