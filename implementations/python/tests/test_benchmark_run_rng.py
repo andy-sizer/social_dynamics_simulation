@@ -1,6 +1,6 @@
 """Smoke tests for the non-gating run RNG benchmark harness."""
 
-from benchmark_run_rng import run_benchmarks
+from benchmarks.benchmark_run_rng import run_benchmarks
 
 
 def test_rng_benchmark_reports_repeatable_cases_and_environment_metadata():
