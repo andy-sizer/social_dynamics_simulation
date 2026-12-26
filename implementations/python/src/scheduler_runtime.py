@@ -530,7 +530,29 @@ class SchedulerRuntime:
                 "restore configuration fingerprint does not match checkpoint",
             )
         try:
-            manifest_raw = json.loads(checkpoint.run_manifest)
+            def reject_duplicate_manifest_keys(
+                pairs: list[tuple[str, object]],
+            ) -> dict[str, object]:
+                result: dict[str, object] = {}
+                for key, value in pairs:
+                    if key in result:
+                        raise ValueError(f"duplicate run manifest key: {key}")
+                    result[key] = value
+                return result
+
+            manifest_raw = json.loads(
+                checkpoint.run_manifest,
+                object_pairs_hook=reject_duplicate_manifest_keys,
+            )
+            canonical_manifest = json.dumps(
+                manifest_raw,
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=True,
+                allow_nan=False,
+            )
+            if canonical_manifest != checkpoint.run_manifest:
+                raise ValueError("run manifest is not canonical JSON")
             required_manifest = {
                 "schema_version", "run_id", "scheduler_id", "config_version",
                 "config_fingerprint", "source_config_fingerprint", "rng",
