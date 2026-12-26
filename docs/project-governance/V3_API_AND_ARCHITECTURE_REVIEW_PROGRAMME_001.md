@@ -509,3 +509,13 @@ Verified against PR #70 head `22f54c28dd696294884c61148d0e4b830e201760`:
 - Ruff lint and formatting passed.
 - The RNG benchmark completed with 50,000 operations and five repeats and uploaded artifact [v3-rng-benchmark-22f54c28dd696294884c61148d0e4b830e201760](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51955085509/artifacts/17915200596). Reported approximate throughput: reused stream 304,820 draws/s; named-stream lookup plus draw 145,339 operations/s; per-entity stream creation plus draw 70,259 operations/s; materialised-stream snapshot JSON 183,856 operations/s. These are descriptive, machine-dependent measurements, not scheduler rankings or timing gates.
 - PR #70 remains open, draft, and unmerged. The project owner retains review and merge authority. Full simulation checkpoint/restore, live scheduler switching, and future model-specific stochastic call-site adoption remain outside this completed implementation slice.
+
+
+
+## V3 checkpoint and restore review item — 26 December 2026
+
+The next foundational review item after merged RNG-01 (PR #70) is full simulation checkpoint/restore. Owner-decision packet: `docs/architecture/V3_CHECKPOINT_RESTORE_OWNER_DECISION_PACKET_001.md`, branch `v3.0.3-checkpoint-restore-contract`.
+
+The proposal is grounded in the current runtime and scheduler adapters. The runtime has a run-owned model/RNG context, manifest, mutation lock and lifecycle boundary, but the five scheduler registrations currently advertise state export/import as unsupported. A detached `RunSnapshot` is not a resumable checkpoint. Scheduler continuation requires native queue/time/counter state and explicit model-process state. Arbitrary Python generator frames and callback closures must not be serialised.
+
+**Review status:** CR-01 through CR-09 are proposed for owner decision. Implementation is not authorised until the owner approves or amends the contract. Targeted scope is exact same-scheduler restore at safe points; live scheduler switching/cross-scheduler migration remains separate. The packet defines staged all-scheduler support, truthful capability reporting, a verification programme and review-ready PR requirements.
