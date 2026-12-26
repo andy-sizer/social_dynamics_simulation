@@ -91,12 +91,18 @@ def test_registration_exposes_capabilities_without_state_transfer():
 def test_factory_uses_configured_step_size():
     state = {"calls": []}
     registry = build_mesa_hybrid_scheduler_registry(
-        lambda state, scheduler: scheduler.register(
-            RecordingProcess("process", 0, state["calls"])
+        lambda run_context, scheduler: scheduler.register(
+            RecordingProcess(
+                "process",
+                0,
+                run_context.simulation_state["calls"],
+            )
         )
     )
     runtime = SchedulerRuntime(registry)
-    run = runtime.create_run(RunConfig(options={"step_size": 1}, rng_seed=1234), initial_state=state)
+    run = runtime.create_run(
+        RunConfig(options={"step_size": 1}, rng_seed=1234), initial_state=state
+    )
     runtime.start_run(run.run_id)
     runtime.advance_run(run.run_id, 2)
 
@@ -108,14 +114,14 @@ def test_factory_rejects_unknown_backend_options():
     registration = build_mesa_hybrid_registration(lambda state, scheduler: None)
     with pytest.raises(ValueError, match="unsupported Mesa scheduler option"):
         registration.factory(
-            RunConfig(scheduler_id="mesa_hybrid_abm", options={"unknown": True})
+            RunConfig(scheduler_id="mesa_hybrid_abm", options={"unknown": True}, rng_seed=1234)
         )
 
 
 def test_factory_rejects_wrong_scheduler_id():
     registration = build_mesa_hybrid_registration(lambda state, scheduler: None)
     with pytest.raises(ValueError, match="unexpected scheduler id"):
-        registration.factory(RunConfig(scheduler_id="other"))
+        registration.factory(RunConfig(scheduler_id="other", rng_seed=1234))
 
 
 def test_registry_selection_creates_independent_backends_per_run():
