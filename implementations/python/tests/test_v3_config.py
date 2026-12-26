@@ -83,7 +83,7 @@ def test_canonical_config_json_is_stable_and_language_neutral():
     encoded = canonical_config_json(config)
     assert encoded == (
         '{"model":{"parameters":{},"schema_version":"1"},'
-        '"runtime":{"scheduler_id":"fixed_step"},"schema_version":"1"}'
+        '"runtime":{"rng_seed":1234,"rng_seed_source":"caller","scheduler_id":"fixed_step"},"schema_version":"1"}'
     )
     assert json.loads(encoded)["runtime"]["scheduler_id"] == "fixed_step"
 
