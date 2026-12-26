@@ -268,3 +268,13 @@ def test_event_only_mesa_to_mason_preserves_cancelled_and_rescheduled_queue_stat
     ]
     target.run_before(6)
     assert source_trace + target_trace == [(4, "moved"), (4, "stable")]
+
+
+def test_mason_to_mesa_rejects_nonportable_callback_payload_keys():
+    source = PortableMasonEventScheduler(make_registry([]))
+    source.schedule_registered_at(3, "record", {"label": "event"})
+    state = source.export_state()
+    state["events"][0]["callback"]["payload"] = {"nested": {1: "invalid"}}
+
+    with pytest.raises(ValueError, match="non-string object key"):
+        mason_event_to_mesa_event_only(state)
