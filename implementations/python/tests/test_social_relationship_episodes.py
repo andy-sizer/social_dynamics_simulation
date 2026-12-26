@@ -4,6 +4,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
+from run_history import RunHistory, RunHistoryError, RunHistoryRecorder
 from social_relationship_episodes import RelationshipEpisodeLedger
 
 
@@ -203,3 +204,30 @@ def test_events_preserve_evidence_and_relationship_identity():
     assert ledger.events[0].evidence_ref == "genealogy:17"
     assert ledger.events[1].evidence_ref == "genealogy:18"
     assert ledger.events[1].relationship_type == "kinship"
+
+
+def test_relationship_ledger_records_lifecycle_events_in_run_history():
+    history = RunHistory("relationship-history")
+    history.start_segment("fixed_step", 0)
+    ledger = RelationshipEpisodeLedger(RunHistoryRecorder(history))
+    episode = ledger.start_episode("a", "b", "kinship", 1, "evidence-1")
+    ledger.end_episode(episode.episode_id, 2, "evidence-2")
+
+    events = [item.payload for item in history.records if item.kind == "model_event"]
+    assert [item["event_type"] for item in events] == [
+        "RELATIONSHIP_STARTED",
+        "RELATIONSHIP_ENDED",
+    ]
+    assert events[0]["data"]["episode_id"] == episode.episode_id
+
+
+def test_relationship_history_failure_prevents_partial_episode_mutation():
+    history = RunHistory("relationship-history-failure")
+    history.start_segment("fixed_step", 2)
+    ledger = RelationshipEpisodeLedger(RunHistoryRecorder(history))
+
+    with pytest.raises(RunHistoryError, match="non-decreasing"):
+        ledger.start_episode("a", "b", "kinship", 1, "evidence-1")
+
+    assert ledger.episodes == ()
+    assert ledger.events == ()
