@@ -76,7 +76,7 @@ def test_canonical_config_json_is_stable_and_language_neutral():
     config = V3RunConfig(
         schema_version=V3_CONFIG_SCHEMA_VERSION,
         model=V3ModelConfig(),
-        runtime=V3RuntimeConfig(scheduler_id="fixed_step"),
+        runtime=V3RuntimeConfig(scheduler_id="fixed_step", rng_seed=1234),
     )
 
     encoded = canonical_config_json(config)
@@ -99,15 +99,16 @@ def test_validate_v3_config_accepts_the_initial_empty_model_schema():
     assert report.issues == ()
 
 
-def test_parse_v3_config_defaults_omitted_runtime_to_registry_default():
+def test_parse_v3_config_requires_seed_even_when_scheduler_uses_registry_default():
     raw = valid_raw_config()
     del raw["runtime"]
 
-    config = parse_v3_config(raw)
+    with pytest.raises(V3ConfigValidationError) as captured:
+        parse_v3_config(raw)
 
-    assert config.runtime.scheduler_id is None
-    assert config.runtime.rng_seed == 1234
-    assert config.model.parameters == {}
+    assert [(issue.code, issue.path) for issue in captured.value.report.issues] == [
+        ("RNG_SEED_REQUIRED", "runtime.rng_seed")
+    ]
 
 
 def test_parse_v3_config_preserves_explicit_scheduler_selection():
@@ -381,7 +382,7 @@ def test_runtime_preflight_reports_unknown_and_unresolved_scheduler():
         ("RUNTIME_SCHEDULER_UNKNOWN", "runtime.scheduler_id")
     ]
 
-    raw["runtime"] = {}
+    raw["runtime"] = {"rng_seed": 1234}
     unresolved = preflight_v3_runtime_config(parse_v3_config(raw), registry)
     assert [(item.code, item.path) for item in unresolved.issues] == [
         ("RUNTIME_SCHEDULER_UNRESOLVED", "runtime.scheduler_id")
