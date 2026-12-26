@@ -440,7 +440,7 @@ The proposal does not select storage, serialization, UI, scheduler, default reco
 
 ## V3-RNG-01-ODP-001 — Run-owned deterministic random streams (26 December 2026)
 
-**Status:** PROPOSED; owner decision pending. No RNG policy is approved by this entry.
+**Status:** OWNER-APPROVED on 26 December 2026; RNG-D1 through RNG-D5 approved without amendment.
 
 The owner-decision packet [V3 RNG-01 — Run-Owned Deterministic Random Streams: Owner Decision Packet 001](../architecture/V3_RNG_01_OWNER_DECISION_PACKET_001.md) proposes five decisions:
 - RNG-D1: per-run ownership and injection into all stochastic V3 operations;
@@ -449,8 +449,20 @@ The owner-decision packet [V3 RNG-01 — Run-Owned Deterministic Random Streams:
 - RNG-D4: immutable versioned RNG snapshots and language-neutral conformance vectors;
 - RNG-D5: caller-supplied seed by default; explicitly requested entropy mode with the generated 128-bit seed recorded before the first draw.
 
-The algorithm comparison includes Philox4x32-10, Threefry and PCG64DXSM. Recommendations remain proposals until explicit owner approval. The packet authorises no source changes, V2 changes, full simulation checkpoint/restore or live scheduler switching. After approval, the decision ledger must record each accepted/amended/deferred decision and implementation may proceed only within the approved scope.
+The project owner explicitly accepted all five recommendations without amendment: Philox4x64-10; per-run ownership and injection; call-order-independent named semantic streams; immutable versioned RNG snapshots and language-neutral vectors; caller-supplied unsigned 128-bit seed by default with explicit, recorded OS entropy mode. Implementation is authorised within the packet's scope. V2 remains unchanged. Full simulation checkpoint/restore and live scheduler switching are separate contracts.
 
 ## V3 runtime lifecycle merge confirmation — 26 December 2026
 
 PR #69 was merged by the project owner into `v3.0.3` at `18c79f878b86573051dede939675ab2faacca772`; its development branch was deleted. This supersedes the earlier open/unmerged PR status in the review programme. RUN-D1 through RUN-D8 remain approved. The merge does not approve RNG-D1 through RNG-D5.
+
+
+## V3-RNG-01-ODP-001 — Owner approval and initial implementation (26 December 2026)
+
+**RNG-D1 through RNG-D5 are APPROVED without amendment.** The exact accepted decisions and canonical derivation/snapshot encodings are recorded in [V3 RNG-01 Owner Decision Packet 001](../architecture/V3_RNG_01_OWNER_DECISION_PACKET_001.md).
+
+The initial pure-Python implementation is committed on `v3.0.3-rng-01-owner-decision`:
+- `implementations/python/src/run_rng.py` — Philox4x64-10, per-run named streams, explicit seed provenance, immutable snapshots and restore.
+- `implementations/python/tests/test_run_rng.py` — conformance, isolation, validation, snapshot/restore and entropy tests.
+- `implementations/python/tests/fixtures/v3_rng_vectors_v1.json` — reference and project vectors.
+
+**Verification:** GitHub Actions pending. Runtime/model injection, run-manifest integration and performance benchmarking remain follow-on implementation tasks. No V2 changes; no full simulation checkpoint/restore or live scheduler switching is included.
