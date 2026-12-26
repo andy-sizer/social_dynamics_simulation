@@ -16,7 +16,7 @@ from scheduler_runtime import (
 )
 
 ProcessProvider = Callable[[RunContext, EngineHybrid], None]
-ProcessResolver = Callable[[RunContext, str, str, Mapping[str, object]], TimeAdvanceProcess]
+ProcessResolver = Callable[\n    [RunContext, str, str, Mapping[str, object]], TimeAdvanceProcess\n]
 CallbackResolver = Callable[[RunContext, str, str, Mapping[str, object]], EventCallback]
 
 
@@ -78,9 +78,7 @@ class EngineHybridSchedulerBackend:
         def resolve_process(
             process_id: str, schema_version: str, state: Mapping[str, object]
         ) -> TimeAdvanceProcess:
-            return self.process_resolver(
-                run_context, process_id, schema_version, state
-            )
+            return self.process_resolver(run_context, process_id, schema_version, state)
 
         def resolve_callback(
             callback_id: str, schema_version: str, state: Mapping[str, object]
@@ -185,8 +183,12 @@ def build_engine_hybrid_registration(
                 "half_open_intervals",
             }
         ),
-        supports_state_export=(process_resolver is not None and callback_resolver is not None),
-        supports_state_import=(process_resolver is not None and callback_resolver is not None),
+        supports_state_export=(
+            process_resolver is not None and callback_resolver is not None
+        ),
+        supports_state_import=(
+            process_resolver is not None and callback_resolver is not None
+        ),
     )
 
 
