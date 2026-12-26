@@ -727,3 +727,8 @@ The project owner accepted all five RNG-01 recommendations without amendment. Th
 - focused tests for vectors, stream isolation, seed/path validation, snapshots, entropy provenance and counter exhaustion.
 
 **Verification status:** implementation committed; GitHub Actions checks pending. Runtime/model injection and run-manifest integration are not yet complete. No V2 source changes. Full simulation checkpoint/restore and live scheduler switching remain separate milestones.
+
+
+### RNG-01 verification checkpoint — 26 December 2026
+
+Latest implementation head `1371c87239ff6c7ca2769cbc09b97eadcb973e05`: Ruff passed (run `51949611746`); Python CI run `51949611773` remained in progress. The previous head passed 814 tests and compileall; 100% line/branch coverage applies only to configured V2 targets. Final verification remains pending on the latest head.
