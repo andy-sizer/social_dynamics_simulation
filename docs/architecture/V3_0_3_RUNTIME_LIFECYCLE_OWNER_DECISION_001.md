@@ -267,3 +267,8 @@ Run the complete Python test suite, Ruff quality checks, relevant adapter-specif
 Prepared on branch `v3.0.3-runtime-lifecycle-decision` from integration branch `v3.0.3` at baseline `9bca547ccdba175aa9cebc730b8e03b7108696cb`.
 
 The owner has approved RUN-D1 through RUN-D8. The runtime-owned lifecycle, detached snapshots, per-run mutation guard, and common lifecycle surface across all five scheduler adapters have been implemented and verified on this development branch. Process-DES thread affinity, reverse-order cleanup and live-waiter quiescence are included. Python CI, Code Quality, and the applicable engine/Mesa scheduler workflows passed. No PR has been opened and no merge has been performed; PR creation remains subject to explicit project-owner approval.
+
+
+## Pull request status — 26 December 2026
+
+The implementation branch `v3.0.3-runtime-lifecycle-decision` has been submitted for review in [PR #69](https://github.com/andy-sizer/social_dynamics_simulation/pull/69), targeting `v3.0.3`. The PR is open and unmerged. The review description records the approved RUN-D1..RUN-D8 scope, CI evidence, coverage qualification, and deferred work. Merge remains reserved to the project owner.
