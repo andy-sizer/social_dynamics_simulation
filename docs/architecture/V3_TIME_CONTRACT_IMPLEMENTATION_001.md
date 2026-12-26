@@ -1,7 +1,7 @@
 # V3 Time Contract Implementation 001
 
 **Status:** Implemented on the V3.0.3 API review branch; GitHub Actions verification in progress.  
-**Decision basis:** TIME-D1, TIME-D2 and TIME-D3, approved 26 December 2026.  
+**Decision basis:** TIME-D1, TIME-D2, TIME-D3 and TIME-D4, approved 26 December 2026.  
 **Scope:** V3 Python runtime, scheduler prototypes/adapters, time-bearing evidence ledgers and current-branch scheduler workload harness. V1/V2 and released historical V3.0.2 artefacts are not modified.
 
 ## 1. Approved contract
@@ -10,7 +10,9 @@
 - **TIME-D2 — half-open intervals:** every V3 interval is `[start, end)`. The start is included and the end excluded. A point event at tick `T` belongs to an interval beginning at `T`, not one ending at `T`.
 - **TIME-D3 — exclusive advancement:** advancing to target `T` executes scheduled work strictly earlier than `T`; work at `T` remains pending. The public clock advances to `T`.
 
-TIME-D4 (public value objects versus validated integer parameters) remains undecided. This implementation therefore uses validated integer parameters and does not introduce a public `ModelTime` class.
+- **TIME-D4 — validated integer API:** the initial public V3 API accepts validated integer tick parameters using centralised validation. Public `ModelTime` and `TimeInterval` value-object classes are not part of the initial API.
+
+The existing implementation is aligned with all four approved time decisions. Shared `validate_tick` is the central public-boundary validator; time parameters and returned model-time values remain integers. No additional runtime change is required for TIME-D4.
 
 ## 2. Implementation changes
 
