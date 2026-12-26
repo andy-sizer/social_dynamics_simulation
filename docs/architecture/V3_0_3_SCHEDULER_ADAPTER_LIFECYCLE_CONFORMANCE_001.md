@@ -177,3 +177,7 @@ Python CI `52008348505` passed 1,012 tests, compilation and 100.00% line/branch 
 Added source translators for fixed-step↔Mesa unit-step/event-free recurring processes and MASON↔Mesa one-off event-only queues. State schema, process identity/order, activation timing/generation/sequence, event ID/time/priority/sequence/generation, callback binding and counter invariants are validated. Recurring MASON events and Mesa recurring processes are explicitly rejected by the event-only profile. Hypothesis trace-equivalence tests run 30 generated examples per direction for each pair, with deterministic cancellation/reschedule and same-time ordering checks.
 
 These translators are not registered in runtime profiles. Scheduler-specific event-handle classes and missing portable handle rebinding mean callbacks that hold or manipulate handles cannot yet be proven equivalent. All production pairs remain NOT_ASSESSED. Python CI `52009462946` passed 1,023 tests, compilation and 100% line/branch coverage; Python Code Quality `52009462958` passed.
+
+### Fifth dynamic model-history producer
+
+Added explicit recorder support to `AffiliationExperiment`: encounter opportunities and association observations enter run history before the evidence ledger is mutated. RunContext binding tests now include this producer. Dedicated CI `52010303597` passed 30 tests, 100% line/branch coverage and compilation; full Python CI was still running at this update. H0Ledger remains a static scenario-input snapshot, and registry_event_adapters is a read-only projection rather than a producer.
