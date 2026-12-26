@@ -4,6 +4,8 @@ These tests intentionally document both an aligned no-event equivalence case
 and counterexamples to unrestricted equivalence. They do not enable switching.
 """
 
+import pytest
+
 from callback_registry import CallbackRegistry
 from engine_hybrid import AdvanceContext, EngineHybrid
 from hybrid_abm import HybridABM, HybridContext
@@ -40,11 +42,11 @@ class DualProtocolProcess:
         self.value = state["value"]
 
 
-def mesa_to_engine_state(source_state):
-    """Test-only restricted translator for an event-free dual-protocol process."""
+def mesa_to_engine_state(source_state, *, enforce_alignment=True):
+    """Test-only translator for an event-free dual-protocol process."""
     step_size = source_state["step_size"]
     now = source_state["now"]
-    if now % step_size:
+    if enforce_alignment and now % step_size:
         raise ValueError("restricted translation requires an aligned safe point")
     if source_state["events"]:
         raise ValueError("restricted translation does not support pending events")
@@ -84,7 +86,9 @@ def run_mesa_to_engine_continuation(switch_tick, horizon):
         integration_step=4, callback_registry=CallbackRegistry()
     )
     target.register(target_process)
-    target.import_state(mesa_to_engine_state(source.export_state()))
+    target.import_state(
+        mesa_to_engine_state(source.export_state(), enforce_alignment=False)
+    )
     target.run_before(horizon)
     return target_process.value
 
@@ -114,6 +118,15 @@ def test_uninterrupted_and_switched_traces_match_only_for_aligned_event_free_cas
     switched_value = run_mesa_to_engine_continuation(4, 8)
 
     assert reference_process.value == switched_value == 8
+
+
+def test_restricted_translator_rejects_non_aligned_switch_tick():
+    source = PortableHybridABM(step_size=4, callback_registry=CallbackRegistry())
+    source.register(DualProtocolProcess())
+    source.run_before(2)
+
+    with pytest.raises(ValueError, match="aligned safe point"):
+        mesa_to_engine_state(source.export_state())
 
 
 def test_uninterrupted_and_switched_traces_diverge_at_non_aligned_switch_tick():
