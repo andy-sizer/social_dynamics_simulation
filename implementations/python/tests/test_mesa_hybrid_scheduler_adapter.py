@@ -193,9 +193,7 @@ def portable_mesa_registry_factory(run_context):
     registry.register(
         "mesa.record_event",
         "mesa-event-v1",
-        lambda payload: lambda handle, tick: state["calls"].append(
-            ("event", tick, -1)
-        ),
+        lambda payload: lambda handle, tick: state["calls"].append(("event", tick, -1)),
     )
     return registry
 
