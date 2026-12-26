@@ -1,6 +1,6 @@
 # V3 Configuration and Input Validation — Owner Decision Packet 001
 
-**Status:** Proposed for project-owner decision; not approved for implementation  
+**Status:** Owner-approved (26 December 2026); implementation tasks completed, final CI verification recorded below  
 **Date:** 26 December 2026  
 **Review branch:** `v3.0.3-api-contract-review`  
 **Scope:** CFG-01 / VAL-01  
@@ -383,3 +383,56 @@ A further focused test now verifies that parsing detaches the configuration from
 The current schema has no nested scientific parameter fields, so its parsed model mapping is an immutable empty mapping. As scientific fields are approved and added, VAL-T03 must extend the recursive freeze/detach implementation and tests to cover every nested supported container type.
 
 **Status:** implementation/test added; final Python CI and Code Quality for the latest formatting-corrected test commit are pending.
+
+
+## Approved CFG/VAL implementation — final task completion record
+
+**Date:** 26 December 2026  
+**Branch:** `v3.0.3-api-contract-review`  
+**Approval:** CFG-D1 through CFG-D4 and VAL-D1 through VAL-D2 were explicitly approved by the project owner. This section supersedes earlier preparation-time statements that approval or implementation was pending.
+
+### VAL-T02 — strict scalar and range boundaries
+
+Implemented in `implementations/python/src/v3_config.py`:
+
+- `require_v3_integer` accepts exact Python integers only; bool, floats, strings and null are rejected. Inclusive minimum/maximum bounds are enforced.
+- `require_v3_number` accepts supported real-number values, rejects bool and implicit string parsing, rejects NaN/infinity and conversion overflow, and enforces inclusive bounds.
+- Fail-fast errors carry stable `ValidationIssue` code and path.
+- Property-based tests exercise non-negative integer values and finite real values; table-driven tests cover bool, integral/fractional floats, strings, null, negative/out-of-range values, NaN, infinities and oversized integers.
+
+The scientific V3 parameter catalogue remains empty pending an approved scientific field specification. These scalar validators establish the approved reusable boundary; no scientific field or default has been invented. Field-specific range declarations and recursive nested-container validation must be applied when concrete model fields are approved.
+
+### VAL-T04 — scheduler runtime preflight
+
+Implemented `preflight_v3_runtime_config`. It resolves an explicitly selected scheduler or the registry default against the registered scheduler catalogue and returns a structured report for unresolved or unknown selections. It does not construct a backend, initialise a scheduler, create a run or request runtime capabilities that are not represented in schema v1. Tests cover all five supported scheduler IDs, unknown selection, missing default and zero factory calls.
+
+### VAL-T05 — V2 compatibility regression
+
+Added a V2 regression check proving that a valid V2 `Config` continues to pass the existing `validate_config` entry point and that the existing bool-for-integer rejection remains in force. The branch comparison against `v3.0.3` shows no changes to `input_validation.py` or `social_dynamics.py`; V2 implementation files remain untouched.
+
+### CFG-T06 — schema version and canonical serialization fixtures
+
+Added:
+- `implementations/python/tests/fixtures/v3_config_v1_minimal.json`
+- `implementations/python/tests/fixtures/v3_config_v2_unsupported.json`
+
+Tests assert byte-for-byte canonical JSON output for the v1 fixture, parse/serialize/parse equivalence, and explicit rejection of the unsupported v2 schema version. No implicit migration or downgrade is provided.
+
+### VAL-T07 — validation side-effect freedom
+
+Added tests that patch run creation and RNG creation to fail if called, instrument scheduler factory construction, compare registry state before and after preflight, and assert that no output directory appears. Invalid configuration is rejected before any runtime resource acquisition.
+
+### VAL-T03 — detached and immutable parsed values
+
+The input-detachment and immutability test is included in the final CI-tested test set. Current schema values are immutable scalars and an empty immutable parameter mapping. Recursive freezing of future nested scientific structures remains a required extension when such structures are admitted to the schema.
+
+### Final verification boundary
+
+The final Python CI and Python Code Quality results are recorded in the follow-on verification entry below. The CI coverage threshold currently measures the configured V2 coverage targets; it is not a claim of 100% coverage for the new V3 configuration module. The new V3 module is exercised by its focused API, property-based, regression, fixture and side-effect tests.
+
+### Scope and deferred items
+
+- V2 source and validation behaviour are unchanged.
+- No scientific model parameters, numeric defaults or scheduler winner have been introduced.
+- Runtime lifecycle, RNG policy, checkpoint/restore, live scheduler switching, CLI/interchange and cross-language contracts remain separately deferred.
+- No PR has been opened and no merge has been performed by this implementation record.
