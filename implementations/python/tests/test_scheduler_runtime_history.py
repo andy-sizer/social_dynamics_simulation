@@ -137,3 +137,49 @@ def test_switch_to_current_scheduler_is_audited_without_rebuilding_backend(tmp_p
     assert runtime.inspect_run(created.run_id) == snapshot_before
     history = RunHistory.from_json(runtime.run_history_json(created.run_id))
     assert history.records[-1].payload["outcome"] == "already_selected"
+
+
+
+def test_model_provider_can_record_events_and_observations_through_run_context(
+    tmp_path,
+):
+    backend = HistoryBackend()
+
+    class RecordingBackend(HistoryBackend):
+        def advance_to(self, horizon):
+            self.context.history_recorder.record_model_event(
+                horizon, "birth", {"individual_id": "i-7"}
+            )
+            self.context.history_recorder.record_observation(
+                horizon, "household-count", {"count": 4}
+            )
+            return super().advance_to(horizon)
+
+    backend = RecordingBackend()
+    registry = SchedulerRegistry(default_scheduler_id="history-test")
+    registry.register(
+        SchedulerRegistration(
+            scheduler_id="history-test",
+            factory=lambda config: backend,
+            description="history recorder test backend",
+        ),
+        make_default=True,
+    )
+    runtime = SchedulerRuntime(
+        registry, history_store=AtomicRunHistoryStore(tmp_path)
+    )
+    created = runtime.create_run(RunConfig(rng_seed=321))
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 2)
+
+    history = RunHistory.from_json(runtime.run_history_json(created.run_id))
+    assert [item.kind for item in history.records] == [
+        "segment_started",
+        "model_event",
+        "observation",
+    ]
+    assert history.records[1].payload["event_type"] == "birth"
+    assert history.records[2].payload["observation_type"] == "household-count"
+    assert history.records[-1].tick == 2
+    assert store_records := AtomicRunHistoryStore(tmp_path).load(created.run_id)
+    assert store_records.to_json() == history.to_json()
