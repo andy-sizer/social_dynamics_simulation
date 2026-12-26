@@ -93,9 +93,7 @@ class FixedStepABM:
         process_records = []
         for stage, registration_order, process in self._processes:
             process_id = getattr(process, "checkpoint_process_id", None)
-            schema_version = getattr(
-                process, "checkpoint_state_schema_version", None
-            )
+            schema_version = getattr(process, "checkpoint_state_schema_version", None)
             export_state = getattr(process, "export_checkpoint_state", None)
             if (
                 not isinstance(process_id, str)
@@ -177,11 +175,10 @@ class FixedStepABM:
                 or record["registration_order"] != registration_order
             ):
                 raise ValueError("fixed-step process registration identity mismatch")
-            if (
-                record["process_id"]
-                != getattr(process, "checkpoint_process_id", None)
-                or record["state_schema_version"]
-                != getattr(process, "checkpoint_state_schema_version", None)
+            if record["process_id"] != getattr(
+                process, "checkpoint_process_id", None
+            ) or record["state_schema_version"] != getattr(
+                process, "checkpoint_state_schema_version", None
             ):
                 raise ValueError("fixed-step process identity or schema mismatch")
             restore_state = getattr(process, "restore_checkpoint_state", None)
