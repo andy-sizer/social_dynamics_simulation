@@ -256,3 +256,10 @@ It specifies four dependency-ordered foundations: TIME-01 canonical integer tick
 - The approval is recorded in `V3_FOUNDATIONAL_CONTRACTS_TIME_VALIDATION_RNG_RUNTIME_001.md`. TIME-D1, TIME-D2 and TIME-D4 remain pending; no other foundational contract decisions are implied.
 - Source-level inspection found current native inclusive semantics in the MASON, Mesa-style hybrid, engine-hybrid and custom process-DES prototypes; the fixed-step adapter's step-count mapping is already consistent with an exclusive boundary. All five require exact-boundary conformance coverage. The detailed gap and proposed TIME-T01 remediation are in `V3_SCHEDULER_EXCLUSIVE_HORIZON_CONFORMANCE_AUDIT_001.md`.
 - **Implementation status:** not started. This is a source-level review, not an execution test. Native inclusive methods should remain backward compatible while adapters are normalised through explicit exclusive operations; do not subtract an arbitrary epsilon.
+
+
+## Second time-domain decision — 26 December 2026
+
+- **TIME-D1 approved:** integer ticks are the initial public V3 model-time domain. Public V3 times and advancement targets are exact non-negative integers; bool and float inputs are rejected. Fractional/sub-tick model time requires a separately versioned representation.
+- The scheduler conformance audit now distinguishes internal numerical solver substeps from public model time. Internal substeps may remain an implementation detail only if they do not leak fractional model timestamps or schedule public events at fractional times; any genuine sub-tick model chronology requires a separate versioned decision.
+- **TIME-D2 and TIME-D4 remain pending.** The exclusive horizon (TIME-D3) and integer public time domain (TIME-D1) are approved; no other time or foundational policy is implied.
