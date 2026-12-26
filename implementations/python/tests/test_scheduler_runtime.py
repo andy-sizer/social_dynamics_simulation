@@ -724,6 +724,7 @@ def test_restore_duplicate_run_id_closes_new_backend_without_replacing_existing_
     assert restore_backend.closed is True
     assert restore_runtime._record(checkpoint.run_id) is original_record
 
+
 def test_restore_tick_mismatch_closes_backend_and_does_not_publish_run():
     class TickMismatchBackend(CheckpointBackend):
         def import_state(self, state):
