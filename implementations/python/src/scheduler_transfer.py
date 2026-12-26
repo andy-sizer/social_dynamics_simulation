@@ -27,9 +27,7 @@ def _canonical(value: Any) -> str:
             allow_nan=False,
         )
     except (TypeError, ValueError) as exc:
-        raise SchedulerTransferError(
-            "transfer data must be finite JSON data"
-        ) from exc
+        raise SchedulerTransferError("transfer data must be finite JSON data") from exc
 
 
 def _reject_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -76,21 +74,15 @@ class SchedulerTransferEnvelope:
         ):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
-                raise SchedulerTransferError(
-                    f"{name} must be a non-empty string"
-                )
+                raise SchedulerTransferError(f"{name} must be a non-empty string")
         if self.source_scheduler_id == self.target_scheduler_id:
-            raise SchedulerTransferError(
-                "source and target schedulers must differ"
-            )
+            raise SchedulerTransferError("source and target schedulers must differ")
         if type(self.operation_revision) is not int or self.operation_revision < 0:
             raise SchedulerTransferError(
                 "operation_revision must be a non-negative integer"
             )
         if type(self.model_tick) is not int or self.model_tick < 0:
-            raise SchedulerTransferError(
-                "model_tick must be a non-negative integer"
-            )
+            raise SchedulerTransferError("model_tick must be a non-negative integer")
         if self.schema_version != TRANSFER_SCHEMA_VERSION:
             raise SchedulerTransferError("unsupported transfer schema version")
         if not isinstance(self.model_state, dict) or not isinstance(
@@ -114,13 +106,9 @@ class SchedulerTransferEnvelope:
             try:
                 parsed = json.loads(encoded, object_pairs_hook=_reject_duplicates)
             except (json.JSONDecodeError, TypeError) as exc:
-                raise SchedulerTransferError(
-                    f"{label} is invalid JSON"
-                ) from exc
+                raise SchedulerTransferError(f"{label} is invalid JSON") from exc
             if _canonical(parsed) != encoded:
-                raise SchedulerTransferError(
-                    f"{label} must be canonical JSON"
-                )
+                raise SchedulerTransferError(f"{label} must be canonical JSON")
         # Round-trip validates nested values and detaches mutable input.
         object.__setattr__(
             self, "model_state", json.loads(_canonical(self.model_state))
