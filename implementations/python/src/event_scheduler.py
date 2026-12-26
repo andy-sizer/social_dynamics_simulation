@@ -148,9 +148,7 @@ class EventScheduler:
                 schema_version = getattr(
                     event.callback, "checkpoint_state_schema_version", None
                 )
-                export_state = getattr(
-                    event.callback, "export_checkpoint_state", None
-                )
+                export_state = getattr(event.callback, "export_checkpoint_state", None)
                 if (
                     not isinstance(callback_id, str)
                     or not callback_id
@@ -163,7 +161,9 @@ class EventScheduler:
                     )
                 state = export_state()
                 if not isinstance(state, Mapping):
-                    raise RuntimeError("event callback checkpoint state must be a JSON object")
+                    raise RuntimeError(
+                        "event callback checkpoint state must be a JSON object"
+                    )
                 callback_instance_id = len(callback_records)
                 callback_ids[callback_key] = callback_instance_id
                 callback_records.append(
@@ -226,15 +226,23 @@ class EventScheduler:
             raise ValueError("MASON next_sequence must be non-negative")
         callback_records = payload["callbacks"]
         event_records = payload["events"]
-        if not isinstance(callback_records, list) or not isinstance(event_records, list):
+        if not isinstance(callback_records, list) or not isinstance(
+            event_records, list
+        ):
             raise ValueError("MASON callbacks and events must be lists")
         callbacks: dict[int, EventCallback] = {}
         for expected_id, record in enumerate(callback_records):
             if not isinstance(record, dict) or set(record) != {
-                "instance_id", "callback_id", "state_schema_version", "state"
+                "instance_id",
+                "callback_id",
+                "state_schema_version",
+                "state",
             }:
                 raise ValueError("MASON callback checkpoint fields are invalid")
-            if type(record["instance_id"]) is not int or record["instance_id"] != expected_id:
+            if (
+                type(record["instance_id"]) is not int
+                or record["instance_id"] != expected_id
+            ):
                 raise ValueError("MASON callback instance IDs must be canonical")
             callback_id = record["callback_id"]
             schema_version = record["state_schema_version"]
@@ -255,15 +263,22 @@ class EventScheduler:
                 or getattr(callback, "checkpoint_state_schema_version", None)
                 != schema_version
             ):
-                raise ValueError("MASON callback resolver returned an incompatible callback")
+                raise ValueError(
+                    "MASON callback resolver returned an incompatible callback"
+                )
             callbacks[expected_id] = callback
         restored_events: dict[int, _Event] = {}
         restored_queue = []
         seen_sequences: set[int] = set()
         for record in event_records:
             if not isinstance(record, dict) or set(record) != {
-                "event_id", "time", "priority", "sequence", "generation",
-                "interval", "callback_instance_id",
+                "event_id",
+                "time",
+                "priority",
+                "sequence",
+                "generation",
+                "interval",
+                "callback_instance_id",
             }:
                 raise ValueError("MASON event checkpoint fields are invalid")
             event_id = record["event_id"]
@@ -310,7 +325,9 @@ class EventScheduler:
             next_event_id <= max(restored_events)
             or next_sequence <= max(seen_sequences)
         ):
-            raise ValueError("MASON checkpoint counters precede pending event identities")
+            raise ValueError(
+                "MASON checkpoint counters precede pending event identities"
+            )
         heapq.heapify(restored_queue)
         self._now = now
         self._next_event_id = next_event_id
