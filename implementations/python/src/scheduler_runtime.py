@@ -676,7 +676,7 @@ class SchedulerRuntime:
             )
             if canonical_manifest != checkpoint.run_manifest:
                 raise ValueError("run manifest is not canonical JSON")
-            required_manifest = {
+            required_manifest_v1 = {
                 "schema_version",
                 "run_id",
                 "scheduler_id",
@@ -685,11 +685,25 @@ class SchedulerRuntime:
                 "source_config_fingerprint",
                 "rng",
             }
-            if (
-                not isinstance(manifest_raw, dict)
-                or set(manifest_raw) != required_manifest
-            ):
+            required_manifest_v2 = required_manifest_v1 | {"initial_scheduler_id"}
+            if not isinstance(manifest_raw, dict):
                 raise ValueError("run manifest fields are invalid")
+            manifest_schema = manifest_raw.get("schema_version")
+            if manifest_schema == "sds-run-manifest-v1" and set(
+                manifest_raw
+            ) == required_manifest_v1:
+                initial_scheduler_id = manifest_raw["scheduler_id"]
+            elif manifest_schema == "sds-run-manifest-v2" and set(
+                manifest_raw
+            ) == required_manifest_v2:
+                initial_scheduler_id = manifest_raw["initial_scheduler_id"]
+                if (
+                    not isinstance(initial_scheduler_id, str)
+                    or not initial_scheduler_id.strip()
+                ):
+                    raise ValueError("initial scheduler identity is invalid")
+            else:
+                raise ValueError("run manifest fields/schema are invalid")
             rng_raw = manifest_raw["rng"]
             if not isinstance(rng_raw, dict) or set(rng_raw) != {
                 "algorithm_id",
@@ -724,6 +738,26 @@ class SchedulerRuntime:
                 != resolved_config.source_config_fingerprint
             ):
                 raise ValueError("run manifest does not match checkpoint/configuration")
+            if restored_history is not None:
+                first_segment = next(
+                    (
+                        item
+                        for item in restored_history.records
+                        if item.kind == "segment_started"
+                    ),
+                    None,
+                )
+                if (
+                    first_segment is None
+                    or first_segment.payload["scheduler_id"] != initial_scheduler_id
+                ):
+                    raise ValueError(
+                        "run history initial scheduler does not match run manifest"
+                    )
+            elif initial_scheduler_id != scheduler_id:
+                raise ValueError(
+                    "checkpoint without history cannot validate a changed scheduler"
+                )
             decoded = state_codecs.decode_components(checkpoint.model_state)
             model_state = model_state_factory(decoded)
             if model_state is None:
@@ -759,8 +793,9 @@ class SchedulerRuntime:
             ):
                 raise ValueError("restored scheduler tick/state validation failed")
             manifest = RunManifest(
-                manifest_raw["schema_version"],
+                "sds-run-manifest-v2",
                 checkpoint.run_id,
+                initial_scheduler_id,
                 scheduler_id,
                 manifest_raw["config_version"],
                 fingerprint,
