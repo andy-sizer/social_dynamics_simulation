@@ -28,6 +28,13 @@ class IncrementProcess:
     def step(self, context) -> None:
         self.state.count += 1
 
+    def export_state(self):
+        return {}
+
+    def import_state(self, state):
+        if state != {}:
+            raise ValueError("increment process state must be empty")
+
 
 def provider(run_context):
     state = getattr(run_context, "simulation_state", run_context)
@@ -173,6 +180,13 @@ def test_scheduler_state_export_rejects_failed_scheduler():
 
         def step(self, context):
             raise RuntimeError("expected failure")
+
+        def export_state(self):
+            return {}
+
+        def import_state(self, state):
+            if state != {}:
+                raise ValueError("failing process state must be empty")
 
     backend = FixedStepSchedulerBackend(lambda context: [FailingProcess()])
     backend.initialize(CounterState())
