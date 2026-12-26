@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from math import isfinite
 from numbers import Real
 
+from run_history import RunHistoryRecorder
+
 STATUSES = ("present", "absent", "unknown")
 
 
@@ -64,8 +66,17 @@ class ReplicateSummary:
 class ObservationEvidenceLedger:
     """Append-only, provenance-preserving reports for a dyadic construct."""
 
-    def __init__(self) -> None:
+    def __init__(self, history_recorder: RunHistoryRecorder | None = None) -> None:
+        if history_recorder is not None and not isinstance(history_recorder, RunHistoryRecorder):
+            raise TypeError("history_recorder must be a RunHistoryRecorder or None")
+        self._history_recorder = history_recorder
         self._reports: list[ObservationReport] = []
+
+    def bind_history_recorder(self, recorder: RunHistoryRecorder | None) -> None:
+        """Attach or detach this ledger from a run-scoped history recorder."""
+        if recorder is not None and not isinstance(recorder, RunHistoryRecorder):
+            raise TypeError("recorder must be a RunHistoryRecorder or None")
+        self._history_recorder = recorder
 
     @property
     def reports(self) -> tuple[ObservationReport, ...]:
@@ -175,6 +186,27 @@ class ObservationEvidenceLedger:
         ):
             raise ValueError(
                 "duplicate report by observer for the same comparison window"
+            )
+        if self._history_recorder is not None:
+            self._history_recorder.record_observation(
+                end,
+                "dyadic_observation_report",
+                {
+                    "report_id": candidate.report_id,
+                    "pair": list(pair),
+                    "construct": construct,
+                    "status": status,
+                    "observer_id": observer_id,
+                    "method": method,
+                    "protocol_id": protocol_id,
+                    "sample_start_tick": start,
+                    "sample_end_tick": end,
+                    "event_earliest_tick": earliest,
+                    "event_latest_tick": latest,
+                    "effort": normalized_effort,
+                    "effort_unit": effort_unit,
+                    "evidence_ref": evidence_ref,
+                },
             )
         self._reports.append(candidate)
         return candidate
