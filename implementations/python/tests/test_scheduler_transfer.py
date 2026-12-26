@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+from run_history import RunHistory
 from scheduler_transfer import (
     SchedulerTransferEnvelope,
     SchedulerTransferError,
@@ -25,6 +26,7 @@ def envelope(**changes):
         "scheduler_state": {"pending_events": []},
         "rng_snapshot": '{"schema_version":"rng-v1"}',
         "run_manifest": '{"run_id":"run-1"}',
+        "run_history_json": RunHistory("run-1").to_json(),
         "config_fingerprint": "a" * 64,
     }
     values.update(changes)
@@ -39,6 +41,7 @@ def test_transfer_round_trip_preserves_logical_identity_and_state():
     assert restored.target_scheduler_id == "mason_event"
     assert restored.model_tick == 12
     assert restored.model_state == {"population": 4}
+    assert RunHistory.from_json(restored.run_history_json).run_id == "run-1"
 
 
 def test_transfer_rejects_same_scheduler_and_invalid_ticks():
