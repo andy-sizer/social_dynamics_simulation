@@ -64,7 +64,10 @@ class V3RuntimeConfig:
             not isinstance(self.scheduler_id, str) or not self.scheduler_id.strip()
         ):
             raise ValueError("scheduler_id must be a non-empty string or None")
-        if not isinstance(self.rng_seed_source, str) or self.rng_seed_source not in {"caller", "os_entropy"}:
+        if not isinstance(self.rng_seed_source, str) or self.rng_seed_source not in {
+            "caller",
+            "os_entropy",
+        }:
             raise ValueError("rng_seed_source must be 'caller' or 'os_entropy'")
         if self.rng_seed is not None and (
             type(self.rng_seed) is not int or not 0 <= self.rng_seed < (1 << 128)
@@ -89,10 +92,7 @@ class V3RunConfig:
             raise TypeError("model must be a V3ModelConfig")
         if not isinstance(self.runtime, V3RuntimeConfig):
             raise TypeError("runtime must be a V3RuntimeConfig")
-        if (
-            self.runtime.rng_seed_source == "caller"
-            and self.runtime.rng_seed is None
-        ):
+        if self.runtime.rng_seed_source == "caller" and self.runtime.rng_seed is None:
             raise ValueError("caller RNG policy requires an explicit V3 root seed")
 
 
@@ -373,7 +373,10 @@ def validate_v3_config(raw: object) -> ValidationReport:
                     )
                 )
         seed_source = runtime.get("rng_seed_source", "caller")
-        if not isinstance(seed_source, str) or seed_source not in {"caller", "os_entropy"}:
+        if not isinstance(seed_source, str) or seed_source not in {
+            "caller",
+            "os_entropy",
+        }:
             issues.append(
                 ValidationIssue(
                     "RNG_SEED_SOURCE_INVALID",
@@ -519,7 +522,6 @@ def canonical_config_json(config: V3RunConfig) -> str:
         separators=(",", ":"),
         sort_keys=True,
     )
-
 
 
 def build_scheduler_run_config(config: V3RunConfig):
