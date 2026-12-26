@@ -18,7 +18,6 @@ from scheduler_runtime import (
 )
 
 
-
 class CheckpointableAdvanceProcess:
     name = "checkpoint-advance"
     checkpoint_process_id = "engine-advance"
