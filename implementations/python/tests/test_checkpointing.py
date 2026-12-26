@@ -69,7 +69,7 @@ def test_digest_mismatch_is_rejected():
     outer = json.loads(envelope.to_bytes())
     outer["payload"]["tick"] = 43
     with pytest.raises(CheckpointError, match="digest mismatch"):
-        CheckpointEnvelope.from_bytes(json.dumps(outer).encode())
+        CheckpointEnvelope.from_bytes(\n            json.dumps(outer, sort_keys=True, separators=(",", ":")).encode("ascii")\n        )
 
 
 def test_duplicate_json_keys_are_rejected():
