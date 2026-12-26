@@ -123,3 +123,7 @@ Verification: Python Code Quality passed at `638d90b2e7903598e7c6dfa711873194867
 ### Latest verification update (27 December 2026)
 
 At code head `638d90b2e7903598e7c6dfa711873194867b9fea`, Python CI run `51999307575` completed successfully: **976 tests passed**, compile step passed and coverage reports uploaded. Python Code Quality run `51999307675` passed at the same head.
+
+### Expanded switch transaction verification (27 December 2026)
+
+The latest transaction tests cover all 20 production pair requests as safely disabled (`not_assessed`, no target factory creation), plus fake-adapter success, persisted history, checkpoint/restore continuity and failure injection at target factory, initialization, import, model state, RNG, history and source cleanup boundaries. These tests do not establish compatibility for real adapter pairs. Python CI `52000343432` passed at `48ba4e465393b9153aa4f37bb63cf17f62072b34` with 983 tests, compile step and coverage upload; Python Code Quality `52000388696` passed at `e8dde90fcc607e99e14288240a49d02af0369156`.
