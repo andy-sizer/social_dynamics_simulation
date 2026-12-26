@@ -219,7 +219,7 @@ V3 workflows now use generalised branch filters `v3.*` for dotted version branch
 
 1. Shared time/interval and scheduler endpoint semantics.
 2. Runtime lifecycle, concurrency and failure cleanup.
-3. V3 config schema and structured validation.
+3. V3 config schema and structured validation — owner-approved and implementation completed; see the CFG/VAL decision packet for verification evidence and the explicit empty-scientific-schema limitation.
 4. RNG algorithm/stream derivation.
 5. Checkpoint fidelity levels and schema.
 6. Event service ordering, durability and idempotency.
@@ -361,3 +361,26 @@ The V3 configuration parser and deterministic aggregate validation report are im
 ## VAL-T03 progress — 26 December 2026
 
 Added a test proving parsed configuration is detached from caller-owned input and its current model/runtime records are immutable. The model parameter mapping is currently empty by design; recursive handling for future nested scientific fields must be extended when those fields enter the approved schema. Latest test formatting correction has been committed; its Python CI and Code Quality runs are pending.
+
+
+## CFG/VAL implementation completion — 26 December 2026
+
+The owner-approved CFG-D1 through CFG-D4 and VAL-D1 through VAL-D2 implementation package has been completed on `v3.0.3-api-contract-review`.
+
+| Task | Status | Evidence |
+|---|---|---|
+| CFG-T01 | Implemented and verified | Versioned V3 model/runtime/run configuration records |
+| CFG-T02 | Implemented and verified | Strict parser, defaults and unknown-field rejection |
+| VAL-T01 | Implemented and verified | Stable issue codes/paths and deterministic aggregate report |
+| VAL-T02 | Implemented; tests added | Exact-integer and finite-real fail-fast validators, ranges, property-based tests |
+| VAL-T03 | Implemented and verified | Detached input and immutable parsed configuration tests |
+| VAL-T04 | Implemented; tests added | Pure scheduler registry preflight for all five supported IDs; no backend creation |
+| VAL-T05 | Implemented; tests added | V2 Config/validator regression; V2 source files unchanged |
+| CFG-T06 | Implemented; tests added | Versioned JSON fixtures and canonical round-trip/rejection tests |
+| VAL-T07 | Implemented; tests added | No run creation, RNG use, factory construction, registry mutation or output-directory side effects |
+
+**Scientific-schema limitation:** the native V3 scientific parameter catalogue remains intentionally empty because the approved scientific field specification has not yet supplied concrete parameters. Strict numeric scalar helpers are implemented and tested, but no model field or numeric default has been invented. Nested scientific-field validation must be extended alongside any future approved nested fields.
+
+The implementation record and exact scope/deferred boundaries are in `V3_CONFIG_VALIDATION_OWNER_DECISION_PACKET_001.md`. Final Python CI and Code Quality results are recorded in the verification follow-up. This completion does not approve RNG, runtime lifecycle, checkpoint/restore, live scheduler switching, CLI/interchange or cross-language contracts.
+
+The branch remains unmerged. PR preparation follows final CI verification; merge remains subject to explicit owner approval. The persistent personal Library has not been updated.
