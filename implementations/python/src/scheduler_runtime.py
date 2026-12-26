@@ -136,6 +136,7 @@ class RuntimeErrorCode:
     CHECKPOINT_UNSUPPORTED = "CHECKPOINT_UNSUPPORTED"
     CHECKPOINT_INVALID = "CHECKPOINT_INVALID"
     CHECKPOINT_INCOMPATIBLE = "CHECKPOINT_INCOMPATIBLE"
+    CHECKPOINT_NOT_SAFE = "CHECKPOINT_NOT_SAFE"
 
 
 class RuntimeLifecycleError(RuntimeError):
@@ -249,6 +250,7 @@ class _RunRecord:
     snapshot: RunSnapshot | None = None
     recovery_instance_id: str | None = None
     source_checkpoint_id: str | None = None
+    checkpoint_safe: bool = False
 
 
 class SchedulerRegistry:
@@ -459,7 +461,12 @@ class SchedulerRuntime:
         record = self._record(run_id)
         self._begin_mutation(record)
         try:
-            self._require_state(record, {"created", "running", "paused"}, "checkpoint")
+            self._require_state(record, {"running", "paused"}, "checkpoint")
+            if not record.checkpoint_safe:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.CHECKPOINT_NOT_SAFE,
+                    "checkpoint capture is allowed only after a completed advance_run boundary",
+                )
             backend = record.backend
             if backend is None:
                 raise RuntimeLifecycleError(
@@ -704,6 +711,7 @@ class SchedulerRuntime:
                     state="paused", revision=payload["revision"], tick=payload["tick"],
                     recovery_instance_id=str(uuid4()),
                     source_checkpoint_id=checkpoint.checkpoint_id,
+                    checkpoint_safe=True,
                 )
                 self._runs[run_id] = record
             return self._publish(record)
@@ -819,6 +827,7 @@ class SchedulerRuntime:
                 if status not in {"active", "quiescent", "completed"}:
                     raise TypeError(f"invalid adapter completion_status: {status!r}")
                 record.tick = record.backend.current_time
+                record.checkpoint_safe = True
                 if status == "completed":
                     record.state = "completed"
                     record.backend.close()
