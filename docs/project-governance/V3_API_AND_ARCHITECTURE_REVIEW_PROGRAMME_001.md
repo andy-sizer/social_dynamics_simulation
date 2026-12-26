@@ -456,3 +456,8 @@ The project owner explicitly accepted all five recommendations in [V3 RNG-01 —
 The first implementation slice is committed on `v3.0.3-rng-01-owner-decision`: `run_rng.py`, `test_run_rng.py` and `v3_rng_vectors_v1.json`. It implements the pure-Python bit generator, path derivation, raw 64-bit stream access, seed provenance, snapshot serialization and restore validation. Focused tests cover the Random123 known-answer vector, project vectors, stream isolation, snapshot continuation, invalid inputs, entropy provenance and counter exhaustion.
 
 **Status:** implementation slice committed; GitHub Actions verification pending. The current slice does not yet wire the RNG into runtime/model stochastic call sites or the run manifest. Those are follow-on tasks. V2 remains unchanged; full simulation checkpoint/restore and live scheduler switching remain separate.
+
+
+### RNG-01 verification checkpoint — 26 December 2026
+
+Latest implementation/test head `1371c87239ff6c7ca2769cbc09b97eadcb973e05`: Ruff passed (run `51949611746`); Python CI run `51949611773` remained in progress. The preceding head passed 814 tests and compileall, with coverage qualified to configured V2 targets only. Final verification is not complete until the latest Python CI run concludes successfully. PR #70 remains draft/open/unmerged.
