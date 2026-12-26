@@ -21,6 +21,7 @@ class CounterState:
 class IncrementProcess:
     name = "increment"
     stage = 0
+    state_schema_version = "increment-process-v1"
 
     def __init__(self, state: CounterState) -> None:
         self.state = state
@@ -177,6 +178,7 @@ def test_scheduler_state_export_rejects_failed_scheduler():
     class FailingProcess:
         name = "failure"
         stage = 0
+        state_schema_version = "failing-process-v1"
 
         def step(self, context):
             raise RuntimeError("expected failure")
