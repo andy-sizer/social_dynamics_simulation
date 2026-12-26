@@ -263,3 +263,10 @@ It specifies four dependency-ordered foundations: TIME-01 canonical integer tick
 - **TIME-D1 approved:** integer ticks are the initial public V3 model-time domain. Public V3 times and advancement targets are exact non-negative integers; bool and float inputs are rejected. Fractional/sub-tick model time requires a separately versioned representation.
 - The scheduler conformance audit now distinguishes internal numerical solver substeps from public model time. Internal substeps may remain an implementation detail only if they do not leak fractional model timestamps or schedule public events at fractional times; any genuine sub-tick model chronology requires a separate versioned decision.
 - **TIME-D2 and TIME-D4 remain pending.** The exclusive horizon (TIME-D3) and integer public time domain (TIME-D1) are approved; no other time or foundational policy is implied.
+
+
+## Third time-domain decision — 26 December 2026
+
+- **TIME-D2 approved:** all V3 time intervals use half-open boundaries `[start, end)`; start included, end excluded. A point event at tick `T` belongs to the interval starting at `T`, not the interval ending at `T`.
+- TIME-D1 (integer public ticks), TIME-D2 (half-open intervals), and TIME-D3 (exclusive advancement horizon) are now approved. TIME-D4 (public time value objects versus validated integer tick parameters) remains pending.
+- This approval is a contract decision, not implementation evidence. Scheduler native APIs and adapters still require conformance changes and exact-boundary tests as detailed in the scheduler audit.
