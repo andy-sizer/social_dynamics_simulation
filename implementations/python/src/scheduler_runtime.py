@@ -93,6 +93,7 @@ class RunManifest:
     scheduler_id: str
     config_version: str
     config_fingerprint: str | None
+    source_config_fingerprint: str | None
     rng_descriptor: RNGDescriptor
 
     def to_json(self) -> str:
@@ -103,6 +104,7 @@ class RunManifest:
             "scheduler_id": self.scheduler_id,
             "config_version": self.config_version,
             "config_fingerprint": self.config_fingerprint,
+            "source_config_fingerprint": self.source_config_fingerprint,
             "rng": {
                 "algorithm_id": self.rng_descriptor.algorithm_id,
                 "algorithm_version": self.rng_descriptor.algorithm_version,
@@ -380,6 +382,7 @@ class SchedulerRuntime:
             scheduler_id,
             self.CONFIG_VERSION,
             fingerprint,
+            resolved.source_config_fingerprint,
             rng.descriptor,
         )
         context = RunContext(initial_state, rng)
