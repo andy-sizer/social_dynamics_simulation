@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import heapq
-from threading import get_ident
 from collections.abc import Generator
 from dataclasses import dataclass
+from threading import get_ident
 from typing import Any, TypeAlias
 
 Time: TypeAlias = int
