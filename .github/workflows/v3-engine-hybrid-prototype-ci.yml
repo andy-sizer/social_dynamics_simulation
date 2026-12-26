@@ -6,6 +6,9 @@ on:
     paths:
       - "implementations/python/src/engine_hybrid.py"
       - "implementations/python/src/engine_hybrid_scheduler_adapter.py"
+      - "implementations/python/src/callback_registry.py"
+      - "implementations/python/src/portable_engine_hybrid.py"
+      - "implementations/python/tests/test_portable_engine_hybrid.py"
       - "implementations/python/src/scheduler_registry_factory.py"
       - "implementations/python/tests/test_engine_hybrid.py"
       - "implementations/python/tests/test_engine_hybrid_scheduler_adapter.py"
@@ -16,6 +19,9 @@ on:
     paths:
       - "implementations/python/src/engine_hybrid.py"
       - "implementations/python/src/engine_hybrid_scheduler_adapter.py"
+      - "implementations/python/src/callback_registry.py"
+      - "implementations/python/src/portable_engine_hybrid.py"
+      - "implementations/python/tests/test_portable_engine_hybrid.py"
       - "implementations/python/src/scheduler_registry_factory.py"
       - "implementations/python/tests/test_engine_hybrid.py"
       - "implementations/python/tests/test_engine_hybrid_scheduler_adapter.py"
@@ -39,13 +45,13 @@ jobs:
         run: python -m pip install pytest ruff==0.14.10
       - name: Lint and check formatting
         run: |
-          ruff check implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/src/scheduler_registry_factory.py implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_scheduler_registry_factory.py
-          ruff format --check implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/src/scheduler_registry_factory.py implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_scheduler_registry_factory.py
+          ruff check implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/src/scheduler_registry_factory.py implementations/python/src/callback_registry.py implementations/python/src/portable_engine_hybrid.py implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_portable_engine_hybrid.py implementations/python/tests/test_scheduler_registry_factory.py
+          ruff format --check implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/src/scheduler_registry_factory.py implementations/python/src/callback_registry.py implementations/python/src/portable_engine_hybrid.py implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_portable_engine_hybrid.py implementations/python/tests/test_scheduler_registry_factory.py
       - name: Run engine hybrid contract tests
         env:
           PYTHONPATH: implementations/python/src
         run: python -m pytest -q implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_scheduler_registry_factory.py
       - name: Compile source and tests
         run: |
-          python -m compileall -q implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/src/scheduler_registry_factory.py
-          python -m compileall -q implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_scheduler_registry_factory.py
+          python -m compileall -q implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/src/scheduler_registry_factory.py implementations/python/src/portable_engine_hybrid.py
+          python -m compileall -q implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_portable_engine_hybrid.py implementations/python/tests/test_scheduler_registry_factory.py

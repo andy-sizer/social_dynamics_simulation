@@ -1,8 +1,8 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 2.5  
-**Issue date:** 26 December 2026  
+**Version:** 2.7  
+**Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
 **Format:** Markdown (authoritative)
@@ -529,3 +529,294 @@ Following the owner-confirmed merge of PR #70 (RNG-01) into `v3.0.3`, the next r
 The packet proposes CR-01 through CR-09: exact same-scheduler continuation; safe-point-only capture at completed advancement boundaries; complete model/scheduler/RNG/provenance state; explicit versioned state codecs with no pickle; same-scheduler restore only in this scope; explicit serialisable process-state protocols; fail-closed validation and provenance; atomic local-file persistence behind a storage boundary; and independently versioned schemas. It includes a five-scheduler capability assessment, staged implementation plan and verification programme.
 
 **Status: proposed; owner decisions requested; implementation not authorised.** The current five scheduler registrations all report state export/import unsupported. Arbitrary Python generator continuations are not portably serialisable; the proposal recommends explicit process state machines rather than generator-frame serialisation. Live scheduler switching and cross-scheduler migration remain separate work.
+
+
+## V3 checkpoint/restore implementation progress — 26 December 2026
+
+The owner approved CR-01 through CR-09. Implementation has begun on branch `v3.0.3-checkpoint-restore-foundation`, based on the merged `v3.0.3` baseline. The initial code slice adds `implementations/python/src/checkpointing.py` (versioned canonical JSON envelope, SHA-256 integrity validation, strict field/state validation, and atomic file persistence) and `implementations/python/tests/test_checkpointing.py` (round-trip, tamper, schema, duplicate-key, invalid-state and storage tests).
+
+The first Ruff run identified formatting only in the new test file; that correction was pushed. At the latest check, Python tests and Ruff were queued for commit `cc23a0d701b062189965b6394a26c673a78f553a`. No test pass is claimed yet. Runtime capture/restore integration, scheduler state codecs, per-scheduler continuation support, and exact uninterrupted-versus-restored equivalence tests remain outstanding. No PR has been opened; the work will be submitted only when independently tested and review-ready.
+
+
+### Checkpoint/restore foundation progress — explicit component codecs
+
+Added `StateCodecRegistry` to `implementations/python/src/checkpointing.py`. Codecs are registered under stable component IDs and explicit schema versions; encoding requires an exact component set, and decoding fails closed for missing/extra components, malformed records, or incompatible schema versions. Added focused tests for round-trip, duplicate registrations, exact component sets and schema mismatch. This remains a codec infrastructure layer only: it does not imply that model state or any scheduler adapter is yet exportable/importable. Runtime capture/restore and scheduler continuation remain outstanding. CI must pass on the final branch head before this work is considered verified.
+
+
+### Checkpoint/restore — first scheduler-specific state-transfer slice (26 December 2026)
+
+Implemented explicit state export/import for the fixed-step scheduler prototype:
+- FixedStepABM.export_state() exports a versioned, JSON-compatible scheduler record containing the tick, started/failed flags and ordered process identity/stage/registration metadata. It rejects export during execution or after failure.
+- FixedStepABM.import_state() validates the schema, tick and exact re-registered process identity/order before restoring the tick and closing registration.
+- FixedStepSchedulerBackend exposes these operations and its registration now accurately advertises export/import support.
+- Added adapter tests for exact tick continuation using freshly re-registered processes, process-registration mismatch rejection, failed-scheduler export rejection and capability reporting.
+
+This is scheduler-owned state only. It does not serialise process objects or authoritative model state. The process provider must rebuild compatible processes from separately restored model state; explicit model codecs and runtime-level checkpoint/restore are still required before an end-to-end run can be checkpointed or restored. The other four scheduler adapters remain unsupported. No claim of full checkpoint/restore capability is made.
+
+Verification at the time of this record: the prior codec-foundation head 0a7490310fb67c690f785e5b204799aff1bb4ae3 passed its H0 contract workflow. On implementation head 104a6818fd9129da2f45f5644cf1a874100a1c21, GitHub Actions test and ruff checks were still in progress; no pass is claimed for this new slice. No PR has been opened and no merge has occurred.
+
+
+### Checkpoint/restore — runtime capture and fixed-step restore integration (26 December 2026)
+
+The checkpoint foundation now includes runtime-level capture and restore operations:
+- `SchedulerRuntime.checkpoint_run()` captures only while a run is running or paused and holds the per-run mutation lock, so capture cannot overlap a runtime advancement. It requires the selected scheduler registration to advertise export support, requires a callable backend exporter, checks the runtime/backend tick agreement, and encodes the exact named model-component set through `StateCodecRegistry`.
+- Captured envelope content includes explicit model component payloads, scheduler state, canonical RNG snapshot and run manifest/config fingerprint. The existing `AtomicCheckpointStore` provides the portable file persistence boundary.
+- `SchedulerRuntime.restore_checkpoint()` validates the scheduler selection, config fingerprint, run manifest and RNG descriptor; decodes model components through registered codecs; rebuilds application model state through a caller-supplied factory; initializes a fresh backend; imports scheduler state; checks the restored tick; and publishes the restored run in `paused` state. The caller must explicitly resume it.
+- Added runtime tests for supported/unsupported capture and incomplete codec sets, plus a fixed-step end-to-end test comparing restored continuation with an uninterrupted run and checking the next RNG word for exact continuation. Added a configuration-mismatch rejection test.
+
+The fixed-step adapter is currently the only scheduler declaring both state export and import. The other four adapters remain fail-closed and cannot yet be restored. Application model state remains application-owned: each model must provide explicit codecs and a state reconstruction factory. The restore API intentionally does not use pickle or serialize executable process objects.
+
+Verification: Ruff lint passed on commit `b5120e14d17b8cec79a615329107925e64427f9b`, but its changed-file format check identified one extra blank line in the fixed-step restore test; that was corrected in commit `f7a8f47d064cc1c6ed5e26549a166b1e970136b7`, whose Ruff check passed. The full Python test workflow on that head was still running at the time this record was written. No full-suite pass is claimed until that workflow completes. No PR has been opened and no merge has occurred.
+
+
+### Checkpoint/restore — versioned process codecs and hardened runtime restore (26 December 2026)
+
+The fixed-step continuation contract has been tightened beyond scheduler registration identity. Every fixed-step process must now provide `export_state()`, `import_state()` and a non-empty `state_schema_version`. The scheduler records each process's versioned JSON-compatible state together with its identity, stage and registration order. Export fails closed if any process lacks this explicit contract or returns invalid state. Restore validates the complete process set and schema versions before applying process state. Tests cover process-owned state continuation, missing codecs, schema mismatch and malformed registration metadata.
+
+Runtime capture now requires both export and import to be declared by the scheduler registration and both methods to exist on the backend; a checkpoint cannot be created for a scheduler that cannot restore it. Runtime restore checks the selected scheduler is registered and import-capable before invoking the model-state factory. It validates canonical duplicate-free run-manifest JSON, the configuration fingerprint, RNG snapshot/manifest agreement, and RNG seed origin/root seed against the supplied configuration. A successful restore is registered under the original run ID in `paused` state; the caller explicitly resumes it. Restore rejects duplicate run IDs and closes a partially initialized backend on failure.
+
+Verification on commit `e0e4e7e04acbcca5cc8dc1b8fe0c7ec49c4a281f`: GitHub Actions Ruff passed; the full Python test suite passed **870 tests**, with **100.00% line coverage and 100.00% branch coverage**. The subsequent runtime hardening and unregistered-scheduler test are committed on the current branch head `4a6d63fe7d10edc1d61b6035ad9274a15f0191c3`; its Ruff and test workflows were queued at the time of this record, so their results are not yet claimed. The prior 870-test pass does not include those latest commits.
+
+The fixed-step scheduler is the only scheduler currently declaring checkpoint export/import. Its process providers must implement the explicit per-process state contract. The SimPy generator scheduler and the other event/hybrid adapters remain unsupported until their event/process continuations can be represented portably without serialising Python callbacks or generator frames. Runtime-level capture/restore is therefore integrated but currently usable only with the fixed-step adapter and compatible model codecs. No PR has been opened and no merge has occurred.
+
+
+### Checkpoint/restore verification update — 26 December 2026
+
+The current implementation branch head `e2ecb6c657fa7e33e045206da096776138bd8284` has now passed both GitHub Actions checks: Ruff lint/format and the complete Python test workflow. The workflow reports **872 passed**, **100.00% line coverage**, and **100.00% branch coverage**. This includes the OS-entropy checkpoint test, which verifies restoration of the generated root seed and exact next-word continuation, as well as the versioned fixed-step process state and runtime restore validation tests.
+
+The decision register was read back after its previous update; this entry records the completed verification. The current branch remains `v3.0.3-checkpoint-restore-foundation`, based on `v3.0.3`. A repository query confirmed no pull request exists for this branch. No PR has been opened and no merge has occurred; the implementation is still limited to the fixed-step scheduler plus explicit application model codecs. Other scheduler adapters remain unsupported for checkpoint/restore.
+
+### Checkpoint/restore — cross-scheduler capability matrix and next design gate (26 December 2026)
+
+Added `implementations/python/tests/test_checkpoint_scheduler_capabilities.py`. The new parameterised checks assert the declared checkpoint export/import capability for all five scheduler registrations and verify that the runtime registry exposes those capabilities accurately without changing the default scheduler or ranking the alternatives.
+
+The verified declarations are:
+- Fixed-step: export and import supported.
+- SimPy process, MASON event, Mesa hybrid ABM, and engine hybrid: export and import not supported.
+
+Commit: `59bc5ee9ea6cbcf3e5bc75cd83442276e9ff4b30`. GitHub Actions Python Code Quality run `51975394802` was queued at the time of this update; test and lint success is not yet claimed.
+
+**Decision required before extending the four unsupported adapters:** an adapter-specific portable continuation design must define how pending events/processes are represented without serialising executable callbacks or Python generator frames. The design needs to settle stable event/process identifiers, callback/provider re-registration and compatibility validation, per-process state schemas, pending-event ordering and cancellation/rescheduling state, and the boundary between scheduler-owned and model-owned state. This would add or materially refine public continuation contracts beyond the already-approved fixed-step implementation slice. No such API or adapter implementation will be introduced until a concrete proposal is presented and approved.
+
+While that decision is pending, implementation can continue on independent validation: capability declaration tests, fail-closed runtime behaviour for unsupported adapters, fixed-step restore negative-path coverage, and documentation/CI verification. No PR has been opened and no merge has occurred.
+
+### Checkpoint/restore — unsupported-adapter fail-closed tests and CI correction (26 December 2026)
+
+Expanded `test_checkpoint_scheduler_capabilities.py` to exercise the runtime boundary, not just metadata: each of the four adapters that does not declare both export and import support is now instantiated and started, and `SchedulerRuntime.checkpoint_run()` must reject capture with `ADAPTER_CONTRACT` before attempting model-state encoding.
+
+The first run exposed a test-harness mistake: scheduler capability enumeration belongs to `SchedulerRegistry`, not `SchedulerRuntime`. The same run also identified a Ruff formatting issue after the additional parameterised test was appended. Both were corrected. The failed runs are retained as useful validation evidence; they are not represented as passing checks.
+
+Current branch head: `8edc61ffadea6e201e7f79e3be510b56de097e42`. GitHub Actions Python CI run `51975632436` and Python Code Quality run `51975632434` were queued/in progress at the time of this entry. No passing result is claimed until both finish on the current code. The earlier capability-matrix run on `59bc5ee9ea6cbcf3e5bc75cd83442276e9ff4b30` passed Python Code Quality; its Python CI failed because of the incorrect test-harness API reference, which has since been corrected.
+
+No production runtime or scheduler implementation was changed in this slice. No PR has been opened and no merge has occurred.
+
+### Checkpoint/restore — capability test API and formatting corrections (26 December 2026)
+
+The capability enumeration test now reads from `SchedulerRegistry.available_schedulers()`, the actual public registry API. The four fail-closed runtime tests also pass in the full Python CI run on the preceding code head `8edc61ffadea6e201e7f79e3be510b56de097e42`: **882 tests passed**, with **100% statement/branch coverage for the configured coverage scope**, and Python source/test compilation passed. That run included the correct registry API call; its Ruff formatting check still identified one extra/missing blank-line formatting issue.
+
+The spacing was corrected in commit `649ae3ff66fc410186aff3bc534b650fbd01581c`. Python Code Quality run `51975755500` passed on that exact code head. Python CI run `51975755498` was still running at the time of this record; the 882-test result from `8edc61f` is evidence for the same functional code but is not substituted for the final-head run. The current branch head at this point is `649ae3ff66fc410186aff3bc534b650fbd01581c`.
+
+The previous entry's statement that the head was `8edc61f` and both checks were pending is historical and superseded by this update. The portable event/process continuation design decision remains outstanding as recorded above. No PR has been opened and no merge has occurred.
+
+### Checkpoint/restore — final capability-test verification (26 December 2026)
+
+Final verification has completed on implementation commit `649ae3ff66fc410186aff3bc534b650fbd01581c`:
+- Python CI run `51975755498`: **success**.
+- Python Code Quality / Ruff run `51975755500`: **success**.
+- The Python CI job completed tests, compilation and coverage upload. The preceding functional run on `8edc61f` reported **882 passed** and 100% statement/branch coverage in the configured scope; the final code-head run also passed.
+- The documentation-only decision-register update is recorded separately from the verified implementation commit.
+
+The active branch remains `v3.0.3-checkpoint-restore-foundation`; there is still no PR and no merge. The only currently checkpoint-capable adapter is fixed-step. The four unsupported adapters are now covered by explicit capability-declaration and fail-closed runtime tests. Portable continuation design and owner approval are still required before implementing checkpoint support for those four adapters.
+
+### Checkpoint/restore — restore failure cleanup and duplicate identity validation (26 December 2026)
+
+Added two runtime-level regression tests in `implementations/python/tests/test_scheduler_runtime.py`:
+- If scheduler-state import raises during restore, the partially initialized backend is closed and no run is published into the target runtime.
+- If the checkpoint run ID is already present in the target runtime identity map, the newly initialized restore backend is closed and the existing record is not replaced.
+
+The test suite passed with **884 tests** and 100% statement/branch coverage in the configured scope on functional commit `8e103519853367b2ee39f6a6232372634df3cdb4` (Python CI run `51977312059`). That commit's Ruff check exposed a remaining formatting issue in the second test setup; the setup was reformatted in commit `093f6d50e682c6a866db5f1eb18182f610de9802`. Ruff / Python Code Quality passed on that latest implementation commit (run `51977407785`). Its Python CI run `51977407807` was still in progress when this entry was written. Therefore the 884-test result is verified for the immediately preceding functional code, while final-head Python CI is pending.
+
+No production runtime changes were required. No new public API or scheduler contract was introduced. No PR has been opened and no merge has occurred. The portable continuation design decision for the four unsupported schedulers remains outstanding.
+
+### Checkpoint/restore — final verification of restore-cleanup tests (26 December 2026)
+
+Final implementation commit `093f6d50e682c6a866db5f1eb18182f610de9802` passed:
+- Python CI run `51977407807`: **success**, **884 passed**, 100% statement/branch coverage in the configured scope, source/test compilation and coverage artifact upload completed.
+- Python Code Quality / Ruff run `51977407785`: **success**.
+
+The subsequent decision-register-only commit records this completed verification. The new tests cover partial-backend cleanup after import failure and preservation of an existing runtime record when a duplicate checkpoint run ID is rejected. The implementation branch still has no PR and no merge. The separate portable-continuation design and approval gate for the four unsupported adapters remains open.
+
+### Checkpoint/restore — scheduler tick mismatch rejection (26 December 2026)
+
+Added a further restore regression test: when a backend accepts the scheduler-state import call but reports a tick different from the checkpoint envelope, restore must reject it, close the partially initialized backend, and leave no run published under the checkpoint ID.
+
+Verification on implementation commit `f4c4580aa346f453e3a4ff660a1634ee17a1f7e3`:
+- Python CI run `51977754421`: **success**, **885 passed**, 100% statement/branch coverage in the configured scope, compilation and coverage upload completed.
+- Python Code Quality / Ruff run `51977754221`: **success**.
+
+The preceding run on `396f60938be3a40f148cad92a277da4302b58ee5` also passed 885 tests; its only failure was Ruff's requested module-level blank-line formatting, corrected in `f4c4580`. The tick-mismatch regression itself was included in the passing 885-test run. No production code or public contract changed. The four-adapter portable continuation design remains a separate approval gate.
+
+
+## Checkpoint/restore validation follow-up — 2026-12-26
+
+The approved CR-01–CR-09 implementation remains within its approved scope. This follow-up adds regression coverage only; it introduces no new public API or scheduler-state contract.
+
+- Runtime restore must reject and clean up a backend that reports `failed=True` after scheduler-state import, without publishing a run.
+- Runtime restore must reject a backend that lacks callable `import_state()`, even if its registration declares import support; the partially constructed backend is closed and no run is published.
+- Fixed-step restore validates the complete process-record set before invoking any process importer. A malformed later process record must leave all earlier process-owned state untouched.
+- These tests are committed on `v3.0.3-checkpoint-restore-foundation`; GitHub Actions Python CI, Ruff and the fixed-step scheduler workflow were queued at the time of this register update. Results must be checked before review-readiness is claimed.
+
+No additional owner decision is needed for these regression tests. The outstanding owner decision remains the design of portable, versioned event/process continuation state for SimPy process, MASON event, Mesa hybrid ABM and engine hybrid schedulers. No implementation of those new public contracts is authorised until that proposal is presented and approved.
+
+
+### Final CI verification for the 2026-12-26 follow-up
+
+The regression-test and formatting changes are verified on code commit `9948817587db86e3d78641bcf9e137f7cc880ad3`:
+
+- Python CI run `51979714247`: success; 888 tests passed; configured coverage scope reports 100% line and 100% branch coverage; compilation and coverage artifact upload succeeded.
+- Python Code Quality run `51979714248`: success; Ruff lint and formatting checks passed.
+- Fixed-Step ABM workflow run `51979714258`: success; Ruff lint/format, 17 fixed-step contract tests and compilation passed.
+
+The branch remains a development branch. No pull request was opened and no merge was performed. The only pending owner decision is the separate portable event/process continuation-state contract for the four currently unsupported schedulers.
+
+
+### Atomic checkpoint-store failure-path validation — 2026-12-26
+
+A further no-contract-change test pass covers failure handling in `AtomicCheckpointStore`:
+
+- The success-path temporary-file assertion now matches hidden same-directory temporary files (the store deliberately prefixes them with a dot).
+- If `os.replace` fails, the previous checkpoint remains readable and the temporary file is removed.
+- If file `fsync` fails before replacement, the previous checkpoint remains readable and the temporary file is removed.
+
+Verification on code commit `07b00076b8a2e8298a973f79d21c7f33e2465e5c`:
+- Python CI run `51980060698`: success; 890 tests passed; configured coverage scope reports 100% line and branch coverage; compilation and coverage upload succeeded.
+- Python Code Quality run `51980060713`: success; Ruff lint and formatting checks passed.
+
+These additions are tests only. They do not change the checkpoint-store implementation or introduce a new public contract.
+
+### Checkpoint JSON object-key validation — 27 December 2026
+
+A further validation audit identified a portability hazard: Python's JSON encoder silently converts non-string dictionary keys (for example, integer and boolean keys) into strings. That can alter the identity of model or scheduler state during checkpoint serialisation while still producing valid JSON and a matching integrity digest.
+
+The approved explicit-JSON checkpoint boundary now rejects non-string object keys recursively, including keys nested inside lists. The same rule is enforced for fixed-step process state on both export and import. Regression tests cover checkpoint model state, nested codec payloads, fixed-step process export, and fixed-step process import; the import test confirms rejection occurs before process state or scheduler lifecycle state is mutated.
+
+Implementation commits:
+- 5acb7ce59b61348bc918518575e7227a7f7a5064 — checkpoint envelope and codec validation.
+- dade5ceb91a3474706e7f3fe0c49cb968a38ed1a — checkpoint/codec regression tests.
+- bd7428605b02b0de095bfdd53668dbca8fce6a44 and 0c0cbabdfa82b6c1406d29578e60803be6b94a7d — fixed-step validation implementation.
+- e8aeb392ae8b58e41679626efd3f2a21f0d872ca — fixed-step regression tests.
+- de987770f9e67f355e46cdb729e4d07184e46a29 and bcfe6e5042a923f162bf420fb83d8ec6c8d63c22 — formatting corrections.
+
+Final verification on branch head 552cc92bddc0aab69669529b603a259ceda2fdab:
+- Python CI run 51980823296: success; 896 tests passed; configured coverage scope reports 100.00% line and branch coverage; compilation and coverage artifact upload succeeded.
+- Python Code Quality run 51980823212: success; Ruff lint and formatting passed.
+- Fixed-Step ABM workflow run 51980823211: success; formatting/lint, fixed-step contract tests, and compilation passed.
+
+The first attempts exposed formatting-only failures in the new files; these were corrected and the final-head workflows above passed. No new public API was added. The fixed-step scheduler remains the only scheduler adapter declaring checkpoint export/import. The portable event/process continuation design for SimPy, MASON, Mesa hybrid, and engine hybrid remains an owner-approval gate. No PR has been opened and no merge has occurred.
+### Portable scheduler continuation-state design — owner approval received 27 December 2026
+
+The owner has approved proceeding with the portable continuation-state design previously identified as an approval gate. The approved direction is recorded in `docs/architecture/V3_PORTABLE_SCHEDULER_CONTINUATION_STATE_CONTRACT_001.md`.
+
+The contract requires stable process/event identities, a versioned callback registry and JSON payloads, preservation of deterministic queue ordering and pending-event lifecycle (including cancellation/rescheduling), and scheduler-specific process state. SimPy generator frames remain explicitly non-serialisable: checkpoint support must use a logical-process protocol and registered factories, while arbitrary generator providers remain unsupported.
+
+Implementation began with a shared callback registry and tests in `implementations/python/src/callback_registry.py` and `implementations/python/tests/test_callback_registry.py`. This is a foundation only; no scheduler adapter has yet been enabled for checkpoint export/import by this work. Capability flags must remain false until each adapter passes exact-continuation and failure-path tests.
+
+All five schedulers remain supported alternatives. This approval does not select a preferred scheduler, change the default, or authorise live scheduler switching. Same-scheduler restore remains the rule.
+
+### Portable MASON event-queue foundation — 27 December 2026
+
+Implemented the first scheduler-specific slice of the approved portable continuation design in `implementations/python/src/portable_mason_scheduler.py`, with focused tests in `implementations/python/tests/test_portable_mason_scheduler.py`.
+
+The new `PortableMasonEventScheduler` subclasses the existing deterministic event scheduler and adds registry-bound one-off and recurring event scheduling. Its versioned export records model time, next event and insertion-sequence counters, and each pending event's stable ID, scheduled time, priority, insertion sequence, generation, recurring interval, and callback ID/schema/payload. Restore validates the complete event set and resolves every callback factory before constructing the new scheduler; it rebuilds the heap from logical records rather than serialising heap internals. Export fails closed if any pending event was scheduled through the legacy arbitrary-callable API. Rescheduling retains the registered callback binding; cancellation removes the pending binding.
+
+The new tests cover deterministic order and trace continuation, recurring events, rescheduling metadata, cancellation, unregistered callbacks, duplicate identities/sequences, invalid counters, past-due records, and unknown callback identities.
+
+CI configuration now includes the new portable scheduler and callback-registry files in the MASON-specific workflow and the Python Ruff allow-list. This is an implementation foundation, not yet adapter-level checkpoint capability: `MasonEventSchedulerBackend` and its registry still advertise export/import as unsupported. The adapter integration and runtime exact-continuation tests remain outstanding, and no capability flag is to be enabled until those pass.
+
+The implementation commit is `36cbe1f6985ef4d178dba8382f46c9f7753ea5c0`. CI has not yet been verified on this new head. No PR has been opened and no merge has occurred.
+
+
+### Portable MASON event-queue foundation — verification and corrections (27 December 2026)
+
+The first MASON portable-queue test run exposed an incorrect assertion in the test itself: it compared the restored suffix with the uninterrupted run's entire trace, including the event already executed before the checkpoint. The test now captures the pre-checkpoint prefix and verifies that the uninterrupted trace equals that prefix plus the restored continuation suffix. This is the correct exact-continuation comparison.
+
+The initial implementation checks also exposed one unused import and Ruff formatting differences. These were corrected. The earlier failed runs are retained as validation history; they are not treated as successful checks.
+
+Verification on implementation commit `241d383e7c3c4ad61b71edbda48aa45082bf8cc0`:
+- Python Code Quality / Ruff run `51984976951`: success; V3 lint and changed-file formatting passed.
+- V3 MASON event scheduler workflow run `51984976930`: success; lint, formatting, focused event/callback/portable-queue tests, and compilation passed.
+- Python CI run `51984910711` on immediately preceding functional commit `2acae615b2427ac385d661890a6170478ddeabea`: success; all tests and source/test compilation passed. That commit contained the same functional test correction; the subsequent `241d383` change only applied Ruff's requested line wrapping to two test calls.
+- Python CI run `51984976956` for exact head `241d383` was still in progress when this entry was written. Its final-head result is therefore not claimed.
+
+The portable MASON scheduler remains a standalone scheduler-level implementation. The runtime adapter has not yet been integrated with it, and the MASON registration continues to declare checkpoint export/import unsupported. No scheduler capability has been enabled. The next integration step must address run-scoped callback-factory binding so restored callbacks act on the correct run's model state; exact runtime-level continuation tests must pass before capability flags can change.
+
+All five scheduler prototypes remain supported alternatives; no default, ranking, or live-switching decision has changed. No PR has been opened and no merge has occurred.
+
+
+### Final Python CI result for portable MASON queue foundation — 27 December 2026
+
+The exact implementation commit `241d383e7c3c4ad61b71edbda48aa45082bf8cc0` has now completed Python CI successfully: run `51984976956` passed **913 tests**, source/test compilation, and coverage artifact upload. This closes the pending result recorded above. Together with the successful Ruff run `51984976951` and MASON-specific workflow `51984976930`, all three required CI workflows passed on the exact implementation commit. The subsequent decision-register-only commit does not change implementation code.
+
+
+### Portable scheduler continuation — MASON, Mesa hybrid, and engine hybrid verified (27 December 2026)
+
+The approved portable continuation design has now been implemented for three of the four previously unsupported scheduler adapters. The shared callback registry and each adapter's portable mode are run-scoped; callback factories bind to the current run's model state. Portable modes accept registered callback IDs, schema versions and JSON-compatible payloads only. They reject arbitrary Python callbacks. The legacy provider modes retain their existing behaviour and continue to advertise checkpoint export/import as unsupported.
+
+**MASON event scheduler**
+- Added `PortableMasonEventScheduler` with versioned logical event records, preserving event identity, time, priority, insertion sequence, generation, recurring interval, and registered callback binding.
+- Queue reconstruction uses logical event records, not serialised heap internals.
+- Runtime exact-continuation tests compare uninterrupted runs with checkpoint/restore at split ticks 1, 2 and 3.
+- MASON workflow `51987430008`: success, 60 focused tests passed.
+- Full Python CI run `51987430001`: success, 926 tests passed.
+
+**Mesa hybrid ABM scheduler**
+- Added `PortableHybridABM` with stable process identity/name, stage, registration order, process step index, versioned process-owned state and next activation time/priority/sequence/generation.
+- Registered irregular events share the callback-registry record format. Restore validates the complete process set and callback factories before importing process state and rebuilding the combined queue.
+- Runtime exact-continuation tests cover split ticks 1, 2 and 3.
+- Mesa workflow `51987827701`: success, 25 focused tests passed.
+- Full Python CI run `51987827563`: success, 926 tests passed.
+
+**Engine hybrid scheduler**
+- Added `PortableEngineHybrid` with stable time-advance process identity/order, versioned process-owned state, model time, integration step, next integration boundary and registered pending-event records.
+- Restore validates the integration configuration, all process records and callback factories before restoring process state and rebuilding the event queue.
+- Runtime exact-continuation tests cover split ticks 1, 2, 3 and 4, including event-time splitting between integration boundaries.
+- Engine workflow `51988669944`: success, 40 focused tests passed.
+
+**Combined verification on the current implementation line**
+- Python CI run `51988639522`: success, **934 tests passed**, source/test compilation and coverage upload succeeded.
+- Python Code Quality run `51988639529`: success; Ruff lint and formatting passed.
+- Engine-specific workflow `51988669944`: success; lint, formatting, focused tests and compilation passed.
+
+Capability reporting is conditional. Each adapter advertises export/import support only when configured with its portable callback-registry factory; legacy callback-provider modes remain unsupported. Mesa and engine portable initialization also verifies that each registered process implements the versioned state export/import protocol. This keeps capability claims tied to the actual portable mode rather than enabling them for arbitrary legacy providers.
+
+**Still outstanding:** SimPy's logical-process protocol. Generator frames remain non-serialisable; ordinary arbitrary-generator execution remains available but checkpoint capability must stay false until the explicit protocol and exact-continuation tests are complete.
+
+The five schedulers remain supported alternatives. No scheduler ranking, default change, or live switching has been introduced. Restore continues with the same scheduler. The current branch remains a development branch; no PR has been opened and no merge has occurred.
+
+
+### Portable scheduler continuation — SimPy logical-process protocol completed (27 December 2026)
+
+The approved checkpoint/restore implementation sequence has now reached the SimPy adapter. The four non-fixed-step adapters have portable modes, while the fixed-step adapter already supports explicit process-state export/import. All five scheduler prototypes therefore have a checkpoint-capable path, subject to the capability conditions below.
+
+**SimPy logical-process implementation**
+- Added `implementations/python/src/logical_process_des.py` with `LogicalProcessFactoryRegistry`, the explicit `LogicalProcess` state-machine protocol, `ProcessComplete`, and `LogicalProcessEnvironment`.
+- Stable process IDs and process-type IDs are separate. Factories are registered by process type and factory schema version, and receive the run context, environment, process ID and portable factory payload.
+- Process state is versioned and exported/imported through explicit methods. A logical process resumes with a value and current tick, then returns a timeout, event wait, or completion result.
+- The environment records runnable/timeout/event-wait/completed suspension state, timeout wake times, queue sequences, resume payloads, event IDs, triggered values, and ordered waiter IDs.
+- Restore cross-validates process suspensions against event waiter order, checks provider process definitions and factory schemas, stages event records for factory rebinding, and publishes restored process/queue state only after factory construction and process-state import succeed.
+- Generator frames, closures and arbitrary callables are never serialised. Existing generator-based SimPy-style execution remains available but advertises checkpoint export/import as unsupported.
+- Adapter capability flags are enabled only when a run-scoped logical-process factory registry is configured.
+
+**SimPy verification**
+- SimPy-specific workflow `51990338347`: success; 42 focused tests passed, including multiple checkpoint split points, timeout suspension, event waiting, triggered event state/value, resume payloads and deterministic waiter order.
+- Python Code Quality `51990338361`: success; Ruff lint and formatting passed.
+- Python CI `51990338362`: success; **941 tests passed**, source/test compilation and coverage upload succeeded.
+
+**Overall checkpoint/restore status**
+- Fixed-step: explicit process state export/import supported; processes must implement the versioned state protocol.
+- MASON: portable registered callback mode supports event queue export/import; legacy arbitrary-callback mode remains unsupported.
+- Mesa hybrid: portable registered callback mode supports process/event state; processes must implement the versioned process-state protocol.
+- Engine hybrid: portable registered callback mode supports process/event state and integration-boundary continuation; processes must implement the versioned process-state protocol.
+- SimPy: portable logical-process factory mode supports process/event continuation; legacy generator mode remains unsupported.
+
+All five schedulers remain supported alternatives. Restore continues with the same scheduler. No scheduler ranking, default change or live switching has been introduced. The development branch remains unmerged and no PR has been opened.

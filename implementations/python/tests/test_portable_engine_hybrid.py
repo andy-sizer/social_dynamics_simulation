@@ -1,0 +1,205 @@
+"""Tests for portable engine-level hybrid scheduler continuation state."""
+
+from dataclasses import dataclass
+
+import pytest
+
+from callback_registry import CallbackRegistry
+from checkpointing import StateCodecRegistry
+from engine_hybrid import AdvanceContext
+from engine_hybrid_scheduler_adapter import (
+    EngineHybridSchedulerBackend,
+    build_engine_hybrid_registration,
+)
+from portable_engine_hybrid import PortableEngineHybrid
+from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
+
+
+@dataclass
+class PortableTimeProcess:
+    state: dict
+    name: str = "continuous"
+    state_schema_version: str = "engine-process-v1"
+    advance_count: int = 0
+
+    def advance(self, context: AdvanceContext) -> None:
+        self.state["intervals"].append((context.start_time, context.end_time))
+        self.advance_count += 1
+
+    def export_state(self):
+        return {"advance_count": self.advance_count}
+
+    def import_state(self, payload):
+        self.advance_count = payload["advance_count"]
+
+
+class EngineStateCodec:
+    component_id = "engine-state"
+    schema_version = "engine-state-v1"
+
+    def encode(self, state):
+        return {
+            "intervals": [list(interval) for interval in state["intervals"]],
+            "events": list(state["events"]),
+        }
+
+    def decode(self, payload):
+        return {
+            "intervals": [tuple(interval) for interval in payload["intervals"]],
+            "events": list(payload["events"]),
+        }
+
+
+def callback_registry_factory(run_context):
+    state = run_context.simulation_state
+    registry = CallbackRegistry()
+    registry.register(
+        "engine.record_event",
+        "engine-event-v1",
+        lambda payload: lambda handle, tick: state["events"].append(tick),
+    )
+    return registry
+
+
+def process_provider(run_context, engine):
+    assert isinstance(engine, PortableEngineHybrid)
+    engine.register(PortableTimeProcess(run_context.simulation_state))
+    engine.schedule_registered_at(3, "engine.record_event", priority=2)
+
+
+def portable_registration():
+    return build_engine_hybrid_registration(
+        process_provider, callback_registry_factory=callback_registry_factory
+    )
+
+
+@pytest.mark.parametrize("split_tick", [1, 2, 3, 4])
+def test_runtime_checkpoint_restore_preserves_engine_continuation(split_tick):
+    config = RunConfig(
+        scheduler_id="engine_hybrid",
+        options={"integration_step": 2},
+        rng_seed=5544,
+    )
+    source_state = {"intervals": [], "events": []}
+    source_registry = SchedulerRegistry(default_scheduler_id="engine_hybrid")
+    source_registry.register(portable_registration())
+    source_runtime = SchedulerRuntime(source_registry)
+    source_run = source_runtime.create_run(config, initial_state=source_state)
+    source_runtime.start_run(source_run.run_id)
+    source_runtime.advance_run(source_run.run_id, split_tick)
+
+    codecs = StateCodecRegistry([EngineStateCodec()])
+    checkpoint = source_runtime.checkpoint_run(
+        source_run.run_id,
+        state_codecs=codecs,
+        model_components={"engine-state": source_state},
+    )
+    source_runtime.advance_run(source_run.run_id, 6)
+    uninterrupted = {
+        "intervals": list(source_state["intervals"]),
+        "events": list(source_state["events"]),
+    }
+
+    restored_registry = SchedulerRegistry(default_scheduler_id="engine_hybrid")
+    restored_registry.register(portable_registration())
+    restored_runtime = SchedulerRuntime(restored_registry)
+    restored_states = []
+
+    def restore_model(decoded):
+        state = decoded["engine-state"]
+        restored_states.append(state)
+        return state
+
+    restored = restored_runtime.restore_checkpoint(
+        checkpoint,
+        config=config,
+        state_codecs=codecs,
+        model_state_factory=restore_model,
+    )
+    assert restored.state == "paused"
+    assert restored.tick == split_tick
+
+    restored_runtime.resume_run(restored.run_id)
+    restored_runtime.advance_run(restored.run_id, 6)
+
+    assert restored_states[0] is not source_state
+    assert restored_states[0] == uninterrupted
+    assert restored_states[0]["events"] == [3]
+
+
+def test_portable_registration_advertises_checkpoint_support_conditionally():
+    portable = portable_registration()
+    legacy = build_engine_hybrid_registration(lambda state, engine: None)
+
+    assert portable.supports_state_export is True
+    assert portable.supports_state_import is True
+    assert legacy.supports_state_export is False
+    assert legacy.supports_state_import is False
+
+
+def test_portable_engine_resolves_callbacks_before_mutating_process_state():
+    state = {"intervals": [], "events": []}
+    processes = []
+
+    def provider(run_context, engine):
+        process = PortableTimeProcess(run_context.simulation_state)
+        processes.append(process)
+        engine.register(process)
+        engine.schedule_registered_at(3, "engine.record_event")
+
+    backend = EngineHybridSchedulerBackend(
+        provider, callback_registry_factory=callback_registry_factory
+    )
+    backend.initialize(type("Context", (), {"simulation_state": state})())
+    exported = backend.export_state()
+    tampered = dict(exported)
+    tampered["processes"] = [dict(exported["processes"][0])]
+    tampered["processes"][0]["state"] = {"advance_count": 88}
+    tampered["events"] = [dict(exported["events"][0])]
+    tampered["events"][0]["callback"] = {
+        "callback_id": "unknown.engine.event",
+        "schema_version": "v1",
+        "payload": {},
+    }
+
+    with pytest.raises(ValueError, match="unknown callback"):
+        backend.import_state(tampered)
+
+    assert processes[0].advance_count == 0
+
+
+def test_portable_engine_rejects_arbitrary_python_callbacks():
+    state = {"intervals": [], "events": []}
+
+    def invalid_provider(run_context, engine):
+        engine.register(PortableTimeProcess(run_context.simulation_state))
+        engine.schedule_at(2, lambda handle, tick: None)
+
+    backend = EngineHybridSchedulerBackend(
+        invalid_provider, callback_registry_factory=callback_registry_factory
+    )
+    with pytest.raises(TypeError, match="schedule_registered_at"):
+        backend.initialize(type("Context", (), {"simulation_state": state})())
+
+
+def test_portable_engine_requires_process_state_protocol():
+    class IncompleteProcess:
+        name = "incomplete"
+
+        def advance(self, context):
+            pass
+
+    def invalid_provider(run_context, engine):
+        engine.register(IncompleteProcess())
+
+    backend = EngineHybridSchedulerBackend(
+        invalid_provider, callback_registry_factory=callback_registry_factory
+    )
+    with pytest.raises(RuntimeError, match="portable process-state protocol"):
+        backend.initialize(
+            type(
+                "Context",
+                (),
+                {"simulation_state": {"intervals": [], "events": []}},
+            )()
+        )

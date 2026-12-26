@@ -7,8 +7,22 @@ infrastructure, not a substantive social model.
 
 from __future__ import annotations
 
+import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Protocol
+
+
+def _require_string_object_keys(value: object, path: str = "$") -> None:
+    """Reject mapping keys that JSON encoding would silently coerce."""
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if not isinstance(key, str):
+                raise ValueError(f"process state object key at {path} must be a string")
+            _require_string_object_keys(child, f"{path}.{key}")
+    elif isinstance(value, (list, tuple)):
+        for index, child in enumerate(value):
+            _require_string_object_keys(child, f"{path}[{index}]")
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,9 +38,16 @@ class StepProcess(Protocol):
 
     name: str
     stage: int
+    state_schema_version: str
 
     def step(self, context: StepContext) -> None:
         """Execute this process for the supplied model interval."""
+
+    def export_state(self) -> Mapping[str, object]:
+        """Export process-owned continuation state as JSON-compatible data."""
+
+    def import_state(self, state: Mapping[str, object]) -> None:
+        """Restore process-owned continuation state from decoded data."""
 
 
 class FixedStepABM:
@@ -62,6 +83,146 @@ class FixedStepABM:
     def failed(self) -> bool:
         """Whether a process failure has made this scheduler unusable."""
         return self._failed
+
+    def export_state(self) -> dict[str, object]:
+        """Export scheduler and process state at a completed safe point."""
+        if self._running:
+            raise RuntimeError("cannot export scheduler state while running")
+        if self._failed:
+            raise RuntimeError("cannot export a failed scheduler")
+        ordered = sorted(self._processes, key=lambda item: (item[0], item[1]))
+        processes = []
+        for stage, order, process in ordered:
+            exporter = getattr(process, "export_state", None)
+            importer = getattr(process, "import_state", None)
+            if not callable(exporter) or not callable(importer):
+                raise RuntimeError(
+                    f"process {process.name!r} lacks explicit state export/import"
+                )
+            schema_version = getattr(process, "state_schema_version", None)
+            if not isinstance(schema_version, str) or not schema_version.strip():
+                raise RuntimeError(
+                    f"process {process.name!r} lacks a state schema version"
+                )
+            payload = exporter()
+            if not isinstance(payload, Mapping):
+                raise TypeError(
+                    f"process {process.name!r} export_state() must return a mapping"
+                )
+            _require_string_object_keys(dict(payload))
+            try:
+                json.dumps(
+                    dict(payload),
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    ensure_ascii=True,
+                    allow_nan=False,
+                )
+            except (TypeError, ValueError) as exc:
+                raise ValueError(
+                    f"process {process.name!r} state is not JSON-compatible"
+                ) from exc
+            processes.append(
+                {
+                    "name": process.name,
+                    "stage": stage,
+                    "registration_order": order,
+                    "state_schema_version": schema_version,
+                    "state": dict(payload),
+                }
+            )
+        return {
+            "schema_version": "fixed-step-state-v1",
+            "tick": self._tick,
+            "started": self._started,
+            "failed": self._failed,
+            "processes": processes,
+        }
+
+    def import_state(self, state: object) -> None:
+        """Restore scheduler and process state after fresh process registration."""
+        if self._running or self._started or self._tick != 0:
+            raise RuntimeError("scheduler state can only be imported before execution")
+        if not isinstance(state, Mapping) or set(state) != {
+            "schema_version",
+            "tick",
+            "started",
+            "failed",
+            "processes",
+        }:
+            raise ValueError("fixed-step state fields are invalid")
+        if state["schema_version"] != "fixed-step-state-v1":
+            raise ValueError("unsupported fixed-step state schema")
+        tick = state["tick"]
+        if type(tick) is not int or tick < 0:
+            raise ValueError("fixed-step state tick must be a non-negative integer")
+        if state["started"] is not True or state["failed"] is not False:
+            raise ValueError(
+                "only a started, non-failed safe-point state can be restored"
+            )
+        raw_processes = state["processes"]
+        if not isinstance(raw_processes, list):
+            raise ValueError("fixed-step process state must be a list")
+        ordered = sorted(self._processes, key=lambda item: (item[0], item[1]))
+        if len(raw_processes) != len(ordered):
+            raise ValueError("registered process set does not match checkpoint")
+        imports = []
+        for raw, (stage, order, process) in zip(raw_processes, ordered, strict=True):
+            if not isinstance(raw, Mapping) or set(raw) != {
+                "name",
+                "stage",
+                "registration_order",
+                "state_schema_version",
+                "state",
+            }:
+                raise ValueError("fixed-step process state record is invalid")
+            if (
+                not isinstance(raw["name"], str)
+                or type(raw["stage"]) is not int
+                or type(raw["registration_order"]) is not int
+                or not isinstance(raw["state_schema_version"], str)
+                or raw["name"] != process.name
+                or raw["stage"] != stage
+                or raw["registration_order"] != order
+                or raw["state_schema_version"]
+                != getattr(process, "state_schema_version", None)
+            ):
+                raise ValueError(
+                    "registered process identity/order does not match checkpoint"
+                )
+            payload = raw["state"]
+            importer = getattr(process, "import_state", None)
+            exporter = getattr(process, "export_state", None)
+            if (
+                not callable(importer)
+                or not callable(exporter)
+                or not isinstance(getattr(process, "state_schema_version", None), str)
+                or not process.state_schema_version.strip()
+            ):
+                raise ValueError(
+                    f"process {process.name!r} lacks explicit state export/import"
+                )
+            if not isinstance(payload, Mapping):
+                raise ValueError(f"process {process.name!r} state must be a mapping")
+            _require_string_object_keys(dict(payload))
+            try:
+                json.dumps(
+                    dict(payload),
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    ensure_ascii=True,
+                    allow_nan=False,
+                )
+            except (TypeError, ValueError) as exc:
+                raise ValueError(
+                    f"process {process.name!r} state is not JSON-compatible"
+                ) from exc
+            imports.append((importer, dict(payload)))
+        for importer, payload in imports:
+            importer(payload)
+        self._tick = tick
+        self._started = True
+        self._failed = False
 
     def register(self, process: StepProcess) -> None:
         """Register a process before execution begins."""

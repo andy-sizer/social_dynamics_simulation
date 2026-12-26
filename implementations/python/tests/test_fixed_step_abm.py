@@ -1,5 +1,3 @@
-"""Contract and deterministic-order tests for the fixed-step ABM prototype."""
-
 from dataclasses import dataclass
 
 import pytest
@@ -12,9 +10,17 @@ class RecordingProcess:
     name: str
     stage: int
     calls: list[tuple[str, int]]
+    state_schema_version: str = "recording-process-v1"
 
     def step(self, context: StepContext) -> None:
         self.calls.append((self.name, context.tick))
+
+    def export_state(self):
+        return {}
+
+    def import_state(self, state):
+        if state != {}:
+            raise ValueError("recording process state must be empty")
 
 
 def test_processes_run_once_per_tick_in_stage_then_registration_order():
@@ -99,9 +105,17 @@ def test_process_failure_marks_scheduler_failed_and_prevents_replay():
     class FailingProcess:
         name = "failure"
         stage = 0
+        state_schema_version = "failing-process-v1"
 
         def step(self, context: StepContext) -> None:
             raise LookupError("process failed")
+
+        def export_state(self):
+            return {}
+
+        def import_state(self, state):
+            if state != {}:
+                raise ValueError("failing process state must be empty")
 
     scheduler = FixedStepABM()
     scheduler.register(FailingProcess())
@@ -113,3 +127,181 @@ def test_process_failure_marks_scheduler_failed_and_prevents_replay():
     assert scheduler.tick == 0
     with pytest.raises(RuntimeError, match="after a process failure"):
         scheduler.run(1)
+
+
+def test_export_requires_explicit_process_state_contract():
+    class ProcessWithoutCodec:
+        name = "no-codec"
+        stage = 0
+        state_schema_version = "no-codec-v1"
+
+        def step(self, context):
+            return None
+
+    scheduler = FixedStepABM()
+    scheduler.register(ProcessWithoutCodec())
+    scheduler.run(1)
+
+    with pytest.raises(RuntimeError, match="lacks explicit state export/import"):
+        scheduler.export_state()
+
+
+def test_export_import_roundtrip_preserves_process_owned_state():
+    class StatefulProcess:
+        name = "stateful"
+        stage = 0
+        state_schema_version = "stateful-v1"
+
+        def __init__(self):
+            self.calls = 0
+
+        def step(self, context):
+            self.calls += 1
+
+        def export_state(self):
+            return {"calls": self.calls}
+
+        def import_state(self, state):
+            self.calls = state["calls"]
+
+    first_process = StatefulProcess()
+    first = FixedStepABM()
+    first.register(first_process)
+    first.run(3)
+    saved = first.export_state()
+
+    restored_process = StatefulProcess()
+    restored = FixedStepABM()
+    restored.register(restored_process)
+    restored.import_state(saved)
+    restored.run(2)
+
+    assert restored.tick == 5
+    assert restored_process.calls == 5
+
+
+def test_import_rejects_boolean_process_registration_order():
+    process = RecordingProcess("process", 0, [])
+    scheduler = FixedStepABM()
+    scheduler.register(process)
+    scheduler.run(1)
+    saved = scheduler.export_state()
+    saved["processes"][0]["registration_order"] = False
+
+    restored = FixedStepABM()
+    restored.register(RecordingProcess("process", 0, []))
+    with pytest.raises(ValueError, match="identity/order"):
+        restored.import_state(saved)
+
+
+def test_import_rejects_process_state_schema_mismatch():
+    first = FixedStepABM()
+    first.register(RecordingProcess("process", 0, []))
+    first.run(1)
+    saved = first.export_state()
+    saved["processes"][0]["state_schema_version"] = "future-v2"
+
+    restored = FixedStepABM()
+    restored.register(RecordingProcess("process", 0, []))
+    with pytest.raises(ValueError, match="identity/order"):
+        restored.import_state(saved)
+
+
+def test_import_validates_all_process_records_before_mutating_any_process():
+    class StatefulProcess:
+        def __init__(self, name):
+            self.name = name
+            self.stage = 0
+            self.state_schema_version = "stateful-process-v1"
+            self.calls = 0
+
+        def step(self, context):
+            self.calls += 1
+
+        def export_state(self):
+            return {"calls": self.calls}
+
+        def import_state(self, state):
+            self.calls = state["calls"]
+
+    source_first = StatefulProcess("first")
+    source_second = StatefulProcess("second")
+    source = FixedStepABM()
+    source.register(source_first)
+    source.register(source_second)
+    source.run(3)
+    saved = source.export_state()
+    saved["processes"][1]["state_schema_version"] = "incompatible-v2"
+
+    restored_first = StatefulProcess("first")
+    restored_second = StatefulProcess("second")
+    restored = FixedStepABM()
+    restored.register(restored_first)
+    restored.register(restored_second)
+
+    with pytest.raises(ValueError, match="identity/order"):
+        restored.import_state(saved)
+
+    assert restored_first.calls == 0
+    assert restored_second.calls == 0
+    assert restored.tick == 0
+    assert restored._started is False
+
+
+def test_export_rejects_non_string_process_state_object_keys():
+    class InvalidKeyProcess:
+        name = "invalid-key"
+        stage = 0
+        state_schema_version = "invalid-key-v1"
+
+        def step(self, context):
+            return None
+
+        def export_state(self):
+            return {"nested": {1: "integer key"}}
+
+        def import_state(self, state):
+            return None
+
+    scheduler = FixedStepABM()
+    scheduler.register(InvalidKeyProcess())
+    scheduler.run(1)
+
+    with pytest.raises(ValueError, match="object key.*must be a string"):
+        scheduler.export_state()
+
+
+def test_import_rejects_non_string_process_state_object_keys():
+    class StatefulProcess:
+        name = "stateful"
+        stage = 0
+        state_schema_version = "stateful-v1"
+
+        def __init__(self):
+            self.calls = 0
+
+        def step(self, context):
+            self.calls += 1
+
+        def export_state(self):
+            return {"calls": self.calls}
+
+        def import_state(self, state):
+            self.calls = state["calls"]
+
+    source = FixedStepABM()
+    source.register(StatefulProcess())
+    source.run(1)
+    saved = source.export_state()
+    saved["processes"][0]["state"] = {"nested": {1: "integer key"}}
+
+    restored_process = StatefulProcess()
+    restored = FixedStepABM()
+    restored.register(restored_process)
+
+    with pytest.raises(ValueError, match="object key.*must be a string"):
+        restored.import_state(saved)
+
+    assert restored_process.calls == 0
+    assert restored.tick == 0
+    assert restored._started is False
