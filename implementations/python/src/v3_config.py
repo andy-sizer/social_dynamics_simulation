@@ -8,7 +8,6 @@ authorises concrete fields. Runtime settings are kept in a separate object.
 from __future__ import annotations
 
 import json
-import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -16,29 +15,6 @@ from typing import Any
 
 V3_CONFIG_SCHEMA_VERSION = "1"
 V3_MODEL_SCHEMA_VERSION = "1"
-
-
-def _freeze_json_value(value: Any, path: str) -> Any:
-    """Detach and recursively freeze a JSON-compatible configuration value."""
-    if isinstance(value, Mapping):
-        frozen: dict[str, Any] = {}
-        for key, item in value.items():
-            if not isinstance(key, str):
-                raise TypeError(f"{path} mapping keys must be strings")
-            frozen[key] = _freeze_json_value(item, f"{path}.{key}")
-        return MappingProxyType(frozen)
-    if isinstance(value, (list, tuple)):
-        return tuple(
-            _freeze_json_value(item, f"{path}[{index}]")
-            for index, item in enumerate(value)
-        )
-    if value is None or isinstance(value, (str, bool, int)):
-        return value
-    if isinstance(value, float):
-        if not math.isfinite(value):
-            raise ValueError(f"{path} must not contain NaN or infinity")
-        return value
-    raise TypeError(f"{path} contains unsupported value type: {type(value).__name__}")
 
 
 def _thaw_json_value(value: Any) -> Any:
