@@ -4,6 +4,7 @@
 **Status:** OWNER-APPROVED — implementation authorised within SW-D1–SW-D12 (27 December 2026)  
 **Prepared:** 27 December 2026  
 **Decision branch:** `v3.0.3-live-scheduler-switch-contract`  
+**Implementation branch:** `v3.0.3-live-scheduler-switch-implementation`  
 **Integration baseline:** `v3.0.3` at `59e29b78ef3a7957cebfa6e0a9812f78bf050aee`  
 **Dependencies:** merged runtime lifecycle (PR #69), RNG-01 (PR #70), portable same-scheduler checkpoint/restore (PR #72)
 
@@ -13,7 +14,7 @@ This packet consolidates the existing scheduler runtime-control API review and i
 
 The architectural requirement is already established: all five scheduler prototypes remain supported alternatives; users choose a scheduler when creating a run and must be able to switch schedulers during an active run. This packet proposes the public API, transfer semantics, capability model, failure behaviour, compatibility assessment and implementation tasks needed to deliver that requirement.
 
-This is a design and task approval packet only. It does not authorise source-code implementation, change a default scheduler, rank schedulers, or declare any source/target pair switchable. Each decision below requires explicit owner approval or amendment before implementation begins.
+The owner approved SW-D1 through SW-D12 on 27 December 2026. This packet therefore authorises implementation within the approved scope. It does not authorise a default scheduler change, scheduler ranking, or declaration of any source/target pair as switchable without its own evidence and tests. The project owner retains PR review and merge authority.
 
 ## 2. Confirmed constraints and completed foundations
 
