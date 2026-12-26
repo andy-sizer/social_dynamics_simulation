@@ -119,6 +119,8 @@ class SchedulerTransferEnvelope:
                 raise SchedulerTransferError(f"{label} must be canonical JSON")
         try:
             run_history = RunHistory.from_json(self.run_history_json)
+            if run_history.to_json() != self.run_history_json:
+                raise RunHistoryError("run history JSON is not canonical")
         except RunHistoryError as exc:
             raise SchedulerTransferError("run history is invalid") from exc
         if run_history.run_id != self.run_id:
