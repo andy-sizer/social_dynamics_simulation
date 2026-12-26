@@ -7,7 +7,7 @@ import json
 import pytest
 
 from checkpointing import StateCodecRegistry
-from run_history import RunHistory
+from run_history import RunHistory, RunHistoryRecorder
 from run_history_store import AtomicRunHistoryStore
 from scheduler_transfer import (
     SchedulerTransferProfile,
@@ -16,10 +16,13 @@ from scheduler_transfer import (
 )
 from scheduler_runtime import (
     RunConfig,
+    RunContext,
     SchedulerRegistration,
     SchedulerRegistry,
     SchedulerRuntime,
 )
+from social_groups import GroupRegistry
+from social_interaction_evidence import SocialInteractionEvidence
 
 
 class HistoryBackend:
@@ -649,3 +652,41 @@ def test_target_preparation_failures_roll_back_without_touching_source(
     history = RunHistory.from_json(runtime.run_history_json(created.run_id))
     assert history.active_scheduler == "fixed_step"
     assert history.records[-1].payload["outcome"] == "failed"
+
+
+def test_run_context_binds_model_event_and_observation_producers():
+    history = RunHistory("producer-binding")
+    history.start_segment("fixed_step", 0)
+    context = RunContext({}, object(), RunHistoryRecorder(history))
+    groups = GroupRegistry()
+    interactions = SocialInteractionEvidence()
+
+    context.bind_history_to(groups, interactions)
+    groups.create_group("g1", 1)
+    interactions.record_window("a", "b", 1, complete=True)
+
+    assert [item.kind for item in history.records] == [
+        "segment_started",
+        "model_event",
+        "observation",
+    ]
+
+
+def test_run_context_rejects_history_binding_without_a_recorder():
+    context = RunContext({}, object())
+
+    with pytest.raises(RuntimeError, match="no history recorder"):
+        context.bind_history_to(GroupRegistry())
+
+
+def test_run_context_validates_all_producers_before_binding_any():
+    history = RunHistory("producer-binding-validation")
+    history.start_segment("fixed_step", 0)
+    context = RunContext({}, object(), RunHistoryRecorder(history))
+    groups = GroupRegistry()
+
+    with pytest.raises(TypeError, match="bind_history_recorder"):
+        context.bind_history_to(groups, object())
+
+    groups.create_group("g1", 1)
+    assert [item.kind for item in history.records] == ["segment_started"]
