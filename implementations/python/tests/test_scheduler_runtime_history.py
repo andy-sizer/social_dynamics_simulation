@@ -457,12 +457,16 @@ def test_all_twenty_unassessed_production_pairs_are_rejected_without_target_crea
         registry = SchedulerRegistry(default_scheduler_id=source_id)
         for scheduler_id in SCHEDULER_IDS:
             if scheduler_id == source_id:
+
                 def factory(config, backend=source_backend):
                     return backend
+
             else:
+
                 def factory(config, target=scheduler_id):
                     target_factory_calls.append(target)
                     return HistoryBackend()
+
             registry.register(
                 SchedulerRegistration(
                     scheduler_id=scheduler_id,
@@ -472,9 +476,7 @@ def test_all_twenty_unassessed_production_pairs_are_rejected_without_target_crea
                 make_default=scheduler_id == source_id,
             )
         runtime = SchedulerRuntime(registry)
-        created = runtime.create_run(
-            RunConfig(scheduler_id=source_id, rng_seed=111)
-        )
+        created = runtime.create_run(RunConfig(scheduler_id=source_id, rng_seed=111))
         runtime.start_run(created.run_id)
 
         for target_id in SCHEDULER_IDS:
