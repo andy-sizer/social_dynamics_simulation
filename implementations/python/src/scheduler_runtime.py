@@ -34,13 +34,13 @@ class RunConfig:
             raise ValueError("scheduler_id must be a non-empty string or None")
         if not isinstance(self.options, Mapping):
             raise TypeError("options must be a mapping")
-        if not isinstance(self.rng_seed_source, str) or self.rng_seed_source not in {"caller", "os_entropy"}:
+        if not isinstance(self.rng_seed_source, str) or self.rng_seed_source not in {
+            "caller",
+            "os_entropy",
+        }:
             raise ValueError("rng_seed_source must be 'caller' or 'os_entropy'")
         if self.rng_seed_source == "caller":
-            if (
-                type(self.rng_seed) is not int
-                or not 0 <= self.rng_seed < (1 << 128)
-            ):
+            if type(self.rng_seed) is not int or not 0 <= self.rng_seed < (1 << 128):
                 raise ValueError(
                     "caller RNG policy requires an unsigned 128-bit rng_seed"
                 )
@@ -304,7 +304,9 @@ class SchedulerRuntime:
                 {
                     "scheduler_id": config.scheduler_id,
                     "options": dict(config.options),
-                    "rng_seed": str(config.rng_seed) if config.rng_seed is not None else None,
+                    "rng_seed": str(config.rng_seed)
+                    if config.rng_seed is not None
+                    else None,
                     "rng_seed_source": config.rng_seed_source,
                 },
                 sort_keys=True,
@@ -346,7 +348,9 @@ class SchedulerRuntime:
     ) -> RunSnapshot:
         """Create a run with explicit RNG provenance before adapter initialization."""
         if not isinstance(config, RunConfig):
-            raise TypeError("config must be a RunConfig with an explicit RNG seed policy")
+            raise TypeError(
+                "config must be a RunConfig with an explicit RNG seed policy"
+            )
         scheduler_id, backend = self.registry.create_backend(config)
         resolved = RunConfig(
             scheduler_id=scheduler_id,
@@ -370,9 +374,7 @@ class SchedulerRuntime:
             rng.descriptor,
         )
         context = RunContext(initial_state, rng)
-        record = _RunRecord(
-            run_id, resolved, scheduler_id, backend, context, manifest
-        )
+        record = _RunRecord(run_id, resolved, scheduler_id, backend, context, manifest)
         with self._lock:
             self._runs[record.run_id] = record
         try:
