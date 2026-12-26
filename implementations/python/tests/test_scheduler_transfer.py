@@ -15,6 +15,11 @@ from scheduler_transfer import (
 
 
 def envelope(**changes):
+    history = RunHistory("run-1")
+    history.start_segment("fixed_step", 0)
+    history.record_switch_attempt(12, "fixed_step", "mason_event", "switched")
+    history.end_segment("fixed_step", 12, "scheduler_switch")
+    history.start_segment("mason_event", 12)
     values = {
         "run_id": "run-1",
         "source_scheduler_id": "fixed_step",
@@ -28,7 +33,7 @@ def envelope(**changes):
         "scheduler_state": {"pending_events": []},
         "rng_snapshot": '{"schema_version":"rng-v1"}',
         "run_manifest": '{"run_id":"run-1"}',
-        "run_history_json": RunHistory("run-1").to_json(),
+        "run_history_json": history.to_json(),
         "config_fingerprint": "a" * 64,
     }
     values.update(changes)
