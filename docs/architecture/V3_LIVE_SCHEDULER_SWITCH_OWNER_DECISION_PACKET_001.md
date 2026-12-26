@@ -423,3 +423,9 @@ Python CI `52009462946` passed **1,023 tests**, compilation and 100.00% line/bra
 Added optional run-history recorder binding to `AffiliationExperiment`. Encounter opportunities and association observations are recorded as observations, with recorder append occurring before local ledger mutation. `RunContext.bind_history_to(...)` can bind this producer alongside GroupRegistry, RelationshipEpisodeLedger, SocialInteractionEvidence and ObservationEvidenceLedger. Dedicated CI `52010303597` passed 30 tests, 100.00% line/branch coverage and compilation. Overall Python CI remained in progress at this update.
 
 Producer inventory boundary: H0Ledger is an immutable scenario-input snapshot, not a live producer; supplied H0 events/outcomes/distributions should be included in initial model state/config provenance where relevant. `registry_event_adapters.py` is read-only projection of already-recorded registry events. V2 `social_dynamics.py` remains unchanged.
+
+### 16.20 Final verification — five recorder-bindable V3 ledgers
+
+AffiliationExperiment is now the fifth dynamic V3 producer with recorder binding. It records encounter opportunities and association observations before local mutation. RunContext binding tests include GroupRegistry, SocialInteractionEvidence and AffiliationExperiment; RelationshipEpisodeLedger and ObservationEvidenceLedger have their own recorder tests.
+
+Python CI `52010303565` passed **1,027 tests**, compilation and 100.00% line/branch coverage. Python Code Quality `52010303551` passed. Dedicated AffiliationExperiment CI `52010303597` passed 30 tests, compilation and 100% coverage. Static H0 input and read-only event adapters are distinguished from dynamic producers; V2 remains unchanged.
