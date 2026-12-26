@@ -577,6 +577,14 @@ class SchedulerRuntime:
             if rng_raw != expected_rng:
                 raise ValueError("checkpoint RNG snapshot and manifest disagree")
             if (
+                descriptor.seed_origin != resolved_config.rng_seed_source
+                or (
+                    resolved_config.rng_seed_source == "caller"
+                    and descriptor.root_seed != resolved_config.rng_seed
+                )
+            ):
+                raise ValueError("checkpoint RNG seed provenance does not match config")
+            if (
                 manifest_raw["run_id"] != checkpoint.run_id
                 or manifest_raw["scheduler_id"] != scheduler_id
                 or manifest_raw["config_version"] != self.CONFIG_VERSION
