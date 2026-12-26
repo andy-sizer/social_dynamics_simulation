@@ -83,7 +83,7 @@ def test_canonical_config_json_is_stable_and_language_neutral():
     encoded = canonical_config_json(config)
     assert encoded == (
         '{"model":{"parameters":{},"schema_version":"1"},'
-        '"runtime":{"rng_seed":1234,"rng_seed_source":"caller","scheduler_id":"fixed_step"},"schema_version":"1"}'
+        '"runtime":{"rng_seed":1234,"rng_seed_source":"caller","scheduler_id":"fixed_step"},"schema_version":"2"}'
     )
     assert json.loads(encoded)["runtime"]["scheduler_id"] == "fixed_step"
 
@@ -124,7 +124,7 @@ def test_parse_v3_config_preserves_explicit_scheduler_selection():
 def test_unknown_fields_are_rejected_at_every_schema_level():
     raw = {
         "zeta": 1,
-        "schema_version": "1",
+        "schema_version": "2",
         "model": {
             "z_model": 2,
             "schema_version": "1",
@@ -479,7 +479,6 @@ def test_v3_number_validator_property_accepts_finite_real_values():
     property_check()
 
 
-
 def test_v3_config_requires_caller_seed_or_explicit_entropy_policy():
     raw = valid_raw_config()
     raw["runtime"] = {}
@@ -506,7 +505,6 @@ def test_v3_config_rejects_invalid_root_seed_values(seed):
         issue.code in {"RNG_SEED_TYPE_INVALID", "RNG_SEED_RANGE_INVALID"}
         for issue in validate_v3_config(raw).issues
     )
-
 
 
 def test_validated_v3_config_builds_runtime_config_with_explicit_rng_policy():
