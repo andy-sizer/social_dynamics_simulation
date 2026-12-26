@@ -155,12 +155,15 @@ class LogicalProcessEnvironment(Environment):
         self._run_context = run_context
         self._processes: dict[str, LogicalProcessHandle] = {}
         self._logical_events: dict[int, Event] = {}
+        self._staged_events: dict[int, Event] | None = None
         self._started = False
 
     def event(self) -> Event:
         self._assert_owner_thread()
         if self._closed:
             raise RuntimeError("environment is closed")
+        if self._staged_events is not None:
+            raise RuntimeError("process factories must rebind events by ID during restore")
         event = Event(self, self._next_event_id)
         self._next_event_id += 1
         self._logical_events[event.event_id] = event
@@ -169,8 +172,13 @@ class LogicalProcessEnvironment(Environment):
     def event_by_id(self, event_id: int) -> Event:
         """Resolve an event by its stable checkpoint identity."""
         self._assert_owner_thread()
+        events = (
+            self._staged_events
+            if self._staged_events is not None
+            else self._logical_events
+        )
         try:
-            return self._logical_events[event_id]
+            return events[event_id]
         except KeyError as exc:
             raise KeyError(f"unknown logical event ID: {event_id}") from exc
 
@@ -625,6 +633,7 @@ class LogicalProcessEnvironment(Environment):
                 )
         if not started and (
             now != 0
+            or any(not spec["alive"] for spec in process_specs)
             or any(
                 spec["suspension"].get("kind") != "runnable"
                 or spec["suspension"].get("time") != 0
@@ -634,35 +643,39 @@ class LogicalProcessEnvironment(Environment):
         ):
             raise ValueError("unstarted environment has advanced process state")
 
-        # Install staged events so factories can rebind stable event IDs.
-        self._logical_events = staged_events
+        # Factories can resolve checkpoint events without publishing staged state.
         staged_processes: dict[str, LogicalProcessHandle] = {}
-        for spec in process_specs:
-            process = self._factory_registry.create(
-                self._run_context,
-                self,
-                spec["process_id"],
-                spec["process_type_id"],
-                spec["factory_schema_version"],
-                spec["factory_payload"],
-            )
-            if process.state_schema_version != spec["state_schema_version"]:
-                raise ValueError(
-                    "logical process state schema does not match checkpoint"
+        self._staged_events = staged_events
+        try:
+            for spec in process_specs:
+                process = self._factory_registry.create(
+                    self._run_context,
+                    self,
+                    spec["process_id"],
+                    spec["process_type_id"],
+                    spec["factory_schema_version"],
+                    spec["factory_payload"],
                 )
-            process.import_state(spec["state"])
-            handle = LogicalProcessHandle(
-                spec["process_id"],
-                spec["process_type_id"],
-                spec["factory_schema_version"],
-                spec["factory_payload"],
-                process,
-                spec["alive"],
-                spec["result"],
-                spec["suspension"],
-            )
-            staged_processes[handle.process_id] = handle
+                if process.state_schema_version != spec["state_schema_version"]:
+                    raise ValueError(
+                        "logical process state schema does not match checkpoint"
+                    )
+                process.import_state(spec["state"])
+                handle = LogicalProcessHandle(
+                    spec["process_id"],
+                    spec["process_type_id"],
+                    spec["factory_schema_version"],
+                    spec["factory_payload"],
+                    process,
+                    spec["alive"],
+                    spec["result"],
+                    spec["suspension"],
+                )
+                staged_processes[handle.process_id] = handle
+        finally:
+            self._staged_events = None
 
+        self._logical_events = staged_events
         self._processes = staged_processes
         self._queue = queue_records
         heapq.heapify(self._queue)
