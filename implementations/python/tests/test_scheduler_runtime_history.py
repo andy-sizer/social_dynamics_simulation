@@ -424,6 +424,7 @@ def test_two_phase_switch_rolls_back_when_target_initialization_changes_model():
     )
     runtime.start_run(created.run_id)
     runtime.advance_run(created.run_id, 3)
+    source_rng_before = runtime._record(created.run_id).context.rng.to_snapshot_json()
 
     result = runtime.switch_scheduler(
         created.run_id,
@@ -438,6 +439,8 @@ def test_two_phase_switch_rolls_back_when_target_initialization_changes_model():
     assert model == {"population": 8}
     assert source_instances[0].closed is False
     assert target_instances[0].closed is True
+    assert runtime._record(created.run_id).context.rng.to_snapshot_json() == source_rng_before
+    assert runtime.inspect_run(created.run_id).state == "running"
     history = RunHistory.from_json(runtime.run_history_json(created.run_id))
     assert history.active_scheduler == "fixed_step"
     assert history.records[-1].payload["outcome"] == "failed"
