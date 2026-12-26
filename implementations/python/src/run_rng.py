@@ -52,7 +52,9 @@ class RNGDescriptor:
         if self.algorithm_id != ALGORITHM_ID:
             raise RNGError(f"unsupported RNG algorithm: {self.algorithm_id!r}")
         if self.algorithm_version != ALGORITHM_VERSION:
-            raise RNGError(f"unsupported RNG algorithm version: {self.algorithm_version!r}")
+            raise RNGError(
+                f"unsupported RNG algorithm version: {self.algorithm_version!r}"
+            )
         if type(self.root_seed) is not int or not 0 <= self.root_seed < _SEED_LIMIT:
             raise RNGError("root_seed must be an unsigned 128-bit integer")
         if self.derivation_schema_version != DERIVATION_SCHEMA_VERSION:
