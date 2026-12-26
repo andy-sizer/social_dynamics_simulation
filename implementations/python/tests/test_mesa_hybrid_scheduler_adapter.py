@@ -23,7 +23,8 @@ class RecordingProcess:
         self.calls.append((self.name, context.time, context.step_index))
 
 
-def provider(state, scheduler):
+def provider(run_context, scheduler):
+    state = getattr(run_context, "simulation_state", run_context)
     scheduler.register(RecordingProcess("later", 2, state["calls"]))
     scheduler.register(RecordingProcess("early", 1, state["calls"]))
     scheduler.schedule_at(
