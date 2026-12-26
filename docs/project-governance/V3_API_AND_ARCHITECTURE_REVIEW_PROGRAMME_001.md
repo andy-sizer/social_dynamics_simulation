@@ -311,3 +311,12 @@ Six owner decisions are presented:
 - VAL-D2 — strict types, no implicit coercion, detached inputs and deeply immutable parsed configuration.
 
 **Status:** ready for owner decision; all six decisions remain pending. This is a proposal and source-level review, not implementation approval. No source files or tests were changed, no PR was opened and no merge was performed. The README index has been updated to include the decision packet.
+
+
+## CFG/VAL owner approval recorded — 26 December 2026
+
+The project owner approved all six recommendations in CFG-D1 through CFG-D4 and VAL-D1 through VAL-D2. The decision packet and foundational contracts record the approval.
+
+**Implementation is authorised** within the approved scope: separate versioned V3 schema/parser, strict unknown-field policy, model/runtime separation, independent native V3 schema, deterministic aggregate whole-configuration validation, strict non-coercing types and deeply immutable parsed values. Frozen V2 validation and model behaviour must remain unchanged.
+
+The next work is implementation planning against the packet's task/acceptance matrix, followed by source changes and CI verification. No PR has been opened and no merge has been performed. RNG and RUN decisions remain pending.
