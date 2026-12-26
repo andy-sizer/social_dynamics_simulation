@@ -36,7 +36,7 @@ class SimPyProcessSchedulerBackend:
         self._environment.run_before(horizon)
 
     @property
-    def current_time(self) -> int | float:
+    def current_time(self) -> int:
         """Return the process environment's current model time."""
         if self._environment is None:
             raise RuntimeError("backend has not been initialized")
