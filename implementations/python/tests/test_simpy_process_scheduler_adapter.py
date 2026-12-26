@@ -152,3 +152,33 @@ def test_registry_builder_can_register_simpy_as_default():
 def test_registry_builder_rejects_blank_default_id():
     with pytest.raises(ValueError, match="non-empty string"):
         build_simpy_scheduler_registry(provider, default_scheduler_id=" ")
+
+
+def test_adapter_distinguishes_live_waiter_quiescence_from_completion():
+    event_holder = []
+
+    def waiting_provider(state, environment):
+        event = environment.event()
+        event_holder.append(event)
+
+        def waiter():
+            yield event
+
+        environment.process(waiter())
+
+    backend = SimPyProcessSchedulerBackend(waiting_provider)
+    backend.initialize(CounterState([]))
+    assert backend.advance_to(1) == 1
+    assert backend.completion_status == "quiescent"
+    event_holder[0].succeed("resume")
+    assert backend.advance_to(2) == 1
+    assert backend.completion_status == "completed"
+
+
+def test_adapter_cleanup_is_idempotent_and_prevents_reuse():
+    backend = SimPyProcessSchedulerBackend(provider)
+    backend.initialize(CounterState([]))
+    backend.close()
+    backend.close()
+    with pytest.raises(RuntimeError, match="initialized"):
+        backend.advance_to(1)
