@@ -519,3 +519,13 @@ Verified against PR #70 head `22f54c28dd696294884c61148d0e4b830e201760`:
 - Ruff lint and formatting passed.
 - The RNG benchmark completed with 50,000 operations and five repeats and uploaded artifact [v3-rng-benchmark-22f54c28dd696294884c61148d0e4b830e201760](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/51955085509/artifacts/17915200596). Reported approximate throughput: reused stream 304,820 draws/s; named-stream lookup plus draw 145,339 operations/s; per-entity stream creation plus draw 70,259 operations/s; materialised-stream snapshot JSON 183,856 operations/s. These are descriptive, machine-dependent measurements, not scheduler rankings or timing gates.
 - PR #70 remains open, draft, and unmerged. The project owner retains review and merge authority. Full simulation checkpoint/restore, live scheduler switching, and future model-specific stochastic call-site adoption remain outside this completed implementation slice.
+
+
+
+## V3 checkpoint and restore contract proposed — 26 December 2026
+
+Following the owner-confirmed merge of PR #70 (RNG-01) into `v3.0.3`, the next recommended foundational work is full simulation checkpoint/restore. The owner-decision packet is `docs/architecture/V3_CHECKPOINT_RESTORE_OWNER_DECISION_PACKET_001.md` (V3-ARCH-CHECKPOINT-RESTORE-001), prepared on branch `v3.0.3-checkpoint-restore-contract` from the merged baseline.
+
+The packet proposes CR-01 through CR-09: exact same-scheduler continuation; safe-point-only capture at completed advancement boundaries; complete model/scheduler/RNG/provenance state; explicit versioned state codecs with no pickle; same-scheduler restore only in this scope; explicit serialisable process-state protocols; fail-closed validation and provenance; atomic local-file persistence behind a storage boundary; and independently versioned schemas. It includes a five-scheduler capability assessment, staged implementation plan and verification programme.
+
+**Status: proposed; owner decisions requested; implementation not authorised.** The current five scheduler registrations all report state export/import unsupported. Arbitrary Python generator continuations are not portably serialisable; the proposal recommends explicit process state machines rather than generator-frame serialisation. Live scheduler switching and cross-scheduler migration remain separate work.
