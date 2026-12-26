@@ -230,10 +230,11 @@ def test_affiliation_history_failure_does_not_partially_append_opportunity():
 
 
 def test_affiliation_history_failure_does_not_partially_append_observation():
+    experiment = AffiliationExperiment()
+    experiment.record_opportunity("a", "b", 0)
     history = RunHistory("affiliation-observation-failure")
-    history.start_segment("fixed_step", 0)
-    experiment = AffiliationExperiment(RunHistoryRecorder(history))
-    experiment.record_opportunity("a", "b", 1)
+    history.start_segment("fixed_step", 1)
+    experiment.bind_history_recorder(RunHistoryRecorder(history))
 
     with pytest.raises(RunHistoryError, match="non-decreasing"):
         experiment.record_association("a", "b", 0, associated=True)
