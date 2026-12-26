@@ -27,6 +27,7 @@ def test_adapter_advances_to_absolute_exclusive_horizon():
     state = CounterState([])
     backend = MasonEventSchedulerBackend(provider)
     backend.initialize(state)
+    assert backend.completion_status == "active"
 
     assert backend.advance_to(1) == 0
     assert state.values == []
