@@ -151,3 +151,9 @@ The transaction tests now cover the 20-pair production gate (no unassessed targe
 ### Final verification update (27 December 2026)
 
 Python CI `52000388687` and Python Code Quality `52000388696` both passed at code head `e8dde90fcc607e99e14288240a49d02af0369156`. Python CI reports 983 passing tests, successful compilation and coverage upload.
+
+## Scheduler-pair assessment continuation — Mesa/engine hybrid (27 December 2026)
+
+A source-level comparison confirms that Mesa recurring processes are point activations (stage priority, step index and next activation), whereas engine time-advance processes execute over positive-duration half-open intervals and are invoked at event-induced interval splits and integration boundaries. Engine time-advance processes precede discrete callbacks at shared boundaries. The shared event-queue representation therefore does not establish process-level continuation equivalence, and matching step-size/integration-step values are insufficient.
+
+Both directed Mesa/engine pairs remain NOT_ASSESSED. No transfer translator was added and no compatibility claim is made. A restricted dual-protocol profile would require independently specified model semantics and exact uninterrupted-versus-switched traces for event splitting, integration boundaries, same-time ties, priorities and non-unit steps. This assessment does not prove impossibility or justify UNSUPPORTED. H0 CI run 52000638015 passed after earlier documentation commits; this is not scheduler-pair semantic evidence.
