@@ -3,6 +3,7 @@
 Scheduler changes create execution segments inside a run; they never create a
 replacement run or erase earlier history. Records contain JSON data only.
 """
+# ruff: noqa: I001
 
 from __future__ import annotations
 
