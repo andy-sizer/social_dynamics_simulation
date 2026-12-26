@@ -530,7 +530,6 @@ def test_source_cleanup_failure_after_commit_is_explicit_and_terminal():
     assert history.records[-1].payload["reason"] == "switch_cleanup_failed"
 
 
-
 def test_target_factory_failure_leaves_source_run_and_history_intact():
     runtime, source_instances, target_instances = make_transfer_runtime(
         target_factory_fails=True
