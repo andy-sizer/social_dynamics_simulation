@@ -667,3 +667,14 @@ The approved CR-01–CR-09 implementation remains within its approved scope. Thi
 - These tests are committed on `v3.0.3-checkpoint-restore-foundation`; GitHub Actions Python CI, Ruff and the fixed-step scheduler workflow were queued at the time of this register update. Results must be checked before review-readiness is claimed.
 
 No additional owner decision is needed for these regression tests. The outstanding owner decision remains the design of portable, versioned event/process continuation state for SimPy process, MASON event, Mesa hybrid ABM and engine hybrid schedulers. No implementation of those new public contracts is authorised until that proposal is presented and approved.
+
+
+### Final CI verification for the 2026-12-26 follow-up
+
+The regression-test and formatting changes are verified on code commit `9948817587db86e3d78641bcf9e137f7cc880ad3`:
+
+- Python CI run `51979714247`: success; 888 tests passed; configured coverage scope reports 100% line and 100% branch coverage; compilation and coverage artifact upload succeeded.
+- Python Code Quality run `51979714248`: success; Ruff lint and formatting checks passed.
+- Fixed-Step ABM workflow run `51979714258`: success; Ruff lint/format, 17 fixed-step contract tests and compilation passed.
+
+The branch remains a development branch. No pull request was opened and no merge was performed. The only pending owner decision is the separate portable event/process continuation-state contract for the four currently unsupported schedulers.
