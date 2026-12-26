@@ -1241,6 +1241,7 @@ class SchedulerRuntime:
                                     "RNG, tick and history validation"
                                 )
                         except Exception as exc:
+                            target_preparation_started = target_backend is not None
                             if target_backend is not None:
                                 try:
                                     target_backend.close()
@@ -1252,7 +1253,9 @@ class SchedulerRuntime:
                                 target_backend = None
                             if not diagnostic:
                                 diagnostic = f"{type(exc).__name__}: {exc}"
-                            outcome = "failed"
+                            outcome = (
+                                "failed" if target_preparation_started else "rejected"
+                            )
                             reason_code = RuntimeErrorCode.SWITCH_PREPARE_FAILED
                             failed_history = RunHistory.from_json(
                                 record.history.to_json()
@@ -1261,7 +1264,7 @@ class SchedulerRuntime:
                                 record.tick,
                                 source_id,
                                 target_scheduler_id,
-                                "failed",
+                                outcome,
                                 reason_code,
                             )
                             try:
@@ -1290,7 +1293,10 @@ class SchedulerRuntime:
                         reason_code,
                     )
                     self._persist_history(record)
-            snapshot = self._publish(record)
+            snapshot = record.snapshot
+            if outcome != "already_selected":
+                snapshot = self._publish(record)
+            assert snapshot is not None
             return SchedulerSwitchResult(
                 self.SWITCH_RESULT_VERSION,
                 run_id,
