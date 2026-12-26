@@ -122,6 +122,16 @@ def test_store_writes_reads_and_lists_atomically(tmp_path):
     assert not list(tmp_path.glob("*.tmp"))
 
 
+
+def test_store_does_not_overwrite_an_immutable_checkpoint(tmp_path):
+    envelope = CheckpointEnvelope.create(payload())
+    store = LocalFileCheckpointStore(tmp_path)
+    store.write_atomic(envelope.checkpoint_id, envelope.to_bytes())
+
+    with pytest.raises(CheckpointError, match="cannot be overwritten"):
+        store.write_atomic(envelope.checkpoint_id, envelope.to_bytes())
+
+
 def test_store_rejects_checkpoint_id_path_traversal(tmp_path):
     store = LocalFileCheckpointStore(tmp_path)
     with pytest.raises(CheckpointError, match="invalid checkpoint ID"):
