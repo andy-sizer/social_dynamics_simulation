@@ -12,7 +12,7 @@ Time: TypeAlias = int
 
 @dataclass(frozen=True, slots=True)
 class AdvanceContext:
-    """A positive-duration interval advanced by the simulation engine."""
+    """A positive-duration half-open interval [start_time, end_time)."""
 
     start_time: Time
     end_time: Time
@@ -47,11 +47,13 @@ class _Event:
 class EngineHybrid:
     """Hybrid engine separating positive-time advancement from zero-time events.
 
-    Time-advance processes receive intervals between integration boundaries
-    and discrete event times. Discrete callbacks execute at an exact model
-    time without advancing the clock. The integration grid is anchored at
-    zero; event times may split an integration interval. At a shared boundary,
-    time-advance processes run first, followed by discrete events.
+    Time-advance processes receive half-open intervals between integration
+    boundaries and discrete event times. Discrete callbacks execute at an exact
+    model tick without advancing the clock. The integration grid is anchored
+    at zero; event times may split an integration interval. At a shared
+    boundary, time-advance processes run first, followed by discrete events.
+    The V3 runtime adapter uses run_before(T), which leaves work at T pending;
+    run_until(T) remains an inclusive legacy prototype operation.
     """
 
     def __init__(self, *, integration_step: Time = 1) -> None:
