@@ -356,3 +356,8 @@ CFG-T02 and VAL-T01 are now implemented and verified on the latest source/test c
 ### CFG-T02 / VAL-T01 closed
 
 The V3 configuration parser and deterministic aggregate validation report are implemented and verified. Final Python CI: 721 tests passed; configured V2 line and branch coverage each 100%; compileall passed. Python Code Quality passed. The implementation remains on the development branch; no PR or merge has been performed.
+
+
+## VAL-T03 progress — 26 December 2026
+
+Added a test proving parsed configuration is detached from caller-owned input and its current model/runtime records are immutable. The model parameter mapping is currently empty by design; recursive handling for future nested scientific fields must be extended when those fields enter the approved schema. Latest test formatting correction has been committed; its Python CI and Code Quality runs are pending.
