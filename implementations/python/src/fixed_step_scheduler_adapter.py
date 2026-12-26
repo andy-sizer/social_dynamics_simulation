@@ -27,6 +27,7 @@ class FixedStepSchedulerBackend:
     process_provider: ProcessProvider
     _scheduler: FixedStepABM | None = field(init=False, default=None, repr=False)
     _initialized: bool = field(init=False, default=False, repr=False)
+    _closed: bool = field(init=False, default=False, repr=False)
 
     def __post_init__(self) -> None:
         if not callable(self.process_provider):
@@ -34,6 +35,8 @@ class FixedStepSchedulerBackend:
 
     def initialize(self, simulation_state: object) -> None:
         """Create a fresh native scheduler and register this run's processes."""
+        if self._closed:
+            raise RuntimeError("backend is closed")
         if self._initialized:
             raise RuntimeError("backend is already initialized")
         scheduler = FixedStepABM()
@@ -70,6 +73,7 @@ class FixedStepSchedulerBackend:
     def close(self) -> None:
         self._scheduler = None
         self._initialized = True
+        self._closed = True
 
     @property
     def current_time(self) -> int:
