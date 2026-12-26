@@ -73,6 +73,7 @@ jobs:
             "implementations/python/src/scheduler_switch_compatibility.py"
             "implementations/python/src/fixed_step_scheduler_adapter.py"
             "implementations/python/tests/test_scheduler_runtime.py"
+            "implementations/python/tests/test_scheduler_runtime_history.py"
             "implementations/python/tests/test_run_history.py"
             "implementations/python/tests/test_run_history_store.py"
             "implementations/python/tests/test_scheduler_transfer.py"
