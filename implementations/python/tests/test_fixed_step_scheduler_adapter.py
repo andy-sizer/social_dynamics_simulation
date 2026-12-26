@@ -128,11 +128,57 @@ def test_factory_rejects_unexpected_scheduler_id():
         registration.factory(RunConfig(scheduler_id="other", rng_seed=1234))
 
 
-def test_registration_does_not_claim_state_transfer_support():
+def test_registration_advertises_fixed_step_state_transfer_support():
     registration = build_fixed_step_registration(provider)
 
-    assert registration.supports_state_export is False
-    assert registration.supports_state_import is False
+    assert registration.supports_state_export is True
+    assert registration.supports_state_import is True
+
+
+def test_scheduler_state_roundtrip_continues_at_exact_tick_with_rebuilt_processes():
+    state = CounterState()
+    first = FixedStepSchedulerBackend(provider)
+    first.initialize(state)
+    first.advance_to(4)
+    saved = first.export_state()
+
+    restored = FixedStepSchedulerBackend(provider)
+    restored.initialize(state)
+    restored.import_state(saved)
+    assert restored.current_time == 4
+    restored.advance_to(7)
+
+    assert state.count == 7
+    assert restored.current_time == 7
+
+
+def test_scheduler_state_import_rejects_different_process_registration():
+    state = CounterState()
+    first = FixedStepSchedulerBackend(provider)
+    first.initialize(state)
+    first.advance_to(2)
+    saved = first.export_state()
+
+    different = FixedStepSchedulerBackend(lambda context: [])
+    different.initialize(state)
+    with pytest.raises(ValueError, match="identity/order"):
+        different.import_state(saved)
+
+
+def test_scheduler_state_export_rejects_failed_scheduler():
+    class FailingProcess:
+        name = "failure"
+        stage = 0
+
+        def step(self, context):
+            raise RuntimeError("expected failure")
+
+    backend = FixedStepSchedulerBackend(lambda context: [FailingProcess()])
+    backend.initialize(CounterState())
+    with pytest.raises(RuntimeError, match="expected failure"):
+        backend.advance_to(1)
+    with pytest.raises(RuntimeError, match="failed scheduler"):
+        backend.export_state()
 
 
 def test_default_registry_registers_fixed_step_as_default():
