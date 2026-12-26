@@ -38,6 +38,20 @@ def _integer(value: object, label: str, *, minimum: int = 0) -> int:
 
 def _json_mapping(value: object, label: str) -> dict[str, Any]:
     mapping = dict(_mapping(value, label))
+
+    def validate_keys(item: object, path: str = "$") -> None:
+        if isinstance(item, Mapping):
+            for key, child in item.items():
+                if not isinstance(key, str):
+                    raise SchedulerPairTranslationError(
+                        f"{label} contains a non-string object key at {path}"
+                    )
+                validate_keys(child, f"{path}.{key}")
+        elif isinstance(item, (list, tuple)):
+            for index, child in enumerate(item):
+                validate_keys(child, f"{path}[{index}]")
+
+    validate_keys(mapping)
     try:
         json.dumps(
             mapping,
@@ -51,6 +65,26 @@ def _json_mapping(value: object, label: str) -> dict[str, Any]:
             f"{label} must contain portable JSON data"
         ) from exc
     return mapping
+
+
+def _callback_record(value: object, label: str) -> dict[str, object]:
+    callback = _mapping(value, label)
+    if set(callback) != {"callback_id", "schema_version", "payload"}:
+        raise SchedulerPairTranslationError(f"{label} fields invalid")
+    callback_id = callback["callback_id"]
+    schema_version = callback["schema_version"]
+    if (
+        not isinstance(callback_id, str)
+        or not callback_id.strip()
+        or not isinstance(schema_version, str)
+        or not schema_version.strip()
+    ):
+        raise SchedulerPairTranslationError(f"{label} identity invalid")
+    return {
+        "callback_id": callback_id,
+        "schema_version": schema_version,
+        "payload": _json_mapping(callback["payload"], f"{label} payload"),
+    }
 
 
 def fixed_step_to_mesa_hybrid(source_state: Mapping[str, object]) -> dict[str, object]:
@@ -317,7 +351,7 @@ def mason_event_to_mesa_event_only(
             raise SchedulerPairTranslationError(
                 "MASON recurring events are unsupported"
             )
-        callback = _mapping(event["callback"], "MASON callback binding")
+        callback = _callback_record(event["callback"], "MASON callback binding")
         events.append(
             {
                 "event_id": _integer(event["event_id"], "event_id", minimum=1),
@@ -325,7 +359,7 @@ def mason_event_to_mesa_event_only(
                 "priority": event["priority"],
                 "sequence": _integer(event["sequence"], "event sequence"),
                 "generation": _integer(event["generation"], "event generation"),
-                "callback": dict(callback),
+                "callback": callback,
             }
         )
         if type(event["priority"]) is not int:
@@ -389,7 +423,7 @@ def mesa_event_only_to_mason(
             "callback",
         }:
             raise SchedulerPairTranslationError("Mesa event fields invalid")
-        callback = _mapping(event["callback"], "Mesa callback binding")
+        callback = _callback_record(event["callback"], "Mesa callback binding")
         events.append(
             {
                 "event_id": _integer(event["event_id"], "event_id", minimum=1),
@@ -398,7 +432,7 @@ def mesa_event_only_to_mason(
                 "sequence": _integer(event["sequence"], "event sequence"),
                 "generation": _integer(event["generation"], "event generation"),
                 "interval": None,
-                "callback": dict(callback),
+                "callback": callback,
             }
         )
         if type(event["priority"]) is not int:
