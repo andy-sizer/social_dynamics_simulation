@@ -77,7 +77,10 @@ class RNGStreamSnapshot:
 
     def __post_init__(self) -> None:
         _validate_path(self.name, self.indices)
-        if type(self.next_block) is not int or not 0 <= self.next_block <= _COUNTER_LIMIT:
+        if (
+            type(self.next_block) is not int
+            or not 0 <= self.next_block <= _COUNTER_LIMIT
+        ):
             raise RNGError("next_block is outside the supported counter range")
         if type(self.word_offset) is not int or not 0 <= self.word_offset <= 4:
             raise RNGError("word_offset must be between 0 and 4")
@@ -141,18 +144,27 @@ class RNGSnapshot:
         try:
             payload = json.loads(encoded)
             if not isinstance(payload, dict) or set(payload) != {
-                "schema_version", "descriptor", "streams"
+                "schema_version",
+                "descriptor",
+                "streams",
             }:
-                raise RNGError("snapshot must contain exactly the defined top-level fields")
+                raise RNGError(
+                    "snapshot must contain exactly the defined top-level fields"
+                )
             descriptor_raw = payload["descriptor"]
             if not isinstance(descriptor_raw, dict) or set(descriptor_raw) != {
-                "algorithm_id", "algorithm_version", "root_seed",
-                "derivation_schema_version", "seed_origin"
+                "algorithm_id",
+                "algorithm_version",
+                "root_seed",
+                "derivation_schema_version",
+                "seed_origin",
             }:
                 raise RNGError("snapshot descriptor fields are invalid")
             seed_text = descriptor_raw["root_seed"]
             if not isinstance(seed_text, str) or not seed_text.isdecimal():
-                raise RNGError("root_seed must be encoded as an unsigned decimal string")
+                raise RNGError(
+                    "root_seed must be encoded as an unsigned decimal string"
+                )
             descriptor = RNGDescriptor(
                 algorithm_id=descriptor_raw["algorithm_id"],
                 algorithm_version=descriptor_raw["algorithm_version"],
@@ -166,7 +178,10 @@ class RNGSnapshot:
             streams = []
             for raw in raw_streams:
                 if not isinstance(raw, dict) or set(raw) != {
-                    "name", "indices", "next_block", "word_offset"
+                    "name",
+                    "indices",
+                    "next_block",
+                    "word_offset",
                 }:
                     raise RNGError("stream snapshot fields are invalid")
                 if not isinstance(raw["indices"], list):
@@ -199,9 +214,7 @@ class _StreamState:
 
 def _validate_path(name: object, indices: object) -> tuple[str, tuple[int, ...]]:
     if not isinstance(name, str) or _LABEL_PATTERN.fullmatch(name) is None:
-        raise RNGError(
-            "stream name must match [a-z][a-z0-9_.-]{0,63}"
-        )
+        raise RNGError("stream name must match [a-z][a-z0-9_.-]{0,63}")
     if not isinstance(indices, tuple):
         raise TypeError("indices must be supplied as an integer argument path")
     for index in indices:
@@ -222,7 +235,9 @@ def philox4x64_10(
     """Return one normative Philox4x64-10 block (Random123 word ordering)."""
     if len(counter) != 4 or len(key) != 2:
         raise RNGError("Philox requires four counter words and two key words")
-    if any(type(word) is not int or not 0 <= word <= _WORD_MASK for word in counter + key):
+    if any(
+        type(word) is not int or not 0 <= word <= _WORD_MASK for word in counter + key
+    ):
         raise RNGError("Philox counter and key words must be unsigned 64-bit integers")
 
     c0, c1, c2, c3 = counter
@@ -256,8 +271,7 @@ def _stream_namespace(name: str, indices: tuple[int, ...]) -> tuple[int, int, in
         encoded.extend(index.to_bytes(8, "big"))
     digest = hashlib.sha256(encoded).digest()
     return tuple(
-        int.from_bytes(digest[offset : offset + 8], "big")
-        for offset in (0, 8, 16)
+        int.from_bytes(digest[offset : offset + 8], "big") for offset in (0, 8, 16)
     )
 
 
@@ -378,9 +392,7 @@ class RunRandomStreams:
                     raise RNGError("buffered stream state has no preceding block")
                 # Recreate the partially consumed block without advancing state.
                 namespace = _stream_namespace(*path)
-                block = philox4x64_10(
-                    (*namespace, state.next_block - 1), self._key()
-                )
+                block = philox4x64_10((*namespace, state.next_block - 1), self._key())
                 state.block = block
             restored[path] = state
         with self._lock:
