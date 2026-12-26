@@ -408,3 +408,7 @@ PR #68 is open from `v3.0.3-api-contract-review` into `v3.0.3`. At final head `f
 The earlier PR-triggered formatting failures in `event_scheduler.py`, `fixed_step_scheduler_adapter.py` and `process_des.py` were corrected. The final MASON-style event scheduler contract workflow then passed.
 
 The PR is review-ready; it is **not merged**. No scheduler winner/default change is proposed. V2 remains untouched. The scientific V3 parameter catalogue and other deferred contracts remain as documented.
+
+### PR #68 merge confirmation — 26 December 2026
+
+GitHub confirms PR #68 was merged by the project owner into `v3.0.3` on 26 December 2026. Merge commit: `28fe558203251bbc9f7cf3f98c9a384a35f8eb6d`. The review branch `v3.0.3-api-contract-review` was deleted after merge, as confirmed by the project owner. This supersedes earlier status statements in this document that described PR #68 as open or awaiting merge. The merge incorporates the approved TIME and CFG/VAL foundations and their recorded verification; it does not approve the separately deferred RNG, RUN, checkpoint/restore, live scheduler-switching, CLI/interchange or cross-language contracts.
