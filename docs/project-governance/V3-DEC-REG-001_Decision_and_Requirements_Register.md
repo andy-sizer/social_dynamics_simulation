@@ -585,3 +585,17 @@ The fixed-step scheduler is the only scheduler currently declaring checkpoint ex
 The current implementation branch head `e2ecb6c657fa7e33e045206da096776138bd8284` has now passed both GitHub Actions checks: Ruff lint/format and the complete Python test workflow. The workflow reports **872 passed**, **100.00% line coverage**, and **100.00% branch coverage**. This includes the OS-entropy checkpoint test, which verifies restoration of the generated root seed and exact next-word continuation, as well as the versioned fixed-step process state and runtime restore validation tests.
 
 The decision register was read back after its previous update; this entry records the completed verification. The current branch remains `v3.0.3-checkpoint-restore-foundation`, based on `v3.0.3`. A repository query confirmed no pull request exists for this branch. No PR has been opened and no merge has occurred; the implementation is still limited to the fixed-step scheduler plus explicit application model codecs. Other scheduler adapters remain unsupported for checkpoint/restore.
+
+### Checkpoint/restore — cross-scheduler capability matrix and next design gate (26 December 2026)
+
+Added `implementations/python/tests/test_checkpoint_scheduler_capabilities.py`. The new parameterised checks assert the declared checkpoint export/import capability for all five scheduler registrations and verify that the runtime registry exposes those capabilities accurately without changing the default scheduler or ranking the alternatives.
+
+The verified declarations are:
+- Fixed-step: export and import supported.
+- SimPy process, MASON event, Mesa hybrid ABM, and engine hybrid: export and import not supported.
+
+Commit: `59bc5ee9ea6cbcf3e5bc75cd83442276e9ff4b30`. GitHub Actions Python Code Quality run `51975394802` was queued at the time of this update; test and lint success is not yet claimed.
+
+**Decision required before extending the four unsupported adapters:** an adapter-specific portable continuation design must define how pending events/processes are represented without serialising executable callbacks or Python generator frames. The design needs to settle stable event/process identifiers, callback/provider re-registration and compatibility validation, per-process state schemas, pending-event ordering and cancellation/rescheduling state, and the boundary between scheduler-owned and model-owned state. This would add or materially refine public continuation contracts beyond the already-approved fixed-step implementation slice. No such API or adapter implementation will be introduced until a concrete proposal is presented and approved.
+
+While that decision is pending, implementation can continue on independent validation: capability declaration tests, fail-closed runtime behaviour for unsupported adapters, fixed-step restore negative-path coverage, and documentation/CI verification. No PR has been opened and no merge has occurred.
