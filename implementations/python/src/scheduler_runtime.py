@@ -523,6 +523,7 @@ class SchedulerRuntime:
         config: RunConfig,
         state_codecs: StateCodecRegistry,
         model_state_factory: Callable[[Mapping[str, object]], object],
+        run_history: RunHistory | None = None,
     ) -> RunSnapshot:
         """Restore a checkpoint into a fresh runtime as a paused run.
 
@@ -538,7 +539,29 @@ class SchedulerRuntime:
             raise TypeError("state_codecs must be a StateCodecRegistry")
         if not callable(model_state_factory):
             raise TypeError("model_state_factory must be callable")
+        if run_history is not None and not isinstance(run_history, RunHistory):
+            raise TypeError("run_history must be a RunHistory or None")
         scheduler_id = checkpoint.scheduler_id
+        restored_history = None
+        if run_history is not None:
+            try:
+                restored_history = RunHistory.from_json(run_history.to_json())
+                last_history_tick = (
+                    restored_history.records[-1].tick if restored_history.records else 0
+                )
+                if (
+                    restored_history.run_id != checkpoint.run_id
+                    or restored_history.active_scheduler != scheduler_id
+                    or last_history_tick > checkpoint.tick
+                ):
+                    raise ValueError(
+                        "run history identity, active scheduler or tick does not match checkpoint"
+                    )
+            except Exception as exc:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADAPTER_CONTRACT,
+                    f"checkpoint run-history validation failed: {exc}",
+                ) from exc
         if config.scheduler_id not in {None, scheduler_id}:
             raise RuntimeLifecycleError(
                 RuntimeErrorCode.ADAPTER_CONTRACT,
@@ -690,7 +713,9 @@ class SchedulerRuntime:
                 manifest,
                 state="paused",
                 tick=checkpoint.tick,
+                history=restored_history,
             )
+            self._persist_history(record)
             with self._lock:
                 if checkpoint.run_id in self._runs:
                     raise ValueError("a run with this checkpoint run_id already exists")
