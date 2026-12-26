@@ -38,7 +38,6 @@ def test_runtime_selects_engine_hybrid_and_runs_provider_registered_work():
     def provider(run_context, engine):
         assert run_context.simulation_state is state
         assert run_context.rng.descriptor.root_seed == 1234
-        simulation_state = run_context.simulation_state
         engine.register(Recorder("continuous", intervals))
         engine.schedule_at(1, lambda handle, time: trace.append(time))
 
