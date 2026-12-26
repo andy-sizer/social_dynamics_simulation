@@ -487,3 +487,7 @@ The latest matching push runs also passed: Python CI `51916970524` and Python Co
 The comparative benchmark remains a characterisation exercise; no scheduler ranking, winner or default change is inferred. The focused stress report was generated on ubuntu-24.04 and retained as a workflow artifact.
 
 **Review status:** PR #68 is open and all applicable PR checks are green. It has not been merged. Merge remains exclusively subject to explicit project-owner approval.
+
+### PR #68 merge confirmation — 26 December 2026
+
+GitHub confirms PR #68 was merged by the project owner into `v3.0.3` on 26 December 2026. Merge commit: `28fe558203251bbc9f7cf3f98c9a384a35f8eb6d`. The review branch `v3.0.3-api-contract-review` was deleted after merge, as confirmed by the project owner. This supersedes earlier status statements in this document that described PR #68 as open or awaiting merge. The merge incorporates the approved TIME and CFG/VAL foundations and their recorded verification; it does not approve the separately deferred RNG, RUN, checkpoint/restore, live scheduler-switching, CLI/interchange or cross-language contracts.
