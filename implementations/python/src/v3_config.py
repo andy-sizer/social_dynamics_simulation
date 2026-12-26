@@ -151,7 +151,10 @@ def require_v3_number(
         raise V3ValueValidationError(
             ValidationIssue("TYPE_NUMBER_REQUIRED", path, "value must be a real number")
         )
-    result = float(value)
+    try:
+        result = float(value)
+    except OverflowError:
+        result = math.inf if value > 0 else -math.inf
     if not math.isfinite(result):
         raise V3ValueValidationError(
             ValidationIssue("VALUE_NOT_FINITE", path, "value must be finite")
