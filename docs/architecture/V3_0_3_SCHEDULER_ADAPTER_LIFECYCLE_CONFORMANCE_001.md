@@ -1,6 +1,6 @@
 # V3.0.3 Scheduler Adapter Lifecycle Conformance — Implementation Record 001
 
-**Status:** Engineering implementation record; RUN-D1 through RUN-D8 owner-approved  
+**Status:** In progress; RUN-D1 through RUN-D8 owner-approved  
 **Branch:** `v3.0.3-runtime-lifecycle-decision`  
 **Date:** 26 December 2026
 
@@ -77,6 +77,14 @@ For native in-memory schedulers with no external resources, cleanup may be imple
 - The current adapters do not provide a universal scientific completion predicate. This implementation must not invent one.
 - No checkpoint/restore, RNG policy, state editing, live scheduler switching, CLI/interchange, background runner, or cross-language conformance is added by this work.
 
-## 8. Verification record
+## 8. Verification and progress record
 
-The source audit confirms the baseline facts in Sections 2 and 7. At the time this record was prepared, no source files or tests had been changed and no test run had been performed on this development branch. This document is an implementation aid, not evidence that the lifecycle implementation is complete.
+The source audit confirms the baseline facts in Sections 2 and 7.
+
+Initial implementation progress:
+- Added process-DES inspection for active process count, queued resumptions, quiescence and process completion.
+- Added idempotent process-DES cleanup that closes live generator continuations and rejects further execution after closure.
+- Updated the SimPy adapter to return native action counts, expose conservative active/quiescent/completed status, and delegate cleanup.
+- Added tests for live waiting-process quiescence, eventual process completion, generator cleanup, adapter action counts, and adapter lifecycle behaviour.
+
+The changes are committed on this development branch. They have **not yet been executed locally or by GitHub Actions**. A workflow-run lookup for the latest commit found no push-triggered runs, so there is currently no test or lint result to report. The other four adapters and the runtime-owned state machine remain to be implemented. This is a partial implementation, not a completed lifecycle release.
