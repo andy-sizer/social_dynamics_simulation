@@ -33,7 +33,7 @@ class LogicalProcess(Protocol):
         """Restore process-owned state."""
 
 
-ProcessFactory = Callable[[Any, LogicalProcessEnvironment, str, Mapping[str, Any]], LogicalProcess]
+ProcessFactory = Callable[[Any, "LogicalProcessEnvironment", str, Mapping[str, Any]], LogicalProcess]
 
 
 def _portable_json(value: object, label: str) -> object:
@@ -189,7 +189,10 @@ class LogicalProcessEnvironment(Environment):
             raise ValueError("process_id must be a non-empty stable string")
         if process_id in self._processes:
             raise ValueError(f"duplicate logical process ID: {process_id}")
-        payload = _portable_mapping(factory_payload or {}, "process factory payload")
+        payload = _portable_mapping(
+            {} if factory_payload is None else factory_payload,
+            "process factory payload",
+        )
         process = self._factory_registry.create(
             self._run_context,
             self,
@@ -596,6 +599,29 @@ class LogicalProcessEnvironment(Environment):
 
         if next_sequence <= max_sequence:
             raise ValueError("next_sequence must exceed all pending process sequences")
+
+        if list(self._processes) != [spec["process_id"] for spec in process_specs]:
+            raise ValueError(
+                "checkpoint process set/order does not match provider registration"
+            )
+        for spec in process_specs:
+            registered = self._processes[spec["process_id"]]
+            if (
+                registered.process_type_id != spec["process_type_id"]
+                or registered.factory_schema_version
+                != spec["factory_schema_version"]
+                or registered.process.state_schema_version
+                != spec["state_schema_version"]
+                or json.dumps(
+                    registered.factory_payload, sort_keys=True, separators=(",", ":")
+                )
+                != json.dumps(
+                    spec["factory_payload"], sort_keys=True, separators=(",", ":")
+                )
+            ):
+                raise ValueError(
+                    f"checkpoint process definition does not match {spec['process_id']!r}"
+                )
         if not started and (
             now != 0
             or any(
