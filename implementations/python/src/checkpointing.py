@@ -103,6 +103,31 @@ class CheckpointEnvelope:
                       "producer_cursors", "external_inputs"):
             if not isinstance(detached[field], dict):
                 raise CheckpointError(f"{field} must be a JSON object")
+        for field in ("scheduler", "model"):
+            record = detached[field]
+            required_record = (
+                {"id", "implementation_version", "state_schema_version", "state"}
+                if field == "scheduler"
+                else {"id", "version", "state_schema_version", "state"}
+            )
+            if set(record) != required_record:
+                raise CheckpointError(f"{field} checkpoint fields are invalid")
+            for name in required_record - {"state"}:
+                if not isinstance(record[name], str) or not record[name]:
+                    raise CheckpointError(f"{field}.{name} must be a non-empty string")
+            if not isinstance(record["state"], dict):
+                raise CheckpointError(f"{field}.state must be a JSON object")
+        if set(detached["config"]) != {
+            "scheduler_id", "options", "rng_seed", "rng_seed_source",
+            "source_config_fingerprint",
+        }:
+            raise CheckpointError("config checkpoint fields are invalid")
+        if not isinstance(detached["config"]["options"], dict):
+            raise CheckpointError("config.options must be a JSON object")
+        if not isinstance(detached["manifest"], dict):
+            raise CheckpointError("manifest must be a JSON object")
+        if not isinstance(detached["rng_snapshot"], dict):
+            raise CheckpointError("rng_snapshot must be a JSON object")
         encoded = _canonical_json(detached)
         if len(encoded) > MAX_CHECKPOINT_BYTES:
             raise CheckpointError("checkpoint exceeds the maximum supported size")
@@ -135,6 +160,8 @@ class CheckpointEnvelope:
             raise CheckpointError("checkpoint envelope fields are invalid")
         if outer["encoding"] != ENCODING_ID:
             raise CheckpointError("unsupported checkpoint encoding")
+        if _canonical_json(outer) != encoded:
+            raise CheckpointError("checkpoint envelope is not canonically encoded")
         digest = outer["integrity_sha256"]
         if not isinstance(digest, str) or re.fullmatch(r"[a-f0-9]{64}", digest) is None:
             raise CheckpointError("checkpoint integrity digest is malformed")
