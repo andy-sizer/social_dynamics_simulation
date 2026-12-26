@@ -751,3 +751,8 @@ Verification on implementation commit `241d383e7c3c4ad61b71edbda48aa45082bf8cc0`
 The portable MASON scheduler remains a standalone scheduler-level implementation. The runtime adapter has not yet been integrated with it, and the MASON registration continues to declare checkpoint export/import unsupported. No scheduler capability has been enabled. The next integration step must address run-scoped callback-factory binding so restored callbacks act on the correct run's model state; exact runtime-level continuation tests must pass before capability flags can change.
 
 All five scheduler prototypes remain supported alternatives; no default, ranking, or live-switching decision has changed. No PR has been opened and no merge has occurred.
+
+
+### Final Python CI result for portable MASON queue foundation — 27 December 2026
+
+The exact implementation commit `241d383e7c3c4ad61b71edbda48aa45082bf8cc0` has now completed Python CI successfully: run `51984976956` passed **913 tests**, source/test compilation, and coverage artifact upload. This closes the pending result recorded above. Together with the successful Ruff run `51984976951` and MASON-specific workflow `51984976930`, all three required CI workflows passed on the exact implementation commit. The subsequent decision-register-only commit does not change implementation code.
