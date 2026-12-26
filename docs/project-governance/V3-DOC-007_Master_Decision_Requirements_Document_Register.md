@@ -940,3 +940,7 @@ Added strict source translators and bidirectional 30-example Hypothesis trace te
 ### New owner decision packet — scheduler-pair compatibility
 
 Added `docs/architecture/V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md`. It requests owner decisions D13 (portable event references and scheduler-neutral callback handles) and D14 (shared scheduler-neutral recurring-process/context protocol for fixed-step and Mesa). Both are pending. No implementation or production pair enablement should proceed until approved; approval alone will not mark any pair supported.
+
+### Affiliation evidence run-history integration
+
+AffiliationExperiment now records encounter opportunities and association observations through RunHistoryRecorder, and RunContext binding tests include it. Dynamic producer inventory: GroupRegistry, RelationshipEpisodeLedger, SocialInteractionEvidence, ObservationEvidenceLedger and AffiliationExperiment. H0Ledger is static input; registry_event_adapters is read-only; V2 social_dynamics.py remains unchanged. Dedicated CI `52010303597`: 30 tests passed, 100% line/branch coverage and compilation; full Python CI pending.
