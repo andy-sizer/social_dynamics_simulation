@@ -343,3 +343,11 @@ Verification checkpoint: Python CI passed at `3f467e3dc02dc0c37f22b9b81d3f0bf7b3
 ### 16.6 Latest verification and pair assessment register (27 December 2026)
 
 Python CI run `51999307575` passed at code head `638d90b2e7903598e7c6dfa711873194867b9fea`: **976 tests passed**, source/test compilation passed and coverage reports uploaded. Python Code Quality run `51999307675` passed at the same head. The 20 directed production-pair assessment worklist is now captured in `V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md`; every pair remains `NOT_ASSESSED`, with its specific state/time/process/event mapping gap recorded. This register does not rank schedulers or imply support.
+
+### 16.7 Expanded failure-injection and all-pairs gate verification (27 December 2026)
+
+The runtime test suite now exercises all 20 directed production pair requests and confirms each returns `not_assessed` without invoking any target factory or changing the source scheduler. Generic fake-adapter transaction tests additionally cover successful commit with persisted history, checkpoint/restore after a scheduler change, transfer-evidence mismatch, target-factory failure, target-initialization failure, target-import failure, target model mutation, target RNG consumption, target history mutation, and source cleanup failure after commit. A successful switch test verifies that the full staged history is present in `AtomicRunHistoryStore` before the operation returns.
+
+These tests establish transaction mechanics and guardrails only. They do not make any of the 20 real production pairs supported; each remains `NOT_ASSESSED` pending real adapter-state translation and exact semantic trace equivalence.
+
+Verification: Python CI `52000343432` passed at `48ba4e465393b9153aa4f37bb63cf17f62072b34` with **983 tests**, compilation and coverage upload. Python Code Quality `52000388696` passed at `e8dde90fcc607e99e14288240a49d02af0369156`. Python CI for the formatting-only head `e8dde90...` was still in progress at this update.
