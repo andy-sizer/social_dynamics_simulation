@@ -233,3 +233,26 @@ def test_mesa_to_fixed_property_trace_equivalence(stages, switch_tick, final_tic
         assert source_processes[index].trace + target_processes[index].trace == (
             reference_processes[index].trace
         )
+
+
+def test_fixed_to_mesa_rejects_non_string_nested_process_state_keys():
+    source = FixedStepABM()
+    source.register(make_processes()[0])
+    source.run(1)
+    state = source.export_state()
+    state["processes"][0]["state"] = {"nested": {1: "not-portable"}}
+
+    with pytest.raises(ValueError, match="non-string object key"):
+        fixed_step_to_mesa_hybrid(state)
+
+
+def test_mesa_to_fixed_rejects_noncanonical_activation_sequence():
+    source = PortableHybridABM(step_size=1, callback_registry=CallbackRegistry())
+    for process in make_processes():
+        source.register(process)
+    source.run_before(2)
+    state = source.export_state()
+    state["processes"][0]["next_activation"]["sequence"] += 1
+
+    with pytest.raises(ValueError, match="sequence is not canonical"):
+        mesa_hybrid_to_fixed_step(state)
