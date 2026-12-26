@@ -17,7 +17,7 @@ from scheduler_experiment import TraceRecord, TraceRecorder
 class ScenarioRun:
     scheduler_id: str
     scenario_id: str
-    final_time: int | float
+    final_time: int
     trace: tuple[TraceRecord, ...]
     mapping_note: str
 
@@ -182,13 +182,13 @@ def expected_irregular_event_timing_trace() -> tuple[TraceRecord, ...]:
 
 
 def run_mixed_regular_irregular(scheduler_id: str) -> ScenarioRun:
-    """Run S04 with regular activity at 0/1 and irregular events at .5/3."""
+    """Run S04 with regular activity at 0/2 and irregular events at 1/3."""
     recorder = TraceRecorder()
 
     if scheduler_id == "mason_event":
         scheduler = EventScheduler()
         scheduler.schedule_every(
-            1,
+            2,
             lambda handle, time: recorder.record(time, "regular", "periodic"),
             start_time=0,
         )
@@ -206,13 +206,13 @@ def run_mixed_regular_irregular(scheduler_id: str) -> ScenarioRun:
 
         def regular_process():
             recorder.record(scheduler.now, "regular", "periodic")
-            yield scheduler.timeout(1)
+            yield scheduler.timeout(2)
             recorder.record(scheduler.now, "regular", "periodic")
 
         def irregular_process():
             yield scheduler.timeout(1)
             recorder.record(scheduler.now, "event", "event-a")
-            yield scheduler.timeout(1)
+            yield scheduler.timeout(2)
             recorder.record(scheduler.now, "event", "event-b")
 
         scheduler.process(regular_process())
@@ -222,7 +222,7 @@ def run_mixed_regular_irregular(scheduler_id: str) -> ScenarioRun:
         note = "Two independent generator processes model periodic and irregular activity through timeouts."
 
     elif scheduler_id == "mesa_hybrid":
-        scheduler = HybridABM()
+        scheduler = HybridABM(step_size=2)
 
         class RegularProcess:
             name = "periodic"
@@ -242,14 +242,14 @@ def run_mixed_regular_irregular(scheduler_id: str) -> ScenarioRun:
         note = "A recurring staged process and irregular one-off events share the hybrid scheduler."
 
     elif scheduler_id == "engine_hybrid":
-        scheduler = EngineHybrid(integration_step=1)
+        scheduler = EngineHybrid(integration_step=2)
         recorder.record(0, "regular", "periodic")
 
         class TimeProcess:
             name = "periodic"
 
             def advance(self, context) -> None:
-                if context.end_time == 1:
+                if context.end_time == 2:
                     recorder.record(context.end_time, "regular", "periodic")
 
         scheduler.register(TimeProcess())
@@ -274,7 +274,7 @@ def expected_mixed_regular_irregular_trace() -> tuple[TraceRecord, ...]:
     recorder = TraceRecorder()
     recorder.record(0, "regular", "periodic")
     recorder.record(1, "event", "event-a")
-    recorder.record(1, "regular", "periodic")
+    recorder.record(2, "regular", "periodic")
     recorder.record(3, "event", "event-b")
     return recorder.snapshot()
 
