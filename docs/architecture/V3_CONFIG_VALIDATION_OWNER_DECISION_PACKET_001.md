@@ -343,3 +343,21 @@ The records are frozen dataclasses. The model parameter mapping is detached and 
 - Final-source Python CI completed successfully on `de9db5d5c3be6c676142562eb8fcd4f387a4ab32`: **708 tests passed**, line coverage **100.00%**, branch coverage **100.00%**, and source/test compilation passed.
 - Python Code Quality passed on the final source commit and on the subsequent workflow allow-list update.
 - CFG-T01 structural implementation and focused tests are therefore verified. The 708-test suite includes the six new V3 configuration tests; the 100% coverage gate applies to the configured V2 coverage targets, not to a claim of 100% coverage for all V3 code.
+
+
+## 11. CFG-T02 / VAL-T01 — parser and aggregate validation implementation
+
+The implementation now extends `v3_config.py` with:
+
+- `validate_v3_config(raw)` returning immutable `ValidationReport` / `ValidationIssue` records;
+- `parse_v3_config(raw)` returning the canonical record or raising `V3ConfigValidationError` with the complete report;
+- deterministic issue ordering independent of string-key mapping insertion order;
+- strict unknown-key rejection at top level and nested model/runtime levels;
+- required top-level `schema_version` and `model`; optional `runtime` defaults to an empty runtime object;
+- required model schema version; omitted model `parameters` defaults to an empty mapping;
+- optional `runtime.scheduler_id`; omission delegates to the runtime registry default, while explicit null, non-string and blank values are invalid;
+- stable initial issue codes: `TYPE_MAPPING_REQUIRED`, `TYPE_STRING_REQUIRED`, `FIELD_REQUIRED`, `FIELD_UNKNOWN`, `KEY_TYPE_INVALID`, `SCHEMA_VERSION_UNSUPPORTED` and `VALUE_EMPTY`.
+
+The current model parameter schema intentionally accepts no scientific parameter keys. There is no extension namespace in schema version 1. A field cannot be accepted merely because it is supplied by a caller; the scientific specification and schema must be updated first.
+
+Focused tests cover valid parsing, defaults, strict unknown keys, deterministic issue order, missing fields, malformed types, unsupported versions, non-string keys and immutable validation reports. GitHub Actions verification for this parser/test update is pending; do not treat these tasks as closed until the final source/test commit has passing Python CI and Python Code Quality.
