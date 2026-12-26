@@ -12,11 +12,12 @@ class DualStepProcess:
 
     state_schema_version = "dual-step-process-v1"
 
-    def __init__(self, name, stage):
+    def __init__(self, name, stage, shared_trace=None):
         self.name = name
         self.stage = stage
         self.value = 0
         self.trace = []
+        self.shared_trace = shared_trace
 
     def step(self, context):
         tick = getattr(context, "tick", getattr(context, "time", None))
@@ -24,6 +25,8 @@ class DualStepProcess:
             raise TypeError("step context must expose tick or time")
         self.value += 1
         self.trace.append((tick, self.value))
+        if self.shared_trace is not None:
+            self.shared_trace.append((tick, self.name))
 
     def export_state(self):
         return {"value": self.value}
@@ -193,23 +196,29 @@ def test_mesa_to_fixed_uninterrupted_and_switched_traces_match():
 
 
 def test_fixed_to_mesa_preserves_stage_order_even_when_registration_order_differs():
-    source_processes = make_processes()
+    source_order = []
+    source_processes = [
+        DualStepProcess("late-stage", 10, source_order),
+        DualStepProcess("early-stage", 0, source_order),
+    ]
     source = FixedStepABM()
     for process in source_processes:
         source.register(process)
     source.run(1)
 
-    target_processes = make_processes()
+    target_order = []
+    target_processes = [
+        DualStepProcess("late-stage", 10, target_order),
+        DualStepProcess("early-stage", 0, target_order),
+    ]
     target = PortableHybridABM(step_size=1, callback_registry=CallbackRegistry())
     for process in target_processes:
         target.register(process)
     target.import_state(fixed_to_mesa_state(source.export_state()))
     target.run_before(2)
 
-    assert source_processes[0].trace == [(0, 1)]
-    assert source_processes[1].trace == [(0, 1)]
-    assert target_processes[0].trace == [(1, 2)]
-    assert target_processes[1].trace == [(1, 2)]
+    assert source_order == [(0, "early-stage"), (0, "late-stage")]
+    assert target_order == [(1, "early-stage"), (1, "late-stage")]
 
 
 def test_mesa_to_fixed_rejects_non_unit_step_size():
@@ -230,4 +239,17 @@ def test_mesa_to_fixed_rejects_pending_events():
     source.run_before(1)
 
     with pytest.raises(ValueError, match="pending events"):
+        mesa_to_fixed_state(source.export_state())
+
+
+def test_mesa_to_fixed_rejects_event_history_even_after_event_is_cancelled():
+    registry = CallbackRegistry()
+    registry.register("noop", "noop-v1", lambda _payload: lambda *_args: None)
+    source = PortableHybridABM(step_size=1, callback_registry=registry)
+    source.register(DualStepProcess("process", stage=0))
+    handle = source.schedule_registered_at(10, "noop")
+    assert source.cancel(handle) is True
+    source.run_before(1)
+
+    with pytest.raises(ValueError, match="event scheduling history"):
         mesa_to_fixed_state(source.export_state())
