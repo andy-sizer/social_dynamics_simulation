@@ -237,3 +237,14 @@ Implemented on `v3.0.3-rng-01-owner-decision`:
 - `implementations/python/tests/test_run_rng.py`: algorithm/vector, seed validation, path validation, stream isolation/order, snapshot/restore, entropy provenance and counter exhaustion tests.
 
 **Verification status:** source and focused tests are committed; GitHub Actions verification is pending. This is the first RNG implementation slice. Runtime/model injection into stochastic V3 operations, run-manifest integration and performance benchmarking remain subsequent tasks within the approved RNG scope. V2 remains unchanged. Full simulation checkpoint/restore and live scheduler switching remain separate contracts.
+
+
+### Verification checkpoint — 26 December 2026
+
+Latest implementation/test head at this checkpoint: `1371c87239ff6c7ca2769cbc09b97eadcb973e05`.
+- Python Code Quality / Ruff run `51949611746`: passed, including lint and formatting of changed Python files.
+- Python CI run `51949611773`: still in progress at the time of this record; its test step had not yet reported a conclusion.
+- Previous source/test head `d645911bbf7ff80a2084e0b6d32326edc13fe157`: Python CI run `51949476021` passed with 814 tests, compileall, and 100.00% line/branch coverage for the configured V2 coverage targets only. This does not imply 100% coverage of the new RNG module.
+- The duplicate-JSON-key rejection test was added after that 814-test run and is included in the latest pending run.
+
+Do not mark the current head fully verified until run `51949611773` completes successfully. PR #70 remains draft/open/unmerged.
