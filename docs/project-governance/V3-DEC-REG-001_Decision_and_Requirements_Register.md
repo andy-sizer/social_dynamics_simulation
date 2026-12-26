@@ -529,3 +529,10 @@ Following the owner-confirmed merge of PR #70 (RNG-01) into `v3.0.3`, the next r
 The packet proposes CR-01 through CR-09: exact same-scheduler continuation; safe-point-only capture at completed advancement boundaries; complete model/scheduler/RNG/provenance state; explicit versioned state codecs with no pickle; same-scheduler restore only in this scope; explicit serialisable process-state protocols; fail-closed validation and provenance; atomic local-file persistence behind a storage boundary; and independently versioned schemas. It includes a five-scheduler capability assessment, staged implementation plan and verification programme.
 
 **Status: proposed; owner decisions requested; implementation not authorised.** The current five scheduler registrations all report state export/import unsupported. Arbitrary Python generator continuations are not portably serialisable; the proposal recommends explicit process state machines rather than generator-frame serialisation. Live scheduler switching and cross-scheduler migration remain separate work.
+
+
+## V3 checkpoint/restore implementation progress — 26 December 2026
+
+The owner approved CR-01 through CR-09. Implementation has begun on branch `v3.0.3-checkpoint-restore-foundation`, based on the merged `v3.0.3` baseline. The initial code slice adds `implementations/python/src/checkpointing.py` (versioned canonical JSON envelope, SHA-256 integrity validation, strict field/state validation, and atomic file persistence) and `implementations/python/tests/test_checkpointing.py` (round-trip, tamper, schema, duplicate-key, invalid-state and storage tests).
+
+The first Ruff run identified formatting only in the new test file; that correction was pushed. At the latest check, Python tests and Ruff were queued for commit `cc23a0d701b062189965b6394a26c673a78f553a`. No test pass is claimed yet. Runtime capture/restore integration, scheduler state codecs, per-scheduler continuation support, and exact uninterrupted-versus-restored equivalence tests remain outstanding. No PR has been opened; the work will be submitted only when independently tested and review-ready.
