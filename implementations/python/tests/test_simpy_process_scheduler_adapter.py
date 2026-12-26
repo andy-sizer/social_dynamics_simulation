@@ -114,8 +114,8 @@ def test_each_run_gets_an_independent_process_environment():
     first.scheduler.advance_to(3)
     second.scheduler.advance_to(4)
     assert first.scheduler is not second.scheduler
-    assert first.scheduler.current_time == 2
-    assert second.scheduler.current_time == 3
+    assert first.scheduler.current_time == 3
+    assert second.scheduler.current_time == 4
     assert states[0].values == [("start", 0), ("after-2", 2)]
     assert states[1].values == [("start", 0), ("after-2", 2), ("after-3", 3)]
 
