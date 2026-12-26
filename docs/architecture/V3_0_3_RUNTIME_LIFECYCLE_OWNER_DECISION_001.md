@@ -1,6 +1,6 @@
 # V3.0.3 Runtime Lifecycle — Owner Decision Document 001
 
-**Status:** Proposal ready for project-owner decision; not approved for implementation  
+**Status:** Owner-approved contract; implementation authorised within the scope and exclusions recorded here  
 **Decision branch:** `v3.0.3-runtime-lifecycle-decision`  
 **Integration branch:** `v3.0.3`  
 **Baseline:** `v3.0.3` at `9bca547ccdba175aa9cebc730b8e03b7108696cb`  
@@ -251,19 +251,19 @@ Run the complete Python test suite, Ruff quality checks, relevant adapter-specif
 
 | Decision | Status | Owner decision / amendment |
 |---|---|---|
-| RUN-D1 | Pending | |
-| RUN-D2 | Pending | |
-| RUN-D3 | Pending | |
-| RUN-D4 | Pending | |
-| RUN-D5 | Pending | |
-| RUN-D6 | Pending | |
-| RUN-D7 | Pending | |
-| RUN-D8 | Pending | |
+| RUN-D1 | **Approved — 26 December 2026** | Six lifecycle states and transition table accepted as recommended. |
+| RUN-D2 | **Approved — 26 December 2026** | Creation, start and advancement remain distinct operations as recommended. |
+| RUN-D3 | **Approved — 26 December 2026** | Immutable detached versioned snapshots/summaries; no live mutable references. |
+| RUN-D4 | **Approved — 26 December 2026** | Option A: reject concurrent mutating calls with `RUN_BUSY`; concurrent reads use published snapshots only. |
+| RUN-D5 | **Approved — 26 December 2026** | Explicit cleanup after partial initialization and best-effort cleanup, preserving primary failures. |
+| RUN-D6 | **Approved — 26 December 2026** | Unrecoverable advancement/unsafe cleanup failure becomes `failed`; no rollback promise without adapter proof. |
+| RUN-D7 | **Approved — 26 December 2026** | Completion is distinct from quiescence; an empty event queue alone is not completion. |
+| RUN-D8 | **Approved — 26 December 2026** | Initial runtime uses synchronous explicit advancement; no implied background runner or thread-safe external triggers. |
 
-No silence, discussion, or implementation convenience constitutes approval. Implementation is not authorised until the owner explicitly approves the relevant decisions. Any amendments must be written into this record before implementation.
+**Approval record:** On 26 December 2026, the project owner explicitly stated: “Accept recommendation for all owner approvals”. This approves all eight recommendations exactly as written, without amendments, within the scope and exclusions of this document. Implementation is authorised for the approved lifecycle contract only.
 
 ## 13. Preparation record
 
 Prepared on branch `v3.0.3-runtime-lifecycle-decision` from integration branch `v3.0.3` at baseline `9bca547ccdba175aa9cebc730b8e03b7108696cb`.
 
-This is a documentation-only owner-decision package. No runtime source, tests, workflows, V2 files or model behaviour were changed. No PR has been opened and no merge has been performed.
+The owner has now approved RUN-D1 through RUN-D8. This approval authorises implementation of the lifecycle contract on this development branch, subject to the acceptance criteria and exclusions above. No runtime source or tests have yet been changed; no PR has been opened and no merge has been performed.
