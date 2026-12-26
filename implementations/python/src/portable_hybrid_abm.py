@@ -1,4 +1,4 @@
-"""Portable continuation state for the Mesa-style hybrid ABM scheduler."""
+"""Versioned portable continuation state for Mesa-style hybrid ABM scheduling."""
 
 from __future__ import annotations
 
