@@ -69,4 +69,14 @@ Updated adapter tests to assert that work at the target remains pending. Updated
 
 Verification is performed through GitHub Actions because the local Linux execution environment does not have network access or the required development dependencies.
 
-The final verification record will list the exact branch head, workflow runs, pass/fail results and any unresolved failures after the current run set completes. A green workflow is evidence for the checks it actually executes, not proof of whole-model scientific correctness.
+Verified on code commit `57cb69c20733aea1c470d780574edccc46f69cd8` (the current source/test tree; later commits in the branch updated documentation only):
+
+- **Python CI:** passed; **702 tests passed** in 33.74 seconds; source/test compilation also passed.
+- **Python Code Quality:** passed, including Ruff lint and formatting checks for the newly added time-contract code and tests.
+- **V3 Common Scheduler Scenario Harness CI:** passed.
+- **V3 Engine-Level Hybrid Prototype CI:** passed on `e165551ccdc837546dd0aadd98a984f5956bbe04`.
+- **V3 Mesa-Style Hybrid ABM Prototype CI:** passed on `235ab00673d45cce2560c9df4004cfe6b2f780eb`.
+- **V3 Collective Action H0 CI:** passed on `013c168dc7ed6b7a060e21c097420b6781b1c3c8`; the subsequent exclusive-end distribution-record correction is covered by the passing 702-test Python CI run.
+- **V3 Scheduler Comparative Benchmark CI:** the ubuntu-latest job passed correctness/repeatability tests, comparative benchmark, compilation and report upload. The ubuntu-24.04 repeated comparative benchmark was still running at the time of this record; its final outcome and stress report remain pending.
+
+Earlier intermediate CI failures were corrected; the final source/test commit above has passing Python CI, Code Quality and common-harness checks. A green workflow is evidence for the checks it actually executes, not proof of whole-model scientific correctness.
