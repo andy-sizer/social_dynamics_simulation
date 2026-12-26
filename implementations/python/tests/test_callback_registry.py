@@ -10,9 +10,7 @@ def test_registered_callback_round_trips_by_stable_identity():
         "birth-payload-v1",
         lambda payload: lambda population: population.append(payload["individual_id"]),
     )
-    binding = registry.bind(
-        "population.birth.v1", {"individual_id": "person-17"}
-    )
+    binding = registry.bind("population.birth.v1", {"individual_id": "person-17"})
     restored = registry.restore_binding(binding.to_record())
     callback = registry.resolve(restored)
     population = []
