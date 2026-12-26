@@ -142,7 +142,10 @@ class FixedStepABM:
             }:
                 raise ValueError("fixed-step process state record is invalid")
             if (
-                raw["name"] != process.name
+                not isinstance(raw["name"], str)
+                or type(raw["stage"]) is not int
+                or type(raw["registration_order"]) is not int
+                or raw["name"] != process.name
                 or raw["stage"] != stage
                 or raw["registration_order"] != order
             ):
