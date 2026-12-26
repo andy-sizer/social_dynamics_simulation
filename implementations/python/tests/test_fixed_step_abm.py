@@ -95,6 +95,16 @@ def test_registration_after_execution_starts_is_rejected():
         scheduler.register(RecordingProcess("late", 0, []))
 
 
+
+def test_checkpoint_export_requires_explicit_process_state_codec():
+    scheduler = FixedStepABM()
+    scheduler.register(RecordingProcess("ordinary", 0, []))
+    scheduler.run(1)
+
+    with pytest.raises(NotImplementedError, match="checkpoint process protocol"):
+        scheduler.export_checkpoint_state()
+
+
 def test_process_failure_marks_scheduler_failed_and_prevents_replay():
     class FailingProcess:
         name = "failure"
