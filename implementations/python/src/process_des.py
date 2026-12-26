@@ -96,6 +96,11 @@ class Environment:
 
 
     @property
+    def process_count(self) -> int:
+        """Number of processes registered with this environment."""
+        return len(self._processes)
+
+    @property
     def active_process_count(self) -> int:
         """Number of processes whose generator has not terminated."""
         return sum(process.alive for process in self._processes.values())
