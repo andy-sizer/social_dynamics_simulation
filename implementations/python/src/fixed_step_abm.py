@@ -7,6 +7,7 @@ infrastructure, not a substantive social model.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -80,6 +81,95 @@ class FixedStepABM:
             raise ValueError(f"duplicate process name: {name}")
         self._names.add(name)
         self._processes.append((stage, len(self._processes), process))
+
+    def export_checkpoint_state(self) -> dict[str, object]:
+        """Export scheduler and registered process continuation state.
+
+        Each process must implement the explicit checkpoint process protocol.
+        Process-local state is never inferred from object attributes or reprs.
+        """
+        if self._running or self._failed:
+            raise RuntimeError("cannot checkpoint a running or failed scheduler")
+        process_records = []
+        for stage, registration_order, process in self._processes:
+            process_id = getattr(process, "checkpoint_process_id", None)
+            schema_version = getattr(process, "checkpoint_state_schema_version", None)
+            export_state = getattr(process, "export_checkpoint_state", None)
+            if (
+                not isinstance(process_id, str)
+                or not process_id
+                or not isinstance(schema_version, str)
+                or not schema_version
+                or not callable(export_state)
+            ):
+                raise RuntimeError(
+                    f"process {process.name!r} does not implement the checkpoint process protocol"
+                )
+            state = export_state()
+            if not isinstance(state, Mapping):
+                raise RuntimeError(
+                    f"process {process.name!r} checkpoint state must be a JSON object"
+                )
+            process_records.append(
+                {
+                    "name": process.name,
+                    "stage": stage,
+                    "registration_order": registration_order,
+                    "process_id": process_id,
+                    "state_schema_version": schema_version,
+                    "state": dict(state),
+                }
+            )
+        return {
+            "schema_version": "fixed-step-state-v1",
+            "tick": self._tick,
+            "started": self._started,
+            "processes": process_records,
+        }
+
+    def restore_checkpoint_state(self, payload: object) -> None:
+        """Restore scheduler counters and explicit process states without stepping."""
+        if self._running or self._started or self._failed:
+            raise RuntimeError("checkpoint state can only be restored into a fresh scheduler")
+        if not isinstance(payload, dict) or set(payload) != {
+            "schema_version", "tick", "started", "processes"
+        }:
+            raise ValueError("fixed-step checkpoint fields are invalid")
+        tick = payload["tick"]
+        if type(tick) is not int or tick < 0:
+            raise ValueError("fixed-step checkpoint tick must be non-negative")
+        if payload["schema_version"] != "fixed-step-state-v1":
+            raise ValueError("unsupported fixed-step checkpoint state schema")
+        if type(payload["started"]) is not bool or not payload["started"]:
+            raise ValueError("fixed-step checkpoint must represent a started scheduler")
+        records = payload["processes"]
+        if not isinstance(records, list) or len(records) != len(self._processes):
+            raise ValueError("fixed-step checkpoint process set does not match registration")
+        for expected, record in zip(self._processes, records, strict=True):
+            stage, registration_order, process = expected
+            if not isinstance(record, dict) or set(record) != {
+                "name", "stage", "registration_order", "process_id",
+                "state_schema_version", "state",
+            }:
+                raise ValueError("fixed-step process checkpoint fields are invalid")
+            if (
+                record["name"] != process.name
+                or record["stage"] != stage
+                or record["registration_order"] != registration_order
+            ):
+                raise ValueError("fixed-step process registration identity mismatch")
+            if (
+                record["process_id"] != getattr(process, "checkpoint_process_id", None)
+                or record["state_schema_version"]
+                != getattr(process, "checkpoint_state_schema_version", None)
+            ):
+                raise ValueError("fixed-step process identity or schema mismatch")
+            restore_state = getattr(process, "restore_checkpoint_state", None)
+            if not callable(restore_state) or not isinstance(record["state"], dict):
+                raise ValueError("fixed-step process cannot restore its checkpoint state")
+            restore_state(record["state"])
+        self._tick = tick
+        self._started = True
 
     def run(self, steps: int) -> None:
         """Execute steps global ticks, preserving state between calls."""
