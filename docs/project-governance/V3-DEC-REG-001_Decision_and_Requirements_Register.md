@@ -609,3 +609,11 @@ The first run exposed a test-harness mistake: scheduler capability enumeration b
 Current branch head: `8edc61ffadea6e201e7f79e3be510b56de097e42`. GitHub Actions Python CI run `51975632436` and Python Code Quality run `51975632434` were queued/in progress at the time of this entry. No passing result is claimed until both finish on the current code. The earlier capability-matrix run on `59bc5ee9ea6cbcf3e5bc75cd83442276e9ff4b30` passed Python Code Quality; its Python CI failed because of the incorrect test-harness API reference, which has since been corrected.
 
 No production runtime or scheduler implementation was changed in this slice. No PR has been opened and no merge has occurred.
+
+### Checkpoint/restore — capability test API and formatting corrections (26 December 2026)
+
+The capability enumeration test now reads from `SchedulerRegistry.available_schedulers()`, the actual public registry API. The four fail-closed runtime tests also pass in the full Python CI run on the preceding code head `8edc61ffadea6e201e7f79e3be510b56de097e42`: **882 tests passed**, with **100% statement/branch coverage for the configured coverage scope**, and Python source/test compilation passed. That run included the correct registry API call; its Ruff formatting check still identified one extra/missing blank-line formatting issue.
+
+The spacing was corrected in commit `649ae3ff66fc410186aff3bc534b650fbd01581c`. Python Code Quality run `51975755500` passed on that exact code head. Python CI run `51975755498` was still running at the time of this record; the 882-test result from `8edc61f` is evidence for the same functional code but is not substituted for the final-head run. The current branch head at this point is `649ae3ff66fc410186aff3bc534b650fbd01581c`.
+
+The previous entry's statement that the head was `8edc61f` and both checks were pending is historical and superseded by this update. The portable event/process continuation design decision remains outstanding as recorded above. No PR has been opened and no merge has occurred.
