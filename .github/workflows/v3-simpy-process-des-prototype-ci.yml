@@ -33,7 +33,10 @@ jobs:
       - name: Lint and check formatting
         run: |
           ruff check implementations/python/src/process_des.py implementations/python/src/simpy_process_scheduler_adapter.py implementations/python/src/logical_process_des.py implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py implementations/python/tests/test_simpy_logical_process_checkpoint.py
-          ruff format --check implementations/python/src/process_des.py implementations/python/src/simpy_process_scheduler_adapter.py implementations/python/src/logical_process_des.py implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py implementations/python/tests/test_simpy_logical_process_checkpoint.py
+          ruff format --check implementations/python/src/process_des.py implementations/python/src/simpy_process_scheduler_adapter.py implementations/python/src/logical_process_des.py implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py implementations/python/tests/test_simpy_logical_process_checkpoint.py || {
+            ruff format --diff implementations/python/src/process_des.py implementations/python/src/simpy_process_scheduler_adapter.py implementations/python/src/logical_process_des.py implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py implementations/python/tests/test_simpy_logical_process_checkpoint.py
+            exit 1
+          }
       - name: Run process DES and runtime adapter contract tests
         env:
           PYTHONPATH: implementations/python/src
