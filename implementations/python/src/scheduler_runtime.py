@@ -909,7 +909,14 @@ class SchedulerRuntime:
             outcome = "not_assessed"
             reason_code = RuntimeErrorCode.SWITCH_NOT_ASSESSED
             diagnostic = "directed scheduler pair has not been assessed or enabled"
-            if target_scheduler_id == source_id:
+            if record.history is None:
+                outcome = "rejected"
+                reason_code = RuntimeErrorCode.ADAPTER_CONTRACT
+                diagnostic = (
+                    "run history is unavailable; switching is blocked to preserve "
+                    "the complete logical-run history requirement"
+                )
+            elif target_scheduler_id == source_id:
                 outcome = "already_selected"
                 reason_code = None
                 diagnostic = (
