@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -209,3 +210,88 @@ def initial_switch_matrix() -> dict[tuple[str, str], str]:
         for target in SCHEDULER_IDS
         if source != target
     }
+
+
+
+@dataclass(frozen=True, slots=True)
+class SchedulerTransferProfile:
+    """Explicit directed translation from one adapter state schema to another."""
+
+    source_scheduler_id: str
+    target_scheduler_id: str
+    profile_id: str
+    source_schema: str
+    target_schema: str
+    translate_state: Callable[[Mapping[str, Any]], Mapping[str, Any]]
+    evidence_refs: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        for name in (
+            "source_scheduler_id",
+            "target_scheduler_id",
+            "profile_id",
+            "source_schema",
+            "target_schema",
+        ):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise SchedulerTransferError(f"{name} must be non-empty")
+        if self.source_scheduler_id == self.target_scheduler_id:
+            raise SchedulerTransferError("transfer profile must be directed")
+        if not callable(self.translate_state):
+            raise SchedulerTransferError("translate_state must be callable")
+        refs = tuple(self.evidence_refs)
+        if not refs or not all(isinstance(ref, str) and ref.strip() for ref in refs):
+            raise SchedulerTransferError(
+                "transfer profiles require non-empty evidence references"
+            )
+        object.__setattr__(self, "evidence_refs", refs)
+
+    def translate(self, source_state: Mapping[str, Any]) -> dict[str, Any]:
+        """Return detached finite-JSON target state; never mutate source state."""
+        if not isinstance(source_state, Mapping):
+            raise SchedulerTransferError("source scheduler state must be a mapping")
+        detached_source = json.loads(_canonical(dict(source_state)))
+        try:
+            target_state = self.translate_state(detached_source)
+        except Exception as exc:
+            raise SchedulerTransferError(
+                f"state translation failed for {self.profile_id}: {exc}"
+            ) from exc
+        if not isinstance(target_state, Mapping):
+            raise SchedulerTransferError("state translator must return a mapping")
+        try:
+            return json.loads(_canonical(dict(target_state)))
+        except SchedulerTransferError as exc:
+            raise SchedulerTransferError(
+                "translated scheduler state must be finite JSON data"
+            ) from exc
+
+
+class SchedulerTransferProfileRegistry:
+    """Stores explicit, directed adapter-state translators; no inferred pairs."""
+
+    def __init__(self) -> None:
+        self._profiles: dict[tuple[str, str], SchedulerTransferProfile] = {}
+
+    def register(self, profile: SchedulerTransferProfile) -> None:
+        if not isinstance(profile, SchedulerTransferProfile):
+            raise TypeError("profile must be a SchedulerTransferProfile")
+        key = (profile.source_scheduler_id, profile.target_scheduler_id)
+        if key in self._profiles:
+            raise SchedulerTransferError(
+                f"transfer profile already registered for {key[0]} -> {key[1]}"
+            )
+        self._profiles[key] = profile
+
+    def resolve(self, source: str, target: str) -> SchedulerTransferProfile:
+        try:
+            return self._profiles[(source, target)]
+        except KeyError as exc:
+            raise SchedulerTransferError(
+                f"no transfer profile registered for {source} -> {target}"
+            ) from exc
+
+    @property
+    def profiles(self) -> tuple[SchedulerTransferProfile, ...]:
+        return tuple(self._profiles.values())
