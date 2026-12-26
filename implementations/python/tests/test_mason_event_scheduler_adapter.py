@@ -282,20 +282,15 @@ def test_mason_checkpoint_registration_requires_explicit_callback_resolver():
     assert registration.supports_state_import is True
 
 
-
 def test_mason_checkpoint_fails_closed_for_opaque_callback_even_with_resolver():
     registration = build_mason_event_registration(
-        lambda context, scheduler: scheduler.schedule_at(
-            10, lambda handle, time: None
-        ),
+        lambda context, scheduler: scheduler.schedule_at(10, lambda handle, time: None),
         checkpoint_callback_resolver,
     )
     registry = SchedulerRegistry(default_scheduler_id="mason_event")
     registry.register(registration, make_default=True)
     runtime = SchedulerRuntime(registry)
-    created = runtime.create_run(
-        RunConfig(rng_seed=19), initial_state={"events": []}
-    )
+    created = runtime.create_run(RunConfig(rng_seed=19), initial_state={"events": []})
     runtime.start_run(created.run_id)
     runtime.advance_run(created.run_id, 1)
 
