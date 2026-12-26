@@ -530,6 +530,18 @@ class SchedulerRuntime:
                 "restore configuration fingerprint does not match checkpoint",
             )
         try:
+            registration = self.registry.registration(scheduler_id)
+        except KeyError as exc:
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.ADAPTER_CONTRACT,
+                f"scheduler {scheduler_id!r} is not registered for restore",
+            ) from exc
+        if not registration.supports_state_import:
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.ADAPTER_CONTRACT,
+                f"scheduler {scheduler_id!r} does not support state import",
+            )
+        try:
 
             def reject_duplicate_manifest_keys(
                 pairs: list[tuple[str, object]],
@@ -612,12 +624,6 @@ class SchedulerRuntime:
                 f"checkpoint validation failed: {type(exc).__name__}: {exc}",
             ) from exc
 
-        registration = self.registry.registration(scheduler_id)
-        if not registration.supports_state_import:
-            raise RuntimeLifecycleError(
-                RuntimeErrorCode.ADAPTER_CONTRACT,
-                f"scheduler {scheduler_id!r} does not support state import",
-            )
         importer_backend: SchedulerBackend | None = None
         try:
             actual_scheduler_id, importer_backend = self.registry.create_backend(
