@@ -944,3 +944,7 @@ Added `docs/architecture/V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_0
 ### Affiliation evidence run-history integration
 
 AffiliationExperiment now records encounter opportunities and association observations through RunHistoryRecorder, and RunContext binding tests include it. Dynamic producer inventory: GroupRegistry, RelationshipEpisodeLedger, SocialInteractionEvidence, ObservationEvidenceLedger and AffiliationExperiment. H0Ledger is static input; registry_event_adapters is read-only; V2 social_dynamics.py remains unchanged. Dedicated CI `52010303597`: 30 tests passed, 100% line/branch coverage and compilation; full Python CI pending.
+
+### Final affiliation evidence history verification
+
+Python CI `52010303565` passed 1,027 tests, compilation and 100.00% line/branch coverage; Python Code Quality `52010303551` passed; dedicated AffiliationExperiment CI `52010303597` passed 30 tests, compilation and 100% coverage. The five dynamic V3 producer ledgers now support recorder binding. H0Ledger is static scenario input; read-only event adapters do not produce events; V2 remains unchanged.
