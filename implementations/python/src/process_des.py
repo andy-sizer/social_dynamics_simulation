@@ -96,7 +96,6 @@ class Environment:
     def failed(self) -> bool:
         return self._failed
 
-
     @property
     def process_count(self) -> int:
         """Number of processes registered with this environment."""
