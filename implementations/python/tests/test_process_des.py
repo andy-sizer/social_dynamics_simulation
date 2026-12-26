@@ -253,7 +253,7 @@ def test_close_can_retry_generator_that_temporarily_refuses_closure():
 
     process = env.process(stubborn())
     env.run_before(1)
-    with pytest.raises(RuntimeError, match="generator ignored GeneratorExit"):
+    with pytest.raises(RuntimeError, match="process generators failed to close"):
         env.close()
     assert process.alive
     env.close()
