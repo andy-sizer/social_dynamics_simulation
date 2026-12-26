@@ -987,3 +987,9 @@ Added `RunContext.bind_history_to(*producers)` and recorder support in four V3 l
 The fixed-step↔Mesa test-only translator now has bidirectional Hypothesis trace-equivalence tests (30 examples per direction), varying process counts, stage assignments including same-stage ordering, switch ticks and final horizons. A runtime integration test confirms an explicitly bound GroupRegistry producer appends events before and after a generic two-phase scheduler switch into one continuous run history. Recorder-bound `GroupRegistry.add_individual` requires a tick and emits `INDIVIDUAL_ADDED`.
 
 Python CI `52008348505`: 1,012 tests passed, compilation passed, 100.00% line/branch coverage. Python Code Quality `52008348543`: passed. V3 Prototype CI `52008314146`: 49 focused tests passed, compilation and deterministic probe passed, 100% coverage. The pair translator remains test-only; all 20 production directed pairs remain NOT_ASSESSED.
+
+### Scheduler pair translator progress — 27 December 2026
+
+Added four schema-checked source translators for two restricted candidate pairs: fixed-step↔Mesa (unit step, event-free, activation-aligned recurring processes) and MASON↔Mesa (one-off event-only queues; recurring MASON events and Mesa processes rejected). Added bidirectional Hypothesis trace tests with 30 examples per direction for each pair, plus deterministic tests for equal-time ordering, cancellation/rescheduling and strict callback/state payload validation.
+
+No production pair was enabled. The event-handle classes differ across MASON and Mesa and there is no portable handle/reference rebinding contract; callbacks that depend on scheduler-specific handles are not covered. The fixed-step/Mesa process-neutrality contract also remains unproven for production providers. All 20 directed pairs remain NOT_ASSESSED. Python CI `52009462946`: 1,023 tests passed, compile passed, 100.00% line/branch coverage. Python Code Quality `52009462958`: passed.
