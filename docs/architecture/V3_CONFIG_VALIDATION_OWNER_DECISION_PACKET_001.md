@@ -284,17 +284,18 @@ This packet does not decide:
 
 ## 9. Decision record
 
-No CFG/VAL decision is approved by publication of this packet.
+All six CFG/VAL decisions below were explicitly approved by the project owner on 26 December 2026. Approval authorises implementation of these decisions within the stated scope; it does not authorise changes to frozen V2 behaviour or settle the separately deferred RNG, RUN, CLI or cross-language decisions.
 
 | Decision | Recommended choice | Owner status |
 |---|---|---|
-| CFG-D1 | Separate V3 schema and validator; V2 unchanged | Pending |
-| CFG-D2 | Reject unknown fields by default; explicit extension namespace only | Pending |
-| CFG-D3 | Separate model and runtime configuration | Pending |
-| CFG-D4 | Independent native V3 model schema; explicit V2 adapter if needed | Pending |
-| VAL-D1 | Aggregate deterministic report for whole configs; fail-fast for single operations | Pending |
-| VAL-D2 | Strict types, no implicit coercion, detached deeply immutable values | Pending |
+| CFG-D1 | Separate V3 schema and validator; V2 unchanged | **Approved 2026-12-26** |
+| CFG-D2 | Reject unknown fields by default; explicit extension namespace only | **Approved 2026-12-26** |
+| CFG-D3 | Separate model and runtime configuration | **Approved 2026-12-26** |
+| CFG-D4 | Independent native V3 model schema; explicit V2 adapter if needed | **Approved 2026-12-26** |
+| VAL-D1 | Aggregate deterministic report for whole configs; fail-fast for single operations | **Approved 2026-12-26** |
+| VAL-D2 | Strict types, no implicit coercion, detached deeply immutable values | **Approved 2026-12-26** |
 
-**Implementation status:** not started and not authorised by this proposal.  
-**Source changes:** none.  
-**PR / merge:** none; owner approval remains required.
+**Decision status:** all six decisions approved by the project owner on 2026-12-26.  
+**Implementation status:** authorised to proceed, not yet implemented by this decision-record update.  
+**Source changes:** none in this approval-recording change.  
+**PR / merge:** none; normal review-ready PR and explicit owner merge approval still apply.
