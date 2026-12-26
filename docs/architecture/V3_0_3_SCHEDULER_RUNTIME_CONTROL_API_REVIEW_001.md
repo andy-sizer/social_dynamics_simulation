@@ -143,3 +143,7 @@ Current verification: Python Code Quality passed at `638d90b2e7903598e7c6dfa7118
 ### Verification update (27 December 2026)
 
 The full Python CI run `51999307575` passed at code head `638d90b2e7903598e7c6dfa711873194867b9fea`: **976 tests passed**, Python source/test compilation passed, and coverage reports uploaded. Python Code Quality run `51999307675` also passed at the same head (Ruff lint and changed-file formatting).
+
+### Expanded switch verification (27 December 2026)
+
+The transaction tests now cover the 20-pair production gate (no unassessed target factory is invoked), successful fake-adapter commit and persisted history, checkpoint/restore after a scheduler change, and failure injection for evidence mismatch, target factory/init/import, model mutation, RNG consumption, history mutation and source cleanup. This remains fake-adapter transaction evidence, not production pair compatibility evidence. Python CI `52000343432` passed with 983 tests and compilation/coverage upload; Python Code Quality `52000388696` passed. The Python CI run for the formatting-only head remains in progress.
