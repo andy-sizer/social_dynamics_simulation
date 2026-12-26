@@ -225,6 +225,14 @@ class ModelCheckpointCodec(Protocol):
     def decode_state(self, payload: object) -> object: ...
 
 
+@dataclass(frozen=True, slots=True)
+class RecoveryProvenance:
+    """Identity of a restored runtime instance and its immutable source checkpoint."""
+
+    recovery_instance_id: str
+    source_checkpoint_id: str
+
+
 @dataclass(slots=True)
 class _RunRecord:
     run_id: str
@@ -239,6 +247,8 @@ class _RunRecord:
     tick: int = 0
     mutation_lock: Lock = field(default_factory=Lock)
     snapshot: RunSnapshot | None = None
+    recovery_instance_id: str | None = None
+    source_checkpoint_id: str | None = None
 
 
 class SchedulerRegistry:
@@ -686,6 +696,8 @@ class SchedulerRuntime:
                 record = _RunRecord(
                     run_id, config, scheduler_id, backend, context, manifest,
                     state="paused", revision=payload["revision"], tick=payload["tick"],
+                    recovery_instance_id=str(uuid4()),
+                    source_checkpoint_id=checkpoint.checkpoint_id,
                 )
                 self._runs[run_id] = record
             return self._publish(record)
@@ -700,6 +712,15 @@ class SchedulerRuntime:
                 RuntimeErrorCode.CHECKPOINT_INVALID,
                 f"checkpoint restoration failed: {exc}",
             ) from exc
+
+    def recovery_provenance(self, run_id: str) -> RecoveryProvenance | None:
+        """Return recovery identity for restored runs; None for original runs."""
+        record = self._record(run_id)
+        if record.recovery_instance_id is None or record.source_checkpoint_id is None:
+            return None
+        return RecoveryProvenance(
+            record.recovery_instance_id, record.source_checkpoint_id
+        )
 
     def _record(self, run_id: str) -> _RunRecord:
         with self._lock:
