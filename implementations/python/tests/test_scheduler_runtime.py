@@ -135,7 +135,7 @@ def test_transition_matrix_and_terminal_states_are_enforced():
     with pytest.raises(RuntimeLifecycleError) as err:
         runtime.pause_run(snap.run_id)
     assert err.value.code == RuntimeErrorCode.INVALID_TRANSITION
-    running = runtime.start_run(snap.run_id)
+    runtime.start_run(snap.run_id)
     paused = runtime.pause_run(snap.run_id)
     assert paused.state == "paused"
     resumed = runtime.resume_run(snap.run_id)
