@@ -3,6 +3,7 @@
 import json
 from dataclasses import FrozenInstanceError
 
+import hypothesis
 import pytest
 
 from run_rng import (
@@ -248,3 +249,45 @@ def test_philox_rejects_invalid_word_widths():
         philox4x64_10((0, 0, 0, 1 << 64), (0, 0))
     with pytest.raises(RNGError):
         philox4x64_10((0, 0, 0), (0, 0))
+
+
+
+@hypothesis.given(
+    seed=hypothesis.strategies.integers(min_value=0, max_value=(1 << 128) - 1),
+    prefix_count=hypothesis.strategies.integers(min_value=0, max_value=40),
+    tail_count=hypothesis.strategies.integers(min_value=1, max_value=40),
+)
+def test_property_snapshot_restore_preserves_future_sequence(
+    seed, prefix_count, tail_count
+):
+    original = RunRandomStreams(seed)
+    stream = original.stream("property_stream", 17, 29)
+    for _ in range(prefix_count):
+        stream.next_uint64()
+    snapshot = original.snapshot()
+    expected = [stream.next_uint64() for _ in range(tail_count)]
+
+    restored = RunRandomStreams(seed)
+    restored.restore(snapshot)
+    actual = [
+        restored.stream("property_stream", 17, 29).next_uint64()
+        for _ in range(tail_count)
+    ]
+
+    assert actual == expected
+
+
+@hypothesis.given(
+    seed=hypothesis.strategies.integers(min_value=0, max_value=(1 << 128) - 1),
+    indices=hypothesis.strategies.lists(
+        hypothesis.strategies.integers(min_value=0, max_value=(1 << 64) - 1),
+        max_size=5,
+    ),
+)
+def test_property_stream_identity_is_repeatable_for_all_valid_paths(seed, indices):
+    first = RunRandomStreams(seed).stream("property_path", *indices)
+    second = RunRandomStreams(seed).stream("property_path", *indices)
+
+    assert [first.next_uint64() for _ in range(8)] == [
+        second.next_uint64() for _ in range(8)
+    ]
