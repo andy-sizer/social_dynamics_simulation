@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
 
+from callback_registry import CallbackRegistry
 from engine_hybrid import EngineHybrid
 from model_time import validate_tick
+from portable_engine_hybrid import PortableEngineHybrid
 from scheduler_runtime import (
     RunConfig,
     RunContext,
@@ -15,6 +17,7 @@ from scheduler_runtime import (
 )
 
 ProcessProvider = Callable[[RunContext, EngineHybrid], None]
+CallbackRegistryFactory = Callable[[RunContext], CallbackRegistry]
 
 
 @dataclass(slots=True)
@@ -28,12 +31,20 @@ class EngineHybridSchedulerBackend:
 
     process_provider: ProcessProvider
     integration_step: int = 1
-    _engine: EngineHybrid | None = None
-    _closed: bool = False
+    callback_registry_factory: CallbackRegistryFactory | None = None
+    _engine: EngineHybrid | None = field(init=False, default=None, repr=False)
+    _callback_registry: CallbackRegistry | None = field(
+        init=False, default=None, repr=False
+    )
+    _closed: bool = field(init=False, default=False, repr=False)
 
     def __post_init__(self) -> None:
         if not callable(self.process_provider):
             raise TypeError("process_provider must be callable")
+        if self.callback_registry_factory is not None and not callable(
+            self.callback_registry_factory
+        ):
+            raise TypeError("callback_registry_factory must be callable")
 
     def initialize(self, run_context: RunContext) -> None:
         """Create a fresh hybrid engine and populate this run."""
@@ -41,8 +52,24 @@ class EngineHybridSchedulerBackend:
             raise RuntimeError("backend is closed")
         if self._engine is not None:
             raise RuntimeError("backend is already initialized")
-        engine = EngineHybrid(integration_step=self.integration_step)
+        registry = None
+        if self.callback_registry_factory is None:
+            engine: EngineHybrid = EngineHybrid(
+                integration_step=self.integration_step
+            )
+        else:
+            registry = self.callback_registry_factory(run_context)
+            if not isinstance(registry, CallbackRegistry):
+                raise TypeError(
+                    "callback_registry_factory must return a CallbackRegistry"
+                )
+            engine = PortableEngineHybrid(
+                integration_step=self.integration_step, callback_registry=registry
+            )
         self.process_provider(run_context, engine)
+        if isinstance(engine, PortableEngineHybrid):
+            engine.export_state()
+        self._callback_registry = registry
         self._engine = engine
 
     def advance_to(self, horizon: int) -> int:
@@ -62,8 +89,25 @@ class EngineHybridSchedulerBackend:
             else "quiescent"
         )
 
+    def export_state(self) -> dict[str, object]:
+        """Export portable process and event state at a completed safe point."""
+        if not isinstance(self._engine, PortableEngineHybrid):
+            raise RuntimeError(
+                "engine checkpoint export requires portable process and callback state"
+            )
+        return self._engine.export_state()
+
+    def import_state(self, state: Mapping[str, object]) -> None:
+        """Restore portable process/event state after provider registration."""
+        if not isinstance(self._engine, PortableEngineHybrid):
+            raise RuntimeError(
+                "engine checkpoint import requires portable process and callback state"
+            )
+        self._engine.import_state(state)
+
     def close(self) -> None:
         self._engine = None
+        self._callback_registry = None
         self._closed = True
 
     @property
@@ -90,10 +134,17 @@ class EngineHybridSchedulerBackend:
 
 def build_engine_hybrid_registration(
     process_provider: ProcessProvider,
+    *,
+    callback_registry_factory: CallbackRegistryFactory | None = None,
 ) -> SchedulerRegistration:
     """Build an executable registry entry for the engine hybrid prototype."""
     if not callable(process_provider):
         raise TypeError("process_provider must be callable")
+    if callback_registry_factory is not None and not callable(
+        callback_registry_factory
+    ):
+        raise TypeError("callback_registry_factory must be callable")
+    portable = callback_registry_factory is not None
 
     def factory(config: RunConfig) -> EngineHybridSchedulerBackend:
         if config.scheduler_id != "engine_hybrid":
@@ -107,6 +158,7 @@ def build_engine_hybrid_registration(
         return EngineHybridSchedulerBackend(
             process_provider=process_provider,
             integration_step=config.options.get("integration_step", 1),
+            callback_registry_factory=callback_registry_factory,
         )
 
     return SchedulerRegistration(
@@ -129,8 +181,8 @@ def build_engine_hybrid_registration(
                 "half_open_intervals",
             }
         ),
-        supports_state_export=False,
-        supports_state_import=False,
+        supports_state_export=portable,
+        supports_state_import=portable,
     )
 
 
@@ -138,10 +190,15 @@ def build_engine_hybrid_scheduler_registry(
     process_provider: ProcessProvider,
     *,
     default_scheduler_id: str = "engine_hybrid",
+    callback_registry_factory: CallbackRegistryFactory | None = None,
 ) -> SchedulerRegistry:
     """Create a registry containing the engine hybrid adapter."""
     if not isinstance(default_scheduler_id, str) or not default_scheduler_id.strip():
         raise ValueError("default_scheduler_id must be a non-empty string")
     registry = SchedulerRegistry(default_scheduler_id=default_scheduler_id)
-    registry.register(build_engine_hybrid_registration(process_provider))
+    registry.register(
+        build_engine_hybrid_registration(
+            process_provider, callback_registry_factory=callback_registry_factory
+        )
+    )
     return registry
