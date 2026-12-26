@@ -18,9 +18,7 @@ def _require_string_object_keys(value: object, path: str = "$") -> None:
     if isinstance(value, dict):
         for key, child in value.items():
             if not isinstance(key, str):
-                raise ValueError(
-                    f"process state object key at {path} must be a string"
-                )
+                raise ValueError(f"process state object key at {path} must be a string")
             _require_string_object_keys(child, f"{path}.{key}")
     elif isinstance(value, (list, tuple)):
         for index, child in enumerate(value):
