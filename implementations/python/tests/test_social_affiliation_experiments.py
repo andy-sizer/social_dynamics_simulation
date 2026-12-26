@@ -1,7 +1,6 @@
 import pytest
 
 from run_history import RunHistory, RunHistoryError, RunHistoryRecorder
-
 from social_affiliation_experiments import (
     AffiliationExperiment,
     ExplicitMembershipBaseline,
