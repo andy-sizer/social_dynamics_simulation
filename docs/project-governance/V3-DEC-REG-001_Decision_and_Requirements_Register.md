@@ -541,3 +541,16 @@ The first Ruff run identified formatting only in the new test file; that correct
 ### Checkpoint/restore foundation progress — explicit component codecs
 
 Added `StateCodecRegistry` to `implementations/python/src/checkpointing.py`. Codecs are registered under stable component IDs and explicit schema versions; encoding requires an exact component set, and decoding fails closed for missing/extra components, malformed records, or incompatible schema versions. Added focused tests for round-trip, duplicate registrations, exact component sets and schema mismatch. This remains a codec infrastructure layer only: it does not imply that model state or any scheduler adapter is yet exportable/importable. Runtime capture/restore and scheduler continuation remain outstanding. CI must pass on the final branch head before this work is considered verified.
+
+
+### Checkpoint/restore — first scheduler-specific state-transfer slice (26 December 2026)
+
+Implemented explicit state export/import for the fixed-step scheduler prototype:
+- FixedStepABM.export_state() exports a versioned, JSON-compatible scheduler record containing the tick, started/failed flags and ordered process identity/stage/registration metadata. It rejects export during execution or after failure.
+- FixedStepABM.import_state() validates the schema, tick and exact re-registered process identity/order before restoring the tick and closing registration.
+- FixedStepSchedulerBackend exposes these operations and its registration now accurately advertises export/import support.
+- Added adapter tests for exact tick continuation using freshly re-registered processes, process-registration mismatch rejection, failed-scheduler export rejection and capability reporting.
+
+This is scheduler-owned state only. It does not serialise process objects or authoritative model state. The process provider must rebuild compatible processes from separately restored model state; explicit model codecs and runtime-level checkpoint/restore are still required before an end-to-end run can be checkpointed or restored. The other four scheduler adapters remain unsupported. No claim of full checkpoint/restore capability is made.
+
+Verification at the time of this record: the prior codec-foundation head 0a7490310fb67c690f785e5b204799aff1bb4ae3 passed its H0 contract workflow. On implementation head 104a6818fd9129da2f45f5644cf1a874100a1c21, GitHub Actions test and ruff checks were still in progress; no pass is claimed for this new slice. No PR has been opened and no merge has occurred.
