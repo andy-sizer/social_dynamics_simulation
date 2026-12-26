@@ -17,3 +17,5 @@ The harness reports median throughput and repeatability checks for:
 - snapshot JSON serialization after materialising many streams.
 
 Results include Python/platform metadata and a checksum for each case. This is a descriptive microbenchmark, not a CI timing gate, scientific-model benchmark, or scheduler ranking. Preserve the JSON output with the associated commit and environment when comparing later changes. The default run uses a fixed caller seed; OS entropy is not used.
+
+The pull-request workflow `V3 RNG Descriptive Benchmark` runs the same harness with a fixed seed, 50,000 operations and five repeats. It uploads a 90-day JSON artifact. The workflow is deliberately non-gating: timing is descriptive and must not be used as a scheduler ranking or automatic optimisation trigger.
