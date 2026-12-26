@@ -497,7 +497,9 @@ def test_v3_config_requires_caller_seed_or_explicit_entropy_policy():
     ]
 
 
-@pytest.mark.parametrize("seed", [True, -1, 1 << 128, 1.0, "+42", "042", "١"])
+@pytest.mark.parametrize(
+    "seed", [True, -1, 1 << 128, 1.0, "+42", "042", "١", "9" * 10000]
+)
 def test_v3_config_rejects_invalid_root_seed_values(seed):
     raw = valid_raw_config()
     raw["runtime"]["rng_seed"] = seed
