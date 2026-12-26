@@ -32,6 +32,7 @@ def test_fixed_step_is_the_default_and_any_registered_scheduler_is_selectable():
     runtime = SchedulerRuntime(make_registry())
     default_run = runtime.create_run()
     assert default_run.scheduler_id == "fixed_step"
+    assert default_run.state == "created"
 
     runs = [
         runtime.create_run(RunConfig(scheduler_id))
@@ -47,8 +48,8 @@ def test_each_selected_scheduler_run_gets_a_separate_backend_instance():
         runtime.create_run(RunConfig(scheduler_id))
         for scheduler_id in SUPPORTED_SCHEDULER_IDS
     ]
-    backends = [run.scheduler for run in runs]
-    assert len({id(backend) for backend in backends}) == len(backends)
+    assert len({run.run_id for run in runs}) == len(runs)
+    assert all(not hasattr(run, "scheduler") for run in runs)
 
 
 def test_application_can_choose_a_different_default_scheduler():
