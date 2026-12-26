@@ -711,6 +711,7 @@ def test_model_history_producers_remain_connected_across_scheduler_switch():
         initial_state={"population": 3},
     )
     runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 1)
     source_instances[0].groups.add_individual("i-1")
     source_instances[0].groups.create_group("g-before", 1)
 
