@@ -97,3 +97,17 @@ Verified results:
 The current branch head `9bd89dd5eafa89c1eaa1dacc3b072f819973b32e` passed Python CI run `51936304846`: 776 tests passed, compileall passed, and the configured V2 coverage targets reported 100.00% line and branch coverage. Python Code Quality run `51936304837`, Engine Hybrid CI run `51936211303`, and Mesa Hybrid CI run `51936304888` also passed on the current head or its implementation-equivalent source commit.
 
 PR #69 is open and review-ready at https://github.com/andy-sizer/social_dynamics_simulation/pull/69. GitHub currently reports the PR as mergeable with a clean merge state. No merge has been performed; merge remains subject to explicit project-owner approval.
+
+
+## PR check remediation — 26 December 2026
+
+The first PR #69 check set identified one formatting-only failure in `implementations/python/src/scheduler_runtime.py`: Ruff lint passed, but Ruff formatting requested standard line wrapping and blank-line placement. The source was reformatted without changing runtime behaviour. The final formatting correction is commit `42663fca116d07bf3a2518ce01b1e06752d62621`.
+
+Verification on that commit (PR-triggered GitHub Actions):
+- Python CI run `51938700253`: **776 tests passed**; compileall passed; coverage artifact uploaded. The workflow's configured 100% line/branch coverage remains scoped to its configured V2 targets, not the new runtime/adapters.
+- Python Code Quality run `51938700252`: Ruff lint and changed-file formatting both passed.
+- V3 Mesa Hybrid CI run `51938700266`: passed.
+- V3 Engine Hybrid CI run `51938700289`: passed.
+- V3 MASON Event Scheduler CI run `51938700299`: passed.
+
+All five PR-triggered workflows passed on the corrected implementation commit. The PR remains open and unmerged for project-owner review.
