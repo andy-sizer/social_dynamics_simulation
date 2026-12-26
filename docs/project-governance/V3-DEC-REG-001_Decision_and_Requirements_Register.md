@@ -678,3 +678,18 @@ The regression-test and formatting changes are verified on code commit `99488175
 - Fixed-Step ABM workflow run `51979714258`: success; Ruff lint/format, 17 fixed-step contract tests and compilation passed.
 
 The branch remains a development branch. No pull request was opened and no merge was performed. The only pending owner decision is the separate portable event/process continuation-state contract for the four currently unsupported schedulers.
+
+
+### Atomic checkpoint-store failure-path validation — 2026-12-26
+
+A further no-contract-change test pass covers failure handling in `AtomicCheckpointStore`:
+
+- The success-path temporary-file assertion now matches hidden same-directory temporary files (the store deliberately prefixes them with a dot).
+- If `os.replace` fails, the previous checkpoint remains readable and the temporary file is removed.
+- If file `fsync` fails before replacement, the previous checkpoint remains readable and the temporary file is removed.
+
+Verification on code commit `07b00076b8a2e8298a973f79d21c7f33e2465e5c`:
+- Python CI run `51980060698`: success; 890 tests passed; configured coverage scope reports 100% line and branch coverage; compilation and coverage upload succeeded.
+- Python Code Quality run `51980060713`: success; Ruff lint and formatting checks passed.
+
+These additions are tests only. They do not change the checkpoint-store implementation or introduce a new public contract.
