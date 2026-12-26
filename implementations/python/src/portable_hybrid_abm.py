@@ -209,7 +209,9 @@ class PortableHybridABM(HybridABM):
         if not isinstance(raw_processes, list) or not isinstance(raw_events, list):
             raise ValueError("processes and events must be lists")
         if len(raw_processes) != len(self._processes):
-            raise ValueError("checkpoint process set does not match registered processes")
+            raise ValueError(
+                "checkpoint process set does not match registered processes"
+            )
 
         seen_sequences: set[int] = set()
         process_steps: dict[int, int] = {}
