@@ -43,7 +43,7 @@ class SimPyProcessSchedulerBackend:
             raise RuntimeError("backend has not been initialized")
         if self._environment.is_complete:
             return "completed"
-        if self._environment.is_quiescent:
+        if self._environment.process_count == 0 or self._environment.is_quiescent:
             return "quiescent"
         return "active"
 
