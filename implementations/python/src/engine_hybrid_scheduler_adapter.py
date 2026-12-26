@@ -16,7 +16,9 @@ from scheduler_runtime import (
 )
 
 ProcessProvider = Callable[[RunContext, EngineHybrid], None]
-ProcessResolver = Callable[\n    [RunContext, str, str, Mapping[str, object]], TimeAdvanceProcess\n]
+ProcessResolver = Callable[
+    [RunContext, str, str, Mapping[str, object]], TimeAdvanceProcess
+]
 CallbackResolver = Callable[[RunContext, str, str, Mapping[str, object]], EventCallback]
 
 
