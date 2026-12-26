@@ -627,3 +627,13 @@ Final verification has completed on implementation commit `649ae3ff66fc410186aff
 - The documentation-only decision-register update is recorded separately from the verified implementation commit.
 
 The active branch remains `v3.0.3-checkpoint-restore-foundation`; there is still no PR and no merge. The only currently checkpoint-capable adapter is fixed-step. The four unsupported adapters are now covered by explicit capability-declaration and fail-closed runtime tests. Portable continuation design and owner approval are still required before implementing checkpoint support for those four adapters.
+
+### Checkpoint/restore — restore failure cleanup and duplicate identity validation (26 December 2026)
+
+Added two runtime-level regression tests in `implementations/python/tests/test_scheduler_runtime.py`:
+- If scheduler-state import raises during restore, the partially initialized backend is closed and no run is published into the target runtime.
+- If the checkpoint run ID is already present in the target runtime identity map, the newly initialized restore backend is closed and the existing record is not replaced.
+
+The test suite passed with **884 tests** and 100% statement/branch coverage in the configured scope on functional commit `8e103519853367b2ee39f6a6232372634df3cdb4` (Python CI run `51977312059`). That commit's Ruff check exposed a remaining formatting issue in the second test setup; the setup was reformatted in commit `093f6d50e682c6a866db5f1eb18182f610de9802`. Ruff / Python Code Quality passed on that latest implementation commit (run `51977407785`). Its Python CI run `51977407807` was still in progress when this entry was written. Therefore the 884-test result is verified for the immediately preceding functional code, while final-head Python CI is pending.
+
+No production runtime changes were required. No new public API or scheduler contract was introduced. No PR has been opened and no merge has occurred. The portable continuation design decision for the four unsupported schedulers remains outstanding.
