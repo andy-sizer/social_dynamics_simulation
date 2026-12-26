@@ -3,6 +3,7 @@
 Public methods return immutable detached snapshots and results. Mutable model
 state and scheduler adapters remain private to the runtime.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -18,6 +19,7 @@ from uuid import uuid4
 @dataclass(frozen=True, slots=True)
 class RunConfig:
     """Configuration supplied when a simulation run is created."""
+
     scheduler_id: str | None = None
     options: Mapping[str, object] = field(default_factory=dict)
 
@@ -34,6 +36,7 @@ class RunConfig:
 @runtime_checkable
 class SchedulerBackend(Protocol):
     """Lifecycle-aware adapter boundary."""
+
     def initialize(self, simulation_state: object) -> None: ...
     def advance_to(self, horizon: int) -> int: ...
     @property
@@ -61,6 +64,7 @@ class RuntimeErrorCode:
 
 class RuntimeLifecycleError(RuntimeError):
     """Stable, machine-readable lifecycle operation failure."""
+
     def __init__(self, code: str, message: str):
         super().__init__(message)
         self.code = code
@@ -82,7 +86,9 @@ class SchedulerRegistration:
             raise TypeError("factory must be callable")
         if not isinstance(self.description, str) or not self.description.strip():
             raise ValueError("description must be a non-empty string")
-        if not all(isinstance(item, str) and item.strip() for item in self.capabilities):
+        if not all(
+            isinstance(item, str) and item.strip() for item in self.capabilities
+        ):
             raise ValueError("capabilities must contain non-empty strings")
 
 
@@ -99,6 +105,7 @@ class SchedulerInfo:
 @dataclass(frozen=True, slots=True)
 class RunSnapshot:
     """Detached immutable view; contains no backend, model or config objects."""
+
     schema_version: str
     run_id: str
     revision: int
@@ -113,6 +120,7 @@ class RunSnapshot:
 @dataclass(frozen=True, slots=True)
 class AdvanceResult:
     """Immutable record of one explicit exclusive-horizon advancement."""
+
     schema_version: str
     run_id: str
     revision: int
@@ -140,6 +148,7 @@ class _RunRecord:
 
 class SchedulerRegistry:
     """Thread-safe registry of executable scheduler factories."""
+
     def __init__(self, default_scheduler_id: str | None = None) -> None:
         self._registrations: dict[str, SchedulerRegistration] = {}
         self._default_scheduler_id = default_scheduler_id
@@ -150,12 +159,16 @@ class SchedulerRegistry:
         with self._lock:
             return self._default_scheduler_id
 
-    def register(self, registration: SchedulerRegistration, *, make_default: bool = False) -> None:
+    def register(
+        self, registration: SchedulerRegistration, *, make_default: bool = False
+    ) -> None:
         if not isinstance(registration, SchedulerRegistration):
             raise TypeError("registration must be a SchedulerRegistration")
         with self._lock:
             if registration.scheduler_id in self._registrations:
-                raise ValueError(f"scheduler already registered: {registration.scheduler_id}")
+                raise ValueError(
+                    f"scheduler already registered: {registration.scheduler_id}"
+                )
             self._registrations[registration.scheduler_id] = registration
             if make_default:
                 self._default_scheduler_id = registration.scheduler_id
@@ -169,9 +182,14 @@ class SchedulerRegistry:
     def available_schedulers(self) -> tuple[SchedulerInfo, ...]:
         with self._lock:
             return tuple(
-                SchedulerInfo(item.scheduler_id, item.description, item.capabilities,
-                              item.supports_state_export, item.supports_state_import,
-                              item.scheduler_id == self._default_scheduler_id)
+                SchedulerInfo(
+                    item.scheduler_id,
+                    item.description,
+                    item.capabilities,
+                    item.supports_state_export,
+                    item.supports_state_import,
+                    item.scheduler_id == self._default_scheduler_id,
+                )
                 for item in self._registrations.values()
             )
 
@@ -198,6 +216,7 @@ class SchedulerRegistry:
 
 class SchedulerRuntime:
     """Owns run state, serializes mutations per run, and publishes snapshots."""
+
     CONFIG_VERSION = "runtime-config-v1"
     SNAPSHOT_VERSION = "run-snapshot-v1"
     ADVANCE_VERSION = "advance-result-v1"
@@ -215,7 +234,9 @@ class SchedulerRuntime:
         try:
             encoded = json.dumps(
                 {"scheduler_id": config.scheduler_id, "options": dict(config.options)},
-                sort_keys=True, separators=(",", ":"), allow_nan=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
             ).encode("utf-8")
         except (TypeError, ValueError):
             return None
@@ -231,19 +252,29 @@ class SchedulerRuntime:
                 pass
         record.revision += 1
         record.snapshot = RunSnapshot(
-            self.SNAPSHOT_VERSION, record.run_id, record.revision, record.state,
-            tick, record.scheduler_id, self.CONFIG_VERSION,
-            self._fingerprint(record.config), record.failure_summary,
+            self.SNAPSHOT_VERSION,
+            record.run_id,
+            record.revision,
+            record.state,
+            tick,
+            record.scheduler_id,
+            self.CONFIG_VERSION,
+            self._fingerprint(record.config),
+            record.failure_summary,
         )
         return record.snapshot
 
-    def create_run(self, config: RunConfig | None = None, *, initial_state: object = None) -> RunSnapshot:
+    def create_run(
+        self, config: RunConfig | None = None, *, initial_state: object = None
+    ) -> RunSnapshot:
         requested = config if config is not None else RunConfig()
         if not isinstance(requested, RunConfig):
             raise TypeError("config must be a RunConfig")
         scheduler_id, backend = self.registry.create_backend(requested)
         resolved = RunConfig(scheduler_id=scheduler_id, options=requested.options)
-        record = _RunRecord(str(uuid4()), resolved, scheduler_id, backend, initial_state)
+        record = _RunRecord(
+            str(uuid4()), resolved, scheduler_id, backend, initial_state
+        )
         with self._lock:
             self._runs[record.run_id] = record
         try:
@@ -254,7 +285,9 @@ class SchedulerRuntime:
             try:
                 backend.close()
             except Exception as cleanup_exc:
-                record.failure_summary += f"; cleanup: {type(cleanup_exc).__name__}: {cleanup_exc}"
+                record.failure_summary += (
+                    f"; cleanup: {type(cleanup_exc).__name__}: {cleanup_exc}"
+                )
             return self._publish(record)
         return self._publish(record)
 
@@ -262,12 +295,17 @@ class SchedulerRuntime:
         with self._lock:
             record = self._runs.get(run_id)
         if record is None:
-            raise RuntimeLifecycleError(RuntimeErrorCode.UNKNOWN_RUN, f"unknown run: {run_id}")
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.UNKNOWN_RUN, f"unknown run: {run_id}"
+            )
         return record
 
     def _begin_mutation(self, record: _RunRecord) -> None:
         if not record.mutation_lock.acquire(blocking=False):
-            raise RuntimeLifecycleError(RuntimeErrorCode.RUN_BUSY, "run has another mutating operation in progress")
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.RUN_BUSY,
+                "run has another mutating operation in progress",
+            )
 
     @staticmethod
     def _require_state(record: _RunRecord, allowed: set[str], operation: str) -> None:
@@ -308,8 +346,15 @@ class SchedulerRuntime:
             record.mutation_lock.release()
 
     def advance_run(self, run_id: str, target_tick: int) -> AdvanceResult:
-        if isinstance(target_tick, bool) or not isinstance(target_tick, int) or target_tick < 0:
-            raise RuntimeLifecycleError(RuntimeErrorCode.INVALID_TARGET, "target_tick must be a non-negative integer")
+        if (
+            isinstance(target_tick, bool)
+            or not isinstance(target_tick, int)
+            or target_tick < 0
+        ):
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.INVALID_TARGET,
+                "target_tick must be a non-negative integer",
+            )
         record = self._record(run_id)
         self._begin_mutation(record)
         try:
@@ -317,11 +362,20 @@ class SchedulerRuntime:
             assert record.backend is not None
             current = record.backend.current_time
             if target_tick < current:
-                raise RuntimeLifecycleError(RuntimeErrorCode.INVALID_TARGET, "target_tick cannot precede current run time")
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.INVALID_TARGET,
+                    "target_tick cannot precede current run time",
+                )
             try:
                 actions = record.backend.advance_to(target_tick)
-                if isinstance(actions, bool) or not isinstance(actions, int) or actions < 0:
-                    raise TypeError("adapter advance_to must return a non-negative integer action count")
+                if (
+                    isinstance(actions, bool)
+                    or not isinstance(actions, int)
+                    or actions < 0
+                ):
+                    raise TypeError(
+                        "adapter advance_to must return a non-negative integer action count"
+                    )
                 if record.backend.failed:
                     raise RuntimeError("adapter reported failed after advancement")
                 status = record.backend.completion_status
@@ -335,8 +389,15 @@ class SchedulerRuntime:
                 else:
                     outcome = "quiescent" if status == "quiescent" else "advanced"
                 snap = self._publish(record)
-                return AdvanceResult(self.ADVANCE_VERSION, run_id, snap.revision,
-                                     target_tick, snap.tick, actions, outcome)
+                return AdvanceResult(
+                    self.ADVANCE_VERSION,
+                    run_id,
+                    snap.revision,
+                    target_tick,
+                    snap.tick,
+                    actions,
+                    outcome,
+                )
             except RuntimeLifecycleError:
                 raise
             except Exception as exc:
@@ -347,7 +408,9 @@ class SchedulerRuntime:
                 except Exception as cleanup_exc:
                     record.failure_summary += f"; cleanup: {type(cleanup_exc).__name__}: {cleanup_exc}"
                 self._publish(record)
-                raise RuntimeLifecycleError(RuntimeErrorCode.ADVANCEMENT_FAILED, record.failure_summary) from exc
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADVANCEMENT_FAILED, record.failure_summary
+                ) from exc
         finally:
             record.mutation_lock.release()
 
@@ -363,7 +426,9 @@ class SchedulerRuntime:
                 record.state = "failed"
                 record.failure_summary = f"cleanup: {type(exc).__name__}: {exc}"
                 self._publish(record)
-                raise RuntimeLifecycleError(RuntimeErrorCode.CLEANUP_FAILED, record.failure_summary) from exc
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.CLEANUP_FAILED, record.failure_summary
+                ) from exc
             record.state = "stopped"
             return self._publish(record)
         finally:
@@ -381,8 +446,12 @@ class SchedulerRuntime:
     def list_runs(self) -> tuple[RunSnapshot, ...]:
         with self._lock:
             records = tuple(self._runs.values())
-        return tuple(record.snapshot for record in records if record.snapshot is not None)
+        return tuple(
+            record.snapshot for record in records if record.snapshot is not None
+        )
 
     def active_runs(self) -> tuple[RunSnapshot, ...]:
         """Return non-terminal published snapshots (legacy discovery name)."""
-        return tuple(item for item in self.list_runs() if item.state not in self.TERMINAL)
+        return tuple(
+            item for item in self.list_runs() if item.state not in self.TERMINAL
+        )
