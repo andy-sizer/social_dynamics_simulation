@@ -71,17 +71,17 @@ def load_scheduler(scheduler_id: str):
     raise ValueError(f"unknown scheduler: {scheduler_id}")
 
 
-def event_times(workload: Workload) -> list[float]:
+def event_times(workload: Workload) -> list[int]:
     """Deterministic event times; no random workload drift between adapters."""
     count, horizon = workload.event_count, workload.horizon
     if count == 0:
         return []
     if workload.event_density == "clustered":
-        return [float(1 + (index % max(1, horizon // 10))) for index in range(count)]
+        return [1 + (index % max(1, horizon // 10)) for index in range(count)]
     if workload.event_density == "sparse":
-        return [float(1 + round(index * (horizon - 2) / max(1, count - 1))) for index in range(count)]
+        return [1 + round(index * (horizon - 2) / max(1, count - 1)) for index in range(count)]
     if workload.event_density == "uniform":
-        return [float(1 + round(index * (horizon - 2) / max(1, count))) for index in range(count)]
+        return [1 + round(index * (horizon - 2) / max(1, count)) for index in range(count)]
     raise ValueError(f"unknown event density: {workload.event_density}")
 
 
@@ -89,8 +89,8 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
     """Run one adapter and return counts, trace digest inputs and timing metadata."""
     regular = 0
     irregular = 0
-    regular_times: list[float] = []
-    irregular_times: list[float] = []
+    regular_times: list[int] = []
+    irregular_times: list[int] = []
     times = event_times(workload)
     cancel_n = int(workload.event_count * workload.cancellation_rate)
     reschedule_n = int((workload.event_count - cancel_n) * workload.reschedule_rate)
@@ -106,7 +106,7 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
     def event_callback(_handle, current_time):
         nonlocal irregular
         irregular += 1
-        irregular_times.append(float(current_time))
+        irregular_times.append(current_time)
 
     if scheduler_id == "fixed_step":
         class Process:
@@ -115,7 +115,7 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
             def step(self, context):
                 nonlocal regular
                 regular += 1
-                regular_times.append(float(context.tick))
+                regular_times.append(context.tick)
                 if self.stage == 0:
                     for target in events_by_tick.get(context.tick, []):
                         event_callback(None, target)
@@ -141,7 +141,7 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
             scheduler.cancel(handle)
         for index, handle in enumerate(handles[cancel_n:cancel_n + reschedule_n]):
             scheduler.reschedule(handle, retained[index])
-        scheduler.run_until(workload.horizon - 1)
+        scheduler.run_before(workload.horizon)
 
     elif scheduler_id == "simpy_process":
         scheduler = load_scheduler(scheduler_id)()
@@ -157,8 +157,7 @@ def run_workload(scheduler_id: str, workload: Workload) -> dict:
                 yield scheduler.timeout(target)
                 event_callback(None, scheduler.now)
             scheduler.process(one_off())
-        # This Environment includes events at the numeric run horizon.
-        scheduler.run(until=workload.horizon - 1)
+        scheduler.run_before(workload.horizon)
 
     elif scheduler_id == "mesa_hybrid":
         scheduler = load_scheduler(scheduler_id)(step_size=1)
