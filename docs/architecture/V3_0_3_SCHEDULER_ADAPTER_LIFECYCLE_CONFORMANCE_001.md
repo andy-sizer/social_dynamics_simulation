@@ -171,3 +171,9 @@ Added a test that binds model-owned GroupRegistry producers in source and target
 Added 30-example Hypothesis property tests in each direction for the restricted fixed-step↔Mesa fixture, including same-stage process ordering, varying switch boundaries and final horizons. Added a runtime test confirming explicitly bound model producers append to the continuous history after target backend initialization and a generic successful switch. Recorder-bound GroupRegistry now records timed individual additions.
 
 Python CI `52008348505` passed 1,012 tests, compilation and 100.00% line/branch coverage; Python Code Quality `52008348543` passed. V3 Prototype CI `52008314146` passed 49 focused tests, compilation, deterministic probe and 100% coverage. This does not establish production adapter conformance or enable a pair.
+
+### Restricted pair translator conformance probes
+
+Added source translators for fixed-step↔Mesa unit-step/event-free recurring processes and MASON↔Mesa one-off event-only queues. State schema, process identity/order, activation timing/generation/sequence, event ID/time/priority/sequence/generation, callback binding and counter invariants are validated. Recurring MASON events and Mesa recurring processes are explicitly rejected by the event-only profile. Hypothesis trace-equivalence tests run 30 generated examples per direction for each pair, with deterministic cancellation/reschedule and same-time ordering checks.
+
+These translators are not registered in runtime profiles. Scheduler-specific event-handle classes and missing portable handle rebinding mean callbacks that hold or manipulate handles cannot yet be proven equivalent. All production pairs remain NOT_ASSESSED. Python CI `52009462946` passed 1,023 tests, compilation and 100% line/branch coverage; Python Code Quality `52009462958` passed.
