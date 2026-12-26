@@ -89,6 +89,7 @@ Propose a distinct, versioned transfer envelope (initial schema identifier: `sds
 - portable scheduler execution records, including pending events/processes and deterministic ordering metadata;
 - RNG snapshot/reference and stream-derivation identity, without reseeding;
 - immutable run manifest and configuration fingerprints;
+- the complete append-only run-history envelope, including all prior scheduler segments, model events, observations, switch attempts and outcomes;
 - capability profile and source/target adapter schema versions;
 - integrity digest and validation metadata.
 
@@ -209,6 +210,7 @@ A switch implementation is not accepted merely because a target backend can be c
 14. Regression checks proving V1/V2 sources and behaviour remain unchanged.
 15. Multi-switch history tests (A→B→C→A where supported) proving one stable run ID, contiguous segment boundaries, append-only switch/audit records, no history reset/truncation, and complete post-termination inspection/export.
 16. History persistence/reload tests covering event/observation records, checkpoints, switch records, retention policy and integrity across process restart.
+17. Transfer-envelope tests proving the complete run-history envelope is carried unchanged and its run ID matches the transfer run ID.
 
 Testing must preserve the six-layer project test model: unit, API contract, property-based, integration, regression, and statistical/reproducibility tests. Hypothesis and Ruff checks should run in GitHub Actions where the local Linux environment lacks network/dependencies.
 
@@ -286,3 +288,4 @@ This packet consolidates and supersedes neither the source records nor their his
 |---|---|
 | 27 Dec 2026 | Initial consolidated live scheduler switching owner decision packet and task/dependency plan. Proposed only; no implementation authority granted. |
 | 27 Dec 2026 | Owner raised concern about disposing of the old run. Clarified same-logical-run semantics, append-only cross-scheduler history and backend-resource-only disposal; added SW-D12 and history acceptance tests. Owner approved SW-D1–SW-D12; implementation authorised within scope. |
+| 27 Dec 2026 | Transfer-envelope implementation foundation now carries the integrity-checked complete run-history JSON alongside model/scheduler state, RNG snapshot and run manifest. Runtime integration and end-to-end transfer remain outstanding. |
