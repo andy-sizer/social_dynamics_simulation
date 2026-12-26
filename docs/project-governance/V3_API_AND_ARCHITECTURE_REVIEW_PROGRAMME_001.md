@@ -248,3 +248,11 @@ A consolidated owner-decision proposal has been added:
 It specifies four dependency-ordered foundations: TIME-01 canonical integer ticks, half-open intervals and exclusive scheduler horizons; VAL-01/CFG-01 separate V3 validation/configuration while preserving V2; RNG-01 run-owned deterministic named streams with algorithm choice still open; and RUN-01 lifecycle, per-run operation serialization, immutable snapshots and cleanup/failure behaviour.
 
 **Readiness:** ready for owner decision, not approved. No source code has been changed and no implementation is authorised by this proposal. The owner decision IDs and unresolved alternatives are recorded in the contract packet. Implementation order is time, configuration/validation, RNG, common adapter contract, then runtime. Checkpoint/restore and live scheduler switching remain separately contracted work and are not implicitly approved.
+
+
+## Owner decision and follow-on audit — 26 December 2026
+
+- **TIME-D3 approved:** the common V3 adapter/runtime horizon is exclusive. Advancing to T processes scheduled work strictly before T and leaves work exactly at T pending.
+- The approval is recorded in `V3_FOUNDATIONAL_CONTRACTS_TIME_VALIDATION_RNG_RUNTIME_001.md`. TIME-D1, TIME-D2 and TIME-D4 remain pending; no other foundational contract decisions are implied.
+- Source-level inspection found current native inclusive semantics in the MASON, Mesa-style hybrid, engine-hybrid and custom process-DES prototypes; the fixed-step adapter's step-count mapping is already consistent with an exclusive boundary. All five require exact-boundary conformance coverage. The detailed gap and proposed TIME-T01 remediation are in `V3_SCHEDULER_EXCLUSIVE_HORIZON_CONFORMANCE_AUDIT_001.md`.
+- **Implementation status:** not started. This is a source-level review, not an execution test. Native inclusive methods should remain backward compatible while adapters are normalised through explicit exclusive operations; do not subtract an arbitrary epsilon.
