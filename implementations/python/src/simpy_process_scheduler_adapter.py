@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
+from logical_process_des import (
+    LogicalProcessEnvironment,
+    LogicalProcessFactoryRegistry,
+)
 from model_time import validate_tick
 from process_des import Environment
 from scheduler_runtime import (
@@ -14,15 +18,25 @@ from scheduler_runtime import (
 )
 
 ProcessProvider = Callable[[RunContext, Environment], None]
+LogicalProcessRegistryFactory = Callable[[RunContext], LogicalProcessFactoryRegistry]
 
 
 class SimPyProcessSchedulerBackend:
     """Adapt generator-process execution to the scheduler-neutral runtime API."""
 
-    def __init__(self, process_provider: ProcessProvider) -> None:
+    def __init__(
+        self,
+        process_provider: ProcessProvider,
+        logical_process_registry_factory: LogicalProcessRegistryFactory | None = None,
+    ) -> None:
         if not callable(process_provider):
             raise TypeError("process_provider must be callable")
+        if logical_process_registry_factory is not None and not callable(
+            logical_process_registry_factory
+        ):
+            raise TypeError("logical_process_registry_factory must be callable")
         self._process_provider = process_provider
+        self._logical_process_registry_factory = logical_process_registry_factory
         self._environment: Environment | None = None
         self._closed = False
 
@@ -32,7 +46,16 @@ class SimPyProcessSchedulerBackend:
             raise RuntimeError("backend is closed")
         if self._environment is not None:
             raise RuntimeError("backend is already initialized")
-        environment = Environment()
+        if self._logical_process_registry_factory is None:
+            environment: Environment = Environment()
+        else:
+            registry = self._logical_process_registry_factory(run_context)
+            if not isinstance(registry, LogicalProcessFactoryRegistry):
+                raise TypeError(
+                    "logical_process_registry_factory must return a "
+                    "LogicalProcessFactoryRegistry"
+                )
+            environment = LogicalProcessEnvironment(registry, run_context)
         self._environment = environment
         try:
             self._process_provider(run_context, environment)
@@ -64,6 +87,22 @@ class SimPyProcessSchedulerBackend:
             return "quiescent"
         return "active"
 
+    def export_state(self) -> dict[str, object]:
+        """Export explicit logical-process continuation state."""
+        if not isinstance(self._environment, LogicalProcessEnvironment):
+            raise RuntimeError(
+                "SimPy checkpoint export requires the logical-process protocol"
+            )
+        return self._environment.export_state()
+
+    def import_state(self, state: Mapping[str, object]) -> None:
+        """Restore explicit logical-process state after provider registration."""
+        if not isinstance(self._environment, LogicalProcessEnvironment):
+            raise RuntimeError(
+                "SimPy checkpoint import requires the logical-process protocol"
+            )
+        self._environment.import_state(state)
+
     def close(self) -> None:
         """Close live process continuations and release the native environment."""
         if self._environment is None:
@@ -91,15 +130,24 @@ class SimPyProcessSchedulerBackend:
 
 def build_simpy_process_registration(
     process_provider: ProcessProvider,
+    *,
+    logical_process_registry_factory: LogicalProcessRegistryFactory | None = None,
 ) -> SchedulerRegistration:
     """Build an executable registry entry for the SimPy-style prototype."""
     if not callable(process_provider):
         raise TypeError("process_provider must be callable")
+    if logical_process_registry_factory is not None and not callable(
+        logical_process_registry_factory
+    ):
+        raise TypeError("logical_process_registry_factory must be callable")
+    portable = logical_process_registry_factory is not None
 
     def factory(config: RunConfig) -> SimPyProcessSchedulerBackend:
         if config.scheduler_id != "simpy_process":
             raise ValueError("SimPy factory received an unexpected scheduler id")
-        return SimPyProcessSchedulerBackend(process_provider)
+        return SimPyProcessSchedulerBackend(
+            process_provider, logical_process_registry_factory
+        )
 
     return SchedulerRegistration(
         scheduler_id="simpy_process",
@@ -117,8 +165,8 @@ def build_simpy_process_registration(
                 "half_open_intervals",
             }
         ),
-        supports_state_export=False,
-        supports_state_import=False,
+        supports_state_export=portable,
+        supports_state_import=portable,
     )
 
 
@@ -126,10 +174,16 @@ def build_simpy_scheduler_registry(
     process_provider: ProcessProvider,
     *,
     default_scheduler_id: str = "fixed_step",
+    logical_process_registry_factory: LogicalProcessRegistryFactory | None = None,
 ) -> SchedulerRegistry:
     """Create a registry containing the SimPy-style adapter."""
     if not isinstance(default_scheduler_id, str) or not default_scheduler_id.strip():
         raise ValueError("default_scheduler_id must be a non-empty string")
     registry = SchedulerRegistry(default_scheduler_id=default_scheduler_id)
-    registry.register(build_simpy_process_registration(process_provider))
+    registry.register(
+        build_simpy_process_registration(
+            process_provider,
+            logical_process_registry_factory=logical_process_registry_factory,
+        )
+    )
     return registry
