@@ -22,7 +22,7 @@ class MesaHybridSchedulerBackend:
     """
 
     process_provider: ProcessProvider
-    step_size: int | float = 1
+    step_size: int = 1
     _scheduler: HybridABM | None = None
 
     def __post_init__(self) -> None:
@@ -45,7 +45,7 @@ class MesaHybridSchedulerBackend:
         self._scheduler.run_before(horizon)
 
     @property
-    def current_time(self) -> int | float:
+    def current_time(self) -> int:
         """Return the native scheduler's current model time."""
         if self._scheduler is None:
             raise RuntimeError("backend has not been initialized")
