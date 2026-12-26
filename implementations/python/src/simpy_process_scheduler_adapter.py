@@ -35,9 +35,10 @@ class SimPyProcessSchedulerBackend:
             try:
                 environment.close()
             except Exception:
-                pass
-            self._environment = None
-            self._closed = True
+                self._environment = environment
+            else:
+                self._environment = None
+                self._closed = True
             raise
 
     def advance_to(self, horizon: int) -> int:
