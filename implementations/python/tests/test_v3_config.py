@@ -17,6 +17,7 @@ from v3_config import (
     ValidationIssue,
     ValidationReport,
     canonical_config_json,
+    build_scheduler_run_config,
     parse_v3_config,
     preflight_v3_runtime_config,
     require_v3_integer,
@@ -129,7 +130,7 @@ def test_unknown_fields_are_rejected_at_every_schema_level():
             "schema_version": "1",
             "parameters": {"population": 100},
         },
-        "runtime": {"z_runtime": 3},
+        "runtime": {"z_runtime": 3, "rng_seed": 12},
     }
 
     report = validate_v3_config(raw)
@@ -173,6 +174,7 @@ def test_whole_config_validation_aggregates_missing_required_fields():
     assert [(issue.code, issue.path) for issue in report.issues] == [
         ("FIELD_REQUIRED", "schema_version"),
         ("FIELD_REQUIRED", "model"),
+        ("RNG_SEED_REQUIRED", "runtime.rng_seed"),
     ]
 
 
@@ -181,7 +183,7 @@ def test_whole_config_validation_aggregates_independent_type_errors():
         {
             "schema_version": 1,
             "model": [],
-            "runtime": {"scheduler_id": None},
+            "runtime": {"scheduler_id": None, "rng_seed": 12},
         }
     )
 
@@ -504,3 +506,23 @@ def test_v3_config_rejects_invalid_root_seed_values(seed):
         issue.code in {"RNG_SEED_TYPE_INVALID", "RNG_SEED_RANGE_INVALID"}
         for issue in validate_v3_config(raw).issues
     )
+
+
+
+def test_validated_v3_config_builds_runtime_config_with_explicit_rng_policy():
+    config = parse_v3_config(valid_raw_config())
+    runtime_config = build_scheduler_run_config(config)
+
+    assert runtime_config.rng_seed == 1234
+    assert runtime_config.rng_seed_source == "caller"
+    assert runtime_config.scheduler_id is None
+
+
+def test_v3_config_can_select_explicit_os_entropy_policy():
+    raw = valid_raw_config()
+    raw["runtime"] = {"rng_seed_source": "os_entropy"}
+    parsed = parse_v3_config(raw)
+    runtime_config = build_scheduler_run_config(parsed)
+
+    assert runtime_config.rng_seed is None
+    assert runtime_config.rng_seed_source == "os_entropy"
