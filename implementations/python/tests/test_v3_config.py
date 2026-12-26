@@ -32,7 +32,7 @@ def valid_raw_config():
             "schema_version": V3_MODEL_SCHEMA_VERSION,
             "parameters": {},
         },
-        "runtime": {},
+        "runtime": {"rng_seed": 1234},
     }
 
 
@@ -40,12 +40,13 @@ def test_v3_run_config_separates_model_and_runtime_settings():
     config = V3RunConfig(
         schema_version=V3_CONFIG_SCHEMA_VERSION,
         model=V3ModelConfig(),
-        runtime=V3RuntimeConfig(scheduler_id="fixed_step"),
+        runtime=V3RuntimeConfig(scheduler_id="fixed_step", rng_seed=1234),
     )
 
     assert config.model.schema_version == V3_MODEL_SCHEMA_VERSION
     assert dict(config.model.parameters) == {}
     assert config.runtime.scheduler_id == "fixed_step"
+    assert config.runtime.rng_seed == 1234
 
 
 def test_v3_model_parameter_catalogue_fails_closed_until_scientific_fields_are_approved():
@@ -66,7 +67,7 @@ def test_v3_schema_versions_are_explicit_and_checked():
 
 
 def test_runtime_scheduler_selection_is_optional_but_not_blank():
-    assert V3RuntimeConfig().scheduler_id is None
+    assert V3RuntimeConfig(rng_seed=1234).scheduler_id is None
     with pytest.raises(ValueError, match="non-empty string"):
         V3RuntimeConfig(scheduler_id="  ")
 
@@ -105,6 +106,7 @@ def test_parse_v3_config_defaults_omitted_runtime_to_registry_default():
     config = parse_v3_config(raw)
 
     assert config.runtime.scheduler_id is None
+    assert config.runtime.rng_seed == 1234
     assert config.model.parameters == {}
 
 
@@ -472,3 +474,32 @@ def test_v3_number_validator_property_accepts_finite_real_values():
         assert require_v3_number(value, path="measurement") == value
 
     property_check()
+
+
+
+def test_v3_config_requires_caller_seed_or_explicit_entropy_policy():
+    raw = valid_raw_config()
+    raw["runtime"] = {}
+
+    report = validate_v3_config(raw)
+    assert [(issue.code, issue.path) for issue in report.issues] == [
+        ("RNG_SEED_REQUIRED", "runtime.rng_seed")
+    ]
+
+    raw["runtime"] = {"rng_seed_source": "os_entropy"}
+    assert validate_v3_config(raw).is_valid
+
+    raw["runtime"] = {"rng_seed_source": "os_entropy", "rng_seed": 4}
+    assert [(issue.code, issue.path) for issue in validate_v3_config(raw).issues] == [
+        ("RNG_SEED_CONFLICT", "runtime.rng_seed")
+    ]
+
+
+@pytest.mark.parametrize("seed", [True, -1, 1 << 128, 1.0, "42"])
+def test_v3_config_rejects_invalid_root_seed_values(seed):
+    raw = valid_raw_config()
+    raw["runtime"]["rng_seed"] = seed
+    assert any(
+        issue.code in {"RNG_SEED_TYPE_INVALID", "RNG_SEED_RANGE_INVALID"}
+        for issue in validate_v3_config(raw).issues
+    )
