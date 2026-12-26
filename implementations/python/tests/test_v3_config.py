@@ -1,6 +1,7 @@
 """Tests for the initial versioned V3 configuration schema and parser."""
 
 import json
+import math
 from dataclasses import FrozenInstanceError
 
 import pytest
@@ -15,6 +16,9 @@ from v3_config import (
     ValidationIssue,
     ValidationReport,
     canonical_config_json,
+    preflight_v3_runtime_config,
+    require_v3_integer,
+    require_v3_number,
     parse_v3_config,
     validate_v3_config,
 )
@@ -271,3 +275,153 @@ def test_parsed_configuration_is_detached_and_deeply_immutable():
         config.model.parameters["later_field"] = 10
     with pytest.raises(FrozenInstanceError):
         config.runtime.scheduler_id = "engine_hybrid"
+
+
+@pytest.mark.parametrize("value", [True, 1.0, 1.5, "1", None])
+def test_v3_integer_boundary_rejects_coercion(value):
+    from v3_config import V3ValueValidationError
+
+    with pytest.raises(V3ValueValidationError) as captured:
+        require_v3_integer(value, path="model.example_count")
+    assert captured.value.issue.code == "TYPE_INTEGER_REQUIRED"
+    assert captured.value.issue.path == "model.example_count"
+
+
+def test_v3_integer_boundary_enforces_exact_inclusive_ranges():
+    assert require_v3_integer(2, path="count", minimum=2, maximum=3) == 2
+    assert require_v3_integer(3, path="count", minimum=2, maximum=3) == 3
+    with pytest.raises(ValueError, match="VALUE_BELOW_MINIMUM"):
+        require_v3_integer(1, path="count", minimum=2)
+    with pytest.raises(ValueError, match="VALUE_ABOVE_MAXIMUM"):
+        require_v3_integer(4, path="count", maximum=3)
+
+
+@pytest.mark.parametrize("value", [True, "1.2", None])
+def test_v3_number_boundary_rejects_bool_and_implicit_coercion(value):
+    from v3_config import V3ValueValidationError
+
+    with pytest.raises(V3ValueValidationError) as captured:
+        require_v3_number(value, path="model.example_rate")
+    assert captured.value.issue.code == "TYPE_NUMBER_REQUIRED"
+
+
+@pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf])
+def test_v3_number_boundary_rejects_non_finite_values(value):
+    from v3_config import V3ValueValidationError
+
+    with pytest.raises(V3ValueValidationError) as captured:
+        require_v3_number(value, path="model.example_rate")
+    assert captured.value.issue.code == "VALUE_NOT_FINITE"
+
+
+def test_v3_number_boundary_enforces_ranges_and_returns_canonical_float():
+    assert require_v3_number(1, path="rate", minimum=0, maximum=1) == 1.0
+    assert require_v3_number(0.5, path="rate", minimum=0, maximum=1) == 0.5
+    with pytest.raises(ValueError, match="VALUE_BELOW_MINIMUM"):
+        require_v3_number(-0.1, path="rate", minimum=0)
+    with pytest.raises(ValueError, match="VALUE_ABOVE_MAXIMUM"):
+        require_v3_number(1.1, path="rate", maximum=1)
+
+
+def test_runtime_preflight_checks_all_five_scheduler_options_without_factories():
+    from scheduler_registry_factory import SUPPORTED_SCHEDULER_IDS
+    from scheduler_runtime import SchedulerRegistration, SchedulerRegistry
+
+    factory_calls = []
+    registry = SchedulerRegistry(default_scheduler_id="fixed_step")
+    for scheduler_id in SUPPORTED_SCHEDULER_IDS:
+        def factory(config, selected=scheduler_id):
+            factory_calls.append(selected)
+            raise AssertionError("preflight must not construct a backend")
+
+        registry.register(
+            SchedulerRegistration(
+                scheduler_id=scheduler_id,
+                factory=factory,
+                description=f"{scheduler_id} preflight test",
+            )
+        )
+
+    for scheduler_id in SUPPORTED_SCHEDULER_IDS:
+        raw = valid_raw_config()
+        raw["runtime"]["scheduler_id"] = scheduler_id
+        report = preflight_v3_runtime_config(parse_v3_config(raw), registry)
+        assert report.is_valid
+
+    assert factory_calls == []
+
+
+def test_runtime_preflight_reports_unknown_and_unresolved_scheduler():
+    from scheduler_runtime import SchedulerRegistration, SchedulerRegistry
+
+    registry = SchedulerRegistry()
+    registry.register(
+        SchedulerRegistration(
+            scheduler_id="known",
+            factory=lambda config: object(),
+            description="Known scheduler",
+        )
+    )
+    raw = valid_raw_config()
+    raw["runtime"]["scheduler_id"] = "missing"
+    unknown = preflight_v3_runtime_config(parse_v3_config(raw), registry)
+    assert [(item.code, item.path) for item in unknown.issues] == [
+        ("RUNTIME_SCHEDULER_UNKNOWN", "runtime.scheduler_id")
+    ]
+
+    raw["runtime"] = {}
+    unresolved = preflight_v3_runtime_config(parse_v3_config(raw), registry)
+    assert [(item.code, item.path) for item in unresolved.issues] == [
+        ("RUNTIME_SCHEDULER_UNRESOLVED", "runtime.scheduler_id")
+    ]
+
+
+def test_v2_configuration_validation_compatibility_remains_intact():
+    from input_validation import validate_config
+    from social_dynamics import Config
+
+    config = Config(population=20, households=4, camps=2, years=1,
+                    target_population=20)
+    assert validate_config(config) is None
+    with pytest.raises(ValueError):
+        Config(population=True)
+
+
+def test_v3_validation_and_preflight_have_no_execution_rng_or_filesystem_side_effects(
+    tmp_path, monkeypatch
+):
+    import numpy as np
+    from scheduler_runtime import (
+        SchedulerRegistration,
+        SchedulerRegistry,
+        SchedulerRuntime,
+    )
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("validation must not execute or consume runtime resources")
+
+    monkeypatch.setattr(SchedulerRuntime, "create_run", forbidden)
+    monkeypatch.setattr(np.random, "default_rng", forbidden)
+    factory_calls = []
+    registry = SchedulerRegistry(default_scheduler_id="fixed_step")
+    registry.register(
+        SchedulerRegistration(
+            scheduler_id="fixed_step",
+            factory=lambda config: factory_calls.append(config) or forbidden(),
+            description="Side-effect test scheduler",
+        )
+    )
+    before = registry.available_schedulers()
+    invalid = valid_raw_config()
+    invalid["schema_version"] = "unsupported"
+
+    report = validate_v3_config(invalid)
+    assert not report.is_valid
+    with pytest.raises(V3ConfigValidationError):
+        parse_v3_config(invalid)
+
+    valid = parse_v3_config(valid_raw_config())
+    assert preflight_v3_runtime_config(valid, registry).is_valid
+    assert registry.available_schedulers() == before
+    assert factory_calls == []
+    assert not (tmp_path / "unexpected-output").exists()
