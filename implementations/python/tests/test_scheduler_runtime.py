@@ -540,7 +540,6 @@ def test_runtime_refuses_checkpoint_when_model_codec_set_is_incomplete():
     assert err.value.code == RuntimeErrorCode.ADAPTER_CONTRACT
 
 
-
 def test_restore_refuses_scheduler_without_declared_import_support():
     backend = CheckpointBackend()
     runtime = make_runtime(checkpoint_registration(backend))
@@ -575,7 +574,6 @@ def test_restore_refuses_scheduler_without_declared_import_support():
     assert "does not support state import" in str(err.value)
 
 
-
 def test_restore_rejects_duplicate_run_manifest_keys():
     backend = CheckpointBackend()
     runtime = make_runtime(checkpoint_registration(backend))
@@ -602,7 +600,6 @@ def test_restore_rejects_duplicate_run_manifest_keys():
         )
 
 
-
 def test_restore_rejects_scheduler_missing_from_registry():
     backend = CheckpointBackend()
     runtime = make_runtime(checkpoint_registration(backend))
@@ -626,7 +623,6 @@ def test_restore_rejects_scheduler_missing_from_registry():
 
     assert err.value.code == RuntimeErrorCode.ADAPTER_CONTRACT
     assert "not registered for restore" in str(err.value)
-
 
 
 def test_os_entropy_checkpoint_restores_generated_seed_and_stream_position():
