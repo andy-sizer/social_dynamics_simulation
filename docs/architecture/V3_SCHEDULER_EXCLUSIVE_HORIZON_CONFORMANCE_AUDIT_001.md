@@ -123,3 +123,19 @@ Do not rewrite historical V3.0.2 artefacts. Any new comparison that changes hori
 
 - **TIME-D2 — APPROVED:** all V3 time intervals use half-open boundaries `[start, end)`. The start is included and the end is excluded; a point event at tick `T` belongs to an interval beginning at `T`, not one ending at `T`. Adjacent intervals do not double-count boundary events.
 - Together with TIME-D1 (integer public ticks) and TIME-D3 (exclusive advancement horizon), this establishes a consistent public boundary convention. Advancing to `T` processes work strictly before `T`, leaves work at `T` pending, and sets the public clock to `T`.
+
+
+## Implementation status — 26 December 2026
+
+The approved D1/D2/D3 contract has now been implemented in the current V3.0.3 review branch:
+
+- All five runtime adapters expose integer `advance_to(T)` and enforce non-negative integer targets.
+- MASON event, Mesa hybrid, engine hybrid and process-DES native schedulers implement `run_before(T)`; fixed-step execution already runs ticks in `[current_tick, T)`.
+- The four event-capable runtime adapters call `run_before(T)`, not the legacy inclusive `run_until(T)` / `run(until=T)` methods. Work at exactly T remains queued or suspended; the adapter clock reaches T.
+- Native event timestamps and recurring intervals are integer ticks. Mesa step size and engine integration step are integer ticks in the current public prototype surface.
+- Runtime registration metadata and static scheduler profiles advertise integer model time, exclusive horizons and half-open intervals.
+- Exact-boundary tests cover target retention and subsequent execution across all five scheduler strategies. The current scheduler scaling workload now uses integer event times and exclusive horizons.
+
+The legacy inclusive native methods remain available only for compatibility with the standalone prototype interface and older direct callers. They are not the V3 runtime advancement contract. No arbitrary epsilon or rewind is used.
+
+See [V3 Time Contract Implementation 001](V3_TIME_CONTRACT_IMPLEMENTATION_001.md) for the full change inventory, domain-ledger effects and verification record. Live switching, checkpoint fidelity and cross-language equivalence remain unproven and are outside these three time decisions.
