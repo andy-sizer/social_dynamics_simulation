@@ -175,8 +175,8 @@ class GroupRegistry:
         if group_id in self._groups:
             raise ValueError("group already exists")
         group = SocialGroup(group_id=group_id, created_tick=tick)
-        self._groups[group_id] = group
         self._record("GROUP_CREATED", tick, group_id=group_id)
+        self._groups[group_id] = group
         return group
 
     def _active_group_membership(
@@ -214,16 +214,16 @@ class GroupRegistry:
         membership = GroupMembership(
             self._next_membership_id, individual_id, group_id, tick, reason=reason
         )
-        self._next_membership_id += 1
-        self._group_memberships.append(membership)
         self._record(
-            "MEMBER_JOINED",
+            "MEMBER_JOINED", 
             tick,
             individual_id=individual_id,
             group_id=group_id,
             membership_id=membership.membership_id,
             reason=reason,
         )
+        self._next_membership_id += 1
+        self._group_memberships.append(membership)
         return membership
 
     def leave_group(
@@ -244,15 +244,15 @@ class GroupRegistry:
             raise ValueError("membership end must be after its start")
         index = self._group_memberships.index(membership)
         closed = replace(membership, end_tick=tick)
-        self._group_memberships[index] = closed
         self._record(
-            "MEMBER_LEFT",
+            "MEMBER_LEFT", 
             tick,
             individual_id=individual_id,
             group_id=group_id,
             membership_id=closed.membership_id,
             reason=reason,
         )
+        self._group_memberships[index] = closed
         return closed
 
     def group_members(self, group_id: str, tick: int) -> tuple[str, ...]:
@@ -281,8 +281,8 @@ class GroupRegistry:
         if self.group_members(group_id, tick):
             raise ValueError("cannot dissolve a group with active members")
         dissolved = replace(group, status="DISSOLVED", dissolved_tick=tick)
-        self._groups[group_id] = dissolved
         self._record("GROUP_DISSOLVED", tick, group_id=group_id)
+        self._groups[group_id] = dissolved
         return dissolved
 
     def create_party(
@@ -294,8 +294,8 @@ class GroupRegistry:
         if party_id in self._parties:
             raise ValueError("party already exists")
         party = Party(party_id=party_id, created_tick=tick, activity=activity)
-        self._parties[party_id] = party
         self._record("PARTY_CREATED", tick, party_id=party_id, reason=activity)
+        self._parties[party_id] = party
         return party
 
     def _active_party_membership(
@@ -329,15 +329,15 @@ class GroupRegistry:
         membership = PartyMembership(
             self._next_party_membership_id, individual_id, party_id, tick
         )
-        self._next_party_membership_id += 1
-        self._party_memberships.append(membership)
         self._record(
-            "PARTY_MEMBER_JOINED",
+            "PARTY_MEMBER_JOINED", 
             tick,
             individual_id=individual_id,
             party_id=party_id,
             party_membership_id=membership.party_membership_id,
         )
+        self._next_party_membership_id += 1
+        self._party_memberships.append(membership)
         return membership
 
     def leave_party(
@@ -354,14 +354,14 @@ class GroupRegistry:
             raise ValueError("party membership end must be after its start")
         index = self._party_memberships.index(membership)
         closed = replace(membership, end_tick=tick)
-        self._party_memberships[index] = closed
         self._record(
-            "PARTY_MEMBER_LEFT",
+            "PARTY_MEMBER_LEFT", 
             tick,
             individual_id=individual_id,
             party_id=party_id,
             party_membership_id=closed.party_membership_id,
         )
+        self._party_memberships[index] = closed
         return closed
 
     def close_party(self, party_id: str, tick: int) -> Party:
@@ -379,6 +379,6 @@ class GroupRegistry:
         ):
             raise ValueError("cannot close a party with active participants")
         closed = replace(party, status="CLOSED", closed_tick=tick)
-        self._parties[party_id] = closed
         self._record("PARTY_CLOSED", tick, party_id=party_id)
+        self._parties[party_id] = closed
         return closed
