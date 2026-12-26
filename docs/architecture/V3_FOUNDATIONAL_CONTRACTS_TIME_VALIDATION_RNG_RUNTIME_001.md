@@ -1,0 +1,336 @@
+# V3 Foundational Contracts — Time, Validation, RNG and Runtime 001
+
+**Status:** Consolidated proposal for project-owner decision; not approved for implementation.  
+**Review branch:** `v3.0.3-api-contract-review`  
+**Baseline:** V3.0.2 released; V3.0.3 remains the integration line.  
+**Date:** 26 December 2026
+
+## 1. Purpose and implementation boundary
+
+This document converts the foundational recommendations from the V3 review programme into a single decision packet. It specifies the dependencies that must be agreed before runtime implementation can be safely divided into engineering tasks:
+
+1. canonical V3 model time and scheduler horizon semantics;
+2. V3 configuration and validation, without changing the frozen V2 validator or V2 model;
+3. run-owned deterministic random-number streams;
+4. runtime lifecycle, operation serialization, immutable inspection and failure handling.
+
+This is a contract proposal only. It does not authorize source changes, alter V2, select a preferred scheduler, or claim that live scheduler transfer is already safe. All five scheduler implementations remain supported alternatives. Scheduler selection at run creation and the architectural requirement for live switching remain in force.
+
+## 2. Dependency order
+
+| Order | Contract | Required inputs | Blocks |
+|---|---|---|---|
+| 1 | TIME-01 | Owner decision on tick and horizon boundary | Adapter contract, ledgers, traces, checkpoints |
+| 2 | CFG-01 / VAL-01 | Version boundary and composition of model/runtime config | Run creation, CLI, experiment harness |
+| 3 | RNG-01 | Algorithm/version and stream derivation decision | Reproducibility, checkpoint/restore, switching |
+| 4 | RUN-01 | TIME-01, CFG-01, RNG-01 and adapter contract | Runtime implementation and user controls |
+
+A contract may be approved independently only where its dependencies are explicitly accepted. Implementation should follow this order; no implementation should infer a missing policy from current prototype behaviour.
+
+## 3. TIME-01 — Canonical V3 time contract
+
+### 3.1 Proposed public domain
+
+Initial V3 model time is a non-negative integer tick. Python booleans are invalid even though `bool` subclasses `int`. Floating-point values, NaN, infinity, negative values and implicit unit conversions are rejected.
+
+Proposed public value types:
+
+```python
+@dataclass(frozen=True, slots=True, order=True)
+class ModelTime:
+    tick: int
+
+@dataclass(frozen=True, slots=True)
+class TimeInterval:
+    start: ModelTime
+    end: ModelTime  # exclusive
+```
+
+Construction validates exact integer type (not bool), non-negativity and `start.tick < end.tick`. If a legitimate model requirement later needs sub-tick time, add a separately versioned representation (for example integer sub-ticks with a declared scale); do not silently widen this contract to floats.
+
+### 3.2 Interval and event boundaries
+
+- Every duration interval is half-open: `[start, end)`.
+- A point event at tick `T` belongs to an interval beginning at `T`, not one ending at `T`.
+- Adjacent intervals `[A, B)` and `[B, C)` neither overlap nor leave a gap.
+- Zero-length intervals are invalid for duration records. Point events remain separate point records.
+- Query APIs must state whether they accept an interval, a point tick, or both; no implicit inclusive-end interpretation.
+
+### 3.3 Scheduler horizon proposal
+
+Standardize adapter advancement as:
+
+```python
+advance_to(target: ModelTime) -> AdvanceResult
+```
+
+The proposed semantics are exclusive-horizon advancement: process scheduled work with model time strictly earlier than `target`, then expose the run at boundary `target`. Work scheduled exactly at `target` remains pending for the next advancement. The target must not precede the current model time. Advancing to the current time is a valid no-op.
+
+This makes advancement from `A` to `B` correspond to elapsed interval `[A, B)`, consistent with ledger and observation-window conventions. It is a proposed common contract, not a claim that current adapters already conform. Each adapter must prove that same-time ordering, cancellation, rescheduling and completion semantics can implement it.
+
+### 3.4 Required result and errors
+
+`AdvanceResult` should report the requested target, resulting model time, number of executed scheduler actions (not social events), whether the run is quiescent before the target, and any scheduler-specific diagnostic metadata in a namespaced extension. It must not expose mutable backend objects.
+
+Reject invalid time values, backward advancement and unsupported scheduler states before mutating run state. A backend failure moves the run to `failed` with a structured failure record; the contract must state whether the backend can guarantee atomic advancement. Until that is proven, do not promise rollback of partially executed model events.
+
+### 3.5 Acceptance tests
+
+- bool, float, negative, non-finite and malformed values rejected;
+- half-open interval adjacency, overlap and boundary-event properties;
+- every adapter agrees on events before/at/after target boundary;
+- same-time deterministic ordering and cancellation/rescheduling tests;
+- no-op advancement at current time;
+- backward advancement rejected without state change;
+- cross-scheduler conformance fixtures use the same trace and boundary expectations.
+
+### 3.6 Owner decision required
+
+**TIME-D1:** approve integer tick as the initial V3 public time domain.  
+**TIME-D2:** approve half-open intervals and point-event boundary rule.  
+**TIME-D3:** approve exclusive-horizon `advance_to(T)` semantics (events at T remain pending).  
+**TIME-D4:** approve whether `ModelTime` / `TimeInterval` are public value classes or whether the API exposes validated integer ticks with equivalent guarantees.
+
+## 4. VAL-01 / CFG-01 — V3 validation and configuration contract
+
+### 4.1 Version boundary
+
+- Preserve the frozen V2 `Config`, V2 validator and V2 model semantics unchanged.
+- Introduce a distinct V3 configuration schema and validation entry point.
+- V3 may compose a V2 model configuration as an explicitly versioned nested component only if the composition does not mutate or widen V2 behaviour.
+- Runtime execution settings (scheduler choice, diagnostics, checkpoint policy, output settings) are distinct from scientific model parameters.
+
+### 4.2 Proposed public types and operations
+
+```python
+@dataclass(frozen=True, slots=True)
+class ValidationIssue:
+    code: str
+    path: str
+    message: str
+
+@dataclass(frozen=True, slots=True)
+class ValidationReport:
+    issues: tuple[ValidationIssue, ...]
+
+    @property
+    def is_valid(self) -> bool: ...
+
+def validate_v3_config(raw: Mapping[str, object]) -> ValidationReport: ...
+def parse_v3_config(raw: Mapping[str, object]) -> V3RunConfig: ...
+```
+
+The report is deterministic: issues are ordered by input traversal order with a documented stable tie-break for cross-field checks. Paths use a stable notation such as `model.resource_capacity` or `runtime.scheduler_id`. Error codes are stable machine-readable identifiers; messages are explanatory and may improve without changing codes.
+
+Single-value and single-operation APIs fail fast with documented exception classes and stable codes. Whole-configuration/scenario validation returns all independent issues in a deterministic report. No public validator silently coerces values.
+
+### 4.3 Validation rules
+
+- Reject bool where integer or numeric values are expected.
+- Reject unknown keys by default for versioned configuration; any extension namespace must be explicit.
+- Reject NaN/infinity and invalid numeric ranges.
+- Validate cross-field constraints and scheduler capability compatibility before run construction.
+- Validate nested mappings/sequences recursively and detach caller-owned mutable containers into immutable canonical values.
+- Configuration is deeply immutable after parsing; a frozen outer dataclass containing mutable nested dictionaries/lists is not sufficient.
+- Validation must not allocate a run, consume RNG, instantiate a backend or mutate global registries.
+- Failed validation leaves all application state unchanged.
+
+### 4.4 Proposed configuration separation
+
+`V3RunConfig` contains at least:
+- `schema_version`;
+- `model_config` (versioned scientific parameters);
+- `runtime.scheduler_id` (optional; omission delegates to the declared registry default);
+- `runtime.seed` (explicit root seed or explicit policy for generating one);
+- `runtime.diagnostics` and `runtime.checkpoint_policy` (optional operational controls, each with its own schema/version).
+
+The selected scheduler is an execution strategy, not a scientific model parameter. Changing it must not silently change model configuration, default parameters or benchmark interpretation.
+
+### 4.5 Acceptance tests
+
+- table-driven tests for every field domain, boundary and cross-field constraint;
+- bool-as-int rejection, unknown-key policy, non-finite values and nested malformed data;
+- stable issue codes, paths and deterministic issue order;
+- deep immutability and detachment from caller-owned inputs;
+- validation has no RNG/backend/run side effects;
+- invalid configuration fails before run allocation;
+- regression tests prove V2 config and validator behaviour unchanged.
+
+### 4.6 Owner decisions required
+
+**CFG-D1:** approve separate V3 schema and validator, with V2 unchanged.  
+**CFG-D2:** approve strict unknown-key rejection by default.  
+**CFG-D3:** approve model/runtime configuration separation.  
+**CFG-D4:** decide whether V3 embeds a versioned V2 model config or defines a fully independent V3 model config.  
+**VAL-D1:** approve stable issue codes and paths plus aggregate report for whole-config validation.  
+**VAL-D2:** approve no-coercion and deep immutability rules.
+
+## 5. RNG-01 — Run-owned deterministic random streams
+
+### 5.1 Goals
+
+Randomness is owned by each run and is reproducible independently of process-global state, wall-clock time, worker scheduling and Python's randomized hash implementation. V2 seed derivation remains unchanged.
+
+### 5.2 Proposed API shape
+
+```python
+@dataclass(frozen=True, slots=True)
+class RNGDescriptor:
+    algorithm_id: str
+    algorithm_version: str
+    root_seed: int
+    derivation_schema_version: str
+
+class RunRandomStreams(Protocol):
+    def stream(self, name: str, *indices: int) -> RandomStream: ...
+    def snapshot(self) -> RNGSnapshot: ...
+    def restore(self, snapshot: RNGSnapshot) -> None: ...
+```
+
+A stable label-and-index derivation creates independent named streams. Candidate stream labels include demography, resources, interaction, disease, warfare, migration and experimental mechanisms; labels are a registry/schema, not an assumption that every mechanism is implemented. Derivation must not depend on call order, object identity, UUID, wall-clock time, Python `hash()` or worker scheduling.
+
+Every stochastic V3 API receives an injected stream or run context. No V3 model module may instantiate an unseeded global RNG. Stream state and derivation provenance are serializable through a versioned snapshot format. Restoring a snapshot must reproduce the same subsequent draws for the same algorithm/version.
+
+### 5.3 Algorithm selection is deliberately open
+
+The contract must identify a specific algorithm and version before implementation. A counter-based generator is a strong candidate for independent streams and parallel scheduling; however, selecting one without owner approval would prematurely constrain cross-language implementation and reproducibility. The review task is to compare candidate algorithms against:
+- published specification and stable test vectors;
+- Python/Rust/Julia availability or straightforward independent implementation;
+- stream splitting and collision properties;
+- deterministic parallel use;
+- state snapshot/restore;
+- performance and licensing.
+
+### 5.4 Acceptance tests
+
+- same descriptor and stream path produce identical sequences;
+- different named paths are independent under defined test criteria;
+- changing unrelated stream consumption does not alter another stream;
+- results do not depend on worker completion order;
+- snapshot/restore reproduces subsequent draws;
+- test vectors are language-neutral and versioned;
+- missing seed policy is explicit and recorded; no hidden entropy source.
+
+### 5.5 Owner decisions required
+
+**RNG-D1:** approve per-run RNG ownership and mandatory injection.  
+**RNG-D2:** approve deterministic named stream derivation, independent of call order.  
+**RNG-D3:** choose the concrete algorithm/version after comparative review.  
+**RNG-D4:** approve versioned RNG snapshots and language-neutral conformance vectors.  
+**RNG-D5:** decide whether a root seed is mandatory for every run or whether an explicit entropy-generated seed is permitted and recorded before execution.
+
+## 6. RUN-01 — Scheduler runtime lifecycle and operations
+
+### 6.1 Ownership model
+
+Separate three concerns:
+1. **authoritative model state** — scientific state owned by the model;
+2. **execution state** — scheduler queue, process continuation and adapter state;
+3. **operational state** — lifecycle, errors, diagnostics and runtime metadata.
+
+A scheduler adapter may own execution state but must not become the authority for unrelated model state. Runtime public APIs must not return live mutable run/backend references.
+
+### 6.2 Lifecycle
+
+Proposed states:
+
+`created → running ↔ paused → stopped`  
+`running → completed`  
+`created/running/paused → failed`
+
+Terminal states are `stopped`, `completed` and `failed`. Restart creates a new run from an explicit configuration/checkpoint; it does not silently reset an existing run. Whether a stopped run may be resumed is a policy decision; proposed default is no.
+
+### 6.3 Proposed public operations
+
+```python
+start_run(config: V3RunConfig) -> RunHandle
+pause_run(run_id: RunId) -> RunSnapshot
+resume_run(run_id: RunId) -> RunSnapshot
+stop_run(run_id: RunId) -> RunSnapshot
+advance_run(run_id: RunId, target: ModelTime) -> AdvanceResult
+inspect_run(run_id: RunId) -> RunSnapshot
+list_runs() -> tuple[RunSummary, ...]
+```
+
+Checkpoint, restore, state-edit and scheduler-switch operations remain separately contracted and must not be smuggled into these basic methods. `RunHandle`, `RunSnapshot` and `RunSummary` are immutable detached values containing IDs, lifecycle state, model time, selected scheduler ID, configuration/provenance references and structured diagnostics as appropriate. They must not expose backend objects, mutable model state, RNG internals or live references.
+
+### 6.4 Serialization and concurrency
+
+Initial contract: serialize all mutating operations per run. Concurrent read-only inspection may proceed only against an immutable published snapshot. Two concurrent mutating calls for one run must never interleave; either serialize in a documented FIFO order or reject the second with a stable busy/conflict error. Different runs may progress independently subject to adapter thread-safety declarations.
+
+The runtime must define ownership and cleanup when backend construction or initialization partially fails. Resources acquired by a failed initialization are released in reverse acquisition order; cleanup errors are retained as secondary diagnostics and must not hide the primary failure.
+
+### 6.5 Error and atomicity policy
+
+- Invalid config fails before a run is registered.
+- Duplicate/unknown run IDs and invalid lifecycle transitions return stable typed errors.
+- Backend initialization failure leaves no apparently active run and performs best-effort cleanup.
+- Advancement failure records the failure and transitions to `failed`; do not promise rollback of already executed model actions unless an adapter explicitly proves transactional advancement.
+- Inspection never mutates the run and never leaks mutable references.
+- Runtime shutdown/stop cleanup is idempotent.
+
+### 6.6 Adapter contract dependency
+
+Before RUN-01 is implemented, the common adapter contract must specify initialization, exclusive-horizon advancement, quiescence/completion, cleanup, diagnostics, model-state ownership and declared capabilities for each of the five schedulers. The runtime must not infer a capability from a scheduler's name or benchmark score.
+
+### 6.7 Acceptance tests
+
+- complete lifecycle transition matrix, including invalid transitions;
+- one run's failure/state never corrupts another run;
+- concurrent mutation serialization or deterministic conflict rejection;
+- immutable snapshots remain unchanged after later run advancement;
+- partial initialization failure and cleanup error injection;
+- invalid config creates no registered run and consumes no RNG;
+- adapter conformance for horizon and quiescence semantics;
+- no mutable backend/state reference escapes through any public query.
+
+### 6.8 Owner decisions required
+
+**RUN-D1:** approve lifecycle states and terminal-state policy.  
+**RUN-D2:** approve per-run mutation serialization and immutable detached snapshots.  
+**RUN-D3:** approve cleanup ordering and failure semantics.  
+**RUN-D4:** approve the proposed public operation set, with checkpoint/restore, state edits and switching specified separately.  
+**RUN-D5:** decide FIFO serialization versus reject-while-busy for concurrent mutating calls.
+
+## 7. Cross-cutting invariants
+
+The following invariants apply across all four contracts:
+
+1. V2 source and behaviour remain unchanged.
+2. No scientific mechanism is inferred from infrastructure or evidence records.
+3. Scheduler choice is operational; no scheduler is designated winner or silently promoted.
+4. Determinism is explicit and testable; no hidden global RNG.
+5. Validation precedes mutation and resource acquisition wherever possible.
+6. Public snapshots/configuration are detached and immutable.
+7. Every serialized artefact has a schema/version and provenance.
+8. A failure must not be represented as successful completion or silently converted to an empty result.
+9. Cross-language equivalence is defined by versioned fixtures and declared numeric tolerances, not by assuming identical library internals.
+10. Live scheduler switching remains a required capability, but pairwise support is only claimed after safe-point transfer, state/RNG equivalence and rollback tests pass.
+
+## 8. Implementation task sequence after approval
+
+| Task | Scope | Exit evidence |
+|---|---|---|
+| FND-01 | Implement ModelTime/TimeInterval and shared time validation | Unit/property tests; V3 ledger boundary tests |
+| FND-02 | Specify and implement V3 config schema/parser/report | Schema tests; V2 unchanged regression |
+| FND-03 | Select RNG algorithm and publish vectors | Decision record; independent implementation vectors |
+| FND-04 | Implement run-owned stream derivation/injection | Determinism/isolation/property tests |
+| FND-05 | Finalize common adapter contract for all five schedulers | Five-adapter conformance suite |
+| FND-06 | Implement runtime lifecycle, serialization and snapshots | Lifecycle, failure-injection and concurrency tests |
+| FND-07 | Integrate checkpoint and live-switch contracts | Separate approval and conformance matrix; not implied by FND-06 |
+
+Each task is independently testable. Do not open a PR until the scoped implementation is review-ready, relevant CI has run, and limitations/risks are documented. Do not merge without explicit owner approval.
+
+## 9. Decision record template
+
+For each decision ID, record one of:
+- **Approved** — exact proposal/version approved;
+- **Approved with amendment** — amendment text recorded;
+- **Deferred** — owner decision and dependency identified;
+- **Rejected** — rationale and replacement direction recorded.
+
+No silence, continued discussion or implementation convenience counts as approval.
+
+## 10. Current readiness
+
+This packet is **ready for owner decision**, not approved. The principal unresolved policy choices are the exclusive horizon boundary, V3 config composition with the V2 model, strict unknown-key handling, RNG algorithm/root-seed policy, and runtime concurrency behaviour. No source implementation is authorized by this document.
