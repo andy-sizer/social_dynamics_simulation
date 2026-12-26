@@ -105,6 +105,8 @@ class CheckpointEnvelope:
                 raise CheckpointError("run_history_json must be non-empty JSON text")
             try:
                 history = RunHistory.from_json(self.run_history_json)
+                if history.to_json() != self.run_history_json:
+                    raise ValueError("history JSON must be canonical")
                 last_tick = history.records[-1].tick if history.records else 0
                 if history.run_id != self.run_id:
                     raise ValueError("history run ID does not match checkpoint")
