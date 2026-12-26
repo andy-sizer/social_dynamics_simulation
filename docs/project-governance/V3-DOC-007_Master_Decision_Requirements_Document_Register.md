@@ -908,3 +908,7 @@ The scheduler-pair assessment now has an executable test module at `implementati
 ### Mesa/engine switched-trace test extension (27 December 2026)
 
 The eight-test semantic suite now includes a test-only translation between actual portable Mesa and Engine state. A single-process event-free continuation matches an uninterrupted Mesa reference at aligned tick eight after switching at tick four. The restricted path rejects non-aligned tick two, while an explicitly unsafe test path demonstrates divergence. This narrow fixture is not a production transfer profile and does not establish multi-process, callback/event lifecycle, RNG or runtime transaction equivalence. Both production directions remain NOT_ASSESSED. Python Code Quality run 52006420024 passed; Python CI run 52006420079 is pending/in progress.
+
+### Verification status correction
+
+The previous Python CI attempt `52006420079` failed one non-aligned switched-trace test because the deliberately unsafe path still encountered an activation-alignment guard. The test-only fixture has been corrected and the restricted-path rejection is tested separately. Latest code commit `646e515e5629d5dff6f64f67a4da91aacb05f723`; Python Code Quality `52006619738` and Python CI `52006619742` are pending/in progress. H0 CI `52006567420` passed; no final Python test result is claimed yet.
