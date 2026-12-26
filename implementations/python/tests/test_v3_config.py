@@ -33,7 +33,7 @@ def valid_raw_config():
             "schema_version": V3_MODEL_SCHEMA_VERSION,
             "parameters": {},
         },
-        "runtime": {"rng_seed": 1234},
+        "runtime": {"rng_seed": "1234"},
     }
 
 
@@ -83,7 +83,7 @@ def test_canonical_config_json_is_stable_and_language_neutral():
     encoded = canonical_config_json(config)
     assert encoded == (
         '{"model":{"parameters":{},"schema_version":"1"},'
-        '"runtime":{"rng_seed":1234,"rng_seed_source":"caller","scheduler_id":"fixed_step"},"schema_version":"2"}'
+        '"runtime":{"rng_seed":"1234","rng_seed_source":"caller","scheduler_id":"fixed_step"},"schema_version":"2"}'
     )
     assert json.loads(encoded)["runtime"]["scheduler_id"] == "fixed_step"
 
@@ -130,7 +130,7 @@ def test_unknown_fields_are_rejected_at_every_schema_level():
             "schema_version": "1",
             "parameters": {"population": 100},
         },
-        "runtime": {"z_runtime": 3, "rng_seed": 12},
+        "runtime": {"z_runtime": 3, "rng_seed": "12"},
     }
 
     report = validate_v3_config(raw)
@@ -183,7 +183,7 @@ def test_whole_config_validation_aggregates_independent_type_errors():
         {
             "schema_version": 1,
             "model": [],
-            "runtime": {"scheduler_id": None, "rng_seed": 12},
+            "runtime": {"scheduler_id": None, "rng_seed": "12"},
         }
     )
 
@@ -497,7 +497,7 @@ def test_v3_config_requires_caller_seed_or_explicit_entropy_policy():
     ]
 
 
-@pytest.mark.parametrize("seed", [True, -1, 1 << 128, 1.0, "42"])
+@pytest.mark.parametrize("seed", [True, -1, 1 << 128, 1.0, "+42", "042", "١"])
 def test_v3_config_rejects_invalid_root_seed_values(seed):
     raw = valid_raw_config()
     raw["runtime"]["rng_seed"] = seed
