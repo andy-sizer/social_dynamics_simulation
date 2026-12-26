@@ -54,8 +54,8 @@ class SchedulerBackend(Protocol):
     def initialize(self, simulation_state: object) -> None:
         """Attach the backend to the authoritative state for one run."""
 
-    def advance_to(self, horizon: int | float) -> None:
-        """Advance execution to the requested model-time horizon."""
+    def advance_to(self, horizon: int) -> None:
+        """Advance to an exclusive, non-negative integer-tick horizon."""
 
 
 SchedulerFactory = Callable[[RunConfig], SchedulerBackend]
