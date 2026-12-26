@@ -535,3 +535,19 @@ Implemented so far:
 Current limitation: **none of the five production scheduler adapters has been enabled for checkpoint export/import yet**; their registrations still advertise both capabilities as false. This is intentional and prevents unsupported checkpoints being offered. Scheduler-specific queue/process continuation codecs and full all-scheduler split-run equivalence remain subsequent implementation work. Producer cursors and external-input cursors currently have empty payloads because those integrations are not yet attached to the runtime.
 
 CI on the branch has exposed test-fixture issues which are being corrected. The latest observed Python Code Quality run passed Ruff lint and formatting; Python CI is still running on the then-current head. This is not yet a review-ready implementation PR.
+
+
+### Fixed-step scheduler checkpoint support — 26 December 2026
+
+The fixed-step scheduler is now the first production prototype with an explicit checkpoint protocol:
+- `FixedStepABM` exports/restores its tick, started state, registration order and process identities.
+- Every registered process must provide a stable `checkpoint_process_id`, `checkpoint_state_schema_version`, `export_checkpoint_state()` and `restore_checkpoint_state(payload)`. Missing process codecs fail closed as unsupported.
+- The fixed-step backend rebuilds process objects from the restored model state using its process provider, then imports scheduler/process continuation state without stepping or invoking model callbacks. The provider must be a pure reconstruction factory; runtime checks that it does not consume RNG state.
+- A split-run equivalence test compares uninterrupted execution with checkpoint/restore/continue and reaches the same model count and tick.
+
+Verification on implementation commit `cc387561c26b67298d732b79d005bdd6c8544c55`:
+- Python CI: **864 passed in 33.56s**, compileall passed, and the configured coverage gate reported 100.00% line and branch coverage for its configured targets (not a claim of 100% coverage for checkpoint modules).
+- Python Code Quality/Ruff passed.
+- V3 Fixed-Step ABM Prototype CI passed (lint, formatting, tests and compile).
+
+The other four production schedulers (MASON event, Mesa hybrid, engine hybrid and SimPy process DES) remain checkpoint-disabled pending their own explicit event/process continuation codecs. Producer cursors and external-input cursors remain empty until those integrations are attached.
