@@ -339,3 +339,10 @@ The scientific parameter catalogue is intentionally empty pending the approved s
 ### CFG-T01 verification status
 
 CFG-T01 is now fully verified: final-source Python CI passed with 708 tests, 100% line and branch coverage for the configured V2 coverage targets, and compileall passed; Python Code Quality passed. Detailed evidence and commit references are in the CFG/VAL decision packet.
+
+
+## CFG-T02 / VAL-T01 progress — 26 December 2026
+
+Implemented on the review branch: strict V3 raw-configuration parsing, immutable aggregate validation report, structured parse exception, schema-version checks, deterministic unknown-field reporting and documented omission defaults. The focused test suite has been expanded. The scientific model parameter catalogue remains intentionally empty pending scientific approval.
+
+**Verification:** Python Code Quality has passed for the parser source commit; final Python CI and the subsequent test-file formatting/verification runs are still pending. Do not mark CFG-T02 / VAL-T01 closed until both workflows pass on the final source/test commit. No PR or merge.
