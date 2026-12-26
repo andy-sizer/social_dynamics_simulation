@@ -734,3 +734,20 @@ The new tests cover deterministic order and trace continuation, recurring events
 CI configuration now includes the new portable scheduler and callback-registry files in the MASON-specific workflow and the Python Ruff allow-list. This is an implementation foundation, not yet adapter-level checkpoint capability: `MasonEventSchedulerBackend` and its registry still advertise export/import as unsupported. The adapter integration and runtime exact-continuation tests remain outstanding, and no capability flag is to be enabled until those pass.
 
 The implementation commit is `36cbe1f6985ef4d178dba8382f46c9f7753ea5c0`. CI has not yet been verified on this new head. No PR has been opened and no merge has occurred.
+
+
+### Portable MASON event-queue foundation — verification and corrections (27 December 2026)
+
+The first MASON portable-queue test run exposed an incorrect assertion in the test itself: it compared the restored suffix with the uninterrupted run's entire trace, including the event already executed before the checkpoint. The test now captures the pre-checkpoint prefix and verifies that the uninterrupted trace equals that prefix plus the restored continuation suffix. This is the correct exact-continuation comparison.
+
+The initial implementation checks also exposed one unused import and Ruff formatting differences. These were corrected. The earlier failed runs are retained as validation history; they are not treated as successful checks.
+
+Verification on implementation commit `241d383e7c3c4ad61b71edbda48aa45082bf8cc0`:
+- Python Code Quality / Ruff run `51984976951`: success; V3 lint and changed-file formatting passed.
+- V3 MASON event scheduler workflow run `51984976930`: success; lint, formatting, focused event/callback/portable-queue tests, and compilation passed.
+- Python CI run `51984910711` on immediately preceding functional commit `2acae615b2427ac385d661890a6170478ddeabea`: success; all tests and source/test compilation passed. That commit contained the same functional test correction; the subsequent `241d383` change only applied Ruff's requested line wrapping to two test calls.
+- Python CI run `51984976956` for exact head `241d383` was still in progress when this entry was written. Its final-head result is therefore not claimed.
+
+The portable MASON scheduler remains a standalone scheduler-level implementation. The runtime adapter has not yet been integrated with it, and the MASON registration continues to declare checkpoint export/import unsupported. No scheduler capability has been enabled. The next integration step must address run-scoped callback-factory binding so restored callbacks act on the correct run's model state; exact runtime-level continuation tests must pass before capability flags can change.
+
+All five scheduler prototypes remain supported alternatives; no default, ranking, or live-switching decision has changed. No PR has been opened and no merge has occurred.
