@@ -658,7 +658,4 @@ def test_os_entropy_checkpoint_restores_generated_seed_and_stream_position():
 
     restored_rng = restored_runtime._record(restored.run_id).context.rng
     assert restored_rng.descriptor.seed_origin == "os_entropy"
-    assert (
-        restored_rng.stream("resources", 5).next_uint64()
-        == expected
-    )
+    assert restored_rng.stream("resources", 5).next_uint64() == expected
