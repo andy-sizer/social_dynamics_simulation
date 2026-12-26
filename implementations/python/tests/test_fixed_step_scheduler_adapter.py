@@ -163,7 +163,6 @@ def test_registration_advertises_backend_checkpoint_protocol_support():
     assert registration.supports_state_import is True
 
 
-
 def test_fixed_step_runtime_checkpoint_restore_matches_uninterrupted_execution():
     original_state = CounterState()
     original_registry = build_default_scheduler_registry(provider)
@@ -173,9 +172,7 @@ def test_fixed_step_runtime_checkpoint_restore_matches_uninterrupted_execution()
     )
     original_runtime.start_run(created.run_id)
     original_runtime.advance_run(created.run_id, 2)
-    checkpoint = original_runtime.create_checkpoint(
-        created.run_id, CounterStateCodec()
-    )
+    checkpoint = original_runtime.create_checkpoint(created.run_id, CounterStateCodec())
 
     original_runtime.advance_run(created.run_id, 5)
     uninterrupted_count = original_state.count
@@ -200,7 +197,6 @@ def test_fixed_step_runtime_checkpoint_restore_matches_uninterrupted_execution()
     assert restored_runtime.inspect_run(restored.run_id).tick == 5
 
 
-
 def test_fixed_step_checkpoint_is_disabled_for_process_without_state_codec():
     class OrdinaryProcess:
         name = "ordinary"
@@ -210,9 +206,7 @@ def test_fixed_step_checkpoint_is_disabled_for_process_without_state_codec():
             return None
 
     state = CounterState()
-    registry = build_default_scheduler_registry(
-        lambda context: [OrdinaryProcess()]
-    )
+    registry = build_default_scheduler_registry(lambda context: [OrdinaryProcess()])
     runtime = SchedulerRuntime(registry)
     created = runtime.create_run(RunConfig(rng_seed=12), initial_state=state)
     runtime.start_run(created.run_id)
