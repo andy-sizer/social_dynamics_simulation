@@ -18,7 +18,8 @@ class CounterState:
     values: list[int | float]
 
 
-def provider(state: CounterState, scheduler: EventScheduler) -> None:
+def provider(run_context, scheduler: EventScheduler) -> None:
+    state = getattr(run_context, "simulation_state", run_context)
     scheduler.schedule_at(1, lambda handle, time: state.values.append(time))
     scheduler.schedule_at(3, lambda handle, time: state.values.append(time))
 
