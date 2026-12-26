@@ -554,15 +554,26 @@ class SchedulerRuntime:
             if canonical_manifest != checkpoint.run_manifest:
                 raise ValueError("run manifest is not canonical JSON")
             required_manifest = {
-                "schema_version", "run_id", "scheduler_id", "config_version",
-                "config_fingerprint", "source_config_fingerprint", "rng",
+                "schema_version",
+                "run_id",
+                "scheduler_id",
+                "config_version",
+                "config_fingerprint",
+                "source_config_fingerprint",
+                "rng",
             }
-            if not isinstance(manifest_raw, dict) or set(manifest_raw) != required_manifest:
+            if (
+                not isinstance(manifest_raw, dict)
+                or set(manifest_raw) != required_manifest
+            ):
                 raise ValueError("run manifest fields are invalid")
             rng_raw = manifest_raw["rng"]
             if not isinstance(rng_raw, dict) or set(rng_raw) != {
-                "algorithm_id", "algorithm_version", "root_seed",
-                "derivation_schema_version", "seed_origin",
+                "algorithm_id",
+                "algorithm_version",
+                "root_seed",
+                "derivation_schema_version",
+                "seed_origin",
             }:
                 raise ValueError("run manifest RNG descriptor is invalid")
             rng = RunRandomStreams.from_snapshot_json(checkpoint.rng_snapshot)
@@ -576,12 +587,9 @@ class SchedulerRuntime:
             }
             if rng_raw != expected_rng:
                 raise ValueError("checkpoint RNG snapshot and manifest disagree")
-            if (
-                descriptor.seed_origin != resolved_config.rng_seed_source
-                or (
-                    resolved_config.rng_seed_source == "caller"
-                    and descriptor.root_seed != resolved_config.rng_seed
-                )
+            if descriptor.seed_origin != resolved_config.rng_seed_source or (
+                resolved_config.rng_seed_source == "caller"
+                and descriptor.root_seed != resolved_config.rng_seed
             ):
                 raise ValueError("checkpoint RNG seed provenance does not match config")
             if (
@@ -618,7 +626,9 @@ class SchedulerRuntime:
                 raise ValueError("scheduler registry resolved a different scheduler")
             importer = getattr(importer_backend, "import_state", None)
             if not callable(importer):
-                raise TypeError("scheduler advertises state import but has no import_state()")
+                raise TypeError(
+                    "scheduler advertises state import but has no import_state()"
+                )
             context = RunContext(model_state, rng)
             importer_backend.initialize(context)
             importer(checkpoint.scheduler_state)
