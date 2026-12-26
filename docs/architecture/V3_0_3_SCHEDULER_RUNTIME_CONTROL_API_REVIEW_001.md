@@ -201,3 +201,7 @@ No production transfer profile is registered. Scheduler-specific event-handle ty
 ### Affiliation evidence recorder integration
 
 `AffiliationExperiment` now accepts/binds a `RunHistoryRecorder` and records encounter opportunities and association observations as observation records before mutating its local ledgers. The RunContext binding integration test now includes this producer. Dedicated AffiliationExperiment CI `52010303597` passed 30 tests with 100.00% line/branch coverage and compilation; overall Python CI for the integration changes remained in progress at this update.
+
+### Final verification — affiliation evidence recorder integration
+
+Python CI `52010303565` passed **1,027 tests**, compilation and 100.00% line/branch coverage. Python Code Quality `52010303551` passed Ruff. Dedicated AffiliationExperiment CI `52010303597` passed 30 tests with 100.00% line/branch coverage and compilation. The RunContext binding test now includes GroupRegistry, SocialInteractionEvidence and AffiliationExperiment; all five dynamic V3 producer ledgers have recorder support.
