@@ -300,3 +300,42 @@ def test_active_runs_excludes_terminal_runs():
     snap = runtime.create_run()
     runtime.stop_run(snap.run_id)
     assert runtime.active_runs() == ()
+
+
+def test_failure_summary_preserves_primary_and_secondary_cleanup_errors():
+    backend = FakeBackend(fail=True, close_fail=True)
+    runtime = make_runtime(registration(factory=lambda config: backend))
+    snap = runtime.create_run()
+    runtime.start_run(snap.run_id)
+    with pytest.raises(RuntimeLifecycleError):
+        runtime.advance_run(snap.run_id, 1)
+    summary = runtime.inspect_run(snap.run_id).failure_summary
+    assert "advance exploded" in summary
+    assert "close exploded" in summary
+
+
+def test_independent_run_can_advance_while_another_run_is_busy():
+    entered, release = Event(), Event()
+    backends = [FakeBackend(block=(entered, release)), FakeBackend()]
+    index = 0
+
+    def factory(config):
+        nonlocal index
+        backend = backends[index]
+        index += 1
+        return backend
+
+    runtime = make_runtime(registration(factory=factory))
+    first = runtime.create_run()
+    second = runtime.create_run()
+    runtime.start_run(first.run_id)
+    runtime.start_run(second.run_id)
+    thread = Thread(target=lambda: runtime.advance_run(first.run_id, 3))
+    thread.start()
+    assert entered.wait(2)
+    result = runtime.advance_run(second.run_id, 2)
+    assert result.resulting_tick == 2
+    release.set()
+    thread.join(3)
+    assert not thread.is_alive()
+    assert runtime.inspect_run(first.run_id).tick == 3
