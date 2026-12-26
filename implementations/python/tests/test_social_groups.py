@@ -326,3 +326,12 @@ def test_recording_group_registry_requires_tick_for_individual_additions():
     assert len(events) == 1
     assert events[0].payload["event_type"] == "INDIVIDUAL_ADDED"
     assert events[0].payload["data"]["individual_id"] == "i1"
+
+
+def test_group_registry_rejects_invalid_history_recorder():
+    with pytest.raises(TypeError, match="history_recorder"):
+        GroupRegistry(object())
+
+    registry = GroupRegistry()
+    with pytest.raises(TypeError, match="recorder"):
+        registry.bind_history_recorder(object())
