@@ -406,7 +406,9 @@ class SchedulerRuntime:
                 try:
                     record.backend.close()
                 except Exception as cleanup_exc:
-                    record.failure_summary += f"; cleanup: {type(cleanup_exc).__name__}: {cleanup_exc}"
+                    record.failure_summary += (
+                        f"; cleanup: {type(cleanup_exc).__name__}: {cleanup_exc}"
+                    )
                 self._publish(record)
                 raise RuntimeLifecycleError(
                     RuntimeErrorCode.ADVANCEMENT_FAILED, record.failure_summary
