@@ -57,7 +57,7 @@ def mesa_to_engine_state(source_state):
         "schema_version": PortableEngineHybrid.STATE_SCHEMA_VERSION,
         "now": now,
         "integration_step": step_size,
-        "next_integration_time": now + step_size,
+        "next_integration_time": (now // step_size + 1) * step_size,
         "started": source_state["started"],
         "next_event_id": source_state["next_event_id"],
         "next_sequence": source_state["next_sequence"],
