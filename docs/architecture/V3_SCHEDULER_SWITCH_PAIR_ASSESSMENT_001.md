@@ -195,3 +195,13 @@ Verification: Python CI `52009462946` passed **1,023 tests**, compilation, and 1
 ## Open owner decisions required for production pair enablement
 
 The restricted translators expose two missing cross-adapter contracts. Owner Decision Packet `V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md` requests D13 (portable event references/callback handle semantics) and D14 (shared scheduler-neutral recurring-process/context protocol). Both are pending. The event-only MASON/Mesa tests intentionally ignore native handles, and the fixed-step/Mesa tests use a dual-context fixture; neither proves the production contracts. Do not register a production transfer profile or change any compatibility-matrix status until these decisions are resolved and the corresponding runtime/trace evidence passes.
+
+## Additional candidate review — fixed-step ↔ MASON recurring events
+
+A source-contract comparison identifies a possible restricted mapping between fixed-step recurring processes and MASON recurring events:
+
+- Fixed-step invokes each process at every integer tick, ordered by stage then registration order.
+- MASON supports fixed-rate recurring events, with recurring time advanced from the prior scheduled time, and queue ordering by time, priority then insertion sequence.
+- A candidate mapping would require MASON events to have interval exactly 1, start at the next fixed tick, priority equal to process stage, and insertion sequence matching stage/registration order. The reverse direction would require no MASON one-off events and no event cancellation/rescheduling history.
+
+This is only a candidate, not a proven mapping. Process callbacks would need the shared scheduler-neutral recurring-process contract proposed in D14; process-owned state and step index would need an authoritative portable representation; callback/event references and cancellation semantics would need the portable reference contract proposed in D13. No translator or semantic test was added for this pair, and neither directed matrix entry changes from NOT_ASSESSED. The D13/D14 owner decisions therefore gate this candidate as well.
