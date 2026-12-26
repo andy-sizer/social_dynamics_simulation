@@ -19,9 +19,12 @@ class SimPyProcessSchedulerBackend:
             raise TypeError("process_provider must be callable")
         self._process_provider = process_provider
         self._environment: Environment | None = None
+        self._closed = False
 
     def initialize(self, simulation_state: object) -> None:
         """Create a fresh process environment and populate this run."""
+        if self._closed:
+            raise RuntimeError("backend is closed")
         if self._environment is not None:
             raise RuntimeError("backend is already initialized")
         environment = Environment()
@@ -62,6 +65,7 @@ class SimPyProcessSchedulerBackend:
         environment = self._environment
         environment.close()
         self._environment = None
+        self._closed = True
 
     @property
     def current_time(self) -> int:
