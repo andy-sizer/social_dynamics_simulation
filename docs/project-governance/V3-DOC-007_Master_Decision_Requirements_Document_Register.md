@@ -916,3 +916,7 @@ The previous Python CI attempt `52006420079` failed one non-aligned switched-tra
 ### Final verification — switched scheduler semantic test addition
 
 Python CI run `52006619742` passed: **991 tests**, compilation passed, and line/branch coverage both reported 100.00%. Python Code Quality run `52006619738` passed Ruff. The eight Mesa/Engine semantic tests are included. H0 run `52006730227` passed lint and H0 API/property tests; scale benchmark was still in progress at this update. No production pair was enabled; both Mesa/Engine directions remain NOT_ASSESSED.
+
+### Fixed-step/Mesa candidate pair assessment (27 December 2026)
+
+The fixed-step and Mesa hybrid scheduler contracts share point activations, integer ticks and stage/registration ordering. A test-only bidirectional translator and six tests were added for a unit-step, event-free two-process fixture; uninterrupted and switched traces match in both directions. Mesa→fixed refuses non-unit steps, pending events and prior event scheduling including cancelled events. No production transfer profile was registered and no matrix status changed because future event creation and full runtime/RNG/history equivalence remain unproven. Both production directions remain NOT_ASSESSED; CI pending.
