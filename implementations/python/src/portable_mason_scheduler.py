@@ -7,7 +7,7 @@ The native heap is reconstructed from validated logical event records.
 from __future__ import annotations
 
 import heapq
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from callback_registry import CallbackBinding, CallbackRegistry
@@ -25,6 +25,29 @@ class PortableMasonEventScheduler(EventScheduler):
         super().__init__()
         self._callback_registry = callback_registry
         self._portable_bindings: dict[int, CallbackBinding] = {}
+
+    def schedule_at(
+        self,
+        time: int,
+        callback: Callable[[EventHandle, int], None],
+        *,
+        priority: int = 0,
+    ) -> EventHandle:
+        raise TypeError(
+            "portable MASON scheduling requires schedule_registered_at()"
+        )
+
+    def schedule_every(
+        self,
+        interval: int,
+        callback: Callable[[EventHandle, int], None],
+        *,
+        start_time: int | None = None,
+        priority: int = 0,
+    ) -> EventHandle:
+        raise TypeError(
+            "portable MASON scheduling requires schedule_registered_every()"
+        )
 
     def schedule_registered_at(
         self,

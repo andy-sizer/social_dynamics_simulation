@@ -43,9 +43,8 @@ def test_export_restore_preserves_order_and_exact_pending_event_trace():
 def test_export_rejects_unregistered_callable():
     registry = build_registry([])
     scheduler = PortableMasonEventScheduler(registry)
-    scheduler.schedule_at(2, lambda handle, tick: None)
-    with pytest.raises(RuntimeError, match="non-portable callback"):
-        scheduler.export_state()
+    with pytest.raises(TypeError, match="schedule_registered_at"):
+        scheduler.schedule_at(2, lambda handle, tick: None)
 
 
 def test_restore_rejects_duplicate_ids_and_sequences_before_returning_scheduler():
