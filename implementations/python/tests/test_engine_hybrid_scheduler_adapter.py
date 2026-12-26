@@ -45,9 +45,11 @@ def test_runtime_selects_engine_hybrid_and_runs_provider_registered_work():
     runtime = SchedulerRuntime(registry)
     run = runtime.create_run(initial_state=state)
     runtime.start_run(run.run_id)
-    runtime.advance_run(run.run_id, 1)
+    first_result = runtime.advance_run(run.run_id, 1)
+    assert first_result.scheduler_actions_executed == 1
     assert trace == []
-    runtime.advance_run(run.run_id, 2)
+    second_result = runtime.advance_run(run.run_id, 2)
+    assert second_result.scheduler_actions_executed == 2
 
     assert run.scheduler_id == "engine_hybrid"
     assert intervals == [(0, 1), (1, 2)]
