@@ -21,6 +21,7 @@ from scheduler_runtime import (
     SchedulerRegistry,
     SchedulerRuntime,
 )
+from social_affiliation_experiments import AffiliationExperiment
 from social_groups import GroupRegistry
 from social_interaction_evidence import SocialInteractionEvidence
 
@@ -670,14 +671,19 @@ def test_run_context_binds_model_event_and_observation_producers():
     context = RunContext({}, object(), RunHistoryRecorder(history))
     groups = GroupRegistry()
     interactions = SocialInteractionEvidence()
+    affiliations = AffiliationExperiment()
 
-    context.bind_history_to(groups, interactions)
+    context.bind_history_to(groups, interactions, affiliations)
     groups.create_group("g1", 1)
     interactions.record_window("a", "b", 1, complete=True)
+    affiliations.record_opportunity("a", "b", 1)
+    affiliations.record_association("a", "b", 1, associated=True)
 
     assert [item.kind for item in history.records] == [
         "segment_started",
         "model_event",
+        "observation",
+        "observation",
         "observation",
     ]
 
