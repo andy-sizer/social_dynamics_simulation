@@ -27,6 +27,14 @@ This is a contract proposal only. It does not authorize source changes, alter V2
 
 A contract may be approved independently only where its dependencies are explicitly accepted. Implementation should follow this order; no implementation should infer a missing policy from current prototype behaviour.
 
+## Decision record — 26 December 2026
+
+- **TIME-D3 — APPROVED:** exclusive-horizon advancement. Advancing to target tick `T` processes scheduled work strictly earlier than `T`; work scheduled exactly at `T` remains pending for the next advancement. This approval applies to the proposed shared V3 scheduler contract and its conformance tests.
+- **TIME-D1 — Pending:** integer tick as the initial V3 public time domain.
+- **TIME-D2 — Pending:** half-open intervals and point-event boundary rule.
+- **TIME-D4 — Pending:** public value classes versus validated integer tick parameters.
+- All CFG/VAL, RNG and RUN decisions remain pending. No source implementation is authorised by this single decision.
+
 ## 3. TIME-01 — Canonical V3 time contract
 
 ### 3.1 Proposed public domain
