@@ -84,6 +84,7 @@ class Environment:
         self._sequence = 0
         self._running = False
         self._failed = False
+        self._closed = False
 
     @property
     def now(self) -> Time:
@@ -92,6 +93,50 @@ class Environment:
     @property
     def failed(self) -> bool:
         return self._failed
+
+
+    @property
+    def active_process_count(self) -> int:
+        """Number of processes whose generator has not terminated."""
+        return sum(process.alive for process in self._processes.values())
+
+    @property
+    def pending_event_count(self) -> int:
+        """Number of queued resumptions."""
+        return len(self._queue)
+
+    @property
+    def is_quiescent(self) -> bool:
+        """Whether live processes remain but none is currently runnable."""
+        return not self._queue and self.active_process_count > 0
+
+    @property
+    def is_complete(self) -> bool:
+        """Whether every process registered in this environment has terminated."""
+        return bool(self._processes) and self.active_process_count == 0
+
+    def close(self) -> None:
+        """Close all live generator continuations; safe to call repeatedly."""
+        if self._closed:
+            return
+        if self._running:
+            raise RuntimeError("cannot close an environment while it is running")
+        self._closed = True
+        self._queue.clear()
+        first_error = None
+        for process in self._processes.values():
+            if not process.alive:
+                continue
+            try:
+                process._generator.close()
+                process._alive = False
+            except Exception as exc:
+                if first_error is None:
+                    first_error = exc
+        if first_error is not None:
+            raise RuntimeError(
+                "one or more process generators failed to close"
+            ) from first_error
 
     def timeout(self, delay: Time) -> Timeout:
         self._validate_time(delay, "timeout delay")
@@ -105,6 +150,8 @@ class Environment:
         return event
 
     def process(self, generator: Generator[Any, Any, Any]) -> Process:
+        if self._closed:
+            raise RuntimeError("environment is closed")
         if not isinstance(generator, Generator):
             raise ValueError("process requires a generator")
         process = Process(self, self._next_process_id, generator)
@@ -122,6 +169,8 @@ class Environment:
         return self._run(horizon, inclusive=False)
 
     def _run(self, until: Time | None, *, inclusive: bool) -> int:
+        if self._closed:
+            raise RuntimeError("environment is closed")
         if until is not None:
             self._validate_time(until, "run horizon")
             if until < self._now:
