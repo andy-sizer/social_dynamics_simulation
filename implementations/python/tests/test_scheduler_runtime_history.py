@@ -319,7 +319,14 @@ class TransferBackend:
 
 
 def make_transfer_runtime(
-    target_mutates_model=False, source_close_fails=False, target_factory_fails=False
+    target_mutates_model=False,
+    source_close_fails=False,
+    target_factory_fails=False,
+    history_store=None,
+    target_init_fails=False,
+    target_import_fails=False,
+    target_consumes_rng=False,
+    target_records_history=False,
 ):
     source_instances = []
     target_instances = []
