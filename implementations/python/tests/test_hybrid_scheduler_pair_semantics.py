@@ -87,8 +87,8 @@ def test_event_inside_integration_interval_observes_different_process_state():
 def test_event_at_integration_boundary_has_different_process_visibility():
     mesa = HybridABM(step_size=4)
     engine = EngineHybrid(integration_step=4)
-    mesa_process = DualProtocolProcess()
-    engine_process = DualProtocolProcess()
+    mesa_process = DualProtocolProcess(stage=-10)
+    engine_process = DualProtocolProcess(stage=-10)
     mesa_observations = []
     engine_observations = []
     mesa.register(mesa_process)
