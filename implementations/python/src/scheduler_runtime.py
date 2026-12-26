@@ -15,7 +15,8 @@ from types import MappingProxyType
 from typing import Protocol, runtime_checkable
 from uuid import uuid4
 
-from run_rng import RNGDescriptor, RunRandomStreams
+from run_rng import RNGDescriptor, RNGSnapshot, RunRandomStreams
+from checkpointing import CheckpointEnvelope, new_checkpoint_id
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,6 +133,9 @@ class RuntimeErrorCode:
     ADVANCEMENT_FAILED = "ADVANCEMENT_FAILED"
     CLEANUP_FAILED = "CLEANUP_FAILED"
     ADAPTER_CONTRACT = "ADAPTER_CONTRACT"
+    CHECKPOINT_UNSUPPORTED = "CHECKPOINT_UNSUPPORTED"
+    CHECKPOINT_INVALID = "CHECKPOINT_INVALID"
+    CHECKPOINT_INCOMPATIBLE = "CHECKPOINT_INCOMPATIBLE"
 
 
 class RuntimeLifecycleError(RuntimeError):
@@ -205,6 +209,20 @@ class AdvanceResult:
     scheduler_actions_executed: int
     outcome: str
     diagnostics: tuple[str, ...] = ()
+
+
+
+
+@runtime_checkable
+class ModelCheckpointCodec(Protocol):
+    """Explicit model-owned codec for detached checkpoint state."""
+
+    model_id: str
+    model_version: str
+    state_schema_version: str
+
+    def encode_state(self, simulation_state: object) -> object: ...
+    def decode_state(self, payload: object) -> object: ...
 
 
 @dataclass(slots=True)
@@ -412,6 +430,252 @@ class SchedulerRuntime:
     def run_manifest(self, run_id: str) -> RunManifest:
         """Return immutable run provenance captured before scheduler execution."""
         return self._record(run_id).manifest
+
+    def create_checkpoint(
+        self,
+        run_id: str,
+        model_codec: ModelCheckpointCodec,
+        *,
+        store: object | None = None,
+    ) -> CheckpointEnvelope:
+        """Capture a detached checkpoint at an idle, completed runtime boundary.
+
+        A backend must explicitly implement export_checkpoint_state and expose
+        checkpoint_implementation_version and checkpoint_state_schema_version.
+        The model codec owns the domain-state representation.
+        """
+        if not isinstance(model_codec, ModelCheckpointCodec):
+            raise TypeError("model_codec must implement the model checkpoint codec")
+        record = self._record(run_id)
+        self._begin_mutation(record)
+        try:
+            self._require_state(record, {"created", "running", "paused"}, "checkpoint")
+            backend = record.backend
+            if backend is None:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.CHECKPOINT_UNSUPPORTED,
+                    "run has no live scheduler backend to checkpoint",
+                )
+            registration = next(
+                (item for item in self.registry.available_schedulers()
+                 if item.scheduler_id == record.scheduler_id),
+                None,
+            )
+            if registration is None or not (
+                registration.supports_state_export and registration.supports_state_import
+            ):
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.CHECKPOINT_UNSUPPORTED,
+                    f"scheduler {record.scheduler_id!r} does not advertise checkpoint export/import",
+                )
+            export_state = getattr(backend, "export_checkpoint_state", None)
+            implementation_version = getattr(backend, "checkpoint_implementation_version", None)
+            state_schema_version = getattr(backend, "checkpoint_state_schema_version", None)
+            if not callable(export_state) or not all(
+                isinstance(value, str) and value
+                for value in (implementation_version, state_schema_version)
+            ):
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.CHECKPOINT_UNSUPPORTED,
+                    "scheduler backend does not implement the explicit checkpoint-state protocol",
+                )
+            before_rng = record.context.rng.snapshot()
+            model_state = model_codec.encode_state(record.context.simulation_state)
+            scheduler_state = export_state()
+            after_rng = record.context.rng.snapshot()
+            if before_rng != after_rng:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.CHECKPOINT_INVALID,
+                    "checkpoint export consumed or changed run RNG state",
+                )
+            if not isinstance(scheduler_state, Mapping):
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.CHECKPOINT_INVALID,
+                    "scheduler checkpoint state must be a JSON object",
+                )
+            tick = backend.current_time
+            if type(tick) is not int or tick < 0:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.CHECKPOINT_INVALID,
+                    "scheduler current_time must be a non-negative integer",
+                )
+            payload = {
+                "schema_version": "sds-v3-checkpoint-v1",
+                "checkpoint_id": new_checkpoint_id(),
+                "run_id": record.run_id,
+                "revision": record.revision,
+                "tick": tick,
+                "scheduler": {
+                    "id": record.scheduler_id,
+                    "implementation_version": implementation_version,
+                    "state_schema_version": state_schema_version,
+                    "state": dict(scheduler_state),
+                },
+                "model": {
+                    "id": model_codec.model_id,
+                    "version": model_codec.model_version,
+                    "state_schema_version": model_codec.state_schema_version,
+                    "state": model_state,
+                },
+                "config": {
+                    "scheduler_id": record.scheduler_id,
+                    "options": dict(record.config.options),
+                    "rng_seed": (
+                        str(record.config.rng_seed)
+                        if record.config.rng_seed is not None else None
+                    ),
+                    "rng_seed_source": record.config.rng_seed_source,
+                    "source_config_fingerprint": record.config.source_config_fingerprint,
+                },
+                "manifest": json.loads(record.manifest.to_json()),
+                "rng_snapshot": json.loads(record.context.rng.to_snapshot_json()),
+                "producer_cursors": {},
+                "external_inputs": {},
+            }
+            try:
+                envelope = CheckpointEnvelope.create(payload)
+            except (TypeError, ValueError) as exc:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.CHECKPOINT_INVALID,
+                    f"checkpoint payload validation failed: {exc}",
+                ) from exc
+            if store is not None:
+                writer = getattr(store, "write_atomic", None)
+                if not callable(writer):
+                    raise TypeError("store must implement write_atomic(checkpoint_id, bytes)")
+                writer(envelope.checkpoint_id, envelope.to_bytes())
+            return envelope
+        finally:
+            record.mutation_lock.release()
+
+    def restore_checkpoint(
+        self,
+        checkpoint: CheckpointEnvelope,
+        model_codec: ModelCheckpointCodec,
+    ) -> RunSnapshot:
+        """Restore into a new runtime instance without initialising or advancing it.
+
+        The backend must implement restore_checkpoint_state(context, payload).
+        The restored run is published paused and retains its logical run ID.
+        """
+        if not isinstance(checkpoint, CheckpointEnvelope):
+            raise TypeError("checkpoint must be a CheckpointEnvelope")
+        if not isinstance(model_codec, ModelCheckpointCodec):
+            raise TypeError("model_codec must implement the model checkpoint codec")
+        payload = checkpoint.payload
+        model = payload["model"]
+        scheduler = payload["scheduler"]
+        config_payload = payload["config"]
+        manifest_payload = payload["manifest"]
+        rng_payload = payload["rng_snapshot"]
+        if (
+            model["id"] != model_codec.model_id
+            or model["version"] != model_codec.model_version
+            or model["state_schema_version"] != model_codec.state_schema_version
+        ):
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.CHECKPOINT_INCOMPATIBLE,
+                "checkpoint model identity or state schema does not match the supplied codec",
+            )
+        if not isinstance(rng_payload, dict):
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.CHECKPOINT_INVALID, "RNG snapshot payload is invalid"
+            )
+        try:
+            rng_snapshot = RNGSnapshot.from_json(
+                json.dumps(rng_payload, sort_keys=True, separators=(",", ":"))
+            )
+            rng = RunRandomStreams(rng_snapshot.descriptor.root_seed)
+            rng._descriptor = rng_snapshot.descriptor
+            rng.restore(rng_snapshot)
+            root_seed = rng_snapshot.descriptor.root_seed
+            seed_source = rng_snapshot.descriptor.seed_origin
+            config = RunConfig(
+                scheduler_id=scheduler["id"],
+                options=config_payload["options"],
+                rng_seed=root_seed if seed_source == "caller" else None,
+                rng_seed_source=seed_source,
+                source_config_fingerprint=config_payload["source_config_fingerprint"],
+            )
+            model_state = model_codec.decode_state(model["state"])
+        except Exception as exc:
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.CHECKPOINT_INVALID,
+                f"checkpoint preflight or model reconstruction failed: {exc}",
+            ) from exc
+        scheduler_id, backend = self.registry.create_backend(config)
+        if scheduler_id != scheduler["id"]:
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.CHECKPOINT_INCOMPATIBLE,
+                "checkpoint scheduler identity does not match the selected backend",
+            )
+        registration = next(
+            (item for item in self.registry.available_schedulers()
+             if item.scheduler_id == scheduler_id),
+            None,
+        )
+        restore_state = getattr(backend, "restore_checkpoint_state", None)
+        implementation_version = getattr(backend, "checkpoint_implementation_version", None)
+        state_schema_version = getattr(backend, "checkpoint_state_schema_version", None)
+        if registration is None or not (
+            registration.supports_state_export and registration.supports_state_import
+        ) or not callable(restore_state):
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.CHECKPOINT_UNSUPPORTED,
+                f"scheduler {scheduler_id!r} does not support checkpoint restoration",
+            )
+        if (
+            implementation_version != scheduler["implementation_version"]
+            or state_schema_version != scheduler["state_schema_version"]
+        ):
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.CHECKPOINT_INCOMPATIBLE,
+                "scheduler implementation or state schema version mismatch",
+            )
+        context = RunContext(model_state, rng)
+        rng_before = rng.snapshot()
+        try:
+            restore_state(context, scheduler["state"])
+            if rng.snapshot() != rng_before:
+                raise RuntimeError("scheduler restoration consumed or changed RNG state")
+            if backend.current_time != payload["tick"]:
+                raise RuntimeError("restored scheduler time does not match checkpoint tick")
+            if backend.failed:
+                raise RuntimeError("restored scheduler reports failed state")
+            manifest_rng = rng_snapshot.descriptor
+            manifest = RunManifest(
+                manifest_payload["schema_version"],
+                manifest_payload["run_id"],
+                manifest_payload["scheduler_id"],
+                manifest_payload["config_version"],
+                manifest_payload["config_fingerprint"],
+                manifest_payload["source_config_fingerprint"],
+                manifest_rng,
+            )
+            run_id = payload["run_id"]
+            with self._lock:
+                if run_id in self._runs:
+                    raise RuntimeLifecycleError(
+                        RuntimeErrorCode.CHECKPOINT_INVALID,
+                        f"logical run ID already exists in this runtime: {run_id}",
+                    )
+                record = _RunRecord(
+                    run_id, config, scheduler_id, backend, context, manifest,
+                    state="paused", revision=payload["revision"], tick=payload["tick"],
+                )
+                self._runs[run_id] = record
+            return self._publish(record)
+        except Exception as exc:
+            try:
+                backend.close()
+            except Exception:
+                pass
+            if isinstance(exc, RuntimeLifecycleError):
+                raise
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.CHECKPOINT_INVALID,
+                f"checkpoint restoration failed: {exc}",
+            ) from exc
 
     def _record(self, run_id: str) -> _RunRecord:
         with self._lock:
