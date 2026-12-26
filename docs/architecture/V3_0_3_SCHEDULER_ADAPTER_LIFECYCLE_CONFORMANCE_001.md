@@ -161,3 +161,7 @@ Added a test-only bidirectional translator and six semantic tests for fixed-step
 ## Model ledger history integration
 
 Added explicit history-recorder binding to four V3 model ledgers and a `RunContext.bind_history_to()` helper. Group/party and relationship lifecycle changes are captured as model events; interaction windows, typed interaction observations and dyadic observation reports are captured as observations. Producers record to the run history before their local ledger mutation. Model providers must explicitly bind every relevant producer; this does not automatically capture unbound or future producers. New tests cover the binding path and failure handling; CI pending.
+
+### Recorder continuity across backend replacement
+
+Added a test that binds model-owned GroupRegistry producers in source and target backend initialization. It records events on both sides of a generic two-phase switch and asserts that the target context appends to the same continuous run history. Timed individual registration emits `INDIVIDUAL_ADDED`; when a recorder is bound, missing ticks are rejected. This proves the explicit binding mechanism for the test adapters only; production scheduler-pair compatibility is still unassessed. CI pending.
