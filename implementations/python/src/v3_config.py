@@ -64,7 +64,7 @@ class V3RuntimeConfig:
             not isinstance(self.scheduler_id, str) or not self.scheduler_id.strip()
         ):
             raise ValueError("scheduler_id must be a non-empty string or None")
-        if self.rng_seed_source not in {"caller", "os_entropy"}:
+        if not isinstance(self.rng_seed_source, str) or self.rng_seed_source not in {"caller", "os_entropy"}:
             raise ValueError("rng_seed_source must be 'caller' or 'os_entropy'")
         if self.rng_seed is not None and (
             type(self.rng_seed) is not int or not 0 <= self.rng_seed < (1 << 128)
