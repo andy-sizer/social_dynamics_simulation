@@ -732,3 +732,8 @@ The project owner accepted all five RNG-01 recommendations without amendment. Th
 ### RNG-01 verification checkpoint — 26 December 2026
 
 Latest implementation head `1371c87239ff6c7ca2769cbc09b97eadcb973e05`: Ruff passed (run `51949611746`); Python CI run `51949611773` remained in progress. The previous head passed 814 tests and compileall; 100% line/branch coverage applies only to configured V2 targets. Final verification remains pending on the latest head.
+
+
+### RNG-01 first-slice verification — 26 December 2026
+
+The RNG core source/test commit `1371c87239ff6c7ca2769cbc09b97eadcb973e05` passed Python CI (run `51949611773`: 815 tests, compileall) and Python Code Quality (run `51949611746`: Ruff lint/format). The 100% line/branch coverage result is restricted to configured V2 targets and does not represent RNG module coverage. Later branch commits were documentation-only. Runtime/model injection and run-manifest integration remain outstanding.
