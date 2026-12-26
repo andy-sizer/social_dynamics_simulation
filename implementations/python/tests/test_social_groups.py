@@ -309,3 +309,18 @@ def test_bound_group_registry_follows_history_recorder_across_scheduler_segments
         "GROUP_CREATED",
         "PARTY_CREATED",
     ]
+
+
+def test_recording_group_registry_requires_tick_for_individual_additions():
+    history = RunHistory("individual-history")
+    history.start_segment("fixed_step", 0)
+    registry = GroupRegistry(RunHistoryRecorder(history))
+
+    with pytest.raises(ValueError, match="tick is required"):
+        registry.add_individual("i1")
+
+    registry.add_individual("i1", tick=0)
+    events = [item for item in history.records if item.kind == "model_event"]
+    assert len(events) == 1
+    assert events[0].payload["event_type"] == "INDIVIDUAL_ADDED"
+    assert events[0].payload["data"]["individual_id"] == "i1"
