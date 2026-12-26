@@ -115,7 +115,7 @@ def test_registration_builds_backend_for_runtime_registry():
     runtime = SchedulerRuntime(registry)
 
     run = runtime.create_run(initial_state=state)
-    run.scheduler.advance_to(3)
+    run.scheduler.advance_to(4)
 
     assert run.scheduler_id == "mason_event"
     assert run.config.scheduler_id == "mason_event"
