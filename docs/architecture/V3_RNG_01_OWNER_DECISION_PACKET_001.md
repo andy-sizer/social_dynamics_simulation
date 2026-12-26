@@ -258,4 +258,4 @@ The final RNG source/test commit `1371c87239ff6c7ca2769cbc09b97eadcb973e05` is v
 - Coverage qualification: 100.00% line and branch coverage applies to the workflow's configured V2 coverage targets only. It is not a claim of 100% coverage for `run_rng.py`.
 - The duplicate JSON-key rejection test is included in the 815-test run.
 
-The latest branch head after documentation-only verification-record commits is `ed83fe0d38da626a2f3eb3ae7a9a35f604498d78`; no Python source/test changed after the verified implementation commit. PR #70 remains draft/open/unmerged while runtime/model injection and run-manifest integration are still outstanding.
+Subsequent branch commits changed documentation only; no Python source/test changed after the verified implementation commit. PR #70 remains draft/open/unmerged while runtime/model injection and run-manifest integration are still outstanding.
