@@ -246,3 +246,61 @@ def test_import_validates_all_process_records_before_mutating_any_process():
     assert restored_second.calls == 0
     assert restored.tick == 0
     assert restored._started is False
+
+def test_export_rejects_non_string_process_state_object_keys():
+    class InvalidKeyProcess:
+        name = "invalid-key"
+        stage = 0
+        state_schema_version = "invalid-key-v1"
+
+        def step(self, context):
+            return None
+
+        def export_state(self):
+            return {"nested": {1: "integer key"}}
+
+        def import_state(self, state):
+            return None
+
+    scheduler = FixedStepABM()
+    scheduler.register(InvalidKeyProcess())
+    scheduler.run(1)
+
+    with pytest.raises(ValueError, match="object key.*must be a string"):
+        scheduler.export_state()
+
+
+def test_import_rejects_non_string_process_state_object_keys():
+    class StatefulProcess:
+        name = "stateful"
+        stage = 0
+        state_schema_version = "stateful-v1"
+
+        def __init__(self):
+            self.calls = 0
+
+        def step(self, context):
+            self.calls += 1
+
+        def export_state(self):
+            return {"calls": self.calls}
+
+        def import_state(self, state):
+            self.calls = state["calls"]
+
+    source = FixedStepABM()
+    source.register(StatefulProcess())
+    source.run(1)
+    saved = source.export_state()
+    saved["processes"][0]["state"] = {"nested": {1: "integer key"}}
+
+    restored_process = StatefulProcess()
+    restored = FixedStepABM()
+    restored.register(restored_process)
+
+    with pytest.raises(ValueError, match="object key.*must be a string"):
+        restored.import_state(saved)
+
+    assert restored_process.calls == 0
+    assert restored.tick == 0
+    assert restored._started is False
