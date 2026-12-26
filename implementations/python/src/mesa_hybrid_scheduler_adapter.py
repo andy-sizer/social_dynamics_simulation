@@ -37,7 +37,7 @@ class MesaHybridSchedulerBackend:
         self.process_provider(simulation_state, scheduler)
         self._scheduler = scheduler
 
-    def advance_to(self, horizon: int | float) -> None:
+    def advance_to(self, horizon: int) -> None:
         """Advance to an absolute exclusive integer-tick horizon."""
         if self._scheduler is None:
             raise RuntimeError("backend must be initialized before advancing")
