@@ -210,3 +210,45 @@ def test_import_rejects_process_state_schema_mismatch():
     restored.register(RecordingProcess("process", 0, []))
     with pytest.raises(ValueError, match="identity/order"):
         restored.import_state(saved)
+
+
+
+def test_import_validates_all_process_records_before_mutating_any_process():
+    class StatefulProcess:
+        def __init__(self, name):
+            self.name = name
+            self.stage = 0
+            self.state_schema_version = "stateful-process-v1"
+            self.calls = 0
+
+        def step(self, context):
+            self.calls += 1
+
+        def export_state(self):
+            return {"calls": self.calls}
+
+        def import_state(self, state):
+            self.calls = state["calls"]
+
+    source_first = StatefulProcess("first")
+    source_second = StatefulProcess("second")
+    source = FixedStepABM()
+    source.register(source_first)
+    source.register(source_second)
+    source.run(3)
+    saved = source.export_state()
+    saved["processes"][1]["state_schema_version"] = "incompatible-v2"
+
+    restored_first = StatefulProcess("first")
+    restored_second = StatefulProcess("second")
+    restored = FixedStepABM()
+    restored.register(restored_first)
+    restored.register(restored_second)
+
+    with pytest.raises(ValueError, match="identity/order"):
+        restored.import_state(saved)
+
+    assert restored_first.calls == 0
+    assert restored_second.calls == 0
+    assert restored.tick == 0
+    assert restored._started is False
