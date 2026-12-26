@@ -722,3 +722,15 @@ The contract requires stable process/event identities, a versioned callback regi
 Implementation began with a shared callback registry and tests in `implementations/python/src/callback_registry.py` and `implementations/python/tests/test_callback_registry.py`. This is a foundation only; no scheduler adapter has yet been enabled for checkpoint export/import by this work. Capability flags must remain false until each adapter passes exact-continuation and failure-path tests.
 
 All five schedulers remain supported alternatives. This approval does not select a preferred scheduler, change the default, or authorise live scheduler switching. Same-scheduler restore remains the rule.
+
+### Portable MASON event-queue foundation — 27 December 2026
+
+Implemented the first scheduler-specific slice of the approved portable continuation design in `implementations/python/src/portable_mason_scheduler.py`, with focused tests in `implementations/python/tests/test_portable_mason_scheduler.py`.
+
+The new `PortableMasonEventScheduler` subclasses the existing deterministic event scheduler and adds registry-bound one-off and recurring event scheduling. Its versioned export records model time, next event and insertion-sequence counters, and each pending event's stable ID, scheduled time, priority, insertion sequence, generation, recurring interval, and callback ID/schema/payload. Restore validates the complete event set and resolves every callback factory before constructing the new scheduler; it rebuilds the heap from logical records rather than serialising heap internals. Export fails closed if any pending event was scheduled through the legacy arbitrary-callable API. Rescheduling retains the registered callback binding; cancellation removes the pending binding.
+
+The new tests cover deterministic order and trace continuation, recurring events, rescheduling metadata, cancellation, unregistered callbacks, duplicate identities/sequences, invalid counters, past-due records, and unknown callback identities.
+
+CI configuration now includes the new portable scheduler and callback-registry files in the MASON-specific workflow and the Python Ruff allow-list. This is an implementation foundation, not yet adapter-level checkpoint capability: `MasonEventSchedulerBackend` and its registry still advertise export/import as unsupported. The adapter integration and runtime exact-continuation tests remain outstanding, and no capability flag is to be enabled until those pass.
+
+The implementation commit is `36cbe1f6985ef4d178dba8382f46c9f7753ea5c0`. CI has not yet been verified on this new head. No PR has been opened and no merge has occurred.

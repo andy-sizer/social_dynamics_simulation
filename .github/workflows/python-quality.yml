@@ -93,7 +93,11 @@ jobs:
             "implementations/python/src/v3_config.py"
             "implementations/python/tests/test_v3_config.py"
             "implementations/python/src/run_rng.py"
+            "implementations/python/src/callback_registry.py"
+            "implementations/python/src/portable_mason_scheduler.py"
             "implementations/python/tests/test_run_rng.py"
+            "implementations/python/tests/test_callback_registry.py"
+            "implementations/python/tests/test_portable_mason_scheduler.py"
             "implementations/python/tests/test_collective_action_h0.py"
           )
           ruff check "${python_files[@]}"
