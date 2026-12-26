@@ -11,6 +11,8 @@ from v3_config import (
     V3ModelConfig,
     V3RunConfig,
     V3RuntimeConfig,
+    ValidationIssue,
+    ValidationReport,
     canonical_config_json,
     parse_v3_config,
     validate_v3_config,
@@ -241,3 +243,15 @@ def test_parse_failure_raises_exception_with_complete_report():
 
     assert captured.value.report == validate_v3_config(raw)
     assert captured.value.report.issues[0].code == "FIELD_UNKNOWN"
+
+
+
+def test_validation_report_detaches_mutable_issue_sequences():
+    issues = [ValidationIssue("FIELD_UNKNOWN", "extra", "unknown")]
+    report = ValidationReport(issues)
+    issues.clear()
+
+    assert len(report.issues) == 1
+    assert isinstance(report.issues, tuple)
+    with pytest.raises(TypeError):
+        ValidationReport([object()])
