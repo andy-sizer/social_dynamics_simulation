@@ -8,6 +8,8 @@ from run_history import RunHistory
 from scheduler_transfer import (
     SchedulerTransferEnvelope,
     SchedulerTransferError,
+    SchedulerTransferProfile,
+    SchedulerTransferProfileRegistry,
     initial_switch_matrix,
 )
 
@@ -80,3 +82,60 @@ def test_initial_compatibility_matrix_has_all_twenty_directed_pairs_unassessed()
     assert len(matrix) == 20
     assert all(source != target for source, target in matrix)
     assert set(matrix.values()) == {"NOT_ASSESSED"}
+
+
+
+def test_directed_transfer_profile_translates_detached_scheduler_state():
+    source = {"events": [{"time": 5, "callback": "birth"}]}
+    profile = SchedulerTransferProfile(
+        source_scheduler_id="fixed_step",
+        target_scheduler_id="mason_event",
+        profile_id="fixed-to-mason-v1",
+        source_schema="fixed-state-v1",
+        target_schema="mason-state-v1",
+        translate_state=lambda state: {
+            "pending_events": state["events"],
+            "current_time": 0,
+        },
+        evidence_refs=("test:fixed-to-mason:exact-trace",),
+    )
+    translated = profile.translate(source)
+
+    assert translated == {
+        "pending_events": [{"time": 5, "callback": "birth"}],
+        "current_time": 0,
+    }
+    assert source == {"events": [{"time": 5, "callback": "birth"}]}
+
+
+def test_transfer_profile_registry_requires_unique_directed_profile():
+    profile = SchedulerTransferProfile(
+        source_scheduler_id="fixed_step",
+        target_scheduler_id="mason_event",
+        profile_id="fixed-to-mason-v1",
+        source_schema="fixed-state-v1",
+        target_schema="mason-state-v1",
+        translate_state=lambda state: dict(state),
+        evidence_refs=("test:exact-trace",),
+    )
+    registry = SchedulerTransferProfileRegistry()
+    registry.register(profile)
+    assert registry.resolve("fixed_step", "mason_event") is profile
+    with pytest.raises(SchedulerTransferError, match="already registered"):
+        registry.register(profile)
+    with pytest.raises(SchedulerTransferError, match="no transfer profile"):
+        registry.resolve("mason_event", "fixed_step")
+
+
+def test_transfer_profile_rejects_invalid_translation_output():
+    profile = SchedulerTransferProfile(
+        source_scheduler_id="fixed_step",
+        target_scheduler_id="mason_event",
+        profile_id="invalid-output",
+        source_schema="fixed-state-v1",
+        target_schema="mason-state-v1",
+        translate_state=lambda state: {"bad": object()},
+        evidence_refs=("test:placeholder",),
+    )
+    with pytest.raises(SchedulerTransferError, match="finite JSON"):
+        profile.translate({})
