@@ -28,7 +28,7 @@ class SimPyProcessSchedulerBackend:
         self._process_provider(simulation_state, environment)
         self._environment = environment
 
-    def advance_to(self, horizon: int | float) -> None:
+    def advance_to(self, horizon: int) -> None:
         """Advance to an absolute exclusive integer-tick horizon."""
         if self._environment is None:
             raise RuntimeError("backend must be initialized before advancing")
