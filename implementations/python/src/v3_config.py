@@ -1,4 +1,4 @@
-"""Versioned structural types for the initial V3 run configuration.
+"""Versioned V3 run configuration records and strict raw-input parsing.
 
 Scientific model parameters are deliberately not invented here. The initial
 model parameter catalogue is empty until the scientific specification
@@ -77,6 +77,240 @@ class V3RunConfig:
             raise TypeError("model must be a V3ModelConfig")
         if not isinstance(self.runtime, V3RuntimeConfig):
             raise TypeError("runtime must be a V3RuntimeConfig")
+
+
+@dataclass(frozen=True, slots=True)
+class ValidationIssue:
+    """One stable, machine-readable configuration validation issue."""
+
+    code: str
+    path: str
+    message: str
+
+
+@dataclass(frozen=True, slots=True)
+class ValidationReport:
+    """Immutable, deterministically ordered whole-configuration result."""
+
+    issues: tuple[ValidationIssue, ...]
+
+    @property
+    def is_valid(self) -> bool:
+        """Whether validation found no issues."""
+        return not self.issues
+
+
+class V3ConfigValidationError(ValueError):
+    """Raised when raw V3 configuration cannot be parsed."""
+
+    def __init__(self, report: ValidationReport) -> None:
+        self.report = report
+        summary = "; ".join(
+            f"{issue.code} at {issue.path}: {issue.message}"
+            for issue in report.issues
+        )
+        super().__init__(summary or "invalid V3 configuration")
+
+
+def _unknown_key_issues(
+    mapping: Mapping[object, object],
+    *,
+    allowed: tuple[str, ...],
+    path: str,
+) -> list[ValidationIssue]:
+    issues: list[ValidationIssue] = []
+    allowed_set = set(allowed)
+    for key in sorted(
+        (item for item in mapping if isinstance(item, str) and item not in allowed_set)
+    ):
+        issues.append(
+            ValidationIssue(
+                "FIELD_UNKNOWN",
+                f"{path}.{key}" if path else key,
+                "unknown configuration field",
+            )
+        )
+    invalid_keys = sorted(
+        (item for item in mapping if not isinstance(item, str)),
+        key=lambda item: type(item).__name__,
+    )
+    for _ in invalid_keys:
+        issues.append(
+            ValidationIssue(
+                "KEY_TYPE_INVALID",
+                path or "$",
+                "configuration mapping keys must be strings",
+            )
+        )
+    return issues
+
+
+def validate_v3_config(raw: object) -> ValidationReport:
+    """Validate a complete raw configuration and report independent issues.
+
+    The report order follows the schema's field order. Unknown string keys are
+    reported lexically within each object so mapping insertion order cannot
+    change the result.
+    """
+    if not isinstance(raw, Mapping):
+        return ValidationReport(
+            (
+                ValidationIssue(
+                    "TYPE_MAPPING_REQUIRED",
+                    "$",
+                    "configuration must be a mapping",
+                ),
+            )
+        )
+
+    issues = _unknown_key_issues(
+        raw,
+        allowed=("schema_version", "model", "runtime"),
+        path="",
+    )
+    schema_version = raw.get("schema_version")
+    if "schema_version" not in raw:
+        issues.append(
+            ValidationIssue(
+                "FIELD_REQUIRED", "schema_version", "required field is missing"
+            )
+        )
+    elif not isinstance(schema_version, str):
+        issues.append(
+            ValidationIssue(
+                "TYPE_STRING_REQUIRED",
+                "schema_version",
+                "schema version must be a string",
+            )
+        )
+    elif schema_version != V3_CONFIG_SCHEMA_VERSION:
+        issues.append(
+            ValidationIssue(
+                "SCHEMA_VERSION_UNSUPPORTED",
+                "schema_version",
+                f"unsupported V3 configuration schema version: {schema_version}",
+            )
+        )
+
+    model = raw.get("model")
+    if "model" not in raw:
+        issues.append(
+            ValidationIssue("FIELD_REQUIRED", "model", "required field is missing")
+        )
+    elif not isinstance(model, Mapping):
+        issues.append(
+            ValidationIssue(
+                "TYPE_MAPPING_REQUIRED", "model", "model must be a mapping"
+            )
+        )
+    else:
+        issues.extend(
+            _unknown_key_issues(
+                model,
+                allowed=("schema_version", "parameters"),
+                path="model",
+            )
+        )
+        model_version = model.get("schema_version")
+        if "schema_version" not in model:
+            issues.append(
+                ValidationIssue(
+                    "FIELD_REQUIRED",
+                    "model.schema_version",
+                    "required field is missing",
+                )
+            )
+        elif not isinstance(model_version, str):
+            issues.append(
+                ValidationIssue(
+                    "TYPE_STRING_REQUIRED",
+                    "model.schema_version",
+                    "model schema version must be a string",
+                )
+            )
+        elif model_version != V3_MODEL_SCHEMA_VERSION:
+            issues.append(
+                ValidationIssue(
+                    "SCHEMA_VERSION_UNSUPPORTED",
+                    "model.schema_version",
+                    f"unsupported V3 model schema version: {model_version}",
+                )
+            )
+
+        parameters = model.get("parameters", {})
+        if not isinstance(parameters, Mapping):
+            issues.append(
+                ValidationIssue(
+                    "TYPE_MAPPING_REQUIRED",
+                    "model.parameters",
+                    "model parameters must be a mapping",
+                )
+            )
+        else:
+            issues.extend(
+                _unknown_key_issues(
+                    parameters,
+                    allowed=(),
+                    path="model.parameters",
+                )
+            )
+
+    runtime = raw.get("runtime", {})
+    if not isinstance(runtime, Mapping):
+        issues.append(
+            ValidationIssue(
+                "TYPE_MAPPING_REQUIRED", "runtime", "runtime must be a mapping"
+            )
+        )
+    else:
+        issues.extend(
+            _unknown_key_issues(
+                runtime,
+                allowed=("scheduler_id",),
+                path="runtime",
+            )
+        )
+        if "scheduler_id" in runtime:
+            scheduler_id = runtime["scheduler_id"]
+            if not isinstance(scheduler_id, str):
+                issues.append(
+                    ValidationIssue(
+                        "TYPE_STRING_REQUIRED",
+                        "runtime.scheduler_id",
+                        "scheduler_id must be a string; omit it to use the registry default",
+                    )
+                )
+            elif not scheduler_id.strip():
+                issues.append(
+                    ValidationIssue(
+                        "VALUE_EMPTY",
+                        "runtime.scheduler_id",
+                        "scheduler_id must not be empty",
+                    )
+                )
+
+    return ValidationReport(tuple(issues))
+
+
+def parse_v3_config(raw: object) -> V3RunConfig:
+    """Parse raw input into a canonical immutable V3 configuration record."""
+    report = validate_v3_config(raw)
+    if not report.is_valid:
+        raise V3ConfigValidationError(report)
+
+    assert isinstance(raw, Mapping)
+    model = raw["model"]
+    assert isinstance(model, Mapping)
+    runtime = raw.get("runtime", {})
+    assert isinstance(runtime, Mapping)
+    return V3RunConfig(
+        schema_version=raw["schema_version"],
+        model=V3ModelConfig(
+            schema_version=model["schema_version"],
+            parameters=model.get("parameters", {}),
+        ),
+        runtime=V3RuntimeConfig(scheduler_id=runtime.get("scheduler_id")),
+    )
 
 
 def canonical_config_json(config: V3RunConfig) -> str:
