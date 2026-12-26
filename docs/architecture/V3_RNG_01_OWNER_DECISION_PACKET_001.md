@@ -1,7 +1,7 @@
 # V3 RNG-01 — Run-Owned Deterministic Random Streams: Owner Decision Packet 001
 
 **Document ID:** V3-RNG-01-ODP-001  
-**Status:** Proposed for project-owner decision; no RNG policy approved by this packet  
+**Status:** Owner-approved; RNG-D1 through RNG-D5 approved without amendment on 26 December 2026; implementation in progress  
 **Review branch:** `v3.0.3-rng-01-owner-decision`  
 **Integration branch:** `v3.0.3`  
 **Baseline:** merge commit `18c79f878b86573051dede939675ab2faacca772`  
@@ -9,7 +9,7 @@
 
 ## 1. Purpose and boundary
 
-This packet addresses the five pending RNG owner decisions in section 5.5 of [V3 Foundational Contracts — Time, Validation, RNG and Runtime 001](V3_FOUNDATIONAL_CONTRACTS_TIME_VALIDATION_RNG_RUNTIME_001.md). It is a proposal only: it does not authorise implementation, change V2, add scientific mechanisms, approve full checkpoint/restore, or claim cross-language code already exists.
+This packet records the five RNG owner decisions in section 5.5 of [V3 Foundational Contracts — Time, Validation, RNG and Runtime 001](V3_FOUNDATIONAL_CONTRACTS_TIME_VALIDATION_RNG_RUNTIME_001.md). The project owner explicitly accepted all five recommendations without amendment on 26 December 2026. Implementation is authorised within this packet's scope; it does not change V2, add scientific mechanisms, approve full simulation checkpoint/restore, or claim cross-language code already exists.
 
 Non-negotiable constraints:
 - Every V3 run owns its RNG descriptor and streams; stochastic V3 operations receive an injected stream or run context.
@@ -18,9 +18,9 @@ Non-negotiable constraints:
 - All five scheduler implementations remain supported alternatives. RNG identity must not depend on scheduler choice, worker ID, or scheduler execution order.
 - This is a simulation RNG, not a cryptographic security facility.
 
-## 2. Decisions and recommendations
+## 2. Approved decisions and rationale
 
-| Decision | Recommendation | Rationale |
+| Decision | Approved decision | Rationale |
 |---|---|---|
 | RNG-D1 | Approve per-run RNG ownership and mandatory injection into every stochastic V3 operation. Prohibit unseeded process-global RNG use in V3. | Makes stochastic state explicit and attributable to a run. |
 | RNG-D2 | Approve deterministic named streams derived from stable semantic labels and explicit integer index paths, independent of call order. | Isolates mechanisms/entities and supports parallel, scheduler-neutral execution. |
@@ -28,7 +28,7 @@ Non-negotiable constraints:
 | RNG-D4 | Approve immutable, versioned RNG snapshots and language-neutral conformance vectors. | Enables exact continuation and lays the RNG foundation for later checkpoint/restore. |
 | RNG-D5 | Require an explicit seed policy: caller-supplied root seed by default; OS entropy only when explicitly requested, with the generated seed recorded before the first draw. | Strict reproducibility by default without preventing deliberate exploratory runs. |
 
-These are recommendations, not accepted decisions. The owner may approve all, amend, or defer individual items.
+**Owner decision — 26 December 2026:** the project owner accepted all five recommendations (RNG-D1 through RNG-D5) without amendment. All five decisions are approved and implementation is authorised within the defined scope and exclusions.
 
 ## 3. Candidate algorithm comparison
 
@@ -106,9 +106,9 @@ class RunRandomStreams(Protocol):
 
 ### 4.3 Recommended Philox mapping
 
-Use the 128-bit root seed as the Philox key. Derive a stream-specific counter namespace from a domain-separated SHA-256 digest over the derivation schema version, canonical label and canonical index tuple. Reserve a fixed-width counter suffix for the block number; fail explicitly on exhaustion rather than wrap. Digest truncation, byte order, field lengths, signedness and exact encoding must be fully specified and pinned by cross-language vectors.
+Use the 128-bit root seed as the Philox key, encoded as 16 unsigned big-endian bytes and split into two 64-bit big-endian key words. The stream namespace is fixed by derivation schema `v1`: SHA-256 over (1) the domain bytes `SDS-V3-RNG-DERIVE` followed by one NUL byte, (2) ASCII `v1`, (3) the UTF-8 label byte length as unsigned 32-bit big-endian, (4) the UTF-8 label bytes, (5) the index count as unsigned 32-bit big-endian, and (6) each path index as unsigned 64-bit big-endian. The first 24 digest bytes are split into three unsigned 64-bit big-endian namespace words. The Philox counter is `(namespace_word_0, namespace_word_1, namespace_word_2, block_counter)`, with a 64-bit unsigned block counter starting at zero. The counter increments once per four-word block; exhaustion is an explicit error and never wraps. Labels match `[a-z][a-z0-9_.-]{0,63}`; indices are exact unsigned 64-bit integers. No implicit conversions are permitted.
 
-This separates run key, semantic stream identity, and draw position (counter block plus output-word offset). The hash maps a stable path to a counter namespace; it is not the RNG and does not make the system cryptographically secure. The schema must document collision assumptions and reject malformed/ambiguous paths.
+The first 192 digest bits define the namespace. Collisions are treated as a negligible but non-zero birthday-bound risk and are not represented as mathematical impossibility. The hash maps a stable path to a counter namespace; it is not the RNG and does not make the system cryptographically secure. Word ordering and byte order are normative and pinned by language-neutral fixtures.
 
 ### 4.4 Raw words and distributions
 
@@ -123,18 +123,20 @@ Initial implementation should avoid adding unrequested scientific distributions.
 ## 5. RNG snapshot contract
 
 An immutable, schema-versioned RNG snapshot contains:
-- snapshot schema version;
+- snapshot schema version `sds-rng-snapshot-v1`;
 - algorithm ID/version and derivation schema version;
-- root seed and seed-origin/provenance;
-- each materialised stream's canonical label/index path;
-- current counter block and output-word offset;
-- validation/integrity metadata sufficient to reject malformed or incompatible values.
+- root seed as an unsigned decimal string and seed-origin/provenance;
+- each materialised stream's canonical label/index path, sorted lexically by label then lexicographically by index tuple;
+- the next 64-bit block counter and next output-word offset (0–3 for a buffered block; 4 means no buffered block; the buffered block is derivable from the preceding counter);
+- strict field/range validation and canonical JSON serialization.
+
+The JSON object has exactly `schema_version`, `descriptor` and `streams` at top level. The descriptor has exactly `algorithm_id`, `algorithm_version`, `root_seed`, `derivation_schema_version` and `seed_origin`. Each stream has exactly `name`, `indices`, `next_block` and `word_offset`. Unknown fields, unsupported versions, duplicate/unsorted paths, invalid offsets and incompatible descriptors are rejected. Restore validates into detached state before atomically replacing the live stream map.
 
 Restore validates all versions and ranges before changing live RNG state. Unsupported versions fail explicitly; no best-effort reinterpretation. Snapshot/restore reproduces the exact subsequent raw words and approved distribution outputs.
 
 This approves only RNG snapshot semantics. A full simulation checkpoint additionally needs model state, model time, scheduler execution state where serializable, config/source provenance and runtime metadata. RNG-D4 does not approve full checkpoint/restore or imply scheduler execution states are portable.
 
-## 6. Seed policy recommendation
+## 6. Approved seed policy
 
 1. **Default:** caller supplies a root seed. Missing seed is a validation error before run creation.
 2. **Explicit entropy mode:** caller deliberately selects an entropy policy; runtime obtains one 128-bit seed from OS entropy, records the exact seed and origin in the run descriptor/manifest, then permits the first draw.
@@ -193,7 +195,7 @@ Hypothesis and Ruff availability in the Linux execution environment is not assum
 
 No V2 RNG change; scientific mechanism/parameter approval; scheduler winner or scheduler-specific stream; full simulation checkpoint/restore; live scheduler switching; distributed execution; cryptographic randomness; unversioned distribution changes; or claim of existing cross-language implementations/statistical results.
 
-## 10. Owner decisions requested
+## 10. Owner decisions approved
 
 - **RNG-D1 — Run ownership/injection:** approve run-owned descriptor/streams; inject into every stochastic V3 operation; prohibit unseeded global RNG in V3.
 - **RNG-D2 — Named streams:** approve stable semantic labels plus explicit integer index paths, independent of call order, workers, object identity, wall-clock time and Python `hash()`.
@@ -201,7 +203,7 @@ No V2 RNG change; scientific mechanism/parameter approval; scheduler winner or s
 - **RNG-D4 — Snapshots/conformance:** approve immutable versioned RNG snapshots and language-neutral vectors; require exact subsequent-draw equivalence. This does not approve full simulation checkpoint/restore.
 - **RNG-D5 — Seed policy:** approve caller-supplied seed by default; permit entropy only on explicit request and persist the generated 128-bit seed and provenance before the first draw.
 
-**Approval rule:** implementation is authorised only for decisions explicitly approved by the project owner. Amendments must be recorded in the decision register and reflected in contract/tests before implementation.
+**Owner approval recorded — 26 December 2026:** the project owner explicitly accepted all five recommendations, without amendment. RNG-D1 through RNG-D5 are approved. Implementation is authorised within this scope. Any future amendment must be recorded in the decision register and reflected in contract/tests before it is implemented.
 
 ## 11. References
 
@@ -216,3 +218,22 @@ No V2 RNG change; scientific mechanism/parameter approval; scheduler winner or s
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 26 Dec 2026 | Initial owner-decision packet; compares candidates and proposes RNG-D1 through RNG-D5. |
+
+
+## 13. Owner approval and implementation record — 26 December 2026
+
+The project owner explicitly accepted all five proposals in this packet without amendment:
+- **RNG-D1 — APPROVED:** per-run RNG descriptor and stream ownership; mandatory injection into stochastic V3 operations; no unseeded process-global RNG in V3.
+- **RNG-D2 — APPROVED:** deterministic semantic named streams plus explicit unsigned 64-bit index paths; derivation is independent of call order, workers, object identity, wall-clock time, Python `hash()`, scheduler choice and unrelated stream consumption.
+- **RNG-D3 — APPROVED:** Philox4x64-10 is the initial normative bit generator; derivation schema `v1` is versioned and specified in Section 4.3.
+- **RNG-D4 — APPROVED:** immutable, versioned RNG snapshots and language-neutral exact conformance vectors; this is RNG-state continuation only, not full simulation checkpoint/restore.
+- **RNG-D5 — APPROVED:** caller-supplied unsigned 128-bit root seed is mandatory by default; OS entropy is allowed only through explicit selection and the generated seed/origin is recorded before the first draw. Active-run reseeding is not supported.
+
+### Initial Python core implementation
+
+Implemented on `v3.0.3-rng-01-owner-decision`:
+- `implementations/python/src/run_rng.py`: pure-Python Philox4x64-10 core, versioned derivation, run-owned named streams, explicit entropy constructor, immutable descriptor/snapshot records, canonical JSON and atomic restore validation.
+- `implementations/python/tests/fixtures/v3_rng_vectors_v1.json`: Random123 zero-key/zero-counter known-answer vector and project stream vectors.
+- `implementations/python/tests/test_run_rng.py`: algorithm/vector, seed validation, path validation, stream isolation/order, snapshot/restore, entropy provenance and counter exhaustion tests.
+
+**Verification status:** source and focused tests are committed; GitHub Actions verification is pending. This is the first RNG implementation slice. Runtime/model injection into stochastic V3 operations, run-manifest integration and performance benchmarking remain subsequent tasks within the approved RNG scope. V2 remains unchanged. Full simulation checkpoint/restore and live scheduler switching remain separate contracts.
