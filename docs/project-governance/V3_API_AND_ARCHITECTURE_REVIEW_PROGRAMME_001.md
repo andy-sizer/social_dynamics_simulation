@@ -237,3 +237,14 @@ The review branch remains a review branch. Do not open a PR until implementation
 ### CI remediation execution result
 
 The generalised branch filters were committed on the review branch. GitHub Actions subsequently reported 17/17 triggered push workflows completed successfully, including the shared Python CI and quality workflows and the focused V3 workflows. The affiliation-scenario workflow is PR-only and was not exercised by a push event. One separately expected SimPy workflow filename could not be fetched and remains outside this verification. See the scheduler/operations review for the workflow-by-workflow result and limitations.
+
+
+## Foundational contract decision packet — 26 December 2026
+
+A consolidated owner-decision proposal has been added:
+
+- `docs/architecture/V3_FOUNDATIONAL_CONTRACTS_TIME_VALIDATION_RNG_RUNTIME_001.md`
+
+It specifies four dependency-ordered foundations: TIME-01 canonical integer ticks, half-open intervals and exclusive scheduler horizons; VAL-01/CFG-01 separate V3 validation/configuration while preserving V2; RNG-01 run-owned deterministic named streams with algorithm choice still open; and RUN-01 lifecycle, per-run operation serialization, immutable snapshots and cleanup/failure behaviour.
+
+**Readiness:** ready for owner decision, not approved. No source code has been changed and no implementation is authorised by this proposal. The owner decision IDs and unresolved alternatives are recorded in the contract packet. Implementation order is time, configuration/validation, RNG, common adapter contract, then runtime. Checkpoint/restore and live scheduler switching remain separately contracted work and are not implicitly approved.
