@@ -267,7 +267,7 @@ The runtime must define ownership and cleanup when backend construction or initi
 
 ### 6.6 Adapter contract dependency
 
-Before RUN-01 is implemented, the common adapter contract must specify initialization, exclusive-horizon advancement, quiescence/completion, cleanup, diagnostics, model-state ownership and declared capabilities for each of the five schedulers. The runtime must not infer a capability from a scheduler's name or benchmark score.
+The common adapter lifecycle contract has been implemented across all five schedulers: initialization, exclusive-horizon advancement, action counts, failure reporting, conservative quiescence/completion, cleanup and runtime ownership are exposed consistently. The runtime does not infer a capability from a scheduler's name or benchmark score. Final conformance and CI verification remain in progress.
 
 ### 6.7 Acceptance tests
 
