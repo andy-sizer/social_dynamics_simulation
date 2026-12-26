@@ -37,7 +37,7 @@ class EngineHybridSchedulerBackend:
         self.process_provider(simulation_state, engine)
         self._engine = engine
 
-    def advance_to(self, horizon: int | float) -> None:
+    def advance_to(self, horizon: int) -> None:
         """Advance to an absolute exclusive integer-tick horizon."""
         if self._engine is None:
             raise RuntimeError("backend must be initialized before advancing")
