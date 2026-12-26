@@ -43,14 +43,33 @@ class FixedStepSchedulerBackend:
         self._scheduler = scheduler
         self._initialized = True
 
-    def advance_to(self, horizon: int) -> None:
+    def advance_to(self, horizon: int) -> int:
         """Advance to an absolute integer tick boundary."""
         if not self._initialized or self._scheduler is None:
             raise RuntimeError("backend must be initialized before advancing")
         horizon = validate_tick(horizon, "fixed-step horizon")
         if horizon < self._scheduler.tick:
             raise ValueError("horizon cannot move simulation time backwards")
-        self._scheduler.run(horizon - self._scheduler.tick)
+        steps = horizon - self._scheduler.tick
+        actions = steps * len(self._scheduler.process_names)
+        self._scheduler.run(steps)
+        return actions
+
+    @property
+    def failed(self) -> bool:
+        if self._scheduler is None:
+            raise RuntimeError("backend has not been initialized")
+        return self._scheduler.failed
+
+    @property
+    def completion_status(self) -> str:
+        if self._scheduler is None:
+            raise RuntimeError("backend has not been initialized")
+        return "active" if self._scheduler.process_names else "quiescent"
+
+    def close(self) -> None:
+        self._scheduler = None
+        self._initialized = True
 
     @property
     def current_time(self) -> int:
