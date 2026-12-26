@@ -645,3 +645,13 @@ Final implementation commit `093f6d50e682c6a866db5f1eb18182f610de9802` passed:
 - Python Code Quality / Ruff run `51977407785`: **success**.
 
 The subsequent decision-register-only commit records this completed verification. The new tests cover partial-backend cleanup after import failure and preservation of an existing runtime record when a duplicate checkpoint run ID is rejected. The implementation branch still has no PR and no merge. The separate portable-continuation design and approval gate for the four unsupported adapters remains open.
+
+### Checkpoint/restore — scheduler tick mismatch rejection (26 December 2026)
+
+Added a further restore regression test: when a backend accepts the scheduler-state import call but reports a tick different from the checkpoint envelope, restore must reject it, close the partially initialized backend, and leave no run published under the checkpoint ID.
+
+Verification on implementation commit `f4c4580aa346f453e3a4ff660a1634ee17a1f7e3`:
+- Python CI run `51977754421`: **success**, **885 passed**, 100% statement/branch coverage in the configured scope, compilation and coverage upload completed.
+- Python Code Quality / Ruff run `51977754221`: **success**.
+
+The preceding run on `396f60938be3a40f148cad92a277da4302b58ee5` also passed 885 tests; its only failure was Ruff's requested module-level blank-line formatting, corrected in `f4c4580`. The tick-mismatch regression itself was included in the passing 885-test run. No production code or public contract changed. The four-adapter portable continuation design remains a separate approval gate.
