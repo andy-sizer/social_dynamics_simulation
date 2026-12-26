@@ -384,7 +384,7 @@ def test_runtime_preflight_reports_unknown_and_unresolved_scheduler():
         ("RUNTIME_SCHEDULER_UNKNOWN", "runtime.scheduler_id")
     ]
 
-    raw["runtime"] = {"rng_seed": 1234}
+    raw["runtime"] = {"rng_seed": "1234"}
     unresolved = preflight_v3_runtime_config(parse_v3_config(raw), registry)
     assert [(item.code, item.path) for item in unresolved.issues] == [
         ("RUNTIME_SCHEDULER_UNRESOLVED", "runtime.scheduler_id")
