@@ -33,12 +33,13 @@ def test_adapter_advances_to_absolute_exclusive_horizon():
     state = CounterState([])
     backend = SimPyProcessSchedulerBackend(provider)
     backend.initialize(state)
-    backend.advance_to(2)
+    assert backend.completion_status == "active"
+    assert backend.advance_to(2) == 1
     assert state.values == [("start", 0)]
     assert backend.current_time == 2
-    backend.advance_to(3)
+    assert backend.advance_to(3) == 1
     assert state.values == [("start", 0), ("after-2", 2)]
-    backend.advance_to(4)
+    assert backend.advance_to(4) == 1
     assert state.values == [("start", 0), ("after-2", 2), ("after-3", 3)]
 
 
@@ -82,12 +83,13 @@ def test_registration_builds_backend_for_runtime_registry():
     state = CounterState([])
     registry = SchedulerRegistry()
     registry.register(build_simpy_process_registration(provider), make_default=True)
-    run = SchedulerRuntime(registry).create_run(initial_state=state)
-    run.scheduler.advance_to(3)
+    runtime = SchedulerRuntime(registry)
+    run = runtime.create_run(initial_state=state)
+    runtime.start_run(run.run_id)
+    runtime.advance_run(run.run_id, 3)
     assert state.values == [("start", 0), ("after-2", 2)]
-    run.scheduler.advance_to(4)
+    runtime.advance_run(run.run_id, 4)
     assert run.scheduler_id == "simpy_process"
-    assert run.config.scheduler_id == "simpy_process"
     assert state.values == [("start", 0), ("after-2", 2), ("after-3", 3)]
     assert registry.available_schedulers()[0].is_default is True
 
@@ -96,10 +98,12 @@ def test_explicit_selection_works_when_another_scheduler_is_default():
     state = CounterState([])
     registry = SchedulerRegistry(default_scheduler_id="fixed_step")
     registry.register(build_simpy_process_registration(provider))
-    run = SchedulerRuntime(registry).create_run(
+    runtime = SchedulerRuntime(registry)
+    run = runtime.create_run(
         RunConfig(scheduler_id="simpy_process"), initial_state=state
     )
-    run.scheduler.advance_to(4)
+    runtime.start_run(run.run_id)
+    runtime.advance_run(run.run_id, 4)
     assert run.scheduler_id == "simpy_process"
     assert state.values[-1] == ("after-3", 3)
 
@@ -111,11 +115,13 @@ def test_each_run_gets_an_independent_process_environment():
     runtime = SchedulerRuntime(registry)
     first = runtime.create_run(initial_state=states[0])
     second = runtime.create_run(initial_state=states[1])
-    first.scheduler.advance_to(3)
-    second.scheduler.advance_to(4)
-    assert first.scheduler is not second.scheduler
-    assert first.scheduler.current_time == 3
-    assert second.scheduler.current_time == 4
+    runtime.start_run(first.run_id)
+    runtime.start_run(second.run_id)
+    runtime.advance_run(first.run_id, 3)
+    runtime.advance_run(second.run_id, 4)
+    assert first.run_id != second.run_id
+    assert runtime.inspect_run(first.run_id).tick == 3
+    assert runtime.inspect_run(second.run_id).tick == 4
     assert states[0].values == [("start", 0), ("after-2", 2)]
     assert states[1].values == [("start", 0), ("after-2", 2), ("after-3", 3)]
 
@@ -152,3 +158,33 @@ def test_registry_builder_can_register_simpy_as_default():
 def test_registry_builder_rejects_blank_default_id():
     with pytest.raises(ValueError, match="non-empty string"):
         build_simpy_scheduler_registry(provider, default_scheduler_id=" ")
+
+
+def test_adapter_distinguishes_live_waiter_quiescence_from_completion():
+    event_holder = []
+
+    def waiting_provider(state, environment):
+        event = environment.event()
+        event_holder.append(event)
+
+        def waiter():
+            yield event
+
+        environment.process(waiter())
+
+    backend = SimPyProcessSchedulerBackend(waiting_provider)
+    backend.initialize(CounterState([]))
+    assert backend.advance_to(1) == 1
+    assert backend.completion_status == "quiescent"
+    event_holder[0].succeed("resume")
+    assert backend.advance_to(2) == 1
+    assert backend.completion_status == "completed"
+
+
+def test_adapter_cleanup_is_idempotent_and_prevents_reuse():
+    backend = SimPyProcessSchedulerBackend(provider)
+    backend.initialize(CounterState([]))
+    backend.close()
+    backend.close()
+    with pytest.raises(RuntimeError, match="initialized"):
+        backend.advance_to(1)

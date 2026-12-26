@@ -42,15 +42,19 @@ def test_runtime_selects_engine_hybrid_and_runs_provider_registered_work():
 
     registry = SchedulerRegistry(default_scheduler_id="engine_hybrid")
     registry.register(build_engine_hybrid_registration(provider))
-    run = SchedulerRuntime(registry).create_run(initial_state=state)
-    run.scheduler.advance_to(1)
+    runtime = SchedulerRuntime(registry)
+    run = runtime.create_run(initial_state=state)
+    runtime.start_run(run.run_id)
+    first_result = runtime.advance_run(run.run_id, 1)
+    assert first_result.scheduler_actions_executed == 1
     assert trace == []
-    run.scheduler.advance_to(2)
+    second_result = runtime.advance_run(run.run_id, 2)
+    assert second_result.scheduler_actions_executed == 2
 
     assert run.scheduler_id == "engine_hybrid"
     assert intervals == [(0, 1), (1, 2)]
     assert trace == [1]
-    assert run.scheduler.current_time == 2
+    assert runtime.inspect_run(run.run_id).tick == 2
 
 
 def test_explicit_selection_and_integration_step_option_are_applied():
@@ -61,10 +65,10 @@ def test_explicit_selection_and_integration_step_option_are_applied():
 
     registry = SchedulerRegistry(default_scheduler_id="fixed_step")
     registry.register(build_engine_hybrid_registration(provider))
-    run = SchedulerRuntime(registry).create_run(
-        RunConfig("engine_hybrid", {"integration_step": 1})
-    )
-    run.scheduler.advance_to(2)
+    runtime = SchedulerRuntime(registry)
+    run = runtime.create_run(RunConfig("engine_hybrid", {"integration_step": 1}))
+    runtime.start_run(run.run_id)
+    runtime.advance_run(run.run_id, 2)
     assert run.scheduler_id == "engine_hybrid"
     assert intervals == [(0, 1), (1, 2)]
 
@@ -75,7 +79,7 @@ def test_each_runtime_run_gets_an_independent_engine_instance():
     runtime = SchedulerRuntime(registry)
     first = runtime.create_run()
     second = runtime.create_run()
-    assert first.scheduler is not second.scheduler
+    assert first.run_id != second.run_id
 
 
 def test_unsupported_factory_options_are_rejected():
@@ -108,3 +112,12 @@ def test_standalone_registry_defaults_to_engine_hybrid():
     assert registry.default_scheduler_id == "engine_hybrid"
     run = SchedulerRuntime(registry).create_run()
     assert run.scheduler_id == "engine_hybrid"
+
+
+def test_adapter_reports_active_while_time_advance_process_exists():
+    backend = EngineHybridSchedulerBackend(
+        lambda state, engine: engine.register(Recorder("continuous", []))
+    )
+    backend.initialize({})
+    assert backend.completion_status == "active"
+    backend.close()

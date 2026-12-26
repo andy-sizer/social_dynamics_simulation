@@ -36,7 +36,7 @@ No item in this register is marked approved merely because a draft or prototype 
 | Explicit-input collective action H0 | `V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md`; `collective_action_h0.py` | Existing draft — review field completeness, controlled vocabularies, interval/event boundaries, cross-record constraints and immutable construction |
 | Multi-individual group-party schedule | `V3_MULTI_INDIVIDUAL_GROUP_PARTY_SCHEDULE_API_CONTRACT_004.md` | Existing draft — review cross-entity schedule semantics and reconcile with group/party registry lifecycle |
 | Group registry API | `V3_GROUP_REGISTRY_API_CONTRACT_001.md` | Existing draft — reconcile with schedule, H0, relationship and event-ledger contracts |
-| Scheduler runtime | `V3_0_3_SCHEDULER_RUNTIME_CONTROL_API_REVIEW_001.md` plus implementation-gap review | Review in progress — contract proposal required for runtime ownership, lifecycle, execution, snapshots, checkpoints and switching |
+| Scheduler runtime | `V3_0_3_RUNTIME_LIFECYCLE_OWNER_DECISION_001.md` and `V3_0_3_SCHEDULER_ADAPTER_LIFECYCLE_CONFORMANCE_001.md` | RUN-D1..D8 approved; implementation across runtime and all five adapters in CI verification; checkpoint/restore and live switching remain separate contracts |
 
 The API-contract folder README establishes that these documents govern public interfaces, behavioural contracts, validation, errors and conformance tests. The review must therefore reconcile contract prose with actual implementation and test behaviour; no contract is complete while its tests or neighbouring contracts contradict it.
 
@@ -92,9 +92,9 @@ The following source modules and boundaries must be reviewed. An interface may b
 
 ## 6. Initial high-priority review findings
 
-### 6.1 Scheduler runtime — high priority, review in progress
+### 6.1 Scheduler runtime — high priority, owner-approved implementation complete and CI-verified
 
-The runtime currently exposes mutable `SimulationRun` objects and backend references; there is no runtime-owned `advance_run` operation; per-run operation serialization is absent; configuration freezing is shallow; backend cleanup on partial initialization is unspecified; and scheduler-neutral horizon semantics are not defined. These are recorded in `V3_0_3_SCHEDULER_RUNTIME_CONTROL_IMPLEMENTATION_GAP_REVIEW_001.md`.
+The initial audit identified live mutable `SimulationRun` exposure, missing runtime-owned advancement, absent per-run mutation protection and incomplete cleanup/completion semantics. These gaps have been addressed in the current implementation: public APIs return immutable detached snapshots, mutations are serialized per run with `RUN_BUSY`, all five adapters implement the lifecycle protocol, and process-DES enforces thread affinity, reverse-order cleanup and live-waiter quiescence. Python CI (776 tests), Code Quality, and applicable scheduler workflows have passed; see `V3_0_3_SCHEDULER_ADAPTER_LIFECYCLE_CONFORMANCE_001.md`.
 
 ### 6.2 Registry/event chronology — high priority
 
@@ -319,7 +319,7 @@ The project owner approved all six recommendations in CFG-D1 through CFG-D4 and 
 
 **Implementation is authorised** within the approved scope: separate versioned V3 schema/parser, strict unknown-field policy, model/runtime separation, independent native V3 schema, deterministic aggregate whole-configuration validation, strict non-coercing types and deeply immutable parsed values. Frozen V2 validation and model behaviour must remain unchanged.
 
-The next work is implementation planning against the packet's task/acceptance matrix, followed by source changes and CI verification. No PR has been opened and no merge has been performed. RNG and RUN decisions remain pending.
+The next work is implementation planning against the packet's task/acceptance matrix, followed by source changes and CI verification. No PR has been opened and no merge has been performed. RNG remains pending; RUN-D1 through RUN-D8 have since been approved as recorded in the runtime lifecycle approval section.
 
 
 ## CFG-T01 progress — 26 December 2026
@@ -412,3 +412,29 @@ The PR is review-ready; it is **not merged**. No scheduler winner/default change
 ### PR #68 merge confirmation — 26 December 2026
 
 GitHub confirms PR #68 was merged by the project owner into `v3.0.3` on 26 December 2026. Merge commit: `28fe558203251bbc9f7cf3f98c9a384a35f8eb6d`. The review branch `v3.0.3-api-contract-review` was deleted after merge, as confirmed by the project owner. This supersedes earlier status statements in this document that described PR #68 as open or awaiting merge. The merge incorporates the approved TIME and CFG/VAL foundations and their recorded verification; it does not approve the separately deferred RNG, RUN, checkpoint/restore, live scheduler-switching, CLI/interchange or cross-language contracts.
+
+## Runtime lifecycle owner-decision package — 26 December 2026
+
+Following the merge of PR #68, the next contract-first work item is the basic V3 runtime lifecycle. A dedicated owner-decision document has been prepared:
+
+- [V3.0.3 Runtime Lifecycle — Owner Decision Document 001](../architecture/V3_0_3_RUNTIME_LIFECYCLE_OWNER_DECISION_001.md)
+
+The package is on branch `v3.0.3-runtime-lifecycle-decision`, created from `v3.0.3` at baseline `9bca547ccdba175aa9cebc730b8e03b7108696cb`. It proposes eight decisions covering lifecycle states/transitions, create/start/advance separation, immutable snapshots, per-run concurrency, cleanup, failure semantics, completion versus quiescence, and synchronous explicit advancement.
+
+**Historical status at preparation:** proposal ready for owner decision. Superseded by the owner approval recorded immediately below; RUN-D1 through RUN-D8 are approved and implementation is authorised on `v3.0.3-runtime-lifecycle-decision`. The runtime-owned state machine, detached snapshots, per-run mutation guard, and lifecycle surface for all five adapters are now committed. Process-DES quiescence, cleanup and thread-affinity handling are included. Full CI verification has since passed on the implementation branch. RNG policy, checkpoint/restore, live scheduler switching, state editing, CLI/interchange and cross-language conformance remain separate contracts.
+
+### Runtime lifecycle owner approval — 26 December 2026
+
+The project owner explicitly accepted all eight recommendations in [V3.0.3 Runtime Lifecycle — Owner Decision Document 001](../architecture/V3_0_3_RUNTIME_LIFECYCLE_OWNER_DECISION_001.md): RUN-D1 through RUN-D8 are approved without amendment. The runtime-owned lifecycle and five-adapter conformance implementation are present and CI-verified on branch `v3.0.3-runtime-lifecycle-decision` (Python CI: 776 tests passed; Code Quality and applicable scheduler workflows passed).
+
+The approved policy includes six lifecycle states, distinct create/start/advance operations, immutable detached snapshots, per-run reject-while-busy concurrency (`RUN_BUSY`), explicit cleanup, terminal failure semantics without an unsupported rollback promise, completion/quiescence distinction, and synchronous explicit advancement. Checkpoint/restore, live scheduler switching, RNG policy, state editing, CLI/interchange and cross-language conformance remain separate work and are not approved by this decision.
+
+
+### Runtime lifecycle PR #69 — 26 December 2026
+
+The approved runtime lifecycle implementation and five-adapter conformance work has been submitted in [PR #69](https://github.com/andy-sizer/social_dynamics_simulation/pull/69), from `v3.0.3-runtime-lifecycle-decision` into `v3.0.3`. GitHub reports the PR open and mergeable with a clean merge state. It is unmerged; project-owner review and approval are required before merge. The PR records 776 passing Python tests, compileall, Ruff lint/format, and passing Engine and Mesa workflow evidence. Coverage qualifications and deferred RNG, checkpoint/restore, live scheduler switching, CLI/interchange and cross-language work are stated in the PR description.
+
+
+### PR #69 check remediation — 26 December 2026
+
+The initial PR check failure was isolated to Ruff formatting in `scheduler_runtime.py`; lint and the other workflow checks were not failing. The formatting-only correction was committed as `42663fca116d07bf3a2518ce01b1e06752d62621`. The subsequent PR-triggered Python CI (776 tests and compileall), Python Code Quality, Engine Hybrid, Mesa Hybrid and MASON Event Scheduler workflows all passed (run IDs `51938700253`, `51938700252`, `51938700289`, `51938700266`, and `51938700299` respectively). PR #69 remains open and unmerged pending project-owner review.

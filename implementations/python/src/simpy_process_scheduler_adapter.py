@@ -19,21 +19,55 @@ class SimPyProcessSchedulerBackend:
             raise TypeError("process_provider must be callable")
         self._process_provider = process_provider
         self._environment: Environment | None = None
+        self._closed = False
 
     def initialize(self, simulation_state: object) -> None:
         """Create a fresh process environment and populate this run."""
+        if self._closed:
+            raise RuntimeError("backend is closed")
         if self._environment is not None:
             raise RuntimeError("backend is already initialized")
         environment = Environment()
-        self._process_provider(simulation_state, environment)
         self._environment = environment
+        try:
+            self._process_provider(simulation_state, environment)
+        except Exception:
+            try:
+                environment.close()
+            except Exception:
+                self._environment = environment
+            else:
+                self._environment = None
+                self._closed = True
+            raise
 
-    def advance_to(self, horizon: int) -> None:
+    def advance_to(self, horizon: int) -> int:
         """Advance to an absolute exclusive integer-tick horizon."""
         if self._environment is None:
             raise RuntimeError("backend must be initialized before advancing")
         horizon = validate_tick(horizon, "SimPy horizon")
-        self._environment.run_before(horizon)
+        return self._environment.run_before(horizon)
+
+    @property
+    def completion_status(self) -> str:
+        """Return conservative active, quiescent, or process-completed status."""
+        if self._environment is None:
+            raise RuntimeError("backend has not been initialized")
+        if self._environment.is_complete:
+            return "completed"
+        if self._environment.process_count == 0 or self._environment.is_quiescent:
+            return "quiescent"
+        return "active"
+
+    def close(self) -> None:
+        """Close live process continuations and release the native environment."""
+        if self._environment is None:
+            self._closed = True
+            return
+        environment = self._environment
+        environment.close()
+        self._environment = None
+        self._closed = True
 
     @property
     def current_time(self) -> int:

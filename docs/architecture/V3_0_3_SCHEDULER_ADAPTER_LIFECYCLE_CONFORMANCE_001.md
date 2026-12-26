@@ -1,0 +1,113 @@
+# V3.0.3 Scheduler Adapter Lifecycle Conformance — Implementation Record 001
+
+**Status:** Implemented and CI-verified; RUN-D1 through RUN-D8 owner-approved  
+**Branch:** `v3.0.3-runtime-lifecycle-decision`  
+**Date:** 26 December 2026
+
+## 1. Purpose and authority
+
+This record translates the approved runtime lifecycle contract into a common adapter implementation boundary. It does not create new owner decisions. Where implementation would require a new semantic choice beyond RUN-D1 through RUN-D8, the work must stop at that boundary and return the question to the owner.
+
+All five scheduler implementations remain supported alternatives. This work does not rank them, select a winner, or change the configured default.
+
+## 2. Audited baseline and implementation
+
+All five adapter implementations now expose the common lifecycle surface: `initialize`, exclusive-horizon `advance_to` returning an integer action count, `current_time`, `failed`, `completion_status`, and idempotent `close`.
+
+| Adapter | Native engine | Action count | Conservative completion/quiescence | Cleanup |
+|---|---|---|---|---|
+| `fixed_step` | `FixedStepABM` | Process activations (ticks × registered processes) | Active while recurring processes exist; otherwise quiescent | Detach native scheduler |
+| `mason_event` | `EventScheduler` | Executed event callbacks | Active while events remain; otherwise quiescent | Detach native scheduler |
+| `simpy_process` | `Environment` | Process resumptions | Completed only when a non-empty process set has terminated; live waiters with an empty queue are quiescent | Close live generators, clear queue, detach environment |
+| `mesa_hybrid_abm` | `HybridABM` | Recurring process activations and event callbacks | Active while recurring processes or events remain; otherwise quiescent | Detach native scheduler |
+| `engine_hybrid` | `EngineHybrid` | Time-advance process invocations and event callbacks | Active while time-advance processes or events remain; otherwise quiescent | Detach native engine |
+
+The process DES environment explicitly tracks registered and active processes. A process may remain alive while waiting on an event after the runnable queue becomes empty. That state is quiescent, not completed. Cross-thread event triggering and environment operations are rejected; the environment is confined to its creating thread.
+
+The event-only and recurring schedulers do not claim scientific model completion from queue emptiness. They report quiescence when no work is currently scheduled. A future model-defined completion predicate may refine this, but is not invented by this lifecycle implementation.
+
+## 3. Common adapter boundary implemented
+
+The common runtime-facing adapter boundary is implemented across all five schedulers:
+
+- `initialize(simulation_state)`: constructs/populates a fresh backend and does not advance model time.
+- `advance_to(exclusive_horizon)`: validates a non-negative integer horizon, rejects backwards movement, executes strictly before the horizon, and returns a non-negative integer action count.
+- `current_time`: exposes the authoritative adapter clock.
+- `failed`: exposes native fail-stop state consistently.
+- `completion_status`: returns `active`, `quiescent`, or `completed`; queue emptiness alone never yields `completed`.
+- `close()`: idempotent cleanup, safe before or after partial initialization, and prevents backend reuse.
+
+The runtime requires this protocol at factory registration time. An adapter that does not satisfy the protocol is rejected before run creation.
+
+## 4. Native action counts and result semantics
+
+The action count represents native scheduler work items executed, not social events, individuals, or model-domain transitions:
+
+- fixed-step: one action per registered process activation per tick;
+- MASON event: one action per executed event callback;
+- SimPy-style process DES: one action per process resumption;
+- Mesa hybrid: one action per recurring process activation or event callback;
+- engine hybrid: one action per time-advance process invocation or event callback.
+
+The immutable versioned `AdvanceResult` reports requested horizon, resulting tick, action count, and outcome `advanced`, `quiescent`, or `completed`. A failed native advancement is not converted into a zero-action success; the runtime records a terminal failure and attempts cleanup.
+
+## 5. Cleanup semantics
+
+The adapters own their native execution objects and are responsible for closing them. Cleanup must:
+- be safe if provider construction or initialization fails part-way through;
+- be idempotent;
+- prevent further advancement after closure;
+- release owned resources in reverse acquisition order where resources are acquired in stages;
+- preserve the original initialization/advancement exception as primary if cleanup also fails.
+
+For native in-memory schedulers with no external resources, cleanup may be implemented by detaching and clearing the adapter's native-engine reference. For generator-process DES, cleanup must also close live generator continuations where possible and must not claim successful cleanup if a generator refuses to close.
+
+## 6. Implementation status
+
+Completed in the current development branch:
+
+1. Added immutable `RunSnapshot` and `AdvanceResult` records and a runtime-checkable lifecycle adapter protocol.
+2. Extended all five adapters with action counts, failure reporting, conservative completion/quiescence, and idempotent cleanup.
+3. Added process-DES process liveness, queue inspection, completion/quiescence and generator cleanup.
+4. Added process-environment thread affinity and rejected cross-thread event triggers.
+5. Replaced public live-run/backend access with runtime-owned create/start/pause/resume/advance/stop/inspect/list operations.
+6. Added six-state transition enforcement, per-run non-blocking mutation locks (`RUN_BUSY`), immutable detached snapshots, failure summaries, configuration fingerprints, and terminal cleanup semantics.
+7. Added runtime state-machine, failure-injection, concurrency, process-quiescence, thread-affinity and all-five-adapter conformance tests.
+
+The implementation and applicable GitHub Actions verification are complete. Review-ready PR #69 was opened on 26 December 2026 from this branch into `v3.0.3`. It remains open and unmerged; final review and merge are reserved to the project owner.
+
+## 7. Known semantic limits to preserve
+
+- A fixed-step or recurring hybrid process is not complete merely because no one-off events remain.
+- A process-DES environment with live suspended processes and no runnable event is quiescent, not complete.
+- An event-only scheduler with no remaining events may be quiescent; it is completed only if an explicit model completion condition says so.
+- The current adapters do not provide a universal scientific completion predicate. This implementation must not invent one.
+- No checkpoint/restore, RNG policy, state editing, live scheduler switching, CLI/interchange, background runner, or cross-language conformance is added by this work.
+
+## 8. Verification and progress record
+
+The runtime lifecycle implementation and five-adapter conformance tests are committed on `v3.0.3-runtime-lifecycle-decision`.
+
+Verified results:
+- **Python CI** run `51936211306` passed on implementation/test commit `e62d6692777fda1086bc2f8c0af9f2cfb606acc0`: **776 tests passed**, Python compileall passed, and the workflow's configured V2 coverage targets reported 100.00% line and 100.00% branch coverage. These coverage percentages apply only to the configured V2 targets (`social_dynamics`, `input_validation`, `sensitivity_runner`, `targeted_interactions`, and `benchmarks.run_baseline`); they are not a claim of 100% coverage for the new runtime/adapters.
+- **Python Code Quality** run `51936304837` passed on current head `9bd89dd5eafa89c1eaa1dacc3b072f819973b32e`: Ruff lint and formatting checks passed.
+- **V3 Engine-Level Hybrid Prototype CI** run `51936211303` passed, including lint, formatting, engine contract tests and compile checks.
+- **V3 Mesa-Style Hybrid ABM Prototype CI** run `51936304888` passed, including lint, formatting, hybrid contract tests and compile checks.
+
+The current branch head `9bd89dd5eafa89c1eaa1dacc3b072f819973b32e` passed Python CI run `51936304846`: 776 tests passed, compileall passed, and the configured V2 coverage targets reported 100.00% line and branch coverage. Python Code Quality run `51936304837`, Engine Hybrid CI run `51936211303`, and Mesa Hybrid CI run `51936304888` also passed on the current head or its implementation-equivalent source commit.
+
+PR #69 is open and review-ready at https://github.com/andy-sizer/social_dynamics_simulation/pull/69. GitHub currently reports the PR as mergeable with a clean merge state. No merge has been performed; merge remains subject to explicit project-owner approval.
+
+
+## PR check remediation — 26 December 2026
+
+The first PR #69 check set identified one formatting-only failure in `implementations/python/src/scheduler_runtime.py`: Ruff lint passed, but Ruff formatting requested standard line wrapping and blank-line placement. The source was reformatted without changing runtime behaviour. The final formatting correction is commit `42663fca116d07bf3a2518ce01b1e06752d62621`.
+
+Verification on that commit (PR-triggered GitHub Actions):
+- Python CI run `51938700253`: **776 tests passed**; compileall passed; coverage artifact uploaded. The workflow's configured 100% line/branch coverage remains scoped to its configured V2 targets, not the new runtime/adapters.
+- Python Code Quality run `51938700252`: Ruff lint and changed-file formatting both passed.
+- V3 Mesa Hybrid CI run `51938700266`: passed.
+- V3 Engine Hybrid CI run `51938700289`: passed.
+- V3 MASON Event Scheduler CI run `51938700299`: passed.
+
+All five PR-triggered workflows passed on the corrected implementation commit. The PR remains open and unmerged for project-owner review.

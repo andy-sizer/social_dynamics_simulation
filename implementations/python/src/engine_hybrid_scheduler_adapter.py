@@ -24,6 +24,7 @@ class EngineHybridSchedulerBackend:
     process_provider: ProcessProvider
     integration_step: int = 1
     _engine: EngineHybrid | None = None
+    _closed: bool = False
 
     def __post_init__(self) -> None:
         if not callable(self.process_provider):
@@ -31,18 +32,34 @@ class EngineHybridSchedulerBackend:
 
     def initialize(self, simulation_state: object) -> None:
         """Create a fresh hybrid engine and populate this run."""
+        if self._closed:
+            raise RuntimeError("backend is closed")
         if self._engine is not None:
             raise RuntimeError("backend is already initialized")
         engine = EngineHybrid(integration_step=self.integration_step)
         self.process_provider(simulation_state, engine)
         self._engine = engine
 
-    def advance_to(self, horizon: int) -> None:
+    def advance_to(self, horizon: int) -> int:
         """Advance to an absolute exclusive integer-tick horizon."""
         if self._engine is None:
             raise RuntimeError("backend must be initialized before advancing")
         horizon = validate_tick(horizon, "engine hybrid horizon")
-        self._engine.run_before(horizon)
+        return self._engine.run_before(horizon)
+
+    @property
+    def completion_status(self) -> str:
+        if self._engine is None:
+            raise RuntimeError("backend has not been initialized")
+        return (
+            "active"
+            if self._engine.process_count or self._engine.pending_event_count
+            else "quiescent"
+        )
+
+    def close(self) -> None:
+        self._engine = None
+        self._closed = True
 
     @property
     def current_time(self) -> int:

@@ -1,20 +1,16 @@
-"""Runtime scheduler registration and per-run scheduler ownership.
+"""Runtime-owned lifecycle for independent scheduler-backed simulation runs.
 
-This module separates executable scheduler factories from static capability
-profiles used by scheduler experiments. A registered factory creates one
-backend instance per simulation run. Backends are thin adapters around native
-prototype implementations.
-
-Live scheduler switching is not implemented here. Registration metadata
-reserves explicit state-transfer capabilities so switching can be introduced
-without making scheduler-specific state authoritative.
+Public methods return immutable detached snapshots and results. Mutable model
+state and scheduler adapters remain private to the runtime.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from threading import RLock
+from threading import Lock, RLock
 from types import MappingProxyType
 from typing import Protocol, runtime_checkable
 from uuid import uuid4
@@ -22,12 +18,7 @@ from uuid import uuid4
 
 @dataclass(frozen=True, slots=True)
 class RunConfig:
-    """Configuration supplied when a simulation run is created.
-
-    A missing scheduler_id requests the registry's configured default.
-    Options contain backend-specific construction settings; model-level
-    configuration should remain scheduler-neutral.
-    """
+    """Configuration supplied when a simulation run is created."""
 
     scheduler_id: str | None = None
     options: Mapping[str, object] = field(default_factory=dict)
@@ -44,27 +35,43 @@ class RunConfig:
 
 @runtime_checkable
 class SchedulerBackend(Protocol):
-    """Common adapter boundary for scheduler implementations.
+    """Lifecycle-aware adapter boundary."""
 
-    Native scheduler classes need not implement this protocol directly.
-    Each prototype should be wrapped by an adapter that does. The interface
-    intentionally keeps model state outside the backend.
-    """
-
-    def initialize(self, simulation_state: object) -> None:
-        """Attach the backend to the authoritative state for one run."""
-
-    def advance_to(self, horizon: int) -> None:
-        """Advance to an exclusive, non-negative integer-tick horizon."""
+    def initialize(self, simulation_state: object) -> None: ...
+    def advance_to(self, horizon: int) -> int: ...
+    @property
+    def current_time(self) -> int: ...
+    @property
+    def failed(self) -> bool: ...
+    @property
+    def completion_status(self) -> str: ...
+    def close(self) -> None: ...
 
 
 SchedulerFactory = Callable[[RunConfig], SchedulerBackend]
 
 
+class RuntimeErrorCode:
+    UNKNOWN_RUN = "UNKNOWN_RUN"
+    INVALID_TRANSITION = "INVALID_TRANSITION"
+    RUN_BUSY = "RUN_BUSY"
+    INVALID_TARGET = "INVALID_TARGET"
+    INITIALIZATION_FAILED = "INITIALIZATION_FAILED"
+    ADVANCEMENT_FAILED = "ADVANCEMENT_FAILED"
+    CLEANUP_FAILED = "CLEANUP_FAILED"
+    ADAPTER_CONTRACT = "ADAPTER_CONTRACT"
+
+
+class RuntimeLifecycleError(RuntimeError):
+    """Stable, machine-readable lifecycle operation failure."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
 @dataclass(frozen=True, slots=True)
 class SchedulerRegistration:
-    """Executable scheduler registration plus discoverable capabilities."""
-
     scheduler_id: str
     factory: SchedulerFactory
     description: str
@@ -95,15 +102,48 @@ class SchedulerInfo:
     is_default: bool
 
 
-@dataclass(slots=True)
-class SimulationRun:
-    """One run and its exclusively owned scheduler backend instance."""
+@dataclass(frozen=True, slots=True)
+class RunSnapshot:
+    """Detached immutable view; contains no backend, model or config objects."""
 
+    schema_version: str
+    run_id: str
+    revision: int
+    state: str
+    tick: int
+    scheduler_id: str
+    config_version: str
+    config_fingerprint: str | None
+    failure_summary: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class AdvanceResult:
+    """Immutable record of one explicit exclusive-horizon advancement."""
+
+    schema_version: str
+    run_id: str
+    revision: int
+    requested_target_tick: int
+    resulting_tick: int
+    scheduler_actions_executed: int
+    outcome: str
+    diagnostics: tuple[str, ...] = ()
+
+
+@dataclass(slots=True)
+class _RunRecord:
     run_id: str
     config: RunConfig
     scheduler_id: str
-    scheduler: SchedulerBackend
+    backend: SchedulerBackend | None
     simulation_state: object
+    state: str = "created"
+    revision: int = 0
+    failure_summary: str | None = None
+    tick: int = 0
+    mutation_lock: Lock = field(default_factory=Lock)
+    snapshot: RunSnapshot | None = None
 
 
 class SchedulerRegistry:
@@ -143,12 +183,12 @@ class SchedulerRegistry:
         with self._lock:
             return tuple(
                 SchedulerInfo(
-                    scheduler_id=item.scheduler_id,
-                    description=item.description,
-                    capabilities=item.capabilities,
-                    supports_state_export=item.supports_state_export,
-                    supports_state_import=item.supports_state_import,
-                    is_default=item.scheduler_id == self._default_scheduler_id,
+                    item.scheduler_id,
+                    item.description,
+                    item.capabilities,
+                    item.supports_state_export,
+                    item.supports_state_import,
+                    item.scheduler_id == self._default_scheduler_id,
                 )
                 for item in self._registrations.values()
             )
@@ -163,53 +203,257 @@ class SchedulerRegistry:
             registration = self._registrations.get(scheduler_id)
             if registration is None:
                 raise KeyError(f"unknown scheduler: {scheduler_id}")
-        resolved_config = RunConfig(scheduler_id=scheduler_id, options=config.options)
-        backend = registration.factory(resolved_config)
+        resolved = RunConfig(scheduler_id=scheduler_id, options=config.options)
+        backend = registration.factory(resolved)
         if not isinstance(backend, SchedulerBackend):
             raise TypeError(
-                f"scheduler factory {scheduler_id!r} did not return a "
-                "SchedulerBackend (initialize and advance_to are required)"
+                f"scheduler factory {scheduler_id!r} did not return a lifecycle "
+                "SchedulerBackend (initialize, advance_to, current_time, failed, "
+                "completion_status and close are required)"
             )
         return scheduler_id, backend
 
 
 class SchedulerRuntime:
-    """Creates and tracks independent runs using registered scheduler backends."""
+    """Owns run state, serializes mutations per run, and publishes snapshots."""
+
+    CONFIG_VERSION = "runtime-config-v1"
+    SNAPSHOT_VERSION = "run-snapshot-v1"
+    ADVANCE_VERSION = "advance-result-v1"
+    TERMINAL = frozenset({"stopped", "completed", "failed"})
 
     def __init__(self, registry: SchedulerRegistry) -> None:
         if not isinstance(registry, SchedulerRegistry):
             raise TypeError("registry must be a SchedulerRegistry")
         self.registry = registry
-        self._runs: dict[str, SimulationRun] = {}
+        self._runs: dict[str, _RunRecord] = {}
         self._lock = RLock()
+
+    @staticmethod
+    def _fingerprint(config: RunConfig) -> str | None:
+        try:
+            encoded = json.dumps(
+                {"scheduler_id": config.scheduler_id, "options": dict(config.options)},
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8")
+        except (TypeError, ValueError):
+            return None
+        return hashlib.sha256(encoded).hexdigest()
+
+    def _publish(self, record: _RunRecord) -> RunSnapshot:
+        tick = record.tick
+        if record.backend is not None:
+            try:
+                tick = record.backend.current_time
+                record.tick = tick
+            except Exception:
+                pass
+        record.revision += 1
+        record.snapshot = RunSnapshot(
+            self.SNAPSHOT_VERSION,
+            record.run_id,
+            record.revision,
+            record.state,
+            tick,
+            record.scheduler_id,
+            self.CONFIG_VERSION,
+            self._fingerprint(record.config),
+            record.failure_summary,
+        )
+        return record.snapshot
 
     def create_run(
         self, config: RunConfig | None = None, *, initial_state: object = None
-    ) -> SimulationRun:
-        requested = config or RunConfig()
+    ) -> RunSnapshot:
+        requested = config if config is not None else RunConfig()
+        if not isinstance(requested, RunConfig):
+            raise TypeError("config must be a RunConfig")
         scheduler_id, backend = self.registry.create_backend(requested)
-        resolved_config = RunConfig(
-            scheduler_id=scheduler_id, options=requested.options
-        )
-        backend.initialize(initial_state)
-        run = SimulationRun(
-            run_id=str(uuid4()),
-            config=resolved_config,
-            scheduler_id=scheduler_id,
-            scheduler=backend,
-            simulation_state=initial_state,
+        resolved = RunConfig(scheduler_id=scheduler_id, options=requested.options)
+        record = _RunRecord(
+            str(uuid4()), resolved, scheduler_id, backend, initial_state
         )
         with self._lock:
-            self._runs[run.run_id] = run
-        return run
-
-    def get_run(self, run_id: str) -> SimulationRun:
-        with self._lock:
+            self._runs[record.run_id] = record
+        try:
+            backend.initialize(initial_state)
+        except Exception as exc:
+            record.state = "failed"
+            record.failure_summary = f"initialization: {type(exc).__name__}: {exc}"
             try:
-                return self._runs[run_id]
-            except KeyError:
-                raise KeyError(f"unknown run: {run_id}") from None
+                backend.close()
+            except Exception as cleanup_exc:
+                record.failure_summary += (
+                    f"; cleanup: {type(cleanup_exc).__name__}: {cleanup_exc}"
+                )
+            return self._publish(record)
+        return self._publish(record)
 
-    def active_runs(self) -> tuple[SimulationRun, ...]:
+    def _record(self, run_id: str) -> _RunRecord:
         with self._lock:
-            return tuple(self._runs.values())
+            record = self._runs.get(run_id)
+        if record is None:
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.UNKNOWN_RUN, f"unknown run: {run_id}"
+            )
+        return record
+
+    def _begin_mutation(self, record: _RunRecord) -> None:
+        if not record.mutation_lock.acquire(blocking=False):
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.RUN_BUSY,
+                "run has another mutating operation in progress",
+            )
+
+    @staticmethod
+    def _require_state(record: _RunRecord, allowed: set[str], operation: str) -> None:
+        if record.state not in allowed:
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.INVALID_TRANSITION,
+                f"cannot {operation} run in state {record.state!r}",
+            )
+
+    def start_run(self, run_id: str) -> RunSnapshot:
+        record = self._record(run_id)
+        self._begin_mutation(record)
+        try:
+            self._require_state(record, {"created"}, "start")
+            record.state = "running"
+            return self._publish(record)
+        finally:
+            record.mutation_lock.release()
+
+    def pause_run(self, run_id: str) -> RunSnapshot:
+        record = self._record(run_id)
+        self._begin_mutation(record)
+        try:
+            self._require_state(record, {"running"}, "pause")
+            record.state = "paused"
+            return self._publish(record)
+        finally:
+            record.mutation_lock.release()
+
+    def resume_run(self, run_id: str) -> RunSnapshot:
+        record = self._record(run_id)
+        self._begin_mutation(record)
+        try:
+            self._require_state(record, {"paused"}, "resume")
+            record.state = "running"
+            return self._publish(record)
+        finally:
+            record.mutation_lock.release()
+
+    def advance_run(self, run_id: str, target_tick: int) -> AdvanceResult:
+        if (
+            isinstance(target_tick, bool)
+            or not isinstance(target_tick, int)
+            or target_tick < 0
+        ):
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.INVALID_TARGET,
+                "target_tick must be a non-negative integer",
+            )
+        record = self._record(run_id)
+        self._begin_mutation(record)
+        try:
+            self._require_state(record, {"running"}, "advance")
+            assert record.backend is not None
+            current = record.backend.current_time
+            if target_tick < current:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.INVALID_TARGET,
+                    "target_tick cannot precede current run time",
+                )
+            try:
+                actions = record.backend.advance_to(target_tick)
+                if (
+                    isinstance(actions, bool)
+                    or not isinstance(actions, int)
+                    or actions < 0
+                ):
+                    raise TypeError(
+                        "adapter advance_to must return a non-negative integer action count"
+                    )
+                if record.backend.failed:
+                    raise RuntimeError("adapter reported failed after advancement")
+                status = record.backend.completion_status
+                if status not in {"active", "quiescent", "completed"}:
+                    raise TypeError(f"invalid adapter completion_status: {status!r}")
+                record.tick = record.backend.current_time
+                if status == "completed":
+                    record.state = "completed"
+                    record.backend.close()
+                    outcome = "completed"
+                else:
+                    outcome = "quiescent" if status == "quiescent" else "advanced"
+                snap = self._publish(record)
+                return AdvanceResult(
+                    self.ADVANCE_VERSION,
+                    run_id,
+                    snap.revision,
+                    target_tick,
+                    snap.tick,
+                    actions,
+                    outcome,
+                )
+            except RuntimeLifecycleError:
+                raise
+            except Exception as exc:
+                record.state = "failed"
+                record.failure_summary = f"advancement: {type(exc).__name__}: {exc}"
+                try:
+                    record.backend.close()
+                except Exception as cleanup_exc:
+                    record.failure_summary += (
+                        f"; cleanup: {type(cleanup_exc).__name__}: {cleanup_exc}"
+                    )
+                self._publish(record)
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADVANCEMENT_FAILED, record.failure_summary
+                ) from exc
+        finally:
+            record.mutation_lock.release()
+
+    def stop_run(self, run_id: str) -> RunSnapshot:
+        record = self._record(run_id)
+        self._begin_mutation(record)
+        try:
+            self._require_state(record, {"created", "running", "paused"}, "stop")
+            try:
+                if record.backend is not None:
+                    record.backend.close()
+            except Exception as exc:
+                record.state = "failed"
+                record.failure_summary = f"cleanup: {type(exc).__name__}: {exc}"
+                self._publish(record)
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.CLEANUP_FAILED, record.failure_summary
+                ) from exc
+            record.state = "stopped"
+            return self._publish(record)
+        finally:
+            record.mutation_lock.release()
+
+    def inspect_run(self, run_id: str) -> RunSnapshot:
+        record = self._record(run_id)
+        assert record.snapshot is not None
+        return record.snapshot
+
+    def get_run(self, run_id: str) -> RunSnapshot:
+        """Compatibility name; returns a snapshot, never a mutable run object."""
+        return self.inspect_run(run_id)
+
+    def list_runs(self) -> tuple[RunSnapshot, ...]:
+        with self._lock:
+            records = tuple(self._runs.values())
+        return tuple(
+            record.snapshot for record in records if record.snapshot is not None
+        )
+
+    def active_runs(self) -> tuple[RunSnapshot, ...]:
+        """Return non-terminal published snapshots (legacy discovery name)."""
+        return tuple(
+            item for item in self.list_runs() if item.state not in self.TERMINAL
+        )

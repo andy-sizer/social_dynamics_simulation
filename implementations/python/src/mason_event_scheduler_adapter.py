@@ -24,21 +24,40 @@ class MasonEventSchedulerBackend:
             raise TypeError("event_provider must be callable")
         self._event_provider = event_provider
         self._scheduler: EventScheduler | None = None
+        self._closed = False
 
     def initialize(self, simulation_state: object) -> None:
         """Create a fresh native scheduler and populate this run's events."""
+        if self._closed:
+            raise RuntimeError("backend is closed")
         if self._scheduler is not None:
             raise RuntimeError("backend is already initialized")
         scheduler = EventScheduler()
         self._event_provider(simulation_state, scheduler)
         self._scheduler = scheduler
 
-    def advance_to(self, horizon: int) -> None:
+    def advance_to(self, horizon: int) -> int:
         """Advance to an absolute exclusive integer-tick horizon."""
         if self._scheduler is None:
             raise RuntimeError("backend must be initialized before advancing")
         horizon = validate_tick(horizon, "MASON horizon")
-        self._scheduler.run_before(horizon)
+        return self._scheduler.run_before(horizon)
+
+    @property
+    def failed(self) -> bool:
+        if self._scheduler is None:
+            raise RuntimeError("backend has not been initialized")
+        return self._scheduler.failed
+
+    @property
+    def completion_status(self) -> str:
+        if self._scheduler is None:
+            raise RuntimeError("backend has not been initialized")
+        return "active" if self._scheduler.pending_count else "quiescent"
+
+    def close(self) -> None:
+        self._scheduler = None
+        self._closed = True
 
     @property
     def current_time(self) -> int:

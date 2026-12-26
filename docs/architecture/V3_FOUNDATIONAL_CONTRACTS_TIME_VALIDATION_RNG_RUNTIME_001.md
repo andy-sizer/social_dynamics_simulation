@@ -1,6 +1,6 @@
 # V3 Foundational Contracts — Time, Validation, RNG and Runtime 001
 
-**Status:** Consolidated proposal for project-owner decision; not approved for implementation.  
+**Status:** Consolidated foundational decision record; approval and implementation status are recorded per contract section. TIME, CFG/VAL and RUN decisions have since been owner-approved; RNG policy remains separately pending.  
 **Review branch:** `v3.0.3-api-contract-review`  
 **Baseline:** V3.0.2 released; V3.0.3 remains the integration line.  
 **Date:** 26 December 2026
@@ -34,7 +34,7 @@ A contract may be approved independently only where its dependencies are explici
 
 - **TIME-D3 — APPROVED:** exclusive-horizon advancement. Advancing to target tick `T` processes scheduled work strictly earlier than `T`; work scheduled exactly at `T` remains pending for the next advancement. This approval applies to the proposed shared V3 scheduler contract and its conformance tests.
 - **TIME-D4 — APPROVED (owner approval, 26 December 2026):** the initial public V3 API accepts validated integer tick parameters, using centralised validation. `ModelTime` and `TimeInterval` are not public value-object classes in the initial API. Shared internal helpers remain permissible, provided public signatures and serialized data retain the approved integer representation.
-- **Remaining decisions:** all CFG/VAL, RNG and RUN decisions remain pending. TIME-D1 through TIME-D4 are approved; implementation evidence is recorded separately.
+- **Remaining decisions at the time of this original record:** CFG/VAL and RUN were then pending; both have since been approved in their respective owner decision packets. RNG decisions remain pending. TIME-D1 through TIME-D4 are approved; implementation evidence is recorded separately.
 
 ## 3. TIME-01 — Canonical V3 time contract
 
@@ -267,7 +267,7 @@ The runtime must define ownership and cleanup when backend construction or initi
 
 ### 6.6 Adapter contract dependency
 
-Before RUN-01 is implemented, the common adapter contract must specify initialization, exclusive-horizon advancement, quiescence/completion, cleanup, diagnostics, model-state ownership and declared capabilities for each of the five schedulers. The runtime must not infer a capability from a scheduler's name or benchmark score.
+The common adapter lifecycle contract has been implemented across all five schedulers: initialization, exclusive-horizon advancement, action counts, failure reporting, conservative quiescence/completion, cleanup and runtime ownership are exposed consistently. The runtime does not infer a capability from a scheduler's name or benchmark score. Python CI (776 tests), Code Quality, and applicable engine/Mesa scheduler workflows passed on the implementation branch.
 
 ### 6.7 Acceptance tests
 
@@ -390,7 +390,7 @@ All six CFG/VAL decisions (CFG-D1–D4, VAL-D1–D2) are approved and the associ
 
 Final Python CI and Code Quality evidence is recorded in the CFG/VAL owner decision packet. The CI's 100% coverage threshold applies to the existing configured V2 coverage targets and is not a 100% V3-module coverage claim.
 
-RNG and RUN decisions, checkpoint/restore, live scheduler switching, CLI/interchange and cross-language conformance remain separate, unapproved work. No PR merge has occurred.
+RNG decisions, checkpoint/restore, live scheduler switching, CLI/interchange and cross-language conformance remain separate, unapproved work. RUN-D1 through RUN-D8 have since been approved in the runtime lifecycle owner decision packet. No PR merge has occurred.
 
 
 ### Final CFG/VAL verification — 26 December 2026
@@ -412,3 +412,9 @@ The event scheduler source formatting corrections were included and its focused 
 ### PR #68 merge confirmation — 26 December 2026
 
 GitHub confirms PR #68 was merged by the project owner into `v3.0.3` on 26 December 2026. Merge commit: `28fe558203251bbc9f7cf3f98c9a384a35f8eb6d`. The review branch `v3.0.3-api-contract-review` was deleted after merge, as confirmed by the project owner. This supersedes earlier status statements in this document that described PR #68 as open or awaiting merge. The merge incorporates the approved TIME and CFG/VAL foundations and their recorded verification; it does not approve the separately deferred RNG, RUN, checkpoint/restore, live scheduler-switching, CLI/interchange or cross-language contracts.
+
+## RUN-01 lifecycle owner decisions approved — 26 December 2026
+
+The project owner explicitly accepted all eight recommendations in [V3.0.3 Runtime Lifecycle — Owner Decision Document 001](V3_0_3_RUNTIME_LIFECYCLE_OWNER_DECISION_001.md). RUN-D1 through RUN-D8 are approved without amendment, and implementation is authorised within that packet's scope and exclusions.
+
+The approved contract defines the six-state lifecycle, distinct creation/start/advance operations, immutable detached snapshots, per-run reject-while-busy concurrency, adapter cleanup, terminal failure semantics, completion-versus-quiescence outcomes, and synchronous explicit advancement. This does not approve RNG algorithm/seed policy, checkpoint/restore, live scheduler switching, state editing, CLI/interchange or cross-language conformance.

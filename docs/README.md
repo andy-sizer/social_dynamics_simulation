@@ -9,6 +9,8 @@ The Git repository is the authoritative, version-controlled home for current pro
 - [V3 API contract reconciliation and remediation](architecture/V3_API_CONTRACT_RECONCILIATION_AND_REMEDIATION_001.md)
 - [V3 foundational contracts: time, validation, RNG and runtime](architecture/V3_FOUNDATIONAL_CONTRACTS_TIME_VALIDATION_RNG_RUNTIME_001.md)
 - [V3 configuration and validation owner decision packet](architecture/V3_CONFIG_VALIDATION_OWNER_DECISION_PACKET_001.md)
+- [V3 runtime lifecycle owner decision packet](architecture/V3_0_3_RUNTIME_LIFECYCLE_OWNER_DECISION_001.md)
+- [V3 scheduler adapter lifecycle conformance implementation record](architecture/V3_0_3_SCHEDULER_ADAPTER_LIFECYCLE_CONFORMANCE_001.md)
 - [V3 scheduler exclusive-horizon conformance audit](architecture/V3_SCHEDULER_EXCLUSIVE_HORIZON_CONFORMANCE_AUDIT_001.md)
 - [V3 time contract implementation](architecture/V3_TIME_CONTRACT_IMPLEMENTATION_001.md)
 

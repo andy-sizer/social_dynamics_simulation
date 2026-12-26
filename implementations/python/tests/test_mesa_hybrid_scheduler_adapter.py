@@ -35,11 +35,12 @@ def test_backend_initializes_provider_and_advances_with_exclusive_horizon():
     state = {"calls": []}
     backend = MesaHybridSchedulerBackend(provider)
     backend.initialize(state)
+    assert backend.completion_status == "active"
 
-    backend.advance_to(1)
+    assert backend.advance_to(1) == 2
     assert state["calls"] == [("early", 0, 0), ("later", 0, 0)]
     assert backend.pending_event_count == 1
-    backend.advance_to(2)
+    assert backend.advance_to(2) == 3
 
     assert state["calls"] == [
         ("early", 0, 0),
@@ -93,14 +94,13 @@ def test_factory_uses_configured_step_size():
             RecordingProcess("process", 0, state["calls"])
         )
     )
-    run = SchedulerRuntime(registry).create_run(
-        RunConfig(options={"step_size": 1}), initial_state=state
-    )
-
-    run.scheduler.advance_to(2)
+    runtime = SchedulerRuntime(registry)
+    run = runtime.create_run(RunConfig(options={"step_size": 1}), initial_state=state)
+    runtime.start_run(run.run_id)
+    runtime.advance_run(run.run_id, 2)
 
     assert state["calls"] == [("process", 0, 0), ("process", 1, 1)]
-    assert run.scheduler.current_time == 2
+    assert runtime.inspect_run(run.run_id).tick == 2
 
 
 def test_factory_rejects_unknown_backend_options():
@@ -127,9 +127,9 @@ def test_registry_selection_creates_independent_backends_per_run():
     second = runtime.create_run(initial_state=state_b)
 
     assert first.scheduler_id == "mesa_hybrid_abm"
-    assert first.scheduler is not second.scheduler
-    assert first.scheduler._scheduler is not second.scheduler._scheduler
-    first.scheduler.advance_to(1)
+    assert first.run_id != second.run_id
+    runtime.start_run(first.run_id)
+    runtime.advance_run(first.run_id, 1)
     assert len(state_a["calls"]) == 2
     assert state_b["calls"] == []
 
