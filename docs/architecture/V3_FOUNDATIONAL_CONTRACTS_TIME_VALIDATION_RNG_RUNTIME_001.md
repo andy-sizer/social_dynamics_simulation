@@ -418,3 +418,12 @@ GitHub confirms PR #68 was merged by the project owner into `v3.0.3` on 26 Decem
 The project owner explicitly accepted all eight recommendations in [V3.0.3 Runtime Lifecycle — Owner Decision Document 001](V3_0_3_RUNTIME_LIFECYCLE_OWNER_DECISION_001.md). RUN-D1 through RUN-D8 are approved without amendment, and implementation is authorised within that packet's scope and exclusions.
 
 The approved contract defines the six-state lifecycle, distinct creation/start/advance operations, immutable detached snapshots, per-run reject-while-busy concurrency, adapter cleanup, terminal failure semantics, completion-versus-quiescence outcomes, and synchronous explicit advancement. This does not approve RNG algorithm/seed policy, checkpoint/restore, live scheduler switching, state editing, CLI/interchange or cross-language conformance.
+
+
+## PR #69 merge confirmation — 26 December 2026
+
+GitHub confirms PR #69 was merged by the project owner into `v3.0.3` on 26 December 2026. Merge commit: `18c79f878b86573051dede939675ab2faacca772`. The development branch `v3.0.3-runtime-lifecycle-decision` was deleted after merge, as confirmed by the project owner. This supersedes earlier statements in this document that no PR merge had occurred. RUN-D1 through RUN-D8 remain approved and their five-adapter lifecycle implementation is integrated. This merge does not approve RNG policy, full checkpoint/restore, live scheduler switching, state editing, CLI/interchange or cross-language conformance.
+
+## RNG-01 owner-decision packet prepared — 26 December 2026
+
+A dedicated proposal is available at [V3 RNG-01 — Run-Owned Deterministic Random Streams: Owner Decision Packet 001](V3_RNG_01_OWNER_DECISION_PACKET_001.md), on branch `v3.0.3-rng-01-owner-decision` from the verified `v3.0.3` merge baseline. It compares Philox4x64-10, Philox4x32-10, Threefry and PCG64DXSM, and recommends owner decisions RNG-D1 through RNG-D5. All five decisions remain proposed and unapproved. The packet does not authorise implementation or alter V2. RNG remains the next foundational contract; checkpoint/restore and live scheduler switching remain deferred.
