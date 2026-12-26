@@ -154,7 +154,9 @@ def test_event_only_translation_preserves_cancelled_and_rescheduled_queue_state(
 
     state = source.export_state()
     target_trace = []
-    target = PortableHybridABM(step_size=1, callback_registry=make_registry(target_trace))
+    target = PortableHybridABM(
+        step_size=1, callback_registry=make_registry(target_trace)
+    )
     target.import_state(mason_to_mesa_state(state))
     restored = target.export_state()
 
@@ -228,14 +230,21 @@ def test_mason_to_mesa_property_trace_equivalence(events, switch_tick, final_tic
 def test_mesa_to_mason_property_trace_equivalence(events, switch_tick, final_tick):
     assume(final_tick > switch_tick)
     labels = [f"{index}:{item[2]}" for index, item in enumerate(events)]
-    normalized = [(time, priority, labels[index]) for index, (time, priority, _) in enumerate(events)]
+    normalized = [
+        (time, priority, labels[index])
+        for index, (time, priority, _) in enumerate(events)
+    ]
     reference_trace = []
-    reference = PortableHybridABM(step_size=1, callback_registry=make_registry(reference_trace))
+    reference = PortableHybridABM(
+        step_size=1, callback_registry=make_registry(reference_trace)
+    )
     schedule_events(reference, normalized)
     reference.run_before(final_tick)
 
     source_trace = []
-    source = PortableHybridABM(step_size=1, callback_registry=make_registry(source_trace))
+    source = PortableHybridABM(
+        step_size=1, callback_registry=make_registry(source_trace)
+    )
     schedule_events(source, normalized)
     source.run_before(switch_tick)
 
