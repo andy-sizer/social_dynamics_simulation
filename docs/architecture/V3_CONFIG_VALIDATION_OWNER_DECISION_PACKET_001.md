@@ -330,3 +330,11 @@ Runtime currently contains only optional `scheduler_id`. Omission leaves schedul
 The records are frozen dataclasses. The model parameter mapping is detached and read-only. A deterministic JSON serializer emits sorted keys and compact separators. The configuration constructor is a structural record boundary, not yet the complete raw-input parser or aggregate validation API; those are subsequent CFG-T02 / VAL-T01 tasks.
 
 **CFG-T01 status:** structural record types and initial canonical serialization implemented; focused tests added; GitHub Actions verification pending. The public parser, stable validation reports and full raw-input schema validation are not yet implemented. V2 source and validation code were not changed.
+
+
+### CFG-T01 verification update
+
+- Python Code Quality (Ruff lint and changed-file formatting) passed on the final source commit `de9db5d5c3be6c676142562eb8fcd4f387a4ab32`; the later allow-list update was also checked successfully on `aaedd06470753e913865e07810f700ff4ee70348`.
+- Python CI passed on the test-addition commit `24379449d1815dca2404607aac16bfb7fbb0e837`.
+- Python CI for the final source commit `de9db5d5c3be6c676142562eb8fcd4f387a4ab32` was still running at the time of this update. Its final result must be checked before CFG-T01 is declared fully verified.
+- The focused test file contains six tests. The final source simplification after the test-addition commit removed an unused helper and did not change the tested record/serialization behaviour; nevertheless, the final-source CI run remains the authoritative outstanding check.
