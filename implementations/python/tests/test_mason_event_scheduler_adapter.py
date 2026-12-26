@@ -190,7 +190,6 @@ def test_registry_builder_rejects_blank_default_id():
         build_mason_scheduler_registry(provider, default_scheduler_id=" ")
 
 
-
 def portable_callback_registry_factory(run_context):
     state = run_context.simulation_state
     registry = CallbackRegistry()
