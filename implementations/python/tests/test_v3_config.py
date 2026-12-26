@@ -465,7 +465,9 @@ def test_v3_integer_validator_property_accepts_exact_non_negative_integers():
 
 
 def test_v3_number_validator_property_accepts_finite_real_values():
-    @hypothesis.given(hypothesis.strategies.floats(allow_nan=False, allow_infinity=False, width=64))
+    @hypothesis.given(
+        hypothesis.strategies.floats(allow_nan=False, allow_infinity=False, width=64)
+    )
     def property_check(value):
         assert require_v3_number(value, path="measurement") == value
 
