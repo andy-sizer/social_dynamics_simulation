@@ -63,9 +63,7 @@ def test_runtime_preserves_model_history_and_persists_it_through_stop(tmp_path):
     )
     runtime.start_run(created.run_id)
     runtime.advance_run(created.run_id, 4)
-    runtime.record_observation(
-        created.run_id, "population", {"individuals": 12}
-    )
+    runtime.record_observation(created.run_id, "population", {"individuals": 12})
     stopped = runtime.stop_run(created.run_id)
 
     history = RunHistory.from_json(runtime.run_history_json(created.run_id))
@@ -87,7 +85,6 @@ def test_runtime_preserves_model_history_and_persists_it_through_stop(tmp_path):
     }
 
 
-
 def test_switch_request_is_audited_but_not_performed_without_pair_evidence(tmp_path):
     registry = SchedulerRegistry(default_scheduler_id="fixed_step")
     source_backend = HistoryBackend()
@@ -107,9 +104,7 @@ def test_switch_request_is_audited_but_not_performed_without_pair_evidence(tmp_p
             description="MASON test backend",
         )
     )
-    runtime = SchedulerRuntime(
-        registry, history_store=AtomicRunHistoryStore(tmp_path)
-    )
+    runtime = SchedulerRuntime(registry, history_store=AtomicRunHistoryStore(tmp_path))
     created = runtime.create_run(RunConfig(rng_seed=456))
     runtime.start_run(created.run_id)
 
@@ -137,7 +132,6 @@ def test_switch_to_current_scheduler_is_audited_without_rebuilding_backend(tmp_p
     assert runtime.inspect_run(created.run_id) == snapshot_before
     history = RunHistory.from_json(runtime.run_history_json(created.run_id))
     assert history.records[-1].payload["outcome"] == "already_selected"
-
 
 
 def test_model_provider_can_record_events_and_observations_through_run_context(
