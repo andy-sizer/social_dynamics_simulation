@@ -41,6 +41,9 @@ class _Event:
     callback: Callable[[EventHandle, Time], None]
 
 
+EventCallback: TypeAlias = Callable[[EventHandle, Time], None]
+
+
 class HybridABM:
     """Combine recurring staged ABM activations with irregular events.
 
@@ -254,6 +257,22 @@ class HybridABM:
                             "generation": generation,
                         }
                     )
+        process_queue_ids = {
+            record["item_id"]
+            for record in queue_records
+            if record["kind"] == "process"
+        }
+        event_queue_ids = {
+            record["item_id"]
+            for record in queue_records
+            if record["kind"] == "event"
+        }
+        if process_queue_ids != {item[1] for item in self._processes}:
+            raise RuntimeError("Mesa process activation queue is incomplete")
+        if event_queue_ids != set(self._events):
+            raise RuntimeError("Mesa pending event queue is incomplete")
+        if len({record["sequence"] for record in queue_records}) != len(queue_records):
+            raise RuntimeError("Mesa queue contains duplicate insertion sequences")
         return {
             "schema_version": "mesa-hybrid-state-v1",
             "now": self._now,
@@ -283,7 +302,7 @@ class HybridABM:
             raise ValueError("Mesa hybrid checkpoint fields are invalid")
         if payload["schema_version"] != "mesa-hybrid-state-v1":
             raise ValueError("unsupported Mesa hybrid checkpoint schema")
-        if payload["step_size"] != self._step_size:
+        if type(payload["step_size"]) is not int or payload["step_size"] != self._step_size:
             raise ValueError("Mesa hybrid step size does not match checkpoint")
         now = payload["now"]
         next_event_id = payload["next_event_id"]
@@ -432,6 +451,7 @@ class HybridABM:
                 or type(item_id) is not int
                 or type(item_generation) is not int
                 or item_generation < 0
+                or (kind == "process" and time % self._step_size != 0)
                 or type(item_sequence) is not int
                 or item_sequence < 0
                 or item_sequence >= sequence
