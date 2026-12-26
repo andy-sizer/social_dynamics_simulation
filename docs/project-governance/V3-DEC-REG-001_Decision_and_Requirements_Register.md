@@ -943,3 +943,11 @@ Python CI run `52000343432` passed with 983 tests, compilation and coverage uplo
 ### Final verification checkpoint (27 December 2026)
 
 Python CI run `52000388687` passed at code head `e8dde90fcc607e99e14288240a49d02af0369156` with 983 tests, source/test compilation and coverage upload. Python Code Quality run `52000388696` passed at the same code head.
+
+## Scheduler switching — Mesa/engine pair assessment update (27 December 2026)
+
+A source-level comparison of the Mesa hybrid and engine hybrid portable continuation contracts found that they share an irregular-event queue concept but have materially different recurring-process semantics. Mesa uses point activations with stage priority, step index and explicit next activation. Engine uses positive-duration half-open interval advancement, invoking time-advance processes at event-induced interval splits and integration boundaries, before discrete callbacks at shared boundaries. Equal step-size and integration-step values do not establish equivalence.
+
+The two directed pairs (mesa_hybrid_abm → engine_hybrid and engine_hybrid → mesa_hybrid_abm) remain NOT_ASSESSED. No generic translator or production transfer profile was added. The finding is not proof of impossibility and does not justify UNSUPPORTED; a restricted dual-protocol profile would require independently specified model semantics and exact trace equivalence around event splitting, boundary events, same-time ordering, priorities and non-unit steps. All other pair statuses remain unchanged.
+
+V3 Collective Action H0 CI run 52000638015 completed successfully, including formatting/lint, H0 API/property tests, scale benchmark and compilation. This is not scheduler-pair evidence. No PR has been opened and the integration branch remains unchanged.
