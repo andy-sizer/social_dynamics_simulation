@@ -162,6 +162,7 @@ def test_restore_rejects_model_codec_mismatch_before_publishing_run():
     runtime = make_runtime(backend)
     created = runtime.create_run(RunConfig(rng_seed=7), initial_state={"x": 1})
     runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 1)
     checkpoint = runtime.create_checkpoint(created.run_id, ModelCodec())
 
     class WrongCodec(ModelCodec):
