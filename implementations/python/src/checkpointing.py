@@ -18,7 +18,7 @@ from uuid import uuid4
 CHECKPOINT_SCHEMA_VERSION = "sds-v3-checkpoint-v1"
 ENCODING_ID = "sds-canonical-json-v1"
 MAX_CHECKPOINT_BYTES = 128 * 1024 * 1024
-_CHECKPOINT_ID = re.compile(r"[a-f0-9]{32}\\Z")
+_CHECKPOINT_ID = re.compile(r"[a-f0-9]{32}\Z")
 
 
 class CheckpointError(ValueError):
