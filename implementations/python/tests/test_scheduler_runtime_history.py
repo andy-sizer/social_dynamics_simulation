@@ -6,7 +6,6 @@ from run_history import RunHistory
 from run_history_store import AtomicRunHistoryStore
 from scheduler_runtime import (
     RunConfig,
-    SchedulerBackend,
     SchedulerRegistration,
     SchedulerRegistry,
     SchedulerRuntime,
