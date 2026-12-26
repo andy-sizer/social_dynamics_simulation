@@ -110,10 +110,15 @@ def test_create_run_initializes_but_does_not_advance_and_returns_detached_snapsh
     backend = FakeBackend()
     runtime = make_runtime(registration(factory=lambda config: backend))
     state = {"tick": 0}
-    snapshot = runtime.create_run(initial_state=state)
+    snapshot = runtime.create_run(RunConfig(rng_seed=123456789), initial_state=state)
     assert snapshot.state == "created"
     assert snapshot.tick == 0
-    assert backend.initialized_with is state
+    assert backend.initialized_with.simulation_state is state
+    assert backend.initialized_with.rng.descriptor.root_seed == 123456789
+    manifest = runtime.run_manifest(snapshot.run_id)
+    assert manifest.rng_descriptor.root_seed == 123456789
+    assert manifest.rng_descriptor.seed_origin == "caller"
+    assert '"root_seed":"123456789"' in manifest.to_json()
     assert not hasattr(snapshot, "scheduler")
     assert not hasattr(snapshot, "simulation_state")
     assert snapshot.config_version == "runtime-config-v1"
@@ -122,7 +127,7 @@ def test_create_run_initializes_but_does_not_advance_and_returns_detached_snapsh
 
 def test_create_start_and_advance_are_distinct_operations():
     runtime = make_runtime(registration())
-    created = runtime.create_run()
+    created = runtime.create_run(RunConfig(rng_seed=123456789))
     assert created.state == "created" and created.tick == 0
     running = runtime.start_run(created.run_id)
     assert running.state == "running" and running.tick == 0
@@ -136,7 +141,7 @@ def test_create_start_and_advance_are_distinct_operations():
 
 def test_transition_matrix_and_terminal_states_are_enforced():
     runtime = make_runtime(registration())
-    snap = runtime.create_run()
+    snap = runtime.create_run(RunConfig(rng_seed=123456789))
     with pytest.raises(RuntimeLifecycleError) as err:
         runtime.pause_run(snap.run_id)
     assert err.value.code == RuntimeErrorCode.INVALID_TRANSITION
@@ -160,7 +165,7 @@ def test_transition_matrix_and_terminal_states_are_enforced():
 
 def test_paused_run_cannot_advance_and_can_resume():
     runtime = make_runtime(registration())
-    snap = runtime.create_run()
+    snap = runtime.create_run(RunConfig(rng_seed=123456789))
     runtime.start_run(snap.run_id)
     runtime.pause_run(snap.run_id)
     with pytest.raises(RuntimeLifecycleError):
@@ -171,7 +176,7 @@ def test_paused_run_cannot_advance_and_can_resume():
 @pytest.mark.parametrize("target", [-1, True, 1.0, "2"])
 def test_invalid_target_ticks_are_rejected(target):
     runtime = make_runtime(registration())
-    snap = runtime.create_run()
+    snap = runtime.create_run(RunConfig(rng_seed=123456789))
     runtime.start_run(snap.run_id)
     with pytest.raises(RuntimeLifecycleError) as err:
         runtime.advance_run(snap.run_id, target)
@@ -180,7 +185,7 @@ def test_invalid_target_ticks_are_rejected(target):
 
 def test_backwards_target_is_rejected_without_failing_the_run():
     runtime = make_runtime(registration())
-    snap = runtime.create_run()
+    snap = runtime.create_run(RunConfig(rng_seed=123456789))
     runtime.start_run(snap.run_id)
     runtime.advance_run(snap.run_id, 4)
     with pytest.raises(RuntimeLifecycleError) as err:
@@ -199,7 +204,7 @@ def test_unknown_run_has_stable_error_code():
 def test_run_options_are_read_only_and_fingerprint_is_available():
     runtime = make_runtime(registration())
     options = {"mode": "test"}
-    snap = runtime.create_run(RunConfig(options=options))
+    snap = runtime.create_run(RunConfig(options=options, rng_seed=123456789))
     options["mode"] = "changed"
     with pytest.raises((AttributeError, TypeError)):
         snap.config_fingerprint = "bad"
@@ -212,7 +217,7 @@ def test_factory_must_return_a_lifecycle_backend():
     registry = SchedulerRegistry(default_scheduler_id="invalid")
     registry.register(registration("invalid", factory=lambda config: object()))
     with pytest.raises(TypeError, match="lifecycle SchedulerBackend"):
-        SchedulerRuntime(registry).create_run()
+        SchedulerRuntime(registry).create_run(RunConfig(rng_seed=123456789))
 
 
 def test_backend_protocol_is_runtime_checkable():
@@ -222,7 +227,7 @@ def test_backend_protocol_is_runtime_checkable():
 def test_initialization_failure_is_published_as_failed_and_cleanup_attempted():
     backend = FakeBackend(init_fail=True)
     runtime = make_runtime(registration(factory=lambda config: backend))
-    snap = runtime.create_run()
+    snap = runtime.create_run(RunConfig(rng_seed=123456789))
     assert snap.state == "failed"
     assert "initialization exploded" in snap.failure_summary
     assert backend.closed
@@ -231,7 +236,7 @@ def test_initialization_failure_is_published_as_failed_and_cleanup_attempted():
 def test_advance_failure_is_terminal_and_cleanup_is_attempted():
     backend = FakeBackend(fail=True)
     runtime = make_runtime(registration(factory=lambda config: backend))
-    snap = runtime.create_run()
+    snap = runtime.create_run(RunConfig(rng_seed=123456789))
     runtime.start_run(snap.run_id)
     with pytest.raises(RuntimeLifecycleError) as err:
         runtime.advance_run(snap.run_id, 2)
@@ -243,7 +248,7 @@ def test_advance_failure_is_terminal_and_cleanup_is_attempted():
 def test_cleanup_failure_during_stop_marks_run_failed():
     backend = FakeBackend(close_fail=True)
     runtime = make_runtime(registration(factory=lambda config: backend))
-    snap = runtime.create_run()
+    snap = runtime.create_run(RunConfig(rng_seed=123456789))
     with pytest.raises(RuntimeLifecycleError) as err:
         runtime.stop_run(snap.run_id)
     assert err.value.code == RuntimeErrorCode.CLEANUP_FAILED
@@ -254,7 +259,7 @@ def test_concurrent_mutating_operation_is_rejected_as_run_busy():
     entered, release = Event(), Event()
     backend = FakeBackend(block=(entered, release))
     runtime = make_runtime(registration(factory=lambda config: backend))
-    snap = runtime.create_run()
+    snap = runtime.create_run(RunConfig(rng_seed=123456789))
     runtime.start_run(snap.run_id)
     thread = Thread(target=lambda: runtime.advance_run(snap.run_id, 2))
     thread.start()
@@ -270,8 +275,8 @@ def test_concurrent_mutating_operation_is_rejected_as_run_busy():
 
 def test_snapshots_are_immutable_and_list_runs_returns_snapshots_only():
     runtime = make_runtime(registration())
-    first = runtime.create_run()
-    second = runtime.create_run()
+    first = runtime.create_run(RunConfig(rng_seed=123456789))
+    second = runtime.create_run(RunConfig(rng_seed=123456789))
     assert first.run_id != second.run_id
     assert len(runtime.list_runs()) == 2
     assert runtime.get_run(first.run_id) == first
@@ -286,7 +291,7 @@ def test_empty_event_queue_is_not_a_runtime_completion_signal():
             return "quiescent"
 
     runtime = make_runtime(registration(factory=lambda config: QuiescentBackend()))
-    snap = runtime.create_run()
+    snap = runtime.create_run(RunConfig(rng_seed=123456789))
     runtime.start_run(snap.run_id)
     result = runtime.advance_run(snap.run_id, 1)
     assert result.outcome == "quiescent"
@@ -301,7 +306,7 @@ def test_explicit_completion_transitions_to_completed_and_closes_backend():
 
     backend = CompleteBackend()
     runtime = make_runtime(registration(factory=lambda config: backend))
-    snap = runtime.create_run()
+    snap = runtime.create_run(RunConfig(rng_seed=123456789))
     runtime.start_run(snap.run_id)
     result = runtime.advance_run(snap.run_id, 1)
     assert result.outcome == "completed"
@@ -311,7 +316,7 @@ def test_explicit_completion_transitions_to_completed_and_closes_backend():
 
 def test_active_runs_excludes_terminal_runs():
     runtime = make_runtime(registration())
-    snap = runtime.create_run()
+    snap = runtime.create_run(RunConfig(rng_seed=123456789))
     runtime.stop_run(snap.run_id)
     assert runtime.active_runs() == ()
 
@@ -319,7 +324,7 @@ def test_active_runs_excludes_terminal_runs():
 def test_failure_summary_preserves_primary_and_secondary_cleanup_errors():
     backend = FakeBackend(fail=True, close_fail=True)
     runtime = make_runtime(registration(factory=lambda config: backend))
-    snap = runtime.create_run()
+    snap = runtime.create_run(RunConfig(rng_seed=123456789))
     runtime.start_run(snap.run_id)
     with pytest.raises(RuntimeLifecycleError):
         runtime.advance_run(snap.run_id, 1)
@@ -340,8 +345,8 @@ def test_independent_run_can_advance_while_another_run_is_busy():
         return backend
 
     runtime = make_runtime(registration(factory=factory))
-    first = runtime.create_run()
-    second = runtime.create_run()
+    first = runtime.create_run(RunConfig(rng_seed=123456789))
+    second = runtime.create_run(RunConfig(rng_seed=123456789))
     runtime.start_run(first.run_id)
     runtime.start_run(second.run_id)
     thread = Thread(target=lambda: runtime.advance_run(first.run_id, 3))
@@ -357,7 +362,7 @@ def test_independent_run_can_advance_while_another_run_is_busy():
 
 def test_published_snapshot_stays_stable_after_later_run_mutations():
     runtime = make_runtime(registration())
-    created = runtime.create_run()
+    created = runtime.create_run(RunConfig(rng_seed=123456789))
     runtime.start_run(created.run_id)
     result = runtime.advance_run(created.run_id, 7)
     latest = runtime.inspect_run(created.run_id)
@@ -373,7 +378,52 @@ def test_published_snapshot_stays_stable_after_later_run_mutations():
 def test_initialization_failure_retains_secondary_cleanup_failure():
     backend = FakeBackend(init_fail=True, close_fail=True)
     runtime = make_runtime(registration(factory=lambda config: backend))
-    snap = runtime.create_run()
+    snap = runtime.create_run(RunConfig(rng_seed=123456789))
     assert snap.state == "failed"
     assert "initialization exploded" in snap.failure_summary
     assert "close exploded" in snap.failure_summary
+
+
+
+def test_run_context_owns_independent_rng_streams_and_manifest_provenance():
+    runtime = make_runtime(registration())
+    first = runtime.create_run(RunConfig(rng_seed=41))
+    second = runtime.create_run(RunConfig(rng_seed=41))
+
+    first_context = runtime._record(first.run_id).context
+    second_context = runtime._record(second.run_id).context
+    first_word = first_context.rng.stream("resources", 7).next_uint64()
+    second_word = second_context.rng.stream("resources", 7).next_uint64()
+
+    assert first_word == second_word
+    assert first_context.rng is not second_context.rng
+    assert runtime.run_manifest(first.run_id).run_id == first.run_id
+    assert runtime.run_manifest(first.run_id).rng_descriptor.root_seed == 41
+
+
+def test_os_entropy_is_explicit_and_manifest_records_generated_seed_before_draw():
+    runtime = make_runtime(registration())
+    snapshot = runtime.create_run(
+        RunConfig(rng_seed_source="os_entropy")
+    )
+    manifest = runtime.run_manifest(snapshot.run_id)
+
+    assert manifest.rng_descriptor.seed_origin == "os_entropy"
+    assert 0 <= manifest.rng_descriptor.root_seed < (1 << 128)
+    assert manifest.rng_descriptor.root_seed == runtime._record(snapshot.run_id).context.rng.descriptor.root_seed
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"rng_seed": -1},
+        {"rng_seed": 1 << 128},
+        {"rng_seed": True},
+        {"rng_seed_source": "caller"},
+        {"rng_seed": 1, "rng_seed_source": "os_entropy"},
+        {"rng_seed_source": "implicit"},
+    ],
+)
+def test_run_config_rejects_invalid_rng_seed_policies(kwargs):
+    with pytest.raises(ValueError):
+        RunConfig(**kwargs)
