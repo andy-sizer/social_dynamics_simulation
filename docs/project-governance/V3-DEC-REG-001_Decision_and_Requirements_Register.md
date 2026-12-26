@@ -637,3 +637,11 @@ Added two runtime-level regression tests in `implementations/python/tests/test_s
 The test suite passed with **884 tests** and 100% statement/branch coverage in the configured scope on functional commit `8e103519853367b2ee39f6a6232372634df3cdb4` (Python CI run `51977312059`). That commit's Ruff check exposed a remaining formatting issue in the second test setup; the setup was reformatted in commit `093f6d50e682c6a866db5f1eb18182f610de9802`. Ruff / Python Code Quality passed on that latest implementation commit (run `51977407785`). Its Python CI run `51977407807` was still in progress when this entry was written. Therefore the 884-test result is verified for the immediately preceding functional code, while final-head Python CI is pending.
 
 No production runtime changes were required. No new public API or scheduler contract was introduced. No PR has been opened and no merge has occurred. The portable continuation design decision for the four unsupported schedulers remains outstanding.
+
+### Checkpoint/restore — final verification of restore-cleanup tests (26 December 2026)
+
+Final implementation commit `093f6d50e682c6a866db5f1eb18182f610de9802` passed:
+- Python CI run `51977407807`: **success**, **884 passed**, 100% statement/branch coverage in the configured scope, source/test compilation and coverage artifact upload completed.
+- Python Code Quality / Ruff run `51977407785`: **success**.
+
+The subsequent decision-register-only commit records this completed verification. The new tests cover partial-backend cleanup after import failure and preservation of an existing runtime record when a duplicate checkpoint run ID is rejected. The implementation branch still has no PR and no merge. The separate portable-continuation design and approval gate for the four unsupported adapters remains open.
