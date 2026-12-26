@@ -36,6 +36,7 @@ def test_adapter_advances_to_absolute_tick_horizon():
     state = CounterState()
     backend = FixedStepSchedulerBackend(provider)
     backend.initialize(state)
+    assert backend.completion_status == "active"
 
     assert backend.advance_to(2) == 2
     assert backend.advance_to(5) == 3
