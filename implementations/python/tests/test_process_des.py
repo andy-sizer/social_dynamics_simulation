@@ -240,3 +240,21 @@ def test_external_thread_cannot_trigger_process_environment_event():
         "process environment operations are confined to the creating thread"
     ]
     assert event.triggered is False
+
+
+def test_close_can_retry_generator_that_temporarily_refuses_closure():
+    env = Environment()
+
+    def stubborn():
+        try:
+            yield env.event()
+        finally:
+            yield env.timeout(1)
+
+    process = env.process(stubborn())
+    env.run_before(1)
+    with pytest.raises(RuntimeError, match="generator ignored GeneratorExit"):
+        env.close()
+    assert process.alive
+    env.close()
+    assert not process.alive
