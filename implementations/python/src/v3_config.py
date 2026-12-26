@@ -19,6 +19,7 @@ from typing import Any
 
 V3_CONFIG_SCHEMA_VERSION = "2"
 V3_MODEL_SCHEMA_VERSION = "1"
+_MAX_RNG_SEED_TEXT = str((1 << 128) - 1)
 
 
 def _thaw_json_value(value: Any) -> Any:
@@ -407,7 +408,10 @@ def validate_v3_config(raw: object) -> ValidationReport:
                         "rng_seed must be a canonical unsigned decimal string",
                     )
                 )
-            elif int(seed) >= (1 << 128):
+            elif len(seed) > len(_MAX_RNG_SEED_TEXT) or (
+                len(seed) == len(_MAX_RNG_SEED_TEXT)
+                and seed > _MAX_RNG_SEED_TEXT
+            ):
                 issues.append(
                     ValidationIssue(
                         "RNG_SEED_RANGE_INVALID",
