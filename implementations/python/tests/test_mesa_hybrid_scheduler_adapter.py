@@ -287,9 +287,9 @@ def test_portable_mesa_runtime_checkpoint_restore_continues_processes_and_events
     assert restored_states[0]["calls"] == [
         ("process", 0, 0),
         ("process", 1, 1),
-        ("event", 3, -1),
         ("process", 2, 2),
         ("process", 3, 3),
+        ("event", 3, -1),
         ("process", 4, 4),
     ]
 
