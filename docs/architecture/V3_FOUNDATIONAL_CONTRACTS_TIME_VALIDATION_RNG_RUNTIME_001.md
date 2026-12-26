@@ -374,3 +374,20 @@ This implementation supersedes the earlier illustrative field list in Section 4.
 The V3 configuration module now includes a strict raw-mapping parser and deterministic aggregate validation report. The parser rejects unknown fields at every defined schema level, requires explicit top-level and model schema versions, defaults omitted runtime configuration to an empty runtime record, and rejects explicit null/blank scheduler IDs. It returns an immutable typed record or raises a structured exception carrying the complete validation report.
 
 The current scientific parameter catalogue remains empty; no scientific parameters have been invented. The initial stable issue-code set and focused tests are recorded in the CFG/VAL decision packet. CI verification for this increment is pending.
+
+
+## CFG/VAL implementation completion — 26 December 2026
+
+All six CFG/VAL decisions (CFG-D1–D4, VAL-D1–D2) are approved and the associated implementation tasks are complete on `v3.0.3-api-contract-review`.
+
+- V3 has a distinct versioned schema/parser and immutable model/runtime configuration envelopes. V2 `Config`, `validate_config`, and model source remain unchanged.
+- Unknown fields are rejected at each defined schema level; whole-config validation returns a deterministic immutable report; parsing returns a complete immutable config or raises a structured exception.
+- Strict scalar validators reject bool/float/string coercion for integer fields, reject bool and non-finite/overflowing values for real fields, and enforce declared inclusive bounds.
+- Runtime preflight resolves the selected/default scheduler against registry metadata without constructing a backend. All five supported scheduler identifiers are tested; no scheduler is ranked or selected as a winner.
+- V2 regression, canonical JSON/version fixtures, property-based scalar validation and side-effect tests are included.
+
+**Important scope boundary:** the V3 scientific parameter catalogue is deliberately empty pending an approved scientific model field specification. No scientific field or default has been invented. The reusable scalar validation boundaries are implemented; field-specific and recursive nested-schema rules will be attached when concrete scientific fields are approved. The current side-effect tests establish no run creation, RNG consumption, backend factory call, registry mutation or output-directory creation during validation/preflight.
+
+Final Python CI and Code Quality evidence is recorded in the CFG/VAL owner decision packet. The CI's 100% coverage threshold applies to the existing configured V2 coverage targets and is not a 100% V3-module coverage claim.
+
+RNG and RUN decisions, checkpoint/restore, live scheduler switching, CLI/interchange and cross-language conformance remain separate, unapproved work. No PR merge has occurred.
