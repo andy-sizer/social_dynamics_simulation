@@ -60,7 +60,10 @@ class MesaModelCodec:
     state_schema_version = "mesa-checkpoint-model-v1"
 
     def encode_state(self, state):
-        return {"count": state["count"], "events": [list(item) for item in state["events"]]}
+        return {
+            "count": state["count"],
+            "events": [list(item) for item in state["events"]],
+        }
 
     def decode_state(self, payload):
         return {
@@ -127,7 +130,6 @@ def test_backend_initializes_provider_and_advances_with_exclusive_horizon():
     assert backend.current_time == 2
     assert backend.failed is False
     assert backend.pending_event_count == 0
-
 
 
 def test_mesa_hybrid_checkpoint_restore_matches_uninterrupted_execution():
