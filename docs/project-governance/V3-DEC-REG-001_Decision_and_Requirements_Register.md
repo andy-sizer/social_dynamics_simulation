@@ -977,3 +977,7 @@ A source-level comparison found that fixed-step and Mesa hybrid share point-acti
 ## Run-history producer integration (27 December 2026)
 
 Added `RunContext.bind_history_to(*producers)` and recorder support in four V3 ledgers. Group/party registry and relationship lifecycle changes emit model-event records; interaction windows, typed interaction observations and dyadic observation reports emit observation records. History is appended before local ledger mutation. Binding remains explicit: model/provider initialization must bind every relevant ledger; no automatic recursive model-state discovery is performed. Tests cover binding, capture and failure handling; CI pending. This advances, but does not yet prove, complete capture of every model event/observation source.
+
+### Run-history producer completeness — timed individual registration and segment continuity
+
+`GroupRegistry.add_individual` now accepts a tick and records `INDIVIDUAL_ADDED`; when history recording is bound, a tick is mandatory. A runtime test binds the group registry in source and target backend initialization, records events on each side of a generic successful switch, and verifies that the continuous run history retains both. This demonstrates explicit producer binding across a backend replacement, not automatic capture of every model producer or production pair compatibility. Latest CI pending.
