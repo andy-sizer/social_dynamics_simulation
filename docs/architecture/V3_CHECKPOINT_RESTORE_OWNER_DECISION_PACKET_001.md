@@ -2,7 +2,7 @@
 
 **Document ID:** V3-ARCH-CHECKPOINT-RESTORE-001  
 **Date:** 26 December 2026  
-**Status:** Proposed contract and implementation plan; owner decisions requested; no implementation authorised by this packet.  
+**Status:** CR-01 through CR-09 approved by the project owner; Phase 1 implementation in progress.  
 **Baseline:** `v3.0.3`, including merged PR #70 (RNG-01) and PR #69 (runtime lifecycle).  
 **Scope:** Exact continuation of a run using the same scheduler implementation. Cross-scheduler migration and live scheduler switching are explicitly separate.
 
@@ -212,9 +212,9 @@ This packet does not approve:
 - model mechanisms or scientific changes;
 - any modification to frozen V1/V2.
 
-## 11. Owner decisions requested
+## 11. Owner decision record
 
-Please approve, reject or amend CR-01 through CR-09, with particular attention to:
+The project owner explicitly approved CR-01 through CR-09 on 26 December 2026, including:
 - exact same-scheduler continuation as the initial acceptance target;
 - safe-point-only capture at completed runtime advancement boundaries;
 - explicit serialisable process-state protocols instead of Python object/generator serialisation;
@@ -222,4 +222,20 @@ Please approve, reject or amend CR-01 through CR-09, with particular attention t
 - local atomic file storage as the first concrete persistence implementation;
 - no cross-scheduler migration until a separate contract is approved.
 
-**Implementation status:** not authorised by this proposal. No checkpoint/restore code has been changed.
+**Implementation status:** authorised. Phase 1 foundation is implemented on branch `v3.0.3-checkpoint-phase1`; scheduler-specific continuation support remains outstanding. See the implementation update below for the verified scope and current limitations.
+
+
+## Implementation update — Phase 1 foundation (26 December 2026)
+
+CR-01 through CR-09 were explicitly approved by the project owner. Phase 1 implementation is underway on branch `v3.0.3-checkpoint-phase1`, based on the approved contract branch.
+
+Implemented so far:
+- `implementations/python/src/checkpointing.py`: immutable detached checkpoint envelope, schema `sds-v3-checkpoint-v1`, canonical JSON encoding, SHA-256 integrity verification, strict field/version/duplicate-key/non-finite-number/size validation, 128 MiB maximum envelope, and atomic local-file storage with temporary-file verification before publication. No pickle or executable deserialisation.
+- `SchedulerRuntime.create_checkpoint`: safe-point capture under the per-run mutation lock; requires a live backend, explicit registration export/import capability, backend state export protocol and explicit model state codec. It checks that export did not consume RNG state.
+- `SchedulerRuntime.restore_checkpoint`: strict model/scheduler/config/manifest/RNG provenance validation, staged model/RNG reconstruction, scheduler restore without calling normal initialisation, no-draw check, tick consistency check, and publish-after-success. Restored runs are paused and retain the logical run ID.
+- `recovery_provenance`: records a distinct recovery-instance ID and source checkpoint ID.
+- Tests cover canonical round trips, detached payloads, digest corruption, duplicate keys, non-finite values, schema validation, atomic storage, unsupported schedulers, mutation-lock safe points, RNG no-draw behaviour, restoration and recovery provenance.
+
+Current limitation: **none of the five production scheduler adapters has been enabled for checkpoint export/import yet**; their registrations still advertise both capabilities as false. This is intentional and prevents unsupported checkpoints being offered. Scheduler-specific queue/process continuation codecs and full all-scheduler split-run equivalence remain subsequent implementation work. Producer cursors and external-input cursors currently have empty payloads because those integrations are not yet attached to the runtime.
+
+CI on the branch has exposed test-fixture issues which are being corrected. The latest observed Python Code Quality run passed Ruff lint and formatting; Python CI is still running on the then-current head. This is not yet a review-ready implementation PR.
