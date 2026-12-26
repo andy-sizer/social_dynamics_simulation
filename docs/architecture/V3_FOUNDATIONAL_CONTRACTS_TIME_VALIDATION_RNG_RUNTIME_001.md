@@ -391,3 +391,13 @@ All six CFG/VAL decisions (CFG-D1–D4, VAL-D1–D2) are approved and the associ
 Final Python CI and Code Quality evidence is recorded in the CFG/VAL owner decision packet. The CI's 100% coverage threshold applies to the existing configured V2 coverage targets and is not a 100% V3-module coverage claim.
 
 RNG and RUN decisions, checkpoint/restore, live scheduler switching, CLI/interchange and cross-language conformance remain separate, unapproved work. No PR merge has occurred.
+
+
+### Final CFG/VAL verification — 26 December 2026
+
+- Python CI run `51916655951`: passed, 743 tests, compileall passed; configured V2 coverage targets 100.00% line and 100.00% branch coverage.
+- Python Code Quality run `51916655913`: passed (Ruff lint and formatting).
+- V3 Affiliation Scenario CI push run `51916501747`: passed, including focused 100% coverage and compile.
+- The main Python CI coverage threshold does not include `v3_config.py`; the V3 module is covered by its dedicated tests rather than being represented by the V2 coverage percentage.
+
+The approved CFG/VAL implementation is ready for PR review. The empty scientific parameter catalogue, runtime capability checks beyond scheduler registration, RNG and RUN policy, checkpoint/restore, live scheduler switching, CLI/interchange and cross-language conformance remain explicit boundaries or separate work.
