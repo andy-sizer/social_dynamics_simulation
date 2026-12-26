@@ -288,7 +288,8 @@ class SchedulerRuntime:
             record.mutation_lock.release()
 
     def pause_run(self, run_id: str) -> RunSnapshot:
-        record = self._record(run_id); self._begin_mutation(record)
+        record = self._record(run_id)
+        self._begin_mutation(record)
         try:
             self._require_state(record, {"running"}, "pause")
             record.state = "paused"
@@ -297,7 +298,8 @@ class SchedulerRuntime:
             record.mutation_lock.release()
 
     def resume_run(self, run_id: str) -> RunSnapshot:
-        record = self._record(run_id); self._begin_mutation(record)
+        record = self._record(run_id)
+        self._begin_mutation(record)
         try:
             self._require_state(record, {"paused"}, "resume")
             record.state = "running"
@@ -308,7 +310,8 @@ class SchedulerRuntime:
     def advance_run(self, run_id: str, target_tick: int) -> AdvanceResult:
         if isinstance(target_tick, bool) or not isinstance(target_tick, int) or target_tick < 0:
             raise RuntimeLifecycleError(RuntimeErrorCode.INVALID_TARGET, "target_tick must be a non-negative integer")
-        record = self._record(run_id); self._begin_mutation(record)
+        record = self._record(run_id)
+        self._begin_mutation(record)
         try:
             self._require_state(record, {"running"}, "advance")
             assert record.backend is not None
@@ -349,7 +352,8 @@ class SchedulerRuntime:
             record.mutation_lock.release()
 
     def stop_run(self, run_id: str) -> RunSnapshot:
-        record = self._record(run_id); self._begin_mutation(record)
+        record = self._record(run_id)
+        self._begin_mutation(record)
         try:
             self._require_state(record, {"created", "running", "paused"}, "stop")
             try:
