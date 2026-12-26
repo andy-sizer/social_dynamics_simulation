@@ -401,3 +401,10 @@ RNG and RUN decisions, checkpoint/restore, live scheduler switching, CLI/interch
 - The main Python CI coverage threshold does not include `v3_config.py`; the V3 module is covered by its dedicated tests rather than being represented by the V2 coverage percentage.
 
 The approved CFG/VAL implementation is ready for PR review. The empty scientific parameter catalogue, runtime capability checks beyond scheduler registration, RNG and RUN policy, checkpoint/restore, live scheduler switching, CLI/interchange and cross-language conformance remain explicit boundaries or separate work.
+
+
+### PR #68 integration verification — 26 December 2026
+
+PR #68 is open for review against `v3.0.3`. All 16 PR-triggered workflows passed on head `f94eda798140b75cbf051504e20a7250915d589f`. The final Python CI run passed 743 tests, compilation and the configured V2 100% line/branch coverage threshold; Python Code Quality passed Ruff lint/format; the comparative benchmark matrix passed on both Ubuntu versions, including the medium stress report on ubuntu-24.04. All focused scheduler, affiliation, evidence, H0, relationship and registry-event checks passed.
+
+The event scheduler source formatting corrections were included and its focused contract workflow passed. The PR remains unmerged pending project-owner review and approval.
