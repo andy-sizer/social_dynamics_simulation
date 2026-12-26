@@ -3,6 +3,7 @@
 This module deliberately stores explicit JSON-compatible state. It does not
 serialize Python objects, scheduler generators, or executable code.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -59,8 +60,11 @@ def _canonical_json(value: object) -> str:
     try:
         _require_string_object_keys(value)
         return json.dumps(
-            value, sort_keys=True, separators=(",", ":"),
-            ensure_ascii=True, allow_nan=False,
+            value,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=True,
+            allow_nan=False,
         )
     except (TypeError, ValueError) as exc:
         raise CheckpointError(f"checkpoint contains non-JSON state: {exc}") from exc
@@ -134,9 +138,15 @@ class CheckpointEnvelope:
             if not isinstance(raw["sha256"], str) or raw["sha256"] != expected:
                 raise CheckpointError("checkpoint integrity check failed")
             required = {
-                "schema_version", "run_id", "scheduler_id", "tick",
-                "config_fingerprint", "model_state", "scheduler_state",
-                "rng_snapshot", "run_manifest",
+                "schema_version",
+                "run_id",
+                "scheduler_id",
+                "tick",
+                "config_fingerprint",
+                "model_state",
+                "scheduler_state",
+                "rng_snapshot",
+                "run_manifest",
             }
             if set(body) != required:
                 raise CheckpointError("checkpoint body fields are invalid")
@@ -150,14 +160,17 @@ class CheckpointEnvelope:
 class AtomicCheckpointStore:
     """Persist a checkpoint using same-directory write, fsync, and replace."""
 
-    def write(self, path: str | os.PathLike[str], checkpoint: CheckpointEnvelope) -> None:
+    def write(
+        self, path: str | os.PathLike[str], checkpoint: CheckpointEnvelope
+    ) -> None:
         if not isinstance(checkpoint, CheckpointEnvelope):
             raise TypeError("checkpoint must be a CheckpointEnvelope")
         destination = Path(path)
         destination.parent.mkdir(parents=True, exist_ok=True)
         data = checkpoint.to_json().encode("utf-8")
         fd, temporary = tempfile.mkstemp(
-            prefix=f".{destination.name}.", suffix=".tmp",
+            prefix=f".{destination.name}.",
+            suffix=".tmp",
             dir=str(destination.parent),
         )
         try:
@@ -202,7 +215,10 @@ class StateCodecRegistry:
     def register(self, codec: StateCodec) -> None:
         if not isinstance(codec.component_id, str) or not codec.component_id.strip():
             raise ValueError("codec component_id must be a non-empty string")
-        if not isinstance(codec.schema_version, str) or not codec.schema_version.strip():
+        if (
+            not isinstance(codec.schema_version, str)
+            or not codec.schema_version.strip()
+        ):
             raise ValueError("codec schema_version must be a non-empty string")
         if not callable(codec.encode) or not callable(codec.decode):
             raise TypeError("codec must provide callable encode and decode methods")
@@ -240,13 +256,16 @@ class StateCodecRegistry:
 
     def decode_components(self, encoded: Mapping[str, object]) -> dict[str, object]:
         if not isinstance(encoded, Mapping) or set(encoded) != set(self._codecs):
-            raise CheckpointError("encoded component set does not match registered codecs")
+            raise CheckpointError(
+                "encoded component set does not match registered codecs"
+            )
         decoded: dict[str, object] = {}
         for component_id in sorted(self._codecs):
             codec = self._codecs[component_id]
             record = encoded[component_id]
             if not isinstance(record, Mapping) or set(record) != {
-                "schema_version", "payload"
+                "schema_version",
+                "payload",
             }:
                 raise CheckpointError(
                     f"invalid encoded component record: {component_id}"
