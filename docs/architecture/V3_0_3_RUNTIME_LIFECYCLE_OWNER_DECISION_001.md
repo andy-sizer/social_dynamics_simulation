@@ -266,4 +266,4 @@ Run the complete Python test suite, Ruff quality checks, relevant adapter-specif
 
 Prepared on branch `v3.0.3-runtime-lifecycle-decision` from integration branch `v3.0.3` at baseline `9bca547ccdba175aa9cebc730b8e03b7108696cb`.
 
-The owner has approved RUN-D1 through RUN-D8 and implementation is underway on this development branch. The initial process-DES lifecycle and SimPy adapter changes are recorded in the adapter conformance implementation record. The remaining four adapters and runtime-owned state machine are not yet implemented; no PR has been opened and no merge has been performed.
+The owner has approved RUN-D1 through RUN-D8. The runtime-owned lifecycle, detached snapshots, per-run mutation guard, and common lifecycle surface across all five scheduler adapters have been implemented on this development branch. Process-DES thread affinity and quiescence handling are included. Verification of the complete test/lint/workflow matrix remains in progress; no PR has been opened and no merge has been performed.
