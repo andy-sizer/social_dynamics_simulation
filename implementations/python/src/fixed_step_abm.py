@@ -99,20 +99,25 @@ class FixedStepABM:
                 )
             try:
                 json.dumps(
-                    dict(payload), sort_keys=True, separators=(",", ":"),
-                    ensure_ascii=True, allow_nan=False,
+                    dict(payload),
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    ensure_ascii=True,
+                    allow_nan=False,
                 )
             except (TypeError, ValueError) as exc:
                 raise ValueError(
                     f"process {process.name!r} state is not JSON-compatible"
                 ) from exc
-            processes.append({
-                "name": process.name,
-                "stage": stage,
-                "registration_order": order,
-                "state_schema_version": schema_version,
-                "state": dict(payload),
-            })
+            processes.append(
+                {
+                    "name": process.name,
+                    "stage": stage,
+                    "registration_order": order,
+                    "state_schema_version": schema_version,
+                    "state": dict(payload),
+                }
+            )
         return {
             "schema_version": "fixed-step-state-v1",
             "tick": self._tick,
@@ -126,7 +131,11 @@ class FixedStepABM:
         if self._running or self._started or self._tick != 0:
             raise RuntimeError("scheduler state can only be imported before execution")
         if not isinstance(state, Mapping) or set(state) != {
-            "schema_version", "tick", "started", "failed", "processes"
+            "schema_version",
+            "tick",
+            "started",
+            "failed",
+            "processes",
         }:
             raise ValueError("fixed-step state fields are invalid")
         if state["schema_version"] != "fixed-step-state-v1":
@@ -143,9 +152,15 @@ class FixedStepABM:
         if len(raw_processes) != len(ordered):
             raise ValueError("registered process set does not match checkpoint")
         imports = []
-        for raw, (stage, order, process) in zip(raw_processes, ordered, strict=True):
+        for raw, (stage, order, process) in zip(
+            raw_processes, ordered, strict=True
+        ):
             if not isinstance(raw, Mapping) or set(raw) != {
-                "name", "stage", "registration_order", "state_schema_version", "state"
+                "name",
+                "stage",
+                "registration_order",
+                "state_schema_version",
+                "state",
             }:
                 raise ValueError("fixed-step process state record is invalid")
             if (
@@ -176,8 +191,11 @@ class FixedStepABM:
                 raise ValueError(f"process {process.name!r} state must be a mapping")
             try:
                 json.dumps(
-                    dict(payload), sort_keys=True, separators=(",", ":"),
-                    ensure_ascii=True, allow_nan=False,
+                    dict(payload),
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    ensure_ascii=True,
+                    allow_nan=False,
                 )
             except (TypeError, ValueError) as exc:
                 raise ValueError(
