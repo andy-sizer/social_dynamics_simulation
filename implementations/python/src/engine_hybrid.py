@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import heapq
-import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Protocol, TypeAlias
 
-Time: TypeAlias = int | float
+Time: TypeAlias = int
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,6 +146,14 @@ class EngineHybrid:
         )
 
     def run_until(self, until_time: Time) -> int:
+        """Run through the inclusive horizon (legacy native operation)."""
+        return self._run(until_time, inclusive=True)
+
+    def run_before(self, horizon: int) -> int:
+        """Advance to horizon, leaving events at horizon pending."""
+        return self._run(horizon, inclusive=False)
+
+    def _run(self, until_time: Time, *, inclusive: bool) -> int:
         self._validate_time(until_time, "run horizon")
         if until_time < self._now:
             raise ValueError("run horizon cannot be earlier than current time")
@@ -178,7 +185,7 @@ class EngineHybrid:
                     self._now = next_time
                     if self._now == self._next_integration_time:
                         self._next_integration_time += self._integration_step
-                while self._queue and self._queue[0][0] <= self._now:
+                while self._queue and self._queue[0][0] <= self._now and (inclusive or self._queue[0][0] < until_time):
                     time, _, _, event_id, generation = heapq.heappop(self._queue)
                     event = self._events.get(event_id)
                     if event is None or event.generation != generation:
@@ -193,7 +200,7 @@ class EngineHybrid:
                     if current is not None and current.generation == generation:
                         del self._events[event_id]
                 if next_time == until_time and not (
-                    self._queue and self._queue[0][0] <= until_time
+                    self._queue and (self._queue[0][0] <= until_time if inclusive else self._queue[0][0] < until_time)
                 ):
                     break
             if self._now < until_time:
@@ -205,7 +212,7 @@ class EngineHybrid:
                     self._failed = True
                     raise
                 self._now = until_time
-            while self._queue and self._queue[0][0] <= until_time:
+            while self._queue and (self._queue[0][0] <= until_time if inclusive else self._queue[0][0] < until_time):
                 time, _, _, event_id, generation = heapq.heappop(self._queue)
                 event = self._events.get(event_id)
                 if event is None or event.generation != generation:
@@ -251,7 +258,5 @@ class EngineHybrid:
 
     @staticmethod
     def _validate_time(value: Time, label: str) -> None:
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError(f"{label} must be a finite number")
-        if isinstance(value, float) and not math.isfinite(value):
-            raise ValueError(f"{label} must be a finite number")
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ValueError(f"{label} must be a non-negative integer tick")
