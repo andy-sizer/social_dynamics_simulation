@@ -65,7 +65,7 @@ def test_trace_snapshot_is_immutable_and_does_not_expose_internal_list():
 
 @pytest.mark.parametrize("time", [True, float("inf"), float("nan"), "1"])
 def test_invalid_trace_times_are_rejected(time):
-    with pytest.raises(ValueError, match="finite number"):
+    with pytest.raises(ValueError, match="non-negative integer tick"):
         TraceRecorder().record(time, "event", "x")
 
 
