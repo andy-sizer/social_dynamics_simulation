@@ -62,7 +62,10 @@ class RNGDescriptor:
                 "unsupported stream derivation schema: "
                 f"{self.derivation_schema_version!r}"
             )
-        if not isinstance(self.seed_origin, str) or self.seed_origin not in {"caller", "os_entropy"}:
+        if (
+            not isinstance(self.seed_origin, str)
+            or self.seed_origin not in {"caller", "os_entropy"}
+        ):
             raise RNGError("seed_origin must be 'caller' or 'os_entropy'")
 
 
