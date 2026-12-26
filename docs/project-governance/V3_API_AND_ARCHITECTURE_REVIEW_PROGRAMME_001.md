@@ -36,7 +36,7 @@ No item in this register is marked approved merely because a draft or prototype 
 | Explicit-input collective action H0 | `V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md`; `collective_action_h0.py` | Existing draft — review field completeness, controlled vocabularies, interval/event boundaries, cross-record constraints and immutable construction |
 | Multi-individual group-party schedule | `V3_MULTI_INDIVIDUAL_GROUP_PARTY_SCHEDULE_API_CONTRACT_004.md` | Existing draft — review cross-entity schedule semantics and reconcile with group/party registry lifecycle |
 | Group registry API | `V3_GROUP_REGISTRY_API_CONTRACT_001.md` | Existing draft — reconcile with schedule, H0, relationship and event-ledger contracts |
-| Scheduler runtime | `V3_0_3_SCHEDULER_RUNTIME_CONTROL_API_REVIEW_001.md` plus implementation-gap review | Runtime lifecycle contract approved and implementation in progress; checkpoint/restore and live switching remain separate contracts |
+| Scheduler runtime | `V3_0_3_RUNTIME_LIFECYCLE_OWNER_DECISION_001.md` and `V3_0_3_SCHEDULER_ADAPTER_LIFECYCLE_CONFORMANCE_001.md` | RUN-D1..D8 approved; implementation across runtime and all five adapters in CI verification; checkpoint/restore and live switching remain separate contracts |
 
 The API-contract folder README establishes that these documents govern public interfaces, behavioural contracts, validation, errors and conformance tests. The review must therefore reconcile contract prose with actual implementation and test behaviour; no contract is complete while its tests or neighbouring contracts contradict it.
 
@@ -94,7 +94,7 @@ The following source modules and boundaries must be reviewed. An interface may b
 
 ### 6.1 Scheduler runtime — high priority, owner-approved implementation in progress
 
-The runtime currently exposes mutable `SimulationRun` objects and backend references; there is no runtime-owned `advance_run` operation; per-run operation serialization is absent; configuration freezing is shallow; backend cleanup on partial initialization is unspecified; and scheduler-neutral horizon semantics are not defined. These are recorded in `V3_0_3_SCHEDULER_RUNTIME_CONTROL_IMPLEMENTATION_GAP_REVIEW_001.md`.
+The initial audit identified live mutable `SimulationRun` exposure, missing runtime-owned advancement, absent per-run mutation protection and incomplete cleanup/completion semantics. These gaps have been addressed in the current implementation: public APIs return immutable detached snapshots, mutations are serialized per run with `RUN_BUSY`, all five adapters implement the lifecycle protocol, and process-DES enforces thread affinity and live-waiter quiescence. Final CI verification remains in progress; see `V3_0_3_SCHEDULER_ADAPTER_LIFECYCLE_CONFORMANCE_001.md`.
 
 ### 6.2 Registry/event chronology — high priority
 
