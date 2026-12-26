@@ -153,7 +153,7 @@ def main() -> None:
     report = run_benchmarks(seed=args.seed, draws=args.draws, repeats=args.repeats)
     encoded = json.dumps(report, indent=2, sort_keys=True)
     if args.json_out is not None:
-        args.json_out.write_text(encoded + "\\n", encoding="utf-8")
+        args.json_out.write_text(encoded + "\n", encoding="utf-8")
     print(encoded)
 
 
