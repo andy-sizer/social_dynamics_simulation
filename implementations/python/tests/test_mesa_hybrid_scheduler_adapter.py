@@ -157,7 +157,6 @@ def test_provider_failure_does_not_mark_backend_initialized():
         backend.advance_to(1)
 
 
-
 @dataclass
 class PortableRecordingProcess:
     state: dict
