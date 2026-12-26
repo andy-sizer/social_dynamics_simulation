@@ -169,7 +169,7 @@ def test_scheduler_state_import_rejects_different_process_registration():
 
     different = FixedStepSchedulerBackend(lambda context: [])
     different.initialize(state)
-    with pytest.raises(ValueError, match="identity/order"):
+    with pytest.raises(ValueError, match="process set"):
         different.import_state(saved)
 
 
