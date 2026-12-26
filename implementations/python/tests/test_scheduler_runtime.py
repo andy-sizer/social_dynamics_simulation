@@ -535,3 +535,45 @@ def test_runtime_refuses_checkpoint_when_model_codec_set_is_incomplete():
         )
 
     assert err.value.code == RuntimeErrorCode.ADAPTER_CONTRACT
+
+
+
+def test_restore_refuses_scheduler_without_declared_import_support():
+    backend = CheckpointBackend()
+    exporter = SchedulerRegistration(
+        scheduler_id="export-only",
+        factory=lambda config: backend,
+        description="export-only test backend",
+        supports_state_export=True,
+        supports_state_import=False,
+    )
+    runtime = make_runtime(exporter)
+    config = RunConfig(scheduler_id="export-only", rng_seed=987)
+    created = runtime.create_run(config)
+    runtime.start_run(created.run_id)
+    checkpoint = runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 12}},
+    )
+
+    restore_backend = CheckpointBackend()
+    restore_runtime = make_runtime(
+        SchedulerRegistration(
+            scheduler_id="export-only",
+            factory=lambda config: restore_backend,
+            description="export-only test backend",
+            supports_state_export=True,
+            supports_state_import=False,
+        )
+    )
+    with pytest.raises(RuntimeLifecycleError) as err:
+        restore_runtime.restore_checkpoint(
+            checkpoint,
+            config=config,
+            state_codecs=StateCodecRegistry([CounterCodec()]),
+            model_state_factory=lambda decoded: decoded["counter"],
+        )
+
+    assert err.value.code == RuntimeErrorCode.ADAPTER_CONTRACT
+    assert "does not support state import" in str(err.value)
