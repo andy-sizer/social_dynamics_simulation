@@ -218,7 +218,6 @@ def test_registration_does_not_claim_state_transfer_support():
     assert registration.supports_state_import is False
 
 
-
 def test_mason_checkpoint_restore_matches_uninterrupted_event_trace():
     provider_calls = []
 
