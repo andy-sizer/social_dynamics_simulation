@@ -581,6 +581,16 @@ class SchedulerRuntime:
             raise RuntimeLifecycleError(
                 RuntimeErrorCode.CHECKPOINT_INVALID, "RNG snapshot payload is invalid"
             )
+        if (
+            manifest_payload.get("run_id") != payload["run_id"]
+            or manifest_payload.get("scheduler_id") != scheduler["id"]
+            or config_payload.get("scheduler_id") != scheduler["id"]
+            or config_payload.get("rng_seed_source") not in {"caller", "os_entropy"}
+        ):
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.CHECKPOINT_INVALID,
+                "checkpoint run, scheduler, or seed provenance fields are inconsistent",
+            )
         try:
             rng_snapshot = RNGSnapshot.from_json(
                 json.dumps(rng_payload, sort_keys=True, separators=(",", ":"))
@@ -590,6 +600,11 @@ class SchedulerRuntime:
             rng.restore(rng_snapshot)
             root_seed = rng_snapshot.descriptor.root_seed
             seed_source = rng_snapshot.descriptor.seed_origin
+            if seed_source != config_payload["rng_seed_source"]:
+                raise ValueError("RNG descriptor seed origin does not match run configuration")
+            expected_seed = str(root_seed) if seed_source == "caller" else None
+            if config_payload["rng_seed"] != expected_seed:
+                raise ValueError("RNG root seed does not match run configuration")
             config = RunConfig(
                 scheduler_id=scheduler["id"],
                 options=config_payload["options"],
@@ -597,6 +612,15 @@ class SchedulerRuntime:
                 rng_seed_source=seed_source,
                 source_config_fingerprint=config_payload["source_config_fingerprint"],
             )
+            manifest_rng = manifest_payload.get("rng")
+            if not isinstance(manifest_rng, dict) or manifest_rng != {
+                "algorithm_id": rng_snapshot.descriptor.algorithm_id,
+                "algorithm_version": rng_snapshot.descriptor.algorithm_version,
+                "root_seed": str(rng_snapshot.descriptor.root_seed),
+                "derivation_schema_version": rng_snapshot.descriptor.derivation_schema_version,
+                "seed_origin": rng_snapshot.descriptor.seed_origin,
+            }:
+                raise ValueError("run manifest RNG provenance does not match RNG snapshot")
             model_state = model_codec.decode_state(model["state"])
         except Exception as exc:
             raise RuntimeLifecycleError(
