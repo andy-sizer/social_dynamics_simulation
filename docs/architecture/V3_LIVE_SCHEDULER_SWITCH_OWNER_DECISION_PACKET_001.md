@@ -351,3 +351,7 @@ The runtime test suite now exercises all 20 directed production pair requests an
 These tests establish transaction mechanics and guardrails only. They do not make any of the 20 real production pairs supported; each remains `NOT_ASSESSED` pending real adapter-state translation and exact semantic trace equivalence.
 
 Verification: Python CI `52000343432` passed at `48ba4e465393b9153aa4f37bb63cf17f62072b34` with **983 tests**, compilation and coverage upload. Python Code Quality `52000388696` passed at `e8dde90fcc607e99e14288240a49d02af0369156`. Python CI for the formatting-only head `e8dde90...` was still in progress at this update.
+
+### 16.8 Final code verification checkpoint (27 December 2026)
+
+Python CI `52000388687` passed at `e8dde90fcc607e99e14288240a49d02af0369156`: **983 tests passed**, source/test compilation passed and coverage reports uploaded. Python Code Quality `52000388696` also passed at that code head. Subsequent branch commits only update project documentation; the integration branch remains unchanged.
