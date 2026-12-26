@@ -20,7 +20,7 @@ def test_time_advance_processes_receive_positive_intervals():
     engine = EngineHybrid(integration_step=1)
     intervals = []
     engine.register(Recorder("continuous", intervals))
-    assert engine.run_until(3) == 0
+    assert engine.run_until(3) == 3
     assert intervals == [(0, 1), (1, 2), (2, 3)]
     assert engine.now == 3
 
@@ -33,7 +33,7 @@ def test_discrete_events_split_time_advance_intervals_without_advancing_time():
     engine.schedule_at(1, lambda handle, time: trace.append(("event", time)))
     engine.schedule_at(1, lambda handle, time: trace.append(("boundary-event", time)))
 
-    assert engine.run_until(1) == 2
+    assert engine.run_until(1) == 3
     assert intervals == [(0, 1)]
     assert trace == [("event", 1), ("boundary-event", 1)]
     assert engine.now == 1
@@ -86,7 +86,7 @@ def test_time_advance_processes_run_in_registration_order():
 
     engine.register(First())
     engine.register(Second())
-    engine.run_until(1)
+    assert engine.run_until(1) == 2
     assert trace == ["first", "second"]
 
 
