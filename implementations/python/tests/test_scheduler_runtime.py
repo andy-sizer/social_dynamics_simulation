@@ -1,4 +1,5 @@
 """Contract tests for runtime-owned lifecycle and detached run inspection."""
+
 from threading import Event, Thread
 
 import pytest
@@ -15,7 +16,9 @@ from scheduler_runtime import (
 
 
 class FakeBackend:
-    def __init__(self, label="fake", *, block=None, fail=False, close_fail=False, init_fail=False):
+    def __init__(
+        self, label="fake", *, block=None, fail=False, close_fail=False, init_fail=False
+    ):
         self.label = label
         self.initialized_with = None
         self.tick = 0
@@ -70,7 +73,9 @@ def registration(scheduler_id="alpha", *, factory=None, capabilities=()):
 def make_runtime(*registrations):
     registry = SchedulerRegistry(default_scheduler_id=registrations[0].scheduler_id)
     for item in registrations:
-        registry.register(item, make_default=item.scheduler_id == registrations[0].scheduler_id)
+        registry.register(
+            item, make_default=item.scheduler_id == registrations[0].scheduler_id
+        )
     return SchedulerRuntime(registry)
 
 
@@ -143,7 +148,12 @@ def test_transition_matrix_and_terminal_states_are_enforced():
     stopped = runtime.stop_run(snap.run_id)
     assert stopped.state == "stopped"
     assert stopped.tick == 0
-    for operation in (runtime.start_run, runtime.pause_run, runtime.resume_run, runtime.stop_run):
+    for operation in (
+        runtime.start_run,
+        runtime.pause_run,
+        runtime.resume_run,
+        runtime.stop_run,
+    ):
         with pytest.raises(RuntimeLifecycleError):
             operation(snap.run_id)
 
@@ -193,7 +203,9 @@ def test_run_options_are_read_only_and_fingerprint_is_available():
     options["mode"] = "changed"
     with pytest.raises((AttributeError, TypeError)):
         snap.config_fingerprint = "bad"
-    assert runtime.inspect_run(snap.run_id).config_fingerprint == snap.config_fingerprint
+    assert (
+        runtime.inspect_run(snap.run_id).config_fingerprint == snap.config_fingerprint
+    )
 
 
 def test_factory_must_return_a_lifecycle_backend():
@@ -272,6 +284,7 @@ def test_empty_event_queue_is_not_a_runtime_completion_signal():
         @property
         def completion_status(self):
             return "quiescent"
+
     runtime = make_runtime(registration(factory=lambda config: QuiescentBackend()))
     snap = runtime.create_run()
     runtime.start_run(snap.run_id)
@@ -285,6 +298,7 @@ def test_explicit_completion_transitions_to_completed_and_closes_backend():
         @property
         def completion_status(self):
             return "completed"
+
     backend = CompleteBackend()
     runtime = make_runtime(registration(factory=lambda config: backend))
     snap = runtime.create_run()
