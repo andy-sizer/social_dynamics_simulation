@@ -165,3 +165,9 @@ Added explicit history-recorder binding to four V3 model ledgers and a `RunConte
 ### Recorder continuity across backend replacement
 
 Added a test that binds model-owned GroupRegistry producers in source and target backend initialization. It records events on both sides of a generic two-phase switch and asserts that the target context appends to the same continuous run history. Timed individual registration emits `INDIVIDUAL_ADDED`; when a recorder is bound, missing ticks are rejected. This proves the explicit binding mechanism for the test adapters only; production scheduler-pair compatibility is still unassessed. CI pending.
+
+### Latest verification — generated trace comparisons and producer hand-off
+
+Added 30-example Hypothesis property tests in each direction for the restricted fixed-step↔Mesa fixture, including same-stage process ordering, varying switch boundaries and final horizons. Added a runtime test confirming explicitly bound model producers append to the continuous history after target backend initialization and a generic successful switch. Recorder-bound GroupRegistry now records timed individual additions.
+
+Python CI `52008348505` passed 1,012 tests, compilation and 100.00% line/branch coverage; Python Code Quality `52008348543` passed. V3 Prototype CI `52008314146` passed 49 focused tests, compilation, deterministic probe and 100% coverage. This does not establish production adapter conformance or enable a pair.
