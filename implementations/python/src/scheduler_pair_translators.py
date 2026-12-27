@@ -12,6 +12,11 @@ import json
 from collections.abc import Mapping
 from typing import Any
 
+from fixed_step_mason_event_pump import (
+    EVENT_PUMP_NAME,
+    EVENT_PUMP_STAGE,
+    EVENT_PUMP_STATE_SCHEMA,
+)
 from portable_hybrid_abm import PortableHybridABM
 from portable_mason_scheduler import PortableMasonEventScheduler
 from portable_scheduler_contracts import (
@@ -630,6 +635,150 @@ def engine_hybrid_event_only_to_mason(
     }
 
 
+def _validate_mason_event_queue_state(
+    value: object,
+) -> dict[str, Any]:
+    """Validate the complete portable MASON queue, including recurrence."""
+    state = _mapping(value, "MASON event-pump queue")
+    required = {"schema_version", "now", "next_event_id", "next_sequence", "events"}
+    if (
+        set(state) != required
+        or state["schema_version"] != PortableMasonEventScheduler.STATE_SCHEMA_VERSION
+    ):
+        raise SchedulerPairTranslationError("MASON event-pump queue schema invalid")
+    now = _integer(state["now"], "MASON queue time")
+    next_event_id = _integer(state["next_event_id"], "MASON next_event_id", minimum=1)
+    next_sequence = _integer(state["next_sequence"], "MASON next_sequence")
+    raw_events = state["events"]
+    if not isinstance(raw_events, list):
+        raise SchedulerPairTranslationError("MASON queue events must be a list")
+    events: list[dict[str, Any]] = []
+    for raw in raw_events:
+        event = _mapping(raw, "MASON queue event")
+        expected = {
+            "event_id",
+            "time",
+            "priority",
+            "sequence",
+            "generation",
+            "interval",
+            "callback",
+            "event_ref_protocol_version",
+        }
+        if set(event) != expected:
+            raise SchedulerPairTranslationError("MASON queue event fields invalid")
+        interval = event["interval"]
+        if interval is not None:
+            interval = _integer(interval, "MASON recurrence interval", minimum=1)
+        priority = event["priority"]
+        if type(priority) is not int:
+            raise SchedulerPairTranslationError(
+                "MASON event priority must be an integer"
+            )
+        if event["event_ref_protocol_version"] != PORTABLE_EVENT_REF_SCHEMA_VERSION:
+            raise SchedulerPairTranslationError(
+                "MASON event does not use portable event references"
+            )
+        events.append(
+            {
+                "event_id": _integer(event["event_id"], "event_id", minimum=1),
+                "time": _integer(event["time"], "event time"),
+                "priority": priority,
+                "sequence": _integer(event["sequence"], "event sequence"),
+                "generation": _integer(event["generation"], "event generation"),
+                "interval": interval,
+                "callback": _callback_record(
+                    event["callback"], "MASON callback binding"
+                ),
+                "event_ref_protocol_version": event["event_ref_protocol_version"],
+            }
+        )
+    _validate_event_counters(events, now, next_event_id, next_sequence)
+    return {
+        "schema_version": PortableMasonEventScheduler.STATE_SCHEMA_VERSION,
+        "now": now,
+        "next_event_id": next_event_id,
+        "next_sequence": next_sequence,
+        "events": events,
+    }
+
+
+def mason_event_to_fixed_step_event_pump(
+    source_state: Mapping[str, object],
+) -> dict[str, object]:
+    """Translate a portable MASON queue into exactly one fixed-step event pump."""
+    queue = _validate_mason_event_queue_state(source_state)
+    return {
+        "schema_version": "fixed-step-state-v2",
+        "tick": queue["now"],
+        "started": True,
+        "failed": False,
+        "processes": [
+            {
+                "name": EVENT_PUMP_NAME,
+                "stage": EVENT_PUMP_STAGE,
+                "registration_order": 0,
+                "state_schema_version": EVENT_PUMP_STATE_SCHEMA,
+                "process_protocol_version": RECURRING_PROCESS_PROTOCOL_VERSION,
+                "state": {"event_queue": queue},
+            }
+        ],
+    }
+
+
+def fixed_step_event_pump_to_mason(
+    source_state: Mapping[str, object],
+) -> dict[str, object]:
+    """Translate only the single-process event-pump fixed-step topology to MASON."""
+    state = _mapping(source_state, "fixed-step event-pump state")
+    required = {"schema_version", "tick", "started", "failed", "processes"}
+    if set(state) != required or state["schema_version"] != "fixed-step-state-v2":
+        raise SchedulerPairTranslationError("fixed-step event-pump schema invalid")
+    tick = _integer(state["tick"], "fixed-step event-pump tick")
+    if state["started"] is not True or state["failed"] is not False:
+        raise SchedulerPairTranslationError(
+            "fixed-step event-pump must be started and healthy"
+        )
+    processes = state["processes"]
+    if not isinstance(processes, list) or len(processes) != 1:
+        raise SchedulerPairTranslationError(
+            "event-only profile requires exactly one fixed-step event-pump process"
+        )
+    process = _mapping(processes[0], "fixed-step event-pump process")
+    if set(process) != {
+        "name",
+        "stage",
+        "registration_order",
+        "state_schema_version",
+        "process_protocol_version",
+        "state",
+    }:
+        raise SchedulerPairTranslationError(
+            "fixed-step event-pump process fields invalid"
+        )
+    if (
+        process["name"] != EVENT_PUMP_NAME
+        or type(process["stage"]) is not int
+        or process["stage"] != EVENT_PUMP_STAGE
+        or type(process["registration_order"]) is not int
+        or process["registration_order"] != 0
+        or process["state_schema_version"] != EVENT_PUMP_STATE_SCHEMA
+        or process["process_protocol_version"] != RECURRING_PROCESS_PROTOCOL_VERSION
+    ):
+        raise SchedulerPairTranslationError(
+            "fixed-step process is not the approved MASON event-pump protocol"
+        )
+    process_state = _mapping(process["state"], "event-pump process state")
+    if set(process_state) != {"event_queue"}:
+        raise SchedulerPairTranslationError("event-pump process state fields invalid")
+    queue = _validate_mason_event_queue_state(process_state["event_queue"])
+    if queue["now"] != tick:
+        raise SchedulerPairTranslationError(
+            "event-pump queue clock must equal fixed-step safe-point tick"
+        )
+    return queue
+
+
 def _validate_event_counters(
     events: list[dict[str, Any]],
     now: int,
@@ -654,11 +803,10 @@ def _validate_event_counters(
 
 
 def build_restricted_scheduler_transfer_profiles() -> SchedulerTransferProfileRegistry:
-    """Build the six explicit D13/D14 restricted directed transfer profiles.
+    """Build the six previously evidenced restricted directed transfer profiles.
 
-    The returned registry does not assess or enable any compatibility-matrix
-    entry. Callers must separately establish and record evidence before a
-    runtime will permit a switch.
+    SW-D15 MASON/fixed-step candidates are deliberately excluded until their
+    proof obligations and review are complete.
     """
     registry = SchedulerTransferProfileRegistry()
     fixed_evidence = (
@@ -740,7 +888,7 @@ def build_restricted_scheduler_transfer_profiles() -> SchedulerTransferProfileRe
 def build_restricted_scheduler_switching() -> tuple[
     SchedulerTransferProfileRegistry, SwitchCompatibilityMatrix
 ]:
-    """Return opt-in profiles and a matrix supporting only the four restricted pairs.
+    """Return opt-in profiles and a matrix supporting only evidenced restricted pairs.
 
     This helper is intentionally explicit: the default SchedulerRuntime matrix
     remains entirely NOT_ASSESSED. Applications must opt into this bounded

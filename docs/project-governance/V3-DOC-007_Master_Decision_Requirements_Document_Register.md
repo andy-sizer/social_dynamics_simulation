@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.56 (PR 75 merged; SW-D15 proposed; run-history and benchmark audits recorded)  
+**Version:** 0.61 (PR 77 open; SW-D15 candidate implementation under owner review)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1111,3 +1111,48 @@ The merged documentation records:
 - the Stage 2 scheduler scaling benchmark design, with all five schedulers retained as alternatives and no winner/default/ranking change.
 
 This register and V3-DEC-REG-001 are updated in the follow-on documentation-status change. No Library upload was attempted.
+
+
+## 29. PR #76 merge and document verification — 27 December 2026
+
+PR #76, “Record PR #75 merge and CI verification”, was merged by the owner at 06:08:44 UTC. Merge commit: `8ec342096a49340a8cca3100dc21b46b60147e62`; `v3.0.3` was verified at this head. The documentation H0 checks on the PR branch passed: `52067099062` and `52067104301`.
+
+## 30. SW-D15 approval and bounded implementation — 27 December 2026
+
+The owner approved SW-D15. Implementation is underway on `v3.0.3-mason-fixed-step-event-pump` and is limited to the single-process MASON event-pump topology, portable event references, integer tick intervals, exact exclusive-horizon semantics, recurring callbacks, stable queue restoration and fail-stop dispatch limit. The six previously reviewed directed pairs remain the only production opt-in supported pairs. SW-D15 candidate translators are tested in an isolated test harness; both MASON/fixed-step directions remain `NOT_ASSESSED` in production.
+
+## 31. SW-D15 implementation review correction — 27 December 2026
+
+Review found and corrected premature production exposure of the two SW-D15 candidates. They are no longer present in the production transfer-profile or opt-in switching factories. Candidate-only test wiring exercises both directions without changing product compatibility status. The new runtime test also exercises the per-tick dispatch limit and confirms the event exceeding the limit remains queued while both scheduler layers fail-stop. Final post-integration CI and semantic review remain pending. No PR is opened until all applicable checks pass and the branch is review-ready.
+
+The run-history producer integration gap and Stage 2 scheduler scaling benchmark implementation remain separate open work items. No Library upload was attempted.
+
+
+## 32. SW-D15 implementation verification and review handoff — 27 December 2026
+
+The corrected SW-D15 candidate implementation passed Python CI at code/test commit `c1cefb3ad44498f0b8df9838ca3360bb1af33606`: 1,111 tests passed, source/test compilation passed, and both line and branch coverage were 100.00% (run `52068317046`). Python Code Quality run `52068317015` passed Ruff lint and formatting.
+
+The implementation includes the fixed-step MASON event-pump process, strict bidirectional state translators, portable queue restoration, and candidate-only test harness. Production opt-in factories continue to expose only the six previously reviewed directed pairs. Both SW-D15 directions remain `NOT_ASSESSED` in production; the default runtime matrix remains entirely `NOT_ASSESSED`.
+
+The test evidence covers uninterrupted-versus-switched trace equivalence, same-tick callback enqueue and priority/sequence order, recurring event state, portable cancellation/rescheduling, checkpoint/restore preserving the logical run ID and full event trace, mixed fixed-step process rejection, invalid state rejection, dispatch-limit fail-stop without dropping the queued event, and target-side-effect rollback.
+
+This implementation branch is ready for owner review after V3 Collective Action H0 CI run `52068485571` passed on commit `87e1f06b60e7a726c9b49bc976e5cdb97c1d60f4`; H0 run `52068480934` also passed on the preceding decision-register commit. No PR has been opened yet. No merge has been performed. The run-history producer wiring gap and Stage 2 scheduler scaling benchmark remain separate open workstreams. No Library upload was attempted.
+
+
+## 33. Final SW-D15 branch checks — 27 December 2026
+
+The complete SW-D15 candidate implementation has passed all applicable branch checks:
+- Python CI `52068317046` on code/test commit `c1cefb3ad44498f0b8df9838ca3360bb1af33606`: 1,111 tests passed, compilation passed, 100.00% line and branch coverage.
+- Python Code Quality `52068317015` on the same code/test commit: Ruff lint and formatting passed.
+- V3 Collective Action H0 CI `52068485571` on documentation commit `87e1f06b60e7a726c9b49bc976e5cdb97c1d60f4`: passed. H0 run `52068480934` on the preceding decision-register commit also passed.
+
+The production factories still expose only six previously reviewed directed pairs. Both SW-D15 directions remain `NOT_ASSESSED` in production; candidate transfer is confined to the test harness. The default compatibility matrix remains entirely `NOT_ASSESSED`. The branch is ready for owner review. No merge has been performed and no Library upload was attempted.
+
+
+## 34. PR #77 owner review handoff — 27 December 2026
+
+PR #77, “Implement SW-D15 MASON–fixed-step event-pump candidate”, is open against `v3.0.3` from `v3.0.3-mason-fixed-step-event-pump`. PR head `480da976de5d12cded0795fe361444949847bc09` is based on integration head `8ec342096a49340a8cca3100dc21b46b60147e62`.
+
+All PR-head workflows passed: Python CI `52068734022` (1,111 tests, compilation, 100.00% line/branch coverage); Python Code Quality `52068734046`; V3 Collective Action H0 CI `52068734032`; and V3 MASON-Style Event Scheduler Prototype CI `52068734028` (61 contract tests, lint/format and compilation). PR #77 is mergeable and awaits owner review. No merge has been performed.
+
+The two SW-D15 directions remain `NOT_ASSESSED` in production and are candidate-only; production factories still expose only the six previously reviewed pairs. The default runtime compatibility matrix remains entirely `NOT_ASSESSED`. No Library upload was attempted.

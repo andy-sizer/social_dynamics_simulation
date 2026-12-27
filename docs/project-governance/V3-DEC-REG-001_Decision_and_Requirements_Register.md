@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 3.4  
+**Version:** 3.9  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1136,3 +1136,47 @@ All five schedulers remain supported alternatives. The work does not select a wi
 PR #75, containing the SW-D15 MASON/fixed-step event-pump proposal, run-history producer binding audit and Stage 2 scheduler scaling benchmark design, was merged by the owner into `v3.0.3` at 05:48:51 UTC. Merge commit: `91a4780466c210e7bbda1fb52354b1a865434b43`. The development branch was deleted. Post-merge V3 Collective Action H0 CI run `52064911785` passed.
 
 No owner decision on SW-D15 is implied by merging the documentation proposal. Both directed MASON ↔ fixed-step pairs remain `NOT_ASSESSED`; the proposed event-only topology still requires explicit approval before implementation. The run-history producer binding gap and Stage 2 benchmark implementation remain open as recorded above.
+
+
+## 25. SW-D15 owner approval and bounded implementation — 27 December 2026
+
+The owner explicitly approved SW-D15. Implementation is authorised only for the event-only topology: exactly one D14 `mason_event_pump` process in a fixed-step segment (stage 0, registration order 0), no other fixed-step processes, portable D13 callback bindings, integer ticks, exclusive-horizon dispatch using `run_before(t + 1)`, recurring and one-off portable events, preserved queue identity/counters, and fail-stop dispatch-limit behaviour.
+
+The implementation is on `v3.0.3-mason-fixed-step-event-pump`. It includes the pump process, bidirectional candidate translators, portable queue restoration, and semantic/runtime tests. This approval authorises implementation only; it does not approve either directed scheduler pair for production support.
+
+## 26. PR #76 merge confirmation — 27 December 2026
+
+PR #76, “Record PR #75 merge and CI verification”, was merged by the owner at 06:08:44 UTC. Merge commit: `8ec342096a49340a8cca3100dc21b46b60147e62`. The `v3.0.3` branch head was verified at that commit. Documentation H0 CI runs `52067099062` and `52067104301` completed successfully on the two updated document commits before integration.
+
+## 27. SW-D15 production compatibility gate correction — 27 December 2026
+
+A review found that the initial implementation added the two SW-D15 candidates to the production opt-in factory and marked them `SUPPORTED` before all proof obligations and owner review were complete. This was premature. The production profile and opt-in factories now retain only the six previously reviewed directed pairs. SW-D15 translators and runtime tests remain available in a test-only candidate harness; both MASON/fixed-step directions remain `NOT_ASSESSED` in production until proof, CI and owner review are complete. The default compatibility matrix remains entirely `NOT_ASSESSED`; no scheduler default or ranking changes.
+
+
+## 28. SW-D15 implementation verification — 27 December 2026
+
+The corrected candidate implementation passed final source/test verification at code/test commit `c1cefb3ad44498f0b8df9838ca3360bb1af33606`:
+- Python CI run `52068317046`: 1,111 tests passed; source/test compilation passed; line coverage 100.00%; branch coverage 100.00%.
+- Python Code Quality run `52068317015`: Ruff lint and formatting passed.
+
+The tests cover both candidate directions, exact uninterrupted-versus-switched traces, same-tick enqueue and ordering, recurrence generation and interval, cancellation/rescheduling, checkpoint/restore with preserved logical run identity and full trace, mixed-process rejection, malformed/non-integer state rejection, dispatch-limit fail-stop with the over-limit event retained, and target-preparation rollback including model/RNG/history side effects.
+
+Production transfer-profile and opt-in factories contain only the six previously reviewed directed pairs. The two SW-D15 directions remain `NOT_ASSESSED` in production; candidate switching is isolated to test-only harness wiring. The default compatibility matrix remains entirely `NOT_ASSESSED`. V3 Collective Action H0 CI run `52068485571` passed on the documentation commit `87e1f06b60e7a726c9b49bc976e5cdb97c1d60f4`, which includes the complete source/test implementation. The earlier decision-register documentation commit's H0 run `52068480934` also passed. Owner review remains outstanding.
+
+
+## 29. SW-D15 H0 verification — 27 December 2026
+
+V3 Collective Action H0 CI run `52068485571` passed on commit `87e1f06b60e7a726c9b49bc976e5cdb97c1d60f4`; H0 run `52068480934` also passed on the preceding decision-register commit. These runs include the final SW-D15 source/test implementation. Together with Python CI `52068317046` (1,111 tests, compilation, 100.00% line/branch coverage) and Python Code Quality `52068317015` (Ruff lint/format), all applicable branch checks have passed. The implementation is ready for owner review; no merge has been performed.
+
+
+## 30. PR #77 owner review handoff — 27 December 2026
+
+PR #77, “Implement SW-D15 MASON–fixed-step event-pump candidate”, was opened against `v3.0.3` at 06:25:33 UTC from branch `v3.0.3-mason-fixed-step-event-pump`. PR head: `480da976de5d12cded0795fe361444949847bc09`; base head: `8ec342096a49340a8cca3100dc21b46b60147e62`.
+
+All four PR-head workflows passed:
+- Python CI `52068734022`: 1,111 tests, compilation, 100.00% line and branch coverage.
+- Python Code Quality `52068734046`: Ruff lint and formatting.
+- V3 Collective Action H0 CI `52068734032`: passed.
+- V3 MASON-Style Event Scheduler Prototype CI `52068734028`: 61 contract tests, lint/format and compilation passed.
+
+PR #77 is open and mergeable. No merge has been performed. The two SW-D15 directions remain `NOT_ASSESSED` in production; the implementation is candidate-only pending owner review. The six previously reviewed production opt-in pairs and the entirely `NOT_ASSESSED` default matrix are unchanged.

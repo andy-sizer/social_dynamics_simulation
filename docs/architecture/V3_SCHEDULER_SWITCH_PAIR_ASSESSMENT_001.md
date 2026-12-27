@@ -2,7 +2,7 @@
 
 **Status:** Six restricted directed pairs supported by explicit opt-in profiles; default runtime matrix remains NOT_ASSESSED  
 **Date:** 27 December 2026  
-**Branch:** `v3.0.3-mason-fixed-step-event-contract-assessment`
+**Branch:** `v3.0.3-mason-fixed-step-event-pump`
 
 ## Purpose and decision rule
 
@@ -398,3 +398,39 @@ The event pump must not silently round fractional or non-integer times. The curr
 The pair is **plausible but not yet proven**. The design reuses the existing D13 portable callback/event representation and D14 recurring-process context, avoiding an unbounded generic mapping between MASON events and arbitrary fixed-step processes. However, it requires a new fixed-step event-pump implementation and real runtime transaction tests. No code was changed for this assessment; no pair status, scheduler default, or ranking changed.
 
 **Owner decision required before implementation:** approve or reject the proposed event-only topology and its hard restriction to exactly one event-pump process with no other fixed-step processes. Until then, both MASON → fixed-step and fixed-step → MASON remain `NOT_ASSESSED`.
+
+
+## SW-D15 owner approval and implementation record — 27 December 2026
+
+**Owner decision: APPROVED.** The owner approved the event-only MASON/fixed-step topology on 27 December 2026. This authorises implementation of the bounded contract above; it does not authorise mixed fixed-step processes or generic scheduler compatibility.
+
+Implementation is underway on branch `v3.0.3-mason-fixed-step-event-pump` and currently includes:
+
+- `implementations/python/src/fixed_step_mason_event_pump.py`: a D14 recurring process, stage 0, that is the sole fixed-step process in this profile; it owns a D13 portable MASON event queue and dispatches `run_before(t + 1)` at each tick;
+- bidirectional translators in `scheduler_pair_translators.py` that preserve complete queue records and reject any fixed-step state that does not contain exactly the event-pump process;
+- a fail-stop per-tick event dispatch limit; the event that exceeds the limit remains queued, and the scheduler enters a failed state rather than silently skipping work;
+- in-place portable queue state import so callback-held queue references remain valid across scheduler transfer and checkpoint restoration; and
+- semantic/runtime tests for both directions, same-tick callback enqueue, equal-time priority order, recurring callbacks, portable reference cancellation/rescheduling, uninterrupted-versus-switched trace equivalence, run-history continuity, checkpoint/restore, and target-side-effect rollback.
+
+The two SW-D15 candidate translators are excluded from the production transfer-profile and opt-in switching factories. They are activated only by a test-only candidate harness for semantic/runtime verification. The six previously reviewed directed pairs remain the only production opt-in supported pairs. Both MASON/fixed-step directions remain `NOT_ASSESSED` in production pending complete proof, CI and owner review. The default `SchedulerRuntime` compatibility matrix remains entirely `NOT_ASSESSED`; no default scheduler or ranking is changed.
+
+
+
+## SW-D15 implementation review correction — 27 December 2026
+
+The initial candidate implementation exposed both MASON/fixed-step directions as `SUPPORTED` in the production opt-in factory before the SW-D15 proof/review gate. This has been corrected: production factories retain six previously reviewed pairs only; candidate translators are exercised in a test-only harness. The new integrated dispatch-limit test verifies fail-stop behaviour and preservation of the over-limit queued event. Neither SW-D15 direction is production-supported at this stage.
+
+
+## SW-D15 candidate verification — 27 December 2026
+
+Final Python CI run `52068317046` passed 1,111 tests, compilation, 100.00% line coverage and 100.00% branch coverage at code/test commit `c1cefb3ad44498f0b8df9838ca3360bb1af33606`. Python Code Quality run `52068317015` passed Ruff lint and formatting. The production profile factory remains limited to the six previously reviewed directed pairs; both MASON/fixed-step candidates remain `NOT_ASSESSED` in production and are activated only by test-only harness wiring. The final documentation update's H0 CI remains pending before PR creation.
+
+
+## SW-D15 final H0 verification — 27 December 2026
+
+V3 Collective Action H0 CI run `52068485571` passed on documentation commit `87e1f06b60e7a726c9b49bc976e5cdb97c1d60f4`; H0 run `52068480934` also passed on the preceding decision-register commit. Python CI `52068317046` and Code Quality `52068317015` passed on code/test commit `c1cefb3ad44498f0b8df9838ca3360bb1af33606`. Candidate pair status remains NOT_ASSESSED in production pending owner review; six previously reviewed production pairs are unchanged.
+
+
+## PR #77 owner review handoff — 27 December 2026
+
+The bounded SW-D15 candidate implementation is submitted in [PR #77](https://github.com/andy-sizer/social_dynamics_simulation/pull/77). All PR-head checks passed: Python CI `52068734022` (1,111 tests, 100.00% line/branch coverage, compilation); Python Code Quality `52068734046`; V3 Collective Action H0 CI `52068734032`; and MASON-style event scheduler contract CI `52068734028` (61 tests). Both MASON/fixed-step directions remain NOT_ASSESSED in production. The PR is open and awaits owner review; no merge has occurred.

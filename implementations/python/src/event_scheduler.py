@@ -137,14 +137,26 @@ class EventScheduler:
         """Execute events at or before the horizon (legacy inclusive operation)."""
         return self._run(until_time, inclusive=True)
 
-    def run_before(self, horizon: int) -> int:
-        """Execute events strictly before horizon; leave horizon events pending."""
-        return self._run(horizon, inclusive=False)
+    def run_before(self, horizon: int, *, max_events: int | None = None) -> int:
+        """Execute events strictly before horizon; leave horizon events pending.
 
-    def _run(self, until_time: Time, *, inclusive: bool) -> int:
+        max_events is an optional fail-stop guard for bounded event-pump
+        execution. Exceeding it fails the scheduler rather than dropping work.
+        """
+        return self._run(horizon, inclusive=False, max_events=max_events)
+
+    def _run(
+        self,
+        until_time: Time,
+        *,
+        inclusive: bool,
+        max_events: int | None = None,
+    ) -> int:
         self._validate_time(until_time, "run horizon")
         if until_time < self._now:
             raise ValueError("run horizon cannot be earlier than current time")
+        if max_events is not None and (type(max_events) is not int or max_events < 1):
+            raise ValueError("max_events must be a positive integer or None")
         if self._running:
             raise RuntimeError("scheduler execution is not re-entrant")
         if self._failed:
@@ -157,10 +169,20 @@ class EventScheduler:
                 if inclusive
                 else self._queue[0][0] < until_time
             ):
-                time, _, _, event_id, generation = heapq.heappop(self._queue)
+                time, priority, sequence, event_id, generation = heapq.heappop(
+                    self._queue
+                )
                 event = self._events.get(event_id)
                 if event is None or event.generation != generation:
                     continue
+                if max_events is not None and executed >= max_events:
+                    heapq.heappush(
+                        self._queue, (time, priority, sequence, event_id, generation)
+                    )
+                    self._failed = True
+                    raise RuntimeError(
+                        "event dispatch limit exceeded before exclusive horizon"
+                    )
                 self._now = time
                 try:
                     event.callback(EventHandle(event_id, self._owner_token), time)
