@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.62 (PR 77 merged; SW-D15 candidate implementation integrated; pair status unchanged)  
+**Version:** 0.63 (PR 77 merged; V3 producer-binding contract implemented; integration proof pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1167,3 +1167,12 @@ Post-merge workflows on the merge commit: Python Code Quality `52069313296`, V3 
 The implementation is now integrated, but the two SW-D15 directions (MASON → fixed-step and fixed-step → MASON) remain `NOT_ASSESSED` in the production compatibility matrix. The implementation PR explicitly retained candidate-only status and did not add either direction to the production transfer-profile or opt-in switching factories. The six previously reviewed directed pairs remain unchanged; the default runtime compatibility matrix remains entirely `NOT_ASSESSED`. No scheduler default or ranking changed.
 
 The run-history producer wiring gap and Stage 2 scheduler scaling benchmark implementation remain open workstreams. No Library upload was attempted.
+
+
+## 36. V3 run-history producer binding contract — 27 December 2026
+
+A provider-facing contract was added on branch `v3.0.3-run-history-producer-integration` in `implementations/python/src/v3_model_history.py`. The required typed `V3ModelHistoryProducers` bundle contains all five dynamic ledgers (groups, relationships, interactions, observations and affiliations), rejects incomplete/mistyped inventories, and binds them through `RunContext.bind_history_to()` using `bind_v3_model_history_producers()`. Tests cover all-five producer records in one logical history, missing-recorder rejection without partial binding, and re-binding to a restored history with the same run ID.
+
+This is a defined provider contract and test seam, not yet proof of live production integration: the repository does not yet have a canonical full V3 model provider that constructs/owns all five ledgers and invokes the helper. No integrated scheduler-switch/checkpoint test using a live provider has yet passed. The production wiring gap therefore remains open and must not be reported as closed. H0Ledger remains static scenario input and registry_event_adapters remains read-only.
+
+The implementation branch is undergoing CI and review-readiness checks. No PR is opened until all applicable checks pass and the implementation is review-ready. No Library upload was attempted.
