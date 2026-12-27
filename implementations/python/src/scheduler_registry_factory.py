@@ -20,6 +20,7 @@ from mesa_hybrid_scheduler_adapter import (
     build_mesa_hybrid_registration,
 )
 from scheduler_runtime import SchedulerRegistry
+from v3_model_history import history_aware_v3_provider
 from simpy_process_scheduler_adapter import (
     ProcessProvider as SimPyProcessProvider,
     build_simpy_process_registration,
@@ -76,3 +77,35 @@ def build_v3_scheduler_registry(
         registry.register(registration)
 
     return registry
+
+
+
+def build_v3_model_scheduler_registry(
+    *,
+    fixed_step_process_provider: FixedStepProcessProvider,
+    mason_event_provider: MasonEventProvider,
+    simpy_process_provider: SimPyProcessProvider,
+    mesa_process_provider: MesaProcessProvider,
+    engine_hybrid_process_provider: EngineHybridProcessProvider,
+    default_scheduler_id: str = "fixed_step",
+) -> SchedulerRegistry:
+    """Build the five-scheduler registry with mandatory V3 history binding.
+
+    Runs created through this registry must use V3ModelProviderState as their
+    initial model state. Each backend binds the complete producer bundle before
+    invoking the application's scheduler-specific provider. This same boundary
+    is re-entered when a target backend is initialized during a scheduler
+    switch and when a backend is initialized during checkpoint restoration.
+    """
+    return build_v3_scheduler_registry(
+        fixed_step_process_provider=history_aware_v3_provider(
+            fixed_step_process_provider
+        ),
+        mason_event_provider=history_aware_v3_provider(mason_event_provider),
+        simpy_process_provider=history_aware_v3_provider(simpy_process_provider),
+        mesa_process_provider=history_aware_v3_provider(mesa_process_provider),
+        engine_hybrid_process_provider=history_aware_v3_provider(
+            engine_hybrid_process_provider
+        ),
+        default_scheduler_id=default_scheduler_id,
+    )
