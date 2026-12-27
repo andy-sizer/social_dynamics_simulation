@@ -250,7 +250,7 @@ Where evidence is incomplete, the model should use explicit uncertainty ranges o
 3. Franklin, J. et al. (2015). “Paleodistribution modeling in archaeology and paleoanthropology.” *Quaternary Science Reviews* 110:1–14. https://doi.org/10.1016/j.quascirev.2014.12.015
 4. Attal, M. et al. (2018). “Developing, choosing and using landscape evolution models to inform field-based landscape reconstruction studies.” *Earth Surface Processes and Landforms*. https://doi.org/10.1002/esp.4162
 5. Verhagen, P. (2017). “Spatial Analysis in Archaeology: Moving into New Territories.” In *Digital Geoarchaeology*. https://doi.org/10.1007/978-3-319-25316-9_2
-6. “The use of geological, geomorphological and soil mapping products in palaeolandscape reconstructions for the Netherlands.” *Netherlands Journal of Geosciences* (2019). https://doi.org/10.1017/njg.2019. ವರ
+6. Pierik, H.J. & Cohen, K.M. (2020). “The use of geological, geomorphological and soil mapping products in palaeolandscape reconstructions for the Netherlands.” *Netherlands Journal of Geosciences* 99, e9. https://doi.org/10.1017/njg.2020.8
 7. Chaulagain, L. et al. (2026). “Reconstructing phreatic palaeogroundwater levels: A methodological review.” *Earth-Science Reviews*, article 105712. https://doi.org/10.1016/j.earscirev.2026.105712
 
 This bibliography is an initial selection. The hydrology and groundwater evidence base requires further specialist review, and the references do not imply that a single reconstruction method is appropriate across all environments.
