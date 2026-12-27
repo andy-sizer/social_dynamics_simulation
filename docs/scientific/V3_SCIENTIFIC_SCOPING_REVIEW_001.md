@@ -164,13 +164,14 @@ This is a proposed order for resolving the science, not implementation authorisa
 1. **Research target and outcome definitions:** settle the explanatory target and operational definitions of group emergence, persistence, fission, merger, dissolution and stability.
 2. **Entity ontology and identity:** settle individual, kinship, group, household, camp, party, network and location semantics, including identity continuity.
 3. **Demographic and reproductive foundations:** specify birth, maturation, mortality, caregiving, partnership and migration questions; keep reproductive strategies as competing hypotheses until evidence and decisions justify a mechanism.
-4. **Group and network mechanisms:** specify affiliation, membership, cooperation, relationship formation, group growth and reorganisation.
-5. **Ecology and spatial context:** specify resource fields, mobility, predictability, concentration, access, storage and defensibility.
-6. **Outcome and measurement framework:** define social stability, network persistence, demographic outcomes and multidimensional inequality measures.
-7. **Additional mechanisms:** scope exchange, property, institutions, culture, technology, disease and warfare as separately justified modules.
-8. **Experimental design:** operationalise B9 factorial/fractional-factorial screening and interaction analysis with preregistered outcomes, contrasts and uncertainty.
-9. **Evidence and parameter catalogue:** attach source quality, context, ranges, uncertainty and calibration role to each parameter before numerical values are approved.
-10. **Implementation readiness:** approve a minimal mechanism set, deferred modules, invariants, module contracts and acceptance tests before a scientific provider is built.
+4. **Minimal group and kinship foundations:** define group identity and membership; specify genealogical kinship separately; operationalise the two initial mixed-group composition factors as experimental inputs only after approval.
+5. **Group and network mechanisms:** specify affiliation, membership, cooperation, relationship formation, group growth and reorganisation.
+6. **Ecology and spatial context:** specify resource fields, mobility, predictability, concentration, access, storage and defensibility.
+7. **Outcome and measurement framework:** define social stability, network persistence, demographic outcomes and multidimensional inequality measures.
+8. **Additional mechanisms:** scope exchange, property, institutions, culture, technology, disease and warfare as separately justified modules.
+9. **Experimental design:** operationalise B9 factorial/fractional-factorial screening and interaction analysis with preregistered outcomes, contrasts and uncertainty.
+10. **Evidence and parameter catalogue:** attach source quality, context, ranges, uncertainty and calibration role to each parameter before numerical values are approved.
+11. **Implementation readiness:** approve a minimal mechanism set, deferred modules, invariants, module contracts and acceptance tests before a scientific provider is built.
 
 ## 9. Questions to resolve before implementation
 
