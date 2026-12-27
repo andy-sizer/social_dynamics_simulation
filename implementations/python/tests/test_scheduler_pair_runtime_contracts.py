@@ -608,6 +608,8 @@ def test_all_restricted_pairs_reject_target_side_effects_and_keep_source_live(
         ("mesa_hybrid_abm", "mason_event"),
         ("fixed_step", "mesa_hybrid_abm"),
         ("mesa_hybrid_abm", "fixed_step"),
+        ("mason_event", "fixed_step"),
+        ("fixed_step", "mason_event"),
     ],
 )
 def test_all_restricted_pairs_rollback_target_import_failures(source_id, target_id):
