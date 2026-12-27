@@ -66,6 +66,18 @@ def inject_target_side_effect(run_context):
         )
 
 
+def restore_model_with_flags(decoded, **flags):
+    model = restore_model(decoded)
+    model.update(flags)
+    return model
+
+
+def make_runtime_for_pair(source_id, target_id):
+    if {source_id, target_id} == {"mason_event", "mesa_hybrid_abm"}:
+        return make_event_runtime(source_id)
+    return make_process_runtime(source_id)
+
+
 def make_callback_registry(run_context):
     if run_context.simulation_state.get("fail_callback_registry"):
         raise RuntimeError("injected target callback registry failure")
@@ -442,3 +454,139 @@ def test_restricted_profile_factory_registers_only_the_four_evidenced_candidates
 
     runtime = SchedulerRuntime(SchedulerRegistry(), transfer_profiles=profiles)
     assert runtime.compatibility_matrix.supported_pairs() == ()
+
+
+@pytest.mark.parametrize(
+    ("source_id", "target_id"),
+    [
+        ("mason_event", "mesa_hybrid_abm"),
+        ("mesa_hybrid_abm", "mason_event"),
+        ("fixed_step", "mesa_hybrid_abm"),
+        ("mesa_hybrid_abm", "fixed_step"),
+    ],
+)
+@pytest.mark.parametrize("side_effect", ["model", "rng", "history"])
+def test_all_restricted_pairs_reject_target_side_effects_and_keep_source_live(
+    source_id, target_id, side_effect
+):
+    runtime = make_runtime_for_pair(source_id, target_id)
+    created = runtime.create_run(
+        RunConfig(scheduler_id=source_id, rng_seed=81723),
+        initial_state={
+            "value": 0,
+            "trace": [],
+            "fail_callback_registry": False,
+            "fail_process_provider": False,
+            "fail_callback_resolution": False,
+            "fail_event_provider": False,
+            "fail_process_import": False,
+            "target_side_effect": None,
+        },
+    )
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 3)
+    record = runtime._record(created.run_id)
+    rng_before = record.context.rng.to_snapshot_json()
+
+    result = runtime.switch_scheduler(
+        created.run_id,
+        target_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_exporter=export_model,
+        model_state_factory=lambda decoded: restore_model_with_flags(
+            decoded, target_side_effect=side_effect
+        ),
+    )
+
+    assert result.outcome == "failed"
+    assert record.scheduler_id == source_id
+    assert record.history.active_scheduler == source_id
+    assert record.context.rng.to_snapshot_json() == rng_before
+    assert [
+        item.payload["scheduler_id"]
+        for item in record.history.records
+        if item.kind == "segment_started"
+    ] == [source_id]
+    assert not any(
+        item.kind == "model_event"
+        and item.payload["event_type"] == "injected_target_history_mutation"
+        for item in record.history.records
+    )
+
+    runtime.advance_run(created.run_id, 6)
+    if {source_id, target_id} == {"mason_event", "mesa_hybrid_abm"}:
+        assert record.context.simulation_state["value"] == 2
+        assert record.context.simulation_state["trace"] == [
+            [3, created.run_id, 1],
+            [5, created.run_id, 2],
+        ]
+    else:
+        assert record.context.simulation_state["value"] == 6
+        assert record.context.simulation_state["trace"] == [
+            [tick, created.run_id, "process"] for tick in range(6)
+        ]
+
+
+@pytest.mark.parametrize(
+    ("source_id", "target_id"),
+    [
+        ("mason_event", "mesa_hybrid_abm"),
+        ("mesa_hybrid_abm", "mason_event"),
+        ("fixed_step", "mesa_hybrid_abm"),
+        ("mesa_hybrid_abm", "fixed_step"),
+    ],
+)
+def test_all_restricted_pairs_rollback_target_import_failures(source_id, target_id):
+    runtime = make_runtime_for_pair(source_id, target_id)
+    created = runtime.create_run(
+        RunConfig(scheduler_id=source_id, rng_seed=81723),
+        initial_state={
+            "value": 0,
+            "trace": [],
+            "fail_callback_registry": False,
+            "fail_process_provider": False,
+            "fail_callback_resolution": False,
+            "fail_event_provider": False,
+            "fail_process_import": False,
+            "target_side_effect": None,
+        },
+    )
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 3)
+    is_event_pair = {source_id, target_id} == {
+        "mason_event",
+        "mesa_hybrid_abm",
+    }
+    if is_event_pair:
+        target_flags = {
+            "fail_event_provider": True,
+            "fail_callback_resolution": True,
+        }
+    else:
+        target_flags = {"fail_process_import": True}
+
+    result = runtime.switch_scheduler(
+        created.run_id,
+        target_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_exporter=export_model,
+        model_state_factory=lambda decoded: restore_model_with_flags(
+            decoded, **target_flags
+        ),
+    )
+
+    assert result.outcome == "failed"
+    record = runtime._record(created.run_id)
+    assert record.scheduler_id == source_id
+    assert record.history.active_scheduler == source_id
+    assert [
+        item.payload["scheduler_id"]
+        for item in record.history.records
+        if item.kind == "segment_started"
+    ] == [source_id]
+
+    runtime.advance_run(created.run_id, 6)
+    if is_event_pair:
+        assert record.context.simulation_state["value"] == 2
+    else:
+        assert record.context.simulation_state["value"] == 6
