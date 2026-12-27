@@ -21,10 +21,10 @@ A pair may be marked `UNSUPPORTED` only with a specific, evidenced semantic inco
 
 | Scheduler ID | Portable state schema | Principal continuation data |
 |---|---|---|
-| `fixed_step` | `fixed-step-state-v1` | Tick, process identity, stage, registration order and versioned process-owned state |
-| `mason_event` | `mason-event-queue-v1` | Current time, event IDs, time, priority, insertion sequence, generation, interval and callback bindings |
+| `fixed_step` | `fixed-step-state-v2` | Tick, process identity, stage, registration order and versioned process-owned state |
+| `mason_event` | `mason-event-queue-v2` | Current time, event IDs, time, priority, insertion sequence, generation, interval and callback bindings |
 | `simpy_process` | `logical-process-environment-v1` | Stable logical-process IDs/types, factory payloads, process state, suspension reason, event/waiter state and queued resumptions |
-| `mesa_hybrid_abm` | `mesa-hybrid-continuation-v1` | Model time, step size, process identity/stage/step index/state, next activation and irregular event queue |
+| `mesa_hybrid_abm` | `mesa-hybrid-continuation-v2` | Model time, step size, process identity/stage/step index/state, next activation and irregular event queue |
 | `engine_hybrid` | `engine-hybrid-continuation-v1` | Model time, integration step/boundary, time-advance process state and irregular event queue |
 
 The schemas are deliberately scheduler-specific. Same-scheduler checkpoint import/export support does not imply cross-scheduler compatibility.
@@ -215,3 +215,15 @@ The remaining reviewed modules have different roles: H0Ledger is an immutable sc
 ### Final verification — complete dynamic producer set (27 December 2026)
 
 Python CI `52010303565` passed **1,027 tests**, source/test compilation, and 100.00% line and branch coverage under the existing CI gate. Python Code Quality `52010303551` passed Ruff lint and formatting. Dedicated AffiliationExperiment CI `52010303597` passed 30 tests with 100.00% line/branch coverage and compilation. The dynamic producer integration test now binds GroupRegistry, SocialInteractionEvidence and AffiliationExperiment through one RunContext; the separate producer suites cover RelationshipEpisodeLedger and ObservationEvidenceLedger. Five dynamic V3 evidence/state ledgers now support recorder binding. H0Ledger remains static input; registry_event_adapters remains read-only; V2 social_dynamics.py was not modified.
+
+
+## Approved cross-scheduler API contracts — D13 and D14
+
+The owner approved both recommendations on 27 December 2026. The implementation foundation is present:
+
+- **D13:** `PortableEventRef` (`sds-portable-event-ref-v1`) identifies an event by logical run ID and stable event ID. Portable callback APIs in MASON and Mesa deliver this reference rather than native handles. Cancel/reschedule resolves the reference against the active segment. Portable event records carry an explicit reference-protocol version.
+- **D14:** fixed-step and Mesa now share `SchedulerNeutralProcessContext` (`tick`, `step_index`) and the `SchedulerNeutralRecurringProcess` protocol. The legacy `time` property and `HybridContext(time=...)` constructor remain compatible. A process must declare `sds-recurring-process-v1` to be eligible for cross-scheduler transfer.
+- Fixed-step and Mesa portable state schemas are v2. MASON portable event state is v2. v1 same-scheduler restore remains accepted where implemented; v1 state does not satisfy the new cross-scheduler protocol requirements.
+- Directed translators now reject event records without D13 references and recurring processes without D14 protocol declarations.
+
+New tests exercise the API contracts, property-based trace equivalence, both directions of the two restricted candidate pairs, runtime model/RNG/history preservation, and target-initialization rollback. CI reruns are in progress after fixes to initial integration failures. **All 20 production compatibility-matrix entries remain NOT_ASSESSED until the latest complete Python CI and Code Quality/format checks pass and the evidence is reviewed.** No production profile is yet enabled.
