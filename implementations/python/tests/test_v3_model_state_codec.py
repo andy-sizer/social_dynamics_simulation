@@ -199,7 +199,9 @@ def test_state_codec_registry_and_checkpoint_restore_rebind_and_continue_one_run
     assert len(restored_history.records) > prefix_count
     assert restored_history.records[:prefix_count] == history.records
     assert any(record.tick == 4 for record in restored_history.records[prefix_count:])
-    assert restored_state.history_producers.groups.individuals == ("a", "b", "c")
+    assert restored_state.history_producers.groups.individuals == (
+        "a", "b", "c", "prebound"
+    )
     assert len(restored_state.history_producers.relationships.episodes) == 2
     assert len(restored_state.history_producers.interactions.events) == 2
     assert len(restored_state.history_producers.observations.reports) == 2
