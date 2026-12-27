@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.58 (PR 76 merged; SW-D15 approved; bounded implementation under verification)  
+**Version:** 0.59 (PR 76 merged; SW-D15 implementation verified; owner review pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1126,3 +1126,14 @@ The owner approved SW-D15. Implementation is underway on `v3.0.3-mason-fixed-ste
 Review found and corrected premature production exposure of the two SW-D15 candidates. They are no longer present in the production transfer-profile or opt-in switching factories. Candidate-only test wiring exercises both directions without changing product compatibility status. The new runtime test also exercises the per-tick dispatch limit and confirms the event exceeding the limit remains queued while both scheduler layers fail-stop. Final post-integration CI and semantic review remain pending. No PR is opened until all applicable checks pass and the branch is review-ready.
 
 The run-history producer integration gap and Stage 2 scheduler scaling benchmark implementation remain separate open work items. No Library upload was attempted.
+
+
+## 32. SW-D15 implementation verification and review handoff — 27 December 2026
+
+The corrected SW-D15 candidate implementation passed Python CI at code/test commit `c1cefb3ad44498f0b8df9838ca3360bb1af33606`: 1,111 tests passed, source/test compilation passed, and both line and branch coverage were 100.00% (run `52068317046`). Python Code Quality run `52068317015` passed Ruff lint and formatting.
+
+The implementation includes the fixed-step MASON event-pump process, strict bidirectional state translators, portable queue restoration, and candidate-only test harness. Production opt-in factories continue to expose only the six previously reviewed directed pairs. Both SW-D15 directions remain `NOT_ASSESSED` in production; the default runtime matrix remains entirely `NOT_ASSESSED`.
+
+The test evidence covers uninterrupted-versus-switched trace equivalence, same-tick callback enqueue and priority/sequence order, recurring event state, portable cancellation/rescheduling, checkpoint/restore preserving the logical run ID and full event trace, mixed fixed-step process rejection, invalid state rejection, dispatch-limit fail-stop without dropping the queued event, and target-side-effect rollback.
+
+This implementation branch is ready for owner review after the final V3 Collective Action H0 CI run on this documentation update passes. No PR has been opened yet. No merge has been performed. The run-history producer wiring gap and Stage 2 scheduler scaling benchmark remain separate open workstreams. No Library upload was attempted.
