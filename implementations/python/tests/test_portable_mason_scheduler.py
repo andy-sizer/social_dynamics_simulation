@@ -115,6 +115,7 @@ def test_cancelled_event_is_not_exported():
     assert scheduler.cancel(handle)
     assert scheduler.export_state()["events"] == []
 
+
 def test_portable_reference_cannot_address_native_registered_event():
     scheduler = PortableMasonEventScheduler(build_registry([]))
     scheduler.bind_run_identity("mason-run")
