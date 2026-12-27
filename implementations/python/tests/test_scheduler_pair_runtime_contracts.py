@@ -120,8 +120,12 @@ def make_callback_registry(run_context):
             model["value"] += amount
             model["trace"].append([time, event_ref.run_id, event_ref.event_id])
             if payload.get("enqueue_same_tick"):
-                model["event_scheduler"].schedule_portable_at(
+                scheduler = model["event_scheduler"]
+                scheduler.schedule_portable_at(
                     time, "record", {"amount": 2}, priority=-1
+                )
+                scheduler.schedule_portable_at(
+                    time + 1, "record", {"amount": 3}, priority=-2
                 )
             run_context.history_recorder.record_model_event(
                 time, "portable_event_fired", {"event_id": event_ref.event_id}
@@ -154,7 +158,8 @@ def event_provider(context, scheduler):
         scheduler.schedule_portable_at(
             3, "record", {"amount": 1, "enqueue_same_tick": True}, priority=0
         )
-        scheduler.schedule_portable_at(3, "record", {"amount": 10}, priority=1)
+        scheduler.schedule_portable_at(3, "record", {"amount": 10}, priority=0)
+        scheduler.schedule_portable_at(3, "record", {"amount": 20}, priority=1)
         scheduler.schedule_portable_every(
             2, "record", {"amount": 5}, start_time=4, priority=0
         )
@@ -364,10 +369,18 @@ def test_mason_fixed_step_event_pump_preserves_same_tick_recurring_and_history(
     runtime.advance_run(created.run_id, 7)
 
     record = runtime._record(created.run_id)
-    assert record.context.simulation_state["value"] == 23
+    assert record.context.simulation_state["value"] == 46
     assert [
         (item[0], item[2]) for item in record.context.simulation_state["trace"]
-    ] == [(3, 1), (3, 4), (3, 2), (4, 3), (6, 3)]
+    ] == [
+        (3, 1),
+        (3, 5),
+        (3, 2),
+        (3, 3),
+        (4, 6),
+        (4, 4),
+        (6, 4),
+    ]
     assert [
         item.payload["scheduler_id"]
         for item in record.history.records
@@ -378,13 +391,85 @@ def test_mason_fixed_step_event_pump_preserves_same_tick_recurring_and_history(
         for item in record.history.records
         if item.kind == "model_event"
         and item.payload["event_type"] == "portable_event_fired"
-    ] == [1, 4, 2, 3, 3]
+    ] == [1, 5, 2, 3, 6, 4, 4]
 
 
 @pytest.mark.parametrize(
     ("source_id", "target_id"),
     [("mason_event", "fixed_step"), ("fixed_step", "mason_event")],
 )
+@pytest.mark.parametrize(
+    ("source_id", "target_id"),
+    [("mason_event", "fixed_step"), ("fixed_step", "mason_event")],
+)
+def test_mason_fixed_step_repeated_switches_match_uninterrupted_trace(
+    source_id, target_id
+):
+    baseline_runtime = make_event_runtime(source_id)
+    baseline = baseline_runtime.create_run(
+        RunConfig(scheduler_id=source_id, rng_seed=81723),
+        initial_state={
+            "value": 0,
+            "trace": [],
+            "pump_contract_case": True,
+            "fail_callback_registry": False,
+            "fail_process_provider": False,
+            "fail_callback_resolution": False,
+            "fail_event_provider": False,
+            "fail_process_import": False,
+            "target_side_effect": None,
+        },
+    )
+    baseline_runtime.start_run(baseline.run_id)
+    baseline_runtime.advance_run(baseline.run_id, 7)
+    baseline_trace = baseline_runtime._record(baseline.run_id).context.simulation_state["trace"]
+
+    runtime = make_event_runtime(source_id)
+    created = runtime.create_run(
+        RunConfig(scheduler_id=source_id, rng_seed=81723),
+        initial_state={
+            "value": 0,
+            "trace": [],
+            "pump_contract_case": True,
+            "fail_callback_registry": False,
+            "fail_process_provider": False,
+            "fail_callback_resolution": False,
+            "fail_event_provider": False,
+            "fail_process_import": False,
+            "target_side_effect": None,
+        },
+    )
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 3)
+    first = runtime.switch_scheduler(
+        created.run_id,
+        target_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_exporter=export_model,
+        model_state_factory=restore_model,
+    )
+    assert first.outcome == "switched"
+    runtime.advance_run(created.run_id, 4)
+    second = runtime.switch_scheduler(
+        created.run_id,
+        source_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_exporter=export_model,
+        model_state_factory=restore_model,
+    )
+    assert second.outcome == "switched"
+    runtime.advance_run(created.run_id, 7)
+
+    record = runtime._record(created.run_id)
+    assert [
+        (item[0], item[2]) for item in record.context.simulation_state["trace"]
+    ] == [(item[0], item[2]) for item in baseline_trace]
+    assert [
+        item.payload["scheduler_id"]
+        for item in record.history.records
+        if item.kind == "segment_started"
+    ] == [source_id, target_id, source_id]
+
 def test_mason_fixed_step_preserves_portable_refs_for_cancel_and_reschedule(
     source_id, target_id
 ):
