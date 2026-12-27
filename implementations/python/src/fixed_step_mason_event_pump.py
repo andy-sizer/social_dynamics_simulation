@@ -78,12 +78,7 @@ class MasonEventPumpProcess:
     def import_state(self, state: Mapping[str, object]) -> None:
         if not isinstance(state, Mapping) or set(state) != {"event_queue"}:
             raise ValueError("event-pump process state fields are invalid")
-        restored = PortableMasonEventScheduler.from_state(
-            state["event_queue"],
-            self.callback_registry,
-            run_id=self.run_context.run_id,
-        )
-        self._scheduler = restored
+        self._scheduler.import_state(state["event_queue"])
 
 
 def build_fixed_step_mason_event_process_provider(
