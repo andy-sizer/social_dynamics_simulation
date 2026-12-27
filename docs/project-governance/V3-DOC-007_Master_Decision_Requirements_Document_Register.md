@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.71 (V3.0.3 engineering closure PR opened; V3.0.4 scientific work branch established)  
+**Version:** 0.72 (V3.0.3 merged to main; V3.0.4 rebased to merge commit)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1255,3 +1255,10 @@ The canonical scientific V3 model/provider remains **BLOCKED** pending an approv
 The V3.0.3 engineering exercise is treated as complete at integration commit `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. Documentation closure PR #79, “Close V3.0.3 engineering baseline and record PR #78 integration”, was opened against `v3.0.3`: https://github.com/andy-sizer/social_dynamics_simulation/pull/79. It records the engineering closure and verified PR #78 merge/CI. PR #79 remains open and must not be merged without owner approval.
 
 A separate branch `v3.0.4` was created from `v3.0.3` at exactly `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. It is the clean starting point for the scientific phase; no scientific model code or assumptions have yet been added. V3.0.4 work begins with a decision-ready scientific specification, followed by implementation only after owner approval. V2.0.4 remains frozen and excluded as a source of invented V3 semantics.
+
+
+## 45. V3.0.3 integration into main — 27 December 2026
+
+PR #80, “Integrate V3.0.3 engineering baseline into main”, was merged at 2026-12-27T11:06:04Z. Merge commit: `2ee17dfea7c218c44957e63d8bb67f659bcb2a9c`. The `main` branch points to this merge commit. The source branch `v3.0.3` was deleted (GitHub branch lookup returns 404). The PR head was `3f9b38dca358a9d6a51a9ef51b155686043b92a2`; base was `4203fe205a015481a2dbde89ed86df55aa3ba27f`.
+
+The scientific development branch `v3.0.4` was fast-forwarded to `3f9b38dca358a9d6a51a9ef51b155686043b92a2`, the same completed V3.0.3 closure commit, so it contains the full engineering baseline and closure record. No scientific model assumptions were introduced by this branch update. Post-merge workflow lookup returned no workflow runs for the merge commit; do not claim post-merge CI passed on that commit. PR #80 checks should be treated as the available validation evidence. No release tag has been created.
