@@ -1026,3 +1026,9 @@ Implementation includes portable event APIs in MASON, Mesa and EngineHybrid; Sim
 Implementation is complete within the approved scope. D13 portable event references cover MASON, Mesa and EngineHybrid; SimPy logical-process state already persists event IDs and waiter IDs as portable data. D14 provides the shared fixed-step/Mesa process context and protocol. Four directed restricted pairs are supported through the explicit opt-in factory; the other 16 remain NOT_ASSESSED. Default SchedulerRuntime compatibility remains fully NOT_ASSESSED.
 
 Final CI: Python CI 52034651628 passed 1,063 tests, compilation, 100.00% line/branch coverage; Python Code Quality 52034651683 passed; EngineHybrid focused CI 52034651656 passed 40 tests, lint, formatting and compilation.
+
+### D13 implementation hardening — portable event-reference ownership (27 December 2026)
+
+A post-implementation review identified that run-ID validation alone allowed a forged same-run PortableEventRef to address a native registered-event ID. MASON, Mesa and EngineHybrid now require the event ID to belong to the active portable-reference set before cancellation or rescheduling. Regression tests cover forged references against native registered events. This change strengthens D13 encapsulation without changing the supported-pair set or enabling any additional pair.
+
+Verification is pending for PR #73 commit 673f6005e33f94e38b3f14910a5ee04f647a523c: Python CI, Python Code Quality, MASON, fixed-step and registry-event adapter workflows were queued or in progress at document update.
