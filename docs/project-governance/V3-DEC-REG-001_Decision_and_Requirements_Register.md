@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 3.1  
+**Version:** 3.2  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1036,4 +1036,9 @@ Verification is pending for PR #73 commit 673f6005e33f94e38b3f14910a5ee04f647a52
  
 ### Review status — D13/D14
 
-Implementation is submitted for owner review in PR #73 against v3.0.3. All 14 PR checks passed. Python CI: 1,069 tests, compilation, 100% line/branch coverage; Code Quality and EngineHybrid focused CI passed. PR is open and unmerged; no production merge has been performed.
+Implementation is submitted for owner review in PR #73 against v3.0.3. All required PR checks passed. Python CI: 1,069 tests, compilation, 100% line/branch coverage; Code Quality and EngineHybrid focused CI passed. PR is open and unmerged; no production merge has been performed.
+
+
+### Final PR check confirmation
+
+PR #73 head 9ce2813def3200895ae2ffa9c1afbf031811a749 is open, mergeable and unmerged. All required PR check runs completed successfully. Python CI run 52036523158 passed 1,069 tests, compilation and 100.00% line/branch coverage; Python Code Quality passed; all focused V3 workflows passed. No merge was performed.
