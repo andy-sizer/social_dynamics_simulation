@@ -2,7 +2,7 @@
 
 **Status:** Six restricted directed pairs supported by explicit opt-in profiles; default runtime matrix remains NOT_ASSESSED  
 **Date:** 27 December 2026  
-**Branch:** `v3.0.3-engine-mason-event-only-switch`
+**Branch:** `v3.0.3-mason-fixed-step-event-contract-assessment`
 
 ## Purpose and decision rule
 
@@ -343,3 +343,58 @@ The implementation is submitted in PR #74 against `v3.0.3`. PR head `baea297fef8
 ### Final PR-head verification — 27 December 2026
 
 PR #74 head `c75fd74cc7dd4411e31fda40cfa590d63aa5ccd8` passed Python CI `52050089736` (1,083 tests, compilation, selected 100.00% line/branch coverage), Python Code Quality `52050089757`, and V3 Collective Action H0 CI `52050089754`. PR #74 is open, mergeable and unmerged. The compatibility matrix and all six restricted profiles remain as recorded above; no scheduler defaults or rankings have changed.
+
+
+## MASON ↔ fixed-step event-only transfer contract assessment — 27 December 2026
+
+This is a source-level design assessment and proposed bounded contract. It is not an implementation, compatibility decision, or production transfer profile. Both directed pairs remain `NOT_ASSESSED`; the default `SchedulerRuntime` matrix remains entirely `NOT_ASSESSED`.
+
+### Verified source semantics
+
+- MASON's `EventScheduler` orders pending callbacks by `(time, priority, insertion sequence)`. Its `run_before(H)` operation executes events strictly before the exclusive horizon, processes newly queued events that also fall before that horizon, and then advances its clock to `H`.
+- Event records retain event ID, integer time, priority, insertion sequence, generation, optional positive recurrence interval, and portable callback binding. The portable MASON layer also preserves next-event and next-sequence counters and D13 run-scoped `PortableEventRef` identity.
+- Fixed-step executes each registered process once per integer tick, representing the half-open interval `[t, t+1)`. Processes are ordered by stage and then registration order. Its state export/import is process-owned and versioned; its adapter currently has no native event queue.
+- Fixed-step's D14 process protocol supplies canonical integer tick/step-index context and versioned process state. It does not by itself define how MASON callbacks interleave with arbitrary fixed-step model processes.
+
+### Proposed bounded event-pump contract
+
+A plausible restricted profile in both directions is an **event-only fixed-step topology** in which the fixed-step scheduler contains exactly one scheduler-neutral recurring process: a portable MASON event-pump process. No other fixed-step processes may be registered during a transferable segment.
+
+The event-pump process would:
+
+1. Implement the approved D14 scheduler-neutral recurring-process protocol, with an explicit process protocol version and versioned state.
+2. Own a portable MASON-compatible event queue and D13 callback registry; its exported process state contains the complete portable event-queue state, including callback bindings, event IDs, generations, recurrence intervals, priorities, insertion sequence and allocation counters.
+3. At fixed-step tick `t`, dispatch the queue with the equivalent of `run_before(t + 1)`. This executes all events at integer time `t`, including same-tick events scheduled by callbacks, while leaving events at `t + 1` pending. At the end of the step, the queue clock and fixed-step clock both equal `t + 1`.
+4. Expose only run-scoped `PortableEventRef` operations for callback scheduling, cancellation and rescheduling. Native scheduler handles must not escape the adapter.
+5. Preserve MASON callback ordering and recurrence semantics exactly. One-off and recurring registered callbacks are candidate-eligible only where their full portable state is represented; non-portable callbacks are rejected.
+6. Bind callbacks to the same authoritative model/run context and append-only run-history recorder. History continuity remains one logical run across scheduler segments; producer binding is explicit and is not inferred from the existence of the event pump.
+
+### Directional mapping
+
+- **MASON → fixed-step:** initialize one event-pump process at the MASON queue's current integer time; import the full queue state into it; require the fixed-step process set to contain only that pump.
+- **fixed-step → MASON:** require the fixed-step process set to contain only the event pump; export its full queue state and import it into the MASON adapter at the identical tick.
+- In both directions, the switch is allowed only at a completed safe point where the queue clock equals the fixed-step next-tick boundary. The exclusive-horizon rule is essential: events at the boundary remain pending for the next segment.
+
+### Explicit restrictions and unresolved proof obligations
+
+This proposal deliberately excludes mixed fixed-step model processes. MASON callback priorities cannot generally be interleaved with fixed-step stage/registration order by a single pump process; allowing arbitrary co-running processes would therefore make event observation order ambiguous.
+
+Before either directed pair can be enabled, executable evidence must establish:
+
+- exact uninterrupted-versus-switched traces in both directions, including repeated switches;
+- event ties at equal time with different/equal priorities and insertion sequences;
+- callbacks that schedule another callback at the current tick, at a future tick, and at the exclusive boundary;
+- cancellation and rescheduling before and after a switch, including stable PortableEventRef use;
+- recurring callbacks, generation progression and positive interval preservation;
+- empty queues, quiescence, safe-point alignment and checkpoint/restore;
+- callback exceptions and failed-target preparation/import rollback, with source continuation preserved before commit;
+- RNG snapshot and continuous run-history preservation; and
+- termination behaviour for callbacks that continually enqueue same-tick work. Any dispatch guard must fail explicitly and must not silently skip or reorder events.
+
+The event pump must not silently round fractional or non-integer times. The current MASON adapter is integer-tick based, so the candidate contract is limited to integer model time.
+
+### Assessment disposition
+
+The pair is **plausible but not yet proven**. The design reuses the existing D13 portable callback/event representation and D14 recurring-process context, avoiding an unbounded generic mapping between MASON events and arbitrary fixed-step processes. However, it requires a new fixed-step event-pump implementation and real runtime transaction tests. No code was changed for this assessment; no pair status, scheduler default, or ranking changed.
+
+**Owner decision required before implementation:** approve or reject the proposed event-only topology and its hard restriction to exactly one event-pump process with no other fixed-step processes. Until then, both MASON → fixed-step and fixed-step → MASON remain `NOT_ASSESSED`.
