@@ -55,9 +55,20 @@ def emit_initial_records(producers):
     producers.groups.leave_party("b", "p", 2)
     producers.relationships.end_episode(1, 2, "source:end")
     producers.observations.record(
-        "a", "b", "trust", "present", "observer-1", "interview", "protocol-1",
-        0, 2, "field-note:1", event_earliest_tick=1, event_latest_tick=1,
-        effort=1.5, effort_unit="hours",
+        "a",
+        "b",
+        "trust",
+        "present",
+        "observer-1",
+        "interview",
+        "protocol-1",
+        0,
+        2,
+        "field-note:1",
+        event_earliest_tick=1,
+        event_latest_tick=1,
+        effort=1.5,
+        effort_unit="hours",
     )
 
     producers.groups.dissolve_group("g", 3)
@@ -72,8 +83,16 @@ def emit_after_restore(producers):
     producers.affiliations.record_opportunity("a", "c", 4)
     producers.affiliations.record_association("a", "c", 4, False)
     producers.observations.record(
-        "a", "c", "trust", "unknown", "observer-2", "survey", "protocol-2",
-        4, 5, "field-note:2",
+        "a",
+        "c",
+        "trust",
+        "unknown",
+        "observer-2",
+        "survey",
+        "protocol-2",
+        4,
+        5,
+        "field-note:2",
     )
 
 
@@ -91,13 +110,34 @@ def test_v3_provider_codec_round_trips_all_five_complete_ledgers():
     assert codec.encode(restored) == encoded
     assert restored.application_state == state.application_state
     assert restored.history_producers.groups.individuals == ("a", "b")
-    assert restored.history_producers.groups.events == state.history_producers.groups.events
-    assert restored.history_producers.relationships.episodes == state.history_producers.relationships.episodes
-    assert restored.history_producers.interactions.windows == state.history_producers.interactions.windows
-    assert restored.history_producers.interactions.events == state.history_producers.interactions.events
-    assert restored.history_producers.observations.reports == state.history_producers.observations.reports
-    assert restored.history_producers.affiliations.opportunities == state.history_producers.affiliations.opportunities
-    assert restored.history_producers.affiliations.observations == state.history_producers.affiliations.observations
+    assert (
+        restored.history_producers.groups.events
+        == state.history_producers.groups.events
+    )
+    assert (
+        restored.history_producers.relationships.episodes
+        == state.history_producers.relationships.episodes
+    )
+    assert (
+        restored.history_producers.interactions.windows
+        == state.history_producers.interactions.windows
+    )
+    assert (
+        restored.history_producers.interactions.events
+        == state.history_producers.interactions.events
+    )
+    assert (
+        restored.history_producers.observations.reports
+        == state.history_producers.observations.reports
+    )
+    assert (
+        restored.history_producers.affiliations.opportunities
+        == state.history_producers.affiliations.opportunities
+    )
+    assert (
+        restored.history_producers.affiliations.observations
+        == state.history_producers.affiliations.observations
+    )
 
 
 def test_state_codec_registry_and_checkpoint_restore_rebind_and_continue_one_run():
