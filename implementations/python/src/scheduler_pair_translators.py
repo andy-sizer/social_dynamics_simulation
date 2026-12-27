@@ -14,7 +14,10 @@ from typing import Any
 
 from portable_hybrid_abm import PortableHybridABM
 from portable_mason_scheduler import PortableMasonEventScheduler
-from portable_scheduler_contracts import RECURRING_PROCESS_PROTOCOL_VERSION
+from portable_scheduler_contracts import (
+    PORTABLE_EVENT_REF_SCHEMA_VERSION,
+    RECURRING_PROCESS_PROTOCOL_VERSION,
+)
 
 
 class SchedulerPairTranslationError(ValueError):
@@ -356,11 +359,16 @@ def mason_event_to_mesa_event_only(
             "generation",
             "interval",
             "callback",
+            "event_ref_protocol_version",
         }:
             raise SchedulerPairTranslationError("MASON event fields invalid")
         if event["interval"] is not None:
             raise SchedulerPairTranslationError(
                 "MASON recurring events are unsupported"
+            )
+        if event["event_ref_protocol_version"] != PORTABLE_EVENT_REF_SCHEMA_VERSION:
+            raise SchedulerPairTranslationError(
+                "MASON event does not use portable event references"
             )
         callback = _callback_record(event["callback"], "MASON callback binding")
         events.append(
@@ -371,6 +379,7 @@ def mason_event_to_mesa_event_only(
                 "sequence": _integer(event["sequence"], "event sequence"),
                 "generation": _integer(event["generation"], "event generation"),
                 "callback": callback,
+                "event_ref_protocol_version": event["event_ref_protocol_version"],
             }
         )
         if type(event["priority"]) is not int:
@@ -432,8 +441,13 @@ def mesa_event_only_to_mason(
             "sequence",
             "generation",
             "callback",
+            "event_ref_protocol_version",
         }:
             raise SchedulerPairTranslationError("Mesa event fields invalid")
+        if event["event_ref_protocol_version"] != PORTABLE_EVENT_REF_SCHEMA_VERSION:
+            raise SchedulerPairTranslationError(
+                "Mesa event does not use portable event references"
+            )
         callback = _callback_record(event["callback"], "Mesa callback binding")
         events.append(
             {
@@ -444,6 +458,7 @@ def mesa_event_only_to_mason(
                 "generation": _integer(event["generation"], "event generation"),
                 "interval": None,
                 "callback": callback,
+                "event_ref_protocol_version": event["event_ref_protocol_version"],
             }
         )
         if type(event["priority"]) is not int:
