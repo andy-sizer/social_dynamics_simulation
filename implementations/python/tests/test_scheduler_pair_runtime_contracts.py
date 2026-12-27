@@ -389,13 +389,6 @@ def test_mason_fixed_step_event_pump_preserves_same_tick_recurring_and_history(
 
 @pytest.mark.parametrize(
     ("source_id", "target_id"),
-    [
-        ("fixed_step", "mesa_hybrid_abm"),
-        ("mesa_hybrid_abm", "fixed_step"),
-    ],
-)
-@pytest.mark.parametrize(
-    ("source_id", "target_id"),
     [("mason_event", "fixed_step"), ("fixed_step", "mason_event")],
 )
 def test_mason_fixed_step_preserves_portable_refs_for_cancel_and_reschedule(
@@ -512,6 +505,13 @@ def test_mason_fixed_step_event_pump_checkpoint_restore_continues_same_run(
     assert record.history.run_id == created.run_id
     assert record.history.active_scheduler == target_id
 
+@pytest.mark.parametrize(
+    ("source_id", "target_id"),
+    [
+        ("fixed_step", "mesa_hybrid_abm"),
+        ("mesa_hybrid_abm", "fixed_step"),
+    ],
+)
 def test_recurring_process_pair_runtime_switch_preserves_model_rng_and_history(
     source_id, target_id
 ):
