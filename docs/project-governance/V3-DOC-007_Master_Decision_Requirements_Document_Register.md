@@ -948,3 +948,15 @@ AffiliationExperiment now records encounter opportunities and association observ
 ### Final affiliation evidence history verification
 
 Python CI `52010303565` passed 1,027 tests, compilation and 100.00% line/branch coverage; Python Code Quality `52010303551` passed; dedicated AffiliationExperiment CI `52010303597` passed 30 tests, compilation and 100% coverage. The five dynamic V3 producer ledgers now support recorder binding. H0Ledger is static scenario input; read-only event adapters do not produce events; V2 remains unchanged.
+
+ 
+## 16. D13/D14 scheduler-pair contract decisions and implementation
+
+The owner approved D13 and D14 on 27 December 2026:
+
+- **SW-D13 — PortableEventRef:** data-only event identity (logical run ID, event ID, reference schema version); portable callbacks do not receive native scheduler handles; active adapters resolve portable cancel/reschedule operations.
+- **SW-D14 — SchedulerNeutralRecurringProcess:** fixed-step and Mesa share a canonical tick/step-index context and versioned process-state contract.
+
+The owner decision packet is `docs/architecture/V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md`. Implementation is recorded in `portable_scheduler_contracts.py`, the MASON/Mesa portable schedulers, fixed-step/Mesa process contexts and state translators. State schemas advanced to v2 while same-scheduler v1 restore remains supported. Property-based and runtime tests cover both directions of MASON↔Mesa event-only and fixed-step↔Mesa recurring-process transfer, model/RNG/history preservation and target-initialization rollback.
+
+**Verification status:** Python CI and Code Quality/format reruns are in progress after earlier integration failures were corrected. All 20 production compatibility entries remain NOT_ASSESSED until complete current runs pass and evidence is reviewed. No production pair is enabled by owner approval alone.
