@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.50 (PR 74 open; all PR checks passed)  
+**Version:** 0.51 (PR 74 final head checks passed; owner review pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1032,3 +1032,13 @@ PR #74, “Add restricted EngineHybrid–MASON event-only scheduler switching”
 - V3 Collective Action H0 CI `52049862515`: passed.
 
 The six restricted directed profiles and the 14 remaining NOT_ASSESSED pairs are documented in the scheduler-pair assessment register. The default SchedulerRuntime matrix remains fully NOT_ASSESSED. Owner review/approval and merge are pending. No merge has been performed.
+
+
+## 23. Final PR-head verification — PR #74 — 27 December 2026
+
+Final PR head `c75fd74cc7dd4411e31fda40cfa590d63aa5ccd8` passed all workflows:
+- Python CI `52050089736`: 1,083 tests passed; source/test compilation passed; selected workflow line/branch coverage gate 100.00% / 100.00%.
+- Python Code Quality `52050089757`: Ruff lint and formatting passed.
+- V3 Collective Action H0 CI `52050089754`: passed.
+
+PR #74 remains open, mergeable and unmerged. The six restricted opt-in pairs remain fixed-step↔Mesa, MASON↔Mesa and MASON↔EngineHybrid; the other 14 directed pairs remain NOT_ASSESSED. The default runtime compatibility matrix remains entirely NOT_ASSESSED. Owner review/approval and merge remain outstanding.
