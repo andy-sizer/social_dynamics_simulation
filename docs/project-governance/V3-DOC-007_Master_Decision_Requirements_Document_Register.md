@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.55 (PR 75 review handoff; SW-D15 proposed; run-history and benchmark audits recorded)  
+**Version:** 0.56 (PR 75 merged; SW-D15 proposed; run-history and benchmark audits recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1096,4 +1096,18 @@ The documentation-only assessment package is submitted in [PR #75](https://githu
 
 The PR includes the MASON ↔ fixed-step event-only contract proposal (SW-D15), the run-history producer binding audit, the Stage 2 scheduler scaling benchmark design, and updates to this register and V3-DEC-REG-001. Owner review is requested, especially approval or rejection of the SW-D15 topology. Approval would authorise bounded implementation only; no scheduler pair is enabled by this proposal.
 
-The branch's V3 Collective Action H0 CI run `52064393168` passed, including formatting/lint, H0 API/property tests, the non-gating scale benchmark and compilation. The latest PR-head checks must be confirmed before any merge. PR #75 is open and unmerged; no merge has been performed.
+The PR-head V3 Collective Action H0 CI run `52064489249` passed, including formatting/lint, H0 API/property tests, the non-gating scale benchmark and compilation. After merge, V3 Collective Action H0 CI run `52064911785` passed on merge commit `91a4780466c210e7bbda1fb52354b1a865434b43`. PR #75 was merged on 27 December 2026 at 05:48:51 UTC; the development branch was deleted by the owner. The merge commit is now the `v3.0.3` branch head.
+
+
+## 28. PR #75 merge and post-merge verification — 27 December 2026
+
+PR #75, “Record scheduler-pair, run-history and benchmark assessments”, was merged by the owner into `v3.0.3` at 2026-12-27 05:48:51 UTC. Merge commit: `91a4780466c210e7bbda1fb52354b1a865434b43`. The owner deleted the development branch `v3.0.3-mason-fixed-step-event-contract-assessment`. The current `v3.0.3` branch head was verified to equal the merge commit.
+
+The PR-head V3 Collective Action H0 CI run `52064489249` passed. Post-merge H0 CI run `52064911785` also passed on the merge commit. No other workflow families were triggered by this documentation-only PR.
+
+The merged documentation records:
+- the proposed SW-D15 MASON ↔ fixed-step event-only event-pump topology; both directed pairs remain `NOT_ASSESSED`, and explicit owner decision remains required before implementation;
+- the open run-history producer integration gap: no production assembly wiring of all five dynamic producers was demonstrated;
+- the Stage 2 scheduler scaling benchmark design, with all five schedulers retained as alternatives and no winner/default/ranking change.
+
+This register and V3-DEC-REG-001 are updated in the follow-on documentation-status change. No Library upload was attempted.

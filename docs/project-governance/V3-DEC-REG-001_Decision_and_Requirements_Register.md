@@ -1129,3 +1129,10 @@ The current stage-one runner retains correctness/repeatability checks, raw timed
 Stage 2 will parameterise the four common all-five-scheduler scenarios (S01, S03, S10 and S14), preserve capability-specific families separately, add deterministic workload configurations/digests, scaling and throughput measures, property-based correctness checks, and isolated per-case process peak RSS. Full-model benchmarking is gated on explicit model/provider assembly and demonstrated run-history producer binding.
 
 All five schedulers remain supported alternatives. The work does not select a winner, create a ranking, alter defaults or imply cross-scheduler semantic equivalence where the workload contracts differ.
+
+
+### PR #75 merge confirmation — 27 December 2026
+
+PR #75, containing the SW-D15 MASON/fixed-step event-pump proposal, run-history producer binding audit and Stage 2 scheduler scaling benchmark design, was merged by the owner into `v3.0.3` at 05:48:51 UTC. Merge commit: `91a4780466c210e7bbda1fb52354b1a865434b43`. The development branch was deleted. Post-merge V3 Collective Action H0 CI run `52064911785` passed.
+
+No owner decision on SW-D15 is implied by merging the documentation proposal. Both directed MASON ↔ fixed-step pairs remain `NOT_ASSESSED`; the proposed event-only topology still requires explicit approval before implementation. The run-history producer binding gap and Stage 2 benchmark implementation remain open as recorded above.
