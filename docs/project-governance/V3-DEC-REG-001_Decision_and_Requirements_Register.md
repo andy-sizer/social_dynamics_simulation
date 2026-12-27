@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.6  
+**Version:** 5.7  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1321,3 +1321,10 @@ Added V3-SCI-ENV-001, “V3 Foundational Environmental and Geographical Systems 
 The proposed environmental ontology explicitly distinguishes geography/geology and spatial structure; hydrology; meteorology and weather; climate and palaeoclimate; ecology and biological systems; and spatially and temporally distributed resource fields. It sets out multi-scale spatial and temporal requirements, environmental variability and disturbance, human niche construction, candidate B9 factor families and interactions, diagnostics, evidence provenance and uncertainty requirements, and open scientific questions.
 
 V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 are updated to incorporate this foundational environmental domain. All changes are **PROPOSED** scoping/specification material. No environmental mechanism, dataset, spatial or temporal resolution, parameter value, model state, implementation or scientific provider is approved. The environmental foundation is recorded as a core V3.0.4 scientific priority. No source code, configuration schema, scheduler behaviour, compatibility/default/status, or release tag was changed.
+
+
+## 48. V3 geography, geology, terrain and hydrology scientific review — 27 December 2026
+
+Added V3-SCI-GEO-001, “V3 Geography, Geology, Terrain and Hydrology — Scientific Review 001”, version 0.1, and indexed it in `docs/README.md`. The review develops the physical landscape and water-system foundations, distinguishing relatively persistent spatial structure from slowly changing and episodic processes. It covers landforms and terrain, geological substrate and soils, surface water, groundwater, hydrology, landscape connectivity and movement, palaeogeographic reconstruction, candidate hypotheses and diagnostics, representation alternatives, and evidence uncertainty.
+
+V3-SCI-ENV-001 is updated to link the detailed review (version 0.2); V3-SCI-SCOPE-001 is updated to version 0.4; and V3-SCI-SPEC-001 is updated to version 0.4. All changes remain proposed scientific scoping/review material. No region, historical period, spatial topology, resolution, data source, terrain-cost function, hydrological solver, parameter or implementation is approved. No source code or runtime behaviour changed.
