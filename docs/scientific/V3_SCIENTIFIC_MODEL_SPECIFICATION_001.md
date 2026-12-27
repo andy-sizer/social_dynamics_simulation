@@ -137,7 +137,7 @@ These domains are causally connected but operate at different spatial and tempor
 
 The detailed proposed ontology, interactions, scale requirements, disturbance concepts, human–environment feedback, candidate experiment factors, diagnostics and open scientific decisions are defined in [V3-SCI-ENV-001](V3_FOUNDATIONAL_ENVIRONMENTAL_AND_GEOGRAPHICAL_SYSTEMS_001.md). That paper establishes a core research priority only; it approves no dataset, resolution, parameter, process mechanism or implementation.
 
-## 7. Geography, ecology and resources
+## 6. Geography, ecology and resources
 
 ### 5.1 Candidate spatial representation
 
@@ -261,7 +261,7 @@ Do not define inequality solely as wealth. Candidate outcome dimensions include 
 
 Approve the first property/claim types, whether property is individual/household/group/collective, recognition and enforcement rules, inheritance eligibility and transfer rules, institutional emergence mechanisms and power measures.
 
-## 10. Culture, knowledge and transmission media
+## 11. Culture, knowledge and transmission media
 
 Potential transmission channels include oral communication, imitation, teaching, writing, painting/visual marks, songs, and knotted or encoded strings. These are alternative or coexisting media, not a predetermined technological ladder.
 
@@ -277,7 +277,7 @@ Technology adoption should be modelled as a decision/learning process with costs
 
 Decisions remain open on which media and knowledge domains are included in the first scientific release.
 
-## 11. Technology, production and mobility
+## 12. Technology, production and mobility
 
 Candidate technology domains include tools, storage, transport, the wheel, draft animals and food-production systems. Their introduction must be conditional on explicit knowledge, materials, skills, ecological suitability, investment and transmission mechanisms. They must not appear automatically at a historical date.
 
@@ -285,7 +285,7 @@ Production systems should distinguish gathering, hunting, cultivation, herding, 
 
 Decisions remain open on the initial technology set, adoption rules, production modes and whether agriculture/herding are part of the first V3.0.4 implementation or later modules.
 
-## 12. Social organisation, stability and inequality measurement
+## 13. Social organisation, stability and inequality measurement
 
 ### 12.1 Social-organisation and stability measures
 
@@ -320,7 +320,7 @@ Per-capita measures must state the population denominator and household-equivale
 
 A model outcome is a conditional result under specified mechanisms and assumptions, not proof of a universal historical law. Distinguish descriptive association, mechanism-level causal effects within the model, and empirical external validity.
 
-## 13. Experimental design and B9
+## 14. Experimental design and B9
 
 The accepted B9 direction is a multifactorial factorial/fractional-factorial programme with interaction analysis, not one-factor-at-a-time testing. Primary outcomes must include social-organisation processes and stability/breakdown measures as well as multidimensional inequality; the experiment design must not select inequality as the only response family.
 
@@ -360,7 +360,7 @@ B9 primary outcomes should include group formation and duration, group identity/
 
 Pre-register primary outcomes, factor ranges, contrasts, replication counts and analysis rules. Retain raw run-level data, seeds, configurations, model revision, scheduler/segment history and analysis provenance. Avoid a composite “inequality score” unless its construction and scientific rationale are explicitly approved.
 
-## 14. Parameters, configuration and empirical grounding
+## 15. Parameters, configuration and empirical grounding
 
 No numerical parameter values are approved by this proposal.
 
@@ -385,7 +385,7 @@ Separate:
 
 Do not present a calibrated value as independently validated evidence.
 
-## 15. API, modularity and implementation boundary
+## 16. API, modularity and implementation boundary
 
 The accepted API-01 requirement applies: every public module interface requires a contract and tests. Proposed scientific modules are:
 
@@ -404,7 +404,7 @@ Each module must declare authoritative state, inputs, outputs, emitted events, i
 
 The canonical scientific provider must assemble approved modules and bind all five history producers before any model activity. The existing engineering provider wrapper and codec are enabling infrastructure; they do not authorise a scientific provider until the model specification and parameter catalogue are approved.
 
-## 16. Reproducibility, checkpointing and scheduler equivalence
+## 17. Reproducibility, checkpointing and scheduler equivalence
 
 Every run must retain:
 - immutable logical run ID;
@@ -420,7 +420,7 @@ A scheduler switch must not create a new logical run or truncate history. For me
 
 Checkpoint/restore must preserve authoritative model state, all five producer states, RNG continuity, run identity and exact history prefix. No pickle or opaque runtime object serialization.
 
-## 17. Verification and validation
+## 18. Verification and validation
 
 Separate software verification from scientific validation.
 
@@ -430,7 +430,7 @@ Separate software verification from scientific validation.
 
 A model can pass all software tests and still be scientifically inadequate. Conversely, resemblance to one empirical case does not excuse broken invariants or non-reproducible results.
 
-## 18. Proposed implementation sequence after approval
+## 19. Proposed implementation sequence after approval
 
 1. Approve the scientific purpose, entity/state ontology and measurement framework.
 2. Approve a minimal first-release mechanism set and explicit deferred modules.
@@ -443,7 +443,7 @@ A model can pass all software tests and still be scientifically inadequate. Conv
 
 No implementation step begins merely because this proposal is written.
 
-## 19. Owner decisions requested
+## 20. Owner decisions requested
 
 The following decisions are required before scientific implementation. Each is intentionally separated so the owner can approve, reject or amend a bounded scope.
 
@@ -464,7 +464,7 @@ The following decisions are required before scientific implementation. Each is i
 | SCI-13 | Confirm API-01 module contracts, reproducibility, full-history and checkpoint/scheduler continuity requirements for the scientific model | Awaiting owner decision |
 | SCI-14 | Select the minimal first-release mechanism set and explicitly list deferred modules | Awaiting owner decision |
 
-## 20. Approval rule and current disposition
+## 21. Approval rule and current disposition
 
 Approval of an individual SCI decision authorises only the scope stated in that decision. It does not automatically approve numerical parameter values, additional mechanisms, implementation details or unrelated decisions.
 
@@ -478,7 +478,7 @@ Until recorded as approved in V3-DEC-REG-001:
 **Requested owner action:** review SCI-01 through SCI-14, approve or amend them individually or by clearly stated grouped decisions, and identify the intended minimal first-release scope.
 
 
-## 21. Scoping review incorporation — 27 December 2026
+## 22. Scoping review incorporation — 27 December 2026
 
 Version 0.2 incorporates the initial V3-SCI-SCOPE-001 review by placing social organisation and its emergence, persistence, transformation and breakdown at the centre of the explanatory purpose. Inequality remains a major, multidimensional outcome domain rather than the sole research target.
 
