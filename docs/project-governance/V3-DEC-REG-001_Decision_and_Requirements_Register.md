@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 4.1  
+**Version:** 4.2  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1198,3 +1198,12 @@ The separate run-history producer binding gap and Stage 2 scheduler scaling benc
 The provider-facing integration contract has been implemented on development branch `v3.0.3-run-history-producer-integration` in `implementations/python/src/v3_model_history.py`. The required `V3ModelHistoryProducers` bundle names all five dynamic producer roles and binds them through the run-scoped `RunContext`. Contract tests cover all-five event/observation capture, missing-recorder rejection before partial binding, inventory/type validation and rebinding to a restored history while preserving logical run identity.
 
 This implementation resolves the previously undefined provider-facing binding contract, but does not yet establish production integration. No canonical full V3 model provider currently constructs/owns the five ledgers and calls the helper, and no live-provider end-to-end switch/checkpoint continuity test has yet been completed. The integration requirement remains open until those pieces are implemented and verified. No H0/static or read-only registry component is added to the dynamic producer inventory.
+
+
+## 33. V3 producer binding runtime test and verification — 27 December 2026
+
+A scheduler backend/provider integration test now passes the complete five-ledger bundle through the runtime's `RunContext` at backend initialization, records activity through all five producers during a runtime advancement, and verifies that every record is appended to the same logical run history.
+
+Final code/test commit `c30e61fb92d1f413f8902aeee5a1d838ff41938b` passed Python CI `52077464582`: 1,117 tests, source/test compilation, 100.00% line coverage and 100.00% branch coverage. Python Code Quality `52077464598` passed Ruff lint and formatting. H0 runs `52077310320` and `52077305458` passed on adjacent documentation commits.
+
+The work defines and tests the provider-facing contract but does not close production integration: there is no canonical full V3 model provider in the current source tree, and all-five producer continuity across an actual scheduler switch and portable checkpoint/restore remains unproven. Those remain required before claiming full model-history integration.
