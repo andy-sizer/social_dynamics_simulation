@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 3.9  
+**Version:** 4.0  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1180,3 +1180,14 @@ All four PR-head workflows passed:
 - V3 MASON-Style Event Scheduler Prototype CI `52068734028`: 61 contract tests, lint/format and compilation passed.
 
 PR #77 is open and mergeable. No merge has been performed. The two SW-D15 directions remain `NOT_ASSESSED` in production; the implementation is candidate-only pending owner review. The six previously reviewed production opt-in pairs and the entirely `NOT_ASSESSED` default matrix are unchanged.
+
+
+## 31. PR #77 merge confirmation — 27 December 2026
+
+PR #77, “Implement SW-D15 MASON–fixed-step event-pump candidate”, was merged into `v3.0.3` at merge commit `b98bbe1a1d6860bdaabf7edf26d00d997a48a815`. The merge commit has first parent `8ec342096a49340a8cca3100dc21b46b60147e62` (the prior integration head) and second parent `82aeff1c3ee525146da7c7e853fd7534637be5ef` (the PR head). The owner deleted development branch `v3.0.3-mason-fixed-step-event-pump`; GitHub returned 404 when the deleted branch was queried. The integration branch now points to the merge commit.
+
+The merged candidate implements the owner-approved SW-D15 bounded event-pump topology and associated semantic/runtime tests. Merge does not confer production scheduler-pair support: MASON → fixed-step and fixed-step → MASON remain `NOT_ASSESSED` in production. The candidate translators remain excluded from production transfer-profile and opt-in switching factories. The six previously reviewed directed pairs remain the only production opt-in supported pairs, and the default runtime compatibility matrix remains entirely `NOT_ASSESSED`. No scheduler default or ranking changed.
+
+Post-merge workflows: Python Code Quality `52069313296`, V3 MASON-Style Event Scheduler Prototype CI `52069313358`, and V3 Collective Action H0 CI `52069313479` passed. Python CI `52069313368` was still in progress at the time of this record; completion is not yet confirmed.
+
+The separate run-history producer binding gap and Stage 2 scheduler scaling benchmark implementation remain open.
