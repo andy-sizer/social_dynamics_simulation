@@ -223,3 +223,9 @@ Portable event references are now implemented in PortableMasonEventScheduler, Po
 Fixed-step and Mesa share SchedulerNeutralProcessContext (canonical tick and step_index), SchedulerNeutralRecurringProcess and protocol marker sds-recurring-process-v1. The old HybridContext.time property and time keyword remain compatible. State schemas are v2 with legacy same-scheduler restore.
 
 The production profile factory build_restricted_scheduler_switching() provides exactly four opt-in directed pairs: fixed-step↔Mesa recurring-process, and MASON↔Mesa event-only. SchedulerRuntime accepts an injected compatibility matrix; the default matrix remains fully NOT_ASSESSED. Runtime integration tests cover successful transfer and rollback for all four directions, including model/RNG/history mutations and target-import failures. Python CI 52034045805 passed 1,062 tests, compilation and 100% line/branch coverage; Code Quality 52034497509 passed; EngineHybrid focused CI 52034497498 passed 40 tests, lint and compilation. The additional EngineHybrid v1 legacy restore test awaits the latest rerun.
+
+## Final verification — approved scheduler-neutral contracts
+
+Python CI 52034651628 passed 1,063 tests, compilation and 100.00% line/branch coverage. Python Code Quality 52034651683 passed Ruff lint and formatting. EngineHybrid focused CI 52034651656 passed 40 tests, lint, formatting and compilation.
+
+The D13 portable event-reference API is implemented in MASON, Mesa and EngineHybrid. The D14 shared process/context contract is implemented in fixed-step and Mesa. The opt-in factory provides four supported directed restricted profiles; 16 remain NOT_ASSESSED. The default SchedulerRuntime compatibility matrix remains entirely NOT_ASSESSED unless the caller explicitly opts in.
