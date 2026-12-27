@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-SCOPE-001  
-**Version:** 0.3 (environmental foundation added as a core scientific domain)  
+**Version:** 0.4 (physical landscape and hydrology research review added)  
 **Status:** PROPOSED — evidence synthesis and research framing; no mechanism or parameter approved for implementation  
 **Branch:** `v3.0.4`  
 **Date:** 27 December 2026  
@@ -240,3 +240,8 @@ This review is **PROPOSED**. It does not approve any mechanism, parameter, demog
 
 It recommends revising V3-SCI-SPEC-001 before owner decisions SCI-01 through SCI-14 are requested. Any eventual approval must be recorded in V3-DEC-REG-001 with its exact scope and provenance. Until then, the canonical scientific provider remains blocked. V2.0.4 remains frozen and is not a substitute scientific model.
 
+
+
+## 12. Physical landscape and hydrology research review
+
+The foundational environmental programme now has a dedicated first detailed review: [V3-SCI-GEO-001 — Geography, Geology, Terrain and Hydrology Review 001](V3_GEOGRAPHY_GEOLOGY_TERRAIN_HYDROLOGY_REVIEW_001.md). It treats landscape structure and water systems as connected, dynamic and time-dependent, and highlights palaeogeographic reconstruction, spatial connectivity, movement costs, surface water, groundwater and uncertainty as core research issues. The review does not approve a spatial representation, resolution, dataset, parameter or implementation.
