@@ -34,7 +34,6 @@ class CounterCodec:
             "value": state["value"],
             "trace": list(state["trace"]),
             "fail_callback_registry": state.get("fail_callback_registry", False),
-        "fail_process_provider": state.get("fail_process_provider", False),
             "fail_process_provider": state.get("fail_process_provider", False),
         }
 
@@ -57,6 +56,7 @@ def restore_model(decoded):
         "value": state["value"],
         "trace": list(state["trace"]),
         "fail_callback_registry": state.get("fail_callback_registry", False),
+        "fail_process_provider": state.get("fail_process_provider", False),
     }
 
 
