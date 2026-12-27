@@ -34,6 +34,8 @@ class CounterCodec:
             "value": state["value"],
             "trace": list(state["trace"]),
             "fail_callback_registry": state.get("fail_callback_registry", False),
+        "fail_process_provider": state.get("fail_process_provider", False),
+            "fail_process_provider": state.get("fail_process_provider", False),
         }
 
     def decode(self, payload):
@@ -41,6 +43,7 @@ class CounterCodec:
             "value": payload["value"],
             "trace": list(payload["trace"]),
             "fail_callback_registry": payload["fail_callback_registry"],
+            "fail_process_provider": payload["fail_process_provider"],
         }
 
 
@@ -87,6 +90,8 @@ def event_provider(_context, scheduler):
 
 
 def process_provider(run_context):
+    if run_context.simulation_state.get("fail_process_provider"):
+        raise RuntimeError("injected target process provider failure")
     return [CounterProcess(run_context)]
 
 
@@ -200,7 +205,12 @@ def execute_switch(runtime, source_id, target_id, *, initial_state=None):
     created = runtime.create_run(
         RunConfig(scheduler_id=source_id, rng_seed=81723),
         initial_state=initial_state
-        or {"value": 0, "trace": [], "fail_callback_registry": False},
+        or {
+            "value": 0,
+            "trace": [],
+            "fail_callback_registry": False,
+            "fail_process_provider": False,
+        },
     )
     runtime.start_run(created.run_id)
     runtime.advance_run(created.run_id, 3)
@@ -287,43 +297,116 @@ def test_recurring_process_pair_runtime_switch_preserves_model_rng_and_history(
     ] == [source_id, target_id]
 
 
-def test_event_pair_target_initialization_failure_rolls_back_to_source_segment():
-    runtime = make_event_runtime("mason_event")
+@pytest.mark.parametrize(
+    ("source_id", "target_id"),
+    [
+        ("mason_event", "mesa_hybrid_abm"),
+        ("mesa_hybrid_abm", "mason_event"),
+    ],
+)
+def test_event_pair_target_initialization_failure_rolls_back_to_source_segment(
+    source_id, target_id
+):
+    runtime = make_event_runtime(source_id)
     created = runtime.create_run(
-        RunConfig(scheduler_id="mason_event", rng_seed=81723),
-        initial_state={"value": 0, "trace": [], "fail_callback_registry": False},
+        RunConfig(scheduler_id=source_id, rng_seed=81723),
+        initial_state={
+            "value": 0,
+            "trace": [],
+            "fail_callback_registry": False,
+            "fail_process_provider": False,
+        },
     )
     runtime.start_run(created.run_id)
     runtime.advance_run(created.run_id, 3)
 
     result = runtime.switch_scheduler(
         created.run_id,
-        "mesa_hybrid_abm",
+        target_id,
         state_codecs=StateCodecRegistry([CounterCodec()]),
         model_state_exporter=export_model,
         model_state_factory=lambda decoded: {
             "value": decoded["counter"]["value"],
             "trace": list(decoded["counter"]["trace"]),
             "fail_callback_registry": True,
+            "fail_process_provider": False,
         },
     )
 
     assert result.outcome == "failed"
     record = runtime._record(created.run_id)
-    assert record.scheduler_id == "mason_event"
+    assert record.scheduler_id == source_id
     assert record.backend.current_time == 3
-    assert record.history.active_scheduler == "mason_event"
+    assert record.history.active_scheduler == source_id
     assert [
         item.payload["scheduler_id"]
         for item in record.history.records
         if item.kind == "segment_started"
-    ] == ["mason_event"]
+    ] == [source_id]
 
     runtime.advance_run(created.run_id, 6)
     assert record.context.simulation_state["value"] == 2
     assert record.context.simulation_state["trace"] == [
         [3, created.run_id, 1],
         [5, created.run_id, 2],
+    ]
+    assert any(
+        item.kind == "switch_attempt" and item.payload["outcome"] == "failed"
+        for item in record.history.records
+    )
+
+
+@pytest.mark.parametrize(
+    ("source_id", "target_id"),
+    [
+        ("fixed_step", "mesa_hybrid_abm"),
+        ("mesa_hybrid_abm", "fixed_step"),
+    ],
+)
+def test_recurring_process_pair_target_initialization_failure_rolls_back(
+    source_id, target_id
+):
+    runtime = make_process_runtime(source_id)
+    created = runtime.create_run(
+        RunConfig(scheduler_id=source_id, rng_seed=81723),
+        initial_state={
+            "value": 0,
+            "trace": [],
+            "fail_callback_registry": False,
+            "fail_process_provider": False,
+        },
+    )
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 3)
+
+    result = runtime.switch_scheduler(
+        created.run_id,
+        target_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_exporter=export_model,
+        model_state_factory=lambda decoded: {
+            "value": decoded["counter"]["value"],
+            "trace": list(decoded["counter"]["trace"]),
+            "fail_callback_registry": False,
+            "fail_process_provider": True,
+        },
+    )
+
+    assert result.outcome == "failed"
+    record = runtime._record(created.run_id)
+    assert record.scheduler_id == source_id
+    assert record.backend.current_time == 3
+    assert record.history.active_scheduler == source_id
+    assert [
+        item.payload["scheduler_id"]
+        for item in record.history.records
+        if item.kind == "segment_started"
+    ] == [source_id]
+
+    runtime.advance_run(created.run_id, 6)
+    assert record.context.simulation_state["value"] == 6
+    assert record.context.simulation_state["trace"] == [
+        [tick, created.run_id, "process"] for tick in range(6)
     ]
     assert any(
         item.kind == "switch_attempt" and item.payload["outcome"] == "failed"
