@@ -63,9 +63,9 @@ class MasonEventSchedulerBackend:
                     "callback_registry_factory must return a CallbackRegistry"
                 )
             scheduler = PortableMasonEventScheduler(registry)
-        self._event_provider(run_context, scheduler)
         if isinstance(scheduler, PortableMasonEventScheduler) and run_context.run_id:
             scheduler.bind_run_identity(run_context.run_id)
+        self._event_provider(run_context, scheduler)
         self._callback_registry = registry
         self._scheduler = scheduler
 
