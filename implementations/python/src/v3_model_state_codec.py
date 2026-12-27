@@ -64,7 +64,18 @@ def _restore_groups(payload: Mapping[str, object]) -> GroupRegistry:
     if set(payload) != {"individuals", "events"}:
         raise CheckpointError("group registry state fields are invalid")
     ledger = GroupRegistry()
-    for event in _records(payload["events"], "group events"):
+    events = _records(payload["events"], "group events")
+    logged_individuals = {
+        event.get("individual_id")
+        for event in events
+        if event.get("event_type") == "INDIVIDUAL_ADDED"
+    }
+    if not logged_individuals.issubset(set(individuals)):
+        raise CheckpointError("group event log references an unknown individual")
+    for individual_id in individuals:
+        if individual_id not in logged_individuals:
+            ledger.add_individual(individual_id)
+    for event in events:
         kind = event.get("event_type")
         tick = event.get("tick")
         if kind == "INDIVIDUAL_ADDED":
@@ -91,14 +102,6 @@ def _restore_groups(payload: Mapping[str, object]) -> GroupRegistry:
             ledger.close_party(event["party_id"], tick)
         else:
             raise CheckpointError(f"unknown group registry event type: {kind!r}")
-    individuals = payload["individuals"]
-    if not isinstance(individuals, list) or any(
-        not isinstance(item, str) or not item.strip() for item in individuals
-    ):
-        raise CheckpointError("group registry individual inventory is invalid")
-    for individual_id in individuals:
-        if individual_id not in ledger.individuals:
-            ledger.add_individual(individual_id)
     if list(ledger.individuals) != individuals:
         raise CheckpointError("group registry individual inventory is inconsistent")
     return ledger
