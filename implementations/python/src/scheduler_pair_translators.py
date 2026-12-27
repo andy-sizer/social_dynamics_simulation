@@ -730,10 +730,16 @@ def fixed_step_event_pump_to_mason(
         )
     process = _mapping(processes[0], "fixed-step event-pump process")
     if set(process) != {
-        "name", "stage", "registration_order", "state_schema_version",
-        "process_protocol_version", "state",
+        "name",
+        "stage",
+        "registration_order",
+        "state_schema_version",
+        "process_protocol_version",
+        "state",
     }:
-        raise SchedulerPairTranslationError("fixed-step event-pump process fields invalid")
+        raise SchedulerPairTranslationError(
+            "fixed-step event-pump process fields invalid"
+        )
     if (
         process["name"] != EVENT_PUMP_NAME
         or type(process["stage"]) is not int
