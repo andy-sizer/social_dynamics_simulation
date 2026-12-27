@@ -35,14 +35,28 @@ class CounterCodec:
     schema_version = "counter-state-v1"
 
     def encode(self, state):
-        return {"value": state["value"], "trace": list(state["trace"])}
+        return {
+            "value": state["value"],
+            "trace": list(state["trace"]),
+            "event_refs": list(state.get("event_refs", [])),
+        }
 
     def decode(self, payload):
-        return {"value": payload["value"], "trace": list(payload["trace"])}
+        return {
+            "value": payload["value"],
+            "trace": list(payload["trace"]),
+            "event_refs": list(payload.get("event_refs", [])),
+        }
 
 
 def export_model(state):
-    return {"counter": {"value": state["value"], "trace": list(state["trace"])}}
+    return {
+        "counter": {
+            "value": state["value"],
+            "trace": list(state["trace"]),
+            "event_refs": list(state.get("event_refs", [])),
+        }
+    }
 
 
 def restore_model(decoded):
@@ -56,6 +70,7 @@ def restore_model(decoded):
         "fail_event_provider": state.get("fail_event_provider", False),
         "fail_process_import": state.get("fail_process_import", False),
         "target_side_effect": state.get("target_side_effect"),
+        "event_refs": list(state.get("event_refs", [])),
     }
 
 
@@ -122,6 +137,23 @@ def event_provider(context, scheduler):
     if context.simulation_state.get("fail_event_provider"):
         return
     context.simulation_state["event_scheduler"] = scheduler
+    if context.simulation_state.get("event_lifecycle_case"):
+        first = scheduler.schedule_portable_at(
+            3, "record", {"amount": 1}, priority=0
+        )
+        cancelled = scheduler.schedule_portable_at(
+            5, "record", {"amount": 100}, priority=0
+        )
+        moved = scheduler.schedule_portable_at(
+            6, "record", {"amount": 2}, priority=1
+        )
+        assert scheduler.cancel_portable(cancelled) is True
+        scheduler.reschedule_portable(moved, 7, priority=-2)
+        context.simulation_state["event_refs"] = [
+            first.to_record(),
+            moved.to_record(),
+        ]
+        return
     if context.simulation_state.get("pump_contract_case"):
         scheduler.schedule_portable_at(
             3, "record", {"amount": 1, "enqueue_same_tick": True}, priority=0
@@ -362,6 +394,61 @@ def test_mason_fixed_step_event_pump_preserves_same_tick_recurring_and_history(
         ("mesa_hybrid_abm", "fixed_step"),
     ],
 )
+@pytest.mark.parametrize(
+    ("source_id", "target_id"),
+    [("mason_event", "fixed_step"), ("fixed_step", "mason_event")],
+)
+def test_mason_fixed_step_preserves_portable_refs_for_cancel_and_reschedule(
+    source_id, target_id
+):
+    state = {
+        "value": 0,
+        "trace": [],
+        "event_lifecycle_case": True,
+        "fail_callback_registry": False,
+        "fail_process_provider": False,
+        "fail_callback_resolution": False,
+        "fail_event_provider": False,
+        "fail_process_import": False,
+        "target_side_effect": None,
+    }
+    baseline_runtime = make_event_runtime(source_id)
+    baseline = baseline_runtime.create_run(
+        RunConfig(scheduler_id=source_id, rng_seed=81723),
+        initial_state=restore_model({"counter": {"value": 0, "trace": [], "event_refs": []}}),
+    )
+    baseline.context_state = None
+    baseline_runtime.start_run(baseline.run_id)
+    baseline_runtime.advance_run(baseline.run_id, 8)
+    baseline_trace = list(baseline_runtime._record(baseline.run_id).context.simulation_state["trace"])
+
+    runtime = make_event_runtime(source_id)
+    created = runtime.create_run(
+        RunConfig(scheduler_id=source_id, rng_seed=81723), initial_state=state
+    )
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 3)
+    result = runtime.switch_scheduler(
+        created.run_id,
+        target_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_exporter=export_model,
+        model_state_factory=restore_model,
+    )
+    assert result.outcome == "switched"
+    active_state = runtime._record(created.run_id).context.simulation_state
+    moved_ref = PortableEventRef.from_record(active_state["event_refs"][1])
+    active_state["event_scheduler"].reschedule_portable(
+        moved_ref, 8, priority=-3
+    )
+    runtime.advance_run(created.run_id, 9)
+
+    record = runtime._record(created.run_id)
+    assert record.context.simulation_state["trace"] == baseline_trace
+    assert [(item[0], item[2]) for item in baseline_trace] == [(3, 1), (8, 3)]
+    assert record.context.simulation_state["value"] == 3
+
+
 def test_recurring_process_pair_runtime_switch_preserves_model_rng_and_history(
     source_id, target_id
 ):
