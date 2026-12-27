@@ -18,7 +18,8 @@ from hybrid_abm import EventHandle, HybridABM, _Event
 class PortableHybridABM(HybridABM):
     """HybridABM with explicit process state and registered event callbacks."""
 
-    STATE_SCHEMA_VERSION = "mesa-hybrid-continuation-v1"
+    STATE_SCHEMA_VERSION = "mesa-hybrid-continuation-v2"
+    LEGACY_STATE_SCHEMA_VERSION = "mesa-hybrid-continuation-v1"
 
     def __init__(
         self, *, step_size: int = 1, callback_registry: CallbackRegistry
@@ -258,7 +259,10 @@ class PortableHybridABM(HybridABM):
         }
         if (
             set(state) != required
-            or state["schema_version"] != self.STATE_SCHEMA_VERSION
+            or state["schema_version"] not in {
+                self.STATE_SCHEMA_VERSION,
+                self.LEGACY_STATE_SCHEMA_VERSION,
+            }
         ):
             raise ValueError("hybrid scheduler state schema or fields are invalid")
 
@@ -291,17 +295,19 @@ class PortableHybridABM(HybridABM):
         queue_records: list[tuple[int, int, int, str, int, int]] = []
         for order, (raw, registered) in enumerate(zip(raw_processes, self._processes)):
             stage, process_id, process = registered
-            if not isinstance(raw, Mapping) or set(raw) != {
+            expected_process_fields = {
                 "process_id",
                 "name",
                 "stage",
                 "registration_order",
                 "step_index",
                 "state_schema_version",
-                "process_protocol_version",
                 "state",
                 "next_activation",
-            }:
+            }
+            if state["schema_version"] == self.STATE_SCHEMA_VERSION:
+                expected_process_fields.add("process_protocol_version")
+            if not isinstance(raw, Mapping) or set(raw) != expected_process_fields:
                 raise ValueError("process record fields are invalid")
             raw_process_id = integer(raw["process_id"], "process_id", minimum=1)
             raw_stage = raw["stage"]
@@ -319,8 +325,11 @@ class PortableHybridABM(HybridABM):
             if (
                 not isinstance(schema_version, str)
                 or raw["state_schema_version"] != schema_version
-                or raw["process_protocol_version"]
-                != getattr(process, "process_protocol_version", None)
+                or (
+                    state["schema_version"] == self.STATE_SCHEMA_VERSION
+                    and raw["process_protocol_version"]
+                    != getattr(process, "process_protocol_version", None)
+                )
                 or not callable(importer)
             ):
                 raise ValueError(
