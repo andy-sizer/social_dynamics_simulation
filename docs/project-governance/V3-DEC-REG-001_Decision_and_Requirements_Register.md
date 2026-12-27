@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.8  
+**Version:** 5.9  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1337,3 +1337,10 @@ Added V3-SCI-HAZ-001, “V3 Environmental Hazards and Extreme Events — Scienti
 The review separates hazard source and occurrence, physical propagation and footprint, exposure, vulnerability, coping/response capacity, impacts and recovery. It considers event frequency and clustering, compound/cascading hazards, long-term landscape and ecological transformation, social and demographic consequences, experimental design and validation. V3-SCI-ENV-001 is updated to version 0.3; V3-SCI-GEO-001 to version 0.2; V3-SCI-SCOPE-001 to version 0.5; V3-SCI-SPEC-001 to version 0.5.
 
 All changes remain proposed scientific scope/review material. No event rate, magnitude distribution, hazard solver, vulnerability or impact function, recovery mechanism, dataset, parameter or implementation is approved. No source code or runtime behaviour changed.
+
+
+## 53. Owner endorsement of scientific specification framework and paired gifting — 27 December 2026
+
+The owner endorsed the overall analytical breakdown and structure of V3-SCI-SPEC-001 as a reasonable reflection of prior discussions, subject to amendment for paired gifting. This endorsement accepts the specification as a working scientific framework; it does not constitute blanket approval of all candidate mechanisms, parameter values, first-release scope or implementation. The specific decisions SCI-01–SCI-14 remain individually open unless separately confirmed.
+
+The owner identified paired gifting as a distinct transfer phenomenon omitted from the exchange section. V3-SCI-SPEC-001 is updated to version 0.6. Paired gifting is distinguished from unilateral gifting, generalized reciprocity, balanced reciprocity and negotiated trade. A possible pathway from paired gifting toward more formalised trading is recorded as a research hypothesis, not a universal sequence or assumed causal progression. Whether paired gifting enters the first implementation remains a specific SCI-07 / SCI-14 decision. No code or runtime behaviour is authorised by this endorsement.
