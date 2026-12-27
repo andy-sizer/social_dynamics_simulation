@@ -112,6 +112,7 @@ def prepare_v3_model_provider_context(run_context: RunContext) -> RunContext:
         rng=run_context.rng,
         history_recorder=run_context.history_recorder,
         run_id=run_context.run_id,
+        model_history_producers=state.history_producers,
     )
 
 
