@@ -161,3 +161,11 @@ Final CI on code commit e8e48cf0538e2a84c3403cd28a4955ad4d000ec4 passed:
 This final run includes the EngineHybrid portable event-reference API and its legacy v1 same-scheduler restore test, plus the four restricted directed runtime transfer paths and their initialization/import/model/RNG/history failure-injection coverage. D13 and D14 implementation is complete within the approved scope.
 
 The opt-in factory build_restricted_scheduler_switching() marks exactly four directed profiles SUPPORTED: fixed-step↔Mesa recurring-process under D14 and MASON↔Mesa one-off event-only under D13. The other 16 directed pairs remain NOT_ASSESSED. The default SchedulerRuntime matrix remains entirely NOT_ASSESSED unless an application explicitly supplies the opt-in profiles and matrix. No EngineHybrid cross-scheduler pair is enabled. No scheduler default, ranking or live-switch preference has changed.
+
+### 7.4 Post-implementation API hardening — portable-reference ownership
+
+A code review found that portable-reference validation in MASON, Mesa and EngineHybrid checked the logical run ID but did not verify that the referenced event had actually been created through the portable-reference API. A caller could therefore construct a PortableEventRef with a matching run ID and a native registered-event ID, then attempt cancellation or rescheduling through the portable API.
+
+The three adapters now additionally require the event ID to be present in their active portable-reference identity set. Regression tests cover forged references against native registered events and assert that both cancellation and rescheduling are rejected. This is an in-scope D13 correctness hardening; it does not change pair eligibility or the four restricted opt-in profiles.
+
+Verification for the regression fix is running on PR #73 at commit 673f6005e33f94e38b3f14910a5ee04f647a523c: Python CI, Python Code Quality, MASON event-scheduler CI, fixed-step CI, and registry-event adapter CI. At the time of this update, those checks are queued or in progress; no pass is claimed yet.
