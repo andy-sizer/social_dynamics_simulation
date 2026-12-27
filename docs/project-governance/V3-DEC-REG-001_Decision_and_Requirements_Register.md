@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.2  
+**Version:** 5.3  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1289,3 +1289,12 @@ Added `docs/scientific/V3_SCIENTIFIC_SCOPING_REVIEW_001.md` on branch `v3.0.4`. 
 The review develops candidate distinctions among individuals, kinship networks, social groups, households, camps, parties, relationships and regions; separates group identity from membership continuity; and identifies demographic/reproductive processes, group formation/reorganisation, social networks, ecology/resources, cooperation, institutions, culture and multidimensional inequality as interacting research domains. It includes an initial, non-exhaustive literature synthesis and recommends revising V3-SCI-SPEC-001 before requesting owner decisions SCI-01–SCI-14.
 
 This is a **PROPOSED scoping synthesis**, not a new owner decision. It does not approve any scientific mechanism, demographic category, reproductive strategy, group identity rule, parameter or implementation. In particular, reproductive strategy and any associated sex/gender modelling remain research questions only. The canonical scientific provider remains blocked pending explicit owner decisions and a sourced parameter catalogue.
+
+
+## 44. V3 scientific specification proposal 001 revision 0.2 — 27 December 2026
+
+Revised `docs/scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md` to version 0.2 following V3-SCI-SCOPE-001. The explanatory purpose now centres social organisation and its emergence, persistence, transformation and breakdown; inequality is retained as a major, multidimensional outcome domain. The proposal adds group identity versus membership continuity, candidate social-organisation outcome measures, and explicit research-only status for reproductive-strategy questions.
+
+The proposal also records the earlier candidate hypothesis that initial groups may be predominantly kin-based with a smaller proportion of mixed groups. If approved for experimentation, two factors must be kept separate: prevalence of mixed groups and non-relative share within mixed groups. This is not an approved initial condition or parameter.
+
+SCI-01 through SCI-14 remain **UNRESOLVED / awaiting owner decision**. The revision does not authorise mechanisms, numerical values, reproductive strategies, sex/gender categories, group identity rules or implementation. Canonical scientific provider assembly remains blocked.
