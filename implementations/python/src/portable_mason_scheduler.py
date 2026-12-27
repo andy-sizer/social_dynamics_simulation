@@ -21,7 +21,8 @@ from event_scheduler import EventHandle, EventScheduler, _Event
 class PortableMasonEventScheduler(EventScheduler):
     """EventScheduler that permits export only for registry-bound callbacks."""
 
-    STATE_SCHEMA_VERSION = "mason-event-queue-v1"
+    STATE_SCHEMA_VERSION = "mason-event-queue-v2"
+    LEGACY_STATE_SCHEMA_VERSION = "mason-event-queue-v1"
 
     def __init__(self, callback_registry: CallbackRegistry) -> None:
         if not isinstance(callback_registry, CallbackRegistry):
@@ -240,7 +241,10 @@ class PortableMasonEventScheduler(EventScheduler):
         }
         if (
             set(state) != required
-            or state["schema_version"] != cls.STATE_SCHEMA_VERSION
+            or state["schema_version"] not in {
+                cls.STATE_SCHEMA_VERSION,
+                cls.LEGACY_STATE_SCHEMA_VERSION,
+            }
         ):
             raise ValueError("MASON scheduler state schema or fields are invalid")
 
@@ -279,7 +283,13 @@ class PortableMasonEventScheduler(EventScheduler):
                 "interval",
                 "callback",
                 "event_ref_protocol_version",
-            }:
+            } and not (
+                state["schema_version"] == cls.STATE_SCHEMA_VERSION
+                and set(raw) == {
+                    "event_id", "time", "priority", "sequence", "generation",
+                    "interval", "callback", "event_ref_protocol_version"
+                }
+            ):
                 raise ValueError("event record fields are invalid")
             event_id = integer(raw["event_id"], "event_id", minimum=1)
             time = integer(raw["time"], "event time")
