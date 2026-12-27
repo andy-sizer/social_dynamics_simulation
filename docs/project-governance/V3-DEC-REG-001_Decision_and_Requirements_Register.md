@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.12
+**Version:** 5.13
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1390,3 +1390,12 @@ V3-SCI-GROUP-TAX-001 advanced to version 0.2. The second research tranche adds c
 Key findings: kin relations and descent-group membership require separate representations; family, household, house and residence are not interchangeable; residential and foraging/activity groups may have distinct and fluid membership; social identity, relational ties and corporate organisation are separate dimensions; and proposed group-formation mechanisms should be treated as competing hypotheses rather than universal rules. The review recommends a comparative terminology matrix before the taxonomy is finalised.
 
 SCI-05 remains under research and discussion. No final taxonomy, first-release type set, emergence criteria, threshold or implementation has been approved.
+
+
+## 58. SCI-05 comparative terminology matrix completed
+
+Added V3-SCI-GROUP-MATRIX-001, version 0.1, and advanced V3-SCI-GROUP-TAX-001 to version 0.3. The matrix compares relations, networks, categories/affiliations, spatial/activity aggregations and corporate/institutional groups, including candidate terms for kinship, descent, family, household, residence, activity, cooperation, institutions and wider identity.
+
+The principal research recommendation is a layered ontology with type-specific definitions, rather than one flat taxonomy. The matrix distinguishes broad overlapping memberships from possible type-specific exclusivity under particular descent rules. It also separates social identity from coordinated collective action, and residence from household/domestic functions.
+
+This is research synthesis only. SCI-05 remains open; no final taxonomy, API schema, first-release type set, emergence algorithm, numeric threshold or implementation is approved.
