@@ -440,3 +440,11 @@ On 27 December 2026 the owner approved both recommendations in `V3_SCHEDULER_PAI
 - Deterministic/property-based pair tests and new runtime tests now cover both directions of MASON↔Mesa event-only and fixed-step↔Mesa recurring-process transfer, model-state/RNG/history continuity, and injected target-initialization rollback.
 
 The latest complete CI and Code Quality/format verification is still pending. All 20 production matrix entries remain NOT_ASSESSED until the current test runs pass and evidence is reviewed. No default or scheduler ranking changes.
+
+## 16.22 D13/D14 implementation closure and restricted pair support
+
+D13 portable event references now cover MASON, Mesa and EngineHybrid callback schedulers. MASON supports portable one-off and recurring callback events; Mesa and EngineHybrid support portable one-off callback events. Each callback receives a data-only PortableEventRef bound to the logical run ID and stable event ID. Cancel/reschedule operations resolve the reference in the active segment. EngineHybrid state is v2 with v1 same-scheduler restore retained. SimPy logical-process state already persists event IDs and waiter process IDs as data rather than serializing native scheduler handles.
+
+The four restricted directed profiles are now available through build_restricted_scheduler_switching(): fixed-step↔Mesa under D14, and MASON↔Mesa event-only under D13. The returned opt-in compatibility matrix marks exactly these four directions SUPPORTED; the other 16 remain NOT_ASSESSED. SchedulerRuntime accepts the matrix explicitly. A default runtime still has every pair NOT_ASSESSED, and no scheduler default or ranking changes.
+
+Production runtime tests exercise all four directions, continuous run history, model state, RNG preservation, and rollback on target initialization, target import, target model mutation, target RNG consumption and target history mutation. Python CI 52034045805 passed 1,062 tests with 100% line/branch coverage and compilation. EngineHybrid focused CI 52034497498 passed 40 tests, lint and compilation. A further EngineHybrid legacy-v1 restore test was added afterwards; its final full CI and focused workflow reruns are pending. No EngineHybrid cross-scheduler profile is claimed supported.
