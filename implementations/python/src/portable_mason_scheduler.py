@@ -225,6 +225,21 @@ class PortableMasonEventScheduler(EventScheduler):
             "events": events,
         }
 
+    def import_state(self, state: Mapping[str, object]) -> None:
+        """Replace queue state in place while preserving the public queue object.
+
+        Callback factories may retain the queue API supplied during provider
+        initialization. In-place replacement keeps those references live
+        across checkpoint restore and scheduler transfer.
+        """
+        if self._running:
+            raise RuntimeError("cannot import event queue state while running")
+        restored = type(self).from_state(
+            state, self._callback_registry, run_id=self._run_id
+        )
+        self.__dict__.clear()
+        self.__dict__.update(restored.__dict__)
+
     @classmethod
     def from_state(
         cls,
