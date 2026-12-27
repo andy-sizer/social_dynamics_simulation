@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.47 (PR 73 all required checks green; owner review pending)  
+**Version:** 0.48 (EngineHybrid–MASON restricted event-only profile; CI pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1006,3 +1006,10 @@ PR #73 was merged into `v3.0.3` at 2026-12-27 03:06:33 UTC. Merge commit: `308a9
 All 14 workflows triggered for the merge commit completed successfully. Python CI run `52048408875` passed 1,069 tests, source/test compilation and 100.00% line and branch coverage. Python Code Quality run `52048409082` passed. V3 Collective Action H0 CI run `52048408872` passed; the other focused V3 workflows (fixed-step, MASON, Mesa, EngineHybrid, registry event, relationship, interaction, observation and affiliation) also passed.
 
 The merged implementation supports exactly four restricted directed scheduler-transfer profiles through explicit opt-in: fixed-step→Mesa, Mesa→fixed-step, MASON→Mesa and Mesa→MASON. The other 16 directed pairs remain `NOT_ASSESSED`. The default SchedulerRuntime compatibility matrix remains entirely `NOT_ASSESSED`; no scheduler default or ranking changed. These restrictions remain in force after merge.
+
+
+## 20. Post-merge scheduler-pair assessment and restricted event-only profile — 27 December 2026
+
+The scheduler-pair assessment register now records a fifth scheduler's bounded event-only transfer with EngineHybrid: MASON→EngineHybrid and EngineHybrid→MASON are supported only through explicit opt-in profiles for one-off portable callbacks and no EngineHybrid time-advance processes. Recurring MASON events and non-portable callback records are rejected. The opt-in profile count is six directed pairs; 14 directed pairs remain NOT_ASSESSED. The default SchedulerRuntime matrix remains entirely NOT_ASSESSED.
+
+The pair assessment, translator, semantic tests and runtime transaction tests have been updated on development branch `v3.0.3-engine-mason-event-only-switch`. Python CI and Code Quality were pending at this documentation checkpoint. No PR has been opened and no merge has occurred. The integration branch `v3.0.3` remains unchanged.
