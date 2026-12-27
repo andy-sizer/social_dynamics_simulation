@@ -39,6 +39,7 @@ class MesaHybridSchedulerBackend:
         init=False, default=None, repr=False
     )
     _closed: bool = field(init=False, default=False, repr=False)
+    _run_id: str | None = field(init=False, default=None, repr=False)
 
     def __post_init__(self) -> None:
         if not callable(self.process_provider):
@@ -54,6 +55,8 @@ class MesaHybridSchedulerBackend:
             raise RuntimeError("backend is closed")
         if self._scheduler is not None:
             raise RuntimeError("backend is already initialized")
+        if run_context.run_id is not None:
+            self._run_id = run_context.run_id
         registry = None
         if self.callback_registry_factory is None:
             scheduler: HybridABM = HybridABM(step_size=self.step_size)
@@ -69,6 +72,8 @@ class MesaHybridSchedulerBackend:
         self.process_provider(run_context, scheduler)
         if isinstance(scheduler, PortableHybridABM):
             scheduler.export_state()
+        if isinstance(scheduler, PortableHybridABM) and self._run_id is not None:
+            scheduler.bind_run_identity(self._run_id)
         self._callback_registry = registry
         self._scheduler = scheduler
 
