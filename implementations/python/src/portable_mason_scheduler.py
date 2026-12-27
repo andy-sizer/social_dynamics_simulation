@@ -126,7 +126,9 @@ class PortableMasonEventScheduler(EventScheduler):
         if event_ref.run_id != self._require_run_id():
             raise ValueError("portable event reference belongs to another run")
         if event_ref.event_id not in self._portable_ref_event_ids:
-            raise ValueError("portable event reference does not identify a portable event")
+            raise ValueError(
+                "portable event reference does not identify a portable event"
+            )
 
     def schedule_at(
         self,
