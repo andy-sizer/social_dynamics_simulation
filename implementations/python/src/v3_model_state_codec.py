@@ -39,18 +39,25 @@ def _json_value(value: object, path: str = "$") -> object:
             result[key] = _json_value(child, f"{path}.{key}")
         return result
     if isinstance(value, (list, tuple)):
-        return [_json_value(child, f"{path}[{index}]") for index, child in enumerate(value)]
+        return [
+            _json_value(child, f"{path}[{index}]") for index, child in enumerate(value)
+        ]
     raise CheckpointError(f"non-JSON value at {path}: {type(value).__name__}")
 
 
 def _records(value: object, label: str) -> list[dict[str, object]]:
-    if not isinstance(value, list) or any(not isinstance(item, Mapping) for item in value):
+    if not isinstance(value, list) or any(
+        not isinstance(item, Mapping) for item in value
+    ):
         raise CheckpointError(f"{label} must be a list of objects")
     return [dict(item) for item in value]
 
 
 def _group_state(ledger: GroupRegistry) -> dict[str, object]:
-    return {"individuals": list(ledger.individuals), "events": [_json_value(asdict(item)) for item in ledger.events]}
+    return {
+        "individuals": list(ledger.individuals),
+        "events": [_json_value(asdict(item)) for item in ledger.events],
+    }
 
 
 def _restore_groups(payload: Mapping[str, object]) -> GroupRegistry:
@@ -65,9 +72,13 @@ def _restore_groups(payload: Mapping[str, object]) -> GroupRegistry:
         elif kind == "GROUP_CREATED":
             ledger.create_group(event["group_id"], tick)
         elif kind == "MEMBER_JOINED":
-            ledger.join_group(event["individual_id"], event["group_id"], tick, event.get("reason"))
+            ledger.join_group(
+                event["individual_id"], event["group_id"], tick, event.get("reason")
+            )
         elif kind == "MEMBER_LEFT":
-            ledger.leave_group(event["individual_id"], event["group_id"], tick, event.get("reason"))
+            ledger.leave_group(
+                event["individual_id"], event["group_id"], tick, event.get("reason")
+            )
         elif kind == "GROUP_DISSOLVED":
             ledger.dissolve_group(event["group_id"], tick)
         elif kind == "PARTY_CREATED":
@@ -125,7 +136,9 @@ def _restore_relationships(payload: Mapping[str, object]) -> RelationshipEpisode
         else:
             raise CheckpointError("unknown relationship event type")
     if [_json_value(asdict(item)) for item in ledger.episodes] != episodes:
-        raise CheckpointError("relationship episodes are inconsistent with their event log")
+        raise CheckpointError(
+            "relationship episodes are inconsistent with their event log"
+        )
     return ledger
 
 
@@ -147,9 +160,14 @@ def _restore_interactions(payload: Mapping[str, object]) -> SocialInteractionEvi
         ledger.record_window(pair[0], pair[1], item["tick"], complete=item["complete"])
     for item in _records(payload["events"], "interaction events"):
         ledger.record_interaction(
-            item["actor_id"], item["target_id"], item["tick"], item["interaction_type"]
+            item["actor_id"],
+            item["target_id"],
+            item["tick"],
+            item["interaction_type"],
         )
-    if [_json_value(asdict(item)) for item in ledger.events] != _records(payload["events"], "interaction events"):
+    if [_json_value(asdict(item)) for item in ledger.events] != _records(
+        payload["events"], "interaction events"
+    ):
         raise CheckpointError("interaction event IDs or ordering are inconsistent")
     return ledger
 
@@ -167,14 +185,24 @@ def _restore_observations(payload: Mapping[str, object]) -> ObservationEvidenceL
         if not isinstance(pair, list) or len(pair) != 2:
             raise CheckpointError("observation report pair is invalid")
         ledger.record(
-            pair[0], pair[1], item["construct"], item["status"], item["observer_id"],
-            item["method"], item["protocol_id"], item["sample_start_tick"],
-            item["sample_end_tick"], item["evidence_ref"],
+            pair[0],
+            pair[1],
+            item["construct"],
+            item["status"],
+            item["observer_id"],
+            item["method"],
+            item["protocol_id"],
+            item["sample_start_tick"],
+            item["sample_end_tick"],
+            item["evidence_ref"],
             event_earliest_tick=item["event_earliest_tick"],
-            event_latest_tick=item["event_latest_tick"], effort=item["effort"],
+            event_latest_tick=item["event_latest_tick"],
+            effort=item["effort"],
             effort_unit=item["effort_unit"],
         )
-    if [_json_value(asdict(item)) for item in ledger.reports] != _records(payload["reports"], "observation reports"):
+    if [_json_value(asdict(item)) for item in ledger.reports] != _records(
+        payload["reports"], "observation reports"
+    ):
         raise CheckpointError("observation report IDs or ordering are inconsistent")
     return ledger
 
@@ -199,9 +227,15 @@ def _restore_affiliations(payload: Mapping[str, object]) -> AffiliationExperimen
         pair = item.get("pair")
         if not isinstance(pair, list) or len(pair) != 2:
             raise CheckpointError("affiliation observation pair is invalid")
-        ledger.record_association(pair[0], pair[1], item["tick"], item["associated"])
-    if [_json_value(asdict(item)) for item in ledger.observations] != _records(payload["observations"], "affiliation observations"):
-        raise CheckpointError("affiliation observations are inconsistent with opportunities")
+        ledger.record_association(
+            pair[0], pair[1], item["tick"], item["associated"]
+        )
+    if [_json_value(asdict(item)) for item in ledger.observations] != _records(
+        payload["observations"], "affiliation observations"
+    ):
+        raise CheckpointError(
+            "affiliation observations are inconsistent with opportunities"
+        )
     return ledger
 
 
@@ -216,7 +250,9 @@ class V3ModelProviderStateCodec:
             raise TypeError("state must be a V3ModelProviderState")
         producers = state.history_producers
         return {
-            "application_state": _json_value(state.application_state, "$.application_state"),
+            "application_state": _json_value(
+                state.application_state, "$.application_state"
+            ),
             "producers": {
                 "groups": _group_state(producers.groups),
                 "relationships": _relationship_state(producers.relationships),
@@ -227,12 +263,26 @@ class V3ModelProviderStateCodec:
         }
 
     def decode(self, payload: Mapping[str, object]) -> V3ModelProviderState:
-        if not isinstance(payload, Mapping) or set(payload) != {"application_state", "producers"}:
+        if not isinstance(payload, Mapping) or set(payload) != {
+            "application_state",
+            "producers",
+        }:
             raise CheckpointError("V3 provider state fields are invalid")
         producers_payload = payload["producers"]
-        expected = {"groups", "relationships", "interactions", "observations", "affiliations"}
-        if not isinstance(producers_payload, Mapping) or set(producers_payload) != expected:
-            raise CheckpointError("V3 producer inventory is incomplete or contains unknown roles")
+        expected = {
+            "groups",
+            "relationships",
+            "interactions",
+            "observations",
+            "affiliations",
+        }
+        if (
+            not isinstance(producers_payload, Mapping)
+            or set(producers_payload) != expected
+        ):
+            raise CheckpointError(
+                "V3 producer inventory is incomplete or contains unknown roles"
+            )
         producers = V3ModelHistoryProducers(
             groups=_restore_groups(producers_payload["groups"]),
             relationships=_restore_relationships(producers_payload["relationships"]),
@@ -240,5 +290,7 @@ class V3ModelProviderStateCodec:
             observations=_restore_observations(producers_payload["observations"]),
             affiliations=_restore_affiliations(producers_payload["affiliations"]),
         )
-        application_state = _json_value(payload["application_state"], "$.application_state")
+        application_state = _json_value(
+            payload["application_state"], "$.application_state"
+        )
         return V3ModelProviderState(application_state, producers)
