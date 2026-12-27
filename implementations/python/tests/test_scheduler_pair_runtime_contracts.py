@@ -9,6 +9,7 @@ import pytest
 from callback_registry import CallbackRegistry
 from checkpointing import StateCodecRegistry
 from fixed_step_scheduler_adapter import build_fixed_step_registration
+from engine_hybrid_scheduler_adapter import build_engine_hybrid_registration
 from mason_event_scheduler_adapter import build_mason_event_registration
 from mesa_hybrid_scheduler_adapter import build_mesa_hybrid_registration
 from portable_scheduler_contracts import (
@@ -74,7 +75,10 @@ def restore_model_with_flags(decoded, **flags):
 
 
 def make_runtime_for_pair(source_id, target_id):
-    if {source_id, target_id} == {"mason_event", "mesa_hybrid_abm"}:
+    if {source_id, target_id} in (
+        {"mason_event", "mesa_hybrid_abm"},
+        {"mason_event", "engine_hybrid"},
+    ):
         return make_event_runtime(source_id)
     return make_process_runtime(source_id)
 
@@ -158,6 +162,10 @@ class CounterProcess:
         self.steps = state["steps"]
 
 
+def engine_event_provider(context, scheduler):
+    event_provider(context, scheduler)
+
+
 def make_event_runtime(source_id):
     registry = SchedulerRegistry(default_scheduler_id=source_id)
     registry.register(
@@ -168,6 +176,12 @@ def make_event_runtime(source_id):
     registry.register(
         build_mesa_hybrid_registration(
             mesa_event_provider,
+            callback_registry_factory=make_callback_registry,
+        )
+    )
+    registry.register(
+        build_engine_hybrid_registration(
+            engine_event_provider,
             callback_registry_factory=make_callback_registry,
         )
     )
@@ -232,6 +246,8 @@ def execute_switch(runtime, source_id, target_id, *, initial_state=None):
     [
         ("mason_event", "mesa_hybrid_abm"),
         ("mesa_hybrid_abm", "mason_event"),
+        ("mason_event", "engine_hybrid"),
+        ("engine_hybrid", "mason_event"),
     ],
 )
 def test_event_pair_runtime_switch_preserves_refs_model_rng_and_history(
@@ -428,6 +444,8 @@ def test_restricted_profile_factory_registers_only_the_four_evidenced_candidates
     [
         ("mason_event", "mesa_hybrid_abm"),
         ("mesa_hybrid_abm", "mason_event"),
+        ("mason_event", "engine_hybrid"),
+        ("engine_hybrid", "mason_event"),
         ("fixed_step", "mesa_hybrid_abm"),
         ("mesa_hybrid_abm", "fixed_step"),
     ],
@@ -520,10 +538,10 @@ def test_all_restricted_pairs_rollback_target_import_failures(source_id, target_
     )
     runtime.start_run(created.run_id)
     runtime.advance_run(created.run_id, 3)
-    is_event_pair = {source_id, target_id} == {
-        "mason_event",
-        "mesa_hybrid_abm",
-    }
+    is_event_pair = {source_id, target_id} in (
+        {"mason_event", "mesa_hybrid_abm"},
+        {"mason_event", "engine_hybrid"},
+    )
     if is_event_pair:
         target_flags = {
             "fail_event_provider": True,
