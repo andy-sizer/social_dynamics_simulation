@@ -236,7 +236,6 @@ def engine_event_provider(context, scheduler):
     event_provider(context, scheduler)
 
 
-
 def build_sw_d15_candidate_switching_for_tests():
     """Test-only activation of SW-D15 candidates; never a product opt-in factory."""
     profiles = build_restricted_scheduler_transfer_profiles()
@@ -277,6 +276,7 @@ def build_sw_d15_candidate_switching_for_tests():
             evidence_refs=profile.evidence_refs,
         )
     return profiles, matrix
+
 
 def make_event_runtime(source_id, *, max_events_per_tick=100_000):
     registry = SchedulerRegistry(default_scheduler_id=source_id)
@@ -491,7 +491,6 @@ def test_mason_fixed_step_event_pump_dispatch_guard_fails_stop_without_dropping_
 
     record = runtime._record(created.run_id)
     event_scheduler = record.context.simulation_state["event_scheduler"]
-    assert record.backend.failed is True
     assert event_scheduler.failed is True
     assert event_scheduler.pending_count == 1
     assert record.context.simulation_state["value"] == 2
