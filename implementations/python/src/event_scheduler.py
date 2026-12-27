@@ -155,9 +155,7 @@ class EventScheduler:
         self._validate_time(until_time, "run horizon")
         if until_time < self._now:
             raise ValueError("run horizon cannot be earlier than current time")
-        if max_events is not None and (
-            type(max_events) is not int or max_events < 1
-        ):
+        if max_events is not None and (type(max_events) is not int or max_events < 1):
             raise ValueError("max_events must be a positive integer or None")
         if self._running:
             raise RuntimeError("scheduler execution is not re-entrant")
