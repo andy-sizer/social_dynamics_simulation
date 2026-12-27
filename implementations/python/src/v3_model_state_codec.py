@@ -50,11 +50,11 @@ def _records(value: object, label: str) -> list[dict[str, object]]:
 
 
 def _group_state(ledger: GroupRegistry) -> dict[str, object]:
-    return {"events": [_json_value(asdict(item)) for item in ledger.events]}
+    return {"individuals": list(ledger.individuals), "events": [_json_value(asdict(item)) for item in ledger.events]}
 
 
 def _restore_groups(payload: Mapping[str, object]) -> GroupRegistry:
-    if set(payload) != {"events"}:
+    if set(payload) != {"individuals", "events"}:
         raise CheckpointError("group registry state fields are invalid")
     ledger = GroupRegistry()
     for event in _records(payload["events"], "group events"):
@@ -80,6 +80,16 @@ def _restore_groups(payload: Mapping[str, object]) -> GroupRegistry:
             ledger.close_party(event["party_id"], tick)
         else:
             raise CheckpointError(f"unknown group registry event type: {kind!r}")
+    individuals = payload["individuals"]
+    if not isinstance(individuals, list) or any(
+        not isinstance(item, str) or not item.strip() for item in individuals
+    ):
+        raise CheckpointError("group registry individual inventory is invalid")
+    for individual_id in individuals:
+        if individual_id not in ledger.individuals:
+            ledger.add_individual(individual_id)
+    if list(ledger.individuals) != individuals:
+        raise CheckpointError("group registry individual inventory is inconsistent")
     return ledger
 
 
