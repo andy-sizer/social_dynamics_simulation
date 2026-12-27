@@ -205,3 +205,13 @@ No production transfer profile is registered. Scheduler-specific event-handle ty
 ### Final verification — affiliation evidence recorder integration
 
 Python CI `52010303565` passed **1,027 tests**, compilation and 100.00% line/branch coverage. Python Code Quality `52010303551` passed Ruff. Dedicated AffiliationExperiment CI `52010303597` passed 30 tests with 100.00% line/branch coverage and compilation. The RunContext binding test now includes GroupRegistry, SocialInteractionEvidence and AffiliationExperiment; all five dynamic V3 producer ledgers have recorder support.
+
+## D13/D14 approved scheduler-neutral contracts — implementation update (27 December 2026)
+
+The owner approved both D13 (portable event references) and D14 (shared recurring-process protocol) and authorised implementation.
+
+The runtime now places the stable logical run ID on `RunContext`. `PortableEventRef` (`sds-portable-event-ref-v1`) contains run ID and stable event ID, with no adapter identity or native handle. Portable MASON/Mesa callbacks receive this reference; portable cancel/reschedule methods resolve it against the active segment. Legacy callback APIs remain compatible but are not accepted as cross-scheduler evidence.
+
+Fixed-step and Mesa now share `SchedulerNeutralProcessContext` (`tick`, `step_index`) and `SchedulerNeutralRecurringProcess`. `StepContext`/`HybridContext` are aliases; the legacy Mesa `time` property and constructor keyword remain supported. Cross-scheduler process state records require `sds-recurring-process-v1`.
+
+The fixed-step, MASON and Mesa portable state formats are v2, with same-scheduler v1 restore compatibility retained. API, property-based, runtime pair and rollback tests have been added. Latest full Python CI and Code Quality/format verification remain pending; therefore no production pair is yet marked supported.
