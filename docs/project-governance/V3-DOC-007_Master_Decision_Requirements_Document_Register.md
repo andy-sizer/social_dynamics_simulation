@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.81 (V3.0.4 specification framework endorsed; paired gifting incorporated)  
+**Version:** 0.82 (SCI-06 approved)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1320,3 +1320,8 @@ V3-SCI-ENV-001, V3-SCI-GEO-001, V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 were update
 The owner endorsed the overall analytical breakdown and structure of V3-SCI-SPEC-001 as a reasonable reflection of prior project discussions, subject to adding paired gifting to the exchange domain. The specification is updated to version 0.6. Paired gifting is represented distinctly from unilateral gifts, other reciprocity and negotiated trade, with the possible transition toward more formalised trading treated as a testable hypothesis rather than an assumed evolutionary sequence.
 
 This endorsement approves the specification framework as the basis for detailed decisions; it does not blanket-approve each candidate mechanism, parameter, first-release inclusion or implementation. SCI-01–SCI-14 remain subject to their specific approval requirements. In particular, SCI-07 now explicitly includes the decision whether paired gifting is in the first scientific implementation. No source code or runtime behaviour changed.
+
+
+## 54. SCI-06 owner approval recorded — 27 December 2026
+
+V3 scientific specification version 0.7 records SCI-06 as approved. The owner confirmed the distinction between model state, events, observations and derived measures, and the requirement that all five model-history producer ledgers bind to the active run-history recorder before model activity begins. No additional scientific mechanisms, parameter values or first-release inclusions are authorised by this decision. SCI-03 and SCI-05 remain deferred; other decisions SCI-07–SCI-14 remain pending.
