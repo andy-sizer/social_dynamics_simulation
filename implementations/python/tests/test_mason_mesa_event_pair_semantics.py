@@ -25,8 +25,9 @@ def make_registry(trace):
 
 
 def schedule_events(scheduler, events):
+    scheduler.bind_run_identity("pair-run")
     for time, priority, label in events:
-        scheduler.schedule_registered_at(
+        scheduler.schedule_portable_at(
             time, "record", {"label": label}, priority=priority
         )
 
@@ -48,6 +49,7 @@ def test_mason_to_mesa_event_only_uninterrupted_and_switched_traces_match():
     target = PortableHybridABM(
         step_size=1, callback_registry=make_registry(target_trace)
     )
+    target.bind_run_identity("pair-run")
     target.import_state(mason_event_to_mesa_event_only(source.export_state()))
     target.run_before(6)
 
@@ -73,7 +75,9 @@ def test_mesa_to_mason_event_only_uninterrupted_and_switched_traces_match():
 
     target_trace = []
     target = PortableMasonEventScheduler.from_state(
-        mesa_event_only_to_mason(source.export_state()), make_registry(target_trace)
+        mesa_event_only_to_mason(source.export_state()),
+        make_registry(target_trace),
+        run_id="pair-run",
     )
     target.run_before(6)
 
@@ -117,11 +121,12 @@ def test_event_only_translation_preserves_cancelled_and_rescheduled_queue_state(
     source_trace = []
     registry = make_registry(source_trace)
     source = PortableMasonEventScheduler(registry)
-    cancelled = source.schedule_registered_at(8, "record", {"label": "cancel"})
-    moved = source.schedule_registered_at(7, "record", {"label": "moved"}, priority=3)
-    source.schedule_registered_at(4, "record", {"label": "stable"}, priority=0)
-    assert source.cancel(cancelled) is True
-    source.reschedule(moved, 4, priority=-1)
+    source.bind_run_identity("pair-run")
+    cancelled = source.schedule_portable_at(8, "record", {"label": "cancel"})
+    moved = source.schedule_portable_at(7, "record", {"label": "moved"}, priority=3)
+    source.schedule_portable_at(4, "record", {"label": "stable"}, priority=0)
+    assert source.cancel_portable(cancelled) is True
+    source.reschedule_portable(moved, 4, priority=-1)
     source.run_before(2)
 
     state = source.export_state()
@@ -129,6 +134,7 @@ def test_event_only_translation_preserves_cancelled_and_rescheduled_queue_state(
     target = PortableHybridABM(
         step_size=1, callback_registry=make_registry(target_trace)
     )
+    target.bind_run_identity("pair-run")
     target.import_state(mason_event_to_mesa_event_only(state))
     restored = target.export_state()
 
@@ -247,7 +253,7 @@ def test_event_only_mesa_to_mason_preserves_cancelled_and_rescheduled_queue_stat
     state = source.export_state()
     target_trace = []
     target = PortableMasonEventScheduler.from_state(
-        mesa_event_only_to_mason(state), make_registry(target_trace)
+        mesa_event_only_to_mason(state), make_registry(target_trace), run_id="pair-run"
     )
     restored = target.export_state()
 
@@ -272,7 +278,8 @@ def test_event_only_mesa_to_mason_preserves_cancelled_and_rescheduled_queue_stat
 
 def test_mason_to_mesa_rejects_nonportable_callback_payload_keys():
     source = PortableMasonEventScheduler(make_registry([]))
-    source.schedule_registered_at(3, "record", {"label": "event"})
+    source.bind_run_identity("pair-run")
+    source.schedule_portable_at(3, "record", {"label": "event"})
     state = source.export_state()
     state["events"][0]["callback"]["payload"] = {"nested": {1: "invalid"}}
 
