@@ -318,7 +318,8 @@ def test_recurring_process_pair_runtime_switch_preserves_model_rng_and_history(
         [tick, run_id, "process"] for tick in range(6)
     ]
     process_events = [
-        item for item in record.history.records
+        item
+        for item in record.history.records
         if item.kind == "model_event" and item.payload["event_type"] == "process_step"
     ]
     assert [item.tick for item in process_events] == list(range(6))
