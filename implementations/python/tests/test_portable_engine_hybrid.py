@@ -12,6 +12,7 @@ from engine_hybrid_scheduler_adapter import (
     build_engine_hybrid_registration,
 )
 from portable_engine_hybrid import PortableEngineHybrid
+from portable_scheduler_contracts import PortableEventRef
 from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
 
 
@@ -56,7 +57,9 @@ def callback_registry_factory(run_context):
     registry.register(
         "engine.record_event",
         "engine-event-v1",
-        lambda payload: lambda handle, tick: state["events"].append(tick),
+        lambda payload: lambda event_ref, tick: state["events"].append(
+            [tick, event_ref.run_id, event_ref.event_id]
+        ),
     )
     return registry
 
@@ -64,7 +67,7 @@ def callback_registry_factory(run_context):
 def process_provider(run_context, engine):
     assert isinstance(engine, PortableEngineHybrid)
     engine.register(PortableTimeProcess(run_context.simulation_state))
-    engine.schedule_registered_at(3, "engine.record_event", priority=2)
+    engine.schedule_portable_at(3, "engine.record_event", priority=2)
 
 
 def portable_registration():
@@ -124,7 +127,7 @@ def test_runtime_checkpoint_restore_preserves_engine_continuation(split_tick):
 
     assert restored_states[0] is not source_state
     assert restored_states[0] == uninterrupted
-    assert restored_states[0]["events"] == [3]
+    assert restored_states[0]["events"] == [[3, source_run.run_id, 1]]
 
 
 def test_portable_registration_advertises_checkpoint_support_conditionally():
@@ -145,12 +148,18 @@ def test_portable_engine_resolves_callbacks_before_mutating_process_state():
         process = PortableTimeProcess(run_context.simulation_state)
         processes.append(process)
         engine.register(process)
-        engine.schedule_registered_at(3, "engine.record_event")
+        engine.schedule_portable_at(3, "engine.record_event")
 
     backend = EngineHybridSchedulerBackend(
         provider, callback_registry_factory=callback_registry_factory
     )
-    backend.initialize(type("Context", (), {"simulation_state": state})())
+    backend.initialize(
+        type(
+            "Context",
+            (),
+            {"simulation_state": state, "run_id": "engine-test-run"},
+        )()
+    )
     exported = backend.export_state()
     tampered = dict(exported)
     tampered["processes"] = [dict(exported["processes"][0])]
@@ -202,4 +211,47 @@ def test_portable_engine_requires_process_state_protocol():
                 (),
                 {"simulation_state": {"intervals": [], "events": []}},
             )()
+        )
+
+
+def test_portable_engine_event_reference_survives_state_restore_and_reschedule():
+    observed = []
+    registry = CallbackRegistry()
+    registry.register(
+        "record",
+        "engine-record-v1",
+        lambda _payload: lambda reference, time: observed.append((reference, time)),
+    )
+    source = PortableEngineHybrid(integration_step=1, callback_registry=registry)
+    source.bind_run_identity("engine-portable-ref")
+    reference = source.schedule_portable_at(8, "record")
+    state = source.export_state()
+
+    target_registry = CallbackRegistry()
+    target_registry.register(
+        "record",
+        "engine-record-v1",
+        lambda _payload: lambda event_ref, time: observed.append((event_ref, time)),
+    )
+    target = PortableEngineHybrid(
+        integration_step=1, callback_registry=target_registry
+    )
+    target.bind_run_identity("engine-portable-ref")
+    target.import_state(state)
+    target.reschedule_portable(reference, 4)
+    target.run_before(5)
+
+    assert observed == [(reference, 4)]
+
+
+def test_portable_engine_event_reference_rejects_wrong_run_identity():
+    registry = CallbackRegistry()
+    registry.register("record", "engine-record-v1", lambda _payload: lambda *_args: None)
+    engine = PortableEngineHybrid(integration_step=1, callback_registry=registry)
+    engine.bind_run_identity("engine-run-a")
+    reference = engine.schedule_portable_at(4, "record")
+
+    with pytest.raises(ValueError, match="another run"):
+        engine.cancel_portable(
+            PortableEventRef("engine-run-b", reference.event_id)
         )
