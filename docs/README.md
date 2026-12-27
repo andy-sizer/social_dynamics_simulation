@@ -31,6 +31,7 @@ Historical migration inventories, asset audits, and archived snapshots are retai
 - [V3 environmental hazards and extreme events review](scientific/V3_ENVIRONMENTAL_HAZARDS_AND_EXTREME_EVENTS_REVIEW_001.md)
 - [V3 scientific model specification 001](scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md)
 - [V3 social group taxonomy review 001](scientific/V3_SOCIAL_GROUP_TAXONOMY_REVIEW_001.md)
+- [V3 social group terminology matrix 001](scientific/V3_SOCIAL_GROUP_TERMINOLOGY_MATRIX_001.md)
 - [Social Dynamics research direction](research-direction/SOCIAL_DYNAMICS_RESEARCH_DIRECTION_2026-12-20.md)
 - [Demographic regulation: level of intervention](research-direction/DEMOGRAPHIC_REGULATION_LEVEL_DESIGN_NOTE.md)
 - [Groups, kinship and household emergence](research-direction/GROUPS_KINSHIP_AND_HOUSEHOLD_EMERGENCE.md)
