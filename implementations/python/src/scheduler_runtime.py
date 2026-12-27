@@ -102,6 +102,13 @@ class RunContext:
     simulation_state: object
     rng: RunRandomStreams
     history_recorder: RunHistoryRecorder | None = None
+    run_id: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.run_id is not None and (
+            not isinstance(self.run_id, str) or not self.run_id.strip()
+        ):
+            raise ValueError("run_id must be a non-empty string or None")
 
     def bind_history_to(self, *producers: object) -> None:
         """Bind model event/observation producers to this run's append-only history.
@@ -492,7 +499,9 @@ class SchedulerRuntime:
         )
         history = RunHistory(run_id)
         history.start_segment(scheduler_id, 0)
-        context = RunContext(initial_state, rng, RunHistoryRecorder(history))
+        context = RunContext(
+            initial_state, rng, RunHistoryRecorder(history), run_id=run_id
+        )
         record = _RunRecord(
             run_id, resolved, scheduler_id, backend, context, manifest, history=history
         )
@@ -811,6 +820,7 @@ class SchedulerRuntime:
                 RunHistoryRecorder(restored_history)
                 if restored_history is not None
                 else None,
+                run_id=checkpoint.run_id,
             )
             importer_backend.initialize(context)
             importer(checkpoint.scheduler_state)
@@ -1217,6 +1227,7 @@ class SchedulerRuntime:
                                 target_model,
                                 target_rng,
                                 RunHistoryRecorder(staged_history),
+                                run_id=record.run_id,
                             )
                             target_backend.initialize(target_context)
                             target_importer(envelope.scheduler_state)
