@@ -736,7 +736,9 @@ def fixed_step_event_pump_to_mason(
         raise SchedulerPairTranslationError("fixed-step event-pump process fields invalid")
     if (
         process["name"] != EVENT_PUMP_NAME
+        or type(process["stage"]) is not int
         or process["stage"] != EVENT_PUMP_STAGE
+        or type(process["registration_order"]) is not int
         or process["registration_order"] != 0
         or process["state_schema_version"] != EVENT_PUMP_STATE_SCHEMA
         or process["process_protocol_version"] != RECURRING_PROCESS_PROTOCOL_VERSION
