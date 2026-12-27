@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.84
+**Version:** 0.85
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1348,3 +1348,10 @@ V3-SCI-SPEC-001 is version 0.9. No complete group taxonomy, emergence algorithm,
 V3-SCI-GROUP-TAX-001 updated to version 0.2 with further research on kinship/descent, household archaeology, hunter-gatherer residential and activity groups, social identity, corporate organisation and group formation. The review strengthens the multi-axis approach and recommends a comparative terminology matrix as the next research deliverable.
 
 The review does not settle the taxonomy or approve implementation. SCI-05 remains under research and owner discussion. No source code or runtime behaviour changed.
+
+
+## 58. SCI-05 comparative terminology matrix completed
+
+Added `docs/scientific/V3_SOCIAL_GROUP_TERMINOLOGY_MATRIX_001.md` (V3-SCI-GROUP-MATRIX-001), version 0.1, and advanced the supporting taxonomy research review V3-SCI-GROUP-TAX-001 to version 0.3. The matrix compares candidate terms and distinguishes relations, networks, categories/affiliations, spatial/activity aggregations and corporate/institutional groups.
+
+The research recommends a layered ontology with type-specific definitions, but this remains a proposal for owner review. SCI-05 remains open; no final taxonomy or implementation decision is recorded. No source code or runtime behaviour changed.
