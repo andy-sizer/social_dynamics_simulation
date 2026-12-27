@@ -105,9 +105,7 @@ def test_mason_engine_event_only_switch_matches_uninterrupted_trace(source_kind)
 
 def test_mason_to_engine_rejects_recurring_events():
     source = make_mason([])
-    source.schedule_portable_every(
-        3, "record", {"label": "recurring"}, start_time=2
-    )
+    source.schedule_portable_every(3, "record", {"label": "recurring"}, start_time=2)
     with pytest.raises(SchedulerPairTranslationError, match="recurring"):
         mason_event_to_engine_hybrid_event_only(source.export_state())
 
