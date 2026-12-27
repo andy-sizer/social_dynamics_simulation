@@ -1,6 +1,7 @@
 """End-to-end runtime tests for approved portable scheduler-pair contracts."""
 
 # ruff: noqa: I001
+
 from __future__ import annotations
 
 import pytest
