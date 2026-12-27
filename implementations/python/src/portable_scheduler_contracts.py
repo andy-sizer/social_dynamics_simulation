@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Mapping, Protocol
+from typing import Protocol
 
 
 PORTABLE_EVENT_REF_SCHEMA_VERSION = "sds-portable-event-ref-v1"
