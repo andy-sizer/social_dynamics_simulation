@@ -335,3 +335,11 @@ def test_group_registry_rejects_invalid_history_recorder():
     registry = GroupRegistry()
     with pytest.raises(TypeError, match="recorder"):
         registry.bind_history_recorder(object())
+
+
+def test_individual_inventory_is_complete_and_stably_ordered():
+    registry = GroupRegistry()
+    assert registry.individuals == ()
+    registry.add_individual("i2")
+    registry.add_individual("i1")
+    assert registry.individuals == ("i1", "i2")
