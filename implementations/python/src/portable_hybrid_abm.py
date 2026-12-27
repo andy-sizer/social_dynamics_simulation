@@ -174,7 +174,8 @@ class PortableHybridABM(HybridABM):
                 or not callable(importer)
             ):
                 raise RuntimeError(
-                    f"process {process.name!r} lacks the portable process-state protocol"
+                    f"process {process.name!r} lacks the portable "
+                    "process-state protocol"
                 )
             process_state = self._portable_mapping(
                 exporter(), f"process {process.name!r} state"
