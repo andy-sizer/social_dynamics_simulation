@@ -327,9 +327,7 @@ def test_portable_event_reference_rejects_a_different_logical_run():
     reference = source.schedule_portable_at(5, "record", {"label": "event"})
 
     with pytest.raises(ValueError, match="another run"):
-        source.cancel_portable(
-            type(reference)("different-run", reference.event_id)
-        )
+        source.cancel_portable(type(reference)("different-run", reference.event_id))
 
 
 def test_portable_mason_recurring_callback_receives_stable_reference():
@@ -342,9 +340,7 @@ def test_portable_mason_recurring_callback_receives_stable_reference():
     )
     scheduler = PortableMasonEventScheduler(registry)
     scheduler.bind_run_identity("recurring-run")
-    reference = scheduler.schedule_portable_every(
-        2, "recurring", start_time=1
-    )
+    reference = scheduler.schedule_portable_every(2, "recurring", start_time=1)
 
     scheduler.run_before(6)
     assert observed == [(reference, 1), (reference, 3), (reference, 5)]
