@@ -93,12 +93,9 @@ class MasonEventSchedulerBackend:
             raise RuntimeError(
                 "MASON checkpoint import requires a portable callback registry"
             )
-        restored = PortableMasonEventScheduler.from_state(
-            state, self._callback_registry, run_id=self._run_id
-        )
+        self._scheduler.import_state(state)
         if self._run_id is not None:
-            restored.bind_run_identity(self._run_id)
-        self._scheduler = restored
+            self._scheduler.bind_run_identity(self._run_id)
 
     @property
     def failed(self) -> bool:
