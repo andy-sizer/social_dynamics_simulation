@@ -103,6 +103,7 @@ class RunContext:
     rng: RunRandomStreams
     history_recorder: RunHistoryRecorder | None = None
     run_id: str | None = None
+    model_history_producers: object | None = None
 
     def __post_init__(self) -> None:
         if self.run_id is not None and (
