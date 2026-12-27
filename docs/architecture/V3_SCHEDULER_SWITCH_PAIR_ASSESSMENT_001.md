@@ -261,3 +261,11 @@ Final verification on code commit e8e48cf0538e2a84c3403cd28a4955ad4d000ec4:
 The opt-in matrix factory supports exactly four directed profiles: fixed-step→Mesa and Mesa→fixed-step under D14, plus MASON→Mesa and Mesa→MASON under D13. All four pass actual runtime uninterrupted-versus-switched tests, model/RNG/history preservation, and failure injection for target initialization, target import, model mutation, RNG consumption and history mutation. The source remains usable and can continue after each rejected switch.
 
 The other 16 directed pairs remain NOT_ASSESSED. The default SchedulerRuntime compatibility matrix remains entirely NOT_ASSESSED; the four supported entries are enabled only when an application explicitly opts into build_restricted_scheduler_switching(). EngineHybrid now supports D13 portable event references for its own one-off event callbacks, but no EngineHybrid cross-scheduler pair has been assessed or enabled. SimPy logical-process state continues to use stable event and waiter IDs in its portable state format.
+
+## Post-implementation portable-reference ownership hardening
+
+Review found that run-identity validation alone did not prove that a supplied PortableEventRef corresponded to an event created by the portable API. MASON, Mesa and EngineHybrid now also validate membership in the active portable-event ID set before cancellation or rescheduling. Regression tests attempt forged same-run references targeting native registered events and require rejection.
+
+This is an API ownership/encapsulation fix. It does not expand the restricted pair set: four opt-in directed profiles remain supported under their documented restrictions, 16 directed pairs remain NOT_ASSESSED, and the default runtime matrix remains fully NOT_ASSESSED.
+
+PR #73 commit 673f6005e33f94e38b3f14910a5ee04f647a523c has fresh Python CI, Code Quality, MASON, fixed-step and registry-event adapter checks queued/in progress. Final results are pending.
