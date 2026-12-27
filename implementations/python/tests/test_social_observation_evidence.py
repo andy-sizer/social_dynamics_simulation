@@ -262,8 +262,8 @@ def test_observation_evidence_records_report_in_run_history():
     assert observations[0].payload["data"]["report_id"] == report.report_id
     assert observations[0].payload["data"]["effort"] == 2.5
 
- 
-def test_history_recorder_binding_validation_and_detach():
+
+def test_history_recorder_binding_validation_and_detach:
     with pytest.raises(TypeError, match="history_recorder"):
         ObservationEvidenceLedger(object())
 
