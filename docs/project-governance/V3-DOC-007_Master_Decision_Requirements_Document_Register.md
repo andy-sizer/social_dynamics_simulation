@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.55 (PR 75 review handoff; SW-D15 proposed; run-history and benchmark audits recorded)  
+**Version:** 0.56 (SW-D15 approved; bounded implementation and verification in progress)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1097,3 +1097,16 @@ The documentation-only assessment package is submitted in [PR #75](https://githu
 The PR includes the MASON ↔ fixed-step event-only contract proposal (SW-D15), the run-history producer binding audit, the Stage 2 scheduler scaling benchmark design, and updates to this register and V3-DEC-REG-001. Owner review is requested, especially approval or rejection of the SW-D15 topology. Approval would authorise bounded implementation only; no scheduler pair is enabled by this proposal.
 
 The branch's V3 Collective Action H0 CI run `52064393168` passed, including formatting/lint, H0 API/property tests, the non-gating scale benchmark and compilation. The latest PR-head checks must be confirmed before any merge. PR #75 is open and unmerged; no merge has been performed.
+
+
+## 28. SW-D15 approval and implementation control — 27 December 2026
+
+The owner approved SW-D15 on 27 December 2026. Implementation is in progress on `v3.0.3-mason-fixed-step-event-pump` and is restricted to the event-only topology: exactly one D14 `mason_event_pump` process in a fixed-step segment, no other fixed-step processes, portable D13 callbacks, integer ticks, exact exclusive-horizon semantics, and a fail-stop per-tick dispatch guard.
+
+The change adds a fixed-step event-pump process, bidirectional MASON/fixed-step state translators, stable in-place portable queue restoration, and semantic/runtime tests. The explicit opt-in profile factory contains both directed candidates; the default `SchedulerRuntime` matrix remains entirely `NOT_ASSESSED`.
+
+Verification is not yet complete. The branch CI must pass all applicable Python CI, Ruff quality, and focused MASON checks, with exact trace, same-tick enqueue, recurrence, cancellation/rescheduling, checkpoint/restore, history/RNG continuity and rollback tests. Do not mark either directed pair supported or create a review-ready PR until the complete evidence is confirmed.
+
+The run-history producer binding gap and Stage 2 scheduler scaling benchmark implementation remain separate open work items. The five schedulers remain supported alternatives; no winner, ranking or default change is proposed.
+
+No Library upload was attempted.
