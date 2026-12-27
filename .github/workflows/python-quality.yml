@@ -106,6 +106,7 @@ jobs:
             "implementations/python/tests/test_v3_config.py"
             "implementations/python/src/run_rng.py"
             "implementations/python/src/callback_registry.py"
+            "implementations/python/src/portable_scheduler_contracts.py"
             "implementations/python/src/portable_mason_scheduler.py"
             "implementations/python/src/portable_hybrid_abm.py"
             "implementations/python/src/portable_engine_hybrid.py"
