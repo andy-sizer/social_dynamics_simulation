@@ -153,7 +153,6 @@ def test_all_five_scheduler_adapters_receive_same_run_owned_rng_stream():
     assert len(set(observed.values())) == 1
 
 
-
 def make_v3_provider_state(application_state=None):
     producers = V3ModelHistoryProducers(
         groups=GroupRegistry(),
