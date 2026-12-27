@@ -169,11 +169,16 @@ class EventScheduler:
                 if inclusive
                 else self._queue[0][0] < until_time
             ):
-                time, _, _, event_id, generation = heapq.heappop(self._queue)
+                time, priority, sequence, event_id, generation = heapq.heappop(
+                    self._queue
+                )
                 event = self._events.get(event_id)
                 if event is None or event.generation != generation:
                     continue
                 if max_events is not None and executed >= max_events:
+                    heapq.heappush(
+                        self._queue, (time, priority, sequence, event_id, generation)
+                    )
                     self._failed = True
                     raise RuntimeError(
                         "event dispatch limit exceeded before exclusive horizon"
