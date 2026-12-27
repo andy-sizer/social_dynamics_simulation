@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.69 (producer codec and continuity verified; scientific model specification pending)  
+**Version:** 0.70 (PR #78 merged; scientific model specification pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1237,3 +1237,14 @@ Verification on that head:
 - V3 Python Prototype `52091954852`, Registry Event Adapter `52091954802`, Engine-Level Hybrid `52091954834`, Collective Action H0 `52091954866`, and RNG Descriptive Benchmark `52091954833`: all passed.
 
 The remaining canonical scientific V3 provider assembly is **BLOCKED** pending an approved scientific V3 model specification. The current V3 config has no scientific parameter catalogue; V2.0.4 remains frozen and is not to be reused as V3. PR #78 remains open and unmerged. No scheduler compatibility/default/ranking change. The six previously supported directed scheduler profiles remain unchanged.
+
+
+## 43. PR #78 merge and producer integration closure — 27 December 2026
+
+PR #78, “Integrate V3 model-history producers with scheduler providers”, was merged by the repository owner into `v3.0.3` at 2026-12-27T10:23:31Z. Merge commit: `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. The merge parents are `212b8ef93d9de98a317b2f9b3bf51ac186a4eae6` (base) and `1520e817cc3142acdc429b5f3739269c0ed0162c` (PR head). The development branch `v3.0.3-run-history-producer-integration` was deleted; a GitHub branch lookup returned 404. The integration branch `v3.0.3` points to the merge commit.
+
+The merged scope closes the engineering items recorded in section 42: the versioned data-only codec for application state and all five producer ledgers; all-five producer continuity across the two currently supported fixed-step/Mesa directions; and all-five producer continuity through checkpoint/restore with the same logical run ID, history prefix and RNG continuation. These are infrastructure/provider integration proofs, not a completed scientific V3 model.
+
+Post-merge CI on the merge commit: Python Code Quality run `52094414251`, V3 Python Prototype CI `52094414258`, V3 Registry Event Adapter CI `52094414279`, V3 Engine-Level Hybrid Prototype CI `52094414276`, and V3 Collective Action H0 CI `52094414290` completed successfully. Python CI run `52094414319` was still in progress when this record was written; its final result must be recorded after completion.
+
+The canonical scientific V3 model/provider remains **BLOCKED** pending an approved scientific specification defining authoritative model state, transition mechanisms and scientific parameter catalogue. Do not infer model semantics from the evidence ledgers or reuse frozen V2.0.4. No scheduler compatibility status, default, or ranking changes. PR #78 is merged; no open review action remains for that PR.
