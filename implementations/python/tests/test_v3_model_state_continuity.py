@@ -2,6 +2,7 @@
 
 import pytest
 
+from callback_registry import CallbackRegistry
 from checkpointing import StateCodecRegistry
 from scheduler_pair_translators import build_restricted_scheduler_switching
 from scheduler_registry_factory import build_v3_model_scheduler_registry
@@ -79,6 +80,7 @@ def make_runtime():
         simpy_process_provider=no_op,
         mesa_process_provider=mesa_provider,
         engine_hybrid_process_provider=no_op,
+        mesa_callback_registry_factory=lambda _context: CallbackRegistry(),
     )
     profiles, matrix = build_restricted_scheduler_switching()
     return SchedulerRuntime(
