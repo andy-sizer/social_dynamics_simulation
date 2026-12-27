@@ -201,3 +201,9 @@ PortableEventRef is implemented in MASON, Mesa and EngineHybrid event adapters. 
 Fixed-step and Mesa use the same SchedulerNeutralProcessContext and SchedulerNeutralRecurringProcess contract. Cross-scheduler transfer requires the explicit process protocol marker and versioned process state.
 
 The opt-in factory now returns four supported directed profiles (fixed-step↔Mesa and MASON↔Mesa, each under its restricted feature profile); 16 directed pairs remain NOT_ASSESSED. The default runtime matrix remains entirely NOT_ASSESSED. End-to-end tests cover all four directions and inject target initialization, import, model-state, RNG and history failures to prove source preservation. Python CI 52034045805 passed 1,062 tests with compilation and 100% line/branch coverage; EngineHybrid focused CI 52034497498 passed 40 tests, lint and compilation. Final reruns for the additional EngineHybrid legacy-v1 test are pending.
+
+## Final verification — D13/D14 adapter contracts
+
+Python CI 52034651628 passed 1,063 tests, compilation and 100% line/branch coverage. Python Code Quality 52034651683 passed. EngineHybrid focused CI 52034651656 passed 40 tests, lint, formatting and compilation.
+
+MASON, Mesa and EngineHybrid implement PortableEventRef for portable callbacks. Fixed-step and Mesa share the versioned recurring-process/context protocol. Four directed restricted profiles are supported through explicit opt-in; 16 remain NOT_ASSESSED, and the default runtime matrix remains entirely NOT_ASSESSED.
