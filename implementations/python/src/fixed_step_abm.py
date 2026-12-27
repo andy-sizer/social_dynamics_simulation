@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass
 from typing import Protocol
+
+from portable_scheduler_contracts import SchedulerNeutralProcessContext
 
 
 def _require_string_object_keys(value: object, path: str = "$") -> None:
@@ -25,12 +26,7 @@ def _require_string_object_keys(value: object, path: str = "$") -> None:
             _require_string_object_keys(child, f"{path}[{index}]")
 
 
-@dataclass(frozen=True, slots=True)
-class StepContext:
-    """Temporal context supplied for one model interval."""
-
-    tick: int
-    step_index: int
+StepContext = SchedulerNeutralProcessContext
 
 
 class StepProcess(Protocol):
@@ -128,6 +124,9 @@ class FixedStepABM:
                     "stage": stage,
                     "registration_order": order,
                     "state_schema_version": schema_version,
+                    "process_protocol_version": getattr(
+                        process, "process_protocol_version", None
+                    ),
                     "state": dict(payload),
                 }
             )
@@ -173,6 +172,7 @@ class FixedStepABM:
                 "stage",
                 "registration_order",
                 "state_schema_version",
+                "process_protocol_version",
                 "state",
             }:
                 raise ValueError("fixed-step process state record is invalid")
@@ -186,6 +186,8 @@ class FixedStepABM:
                 or raw["registration_order"] != order
                 or raw["state_schema_version"]
                 != getattr(process, "state_schema_version", None)
+                or raw["process_protocol_version"]
+                != getattr(process, "process_protocol_version", None)
             ):
                 raise ValueError(
                     "registered process identity/order does not match checkpoint"
