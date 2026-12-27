@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.76 (V3.0.4 social-organisation outcome and group-composition refinement)  
+**Version:** 0.77 (V3.0.4 candidate hypotheses and B9 factor structure)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1283,3 +1283,10 @@ V3-SCI-SPEC-001 remains **PROPOSED**; SCI-01–SCI-14 remain awaiting owner deci
 V3-SCI-SPEC-001 version 0.2 now includes candidate social-organisation and stability outcomes alongside multidimensional inequality measures. It distinguishes population stability from group/social-system stability and identifies group formation, fission, merger, dissolution, membership turnover, structural continuity, network persistence, mobility and post-disturbance adaptation as separate candidate measures.
 
 V3-SCI-SCOPE-001 now gives a distinct minimal group-and-kinship foundation in the proposed scoping sequence. The initial mixed-group composition hypothesis is explicitly decomposed into prevalence of mixed groups and non-relative share within mixed groups. Both documents remain proposals; no scientific mechanisms, parameters or implementation are approved. V3-DEC-REG-001 section 45 records the status.
+
+
+## 49. V3 candidate hypotheses and B9 factor structure — 27 December 2026
+
+V3-SCI-SCOPE-001 is now version 0.2 and includes candidate, non-directional hypotheses for kin composition, non-kin integration, group identity and membership turnover, demography/reproduction, ecology/resources, cooperation/organisation and institutions/power. It proposes candidate B9 factor families and primary outcome families, with explicit interaction testing and no presumption of effect direction.
+
+V3-SCI-SPEC-001 version 0.2 now specifies independent candidate initial-composition factors (prevalence of mixed groups; non-relative share within mixed groups) and includes social-organisation outcomes in the B9 programme alongside demographic and multidimensional inequality outcomes. All remain proposals; no numeric ranges, parameter values or implementation are approved. V3-DEC-REG-001 section 46 records the status.
