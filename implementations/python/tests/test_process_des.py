@@ -160,3 +160,118 @@ def test_run_horizon_cannot_move_backwards():
     env.run(until=3)
     with pytest.raises(ValueError, match="earlier than current time"):
         env.run(until=2)
+
+
+def test_live_waiter_is_quiescent_not_complete_when_queue_is_empty():
+    env = Environment()
+    event = env.event()
+
+    def waiter():
+        yield event
+
+    process = env.process(waiter())
+    assert env.run_before(1) == 1
+    assert process.alive
+    assert env.active_process_count == 1
+    assert env.pending_event_count == 0
+    assert env.is_quiescent
+    assert not env.is_complete
+
+
+def test_environment_reports_completion_after_all_processes_terminate():
+    env = Environment()
+
+    def worker():
+        yield env.timeout(1)
+
+    env.process(worker())
+    assert not env.is_complete
+    env.run()
+    assert env.active_process_count == 0
+    assert env.is_complete
+    assert not env.is_quiescent
+
+
+def test_close_closes_live_generators_and_is_idempotent():
+    env = Environment()
+    finalized = []
+
+    def worker():
+        try:
+            yield env.event()
+        finally:
+            finalized.append("closed")
+
+    process = env.process(worker())
+    env.run_before(1)
+    assert process.alive
+    env.close()
+    env.close()
+    assert finalized == ["closed"]
+    assert not process.alive
+    with pytest.raises(RuntimeError, match="environment is closed"):
+        env.run()
+
+
+def test_external_thread_cannot_trigger_process_environment_event():
+    from threading import Thread
+
+    env = Environment()
+    event = env.event()
+    failures = []
+
+    def waiter():
+        yield event
+
+    env.process(waiter())
+    env.run_before(1)
+
+    def trigger():
+        try:
+            event.succeed("external")
+        except RuntimeError as exc:
+            failures.append(str(exc))
+
+    thread = Thread(target=trigger)
+    thread.start()
+    thread.join(2)
+    assert not thread.is_alive()
+    assert failures == [
+        "process environment operations are confined to the creating thread"
+    ]
+    assert event.triggered is False
+
+
+def test_close_can_retry_generator_that_temporarily_refuses_closure():
+    env = Environment()
+
+    def stubborn():
+        try:
+            yield env.event()
+        finally:
+            yield env.timeout(1)
+
+    process = env.process(stubborn())
+    env.run_before(1)
+    with pytest.raises(RuntimeError, match="process generators failed to close"):
+        env.close()
+    assert process.alive
+    env.close()
+    assert not process.alive
+
+
+def test_close_releases_process_generators_in_reverse_creation_order():
+    env = Environment()
+    closed = []
+
+    def worker(name):
+        try:
+            yield env.event()
+        finally:
+            closed.append(name)
+
+    env.process(worker("first"))
+    env.process(worker("second"))
+    env.run_before(1)
+    env.close()
+    assert closed == ["second", "first"]

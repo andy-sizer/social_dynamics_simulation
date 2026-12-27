@@ -2,7 +2,7 @@ name: V3 Common Scheduler Scenario Harness CI
 
 on:
   pull_request:
-    branches: ["v3.0.1", "v3.0.2", "main"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/scheduler_experiment.py"
       - "implementations/python/tests/test_scheduler_experiment.py"
@@ -10,7 +10,7 @@ on:
       - "implementations/python/tests/test_scheduler_adapters.py"
       - ".github/workflows/v3-scheduler-common-harness-ci.yml"
   push:
-    branches: ["v3.0.2", "v3.0.2-scheduler-harness-pinned-revisions"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/scheduler_experiment.py"
       - "implementations/python/tests/test_scheduler_experiment.py"

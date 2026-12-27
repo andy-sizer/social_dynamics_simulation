@@ -1,4 +1,4 @@
-"""Executable scheduler adapters for common V3.0.2 scenarios."""
+"""Executable scheduler adapters for common V5.2 scenarios."""
 
 # ruff: noqa: I001
 from __future__ import annotations
@@ -17,7 +17,7 @@ from scheduler_experiment import TraceRecord, TraceRecorder
 class ScenarioRun:
     scheduler_id: str
     scenario_id: str
-    final_time: int | float
+    final_time: int
     trace: tuple[TraceRecord, ...]
     mapping_note: str
 
@@ -116,7 +116,7 @@ def expected_same_time_ordering_trace() -> tuple[TraceRecord, ...]:
 def run_irregular_event_timing(scheduler_id: str) -> ScenarioRun:
     """Run S02 with three non-uniform event times where natively supported."""
     recorder = TraceRecorder()
-    events = (("event-a", 0.5), ("event-b", 1.75), ("event-c", 2.0))
+    events = (("event-a", 1), ("event-b", 3), ("event-c", 4))
 
     if scheduler_id == "mason_event":
         scheduler = EventScheduler()
@@ -125,7 +125,7 @@ def run_irregular_event_timing(scheduler_id: str) -> ScenarioRun:
                 time,
                 lambda handle, tick, task=name: recorder.record(tick, "event", task),
             )
-        scheduler.run_until(2.0)
+        scheduler.run_until(4)
         final_time = scheduler.now
         note = "One-off events are scheduled at absolute non-uniform times."
 
@@ -133,14 +133,14 @@ def run_irregular_event_timing(scheduler_id: str) -> ScenarioRun:
         scheduler = Environment()
 
         def event_process():
-            previous = 0.0
+            previous = 0
             for name, time in events:
                 yield scheduler.timeout(time - previous)
                 recorder.record(scheduler.now, "event", name)
                 previous = time
 
         scheduler.process(event_process())
-        scheduler.run(until=2.0)
+        scheduler.run(until=4)
         final_time = scheduler.now
         note = "A generator process suspends on successive timeouts; event observations occur when it resumes."
 
@@ -151,7 +151,7 @@ def run_irregular_event_timing(scheduler_id: str) -> ScenarioRun:
                 time,
                 lambda handle, tick, task=name: recorder.record(tick, "event", task),
             )
-        scheduler.run_until(2.0)
+        scheduler.run_until(4)
         final_time = scheduler.now
         note = "One-off irregular events share the queue with recurring ABM processes; this scenario registers no recurring process."
 
@@ -162,7 +162,7 @@ def run_irregular_event_timing(scheduler_id: str) -> ScenarioRun:
                 time,
                 lambda handle, tick, task=name: recorder.record(tick, "event", task),
             )
-        scheduler.run_until(2.0)
+        scheduler.run_until(4)
         final_time = scheduler.now
         note = "Discrete events split the engine's positive-time advancement intervals; no time-advance process is registered in this event-only scenario."
 
@@ -176,28 +176,28 @@ def run_irregular_event_timing(scheduler_id: str) -> ScenarioRun:
 
 def expected_irregular_event_timing_trace() -> tuple[TraceRecord, ...]:
     recorder = TraceRecorder()
-    for name, time in (("event-a", 0.5), ("event-b", 1.75), ("event-c", 2.0)):
+    for name, time in (("event-a", 1), ("event-b", 3), ("event-c", 4)):
         recorder.record(time, "event", name)
     return recorder.snapshot()
 
 
 def run_mixed_regular_irregular(scheduler_id: str) -> ScenarioRun:
-    """Run S04 with regular activity at 0/1 and irregular events at .5/1.5."""
+    """Run S04 with regular activity at 0/2 and irregular events at 1/3."""
     recorder = TraceRecorder()
 
     if scheduler_id == "mason_event":
         scheduler = EventScheduler()
         scheduler.schedule_every(
-            1,
+            2,
             lambda handle, time: recorder.record(time, "regular", "periodic"),
             start_time=0,
         )
-        for name, time in (("event-a", 0.5), ("event-b", 1.5)):
+        for name, time in (("event-a", 1), ("event-b", 3)):
             scheduler.schedule_at(
                 time,
                 lambda handle, tick, task=name: recorder.record(tick, "event", task),
             )
-        scheduler.run_until(1.5)
+        scheduler.run_until(3)
         final_time = scheduler.now
         note = "A recurring event and two one-off events share the priority queue."
 
@@ -206,23 +206,23 @@ def run_mixed_regular_irregular(scheduler_id: str) -> ScenarioRun:
 
         def regular_process():
             recorder.record(scheduler.now, "regular", "periodic")
-            yield scheduler.timeout(1)
+            yield scheduler.timeout(2)
             recorder.record(scheduler.now, "regular", "periodic")
 
         def irregular_process():
-            yield scheduler.timeout(0.5)
-            recorder.record(scheduler.now, "event", "event-a")
             yield scheduler.timeout(1)
+            recorder.record(scheduler.now, "event", "event-a")
+            yield scheduler.timeout(2)
             recorder.record(scheduler.now, "event", "event-b")
 
         scheduler.process(regular_process())
         scheduler.process(irregular_process())
-        scheduler.run(until=1.5)
+        scheduler.run(until=3)
         final_time = scheduler.now
         note = "Two independent generator processes model periodic and irregular activity through timeouts."
 
     elif scheduler_id == "mesa_hybrid":
-        scheduler = HybridABM()
+        scheduler = HybridABM(step_size=2)
 
         class RegularProcess:
             name = "periodic"
@@ -232,33 +232,33 @@ def run_mixed_regular_irregular(scheduler_id: str) -> ScenarioRun:
                 recorder.record(context.time, "regular", "periodic")
 
         scheduler.register(RegularProcess())
-        for name, time in (("event-a", 0.5), ("event-b", 1.5)):
+        for name, time in (("event-a", 1), ("event-b", 3)):
             scheduler.schedule_at(
                 time,
                 lambda handle, tick, task=name: recorder.record(tick, "event", task),
             )
-        scheduler.run_until(1.5)
+        scheduler.run_until(3)
         final_time = scheduler.now
         note = "A recurring staged process and irregular one-off events share the hybrid scheduler."
 
     elif scheduler_id == "engine_hybrid":
-        scheduler = EngineHybrid(integration_step=1)
+        scheduler = EngineHybrid(integration_step=2)
         recorder.record(0, "regular", "periodic")
 
         class TimeProcess:
             name = "periodic"
 
             def advance(self, context) -> None:
-                if context.end_time == 1:
+                if context.end_time == 2:
                     recorder.record(context.end_time, "regular", "periodic")
 
         scheduler.register(TimeProcess())
-        for name, time in (("event-a", 0.5), ("event-b", 1.5)):
+        for name, time in (("event-a", 1), ("event-b", 3)):
             scheduler.schedule_at(
                 time,
                 lambda handle, tick, task=name: recorder.record(tick, "event", task),
             )
-        scheduler.run_until(1.5)
+        scheduler.run_until(3)
         final_time = scheduler.now
         note = "The initial regular observation is recorded at time zero; the time-advance process records the integration boundary at time one, while discrete events split intervals."
 
@@ -273,9 +273,9 @@ def run_mixed_regular_irregular(scheduler_id: str) -> ScenarioRun:
 def expected_mixed_regular_irregular_trace() -> tuple[TraceRecord, ...]:
     recorder = TraceRecorder()
     recorder.record(0, "regular", "periodic")
-    recorder.record(0.5, "event", "event-a")
-    recorder.record(1, "regular", "periodic")
-    recorder.record(1.5, "event", "event-b")
+    recorder.record(1, "event", "event-a")
+    recorder.record(2, "regular", "periodic")
+    recorder.record(3, "event", "event-b")
     return recorder.snapshot()
 
 
@@ -294,17 +294,17 @@ def run_cancellation_rescheduling(scheduler_id: str) -> ScenarioRun:
         )
 
     cancelled = scheduler.schedule_at(
-        1.0, lambda handle, time: recorder.record(time, "event", "cancelled")
+        2, lambda handle, time: recorder.record(time, "event", "cancelled")
     )
     moved = scheduler.schedule_at(
-        2.0, lambda handle, time: recorder.record(time, "event", "rescheduled")
+        4, lambda handle, time: recorder.record(time, "event", "rescheduled")
     )
     scheduler.schedule_at(
-        2.5, lambda handle, time: recorder.record(time, "event", "retained")
+        4, lambda handle, time: recorder.record(time, "event", "retained")
     )
     scheduler.cancel(cancelled)
-    scheduler.reschedule(moved, 1.5)
-    scheduler.run_until(3.0)
+    scheduler.reschedule(moved, 3)
+    scheduler.run_until(5)
     return ScenarioRun(
         scheduler_id,
         "S05",
@@ -316,8 +316,8 @@ def run_cancellation_rescheduling(scheduler_id: str) -> ScenarioRun:
 
 def expected_cancellation_rescheduling_trace() -> tuple[TraceRecord, ...]:
     recorder = TraceRecorder()
-    recorder.record(1.5, "event", "rescheduled")
-    recorder.record(2.5, "event", "retained")
+    recorder.record(3, "event", "rescheduled")
+    recorder.record(4, "event", "retained")
     return recorder.snapshot()
 
 
@@ -327,12 +327,12 @@ def run_long_inactive_interval(scheduler_id: str) -> ScenarioRun:
     if scheduler_id == "mason_event":
         scheduler = EventScheduler()
         scheduler.schedule_at(
-            0.5, lambda handle, time: recorder.record(time, "event", "early")
+            1, lambda handle, time: recorder.record(time, "event", "early")
         )
         scheduler.schedule_at(
-            1000.0, lambda handle, time: recorder.record(time, "event", "wake")
+            1000, lambda handle, time: recorder.record(time, "event", "wake")
         )
-        scheduler.run_until(1000.0)
+        scheduler.run_until(1000)
         final_time = scheduler.now
         note = "The event queue advances directly between sparse event times."
 
@@ -340,37 +340,37 @@ def run_long_inactive_interval(scheduler_id: str) -> ScenarioRun:
         scheduler = Environment()
 
         def sleeper():
-            yield scheduler.timeout(0.5)
+            yield scheduler.timeout(1)
             recorder.record(scheduler.now, "event", "early")
-            yield scheduler.timeout(999.5)
+            yield scheduler.timeout(999)
             recorder.record(scheduler.now, "event", "wake")
 
         scheduler.process(sleeper())
-        scheduler.run(until=1000.0)
+        scheduler.run(until=1000)
         final_time = scheduler.now
         note = "A suspended process resumes only at its two timeout times."
 
     elif scheduler_id == "mesa_hybrid":
         scheduler = HybridABM()
         scheduler.schedule_at(
-            0.5, lambda handle, time: recorder.record(time, "event", "early")
+            1, lambda handle, time: recorder.record(time, "event", "early")
         )
         scheduler.schedule_at(
-            1000.0, lambda handle, time: recorder.record(time, "event", "wake")
+            1000, lambda handle, time: recorder.record(time, "event", "wake")
         )
-        scheduler.run_until(1000.0)
+        scheduler.run_until(1000)
         final_time = scheduler.now
         note = "With no recurring ABM processes registered, the event queue advances between sparse events."
 
     elif scheduler_id == "engine_hybrid":
         scheduler = EngineHybrid()
         scheduler.schedule_at(
-            0.5, lambda handle, time: recorder.record(time, "event", "early")
+            1, lambda handle, time: recorder.record(time, "event", "early")
         )
         scheduler.schedule_at(
-            1000.0, lambda handle, time: recorder.record(time, "event", "wake")
+            1000, lambda handle, time: recorder.record(time, "event", "wake")
         )
-        scheduler.run_until(1000.0)
+        scheduler.run_until(1000)
         final_time = scheduler.now
         note = "With no time-advance process registered, the engine advances directly between sparse discrete events."
 
@@ -384,8 +384,8 @@ def run_long_inactive_interval(scheduler_id: str) -> ScenarioRun:
 
 def expected_long_inactive_interval_trace() -> tuple[TraceRecord, ...]:
     recorder = TraceRecorder()
-    recorder.record(0.5, "event", "early")
-    recorder.record(1000.0, "event", "wake")
+    recorder.record(1, "event", "early")
+    recorder.record(1000, "event", "wake")
     return recorder.snapshot()
 
 
@@ -608,12 +608,12 @@ def run_positive_time_and_zero_time_events() -> ScenarioRun:
             )
 
     scheduler.register(Accumulator())
-    for name, time in (("midpoint", 0.5), ("boundary", 1.0)):
+    for name, time in (("midpoint", 1), ("boundary", 2)):
         scheduler.schedule_at(
             time,
             lambda handle, current, task=name: recorder.record(current, "event", task),
         )
-    scheduler.run_until(1.5)
+    scheduler.run_until(3)
     return ScenarioRun(
         "engine_hybrid",
         "S09",
@@ -625,11 +625,11 @@ def run_positive_time_and_zero_time_events() -> ScenarioRun:
 
 def expected_positive_time_and_zero_time_trace() -> tuple[TraceRecord, ...]:
     recorder = TraceRecorder()
-    recorder.record(0, "advance", "accumulator", end_time=0.5, delta=0.5)
-    recorder.record(0.5, "event", "midpoint")
-    recorder.record(0.5, "advance", "accumulator", end_time=1.0, delta=0.5)
-    recorder.record(1.0, "event", "boundary")
-    recorder.record(1.0, "advance", "accumulator", end_time=1.5, delta=0.5)
+    recorder.record(0, "advance", "accumulator", end_time=1, delta=1)
+    recorder.record(1, "event", "midpoint")
+    recorder.record(1, "advance", "accumulator", end_time=2, delta=1)
+    recorder.record(2, "event", "boundary")
+    recorder.record(2, "advance", "accumulator", end_time=3, delta=1)
     return recorder.snapshot()
 
 

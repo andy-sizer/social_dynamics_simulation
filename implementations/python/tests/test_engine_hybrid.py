@@ -20,7 +20,7 @@ def test_time_advance_processes_receive_positive_intervals():
     engine = EngineHybrid(integration_step=1)
     intervals = []
     engine.register(Recorder("continuous", intervals))
-    assert engine.run_until(3) == 0
+    assert engine.run_until(3) == 3
     assert intervals == [(0, 1), (1, 2), (2, 3)]
     assert engine.now == 3
 
@@ -30,12 +30,12 @@ def test_discrete_events_split_time_advance_intervals_without_advancing_time():
     intervals = []
     trace = []
     engine.register(Recorder("continuous", intervals))
-    engine.schedule_at(0.5, lambda handle, time: trace.append(("event", time)))
+    engine.schedule_at(1, lambda handle, time: trace.append(("event", time)))
     engine.schedule_at(1, lambda handle, time: trace.append(("boundary-event", time)))
 
-    assert engine.run_until(1) == 2
-    assert intervals == [(0, 0.5), (0.5, 1)]
-    assert trace == [("event", 0.5), ("boundary-event", 1)]
+    assert engine.run_until(1) == 3
+    assert intervals == [(0, 1)]
+    assert trace == [("event", 1), ("boundary-event", 1)]
     assert engine.now == 1
 
 
@@ -86,7 +86,7 @@ def test_time_advance_processes_run_in_registration_order():
 
     engine.register(First())
     engine.register(Second())
-    engine.run_until(1)
+    assert engine.run_until(1) == 2
     assert trace == ["first", "second"]
 
 
@@ -101,7 +101,7 @@ def test_invalid_step_size_and_time_are_rejected():
     with pytest.raises(ValueError, match="greater than zero"):
         EngineHybrid(integration_step=0)
     engine = EngineHybrid()
-    with pytest.raises(ValueError, match="finite number"):
+    with pytest.raises(ValueError, match="non-negative integer tick"):
         engine.schedule_at(float("nan"), lambda h, t: None)
 
 
@@ -128,7 +128,7 @@ def test_time_advance_process_cannot_schedule_event_inside_interval_already_bein
         name = "scheduler"
 
         def advance(self, context):
-            engine.schedule_at(context.start_time + 0.5, lambda handle, time: None)
+            engine.schedule_at(context.start_time, lambda handle, time: None)
 
     engine.register(SchedulingProcess())
     with pytest.raises(ValueError, match="active advancement endpoint"):

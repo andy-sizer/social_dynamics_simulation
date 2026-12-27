@@ -2,13 +2,13 @@ name: V3 Interaction Evidence CI
 
 on:
   push:
-    branches: ["v3/**", "v3.0.1", "v3.0.1/**"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/social_interaction_evidence.py"
       - "implementations/python/tests/test_social_interaction_evidence.py"
       - ".github/workflows/v3-interaction-evidence-ci.yml"
   pull_request:
-    branches: ["main", "v3.0.1", "v3/**"]
+    branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/social_interaction_evidence.py"
       - "implementations/python/tests/test_social_interaction_evidence.py"

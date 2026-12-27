@@ -52,7 +52,7 @@ def test_unknown_scheduler_is_rejected():
 def test_irregular_event_timing_scenario_produces_common_expected_trace(scheduler_id):
     result = run_irregular_event_timing(scheduler_id)
     assert result.scenario_id == "S02"
-    assert result.final_time == 2.0
+    assert result.final_time == 4
     assert result.mapping_note
     assert_trace_equal(expected_irregular_event_timing_trace(), result.trace)
 
@@ -69,7 +69,7 @@ def test_irregular_event_scenario_rejects_fixed_step_without_quantisation():
 def test_mixed_regular_irregular_scenario_produces_common_trace(scheduler_id):
     result = run_mixed_regular_irregular(scheduler_id)
     assert result.scenario_id == "S04"
-    assert result.final_time == 1.5
+    assert result.final_time == 3
     assert result.mapping_note
     assert_trace_equal(expected_mixed_regular_irregular_trace(), result.trace)
 
@@ -85,7 +85,7 @@ def test_mixed_scenario_rejects_fixed_step_for_irregular_event_times():
 def test_cancellation_and_rescheduling_scenario_matches_expected_trace(scheduler_id):
     result = run_cancellation_rescheduling(scheduler_id)
     assert result.scenario_id == "S05"
-    assert result.final_time == 3.0
+    assert result.final_time == 5
     assert_trace_equal(expected_cancellation_rescheduling_trace(), result.trace)
 
 
@@ -101,7 +101,7 @@ def test_cancellation_scenario_rejects_unsupported_schedulers():
 def test_long_inactive_interval_scenario_matches_expected_trace(scheduler_id):
     result = run_long_inactive_interval(scheduler_id)
     assert result.scenario_id == "S06"
-    assert result.final_time == 1000.0
+    assert result.final_time == 1000
     assert_trace_equal(expected_long_inactive_interval_trace(), result.trace)
 
 
@@ -160,7 +160,7 @@ def test_process_suspension_scenario_rejects_unsupported_schedulers(scheduler_id
 def test_positive_time_and_zero_time_event_scenario_matches_expected_trace():
     result = run_positive_time_and_zero_time_events()
     assert result.scenario_id == "S09"
-    assert result.final_time == 1.5
+    assert result.final_time == 3
     assert_trace_equal(expected_positive_time_and_zero_time_trace(), result.trace)
 
 

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import TypeAlias
 
-Time: TypeAlias = int | float
+Time: TypeAlias = int
 Scalar: TypeAlias = str | int | float | bool | None
 
 
@@ -23,6 +23,9 @@ class Capability(StrEnum):
     EVENT_WAITING = "event_waiting"
     TIME_ADVANCE_INTERVALS = "time_advance_intervals"
     ZERO_DURATION_EVENTS = "zero_duration_events"
+    INTEGER_MODEL_TIME = "integer_model_time"
+    EXCLUSIVE_HORIZON = "exclusive_horizon"
+    HALF_OPEN_INTERVALS = "half_open_intervals"
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,17 +94,23 @@ class TraceRecorder:
 
     @staticmethod
     def _validate_time(time: Time) -> None:
-        if isinstance(time, bool) or not isinstance(time, (int, float)):
-            raise ValueError("trace time must be a finite number")
-        if isinstance(time, float) and not math.isfinite(time):
-            raise ValueError("trace time must be a finite number")
+        if isinstance(time, bool) or not isinstance(time, int) or time < 0:
+            raise ValueError("trace time must be a non-negative integer tick")
 
 
 SCHEDULER_PROFILES: tuple[SchedulerProfile, ...] = (
     SchedulerProfile(
         "fixed_step",
         "Conventional global fixed-step ABM scheduler.",
-        frozenset({Capability.PERIODIC_ACTIVITY, Capability.DETERMINISTIC_ORDER}),
+        frozenset(
+            {
+                Capability.PERIODIC_ACTIVITY,
+                Capability.DETERMINISTIC_ORDER,
+                Capability.INTEGER_MODEL_TIME,
+                Capability.EXCLUSIVE_HORIZON,
+                Capability.HALF_OPEN_INTERVALS,
+            }
+        ),
     ),
     SchedulerProfile(
         "mason_event",
@@ -109,6 +118,9 @@ SCHEDULER_PROFILES: tuple[SchedulerProfile, ...] = (
         frozenset(
             {
                 Capability.PERIODIC_ACTIVITY,
+                Capability.INTEGER_MODEL_TIME,
+                Capability.EXCLUSIVE_HORIZON,
+                Capability.HALF_OPEN_INTERVALS,
                 Capability.IRREGULAR_TIME_EVENTS,
                 Capability.DETERMINISTIC_ORDER,
                 Capability.CANCELLATION,
@@ -124,6 +136,9 @@ SCHEDULER_PROFILES: tuple[SchedulerProfile, ...] = (
         frozenset(
             {
                 Capability.PERIODIC_ACTIVITY,
+                Capability.INTEGER_MODEL_TIME,
+                Capability.EXCLUSIVE_HORIZON,
+                Capability.HALF_OPEN_INTERVALS,
                 Capability.IRREGULAR_TIME_EVENTS,
                 Capability.DETERMINISTIC_ORDER,
                 Capability.SPARSE_TIME_ADVANCE,
@@ -139,6 +154,9 @@ SCHEDULER_PROFILES: tuple[SchedulerProfile, ...] = (
         frozenset(
             {
                 Capability.PERIODIC_ACTIVITY,
+                Capability.INTEGER_MODEL_TIME,
+                Capability.EXCLUSIVE_HORIZON,
+                Capability.HALF_OPEN_INTERVALS,
                 Capability.IRREGULAR_TIME_EVENTS,
                 Capability.DETERMINISTIC_ORDER,
                 Capability.CANCELLATION,
@@ -153,6 +171,9 @@ SCHEDULER_PROFILES: tuple[SchedulerProfile, ...] = (
         frozenset(
             {
                 Capability.PERIODIC_ACTIVITY,
+                Capability.INTEGER_MODEL_TIME,
+                Capability.EXCLUSIVE_HORIZON,
+                Capability.HALF_OPEN_INTERVALS,
                 Capability.IRREGULAR_TIME_EVENTS,
                 Capability.DETERMINISTIC_ORDER,
                 Capability.CANCELLATION,

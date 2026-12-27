@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Optional
 
+from run_history import RunHistoryRecorder
+
 
 @dataclass(frozen=True)
 class RelationshipEpisode:
@@ -42,7 +44,12 @@ class RelationshipEpisodeLedger:
     denotes an active episode. No relationship type or valence is prescribed.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, history_recorder: RunHistoryRecorder | None = None) -> None:
+        if history_recorder is not None and not isinstance(
+            history_recorder, RunHistoryRecorder
+        ):
+            raise TypeError("history_recorder must be a RunHistoryRecorder or None")
+        self._history_recorder = history_recorder
         self._episodes: list[RelationshipEpisode] = []
         self._events: list[RelationshipEvent] = []
 
@@ -72,6 +79,12 @@ class RelationshipEpisodeLedger:
         if self._events and tick < self._events[-1].tick:
             raise ValueError("tick cannot precede the previous ledger event")
 
+    def bind_history_recorder(self, recorder: RunHistoryRecorder | None) -> None:
+        """Attach or detach this ledger from a run-scoped history recorder."""
+        if recorder is not None and not isinstance(recorder, RunHistoryRecorder):
+            raise TypeError("recorder must be a RunHistoryRecorder or None")
+        self._history_recorder = recorder
+
     @property
     def episodes(self) -> tuple[RelationshipEpisode, ...]:
         return tuple(self._episodes)
@@ -81,18 +94,32 @@ class RelationshipEpisodeLedger:
         return tuple(self._events)
 
     def _record(self, event_type: str, tick: int, episode: RelationshipEpisode) -> None:
-        self._events.append(
-            RelationshipEvent(
-                sequence=len(self._events) + 1,
-                event_type=event_type,
-                tick=tick,
-                episode_id=episode.episode_id,
-                source_id=episode.source_id,
-                target_id=episode.target_id,
-                relationship_type=episode.relationship_type,
-                evidence_ref=episode.evidence_ref,
-            )
+        event = RelationshipEvent(
+            sequence=len(self._events) + 1,
+            event_type=event_type,
+            tick=tick,
+            episode_id=episode.episode_id,
+            source_id=episode.source_id,
+            target_id=episode.target_id,
+            relationship_type=episode.relationship_type,
+            evidence_ref=episode.evidence_ref,
         )
+        if self._history_recorder is not None:
+            self._history_recorder.record_model_event(
+                tick,
+                event_type,
+                {
+                    "episode_id": episode.episode_id,
+                    "source_id": episode.source_id,
+                    "target_id": episode.target_id,
+                    "relationship_type": episode.relationship_type,
+                    "directed": episode.directed,
+                    "start_tick": episode.start_tick,
+                    "end_tick": episode.end_tick,
+                    "evidence_ref": episode.evidence_ref,
+                },
+            )
+        self._events.append(event)
 
     @staticmethod
     def _identity(
@@ -148,8 +175,8 @@ class RelationshipEpisodeLedger:
             end_tick=None,
             evidence_ref=evidence_ref,
         )
-        self._episodes.append(episode)
         self._record("RELATIONSHIP_STARTED", start_tick, episode)
+        self._episodes.append(episode)
         return episode
 
     def end_episode(
@@ -170,8 +197,8 @@ class RelationshipEpisodeLedger:
             raise ValueError("episode end must be after its start")
         index = self._episodes.index(episode)
         closed = replace(episode, end_tick=end_tick, evidence_ref=evidence_ref)
-        self._episodes[index] = closed
         self._record("RELATIONSHIP_ENDED", end_tick, closed)
+        self._episodes[index] = closed
         return closed
 
     def active_at(self, tick: int) -> tuple[RelationshipEpisode, ...]:

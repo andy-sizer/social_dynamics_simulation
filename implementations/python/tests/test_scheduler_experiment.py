@@ -65,7 +65,7 @@ def test_trace_snapshot_is_immutable_and_does_not_expose_internal_list():
 
 @pytest.mark.parametrize("time", [True, float("inf"), float("nan"), "1"])
 def test_invalid_trace_times_are_rejected(time):
-    with pytest.raises(ValueError, match="finite number"):
+    with pytest.raises(ValueError, match="non-negative integer tick"):
         TraceRecorder().record(time, "event", "x")
 
 
@@ -99,3 +99,12 @@ def test_irregular_event_scenario_excludes_fixed_step_without_time_quantisation(
         item for item in SCHEDULER_PROFILES if item.scheduler_id == "fixed_step"
     )
     assert not scenario_applicability(fixed, scenario).applicable
+
+
+def test_all_scheduler_profiles_advertise_approved_v3_time_semantics():
+    required = {
+        Capability.INTEGER_MODEL_TIME,
+        Capability.EXCLUSIVE_HORIZON,
+        Capability.HALF_OPEN_INTERVALS,
+    }
+    assert all(required <= profile.capabilities for profile in SCHEDULER_PROFILES)

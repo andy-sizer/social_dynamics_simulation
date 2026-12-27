@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import heapq
-import math
 from collections.abc import Generator
 from dataclasses import dataclass
+from threading import get_ident
 from typing import Any, TypeAlias
 
-Time: TypeAlias = int | float
+Time: TypeAlias = int
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,6 +85,8 @@ class Environment:
         self._sequence = 0
         self._running = False
         self._failed = False
+        self._closed = False
+        self._owner_thread_id = get_ident()
 
     @property
     def now(self) -> Time:
@@ -94,6 +96,55 @@ class Environment:
     def failed(self) -> bool:
         return self._failed
 
+    @property
+    def process_count(self) -> int:
+        """Number of processes registered with this environment."""
+        return len(self._processes)
+
+    @property
+    def active_process_count(self) -> int:
+        """Number of processes whose generator has not terminated."""
+        return sum(process.alive for process in self._processes.values())
+
+    @property
+    def pending_event_count(self) -> int:
+        """Number of queued resumptions."""
+        return len(self._queue)
+
+    @property
+    def is_quiescent(self) -> bool:
+        """Whether live processes remain but none is currently runnable."""
+        return not self._queue and self.active_process_count > 0
+
+    @property
+    def is_complete(self) -> bool:
+        """Whether every process registered in this environment has terminated."""
+        return bool(self._processes) and self.active_process_count == 0
+
+    def close(self) -> None:
+        """Close all live generator continuations; safe to call repeatedly."""
+        self._assert_owner_thread()
+        if self._closed and self.active_process_count == 0:
+            return
+        if self._running:
+            raise RuntimeError("cannot close an environment while it is running")
+        self._closed = True
+        self._queue.clear()
+        first_error = None
+        for process in reversed(tuple(self._processes.values())):
+            if not process.alive:
+                continue
+            try:
+                process._generator.close()
+                process._alive = False
+            except Exception as exc:
+                if first_error is None:
+                    first_error = exc
+        if first_error is not None:
+            raise RuntimeError(
+                "one or more process generators failed to close"
+            ) from first_error
+
     def timeout(self, delay: Time) -> Timeout:
         self._validate_time(delay, "timeout delay")
         if delay < 0:
@@ -101,11 +152,15 @@ class Environment:
         return Timeout(delay)
 
     def event(self) -> Event:
+        self._assert_owner_thread()
         event = Event(self, self._next_event_id)
         self._next_event_id += 1
         return event
 
     def process(self, generator: Generator[Any, Any, Any]) -> Process:
+        self._assert_owner_thread()
+        if self._closed:
+            raise RuntimeError("environment is closed")
         if not isinstance(generator, Generator):
             raise ValueError("process requires a generator")
         process = Process(self, self._next_process_id, generator)
@@ -115,6 +170,17 @@ class Environment:
         return process
 
     def run(self, until: Time | None = None) -> int:
+        """Run through the inclusive horizon (legacy native operation)."""
+        return self._run(until, inclusive=True)
+
+    def run_before(self, horizon: int) -> int:
+        """Run strictly before horizon; work at horizon remains pending."""
+        return self._run(horizon, inclusive=False)
+
+    def _run(self, until: Time | None, *, inclusive: bool) -> int:
+        self._assert_owner_thread()
+        if self._closed:
+            raise RuntimeError("environment is closed")
         if until is not None:
             self._validate_time(until, "run horizon")
             if until < self._now:
@@ -126,7 +192,14 @@ class Environment:
         self._running = True
         executed = 0
         try:
-            while self._queue and (until is None or self._queue[0][0] <= until):
+            while self._queue and (
+                until is None
+                or (
+                    self._queue[0][0] <= until
+                    if inclusive
+                    else self._queue[0][0] < until
+                )
+            ):
                 time, _, process_id, value = heapq.heappop(self._queue)
                 process = self._processes[process_id]
                 if not process._alive:
@@ -169,6 +242,9 @@ class Environment:
             self._running = False
 
     def _succeed_event(self, event: Event, value: Any) -> None:
+        self._assert_owner_thread()
+        if self._closed:
+            raise RuntimeError("environment is closed")
         if event._environment is not self:
             raise ValueError("event belongs to another environment")
         event._triggered = True
@@ -182,9 +258,13 @@ class Environment:
         self._sequence += 1
         heapq.heappush(self._queue, (time, sequence, process_id, value))
 
+    def _assert_owner_thread(self) -> None:
+        if get_ident() != self._owner_thread_id:
+            raise RuntimeError(
+                "process environment operations are confined to the creating thread"
+            )
+
     @staticmethod
     def _validate_time(value: Time, label: str) -> None:
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError(f"{label} must be a finite number")
-        if isinstance(value, float) and not math.isfinite(value):
-            raise ValueError(f"{label} must be a finite number")
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ValueError(f"{label} must be a non-negative integer tick")

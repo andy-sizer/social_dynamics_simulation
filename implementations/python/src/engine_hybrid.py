@@ -3,17 +3,16 @@
 from __future__ import annotations
 
 import heapq
-import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Protocol, TypeAlias
 
-Time: TypeAlias = int | float
+Time: TypeAlias = int
 
 
 @dataclass(frozen=True, slots=True)
 class AdvanceContext:
-    """A positive-duration interval advanced by the simulation engine."""
+    """A positive-duration half-open interval [start_time, end_time)."""
 
     start_time: Time
     end_time: Time
@@ -48,11 +47,13 @@ class _Event:
 class EngineHybrid:
     """Hybrid engine separating positive-time advancement from zero-time events.
 
-    Time-advance processes receive intervals between integration boundaries
-    and discrete event times. Discrete callbacks execute at an exact model
-    time without advancing the clock. The integration grid is anchored at
-    zero; event times may split an integration interval. At a shared boundary,
-    time-advance processes run first, followed by discrete events.
+    Time-advance processes receive half-open intervals between integration
+    boundaries and discrete event times. Discrete callbacks execute at an exact
+    model tick without advancing the clock. The integration grid is anchored
+    at zero; event times may split an integration interval. At a shared
+    boundary, time-advance processes run first, followed by discrete events.
+    The V3 runtime adapter uses run_before(T), which leaves work at T pending;
+    run_until(T) remains an inclusive legacy prototype operation.
     """
 
     def __init__(self, *, integration_step: Time = 1) -> None:
@@ -81,6 +82,10 @@ class EngineHybrid:
     @property
     def failed(self) -> bool:
         return self._failed
+
+    @property
+    def process_count(self) -> int:
+        return len(self._processes)
 
     @property
     def pending_event_count(self) -> int:
@@ -147,6 +152,14 @@ class EngineHybrid:
         )
 
     def run_until(self, until_time: Time) -> int:
+        """Run through the inclusive horizon (legacy native operation)."""
+        return self._run(until_time, inclusive=True)
+
+    def run_before(self, horizon: int) -> int:
+        """Advance to horizon, leaving events at horizon pending."""
+        return self._run(horizon, inclusive=False)
+
+    def _run(self, until_time: Time, *, inclusive: bool) -> int:
         self._validate_time(until_time, "run horizon")
         if until_time < self._now:
             raise ValueError("run horizon cannot be earlier than current time")
@@ -156,7 +169,7 @@ class EngineHybrid:
             raise RuntimeError("engine cannot continue after process or event failure")
         self._started = True
         self._running = True
-        event_count = 0
+        actions_executed = 0
         try:
             while self._now < until_time:
                 next_event_time = self._queue[0][0] if self._queue else until_time
@@ -170,6 +183,7 @@ class EngineHybrid:
                     try:
                         for _, process in self._processes:
                             process.advance(context)
+                        actions_executed += len(self._processes)
                     except Exception:
                         self._failed = True
                         raise
@@ -178,7 +192,11 @@ class EngineHybrid:
                     self._now = next_time
                     if self._now == self._next_integration_time:
                         self._next_integration_time += self._integration_step
-                while self._queue and self._queue[0][0] <= self._now:
+                while (
+                    self._queue
+                    and self._queue[0][0] <= self._now
+                    and (inclusive or self._queue[0][0] < until_time)
+                ):
                     time, _, _, event_id, generation = heapq.heappop(self._queue)
                     event = self._events.get(event_id)
                     if event is None or event.generation != generation:
@@ -188,12 +206,17 @@ class EngineHybrid:
                     except Exception:
                         self._failed = True
                         raise
-                    event_count += 1
+                    actions_executed += 1
                     current = self._events.get(event_id)
                     if current is not None and current.generation == generation:
                         del self._events[event_id]
                 if next_time == until_time and not (
-                    self._queue and self._queue[0][0] <= until_time
+                    self._queue
+                    and (
+                        self._queue[0][0] <= until_time
+                        if inclusive
+                        else self._queue[0][0] < until_time
+                    )
                 ):
                     break
             if self._now < until_time:
@@ -201,11 +224,16 @@ class EngineHybrid:
                 try:
                     for _, process in self._processes:
                         process.advance(context)
+                    actions_executed += len(self._processes)
                 except Exception:
                     self._failed = True
                     raise
                 self._now = until_time
-            while self._queue and self._queue[0][0] <= until_time:
+            while self._queue and (
+                self._queue[0][0] <= until_time
+                if inclusive
+                else self._queue[0][0] < until_time
+            ):
                 time, _, _, event_id, generation = heapq.heappop(self._queue)
                 event = self._events.get(event_id)
                 if event is None or event.generation != generation:
@@ -215,12 +243,12 @@ class EngineHybrid:
                 except Exception:
                     self._failed = True
                     raise
-                event_count += 1
+                actions_executed += 1
                 current = self._events.get(event_id)
                 if current is not None and current.generation == generation:
                     del self._events[event_id]
             self._now = until_time
-            return event_count
+            return actions_executed
         finally:
             self._running = False
 
@@ -251,7 +279,5 @@ class EngineHybrid:
 
     @staticmethod
     def _validate_time(value: Time, label: str) -> None:
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError(f"{label} must be a finite number")
-        if isinstance(value, float) and not math.isfinite(value):
-            raise ValueError(f"{label} must be a finite number")
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ValueError(f"{label} must be a non-negative integer tick")

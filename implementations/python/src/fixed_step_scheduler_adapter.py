@@ -8,10 +8,16 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 
 from fixed_step_abm import FixedStepABM, StepProcess
-from scheduler_runtime import RunConfig, SchedulerRegistration, SchedulerRegistry
+from model_time import validate_tick
+from scheduler_runtime import (
+    RunConfig,
+    RunContext,
+    SchedulerRegistration,
+    SchedulerRegistry,
+)
 
 
-ProcessProvider = Callable[[object], Iterable[StepProcess]]
+ProcessProvider = Callable[[RunContext], Iterable[StepProcess]]
 
 
 @dataclass(slots=True)
@@ -26,31 +32,65 @@ class FixedStepSchedulerBackend:
     process_provider: ProcessProvider
     _scheduler: FixedStepABM | None = field(init=False, default=None, repr=False)
     _initialized: bool = field(init=False, default=False, repr=False)
+    _closed: bool = field(init=False, default=False, repr=False)
 
     def __post_init__(self) -> None:
         if not callable(self.process_provider):
             raise TypeError("process_provider must be callable")
 
-    def initialize(self, simulation_state: object) -> None:
+    def initialize(self, run_context: RunContext) -> None:
         """Create a fresh native scheduler and register this run's processes."""
+        if self._closed:
+            raise RuntimeError("backend is closed")
         if self._initialized:
             raise RuntimeError("backend is already initialized")
         scheduler = FixedStepABM()
-        processes = self.process_provider(simulation_state)
+        processes = self.process_provider(run_context)
         for process in processes:
             scheduler.register(process)
         self._scheduler = scheduler
         self._initialized = True
 
-    def advance_to(self, horizon: int | float) -> None:
+    def advance_to(self, horizon: int) -> int:
         """Advance to an absolute integer tick boundary."""
         if not self._initialized or self._scheduler is None:
             raise RuntimeError("backend must be initialized before advancing")
-        if isinstance(horizon, bool) or not isinstance(horizon, int):
-            raise ValueError("fixed-step horizon must be an integer tick")
+        horizon = validate_tick(horizon, "fixed-step horizon")
         if horizon < self._scheduler.tick:
             raise ValueError("horizon cannot move simulation time backwards")
-        self._scheduler.run(horizon - self._scheduler.tick)
+        steps = horizon - self._scheduler.tick
+        actions = steps * len(self._scheduler.process_names)
+        self._scheduler.run(steps)
+        return actions
+
+    def export_state(self) -> dict[str, object]:
+        """Export native scheduler state at a completed advancement boundary."""
+        if self._scheduler is None:
+            raise RuntimeError("backend has not been initialized")
+        return self._scheduler.export_state()
+
+    def import_state(self, state: object) -> None:
+        """Restore native scheduler state after fresh processes are registered."""
+        if not self._initialized or self._scheduler is None or self._closed:
+            raise RuntimeError("backend must be initialized before state import")
+        self._scheduler.import_state(state)
+
+    @property
+    def failed(self) -> bool:
+        if self._scheduler is None:
+            raise RuntimeError("backend has not been initialized")
+        return self._scheduler.failed
+
+    @property
+    def completion_status(self) -> str:
+        if self._scheduler is None:
+            raise RuntimeError("backend has not been initialized")
+        return "active" if self._scheduler.process_names else "quiescent"
+
+    def close(self) -> None:
+        self._scheduler = None
+        self._initialized = True
+        self._closed = True
 
     @property
     def current_time(self) -> int:
@@ -77,10 +117,17 @@ def build_fixed_step_registration(
         factory=factory,
         description="Deterministic global fixed-step ABM scheduler",
         capabilities=frozenset(
-            {"fixed_step", "integer_time", "deterministic_stage_order"}
+            {
+                "fixed_step",
+                "integer_time",
+                "deterministic_stage_order",
+                "integer_model_time",
+                "exclusive_horizon",
+                "half_open_intervals",
+            }
         ),
-        supports_state_export=False,
-        supports_state_import=False,
+        supports_state_export=True,
+        supports_state_import=True,
     )
 
 

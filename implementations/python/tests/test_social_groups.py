@@ -6,6 +6,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from run_history import RunHistory, RunHistoryError, RunHistoryRecorder
 from social_groups import GroupRegistry
 
 
@@ -254,3 +255,91 @@ def test_membership_episode_ids_are_unique_and_logged():
     assert (party_first.party_membership_id, party_second.party_membership_id) == (1, 2)
     assert registry.events[-2].party_membership_id == party_first.party_membership_id
     assert registry.events[-1].party_membership_id == party_second.party_membership_id
+
+
+def test_group_registry_records_model_events_in_run_history():
+    history = RunHistory("group-history")
+    history.start_segment("fixed_step", 0)
+    registry = GroupRegistry()
+    registry.bind_history_recorder(RunHistoryRecorder(history))
+    registry.add_individual("i1", tick=0)
+    registry.create_group("g1", 1)
+    registry.join_group("i1", "g1", 2)
+    registry.leave_group("i1", "g1", 3)
+
+    events = [item.payload for item in history.records if item.kind == "model_event"]
+    assert [item["event_type"] for item in events] == [
+        "INDIVIDUAL_ADDED",
+        "GROUP_CREATED",
+        "MEMBER_JOINED",
+        "MEMBER_LEFT",
+    ]
+    assert events[0]["data"]["individual_id"] == "i1"
+    assert events[2]["data"]["individual_id"] == "i1"
+
+
+def test_group_registry_history_failure_prevents_partial_group_mutation():
+    history = RunHistory("group-history-failure")
+    history.start_segment("fixed_step", 2)
+    registry = GroupRegistry(RunHistoryRecorder(history))
+
+    with pytest.raises(RunHistoryError, match="non-decreasing"):
+        registry.create_group("g1", 1)
+
+    assert registry.groups == ()
+    assert registry.events == ()
+
+
+def test_bound_group_registry_follows_history_recorder_across_scheduler_segments():
+    history = RunHistory("group-history-switch")
+    history.start_segment("fixed_step", 0)
+    recorder = RunHistoryRecorder(history)
+    registry = GroupRegistry(recorder)
+    registry.create_group("g1", 1)
+
+    continued = RunHistory.from_json(history.to_json())
+    continued.end_segment("fixed_step", 1, "scheduler_switch")
+    continued.start_segment("mason_event", 1)
+    recorder.replace_history(continued)
+    registry.create_party("p1", 2, activity="foraging")
+
+    assert len([item for item in history.records if item.kind == "model_event"]) == 1
+    continued_events = [
+        item.payload for item in continued.records if item.kind == "model_event"
+    ]
+    assert [item["event_type"] for item in continued_events] == [
+        "GROUP_CREATED",
+        "PARTY_CREATED",
+    ]
+
+
+def test_recording_group_registry_requires_tick_for_individual_additions():
+    history = RunHistory("individual-history")
+    history.start_segment("fixed_step", 0)
+    registry = GroupRegistry(RunHistoryRecorder(history))
+
+    with pytest.raises(ValueError, match="tick is required"):
+        registry.add_individual("i1")
+
+    registry.add_individual("i1", tick=0)
+    events = [item for item in history.records if item.kind == "model_event"]
+    assert len(events) == 1
+    assert events[0].payload["event_type"] == "INDIVIDUAL_ADDED"
+    assert events[0].payload["data"]["individual_id"] == "i1"
+
+
+def test_group_registry_rejects_invalid_history_recorder():
+    with pytest.raises(TypeError, match="history_recorder"):
+        GroupRegistry(object())
+
+    registry = GroupRegistry()
+    with pytest.raises(TypeError, match="recorder"):
+        registry.bind_history_recorder(object())
+
+
+def test_individual_inventory_is_complete_and_stably_ordered():
+    registry = GroupRegistry()
+    assert registry.individuals == ()
+    registry.add_individual("i2")
+    registry.add_individual("i1")
+    assert registry.individuals == ("i1", "i2")

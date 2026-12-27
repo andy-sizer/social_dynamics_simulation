@@ -119,7 +119,7 @@ def test_callback_can_cancel_itself():
 
 @pytest.mark.parametrize("time", [True, float("inf"), float("nan"), "2"])
 def test_invalid_event_times_are_rejected(time):
-    with pytest.raises(ValueError, match="finite number"):
+    with pytest.raises(ValueError, match="non-negative integer tick"):
         EventScheduler().schedule_at(time, lambda handle, tick: None)
 
 

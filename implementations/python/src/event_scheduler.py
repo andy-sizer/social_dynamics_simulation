@@ -7,12 +7,11 @@ are ordered by integer priority (lower values first), then insertion sequence.
 from __future__ import annotations
 
 import heapq
-import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TypeAlias
 
-Time: TypeAlias = int | float
+Time: TypeAlias = int
 EventCallback: TypeAlias = Callable[["EventHandle", Time], None]
 
 
@@ -135,9 +134,29 @@ class EventScheduler:
         )
 
     def run_until(self, until_time: Time) -> int:
+        """Execute events at or before the horizon (legacy inclusive operation)."""
+        return self._run(until_time, inclusive=True)
+
+    def run_before(self, horizon: int, *, max_events: int | None = None) -> int:
+        """Execute events strictly before horizon; leave horizon events pending.
+
+        max_events is an optional fail-stop guard for bounded event-pump
+        execution. Exceeding it fails the scheduler rather than dropping work.
+        """
+        return self._run(horizon, inclusive=False, max_events=max_events)
+
+    def _run(
+        self,
+        until_time: Time,
+        *,
+        inclusive: bool,
+        max_events: int | None = None,
+    ) -> int:
         self._validate_time(until_time, "run horizon")
         if until_time < self._now:
             raise ValueError("run horizon cannot be earlier than current time")
+        if max_events is not None and (type(max_events) is not int or max_events < 1):
+            raise ValueError("max_events must be a positive integer or None")
         if self._running:
             raise RuntimeError("scheduler execution is not re-entrant")
         if self._failed:
@@ -145,11 +164,25 @@ class EventScheduler:
         self._running = True
         executed = 0
         try:
-            while self._queue and self._queue[0][0] <= until_time:
-                time, _, _, event_id, generation = heapq.heappop(self._queue)
+            while self._queue and (
+                self._queue[0][0] <= until_time
+                if inclusive
+                else self._queue[0][0] < until_time
+            ):
+                time, priority, sequence, event_id, generation = heapq.heappop(
+                    self._queue
+                )
                 event = self._events.get(event_id)
                 if event is None or event.generation != generation:
                     continue
+                if max_events is not None and executed >= max_events:
+                    heapq.heappush(
+                        self._queue, (time, priority, sequence, event_id, generation)
+                    )
+                    self._failed = True
+                    raise RuntimeError(
+                        "event dispatch limit exceeded before exclusive horizon"
+                    )
                 self._now = time
                 try:
                     event.callback(EventHandle(event_id, self._owner_token), time)
@@ -193,10 +226,8 @@ class EventScheduler:
 
     @staticmethod
     def _validate_time(value: Time, label: str) -> None:
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError(f"{label} must be a finite number")
-        if isinstance(value, float) and not math.isfinite(value):
-            raise ValueError(f"{label} must be a finite number")
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ValueError(f"{label} must be a non-negative integer tick")
 
     @staticmethod
     def _validate_priority(priority: int) -> None:
