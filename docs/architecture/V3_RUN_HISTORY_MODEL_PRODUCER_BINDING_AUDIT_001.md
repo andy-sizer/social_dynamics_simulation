@@ -3,8 +3,8 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-RUN-HISTORY-BINDING-AUDIT-001  
 **Date:** 27 December 2026  
-**Status:** Producer codec and switch/checkpoint continuity verified; canonical scientific provider blocked by V3 specification  
-**Branch:** `v3.0.3-run-history-producer-integration`  
+**Status:** Producer codec and switch/checkpoint continuity integrated on v3.0.3; canonical scientific provider blocked by V3 specification  
+**Branch:** `v3.0.3`  
 **Format:** Markdown (authoritative)
 
 ## 1. Purpose
@@ -216,3 +216,14 @@ On PR #78 head `c32539656434007c76cb8708a45c6fa1d4bd8dd2`:
 The fourth item—canonical scientific V3 model/provider assembly—remains blocked. `V3ModelConfig` still has no registered scientific parameter catalogue and rejects non-empty scientific parameters; `social_dynamics.py` remains the frozen V2.0.4 model. The five ledgers are evidence/data infrastructure, not a scientific model. Do not invent model state transitions or reuse V2.0.4 to fill this gap.
 
 PR #78 remains open and unmerged. No scheduler compatibility status, default, or ranking has changed.
+
+
+## 14. PR #78 merge confirmation — 27 December 2026
+
+The implementation described in section 13 was merged into `v3.0.3` by the repository owner through PR #78 at 2026-12-27T10:23:31Z. Merge commit: `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. The PR development branch `v3.0.3-run-history-producer-integration` was deleted (GitHub branch lookup returned 404).
+
+The codec, provider binding, all-five producer continuity across the two supported fixed-step/Mesa scheduler directions, and all-five producer checkpoint/restore continuation are now integrated in the repository baseline. Earlier statements in sections 1–12 describing these items as open/not demonstrated are historical findings from their respective audit stages; section 13 records their later verification and this section records their merge into the integration branch.
+
+Post-merge CI on the merge commit: Python Code Quality `52094414251`, V3 Python Prototype `52094414258`, V3 Registry Event Adapter `52094414279`, V3 Engine-Level Hybrid Prototype `52094414276`, and V3 Collective Action H0 `52094414290` passed. Python CI `52094414319` was still running at the time of this update.
+
+The canonical scientific V3 model/provider is still not implemented. It remains blocked pending an approved scientific specification for model state, transition mechanisms and parameters. No scheduler compatibility/default/ranking changes were made by PR #78.
