@@ -241,13 +241,10 @@ class PortableMasonEventScheduler(EventScheduler):
             "next_sequence",
             "events",
         }
-        if (
-            set(state) != required
-            or state["schema_version"] not in {
-                cls.STATE_SCHEMA_VERSION,
-                cls.LEGACY_STATE_SCHEMA_VERSION,
-            }
-        ):
+        if set(state) != required or state["schema_version"] not in {
+            cls.STATE_SCHEMA_VERSION,
+            cls.LEGACY_STATE_SCHEMA_VERSION,
+        }:
             raise ValueError("MASON scheduler state schema or fields are invalid")
 
         def integer(value: object, label: str, *, minimum: int = 0) -> int:
@@ -268,29 +265,43 @@ class PortableMasonEventScheduler(EventScheduler):
         max_id = 0
         max_sequence = -1
         for raw in raw_events:
-            if not isinstance(raw, Mapping) or set(raw) != {
-                "event_id",
-                "time",
-                "priority",
-                "sequence",
-                "generation",
-                "interval",
-                "callback",
-            } and set(raw) != {
-                "event_id",
-                "time",
-                "priority",
-                "sequence",
-                "generation",
-                "interval",
-                "callback",
-                "event_ref_protocol_version",
-            } and not (
-                state["schema_version"] == cls.STATE_SCHEMA_VERSION
-                and set(raw) == {
-                    "event_id", "time", "priority", "sequence", "generation",
-                    "interval", "callback", "event_ref_protocol_version"
+            if (
+                not isinstance(raw, Mapping)
+                or set(raw)
+                != {
+                    "event_id",
+                    "time",
+                    "priority",
+                    "sequence",
+                    "generation",
+                    "interval",
+                    "callback",
                 }
+                and set(raw)
+                != {
+                    "event_id",
+                    "time",
+                    "priority",
+                    "sequence",
+                    "generation",
+                    "interval",
+                    "callback",
+                    "event_ref_protocol_version",
+                }
+                and not (
+                    state["schema_version"] == cls.STATE_SCHEMA_VERSION
+                    and set(raw)
+                    == {
+                        "event_id",
+                        "time",
+                        "priority",
+                        "sequence",
+                        "generation",
+                        "interval",
+                        "callback",
+                        "event_ref_protocol_version",
+                    }
+                )
             ):
                 raise ValueError("event record fields are invalid")
             event_id = integer(raw["event_id"], "event_id", minimum=1)
