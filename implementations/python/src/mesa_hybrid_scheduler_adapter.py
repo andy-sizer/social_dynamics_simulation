@@ -55,8 +55,9 @@ class MesaHybridSchedulerBackend:
             raise RuntimeError("backend is closed")
         if self._scheduler is not None:
             raise RuntimeError("backend is already initialized")
-        if run_context.run_id is not None:
-            self._run_id = run_context.run_id
+        run_id = getattr(run_context, "run_id", None)
+        if run_id is not None:
+            self._run_id = run_id
         registry = None
         if self.callback_registry_factory is None:
             scheduler: HybridABM = HybridABM(step_size=self.step_size)
