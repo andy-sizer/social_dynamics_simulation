@@ -11,7 +11,10 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from callback_registry import CallbackBinding, CallbackRegistry
-from portable_scheduler_contracts import PortableEventRef
+from portable_scheduler_contracts import (
+    PORTABLE_EVENT_REF_SCHEMA_VERSION,
+    PortableEventRef,
+)
 from event_scheduler import EventHandle, EventScheduler, _Event
 
 
@@ -28,6 +31,7 @@ class PortableMasonEventScheduler(EventScheduler):
         self._portable_bindings: dict[int, CallbackBinding] = {}
 
         self._run_id: str | None = None
+        self._portable_ref_event_ids: set[int] = set()
 
     def bind_run_identity(self, run_id: str) -> None:
         """Bind portable references to the stable logical run identity."""
@@ -64,6 +68,7 @@ class PortableMasonEventScheduler(EventScheduler):
         handle = super().schedule_at(time, invoke, priority=priority)
         event_ref = PortableEventRef(run_id, handle.event_id)
         self._portable_bindings[handle.event_id] = binding
+        self._portable_ref_event_ids.add(handle.event_id)
         return event_ref
 
     def schedule_portable_every(
@@ -190,6 +195,11 @@ class PortableMasonEventScheduler(EventScheduler):
                     "generation": event.generation,
                     "interval": event.interval,
                     "callback": binding.to_record(),
+                    "event_ref_protocol_version": (
+                        PORTABLE_EVENT_REF_SCHEMA_VERSION
+                        if event_id in self._portable_ref_event_ids
+                        else None
+                    ),
                 }
             )
         return {
@@ -202,7 +212,11 @@ class PortableMasonEventScheduler(EventScheduler):
 
     @classmethod
     def from_state(
-        cls, state: Mapping[str, object], callback_registry: CallbackRegistry
+        cls,
+        state: Mapping[str, object],
+        callback_registry: CallbackRegistry,
+        *,
+        run_id: str | None = None,
     ) -> PortableMasonEventScheduler:
         """Validate and reconstruct a fresh scheduler without partial mutation."""
         if not isinstance(state, Mapping):
@@ -246,6 +260,15 @@ class PortableMasonEventScheduler(EventScheduler):
                 "generation",
                 "interval",
                 "callback",
+            } and set(raw) != {
+                "event_id",
+                "time",
+                "priority",
+                "sequence",
+                "generation",
+                "interval",
+                "callback",
+                "event_ref_protocol_version",
             }:
                 raise ValueError("event record fields are invalid")
             event_id = integer(raw["event_id"], "event_id", minimum=1)
@@ -267,11 +290,22 @@ class PortableMasonEventScheduler(EventScheduler):
                 raise ValueError("callback binding must be a mapping")
             binding = callback_registry.restore_binding(binding_record)
             callback = callback_registry.resolve(binding)
+            ref_protocol = raw.get("event_ref_protocol_version")
+            if ref_protocol is not None:
+                if ref_protocol != PORTABLE_EVENT_REF_SCHEMA_VERSION or not run_id:
+                    raise ValueError("portable event reference requires matching run identity")
+                event_ref = PortableEventRef(run_id, event_id)
+                portable_callback = callback
+
+                def callback(_handle, event_time, fn=portable_callback, ref=event_ref):
+                    fn(ref, event_time)
+
             staged.append(
                 (
                     event_id,
                     _Event(time, priority, sequence, generation, callback, interval),
                     binding,
+                    ref_protocol is not None,
                 )
             )
             seen_ids.add(event_id)
@@ -286,9 +320,13 @@ class PortableMasonEventScheduler(EventScheduler):
         scheduler._now = now
         scheduler._next_event_id = next_event_id
         scheduler._next_sequence = next_sequence
-        for event_id, event, binding in staged:
+        if run_id is not None:
+            scheduler.bind_run_identity(run_id)
+        for event_id, event, binding, has_portable_ref in staged:
             scheduler._events[event_id] = event
             scheduler._portable_bindings[event_id] = binding
+            if has_portable_ref:
+                scheduler._portable_ref_event_ids.add(event_id)
             heapq.heappush(
                 scheduler._queue,
                 (
