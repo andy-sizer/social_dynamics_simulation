@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.9  
+**Version:** 6.0  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1344,3 +1344,8 @@ All changes remain proposed scientific scope/review material. No event rate, mag
 The owner endorsed the overall analytical breakdown and structure of V3-SCI-SPEC-001 as a reasonable reflection of prior discussions, subject to amendment for paired gifting. This endorsement accepts the specification as a working scientific framework; it does not constitute blanket approval of all candidate mechanisms, parameter values, first-release scope or implementation. The specific decisions SCI-01–SCI-14 remain individually open unless separately confirmed.
 
 The owner identified paired gifting as a distinct transfer phenomenon omitted from the exchange section. V3-SCI-SPEC-001 is updated to version 0.6. Paired gifting is distinguished from unilateral gifting, generalized reciprocity, balanced reciprocity and negotiated trade. A possible pathway from paired gifting toward more formalised trading is recorded as a research hypothesis, not a universal sequence or assumed causal progression. Whether paired gifting enters the first implementation remains a specific SCI-07 / SCI-14 decision. No code or runtime behaviour is authorised by this endorsement.
+
+
+## 54. SCI-06 approved — 27 December 2026
+
+The owner approved SCI-06: maintain a clear distinction between model state, events, observations and derived measures, and require all five V3 model-history producer ledgers to bind to the active run-history recorder before model activity begins. This ratifies the existing producer-binding and run-history architecture as a requirement for the scientific model. It does not approve further scientific mechanisms, numerical parameters or first-release scope. SCI-01, SCI-02 and SCI-04 were also confirmed approved in the same decision discussion; SCI-03 and SCI-05 remain deferred.
