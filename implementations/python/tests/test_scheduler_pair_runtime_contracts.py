@@ -433,6 +433,8 @@ def test_restricted_profile_factory_registers_only_the_four_evidenced_candidates
         ("mesa_hybrid_abm", "fixed_step"),
         ("mason_event", "mesa_hybrid_abm"),
         ("mesa_hybrid_abm", "mason_event"),
+        ("mason_event", "engine_hybrid"),
+        ("engine_hybrid", "mason_event"),
     }
 
     runtime = SchedulerRuntime(SchedulerRegistry(), transfer_profiles=profiles)
@@ -499,7 +501,10 @@ def test_all_restricted_pairs_reject_target_side_effects_and_keep_source_live(
     )
 
     runtime.advance_run(created.run_id, 6)
-    if {source_id, target_id} == {"mason_event", "mesa_hybrid_abm"}:
+    if {source_id, target_id} in (
+        {"mason_event", "mesa_hybrid_abm"},
+        {"mason_event", "engine_hybrid"},
+    ):
         assert record.context.simulation_state["value"] == 2
         assert record.context.simulation_state["trace"] == [
             [3, created.run_id, 1],
@@ -587,6 +592,8 @@ def test_opt_in_switching_factory_supports_only_the_four_restricted_pairs():
         ("mesa_hybrid_abm", "fixed_step"),
         ("mason_event", "mesa_hybrid_abm"),
         ("mesa_hybrid_abm", "mason_event"),
+        ("mason_event", "engine_hybrid"),
+        ("engine_hybrid", "mason_event"),
     }
 
     default_runtime = SchedulerRuntime(SchedulerRegistry())
