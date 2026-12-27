@@ -14,6 +14,7 @@ from typing import Any
 
 from portable_hybrid_abm import PortableHybridABM
 from portable_mason_scheduler import PortableMasonEventScheduler
+from portable_scheduler_contracts import RECURRING_PROCESS_PROTOCOL_VERSION
 
 
 class SchedulerPairTranslationError(ValueError):
@@ -114,6 +115,7 @@ def fixed_step_to_mesa_hybrid(source_state: Mapping[str, object]) -> dict[str, o
             "stage",
             "registration_order",
             "state_schema_version",
+            "process_protocol_version",
             "state",
         }:
             raise SchedulerPairTranslationError("fixed-step process fields invalid")
@@ -128,12 +130,17 @@ def fixed_step_to_mesa_hybrid(source_state: Mapping[str, object]) -> dict[str, o
         order = _integer(order, "process registration_order")
         if not isinstance(schema, str) or not schema.strip():
             raise SchedulerPairTranslationError("process state schema is invalid")
+        if process["process_protocol_version"] != RECURRING_PROCESS_PROTOCOL_VERSION:
+            raise SchedulerPairTranslationError(
+                "process does not implement the scheduler-neutral recurring protocol"
+            )
         by_registration.append(
             {
                 "name": name,
                 "stage": stage,
                 "registration_order": order,
                 "state_schema_version": schema,
+                "process_protocol_version": process["process_protocol_version"],
                 "state": _json_mapping(process["state"], "process state"),
             }
         )
@@ -245,6 +252,7 @@ def mesa_hybrid_to_fixed_step(source_state: Mapping[str, object]) -> dict[str, o
             "registration_order",
             "step_index",
             "state_schema_version",
+            "process_protocol_version",
             "state",
             "next_activation",
         }:
@@ -264,6 +272,8 @@ def mesa_hybrid_to_fixed_step(source_state: Mapping[str, object]) -> dict[str, o
             or step_index != tick
             or not isinstance(schema, str)
             or not schema.strip()
+            or process["process_protocol_version"]
+            != RECURRING_PROCESS_PROTOCOL_VERSION
         ):
             raise SchedulerPairTranslationError("Mesa process identity/state invalid")
         activation = _mapping(process["next_activation"], "Mesa next_activation")
@@ -285,6 +295,7 @@ def mesa_hybrid_to_fixed_step(source_state: Mapping[str, object]) -> dict[str, o
                 "stage": stage,
                 "registration_order": order,
                 "state_schema_version": schema,
+                "process_protocol_version": process["process_protocol_version"],
                 "state": _json_mapping(process["state"], "process state"),
                 "_sequence": sequence,
             }
