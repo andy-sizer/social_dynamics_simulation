@@ -233,7 +233,7 @@ def test_relationship_history_failure_prevents_partial_episode_mutation():
     assert ledger.events == ()
 
 
-def test_history_recorder_binding_validation_and_detach:
+def test_history_recorder_binding_validation_and_detach():
     with pytest.raises(TypeError, match="history_recorder"):
         RelationshipEpisodeLedger(object())
 
