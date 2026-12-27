@@ -62,7 +62,7 @@ Group identity and group membership require separate treatment. A group may pers
 - external relationships and interaction opportunities;
 - group formation, fission, merger, reconstitution and dissolution events.
 
-The identity rule itself remains a scientific decision. It should not be inferred from a shared location, common ancestry, a fixed membership threshold or a software identifier alone.
+The identity rule itself remains a scientific decision. It should not be inferred from a shared location, common ancestry, a fixed membership threshold or a software identifier alone. Earlier project research direction also proposes testing whether initial groups are predominantly kin-based, with a smaller proportion containing non-relatives. This is a candidate experimental hypothesis, not a universal starting assumption. Two distinct factors are needed: (a) the prevalence of mixed groups among all seeded groups, and (b) the non-relative share within each mixed group. These dimensions must not be collapsed into one parameter. Initial composition should be allowed to change through later approved membership processes.
 
 ## 4. Main interacting process families
 
@@ -82,7 +82,7 @@ The model should allow kinship, friendship/affiliation, cooperation, exchange, c
 
 ### 4.3 Group formation and reorganisation
 
-Candidate processes include affiliation, incorporation, departure, fission, merger, aggregation, dispersal, migration and dissolution. These need explicit eligibility, decision or interaction rules, costs, triggers and observable outcomes. Group size alone should not determine cohesion or stability.
+Candidate processes include affiliation, incorporation, departure, fission, merger, aggregation, dispersal, migration and dissolution. These need explicit eligibility, decision or interaction rules, costs, triggers and observable outcomes. Group size alone should not determine cohesion or stability. A minimal initial model could compare kin-dominated groups with a controlled minority of mixed groups, varying both the prevalence of mixed groups and the non-kin share within mixed groups independently. Subsequent experiments could then test how affiliation, partnership, adoption/social parenthood, cooperation, refuge, migration, joining, departure and fission change composition. These are separate hypotheses; none is authorised for implementation by this review.
 
 ### 4.4 Ecology, resources and mobility
 
