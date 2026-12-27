@@ -290,3 +290,58 @@ def test_mason_to_mesa_rejects_nonportable_callback_payload_keys():
 
     with pytest.raises(ValueError, match="non-string object key"):
         mason_event_to_mesa_event_only(state)
+
+
+def test_portable_event_reference_survives_scheduler_replacement_and_reschedule():
+    source_trace = []
+    source = PortableMasonEventScheduler(make_registry(source_trace))
+    source.bind_run_identity("portable-ref-run")
+    reference = source.schedule_portable_at(
+        9, "record", {"label": "survives"}, priority=2
+    )
+    source.run_before(2)
+
+    target_trace = []
+    target = PortableHybridABM(
+        step_size=1, callback_registry=make_registry(target_trace)
+    )
+    target.bind_run_identity("portable-ref-run")
+    target.import_state(mason_event_to_mesa_event_only(source.export_state()))
+
+    target.reschedule_portable(reference, 4, priority=-1)
+    target.run_before(5)
+
+    assert source_trace + target_trace == [(4, "survives")]
+    assert target_trace == [(4, "survives")]
+
+
+def test_portable_event_reference_rejects_a_different_logical_run():
+    source = PortableMasonEventScheduler(make_registry([]))
+    source.bind_run_identity("source-run")
+    reference = source.schedule_portable_at(5, "record", {"label": "event"})
+
+    with pytest.raises(ValueError, match="another run"):
+        source.cancel_portable(
+            type(reference)("different-run", reference.event_id)
+        )
+
+
+def test_portable_mason_recurring_callback_receives_stable_reference():
+    observed = []
+    registry = CallbackRegistry()
+    registry.register(
+        "recurring",
+        "recurring-v1",
+        lambda _payload: lambda reference, time: observed.append((reference, time)),
+    )
+    scheduler = PortableMasonEventScheduler(registry)
+    scheduler.bind_run_identity("recurring-run")
+    reference = scheduler.schedule_portable_every(
+        2, "recurring", start_time=1
+    )
+
+    scheduler.run_before(6)
+    assert observed == [(reference, 1), (reference, 3), (reference, 5)]
+    assert scheduler.cancel_portable(reference) is True
+    scheduler.run_before(9)
+    assert observed == [(reference, 1), (reference, 3), (reference, 5)]
