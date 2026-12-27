@@ -248,3 +248,16 @@ The opt-in factory returns four directed profiles only: fixed-step↔Mesa recurr
 Runtime tests exercise uninterrupted-versus-switched execution for all four directions and verify model state, RNG snapshot, run identity and continuous history. Failure injection covers target initialization, target import, target model mutation, target RNG consumption and target history mutation in all four directed candidates; in each case the source run remains active and can continue. The production profile factory is tested to expose exactly those four restricted pairs and no others.
 
 Python CI run 52034045805 passed 1,062 tests, source/test compilation and 100.00% line/branch coverage. EngineHybrid-specific CI 52034497498 passed 40 focused tests, lint and compilation. The EngineHybrid test was then extended to cover v1 legacy restoration; the latest full CI and EngineHybrid/Code Quality reruns for that final test addition are pending. No EngineHybrid cross-scheduler pair is enabled.
+
+ 
+## Final verification — D13/D14 and restricted pair status (27 December 2026)
+
+Final verification on code commit e8e48cf0538e2a84c3403cd28a4955ad4d000ec4:
+
+- Python CI 52034651628: 1,063 tests passed; source/test compilation passed; line and branch coverage both 100.00%.
+- Python Code Quality 52034651683: Ruff lint and formatting passed.
+- EngineHybrid focused CI 52034651656: 40 tests passed; lint, formatting and compilation passed.
+
+The opt-in matrix factory supports exactly four directed profiles: fixed-step→Mesa and Mesa→fixed-step under D14, plus MASON→Mesa and Mesa→MASON under D13. All four pass actual runtime uninterrupted-versus-switched tests, model/RNG/history preservation, and failure injection for target initialization, target import, model mutation, RNG consumption and history mutation. The source remains usable and can continue after each rejected switch.
+
+The other 16 directed pairs remain NOT_ASSESSED. The default SchedulerRuntime compatibility matrix remains entirely NOT_ASSESSED; the four supported entries are enabled only when an application explicitly opts into build_restricted_scheduler_switching(). EngineHybrid now supports D13 portable event references for its own one-off event callbacks, but no EngineHybrid cross-scheduler pair has been assessed or enabled. SimPy logical-process state continues to use stable event and waiter IDs in its portable state format.
