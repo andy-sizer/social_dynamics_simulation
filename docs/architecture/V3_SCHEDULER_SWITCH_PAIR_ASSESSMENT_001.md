@@ -274,3 +274,9 @@ PR #73 commit 673f6005e33f94e38b3f14910a5ee04f647a523c has fresh Python CI, Code
 ### Review handoff
 
 The implementation and verification are submitted for owner review in PR #73 (base v3.0.3): https://github.com/andy-sizer/social_dynamics_simulation/pull/73. All required PR checks passed. Python CI 52036177243 passed 1,069 tests with compilation and 100.00% line/branch coverage; Code Quality 52036177150 and EngineHybrid focused CI 52036177163 passed. PR is open and mergeable; no merge has been performed.
+
+### Current verification and review status — 27 December 2026
+
+The current development-branch head is `4971f020cb7e85a200efec1f19e02c545fe1f5d8`. Pull request #73 is open against `v3.0.3`, reports mergeable, and remains unmerged pending owner review. All 14 pull-request workflow runs associated with this head completed successfully. Python CI run `52036822868` passed 1,069 tests, source/test compilation, 100.00% line coverage and 100.00% branch coverage; Python Code Quality run `52036823017` passed Ruff lint and formatting. The focused fixed-step, MASON, Mesa, EngineHybrid, registry-event, group, relationship, interaction, observation, affiliation, RNG and H0 workflows also completed successfully.
+
+This confirmation supersedes earlier entries in this document that describe checks as queued, in progress, or pending. The default runtime compatibility matrix remains entirely `NOT_ASSESSED`; the four restricted directed profiles are available only through explicit application opt-in, and the other 16 directed pairs remain `NOT_ASSESSED`. No merge or change to scheduler defaults has occurred.
