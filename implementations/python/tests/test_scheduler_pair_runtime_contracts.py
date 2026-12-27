@@ -559,7 +559,6 @@ def test_all_restricted_pairs_rollback_target_import_failures(source_id, target_
         assert record.context.simulation_state["value"] == 6
 
 
-
 def test_opt_in_switching_factory_supports_only_the_four_restricted_pairs():
     _profiles, matrix = build_restricted_scheduler_switching()
     assert {
