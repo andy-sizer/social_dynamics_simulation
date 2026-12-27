@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 3.2  
+**Version:** 3.3  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1015,15 +1015,15 @@ Python CI `52010303565`: **1,027 tests passed**, compilation passed, 100.00% lin
 
 | ID | Date | Decision | Status | Rationale and consequences | Source / provenance |
 |---|---|---|---|---|---|
-| SW-D13 | 27 Dec 2026 | Adopt a scheduler-neutral, data-only `PortableEventRef` containing logical run ID, stable event ID and a reference schema version. Portable callbacks receive this reference, not native adapter handles. Scheduler adapters resolve it for cancellation/rescheduling in the active segment. | CONFIRMED; implemented; four restricted directed pairs pass runtime tests; final EngineHybrid legacy-restore rerun pending | Native handles carry adapter ownership and cannot be transferred safely. Portable references preserve identity across a directed transfer while keeping native handles private to adapters. Legacy APIs may remain for non-switchable paths but do not establish pair compatibility. | Explicit owner approval, 27 Dec 2026, in response to V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md. |
-| SW-D14 | 27 Dec 2026 | Adopt one shared scheduler-neutral recurring-process/context protocol for fixed-step and Mesa, with canonical integer tick, step index, stable process identity, versioned JSON process state and no adapter-private scheduler dependency. | CONFIRMED; implementation and verification in progress | Prevents process semantics from depending on concrete scheduler context types. Both adapters use SchedulerNeutralProcessContext; cross-scheduler translation requires the explicit protocol version marker. | Explicit owner approval, 27 Dec 2026, in response to V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md. |
+| SW-D13 | 27 Dec 2026 | Adopt a scheduler-neutral, data-only `PortableEventRef` containing logical run ID, stable event ID and a reference schema version. Portable callbacks receive this reference, not native adapter handles. Scheduler adapters resolve it for cancellation/rescheduling in the active segment. | CONFIRMED; implemented; six restricted directed profiles pass runtime tests | Native handles carry adapter ownership and cannot be transferred safely. Portable references preserve identity across a directed transfer while keeping native handles private to adapters. Legacy APIs may remain for non-switchable paths but do not establish pair compatibility. | Explicit owner approval, 27 Dec 2026, in response to V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md. |
+| SW-D14 | 27 Dec 2026 | Adopt one shared scheduler-neutral recurring-process/context protocol for fixed-step and Mesa, with canonical integer tick, step index, stable process identity, versioned JSON process state and no adapter-private scheduler dependency. | CONFIRMED; implemented and verified | Prevents process semantics from depending on concrete scheduler context types. Both adapters use SchedulerNeutralProcessContext; cross-scheduler translation requires the explicit protocol version marker. | Explicit owner approval, 27 Dec 2026, in response to V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md. |
 
-Implementation includes portable event APIs in MASON, Mesa and EngineHybrid; SimPy logical-process state already uses stable event and waiter IDs. Fixed-step and Mesa share the versioned recurring-process/context protocol. The explicit opt-in factory build_restricted_scheduler_switching() marks exactly four directed profiles SUPPORTED: fixed-step↔Mesa recurring-process and MASON↔Mesa event-only. The other 16 remain NOT_ASSESSED, and the default runtime matrix remains fully NOT_ASSESSED. Runtime tests cover successful transfers and target initialization/import/model/RNG/history failure rollback. Python CI 52034045805 passed 1,062 tests, compilation and 100% line/branch coverage; Code Quality 52034497509 passed; EngineHybrid focused CI 52034497498 passed 40 tests, lint and compilation. An additional EngineHybrid v1 legacy-restore test is awaiting final CI reruns.
+Implementation includes portable event APIs in MASON, Mesa and EngineHybrid; SimPy logical-process state already uses stable event and waiter IDs. Fixed-step and Mesa share the versioned recurring-process/context protocol. The explicit opt-in factory build_restricted_scheduler_switching() marks exactly six directed profiles SUPPORTED: fixed-step↔Mesa recurring-process, MASON↔Mesa event-only, and MASON↔EngineHybrid event-only. The other 14 remain NOT_ASSESSED, and the default runtime matrix remains fully NOT_ASSESSED. Runtime tests cover successful transfers and target initialization/import/model/RNG/history failure rollback. Python CI 52034045805 passed 1,062 tests, compilation and 100% line/branch coverage; Code Quality 52034497509 passed; EngineHybrid focused CI 52034497498 passed 40 tests, lint and compilation. An additional EngineHybrid v1 legacy-restore test is awaiting final CI reruns.
 
  
 ### Final verification and implementation status — SW-D13 / SW-D14
 
-Implementation is complete within the approved scope. D13 portable event references cover MASON, Mesa and EngineHybrid; SimPy logical-process state already persists event IDs and waiter IDs as portable data. D14 provides the shared fixed-step/Mesa process context and protocol. Four directed restricted pairs are supported through the explicit opt-in factory; the other 16 remain NOT_ASSESSED. Default SchedulerRuntime compatibility remains fully NOT_ASSESSED.
+Implementation is complete within the approved scope. D13 portable event references cover MASON, Mesa and EngineHybrid; SimPy logical-process state already persists event IDs and waiter IDs as portable data. D14 provides the shared fixed-step/Mesa process context and protocol. Six directed restricted pairs are supported through the explicit opt-in factory; the other 14 remain NOT_ASSESSED. Default SchedulerRuntime compatibility remains fully NOT_ASSESSED.
 
 Final CI: Python CI 52034651628 passed 1,063 tests, compilation, 100.00% line/branch coverage; Python Code Quality 52034651683 passed; EngineHybrid focused CI 52034651656 passed 40 tests, lint, formatting and compilation.
 
@@ -1056,3 +1056,27 @@ PR #73 was merged into `v3.0.3` at 2026-12-27 03:06:33 UTC. Merge commit: `308a9
 All 14 workflows triggered for the merge commit completed successfully. Python CI run `52048408875` passed 1,069 tests, source/test compilation and 100.00% line and branch coverage. Python Code Quality run `52048409082` passed. V3 Collective Action H0 CI run `52048408872` passed; the other focused V3 workflows (fixed-step, MASON, Mesa, EngineHybrid, registry event, relationship, interaction, observation and affiliation) also passed.
 
 The merged implementation supports exactly four restricted directed scheduler-transfer profiles through explicit opt-in: fixed-step→Mesa, Mesa→fixed-step, MASON→Mesa and Mesa→MASON. The other 16 directed pairs remain `NOT_ASSESSED`. The default SchedulerRuntime compatibility matrix remains entirely `NOT_ASSESSED`; no scheduler default or ranking changed. These restrictions remain in force after merge.
+
+
+## 21. Restricted EngineHybrid–MASON event-only transfer implementation — 27 December 2026
+
+The existing confirmed D13 portable-event contract supports a narrowly bounded EngineHybrid↔MASON event-only profile. The profile is restricted to one-off registered callbacks using PortableEventRef, JSON callback bindings and preserved event ordering/counters. EngineHybrid time-advance processes and MASON recurring events are excluded. The implementation does not establish general compatibility and does not change scheduler defaults. The opt-in compatibility matrix now contains six directed profiles; the default runtime matrix remains entirely NOT_ASSESSED, and the remaining 14 directed pairs remain NOT_ASSESSED.
+
+Semantic and runtime tests are added for exact switched-trace equivalence, cancellation/rescheduling, event ordering, portable callback requirements, rollback, RNG preservation and continuous run history. CI verification is pending at the time of this entry. This is an implementation record under previously approved D13, not a new owner decision.
+
+
+### Final verification — EngineHybrid↔MASON event-only profile and remaining-pair assessment (27 December 2026)
+
+The EngineHybrid↔MASON D13 event-only profile is implemented in both directions. It preserves one-off portable callback events, run-scoped event references, callback bindings, event identity, time/priority/insertion ordering, generation and queue counters. It rejects MASON recurring events, EngineHybrid time-advance processes and non-portable callbacks. The opt-in matrix now supports six directed pairs; 14 remain NOT_ASSESSED; the default SchedulerRuntime matrix remains entirely NOT_ASSESSED.
+
+Python CI run `52049494838` passed on code/test head `91d3c2420142cbb9162a0f82271c7b0fab76d074`: **1,083 tests passed**, source/test compilation passed, and the workflow's selected line/branch coverage gate reported 100.00%/100.00%. Python Code Quality run `52049494841` passed Ruff lint and formatting. An earlier first attempt exposed one test-fixture safe-point setup error; that was corrected and the final run passed. The 14 remaining directed pairs are individually assessed in the pair-assessment register. No additional pair was enabled.
+
+
+### Owner review handoff — PR #74 (27 December 2026)
+
+The EngineHybrid↔MASON event-only implementation and 14-pair assessment are submitted in [PR #74](https://github.com/andy-sizer/social_dynamics_simulation/pull/74) against `v3.0.3`. The PR is open, mergeable, and unmerged. All three PR workflows passed on head `baea297fef86f866d3105681edf2bb71359eea12`: Python CI run `52049862536` passed **1,083 tests**, compilation and the selected 100.00% line/branch coverage gate; Python Code Quality run `52049862460` passed Ruff lint and formatting; V3 Collective Action H0 CI run `52049862515` passed. Owner review/approval and merge remain outstanding.
+
+
+### Final PR-head verification — PR #74 (27 December 2026)
+
+PR #74 head `c75fd74cc7dd4411e31fda40cfa590d63aa5ccd8` passed all three workflows: Python CI `52050089736` (1,083 tests, compilation, selected 100.00% line/branch coverage gate), Python Code Quality `52050089757` (Ruff lint and formatting), and V3 Collective Action H0 CI `52050089754`. PR #74 remains open, mergeable and unmerged. Owner review/approval remains outstanding.

@@ -1,12 +1,12 @@
 # V3 Scheduler Switch Pair Assessment Register 001
 
-**Status:** Four restricted directed pairs supported by explicit opt-in profiles; default runtime matrix remains NOT_ASSESSED  
+**Status:** Six restricted directed pairs supported by explicit opt-in profiles; default runtime matrix remains NOT_ASSESSED  
 **Date:** 27 December 2026  
-**Branch:** `v3.0.3-live-scheduler-switch-implementation`
+**Branch:** `v3.0.3-engine-mason-event-only-switch`
 
 ## Purpose and decision rule
 
-This register enumerates the 20 directed, non-self scheduler pairs. It is an assessment worklist, not a ranking. The default runtime matrix remains NOT_ASSESSED for all 20 pairs. The explicit opt-in factory build_restricted_scheduler_switching() marks exactly four directed pairs SUPPORTED under narrow feature profiles; the other 16 remain NOT_ASSESSED. This is not a ranking and does not change any scheduler default.
+This register enumerates the 20 directed, non-self scheduler pairs. It is an assessment worklist, not a ranking. The default runtime matrix remains NOT_ASSESSED for all 20 pairs. The explicit opt-in factory build_restricted_scheduler_switching() marks exactly six directed pairs SUPPORTED under narrow feature profiles; the other 14 remain NOT_ASSESSED. This is not a ranking and does not change any scheduler default.
 
 A pair may be marked `SUPPORTED` only after:
 1. a versioned directed transfer profile translates the source adapter state into the target adapter state;
@@ -40,7 +40,7 @@ The schemas are deliberately scheduler-specific. Same-scheduler checkpoint impor
 | `mason_event` → `fixed_step` | NOT_ASSESSED | Convert pending time/priority/sequence/callback records into process state and tick activations; event callbacks may not have a step-process equivalent. |
 | `mason_event` → `simpy_process` | NOT_ASSESSED | Convert callback event lifecycle into logical-process resumptions and event waiters while preserving cancellation and same-time ordering. |
 | `mason_event` → `mesa_hybrid_abm` | SUPPORTED — opt-in D13 event-only profile | One-off events only; portable event references required; recurring MASON events and Mesa recurring processes are rejected. |
-| `mason_event` → `engine_hybrid` | NOT_ASSESSED | Reconcile discrete event time/priority with integration boundaries and time-advance process state. |
+| `mason_event` → `engine_hybrid` | SUPPORTED — opt-in D13 event-only profile | One-off events only; portable references, callback bindings, event IDs, insertion sequence, priority and generation transfer; EngineHybrid must have no time-advance processes. |
 | `simpy_process` → `fixed_step` | NOT_ASSESSED | Logical-process suspension, waiter ordering and resume payloads have no general fixed-step process representation. |
 | `simpy_process` → `mason_event` | NOT_ASSESSED | Translate process continuation and event waits into callback/event records without losing process identity or wake-up causality. |
 | `simpy_process` → `mesa_hybrid_abm` | NOT_ASSESSED | Map logical-process suspension/resumption into staged hybrid activations and irregular events. |
@@ -50,7 +50,7 @@ The schemas are deliberately scheduler-specific. Same-scheduler checkpoint impor
 | `mesa_hybrid_abm` → `simpy_process` | NOT_ASSESSED | Convert stage/step/next-activation state into logical-process suspension and event-wait state. |
 | `mesa_hybrid_abm` → `engine_hybrid` | NOT_ASSESSED | Both are hybrid, but step-size, integration boundary, process activation and event queue semantics need an exact mapping. |
 | `engine_hybrid` → `fixed_step` | NOT_ASSESSED | Continuous integration state and next integration boundary cannot be assumed equivalent to discrete fixed ticks. |
-| `engine_hybrid` → `mason_event` | NOT_ASSESSED | Event queue conversion alone omits time-advance process state and integration continuation. |
+| `engine_hybrid` → `mason_event` | SUPPORTED — opt-in D13 event-only profile | One-off events only; portable references and callback bindings transfer; EngineHybrid must have no time-advance processes. |
 | `engine_hybrid` → `simpy_process` | NOT_ASSESSED | Convert integration processes/boundaries into logical-process suspension and resume semantics. |
 | `engine_hybrid` → `mesa_hybrid_abm` | NOT_ASSESSED | Reconcile integration step/boundary with Mesa step size and process activation timing; no equivalence is assumed. |
 
@@ -58,7 +58,7 @@ The schemas are deliberately scheduler-specific. Same-scheduler checkpoint impor
 
 The runtime now provides:
 - an explicit SchedulerTransferProfile registry for directed JSON-only state translators;
-- build_restricted_scheduler_transfer_profiles() and build_restricted_scheduler_switching() for four evidence-backed restricted profiles and an opt-in matrix;
+- build_restricted_scheduler_transfer_profiles() and build_restricted_scheduler_switching() for six evidence-backed restricted profiles and an opt-in matrix;
 - optional compatibility-matrix injection into SchedulerRuntime; default runtimes remain fully NOT_ASSESSED;
 - evidence matching between a profile and a `SUPPORTED` matrix entry;
 - staged target construction with detached model state and RNG;
@@ -67,7 +67,7 @@ The runtime now provides:
 - source-preserving rollback on target preparation/validation failure; and
 - run-manifest v2 plus checkpoint v2 for provenance/history continuity.
 
-Generic fake-adapter tests validate transaction mechanics, and the restricted pair integration tests now exercise actual MASON/Mesa and fixed-step/Mesa backends. The four SUPPORTED statuses apply only when an application explicitly uses the opt-in profile/matrix factory; a default SchedulerRuntime still has no supported pair. The other 16 directed pairs remain NOT_ASSESSED.
+Generic fake-adapter tests validate transaction mechanics, and the restricted pair integration tests now exercise actual MASON/Mesa and fixed-step/Mesa backends. The six SUPPORTED statuses apply only when an application explicitly uses the opt-in profile/matrix factory; a default SchedulerRuntime still has no supported pair. The other 14 directed pairs remain NOT_ASSESSED.
 
 ## Next assessment work
 
@@ -288,3 +288,58 @@ PR #73 was merged into `v3.0.3` at 2026-12-27 03:06:33 UTC. Merge commit: `308a9
 All 14 workflows triggered for the merge commit completed successfully. Python CI run `52048408875` passed 1,069 tests, source/test compilation and 100.00% line and branch coverage. Python Code Quality run `52048409082` passed. V3 Collective Action H0 CI run `52048408872` passed; the other focused V3 workflows (fixed-step, MASON, Mesa, EngineHybrid, registry event, relationship, interaction, observation and affiliation) also passed.
 
 The merged implementation supports exactly four restricted directed scheduler-transfer profiles through explicit opt-in: fixed-step→Mesa, Mesa→fixed-step, MASON→Mesa and Mesa→MASON. The other 16 directed pairs remain `NOT_ASSESSED`. The default SchedulerRuntime compatibility matrix remains entirely `NOT_ASSESSED`; no scheduler default or ranking changed. These restrictions remain in force after merge.
+
+
+## EngineHybrid ↔ MASON event-only assessment and restricted profile — 27 December 2026
+
+A bounded bidirectional candidate was identified from the actual portable state contracts. Both adapters use the same logical event ordering tuple (time, priority, insertion sequence), stable event IDs, generation counters, callback-registry bindings and D13 PortableEventRef identity. Both runtime adapters advance to an exclusive horizon. The semantic equivalence is therefore testable for event-only runs without time-advance processes.
+
+The new translators preserve event identity, run-bound portable references, callback schema/payload, event time, priority, insertion sequence, generation, and next-ID/sequence counters. The MASON→EngineHybrid translator rejects recurring events. Both directions reject callbacks that do not use PortableEventRef. EngineHybrid→MASON rejects any time-advance process; the reverse target is likewise initialized with no processes. The EngineHybrid integration boundary is inert in this restricted profile because there are no time-advance processes.
+
+Executable semantic tests cover bidirectional uninterrupted-versus-switched trace equivalence, same-time priority ordering, cancellation, rescheduling, recurring-event rejection, non-portable callback rejection, and rejection of EngineHybrid time-advance processes. Runtime tests add run identity, RNG and continuous history preservation, and target-side-effect/import-failure rollback checks.
+
+**Scope boundary:** this is not general EngineHybrid/MASON compatibility. Any time-advance process, recurring MASON event, non-portable callback, or event state outside the validated one-off portable contract rejects the transfer. No default runtime compatibility entry is enabled; application opt-in is required.
+
+At the time of this update, Python CI and Python Code Quality are running for the development branch. Their results must be recorded only after completion.
+
+
+## Assessment of the remaining 14 directed pairs — 27 December 2026
+
+The following assessment is based on the current five adapter contracts and portable state implementations. `NOT_ASSESSED` means no production transfer profile is justified yet; it does not mean the pair is impossible or formally unsupported.
+
+| Directed pair | Semantic obstacle / required bounded contract | Current disposition |
+|---|---|---|
+| fixed_step → mason_event | Fixed-step processes are point activations ordered by stage and registration; MASON executes queued callbacks ordered by time/priority/sequence. A transfer would need a portable event-pump/process contract and explicit ordering between process activations and queued callbacks. | NOT_ASSESSED; event-pump contract not yet specified. |
+| fixed_step → simpy_process | A recurring step process has no general equivalent for a SimPy logical process suspended on a timeout/event. A translator must not invent suspension or waiter state. | NOT_ASSESSED; requires a shared process lifecycle and wait-state contract. |
+| fixed_step → engine_hybrid | Fixed-step executes one point activation per integer tick; EngineHybrid advances positive-duration intervals and splits them at event/integration boundaries. | NOT_ASSESSED; requires interval-composable dual-protocol processes and boundary/observation rules. |
+| mason_event → fixed_step | A MASON callback queue could be represented by a fixed-step event-pump process only under integer-time, event-only restrictions. The fixed-step adapter currently has no native event queue or callback registry contract. | NOT_ASSESSED; plausible restricted candidate, but requires event-pump contract and bidirectional trace tests. |
+| mason_event → simpy_process | Callback events must become logical-process resumptions while retaining callback identity, event cancellation/rescheduling, same-time ordering and wake-up causality. | NOT_ASSESSED; requires an event-to-logical-process lifecycle contract. |
+| simpy_process → fixed_step | Suspended logical processes and waiter queues do not map to always-recurring tick processes without defining timeout alignment, wake-up order and process completion semantics. | NOT_ASSESSED; requires a discrete-time logical-process adapter contract. |
+| simpy_process → mason_event | A logical process may wait on multiple events or another process; a callback queue alone does not represent the process state or waiter graph. Arbitrary Python generators remain non-portable; only explicit data-state LogicalProcess objects are eligible for any future profile. | NOT_ASSESSED; requires portable process/waiter state and event rebinding semantics. |
+| simpy_process → mesa_hybrid_abm | SimPy suspension/resumption must map to Mesa process activation, step index, stage and irregular-event state. A logical process is not automatically a recurring Mesa process. | NOT_ASSESSED; requires a shared process-state and activation protocol. |
+| simpy_process → engine_hybrid | Logical-process wakeups must map to callbacks while any EngineHybrid time-advance processes retain interval semantics; the current contracts do not define this combination. | NOT_ASSESSED; requires a logical-process/event bridge and interval interaction rules. |
+| mesa_hybrid_abm → simpy_process | Mesa recurring activations and irregular callbacks must become logical-process continuations and waiters. Current Mesa process records do not encode a SimPy suspension reason or waiter graph. | NOT_ASSESSED; requires explicit process lifecycle conversion. |
+| mesa_hybrid_abm → engine_hybrid | Mesa uses point activations; EngineHybrid advances intervals and invokes processes at event-induced splits. Executable probes demonstrate divergence at non-aligned horizons, event observations, integration boundaries and same-time process ordering. | NOT_ASSESSED; no public runtime restrictions currently make the two execution traces equivalent. |
+| engine_hybrid → fixed_step | Engine integration and event-split interval state cannot be reduced to a fixed tick/process stage without a model-level rule for interval composition and event visibility. | NOT_ASSESSED; requires a dual-protocol discrete/interval process contract. |
+| engine_hybrid → simpy_process | Time-advance process state and integration boundaries have no direct representation in SimPy logical-process suspension/waiter state. | NOT_ASSESSED; requires explicit interval-to-process semantics. |
+| engine_hybrid → mesa_hybrid_abm | Reverse direction of the Mesa/Engine mismatch: interval evolution and event-split callbacks cannot be represented as Mesa point activations without restrictions on event placement, activation phase, ordering and process semantics. | NOT_ASSESSED; no public runtime restrictions currently make the two execution traces equivalent. |
+
+### Work sequencing conclusion
+
+The EngineHybrid↔MASON event-only profile is the latest pair for which the existing contracts provide a clean bounded mapping: both sides already have portable one-off callback bindings, stable event references and the same time/priority/sequence queue order, while EngineHybrid's time-advance process list can be required to be empty.
+
+The next plausible candidate for investigation is MASON↔fixed-step under a process-free/event-only profile. It is not ready for implementation yet: a fixed-step event-pump process must be specified so that it preserves event IDs, callback references, event ordering, cancellation/rescheduling, exclusive-horizon behaviour and the rule for callbacks that schedule further events. The pair must remain NOT_ASSESSED until that contract and bidirectional exact-trace tests exist.
+
+SimPy-related pairs should be deferred as a group until a scheduler-neutral logical-process lifecycle contract defines portable suspension reasons, waiter identity, wake-up causality, completion and event rebinding. EngineHybrid pairs involving time-advance processes should be assessed only with explicit interval-composability and event-observability contracts. The existing Mesa↔Engine counterexamples are evidence against a generic translator, not proof that every restricted profile is impossible.
+
+No pair is marked UNSUPPORTED by this assessment. No scheduler default or ranking is changed.
+
+
+### PR #74 verification and owner-review handoff — 27 December 2026
+
+The implementation is submitted in PR #74 against `v3.0.3`. PR head `baea297fef86f866d3105681edf2bb71359eea12` passed Python CI (1,083 tests, compilation, selected 100.00% line/branch coverage), Python Code Quality (Ruff lint and formatting), and V3 Collective Action H0 CI. The PR is open, mergeable and unmerged; owner review/approval remains outstanding. No production pair enablement beyond the six documented opt-in profiles is proposed.
+
+
+### Final PR-head verification — 27 December 2026
+
+PR #74 head `c75fd74cc7dd4411e31fda40cfa590d63aa5ccd8` passed Python CI `52050089736` (1,083 tests, compilation, selected 100.00% line/branch coverage), Python Code Quality `52050089757`, and V3 Collective Action H0 CI `52050089754`. PR #74 is open, mergeable and unmerged. The compatibility matrix and all six restricted profiles remain as recorded above; no scheduler defaults or rankings have changed.
