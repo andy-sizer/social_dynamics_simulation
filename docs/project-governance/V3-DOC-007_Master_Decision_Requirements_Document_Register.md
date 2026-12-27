@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.65 (PR 78 open for V3 producer-binding contract; full model wiring pending)  
+**Version:** 0.66 (owner accepted binding contract; automatic V3 scheduler-provider binding implemented; switch/checkpoint proof pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1192,3 +1192,14 @@ PR #78, “Define V3 model-history producer binding contract”, is open against
 Branch-push checks passed: Python CI `52077464582` (1,117 tests, compilation, 100.00% line and branch coverage); Python Code Quality `52077464598`; H0 `52077685183` and `52077689866`. PR-event Python CI, Code Quality and H0 checks were queued at the time of handoff. The PR is unmerged and requires owner review.
 
 The PR establishes the provider-facing five-ledger binding contract and a runtime initialization/advancement test. Canonical full-model provider wiring and all-five continuity across actual scheduler switching and portable checkpoint/restore remain open. No Library upload was attempted.
+
+
+## 39. Owner acceptance and V3 scheduler-provider binding — 27 December 2026
+
+The owner accepted the V3 model-history producer binding contract. This is contract acceptance, not approval to merge PR #78.
+
+The model-specific registry integration is implemented in `build_v3_model_scheduler_registry()`. It requires `V3ModelProviderState`, binds the complete five-ledger bundle to the current run recorder before invoking the selected scheduler provider, and exposes the contained application-state payload to that provider. The same initialization path is used by all five scheduler adapters. Tests exercise each adapter, verify the provider receives the application state, verify all five ledgers bind to the same recorder, and verify all five producer streams appear in one run history.
+
+The generic `build_v3_scheduler_registry()` remains unchanged for generic/non-V3 use. This change does not add scientific model parameters or mechanisms and does not alter scheduler compatibility/defaults.
+
+Switch continuity and portable checkpoint/restore for the complete V3 producer bundle remain outstanding. A canonical scientific V3 model provider is not yet present. Latest code commit: `daa3bb4232cc27868e45b641c62f468e1c961254`. Final-head Python Code Quality, Python CI, Collective Action H0 and Engine-Hybrid prototype CI were pending/in progress when this entry was prepared; only completed results will be recorded as passed. PR #78 remains open and unmerged.
