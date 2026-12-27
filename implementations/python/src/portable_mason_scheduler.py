@@ -11,6 +11,7 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from callback_registry import CallbackBinding, CallbackRegistry
+from portable_scheduler_contracts import PortableEventRef
 from event_scheduler import EventHandle, EventScheduler, _Event
 
 
@@ -25,6 +26,63 @@ class PortableMasonEventScheduler(EventScheduler):
         super().__init__()
         self._callback_registry = callback_registry
         self._portable_bindings: dict[int, CallbackBinding] = {}
+
+        self._run_id: str | None = None
+
+    def bind_run_identity(self, run_id: str) -> None:
+        """Bind portable references to the stable logical run identity."""
+        if not isinstance(run_id, str) or not run_id.strip():
+            raise ValueError("run_id must be a non-empty string")
+        if self._run_id is not None and self._run_id != run_id:
+            raise RuntimeError("portable scheduler is already bound to another run")
+        self._run_id = run_id
+
+    def _require_run_id(self) -> str:
+        if self._run_id is None:
+            raise RuntimeError("portable event API requires a bound run identity")
+        return self._run_id
+
+    def schedule_portable_at(
+        self,
+        time: int,
+        callback_id: str,
+        payload: Mapping[str, Any] | None = None,
+        *,
+        priority: int = 0,
+    ) -> PortableEventRef:
+        """Schedule a registered callback that receives a portable event ref."""
+        run_id = self._require_run_id()
+        binding = self._callback_registry.bind(callback_id, payload)
+        callback = self._callback_registry.resolve(binding)
+        event_ref: PortableEventRef | None = None
+
+        def invoke(_native_handle: EventHandle, event_time: int) -> None:
+            if event_ref is None:
+                raise RuntimeError("portable event reference was not initialised")
+            callback(event_ref, event_time)
+
+        handle = super().schedule_at(time, invoke, priority=priority)
+        event_ref = PortableEventRef(run_id, handle.event_id)
+        self._portable_bindings[handle.event_id] = binding
+        return event_ref
+
+    def cancel_portable(self, event_ref: PortableEventRef) -> bool:
+        """Cancel a portable event reference resolved by the active segment."""
+        self._validate_portable_ref(event_ref)
+        return self.cancel(EventHandle(event_ref.event_id, self._owner_token))
+
+    def reschedule_portable(
+        self, event_ref: PortableEventRef, time: int, *, priority: int | None = None
+    ) -> None:
+        """Reschedule a portable event without exposing a native event handle."""
+        self._validate_portable_ref(event_ref)
+        self.reschedule(EventHandle(event_ref.event_id, self._owner_token), time, priority=priority)
+
+    def _validate_portable_ref(self, event_ref: PortableEventRef) -> None:
+        if not isinstance(event_ref, PortableEventRef):
+            raise TypeError("event_ref must be a PortableEventRef")
+        if event_ref.run_id != self._require_run_id():
+            raise ValueError("portable event reference belongs to another run")
 
     def schedule_at(
         self,
