@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.61 (PR 77 open; SW-D15 candidate implementation under owner review)  
+**Version:** 0.62 (PR 77 merged; SW-D15 candidate implementation integrated; pair status unchanged)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1156,3 +1156,14 @@ PR #77, “Implement SW-D15 MASON–fixed-step event-pump candidate”, is open 
 All PR-head workflows passed: Python CI `52068734022` (1,111 tests, compilation, 100.00% line/branch coverage); Python Code Quality `52068734046`; V3 Collective Action H0 CI `52068734032`; and V3 MASON-Style Event Scheduler Prototype CI `52068734028` (61 contract tests, lint/format and compilation). PR #77 is mergeable and awaits owner review. No merge has been performed.
 
 The two SW-D15 directions remain `NOT_ASSESSED` in production and are candidate-only; production factories still expose only the six previously reviewed pairs. The default runtime compatibility matrix remains entirely `NOT_ASSESSED`. No Library upload was attempted.
+
+
+## 35. PR #77 merge and branch cleanup — 27 December 2026
+
+PR #77, “Implement SW-D15 MASON–fixed-step event-pump candidate”, was merged into `v3.0.3`. Merge commit: `b98bbe1a1d6860bdaabf7edf26d00d997a48a815`; the merge commit has the expected parents: prior integration head `8ec342096a49340a8cca3100dc21b46b60147e62` and PR head `82aeff1c3ee525146da7c7e853fd7534637be5ef`. The owner deleted the development branch `v3.0.3-mason-fixed-step-event-pump`; GitHub confirms it no longer exists. The `v3.0.3` integration branch now points to the merge commit.
+
+Post-merge workflows on the merge commit: Python Code Quality `52069313296`, V3 MASON-Style Event Scheduler Prototype CI `52069313358`, and V3 Collective Action H0 CI `52069313479` passed. Python CI `52069313368` was still in progress when this record was prepared; its result is not yet confirmed.
+
+The implementation is now integrated, but the two SW-D15 directions (MASON → fixed-step and fixed-step → MASON) remain `NOT_ASSESSED` in the production compatibility matrix. The implementation PR explicitly retained candidate-only status and did not add either direction to the production transfer-profile or opt-in switching factories. The six previously reviewed directed pairs remain unchanged; the default runtime compatibility matrix remains entirely `NOT_ASSESSED`. No scheduler default or ranking changed.
+
+The run-history producer wiring gap and Stage 2 scheduler scaling benchmark implementation remain open workstreams. No Library upload was attempted.
