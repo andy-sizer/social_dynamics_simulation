@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 4.7  
+**Version:** 4.8  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1259,3 +1259,12 @@ The accepted V3 producer-binding contract is now extended by a verified, version
 **Still blocked:** canonical scientific V3 model/provider assembly. `V3ModelConfig` has no scientific parameter catalogue and `social_dynamics.py` remains frozen V2.0.4. An approved V3 scientific specification must define authoritative model state, transition mechanisms and parameters before this can be completed. No scientific semantics are inferred from the five evidence ledgers.
 
 PR #78 remains open and unmerged. The optional Mesa callback-registry factory enables portable process state when explicitly supplied; it does not change default scheduler selection or the compatibility matrix. No support status or ranking changes.
+
+
+## 39. PR #78 merge confirmation — 27 December 2026
+
+PR #78, “Integrate V3 model-history producers with scheduler providers”, was merged into `v3.0.3` at 2026-12-27T10:23:31Z. Merge commit: `a97f36efd2f3eae97409b5bbea3195c26bd787d5`; first parent `212b8ef93d9de98a317b2f9b3bf51ac186a4eae6`, second parent `1520e817cc3142acdc429b5f3739269c0ed0162c`. The development branch `v3.0.3-run-history-producer-integration` was deleted and the integration branch now points to the merge commit.
+
+The merged implementation includes the accepted five-producer binding contract and scheduler-provider integration, versioned data-only state codec, end-to-end all-five producer continuity across fixed-step ↔ Mesa transfers, and all-five producer continuity through portable checkpoint/restore. It preserves one logical run identity, append-only run history and RNG continuity. These engineering capabilities are now integrated; the canonical scientific V3 model/provider is still **BLOCKED** pending owner approval of a scientific specification. The merge does not alter scheduler support statuses/defaults/rankings.
+
+Post-merge workflows completed successfully: Python Code Quality `52094414251`, V3 Python Prototype `52094414258`, V3 Registry Event Adapter `52094414279`, V3 Engine-Level Hybrid Prototype `52094414276`, and V3 Collective Action H0 `52094414290`. Python CI `52094414319` was still in progress at documentation time; record its terminal result in a subsequent update. No Library upload was performed; Git is the canonical controlled source under the project migration decision.
