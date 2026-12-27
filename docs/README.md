@@ -26,6 +26,7 @@ Historical migration inventories, asset audits, and archived snapshots are retai
 ## Research direction and social model
 
 - [V3 scientific scoping review 001](scientific/V3_SCIENTIFIC_SCOPING_REVIEW_001.md)
+- [V3 foundational environmental and geographical systems](scientific/V3_FOUNDATIONAL_ENVIRONMENTAL_AND_GEOGRAPHICAL_SYSTEMS_001.md)
 - [V3 scientific model specification 001](scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md)
 - [Social Dynamics research direction](research-direction/SOCIAL_DYNAMICS_RESEARCH_DIRECTION_2026-12-20.md)
 - [Demographic regulation: level of intervention](research-direction/DEMOGRAPHIC_REGULATION_LEVEL_DESIGN_NOTE.md)
