@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 3.3  
+**Version:** 3.4  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1080,3 +1080,24 @@ The EngineHybrid↔MASON event-only implementation and 14-pair assessment are su
 ### Final PR-head verification — PR #74 (27 December 2026)
 
 PR #74 head `c75fd74cc7dd4411e31fda40cfa590d63aa5ccd8` passed all three workflows: Python CI `52050089736` (1,083 tests, compilation, selected 100.00% line/branch coverage gate), Python Code Quality `52050089757` (Ruff lint and formatting), and V3 Collective Action H0 CI `52050089754`. PR #74 remains open, mergeable and unmerged. Owner review/approval remains outstanding.
+
+
+## 22. MASON ↔ fixed-step event-only transfer candidate — 27 December 2026
+
+**Status: PROPOSED — owner decision required; implementation not yet authorised.**
+
+The source-level assessment in `docs/architecture/V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md` proposes a restricted event-only topology for both MASON → fixed-step and fixed-step → MASON:
+
+- fixed-step contains exactly one D14 scheduler-neutral recurring process: a portable MASON event-pump process;
+- no other fixed-step model processes may coexist in a transferable segment;
+- the pump owns the D13 portable callback registry and complete portable MASON event queue state;
+- at integer tick `t`, the pump dispatches events strictly before `t + 1`, preserving MASON's `(time, priority, insertion sequence)` order and exclusive-horizon semantics;
+- one-off and recurring registered callbacks are eligible only when all event state and callback bindings are portable; native handles and non-portable callbacks are excluded;
+- switches occur only at safe points where the event-queue clock equals the fixed-step next-tick boundary; and
+- callback/model history, RNG state, logical run identity, rollback and checkpoint continuity remain mandatory proof obligations.
+
+**Proposed decision ID:** SW-D15 — Event-only MASON/fixed-step event-pump topology.
+
+**Decision requested:** approve or reject the hard event-only topology restriction (exactly one event-pump process and no other fixed-step processes). Approval would authorise implementation of the bounded contract only; it would not mark either directed pair supported. Each direction must independently pass exact uninterrupted-versus-switched traces, event lifecycle and recurring-event tests, RNG/history preservation, checkpoint/restore, and runtime rollback tests before any compatibility status changes.
+
+Until explicit owner approval and complete evidence, both directed pairs remain `NOT_ASSESSED`; the default SchedulerRuntime matrix remains entirely `NOT_ASSESSED`. No scheduler default or ranking changes.
