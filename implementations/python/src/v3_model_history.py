@@ -9,6 +9,8 @@ assembly state and must survive model-state export/reconstruction on a switch.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from collections.abc import Callable
+from typing import TypeVar
 
 from scheduler_runtime import RunContext
 from social_affiliation_experiments import AffiliationExperiment
@@ -73,3 +75,58 @@ def bind_v3_model_history_producers(
     if not isinstance(producers, V3ModelHistoryProducers):
         raise TypeError("producers must be a V3ModelHistoryProducers bundle")
     producers.bind_to(run_context)
+
+
+@dataclass(frozen=True, slots=True)
+class V3ModelProviderState:
+    """Runtime model state plus the five mandatory run-history producers.
+
+    The scheduler-neutral runtime owns this wrapper for the life of the run.
+    Scheduler-specific providers receive the application_state payload after
+    the wrapper has bound all five producers to the current RunContext.
+    """
+
+    application_state: object
+    history_producers: V3ModelHistoryProducers
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.history_producers, V3ModelHistoryProducers):
+            raise TypeError("history_producers must be a V3ModelHistoryProducers")
+
+
+def prepare_v3_model_provider_context(run_context: RunContext) -> RunContext:
+    """Bind all five ledgers and expose the application state to a provider.
+
+    Every scheduler backend initialization, including a switch target or a
+    checkpoint restore, must pass through this boundary before provider code
+    can register processes or callbacks.
+    """
+    if not isinstance(run_context, RunContext):
+        raise TypeError("run_context must be a RunContext")
+    state = run_context.simulation_state
+    if not isinstance(state, V3ModelProviderState):
+        raise TypeError("V3 scheduler providers require V3ModelProviderState")
+    bind_v3_model_history_producers(run_context, state.history_producers)
+    return RunContext(
+        simulation_state=state.application_state,
+        rng=run_context.rng,
+        history_recorder=run_context.history_recorder,
+        run_id=run_context.run_id,
+    )
+
+
+_ProviderResult = TypeVar("_ProviderResult")
+
+
+def history_aware_v3_provider(
+    provider: Callable[..., _ProviderResult],
+) -> Callable[..., _ProviderResult]:
+    """Wrap a scheduler provider with mandatory producer binding first."""
+    if not callable(provider):
+        raise TypeError("provider must be callable")
+
+    def wrapped(run_context: RunContext, *args: object, **kwargs: object):
+        provider_context = prepare_v3_model_provider_context(run_context)
+        return provider(provider_context, *args, **kwargs)
+
+    return wrapped
