@@ -448,3 +448,14 @@ D13 portable event references now cover MASON, Mesa and EngineHybrid callback sc
 The four restricted directed profiles are now available through build_restricted_scheduler_switching(): fixed-step↔Mesa under D14, and MASON↔Mesa event-only under D13. The returned opt-in compatibility matrix marks exactly these four directions SUPPORTED; the other 16 remain NOT_ASSESSED. SchedulerRuntime accepts the matrix explicitly. A default runtime still has every pair NOT_ASSESSED, and no scheduler default or ranking changes.
 
 Production runtime tests exercise all four directions, continuous run history, model state, RNG preservation, and rollback on target initialization, target import, target model mutation, target RNG consumption and target history mutation. Python CI 52034045805 passed 1,062 tests with 100% line/branch coverage and compilation. EngineHybrid focused CI 52034497498 passed 40 tests, lint and compilation. A further EngineHybrid legacy-v1 restore test was added afterwards; its final full CI and focused workflow reruns are pending. No EngineHybrid cross-scheduler profile is claimed supported.
+
+## 16.23 Final D13/D14 verification and status
+
+Final code verification (commit e8e48cf0538e2a84c3403cd28a4955ad4d000ec4) passed:
+- Python CI 52034651628: 1,063 tests; compile passed; 100.00% line and branch coverage.
+- Python Code Quality 52034651683: Ruff lint and formatting passed.
+- EngineHybrid focused CI 52034651656: 40 tests; lint, format and compilation passed.
+
+D13 is implemented across MASON, Mesa and EngineHybrid portable event callback APIs. SimPy logical-process continuation already stores event IDs and waiter process IDs as data. D14 is implemented as the shared fixed-step/Mesa recurring-process context and state protocol.
+
+The explicit opt-in profile/matrix factory enables exactly four restricted directed pairs: fixed-step↔Mesa recurring-process and MASON↔Mesa one-off event-only. Sixteen directed pairs remain NOT_ASSESSED. The default runtime matrix remains entirely NOT_ASSESSED. No scheduler default or ranking has changed, and no EngineHybrid cross-scheduler pair is enabled.
