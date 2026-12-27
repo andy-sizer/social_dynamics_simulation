@@ -320,7 +320,6 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-
 class RunHistoryRecorder:
     """Run-scoped model-facing recorder for events and observations.
 
@@ -341,8 +340,13 @@ class RunHistoryRecorder:
 
     def replace_history(self, history: RunHistory) -> None:
         """Atomically rebind this recorder after a staged history commit."""
-        if not isinstance(history, RunHistory) or history.run_id != self._history.run_id:
-            raise RunHistoryError("replacement history must preserve logical run identity")
+        if (
+            not isinstance(history, RunHistory)
+            or history.run_id != self._history.run_id
+        ):
+            raise RunHistoryError(
+                "replacement history must preserve logical run identity"
+            )
         self._history = history
 
     def record_model_event(
