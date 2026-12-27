@@ -7,6 +7,7 @@ from hypothesis import strategies as st
 from callback_registry import CallbackRegistry
 from portable_hybrid_abm import PortableHybridABM
 from portable_mason_scheduler import PortableMasonEventScheduler
+from portable_scheduler_contracts import PortableEventRef
 from scheduler_pair_translators import (
     mason_event_to_mesa_event_only,
     mesa_event_only_to_mason,
@@ -18,7 +19,11 @@ def make_registry(trace):
 
     def record_factory(payload):
         label = payload["label"]
-        return lambda _handle, time: trace.append((time, label))
+        def record(event_ref, time):
+            assert isinstance(event_ref, PortableEventRef)
+            trace.append((time, label))
+
+        return record
 
     registry.register("record", "record-event-v1", record_factory)
     return registry
