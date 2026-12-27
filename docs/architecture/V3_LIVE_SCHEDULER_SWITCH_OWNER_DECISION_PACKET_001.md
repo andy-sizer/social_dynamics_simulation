@@ -429,3 +429,14 @@ Producer inventory boundary: H0Ledger is an immutable scenario-input snapshot, n
 AffiliationExperiment is now the fifth dynamic V3 producer with recorder binding. It records encounter opportunities and association observations before local mutation. RunContext binding tests include GroupRegistry, SocialInteractionEvidence and AffiliationExperiment; RelationshipEpisodeLedger and ObservationEvidenceLedger have their own recorder tests.
 
 Python CI `52010303565` passed **1,027 tests**, compilation and 100.00% line/branch coverage. Python Code Quality `52010303551` passed. Dedicated AffiliationExperiment CI `52010303597` passed 30 tests, compilation and 100% coverage. Static H0 input and read-only event adapters are distinguished from dynamic producers; V2 remains unchanged.
+
+## 16.21 D13/D14 owner approval and implementation
+
+On 27 December 2026 the owner approved both recommendations in `V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md` and instructed implementation of all items.
+
+- D13: `PortableEventRef` uses logical run ID + stable event ID + versioned reference schema. MASON and Mesa portable callbacks receive this reference, not a native handle. MASON supports portable one-off and recurring callbacks plus portable cancel/reschedule; Mesa supports portable one-off callbacks plus portable cancel/reschedule. The runtime supplies stable run identity to adapters. Legacy native-handle APIs remain available but do not qualify a pair for cross-scheduler transfer.
+- D14: fixed-step and Mesa now use `SchedulerNeutralProcessContext` with canonical `tick` and `step_index`; `StepContext` and `HybridContext` alias the shared class. The `time` compatibility property and `HybridContext(time=...)` keyword are preserved. Cross-scheduler recurring processes must declare `sds-recurring-process-v1` and versioned process state.
+- Portable fixed-step, MASON and Mesa state schemas have advanced to v2. Same-scheduler v1 restore compatibility is retained; v1 data is not eligible for the new cross-scheduler profiles.
+- Deterministic/property-based pair tests and new runtime tests now cover both directions of MASON↔Mesa event-only and fixed-step↔Mesa recurring-process transfer, model-state/RNG/history continuity, and injected target-initialization rollback.
+
+The latest complete CI and Code Quality/format verification is still pending. All 20 production matrix entries remain NOT_ASSESSED until the current test runs pass and evidence is reviewed. No default or scheduler ranking changes.
