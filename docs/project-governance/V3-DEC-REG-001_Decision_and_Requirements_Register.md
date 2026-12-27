@@ -1075,3 +1075,8 @@ Python CI run `52049494838` passed on code/test head `91d3c2420142cbb9162a0f8227
 ### Owner review handoff — PR #74 (27 December 2026)
 
 The EngineHybrid↔MASON event-only implementation and 14-pair assessment are submitted in [PR #74](https://github.com/andy-sizer/social_dynamics_simulation/pull/74) against `v3.0.3`. The PR is open, mergeable, and unmerged. All three PR workflows passed on head `baea297fef86f866d3105681edf2bb71359eea12`: Python CI run `52049862536` passed **1,083 tests**, compilation and the selected 100.00% line/branch coverage gate; Python Code Quality run `52049862460` passed Ruff lint and formatting; V3 Collective Action H0 CI run `52049862515` passed. Owner review/approval and merge remain outstanding.
+
+
+### Final PR-head verification — PR #74 (27 December 2026)
+
+PR #74 head `c75fd74cc7dd4411e31fda40cfa590d63aa5ccd8` passed all three workflows: Python CI `52050089736` (1,083 tests, compilation, selected 100.00% line/branch coverage gate), Python Code Quality `52050089757` (Ruff lint and formatting), and V3 Collective Action H0 CI `52050089754`. PR #74 remains open, mergeable and unmerged. Owner review/approval remains outstanding.
