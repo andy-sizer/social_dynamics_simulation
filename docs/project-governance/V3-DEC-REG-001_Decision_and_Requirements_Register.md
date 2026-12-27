@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.3  
+**Version:** 5.4  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1298,3 +1298,10 @@ Revised `docs/scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md` to version 0.
 The proposal also records the earlier candidate hypothesis that initial groups may be predominantly kin-based with a smaller proportion of mixed groups. If approved for experimentation, two factors must be kept separate: prevalence of mixed groups and non-relative share within mixed groups. This is not an approved initial condition or parameter.
 
 SCI-01 through SCI-14 remain **UNRESOLVED / awaiting owner decision**. The revision does not authorise mechanisms, numerical values, reproductive strategies, sex/gender categories, group identity rules or implementation. Canonical scientific provider assembly remains blocked.
+
+
+## 45. V3 social-organisation outcome and initial group-composition refinement — 27 December 2026
+
+Further refined V3-SCI-SPEC-001 version 0.2 and V3-SCI-SCOPE-001 version 0.1. The scientific specification now defines candidate social-organisation/stability measures alongside inequality measures: group formation, fission, merger and dissolution; group size/composition; membership turnover; structural continuity; network persistence; residential mobility; and recovery/adaptation/reorganisation after disturbance. Population stability is explicitly not a proxy for social or group stability.
+
+The scoping sequence now includes a distinct minimal group-and-kinship foundation before broader group/network mechanisms. The initial composition hypothesis remains experimental only, with prevalence of mixed groups and non-relative share within mixed groups treated as separate factors. No new owner decision or implementation approval is implied.
