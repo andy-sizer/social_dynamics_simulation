@@ -169,3 +169,12 @@ def test_interaction_evidence_records_observation_history():
         "typed_social_interaction",
     ]
     assert observations[1]["data"]["interaction_type"] == "cooperation"
+
+
+def test_history_recorder_binding_validation():
+    with pytest.raises(TypeError, match="history_recorder"):
+        SocialInteractionEvidence(object())
+
+    ledger = SocialInteractionEvidence()
+    with pytest.raises(TypeError, match="recorder"):
+        ledger.bind_history_recorder(object())
