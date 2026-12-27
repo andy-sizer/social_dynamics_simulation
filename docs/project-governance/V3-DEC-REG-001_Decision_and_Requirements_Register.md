@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 4.9  
+**Version:** 5.1  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1275,3 +1275,8 @@ Post-merge workflows completed successfully: Python Code Quality `52094414251`, 
 V3.0.3 is designated the completed engineering baseline at commit `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. Documentation closure PR #79, “Close V3.0.3 engineering baseline and record PR #78 integration”, is open against `v3.0.3`: https://github.com/andy-sizer/social_dynamics_simulation/pull/79. It is not merged; owner approval is required before merge.
 
 The new `v3.0.4` branch has been created from `v3.0.3` at the same baseline commit `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. It is reserved for scientific specification and model development. No scientific mechanisms or parameters are approved merely by creating the branch. Prepare a decision-ready specification first; implementation follows explicit owner approval. V2.0.4 remains frozen and is not to be reused as a V3 model.
+
+
+## 42. Scientific specification proposal 001 — 27 December 2026
+
+Added `docs/scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md` on `v3.0.4`, status PROPOSED. SCI-01 through SCI-14 are awaiting owner decision. The proposal carries forward accepted V3 direction: general social-evolution rather than fixed historical replay; multi-level/multi-timescale architecture; 2D geography; distinct household/camp/party/group/network concepts; distinct transfer types; API-01 contracts; multidimensional inequality measures; and B9 multifactorial/fractional-factorial analysis with interactions. It makes no scientific mechanism or numerical parameter an approved implementation requirement. Disease and warfare are explicitly optional experimental mechanisms, not presumed causes of inequality. The canonical provider remains blocked pending owner approval of the scientific ontology, initial mechanism set and parameter catalogue. No code implementation has been authorised by the proposal itself.
