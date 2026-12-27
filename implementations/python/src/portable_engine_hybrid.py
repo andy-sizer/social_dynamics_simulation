@@ -235,13 +235,10 @@ class PortableEngineHybrid(EngineHybrid):
             "processes",
             "events",
         }
-        if (
-            set(state) != required
-            or state["schema_version"] not in {
-                self.STATE_SCHEMA_VERSION,
-                self.LEGACY_STATE_SCHEMA_VERSION,
-            }
-        ):
+        if set(state) != required or state["schema_version"] not in {
+            self.STATE_SCHEMA_VERSION,
+            self.LEGACY_STATE_SCHEMA_VERSION,
+        }:
             raise ValueError("engine scheduler state schema or fields are invalid")
 
         def integer(value: object, label: str, *, minimum: int = 0) -> int:
