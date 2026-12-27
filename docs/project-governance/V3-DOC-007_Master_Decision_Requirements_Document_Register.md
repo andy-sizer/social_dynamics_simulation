@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.82
+**Version:** 0.83
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1334,3 +1334,10 @@ Added docs/scientific/V3_SOCIAL_GROUP_TAXONOMY_REVIEW_001.md (V3-SCI-GROUP-TAX-0
 The review synthesises anthropology, kinship studies, household archaeology and hunter-gatherer social-organisation research. It recommends a multi-axis ontology distinguishing kinship/descent, family/domestic alliances, households, residential aggregations, activity groups, cooperative groups, corporate/institutional groups and wider identity formations. It records key distinctions and cautions against inferring groups from co-location or shared attributes alone. It proposes type-specific definitions, initialisation and recognition criteria, dynamic membership and lifecycle provenance.
 
 V3-SCI-SPEC-001 is updated to version 0.8 and links this research. SCI-05 remains under discussion; the review approves no final taxonomy, first-release inclusion, emergence algorithm, threshold or implementation. SCI-06 and SCI-07 are recorded as agreed; SCI-03 remains under discussion. No scientific source code or runtime behaviour changed.
+
+
+## 56. Owner decision status SCI-01–SCI-07 — 27 December 2026
+
+The scientific specification records SCI-01 APPROVED, SCI-02 APPROVED and SCI-04 APPROVED. SCI-03 is DEFERRED; the owner distinguishes occurrence of disease/warfare from social responses to those events as separate mechanisms. SCI-05 remains DEFERRED/UNDER DISCUSSION pending a literature-grounded group taxonomy; owner principles for initialisation, emergence recognition and overlapping memberships are recorded in V3-SCI-GROUP-TAX-001. SCI-06 and SCI-07 are recorded as agreed, including paired gifting as a distinct exchange concept. First-release inclusion of paired gifting remains unresolved.
+
+V3-SCI-SPEC-001 is version 0.9. No complete group taxonomy, emergence algorithm, numerical threshold, first-release mechanism set or scientific source-code implementation is authorised by these records.
