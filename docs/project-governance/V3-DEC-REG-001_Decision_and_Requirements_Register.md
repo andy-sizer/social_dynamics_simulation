@@ -1056,3 +1056,10 @@ PR #73 was merged into `v3.0.3` at 2026-12-27 03:06:33 UTC. Merge commit: `308a9
 All 14 workflows triggered for the merge commit completed successfully. Python CI run `52048408875` passed 1,069 tests, source/test compilation and 100.00% line and branch coverage. Python Code Quality run `52048409082` passed. V3 Collective Action H0 CI run `52048408872` passed; the other focused V3 workflows (fixed-step, MASON, Mesa, EngineHybrid, registry event, relationship, interaction, observation and affiliation) also passed.
 
 The merged implementation supports exactly four restricted directed scheduler-transfer profiles through explicit opt-in: fixed-step→Mesa, Mesa→fixed-step, MASON→Mesa and Mesa→MASON. The other 16 directed pairs remain `NOT_ASSESSED`. The default SchedulerRuntime compatibility matrix remains entirely `NOT_ASSESSED`; no scheduler default or ranking changed. These restrictions remain in force after merge.
+
+
+## 21. Restricted EngineHybrid–MASON event-only transfer implementation — 27 December 2026
+
+The existing confirmed D13 portable-event contract supports a narrowly bounded EngineHybrid↔MASON event-only profile. The profile is restricted to one-off registered callbacks using PortableEventRef, JSON callback bindings and preserved event ordering/counters. EngineHybrid time-advance processes and MASON recurring events are excluded. The implementation does not establish general compatibility and does not change scheduler defaults. The opt-in compatibility matrix now contains six directed profiles; the default runtime matrix remains entirely NOT_ASSESSED, and the remaining 14 directed pairs remain NOT_ASSESSED.
+
+Semantic and runtime tests are added for exact switched-trace equivalence, cancellation/rescheduling, event ordering, portable callback requirements, rollback, RNG preservation and continuous run history. CI verification is pending at the time of this entry. This is an implementation record under previously approved D13, not a new owner decision.
