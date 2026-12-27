@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.54 (PR 74 merged; SW-D15 proposed; run-history and benchmark audits recorded)  
+**Version:** 0.55 (PR 75 review handoff; SW-D15 proposed; run-history and benchmark audits recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1088,3 +1088,12 @@ The design records the current harness strengths (correctness/repeatability chec
 Full-model performance benchmarking is explicitly dependent on identifying the model/provider assembly boundary and demonstrating all-five-producer run-history binding. The design does not select a scheduler winner, introduce ranking/default changes, or imply false semantic equivalence.
 
 The decision register records the design as complete for planning; Stage 2 implementation remains pending. All five scheduler alternatives remain supported.
+
+
+## 27. PR #75 owner review handoff — 27 December 2026
+
+The documentation-only assessment package is submitted in [PR #75](https://github.com/andy-sizer/social_dynamics_simulation/pull/75) against `v3.0.3` from branch `v3.0.3-mason-fixed-step-event-contract-assessment`.
+
+The PR includes the MASON ↔ fixed-step event-only contract proposal (SW-D15), the run-history producer binding audit, the Stage 2 scheduler scaling benchmark design, and updates to this register and V3-DEC-REG-001. Owner review is requested, especially approval or rejection of the SW-D15 topology. Approval would authorise bounded implementation only; no scheduler pair is enabled by this proposal.
+
+The branch's V3 Collective Action H0 CI run `52064393168` passed, including formatting/lint, H0 API/property tests, the non-gating scale benchmark and compilation. The latest PR-head checks must be confirmed before any merge. PR #75 is open and unmerged; no merge has been performed.
