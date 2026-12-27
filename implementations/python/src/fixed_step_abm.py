@@ -169,23 +169,16 @@ class FixedStepABM:
             raise ValueError("registered process set does not match checkpoint")
         imports = []
         for raw, (stage, order, process) in zip(raw_processes, ordered, strict=True):
-            if not isinstance(raw, Mapping) or set(raw) != {
+            expected_fields = {
                 "name",
                 "stage",
                 "registration_order",
                 "state_schema_version",
                 "state",
-            } and not (
-                state_schema == "fixed-step-state-v2"
-                and set(raw) == {
-                    "name",
-                    "stage",
-                    "registration_order",
-                    "state_schema_version",
-                    "process_protocol_version",
-                    "state",
-                }
-            ):
+            }
+            if state_schema == "fixed-step-state-v2":
+                expected_fields.add("process_protocol_version")
+            if not isinstance(raw, Mapping) or set(raw) != expected_fields:
                 raise ValueError("fixed-step process state record is invalid")
             if (
                 not isinstance(raw["name"], str)
