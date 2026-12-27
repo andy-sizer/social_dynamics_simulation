@@ -100,7 +100,7 @@ def fixed_step_to_mesa_hybrid(source_state: Mapping[str, object]) -> dict[str, o
     """
     state = _mapping(source_state, "fixed-step state")
     required = {"schema_version", "tick", "started", "failed", "processes"}
-    if set(state) != required or state["schema_version"] != "fixed-step-state-v1":
+    if set(state) != required or state["schema_version"] != "fixed-step-state-v2":
         raise SchedulerPairTranslationError("fixed-step state schema or fields invalid")
     tick = _integer(state["tick"], "fixed-step tick")
     if state["started"] is not True or state["failed"] is not False:
@@ -322,7 +322,7 @@ def mesa_hybrid_to_fixed_step(source_state: Mapping[str, object]) -> dict[str, o
                 "Mesa activation sequence is not canonical"
             )
     return {
-        "schema_version": "fixed-step-state-v1",
+        "schema_version": "fixed-step-state-v2",
         "tick": tick,
         "started": True,
         "failed": False,
