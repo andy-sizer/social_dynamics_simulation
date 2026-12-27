@@ -462,4 +462,4 @@ The explicit opt-in profile/matrix factory enables exactly four restricted direc
 
 ## 16.24 Review handoff
 
-PR #73 is open against v3.0.3 and is reported mergeable. All 14 pull-request checks passed. Python CI 52036177243 passed 1,069 tests, compilation and 100.00% line/branch coverage; Python Code Quality 52036177150 passed; EngineHybrid focused CI 52036177163 passed 40 tests, lint, formatting and compilation. PR URL: https://github.com/andy-sizer/social_dynamics_simulation/pull/73. No merge has been performed; owner review/approval is pending.
+PR #73 is open against v3.0.3 and is reported mergeable. All required pull-request checks passed. Python CI 52036177243 passed 1,069 tests, compilation and 100.00% line/branch coverage; Python Code Quality 52036177150 passed; EngineHybrid focused CI 52036177163 passed 40 tests, lint, formatting and compilation. PR URL: https://github.com/andy-sizer/social_dynamics_simulation/pull/73. No merge has been performed; owner review/approval is pending.
