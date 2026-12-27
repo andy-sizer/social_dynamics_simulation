@@ -384,6 +384,7 @@ class SchedulerRuntime:
         *,
         history_store: AtomicRunHistoryStore | None = None,
         transfer_profiles: SchedulerTransferProfileRegistry | None = None,
+        compatibility_matrix: SwitchCompatibilityMatrix | None = None,
     ) -> None:
         if not isinstance(registry, SchedulerRegistry):
             raise TypeError("registry must be a SchedulerRegistry")
@@ -393,7 +394,15 @@ class SchedulerRuntime:
             raise TypeError("history_store must be an AtomicRunHistoryStore or None")
         self.registry = registry
         self.history_store = history_store
-        self.compatibility_matrix = SwitchCompatibilityMatrix()
+        if compatibility_matrix is not None and not isinstance(
+            compatibility_matrix, SwitchCompatibilityMatrix
+        ):
+            raise TypeError(
+                "compatibility_matrix must be a SwitchCompatibilityMatrix or None"
+            )
+        self.compatibility_matrix = (
+            compatibility_matrix or SwitchCompatibilityMatrix()
+        )
         if transfer_profiles is not None and not isinstance(
             transfer_profiles, SchedulerTransferProfileRegistry
         ):
