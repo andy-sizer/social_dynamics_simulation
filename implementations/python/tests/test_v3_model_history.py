@@ -4,7 +4,13 @@ import pytest
 
 from run_history import RunHistory, RunHistoryRecorder
 from run_rng import RunRandomStreams
-from scheduler_runtime import RunContext
+from scheduler_runtime import (
+    RunConfig,
+    RunContext,
+    SchedulerRegistration,
+    SchedulerRegistry,
+    SchedulerRuntime,
+)
 from social_affiliation_experiments import AffiliationExperiment
 from social_groups import GroupRegistry
 from social_interaction_evidence import SocialInteractionEvidence
@@ -137,3 +143,59 @@ def test_rebinding_after_restore_uses_same_logical_run_and_appends_continuously(
         "model_event",
     ]
     assert restored_history.records[-1].tick == 1
+
+
+def test_scheduler_backend_provider_binds_all_producers_before_model_activity():
+    class ProviderBackend:
+        def __init__(self):
+            self.tick = 0
+            self.producers = None
+            self.emitted = False
+
+        def initialize(self, run_context):
+            self.producers = run_context.simulation_state
+            bind_v3_model_history_producers(run_context, self.producers)
+
+        def advance_to(self, horizon):
+            if not self.emitted:
+                emit_one_record_from_each_producer(self.producers)
+                self.emitted = True
+            self.tick = horizon
+            return 1
+
+        @property
+        def current_time(self):
+            return self.tick
+
+        @property
+        def failed(self):
+            return False
+
+        @property
+        def completion_status(self):
+            return "active"
+
+        def close(self):
+            pass
+
+    backend = ProviderBackend()
+    registry = SchedulerRegistry(default_scheduler_id="provider-test")
+    registry.register(
+        SchedulerRegistration(
+            scheduler_id="provider-test",
+            factory=lambda _config: backend,
+            description="V3 producer provider integration test",
+        ),
+        make_default=True,
+    )
+    runtime = SchedulerRuntime(registry)
+    producers = make_producers()
+    created = runtime.create_run(RunConfig(rng_seed=456), initial_state=producers)
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 1)
+
+    history = RunHistory.from_json(runtime.run_history_json(created.run_id))
+    assert history.run_id == created.run_id
+    assert sum(item.kind == "model_event" for item in history.records) == 3
+    assert sum(item.kind == "observation" for item in history.records) == 5
+    assert history.records[-1].tick == 1
