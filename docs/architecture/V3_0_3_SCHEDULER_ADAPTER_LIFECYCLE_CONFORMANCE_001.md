@@ -193,3 +193,11 @@ Owner approval received for D13 and D14. The adapter integration now binds each 
 Fixed-step and Mesa recurring activations now receive the same `SchedulerNeutralProcessContext`. The `tick` field is canonical, `step_index` is explicit, and the old Mesa `time` property/keyword remains a compatibility alias. Cross-scheduler transfer requires a versioned process protocol marker and process-owned state.
 
 Portable fixed-step, MASON and Mesa state schemas are v2; legacy v1 same-scheduler restore remains supported. Runtime pair integration and rollback tests have been added. Latest complete CI and formatting verification remain pending; all production pair statuses remain NOT_ASSESSED.
+
+## D13/D14 implementation closure and restricted profiles
+
+PortableEventRef is implemented in MASON, Mesa and EngineHybrid event adapters. It is a run-scoped stable event identity, not a native handle. Portable callbacks receive it, and active adapters resolve portable cancel/reschedule operations. MASON supports portable one-off and recurring callbacks; Mesa and EngineHybrid support portable one-off callbacks. EngineHybrid state v2 preserves v1 same-scheduler restore. SimPy logical-process event/waiter state already uses stable IDs and data records.
+
+Fixed-step and Mesa use the same SchedulerNeutralProcessContext and SchedulerNeutralRecurringProcess contract. Cross-scheduler transfer requires the explicit process protocol marker and versioned process state.
+
+The opt-in factory now returns four supported directed profiles (fixed-step↔Mesa and MASON↔Mesa, each under its restricted feature profile); 16 directed pairs remain NOT_ASSESSED. The default runtime matrix remains entirely NOT_ASSESSED. End-to-end tests cover all four directions and inject target initialization, import, model-state, RNG and history failures to prove source preservation. Python CI 52034045805 passed 1,062 tests with compilation and 100% line/branch coverage; EngineHybrid focused CI 52034497498 passed 40 tests, lint and compilation. Final reruns for the additional EngineHybrid legacy-v1 test are pending.
