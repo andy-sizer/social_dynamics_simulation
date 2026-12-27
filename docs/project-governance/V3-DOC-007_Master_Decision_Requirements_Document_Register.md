@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.51 (PR 74 final head checks passed; owner review pending)  
+**Version:** 0.55 (PR 75 review handoff; SW-D15 proposed; run-history and benchmark audits recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1042,3 +1042,58 @@ Final PR head `c75fd74cc7dd4411e31fda40cfa590d63aa5ccd8` passed all workflows:
 - V3 Collective Action H0 CI `52050089754`: passed.
 
 PR #74 remains open, mergeable and unmerged. The six restricted opt-in pairs remain fixed-step↔Mesa, MASON↔Mesa and MASON↔EngineHybrid; the other 14 directed pairs remain NOT_ASSESSED. The default runtime compatibility matrix remains entirely NOT_ASSESSED. Owner review/approval and merge remain outstanding.
+
+
+## 24. PR #74 post-merge verification and next scheduler-pair assessment — 27 December 2026
+
+PR #74, “Add restricted EngineHybrid–MASON event-only scheduler switching”, was merged by the owner into `v3.0.3` at 2026-12-27 05:29:21 UTC. Merge commit: `83bef4312c9355061ea34d8895767041cb880b8f`. The development branch was deleted by the owner.
+
+All three workflows triggered on the merge commit completed successfully:
+- Python CI run `52062952235`: passed.
+- Python Code Quality run `52062952260`: passed.
+- V3 Collective Action H0 CI run `52062952200`: passed.
+
+The PR-head Python CI had already passed 1,083 tests, compilation and the selected 100.00% line/branch coverage gate; PR-head Code Quality and H0 checks also passed. The post-merge workflow run confirms integration on the merge commit.
+
+The opt-in factory continues to expose six restricted directed profiles: fixed-step ↔ Mesa, MASON ↔ Mesa, and MASON ↔ EngineHybrid. The remaining 14 directed pairs remain `NOT_ASSESSED`; the default `SchedulerRuntime` compatibility matrix remains entirely `NOT_ASSESSED`. No scheduler default or ranking changed.
+
+### New controlled assessment: MASON ↔ fixed-step event-only topology
+
+The scheduler-pair assessment register now contains a source-level proposal for an event-only fixed-step topology. It requires exactly one D14 scheduler-neutral MASON event-pump process and prohibits other fixed-step model processes in a transferable segment. The pump would preserve the D13 portable event queue, callback bindings, integer tick clock, event order, cancellation/rescheduling, recurring-event state and exclusive-horizon semantics.
+
+This is a **proposal only**. SW-D15 is recorded as PROPOSED in V3-DEC-REG-001. Explicit owner approval is required before implementation. Even after approval, each direction must independently pass exact trace, event lifecycle, RNG/history, checkpoint/restore and rollback evidence before it can be marked supported. Both directed pairs remain `NOT_ASSESSED`.
+
+**Controlled-document updates in this change:** V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001, V3-DEC-REG-001 (version 3.4), and V3-DOC-007 (version 0.52). No Library upload was attempted; the Git repository remains the authoritative V3 documentation location.
+
+
+## 25. V3 run-history producer binding audit — 27 December 2026
+
+Added controlled architecture record `docs/architecture/V3_RUN_HISTORY_MODEL_PRODUCER_BINDING_AUDIT_001.md`.
+
+The audit confirms that the runtime creates and passes a run-scoped history recorder through initialisation, checkpoint restore and scheduler-switch target preparation; the five dynamic producer ledgers expose binding hooks; and `RunContext.bind_history_to()` validates producer binders before invoking them.
+
+The audit did **not** identify a production source-module invocation of `bind_history_to()` or a canonical model/provider assembly function that binds all five producer ledgers. Existing runtime tests bind a subset explicitly and test group-history continuity across a generic scheduler switch. Complete all-five-producer wiring and continuity remain **NOT DEMONSTRATED**.
+
+This is an open engineering gap. The next step is to identify the authoritative V3 model/provider assembly boundary, then bind all five producers there and add integrated before/after switch and checkpoint/restore tests. The audit does not approve inventing a new provider API. H0Ledger remains static input; registry_event_adapters remains read-only.
+
+The decision register is updated to record this open requirement. No source code changed and no production history-completeness claim is made.
+
+
+## 26. V3 scheduler scaling benchmark design — 27 December 2026
+
+Added `docs/architecture/V3_SCHEDULER_SCALING_BENCHMARK_DESIGN_001.md` following review of the current stage-one runner, scenario adapters, protocol and initial results.
+
+The design records the current harness strengths (correctness/repeatability checks, raw samples, seeded interleaving and traceability) and limitations (fixed-size workloads, Python-traced allocation rather than process RSS, and adapter-level rather than integrated full-model measurement). It defines Stage 2 around the four common all-five-scheduler scenarios, capability-specific workload families, deterministic parameterised workload configurations, scaling/throughput metrics, isolated per-case process memory, property-based correctness checks and multi-environment provenance.
+
+Full-model performance benchmarking is explicitly dependent on identifying the model/provider assembly boundary and demonstrating all-five-producer run-history binding. The design does not select a scheduler winner, introduce ranking/default changes, or imply false semantic equivalence.
+
+The decision register records the design as complete for planning; Stage 2 implementation remains pending. All five scheduler alternatives remain supported.
+
+
+## 27. PR #75 owner review handoff — 27 December 2026
+
+The documentation-only assessment package is submitted in [PR #75](https://github.com/andy-sizer/social_dynamics_simulation/pull/75) against `v3.0.3` from branch `v3.0.3-mason-fixed-step-event-contract-assessment`.
+
+The PR includes the MASON ↔ fixed-step event-only contract proposal (SW-D15), the run-history producer binding audit, the Stage 2 scheduler scaling benchmark design, and updates to this register and V3-DEC-REG-001. Owner review is requested, especially approval or rejection of the SW-D15 topology. Approval would authorise bounded implementation only; no scheduler pair is enabled by this proposal.
+
+The branch's V3 Collective Action H0 CI run `52064393168` passed, including formatting/lint, H0 API/property tests, the non-gating scale benchmark and compilation. The latest PR-head checks must be confirmed before any merge. PR #75 is open and unmerged; no merge has been performed.
