@@ -118,6 +118,7 @@ def test_engine_to_mason_rejects_time_advance_processes():
 def test_engine_to_mason_rejects_nonportable_callback_records():
     source = make_engine([])
     source.schedule_registered_at(2, "record", {"label": "registered"})
+    source.run_before(0)
     state = source.export_state()
     state["events"][0]["event_ref_protocol_version"] = None
     with pytest.raises(SchedulerPairTranslationError, match="portable event"):
