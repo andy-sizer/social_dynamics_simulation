@@ -18,6 +18,7 @@ from portable_scheduler_contracts import (
     PORTABLE_EVENT_REF_SCHEMA_VERSION,
     RECURRING_PROCESS_PROTOCOL_VERSION,
 )
+from scheduler_switch_compatibility import SwitchCompatibilityMatrix
 from scheduler_transfer import (
     SchedulerTransferProfile,
     SchedulerTransferProfileRegistry,
@@ -561,3 +562,26 @@ def build_restricted_scheduler_transfer_profiles() -> SchedulerTransferProfileRe
     for profile in profiles:
         registry.register(profile)
     return registry
+
+
+
+def build_restricted_scheduler_switching() -> tuple[
+    SchedulerTransferProfileRegistry, SwitchCompatibilityMatrix
+]:
+    """Return opt-in profiles and a matrix supporting only the four restricted pairs.
+
+    This helper is intentionally explicit: the default SchedulerRuntime matrix
+    remains entirely NOT_ASSESSED. Applications must opt into this bounded
+    evidence-backed configuration.
+    """
+    profiles = build_restricted_scheduler_transfer_profiles()
+    matrix = SwitchCompatibilityMatrix()
+    for profile in profiles.profiles:
+        matrix.assess(
+            profile.source_scheduler_id,
+            profile.target_scheduler_id,
+            "SUPPORTED",
+            feature_profile=profile.profile_id,
+            evidence_refs=profile.evidence_refs,
+        )
+    return profiles, matrix
