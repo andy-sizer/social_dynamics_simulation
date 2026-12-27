@@ -24,7 +24,9 @@ def make_registry(trace):
     def record_factory(payload):
         def record(event_ref, event_time):
             assert isinstance(event_ref, PortableEventRef)
-            trace.append((event_time, event_ref.run_id, event_ref.event_id, payload["label"]))
+            trace.append(
+                (event_time, event_ref.run_id, event_ref.event_id, payload["label"])
+            )
 
         return record
 
@@ -47,9 +49,15 @@ def make_engine(trace):
 
 
 def schedule_fixture(scheduler):
-    first = scheduler.schedule_portable_at(2, "record", {"label": "later-priority"}, priority=1)
-    scheduler.schedule_portable_at(2, "record", {"label": "earlier-priority"}, priority=0)
-    moved = scheduler.schedule_portable_at(7, "record", {"label": "rescheduled"}, priority=3)
+    first = scheduler.schedule_portable_at(
+        2, "record", {"label": "later-priority"}, priority=1
+    )
+    scheduler.schedule_portable_at(
+        2, "record", {"label": "earlier-priority"}, priority=0
+    )
+    moved = scheduler.schedule_portable_at(
+        7, "record", {"label": "rescheduled"}, priority=3
+    )
     scheduler.schedule_portable_at(5, "record", {"label": "ordinary"}, priority=0)
     scheduler.cancel_portable(first)
     scheduler.reschedule_portable(moved, 4, priority=-1)
@@ -61,8 +69,16 @@ def test_mason_engine_event_only_switch_matches_uninterrupted_trace(source_kind)
     source_trace = []
     target_trace = []
 
-    reference = make_mason(reference_trace) if source_kind == "mason" else make_engine(reference_trace)
-    source = make_mason(source_trace) if source_kind == "mason" else make_engine(source_trace)
+    reference = (
+        make_mason(reference_trace)
+        if source_kind == "mason"
+        else make_engine(reference_trace)
+    )
+    source = (
+        make_mason(source_trace)
+        if source_kind == "mason"
+        else make_engine(source_trace)
+    )
     schedule_fixture(reference)
     schedule_fixture(source)
     reference.run_before(3)
@@ -70,7 +86,9 @@ def test_mason_engine_event_only_switch_matches_uninterrupted_trace(source_kind)
 
     if source_kind == "mason":
         target = make_engine(target_trace)
-        target.import_state(mason_event_to_engine_hybrid_event_only(source.export_state()))
+        target.import_state(
+            mason_event_to_engine_hybrid_event_only(source.export_state())
+        )
     else:
         target = make_mason(target_trace)
         target_state = engine_hybrid_event_only_to_mason(source.export_state())
