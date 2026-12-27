@@ -18,6 +18,10 @@ from portable_scheduler_contracts import (
     PORTABLE_EVENT_REF_SCHEMA_VERSION,
     RECURRING_PROCESS_PROTOCOL_VERSION,
 )
+from scheduler_transfer import (
+    SchedulerTransferProfile,
+    SchedulerTransferProfileRegistry,
+)
 
 
 class SchedulerPairTranslationError(ValueError):
@@ -495,3 +499,65 @@ def _validate_event_counters(
         raise SchedulerPairTranslationError(
             "next_sequence does not exceed pending sequences"
         )
+
+
+
+def build_restricted_scheduler_transfer_profiles() -> SchedulerTransferProfileRegistry:
+    """Build the four explicit D13/D14 restricted directed transfer profiles.
+
+    The returned registry does not assess or enable any compatibility-matrix
+    entry. Callers must separately establish and record evidence before a
+    runtime will permit a switch.
+    """
+    registry = SchedulerTransferProfileRegistry()
+    fixed_evidence = (
+        "implementations/python/tests/test_fixed_step_mesa_pair_semantics.py",
+        "implementations/python/tests/test_scheduler_pair_runtime_contracts.py",
+        "SW-D14",
+    )
+    event_evidence = (
+        "implementations/python/tests/test_mason_mesa_event_pair_semantics.py",
+        "implementations/python/tests/test_scheduler_pair_runtime_contracts.py",
+        "SW-D13",
+    )
+    profiles = (
+        SchedulerTransferProfile(
+            "fixed_step",
+            "mesa_hybrid_abm",
+            "fixed-mesa-neutral-process-v1",
+            "fixed-step-state-v2",
+            PortableHybridABM.STATE_SCHEMA_VERSION,
+            fixed_step_to_mesa_hybrid,
+            fixed_evidence,
+        ),
+        SchedulerTransferProfile(
+            "mesa_hybrid_abm",
+            "fixed_step",
+            "mesa-fixed-neutral-process-v1",
+            PortableHybridABM.STATE_SCHEMA_VERSION,
+            "fixed-step-state-v2",
+            mesa_hybrid_to_fixed_step,
+            fixed_evidence,
+        ),
+        SchedulerTransferProfile(
+            "mason_event",
+            "mesa_hybrid_abm",
+            "mason-mesa-portable-event-only-v1",
+            PortableMasonEventScheduler.STATE_SCHEMA_VERSION,
+            PortableHybridABM.STATE_SCHEMA_VERSION,
+            mason_event_to_mesa_event_only,
+            event_evidence,
+        ),
+        SchedulerTransferProfile(
+            "mesa_hybrid_abm",
+            "mason_event",
+            "mesa-mason-portable-event-only-v1",
+            PortableHybridABM.STATE_SCHEMA_VERSION,
+            PortableMasonEventScheduler.STATE_SCHEMA_VERSION,
+            mesa_event_only_to_mason,
+            event_evidence,
+        ),
+    )
+    for profile in profiles:
+        registry.register(profile)
+    return registry
