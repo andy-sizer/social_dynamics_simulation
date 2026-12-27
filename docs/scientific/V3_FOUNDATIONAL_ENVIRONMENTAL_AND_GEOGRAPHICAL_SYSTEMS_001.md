@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-ENV-001  
-**Version:** 0.1 (proposed scientific scoping paper)  
+**Version:** 0.2 (geography, geology, terrain and hydrology review linked)  
 **Status:** PROPOSED — research framework only; no environmental mechanism, parameter, dataset, resolution or implementation is approved  
 **Branch:** `v3.0.4`  
 **Date:** 27 December 2026  
@@ -360,3 +360,10 @@ This paper establishes a proposed scientific research framework only. It does no
 - any software architecture or implementation.
 
 The environmental foundation should be treated as a core scientific priority in V3.0.4. Owner decisions must follow a documented evidence review and explicit consideration of scale, uncertainty, interactions and validation. No scientific V3 provider or environmental implementation should be inferred from this scoping paper.
+
+
+## 15. Detailed geography, geology, terrain and hydrology review
+
+The first detailed component of this environmental programme is documented in [V3-SCI-GEO-001 — Geography, Geology, Terrain and Hydrology Review 001](V3_GEOGRAPHY_GEOLOGY_TERRAIN_HYDROLOGY_REVIEW_001.md). It develops the physical landscape and water-system scope, including landscape persistence and change, terrain and landform properties, geological substrate and soils, surface water and groundwater, landscape connectivity and movement, palaeogeographic reconstruction, candidate research questions, state diagnostics, representation alternatives, and evidence uncertainty.
+
+This review reinforces that modern maps cannot automatically be treated as representations of past landscapes. Spatial data must be appropriate to the simulated period, and the uncertainty and provenance of reconstructions must remain explicit. No spatial representation, resolution, dataset, hydrological solver or movement-cost function is approved.
