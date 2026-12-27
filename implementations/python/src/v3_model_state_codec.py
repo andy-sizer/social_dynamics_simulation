@@ -227,9 +227,7 @@ def _restore_affiliations(payload: Mapping[str, object]) -> AffiliationExperimen
         pair = item.get("pair")
         if not isinstance(pair, list) or len(pair) != 2:
             raise CheckpointError("affiliation observation pair is invalid")
-        ledger.record_association(
-            pair[0], pair[1], item["tick"], item["associated"]
-        )
+        ledger.record_association(pair[0], pair[1], item["tick"], item["associated"])
     if [_json_value(asdict(item)) for item in ledger.observations] != _records(
         payload["observations"], "affiliation observations"
     ):
