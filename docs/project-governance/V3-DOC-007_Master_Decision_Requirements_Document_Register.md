@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.63 (PR 77 merged; V3 producer-binding contract implemented; integration proof pending)  
+**Version:** 0.64 (V3 producer-binding contract and runtime test implemented; full model wiring pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1176,3 +1176,10 @@ A provider-facing contract was added on branch `v3.0.3-run-history-producer-inte
 This is a defined provider contract and test seam, not yet proof of live production integration: the repository does not yet have a canonical full V3 model provider that constructs/owns all five ledgers and invokes the helper. No integrated scheduler-switch/checkpoint test using a live provider has yet passed. The production wiring gap therefore remains open and must not be reported as closed. H0Ledger remains static scenario input and registry_event_adapters remains read-only.
 
 The implementation branch is undergoing CI and review-readiness checks. No PR is opened until all applicable checks pass and the implementation is review-ready. No Library upload was attempted.
+
+
+## 37. V3 producer binding runtime integration test — 27 December 2026
+
+The V3 producer binding branch now tests the complete five-ledger inventory through a scheduler backend's `initialize(run_context)` provider boundary and a real `SchedulerRuntime` run advancement. All five producers append to the same logical run history. Final code/test commit `c30e61fb92d1f413f8902aeee5a1d838ff41938b` passed Python CI run `52077464582` (1,117 tests, compilation, 100.00% line/branch coverage) and Python Code Quality run `52077464598` (Ruff lint and formatting). H0 runs `52077310320` and `52077305458` passed on adjacent documentation commits.
+
+The contract and runtime integration test are implemented, but no canonical full V3 model provider currently exists to adopt the contract, and continuity through actual scheduler switching plus portable checkpoint/restore remains unproven. These are still open integration requirements. No PR is opened until the full scoped change is review-ready. No Library upload was attempted.
