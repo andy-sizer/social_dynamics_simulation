@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.5  
+**Version:** 5.6  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1312,3 +1312,12 @@ The scoping sequence now includes a distinct minimal group-and-kinship foundatio
 V3-SCI-SCOPE-001 is revised to version 0.2 with a proposed hypothesis set covering kin composition, non-kin integration, group identity/membership turnover, demography/reproduction, ecology/resource interactions, cooperation/organisation and institutions/power. The review also identifies candidate B9 factor families and primary outcome families. Hypotheses have no assumed directional effects; competing explanations, conditional effects and null results remain admissible.
 
 V3-SCI-SPEC-001 version 0.2 now includes independent candidate factors for prevalence of mixed groups and non-relative share within mixed groups, and identifies social-organisation outcomes for B9 alongside demographic and multidimensional inequality outcomes. All factors and mechanisms remain proposed pending owner decisions. No numeric ranges or parameter values are approved; no scientific implementation is authorised.
+
+
+## 47. V3 foundational environmental and geographical systems — 27 December 2026
+
+Added V3-SCI-ENV-001, “V3 Foundational Environmental and Geographical Systems — Scientific Scoping Paper 001”, version 0.1, and indexed it in `docs/README.md`. The paper establishes the physical and biological environment as a foundational context for population, demographic, social, economic and cultural processes, with reciprocal human–environment feedback.
+
+The proposed environmental ontology explicitly distinguishes geography/geology and spatial structure; hydrology; meteorology and weather; climate and palaeoclimate; ecology and biological systems; and spatially and temporally distributed resource fields. It sets out multi-scale spatial and temporal requirements, environmental variability and disturbance, human niche construction, candidate B9 factor families and interactions, diagnostics, evidence provenance and uncertainty requirements, and open scientific questions.
+
+V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 are updated to incorporate this foundational environmental domain. All changes are **PROPOSED** scoping/specification material. No environmental mechanism, dataset, spatial or temporal resolution, parameter value, model state, implementation or scientific provider is approved. The environmental foundation is recorded as a core V3.0.4 scientific priority. No source code, configuration schema, scheduler behaviour, compatibility/default/status, or release tag was changed.
