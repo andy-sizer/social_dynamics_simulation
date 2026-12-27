@@ -233,4 +233,4 @@ The D13 portable event-reference API is implemented in MASON, Mesa and EngineHyb
  
 ### Review handoff
 
-Implementation submitted in PR #73 against v3.0.3. All 14 PR checks passed. Python CI 52036177243: 1,069 tests, compile passed, 100% line/branch coverage. Python Code Quality 52036177150 and EngineHybrid focused CI 52036177163 passed. PR remains open and unmerged pending owner review.
+Implementation submitted in PR #73 against v3.0.3. All required PR checks passed. Python CI 52036177243: 1,069 tests, compile passed, 100% line/branch coverage. Python Code Quality 52036177150 and EngineHybrid focused CI 52036177163 passed. PR remains open and unmerged pending owner review.
