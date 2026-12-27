@@ -398,3 +398,19 @@ The event pump must not silently round fractional or non-integer times. The curr
 The pair is **plausible but not yet proven**. The design reuses the existing D13 portable callback/event representation and D14 recurring-process context, avoiding an unbounded generic mapping between MASON events and arbitrary fixed-step processes. However, it requires a new fixed-step event-pump implementation and real runtime transaction tests. No code was changed for this assessment; no pair status, scheduler default, or ranking changed.
 
 **Owner decision required before implementation:** approve or reject the proposed event-only topology and its hard restriction to exactly one event-pump process with no other fixed-step processes. Until then, both MASON → fixed-step and fixed-step → MASON remain `NOT_ASSESSED`.
+
+
+## SW-D15 owner approval and implementation record — 27 December 2026
+
+**Owner decision: APPROVED.** The owner approved the event-only MASON/fixed-step topology on 27 December 2026. This authorises implementation of the bounded contract above; it does not authorise mixed fixed-step processes or generic scheduler compatibility.
+
+Implementation is underway on branch `v3.0.3-mason-fixed-step-event-pump` and currently includes:
+
+- `implementations/python/src/fixed_step_mason_event_pump.py`: a D14 recurring process, stage 0, that is the sole fixed-step process in this profile; it owns a D13 portable MASON event queue and dispatches `run_before(t + 1)` at each tick;
+- bidirectional translators in `scheduler_pair_translators.py` that preserve complete queue records and reject any fixed-step state that does not contain exactly the event-pump process;
+- a fail-stop per-tick event dispatch limit; the event that exceeds the limit remains queued, and the scheduler enters a failed state rather than silently skipping work;
+- in-place portable queue state import so callback-held queue references remain valid across scheduler transfer and checkpoint restoration; and
+- semantic/runtime tests for both directions, same-tick callback enqueue, equal-time priority order, recurring callbacks, portable reference cancellation/rescheduling, uninterrupted-versus-switched trace equivalence, run-history continuity, checkpoint/restore, and target-side-effect rollback.
+
+The two directed profiles have been added to the explicit opt-in profile factory. The default `SchedulerRuntime` compatibility matrix remains entirely `NOT_ASSESSED`; no default scheduler or ranking is changed. The pair's final status remains `NOT_ASSESSED` pending completion of all current branch CI and review. The transfer profiles must not be treated as release-supported until the verification gate is complete.
+
