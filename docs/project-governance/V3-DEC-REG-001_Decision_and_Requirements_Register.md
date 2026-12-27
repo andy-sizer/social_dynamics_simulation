@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 4.9  
+**Version:** 5.0  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1275,3 +1275,8 @@ Post-merge workflows completed successfully: Python Code Quality `52094414251`, 
 V3.0.3 is designated the completed engineering baseline at commit `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. Documentation closure PR #79, “Close V3.0.3 engineering baseline and record PR #78 integration”, is open against `v3.0.3`: https://github.com/andy-sizer/social_dynamics_simulation/pull/79. It is not merged; owner approval is required before merge.
 
 The new `v3.0.4` branch has been created from `v3.0.3` at the same baseline commit `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. It is reserved for scientific specification and model development. No scientific mechanisms or parameters are approved merely by creating the branch. Prepare a decision-ready specification first; implementation follows explicit owner approval. V2.0.4 remains frozen and is not to be reused as a V3 model.
+
+
+## 41. V3.0.3 merged into main — 27 December 2026
+
+Owner reported that the `v3.0.3` branch was merged and deleted. GitHub verification confirms PR #80 is merged (2026-12-27T11:06:04Z), merge commit `2ee17dfea7c218c44957e63d8bb67f659bcb2a9c`, and `main` points to that commit. The source branch `v3.0.3` no longer exists. The `v3.0.4` branch is at `3f9b38dca358a9d6a51a9ef51b155686043b92a2`, the completed V3.0.3 closure commit that was the PR #80 head. No scientific assumptions were added. A post-merge workflow lookup returned no runs for the merge commit; PR checks remain the available validation record. No release tag has been created. The scientific specification remains subject to explicit owner approval before implementation.
