@@ -70,7 +70,9 @@ class GroupRegistry:
     """
 
     def __init__(self, history_recorder: RunHistoryRecorder | None = None) -> None:
-        if history_recorder is not None and not isinstance(history_recorder, RunHistoryRecorder):
+        if history_recorder is not None and not isinstance(
+            history_recorder, RunHistoryRecorder
+        ):
             raise TypeError("history_recorder must be a RunHistoryRecorder or None")
         self._history_recorder = history_recorder
         self._individuals: set[str] = set()
@@ -173,9 +175,7 @@ class GroupRegistry:
             raise ValueError("individual already exists")
         if tick is None:
             if self._history_recorder is not None:
-                raise ValueError(
-                    "tick is required when recording individual additions"
-                )
+                raise ValueError("tick is required when recording individual additions")
         else:
             tick = self._require_tick(tick)
             self._check_event_tick(tick)
@@ -229,7 +229,7 @@ class GroupRegistry:
             self._next_membership_id, individual_id, group_id, tick, reason=reason
         )
         self._record(
-            "MEMBER_JOINED", 
+            "MEMBER_JOINED",
             tick,
             individual_id=individual_id,
             group_id=group_id,
@@ -259,7 +259,7 @@ class GroupRegistry:
         index = self._group_memberships.index(membership)
         closed = replace(membership, end_tick=tick)
         self._record(
-            "MEMBER_LEFT", 
+            "MEMBER_LEFT",
             tick,
             individual_id=individual_id,
             group_id=group_id,
@@ -344,7 +344,7 @@ class GroupRegistry:
             self._next_party_membership_id, individual_id, party_id, tick
         )
         self._record(
-            "PARTY_MEMBER_JOINED", 
+            "PARTY_MEMBER_JOINED",
             tick,
             individual_id=individual_id,
             party_id=party_id,
@@ -369,7 +369,7 @@ class GroupRegistry:
         index = self._party_memberships.index(membership)
         closed = replace(membership, end_tick=tick)
         self._record(
-            "PARTY_MEMBER_LEFT", 
+            "PARTY_MEMBER_LEFT",
             tick,
             individual_id=individual_id,
             party_id=party_id,
