@@ -846,14 +846,11 @@ def test_restore_rejects_backend_missing_import_method_even_when_declared_suppor
     assert error.value.code == RuntimeErrorCode.UNKNOWN_RUN
 
 
-
 def test_checkpoint_embeds_and_restores_complete_run_history_automatically():
     config = RunConfig(scheduler_id="checkpoint", rng_seed=987)
     source_runtime = make_runtime(checkpoint_registration(CheckpointBackend()))
     created = source_runtime.create_run(config)
-    source_runtime.record_model_event(
-        created.run_id, "population-change", {"delta": 3}
-    )
+    source_runtime.record_model_event(created.run_id, "population-change", {"delta": 3})
     source_runtime.start_run(created.run_id)
     source_runtime.advance_run(created.run_id, 5)
     checkpoint = source_runtime.checkpoint_run(
@@ -881,9 +878,7 @@ def test_checkpoint_embeds_and_restores_complete_run_history_automatically():
         created.run_id, "population", {"individuals": 15}
     )
     restore_runtime.stop_run(created.run_id)
-    continued = RunHistory.from_json(
-        restore_runtime.run_history_json(created.run_id)
-    )
+    continued = RunHistory.from_json(restore_runtime.run_history_json(created.run_id))
     assert continued.run_id == created.run_id
     assert [record.kind for record in continued.records] == [
         "segment_started",
