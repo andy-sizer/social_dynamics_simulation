@@ -81,7 +81,9 @@ class PortableHybridABM(HybridABM):
     ) -> None:
         """Reschedule a portable event without exposing a native event handle."""
         self._validate_portable_ref(event_ref)
-        self.reschedule(EventHandle(event_ref.event_id, self._owner_token), time, priority=priority)
+        self.reschedule(
+            EventHandle(event_ref.event_id, self._owner_token), time, priority=priority
+        )
 
     def _validate_portable_ref(self, event_ref: PortableEventRef) -> None:
         if not isinstance(event_ref, PortableEventRef):
@@ -257,13 +259,10 @@ class PortableHybridABM(HybridABM):
             "processes",
             "events",
         }
-        if (
-            set(state) != required
-            or state["schema_version"] not in {
-                self.STATE_SCHEMA_VERSION,
-                self.LEGACY_STATE_SCHEMA_VERSION,
-            }
-        ):
+        if set(state) != required or state["schema_version"] not in {
+            self.STATE_SCHEMA_VERSION,
+            self.LEGACY_STATE_SCHEMA_VERSION,
+        }:
             raise ValueError("hybrid scheduler state schema or fields are invalid")
 
         def integer(value: object, label: str, *, minimum: int = 0) -> int:
@@ -374,22 +373,28 @@ class PortableHybridABM(HybridABM):
         max_event_id = 0
         max_sequence = max(seen_sequences, default=-1)
         for raw in raw_events:
-            if not isinstance(raw, Mapping) or set(raw) != {
-                "event_id",
-                "time",
-                "priority",
-                "sequence",
-                "generation",
-                "callback",
-            } and set(raw) != {
-                "event_id",
-                "time",
-                "priority",
-                "sequence",
-                "generation",
-                "callback",
-                "event_ref_protocol_version",
-            }:
+            if (
+                not isinstance(raw, Mapping)
+                or set(raw)
+                != {
+                    "event_id",
+                    "time",
+                    "priority",
+                    "sequence",
+                    "generation",
+                    "callback",
+                }
+                and set(raw)
+                != {
+                    "event_id",
+                    "time",
+                    "priority",
+                    "sequence",
+                    "generation",
+                    "callback",
+                    "event_ref_protocol_version",
+                }
+            ):
                 raise ValueError("event record fields are invalid")
             event_id = integer(raw["event_id"], "event_id", minimum=1)
             time = integer(raw["time"], "event time")
