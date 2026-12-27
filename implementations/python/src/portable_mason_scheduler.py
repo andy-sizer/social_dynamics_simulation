@@ -66,6 +66,33 @@ class PortableMasonEventScheduler(EventScheduler):
         self._portable_bindings[handle.event_id] = binding
         return event_ref
 
+    def schedule_portable_every(
+        self,
+        interval: int,
+        callback_id: str,
+        payload: Mapping[str, Any] | None = None,
+        *,
+        start_time: int | None = None,
+        priority: int = 0,
+    ) -> PortableEventRef:
+        """Schedule a recurring registered callback with a stable portable ref."""
+        run_id = self._require_run_id()
+        binding = self._callback_registry.bind(callback_id, payload)
+        callback = self._callback_registry.resolve(binding)
+        event_ref: PortableEventRef | None = None
+
+        def invoke(_native_handle: EventHandle, event_time: int) -> None:
+            if event_ref is None:
+                raise RuntimeError("portable event reference was not initialised")
+            callback(event_ref, event_time)
+
+        handle = super().schedule_every(
+            interval, invoke, start_time=start_time, priority=priority
+        )
+        event_ref = PortableEventRef(run_id, handle.event_id)
+        self._portable_bindings[handle.event_id] = binding
+        return event_ref
+
     def cancel_portable(self, event_ref: PortableEventRef) -> bool:
         """Cancel a portable event reference resolved by the active segment."""
         self._validate_portable_ref(event_ref)
