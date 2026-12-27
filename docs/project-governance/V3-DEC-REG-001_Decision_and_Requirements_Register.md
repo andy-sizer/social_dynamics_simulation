@@ -1101,3 +1101,18 @@ The source-level assessment in `docs/architecture/V3_SCHEDULER_SWITCH_PAIR_ASSES
 **Decision requested:** approve or reject the hard event-only topology restriction (exactly one event-pump process and no other fixed-step processes). Approval would authorise implementation of the bounded contract only; it would not mark either directed pair supported. Each direction must independently pass exact uninterrupted-versus-switched traces, event lifecycle and recurring-event tests, RNG/history preservation, checkpoint/restore, and runtime rollback tests before any compatibility status changes.
 
 Until explicit owner approval and complete evidence, both directed pairs remain `NOT_ASSESSED`; the default SchedulerRuntime matrix remains entirely `NOT_ASSESSED`. No scheduler default or ranking changes.
+
+
+## 23. V3 run-history producer wiring audit — 27 December 2026
+
+**Status: OPEN ENGINEERING GAP — evidence audit complete; implementation boundary not yet identified.**
+
+The source audit is recorded in `docs/architecture/V3_RUN_HISTORY_MODEL_PRODUCER_BINDING_AUDIT_001.md`.
+
+The runtime creates and propagates one `RunHistoryRecorder` through initial backend initialisation, checkpoint restoration and scheduler-switch target preparation. `RunContext.bind_history_to()` and recorder-binding hooks exist for all five dynamic producer ledgers: GroupRegistry, RelationshipEpisodeLedger, SocialInteractionEvidence, ObservationEvidenceLedger and AffiliationExperiment.
+
+However, no production source-module invocation of `bind_history_to()` or canonical model/provider assembly function binding all five ledgers was identified. Existing runtime tests explicitly bind a subset and demonstrate group-producer continuity across a generic scheduler switch; they do not demonstrate all-five-producer continuity in one integrated model run.
+
+**Requirement:** identify the authoritative V3 model/provider boundary, bind all five dynamic producers before model activity, and add an integrated test proving each producer records into the same logical run history before and after scheduler switching and checkpoint/restore. H0Ledger remains static scenario input; registry_event_adapters remains read-only.
+
+No implementation API is assumed or approved by this audit. The task remains open until the model/provider ownership boundary is identified and end-to-end evidence passes.
