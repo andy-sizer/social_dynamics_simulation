@@ -96,6 +96,7 @@ class PortableMasonEventScheduler(EventScheduler):
         )
         event_ref = PortableEventRef(run_id, handle.event_id)
         self._portable_bindings[handle.event_id] = binding
+        self._portable_ref_event_ids.add(handle.event_id)
         return event_ref
 
     def cancel_portable(self, event_ref: PortableEventRef) -> bool:
@@ -104,11 +105,19 @@ class PortableMasonEventScheduler(EventScheduler):
         return self.cancel(EventHandle(event_ref.event_id, self._owner_token))
 
     def reschedule_portable(
-        self, event_ref: PortableEventRef, time: int, *, priority: int | None = None
+        self,
+        event_ref: PortableEventRef,
+        time: int,
+        *,
+        priority: int | None = None,
     ) -> None:
         """Reschedule a portable event without exposing a native event handle."""
         self._validate_portable_ref(event_ref)
-        self.reschedule(EventHandle(event_ref.event_id, self._owner_token), time, priority=priority)
+        self.reschedule(
+            EventHandle(event_ref.event_id, self._owner_token),
+            time,
+            priority=priority,
+        )
 
     def _validate_portable_ref(self, event_ref: PortableEventRef) -> None:
         if not isinstance(event_ref, PortableEventRef):
@@ -172,6 +181,7 @@ class PortableMasonEventScheduler(EventScheduler):
         cancelled = super().cancel(handle)
         if cancelled:
             self._portable_bindings.pop(handle.event_id, None)
+            self._portable_ref_event_ids.discard(handle.event_id)
         return cancelled
 
     def export_state(self) -> dict[str, object]:
@@ -246,7 +256,7 @@ class PortableMasonEventScheduler(EventScheduler):
         if not isinstance(raw_events, list):
             raise ValueError("events must be a list")
 
-        staged: list[tuple[int, _Event, CallbackBinding]] = []
+        staged: list[tuple[int, _Event, CallbackBinding, bool]] = []
         seen_ids: set[int] = set()
         seen_sequences: set[int] = set()
         max_id = 0
@@ -293,7 +303,9 @@ class PortableMasonEventScheduler(EventScheduler):
             ref_protocol = raw.get("event_ref_protocol_version")
             if ref_protocol is not None:
                 if ref_protocol != PORTABLE_EVENT_REF_SCHEMA_VERSION or not run_id:
-                    raise ValueError("portable event reference requires matching run identity")
+                    raise ValueError(
+                        "portable event reference requires matching run identity"
+                    )
                 event_ref = PortableEventRef(run_id, event_id)
                 portable_callback = callback
 
