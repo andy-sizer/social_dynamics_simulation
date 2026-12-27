@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.43 (D13/D14 implementation, EngineHybrid portable refs and four restricted opt-in pair profiles recorded)  
+**Version:** 0.44 (final D13/D14 verification recorded; 1,063 tests passed)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
