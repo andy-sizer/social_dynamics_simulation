@@ -9,6 +9,9 @@ import pytest
 from callback_registry import CallbackRegistry
 from checkpointing import StateCodecRegistry
 from fixed_step_scheduler_adapter import build_fixed_step_registration
+from fixed_step_mason_event_pump import (
+    build_fixed_step_mason_event_process_provider,
+)
 from engine_hybrid_scheduler_adapter import build_engine_hybrid_registration
 from mason_event_scheduler_adapter import build_mason_event_registration
 from mesa_hybrid_scheduler_adapter import build_mesa_hybrid_registration
@@ -78,6 +81,7 @@ def make_runtime_for_pair(source_id, target_id):
     if {source_id, target_id} in (
         {"mason_event", "mesa_hybrid_abm"},
         {"mason_event", "engine_hybrid"},
+        {"mason_event", "fixed_step"},
     ):
         return make_event_runtime(source_id)
     return make_process_runtime(source_id)
@@ -171,6 +175,13 @@ def make_event_runtime(source_id):
     registry.register(
         build_mason_event_registration(
             event_provider, callback_registry_factory=make_callback_registry
+        )
+    )
+    registry.register(
+        build_fixed_step_registration(
+            build_fixed_step_mason_event_process_provider(
+                event_provider, make_callback_registry
+            )
         )
     )
     registry.register(
@@ -423,7 +434,7 @@ def test_recurring_process_pair_target_initialization_failure_rolls_back(
     )
 
 
-def test_restricted_profile_factory_registers_only_the_six_evidenced_candidates():
+def test_restricted_profile_factory_registers_only_the_eight_evidenced_candidates():
     profiles = build_restricted_scheduler_transfer_profiles()
     assert {
         (item.source_scheduler_id, item.target_scheduler_id)
@@ -435,6 +446,8 @@ def test_restricted_profile_factory_registers_only_the_six_evidenced_candidates(
         ("mesa_hybrid_abm", "mason_event"),
         ("mason_event", "engine_hybrid"),
         ("engine_hybrid", "mason_event"),
+        ("mason_event", "fixed_step"),
+        ("fixed_step", "mason_event"),
     }
 
     runtime = SchedulerRuntime(SchedulerRegistry(), transfer_profiles=profiles)
@@ -448,6 +461,8 @@ def test_restricted_profile_factory_registers_only_the_six_evidenced_candidates(
         ("mesa_hybrid_abm", "mason_event"),
         ("mason_event", "engine_hybrid"),
         ("engine_hybrid", "mason_event"),
+        ("mason_event", "fixed_step"),
+        ("fixed_step", "mason_event"),
         ("fixed_step", "mesa_hybrid_abm"),
         ("mesa_hybrid_abm", "fixed_step"),
     ],
@@ -504,6 +519,7 @@ def test_all_restricted_pairs_reject_target_side_effects_and_keep_source_live(
     if {source_id, target_id} in (
         {"mason_event", "mesa_hybrid_abm"},
         {"mason_event", "engine_hybrid"},
+        {"mason_event", "fixed_step"},
     ):
         assert record.context.simulation_state["value"] == 2
         assert record.context.simulation_state["trace"] == [
@@ -547,7 +563,7 @@ def test_all_restricted_pairs_rollback_target_import_failures(source_id, target_
         {"mason_event", "mesa_hybrid_abm"},
         {"mason_event", "engine_hybrid"},
     )
-    if is_event_pair:
+    if is_event_pair or {source_id, target_id} == {"mason_event", "fixed_step"}:
         target_flags = {
             "fail_event_provider": True,
             "fail_callback_resolution": True,
@@ -576,13 +592,13 @@ def test_all_restricted_pairs_rollback_target_import_failures(source_id, target_
     ] == [source_id]
 
     runtime.advance_run(created.run_id, 6)
-    if is_event_pair:
+    if is_event_pair or {source_id, target_id} == {"mason_event", "fixed_step"}:
         assert record.context.simulation_state["value"] == 2
     else:
         assert record.context.simulation_state["value"] == 6
 
 
-def test_opt_in_switching_factory_supports_only_the_six_restricted_pairs():
+def test_opt_in_switching_factory_supports_only_the_eight_restricted_pairs():
     _profiles, matrix = build_restricted_scheduler_switching()
     assert {
         (entry.source_scheduler, entry.target_scheduler)
