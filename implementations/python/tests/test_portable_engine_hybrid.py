@@ -280,3 +280,20 @@ def test_engine_hybrid_v1_state_remains_restorable_without_portable_refs():
     target.run_before(4)
 
     assert observed == [(1, 3)]
+
+def test_portable_reference_cannot_address_native_registered_event():
+    registry = CallbackRegistry()
+    registry.register(
+        "native",
+        "native-v1",
+        lambda _payload: lambda _handle, _tick: None,
+    )
+    engine = PortableEngineHybrid(integration_step=1, callback_registry=registry)
+    engine.bind_run_identity("engine-run")
+    native_handle = engine.schedule_registered_at(4, "native")
+    forged = PortableEventRef("engine-run", native_handle.event_id)
+
+    with pytest.raises(ValueError, match="does not identify a portable event"):
+        engine.cancel_portable(forged)
+    with pytest.raises(ValueError, match="does not identify a portable event"):
+        engine.reschedule_portable(forged, 8)
