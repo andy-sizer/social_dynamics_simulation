@@ -19,6 +19,8 @@ from social_relationship_episodes import RelationshipEpisodeLedger
 from v3_model_history import (
     V3ModelHistoryProducers,
     bind_v3_model_history_producers,
+    history_aware_v3_provider,
+    prepare_v3_model_provider_context,
 )
 
 
@@ -199,3 +201,25 @@ def test_scheduler_backend_provider_binds_all_producers_before_model_activity():
     assert sum(item.kind == "model_event" for item in history.records) == 3
     assert sum(item.kind == "observation" for item in history.records) == 5
     assert history.records[-1].tick == 1
+
+
+
+def test_v3_provider_context_rejects_non_runtime_context():
+    with pytest.raises(TypeError, match="RunContext"):
+        prepare_v3_model_provider_context(None)
+
+
+def test_v3_provider_context_rejects_state_without_v3_provider_bundle():
+    context = RunContext(
+        simulation_state={"not": "a V3 provider state"},
+        rng=RunRandomStreams(123),
+        history_recorder=RunHistoryRecorder(RunHistory("invalid-provider-state")),
+        run_id="invalid-provider-state",
+    )
+    with pytest.raises(TypeError, match="V3ModelProviderState"):
+        prepare_v3_model_provider_context(context)
+
+
+def test_history_aware_provider_rejects_non_callable_provider():
+    with pytest.raises(TypeError, match="provider"):
+        history_aware_v3_provider(None)
