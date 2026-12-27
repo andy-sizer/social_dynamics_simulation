@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.0  
+**Version:** 5.10
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1349,3 +1349,12 @@ The owner identified paired gifting as a distinct transfer phenomenon omitted fr
 ## 54. SCI-06 approved — 27 December 2026
 
 The owner approved SCI-06: maintain a clear distinction between model state, events, observations and derived measures, and require all five V3 model-history producer ledgers to bind to the active run-history recorder before model activity begins. This ratifies the existing producer-binding and run-history architecture as a requirement for the scientific model. It does not approve further scientific mechanisms, numerical parameters or first-release scope. SCI-01, SCI-02 and SCI-04 were also confirmed approved in the same decision discussion; SCI-03 and SCI-05 remain deferred.
+
+
+## 55. SCI-05 social-group principles and literature review — 27 December 2026
+
+The owner clarified that formally defined social-group types must support both initial scenario instantiation and recognition of groups emerging during a run. Individuals may hold multiple simultaneous group memberships. The complete taxonomy is deferred pending scientific research; SCI-05 remains under discussion and is not blanket-approved.
+
+Added V3-SCI-GROUP-TAX-001, a first-pass literature review. Its preliminary conclusion is to use a multi-axis analytical ontology, not a single flat or exclusive hierarchy. Kinship relations, kindreds, descent groups, family/domestic alliances, households, residential aggregations, activity groups, cooperative groups, corporate/institutional groups and wider identity formations have distinct organising principles and should not be conflated. Family is not synonymous with household; residence is not synonymous with social membership; residential groups and activity groups may have different compositions. Group recognition during a run should be type-specific and evidence-based, not inferred solely from proximity, common attributes or a network cluster.
+
+The review recommends common type definitions for initialisation and emergence, dynamic membership, explicit lifecycle/provenance for formation, persistence, fission, merger and dissolution, and a distinction between recognised groups and mere categories or candidate clusters. It is a research proposal only: no complete taxonomy, first-release inclusion, formation algorithm, numerical threshold or implementation is approved. SCI-03 remains under discussion with disease/warfare occurrence separated from social response; SCI-06 and SCI-07 are recorded as agreed.
