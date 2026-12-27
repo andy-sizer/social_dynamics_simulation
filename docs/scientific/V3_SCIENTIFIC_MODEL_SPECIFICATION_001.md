@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-SPEC-001  
-**Version:** 0.5 (environmental hazards and extreme events incorporated)  
+**Version:** 0.6 (owner-endorsed specification framework; paired gifting added to exchange scope)  
 **Status:** PROPOSED — no scientific mechanism or parameter in this document is approved for implementation  
 **Branch:** `v3.0.4`  
 **Date:** 27 December 2026  
@@ -213,15 +213,18 @@ An observation process must not be treated as the underlying state itself. Measu
 The model should not collapse all transfers into “trade”. Candidate types include:
 
 - sharing and pooled provisioning;
-- gifts and transfers without an explicit return obligation;
-- reciprocity and delayed return expectations;
+- unilateral gifts and transfers without an expectation of a paired return;
+- **paired gifting:** a socially linked exchange in which two parties each give to the other, either in a coordinated pair or over an understood interval, while the transfers remain gifts rather than negotiated purchases or explicitly priced trades;
+- other reciprocal transfers and delayed return expectations, including cases that are not a paired gift exchange;
 - barter;
 - negotiated exchange/trade;
 - credit and debt;
 - accounting and unit-of-account systems;
 - money or other generally accepted exchange media.
 
-Each transfer record should identify parties, items/quantities, time, direction, stated or inferred obligation, valuation rule if any, and whether the transfer changes ownership, possession, access or debt.
+Each transfer record should identify parties, items/quantities, time, direction, stated or inferred obligation, valuation rule if any, and whether the transfer changes ownership, possession, access or debt. Paired-gifting records should additionally allow a reciprocal-pair or linked-gift identifier, the direction and timing of each gift, whether the pair was expected or completed, any socially understood return expectation, and the degree of equivalence (if any) without assuming a market price or enforceable debt.
+
+Paired gifting must be analytically distinguished from unilateral gifting, generalized reciprocity, balanced reciprocity and negotiated exchange. A candidate research hypothesis is that paired gifting can, under some social and ecological conditions, provide a pathway toward more explicitly negotiated or standardised exchange. This is a hypothesis to test, not an assumed universal evolutionary sequence or an assertion that paired gifting necessarily becomes trade.
 
 ### 8.2 Accounting principles
 
@@ -455,7 +458,7 @@ The following decisions are required before scientific implementation. Each is i
 | SCI-04 | Approve the 2D geography direction and independently controlled resource-property dimensions | Awaiting owner decision |
 | SCI-05 | Approve household/camp/party/group distinctions, kinship versus social membership, candidate initial group-composition factors, and cooperation/collective-action scope | Awaiting owner decision |
 | SCI-06 | Approve the distinction between model state, events, observations and derived measures; require all five producer ledgers to bind before model activity | Awaiting owner decision |
-| SCI-07 | Decide which exchange/transfer types enter the first scientific implementation | Awaiting owner decision |
+| SCI-07 | Decide which exchange/transfer types enter the first scientific implementation, including whether paired gifting is included as a distinct mechanism | Awaiting owner decision |
 | SCI-08 | Decide whether property, inheritance and institutional mechanisms enter the first release, and their initial scope | Awaiting owner decision |
 | SCI-09 | Decide which culture/transmission media and technology domains enter the first release versus later modules | Awaiting owner decision |
 | SCI-10 | Confirm multidimensional inequality measurement and explicit per-capita denominators | Awaiting owner decision |
@@ -501,3 +504,12 @@ V3-SCI-HAZ-001 establishes infrequent but consequential environmental hazards as
 The specification distinguishes hazard occurrence, physical footprint and propagation from exposure, vulnerability, capacity, impacts and recovery. It includes compound and cascading hazards and the possibility of persistent changes to environmental state and social organisation. Event occurrence must not be treated as an annual routine shock; stochastic rates, scenario-driven events and reconstructed sequences are distinct experimental approaches.
 
 The detailed review is linked from V3-SCI-ENV-001 and V3-SCI-GEO-001. This is proposed scientific scope only. No hazard priority, event frequency, magnitude distribution, process solver, vulnerability function, impact rule, recovery mechanism, dataset, parameter or implementation is approved.
+
+
+## 25. Owner review and paired-gifting amendment — 27 December 2026
+
+The owner endorsed the scientific specification's overall analytical breakdown and general structure as a reasonable reflection of prior project discussions, subject to the addition below. This is approval of the specification framework as a basis for continued decision-making; it is not blanket approval of every candidate mechanism, parameter, first-release inclusion or implementation detail. The bounded SCI-01–SCI-14 decisions remain to be resolved as specified in Section 20.
+
+The owner identified **paired gifting** as a distinct phenomenon missing from the exchange section. Version 0.6 adds it separately from unilateral gifting and other forms of reciprocity. The proposed representation treats paired gifting as linked gifts between parties, with separate records for each direction and optional linkage, timing, expectation and equivalence metadata. It is not collapsed into negotiated trade or priced exchange. The possible role of paired gifting as a precursor or pathway toward trading is recorded as a testable hypothesis only; no universal sequence or causal transition is assumed.
+
+The first-release inclusion of paired gifting remains part of SCI-07 and SCI-14 and requires specific owner decision. No source code or runtime behaviour is authorised by this amendment.
