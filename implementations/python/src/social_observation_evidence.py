@@ -67,7 +67,9 @@ class ObservationEvidenceLedger:
     """Append-only, provenance-preserving reports for a dyadic construct."""
 
     def __init__(self, history_recorder: RunHistoryRecorder | None = None) -> None:
-        if history_recorder is not None and not isinstance(history_recorder, RunHistoryRecorder):
+        if history_recorder is not None and not isinstance(
+            history_recorder, RunHistoryRecorder
+        ):
             raise TypeError("history_recorder must be a RunHistoryRecorder or None")
         self._history_recorder = history_recorder
         self._reports: list[ObservationReport] = []
