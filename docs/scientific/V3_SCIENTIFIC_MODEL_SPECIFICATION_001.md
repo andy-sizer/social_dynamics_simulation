@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-SPEC-001  
-**Version:** 0.1 (proposal for owner decision)  
+**Version:** 0.2 (proposal for owner decision; revised after initial scoping review)  
 **Status:** PROPOSED — no scientific mechanism or parameter in this document is approved for implementation  
 **Branch:** `v3.0.4`  
 **Date:** 27 December 2026  
@@ -21,7 +21,7 @@ V1 and V2 remain separate. V2.0.4 is frozen and must not be copied, adapted or t
 
 ### 2.1 Proposed purpose
 
-Model how differences in social organisation, resource access, cooperation, exchange, institutions, technology, demography and environmental conditions can generate, maintain, reduce or transform social inequality over time.
+The primary explanatory target is the emergence, persistence, transformation and breakdown of social organisation over time. The model should investigate how demographic, relational, ecological, organisational, cultural and institutional processes generate and transform social structures, including how groups form, maintain identity, change membership, grow, divide, merge, migrate, reorganise and disappear. Inequality is a major outcome domain within this broader research programme: the model should examine how differences in access, control, consumption, influence, status, risk and life-course outcomes emerge, persist, diminish or change form.
 
 The model should explain mechanisms and conditional outcomes rather than reproduce a single historical chronology. It should permit alternative initial conditions and environmental regimes, long time horizons, and multiple organisational and temporal scales.
 
@@ -35,7 +35,7 @@ The model should explain mechanisms and conditional outcomes rather than reprodu
 6. Which mechanisms interact, exhibit thresholds, or produce path dependence?
 7. Which outcomes are robust across plausible parameter ranges, random seeds, scheduler strategies and model formulations?
 
-These are questions, not claims that any one mechanism necessarily causes inequality.
+These are questions, not claims that any one mechanism necessarily causes a particular social structure or inequality outcome. Stability, persistence, reorganisation and breakdown are outcomes to be explained, not properties imposed by the model.
 
 ### 2.3 Scope exclusions
 
@@ -59,9 +59,9 @@ The accepted requirement is to separate organisational levels from temporal proc
 - **Group / institution:** membership, rules, roles, authority, collective decisions, sanctions and resource-control arrangements.
 - **Region / environment:** spatially varying resource fields, hazards, ecological productivity and connectivity.
 
-These are distinct entities. In particular, `Individual.location_id`, `Household.location_id` and `Camp.location_id` are separate fields with separate semantics; they must not be conflated.
+These are distinct entities. In particular, `Individual.location_id`, `Household.location_id` and `Camp.location_id` are separate fields with separate semantics; they must not be conflated. Kinship, social-group membership, household membership, co-residence, party participation and observed interaction must likewise remain separately represented. A relationship may influence membership without being identical to membership.
 
-### 3.2 Candidate temporal model
+### 3.1.1 Group identity and membership continuity\n\nThe scientific specification must distinguish a group's identity/continuity from its current membership. A group may persist while individuals are born, die, join, leave or move; a similarly sized population may instead experience repeated formation, fission, merger and dissolution. The operational identity rule is unresolved and must not be inferred solely from shared location, common ancestry, a fixed size threshold or a software identifier. Candidate observables include group formation and dissolution events, membership episodes and turnover, group size/composition, continuity of collective practices or rules where modelled, and inter-group relationships.\n\n### 3.2 Candidate temporal model
 
 Use chronological simulation time as the common reference, with explicit generation/life-course concepts as complementary measures rather than substitutes for time.
 
@@ -112,7 +112,7 @@ Disease and warfare must be modular experimental mechanisms. They must not be as
 
 ### 4.3 Decisions still required
 
-Approve the life-course stages; whether reproduction is individual-, pair-, household- or group-mediated; fertility and mortality functional forms; demographic stochasticity; migration decision rules; and whether disease/warfare are included in the first scientific implementation or deferred as plug-in experiments.
+Approve the life-course stages; whether reproduction is individual-, pair-, household- or group-mediated; fertility and mortality functional forms; demographic stochasticity; migration decision rules; and whether disease/warfare are included in the first scientific implementation or deferred as plug-in experiments. Reproductive strategies and their possible effects on group emergence, composition and persistence are research questions, not approved mechanisms. Any future distinction between biological variables and socially defined gender roles requires separate operational definitions and explicit approval.
 
 No numerical fertility, mortality, lifespan, migration or disease parameter is proposed here.
 
@@ -297,7 +297,7 @@ A model outcome is a conditional result under specified mechanisms and assumptio
 
 ## 13. Experimental design and B9
 
-The accepted B9 direction is a multifactorial factorial/fractional-factorial programme with interaction analysis, not one-factor-at-a-time testing.
+The accepted B9 direction is a multifactorial factorial/fractional-factorial programme with interaction analysis, not one-factor-at-a-time testing. Primary outcomes must include social-organisation processes and stability/breakdown measures as well as multidimensional inequality; the experiment design must not select inequality as the only response family.
 
 ### 13.1 Candidate staged programme
 
@@ -439,3 +439,12 @@ Until recorded as approved in V3-DEC-REG-001:
 - V3.0.4 may contain specification, evidence review and contract preparation, but must not silently turn proposed assumptions into executable model behaviour.
 
 **Requested owner action:** review SCI-01 through SCI-14, approve or amend them individually or by clearly stated grouped decisions, and identify the intended minimal first-release scope.
+
+
+## 21. Scoping review incorporation — 27 December 2026
+
+Version 0.2 incorporates the initial V3-SCI-SCOPE-001 review by placing social organisation and its emergence, persistence, transformation and breakdown at the centre of the explanatory purpose. Inequality remains a major, multidimensional outcome domain rather than the sole research target.
+
+The proposal now explicitly identifies group identity versus membership continuity as a scientific specification problem; separates kinship, social-group membership, household membership, co-residence, party participation and interaction; adds candidate social-organisation measures to the outcome framework; and clarifies that reproductive strategies and any associated biological/social categories remain research questions only.
+
+This revision remains **PROPOSED**. SCI-01 through SCI-14 remain awaiting owner decision. No mechanism, parameter, reproductive strategy, gender model, group-identity rule or implementation scope is approved by this revision.
