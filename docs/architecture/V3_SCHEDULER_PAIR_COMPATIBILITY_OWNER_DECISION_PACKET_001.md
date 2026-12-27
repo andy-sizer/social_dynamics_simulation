@@ -85,7 +85,7 @@ Approval of these recommendations would authorise implementation of the contract
 
 ## 5. Current implementation and verification boundary
 
-The source translators in `implementations/python/src/scheduler_pair_translators.py` remain deliberately unregistered. The event-only MASON/Mesa probes use callbacks that ignore native handles. The fixed-step/Mesa probes use a dual-context fixture and do not prove that all production process providers meet a shared protocol.
+The source translators are now exposed through `build_restricted_scheduler_transfer_profiles()`, which returns four explicit directed profiles for the restricted fixed-step↔Mesa recurring-process and MASON↔Mesa event-only cases. The factory does not assess or enable any compatibility-matrix entry; the default runtime matrix remains NOT_ASSESSED until evidence is accepted. The MASON/Mesa probes now use callbacks that receive PortableEventRef, and fixed-step/Mesa probes use the shared process protocol.
 
 Python CI run `52009462946` passed 1,023 tests, source/test compilation and 100.00% line/branch coverage under the existing CI gate. Python Code Quality run `52009462958` passed Ruff lint and formatting. These results validate the tested code paths; they do not close D13 or D14.
 ## 6. Subsequent integration verification
@@ -126,3 +126,10 @@ The restricted pair translators now require D13 portable event references and D1
 The implementation branch has Python CI and Ruff/format checks running against successive commits. Earlier CI runs exposed defects in adapter compatibility, process-record translation, and test formatting; those defects have been corrected and reruns are in progress. Do not treat any pair as production-supported until the latest complete CI run passes and its evidence is read back. Until then, all 20 production matrix entries remain `NOT_ASSESSED`.
 
 Approval of D13/D14 authorises the shared contracts and associated implementation. It does not automatically approve any compatibility pair, relax pair-specific restrictions, change a scheduler default, or rank schedulers.
+
+
+### 7.1 Restricted profile factory and current CI result
+
+Added `build_restricted_scheduler_transfer_profiles()` in `scheduler_pair_translators.py`. It returns exactly four directed profiles, each with explicit v2 source/target schemas, profile ID, translator and evidence references. The factory does not alter the compatibility matrix or enable any pair. Runtime tests deliberately assess the relevant matrix entries only inside isolated test runtimes to exercise the transaction path.
+
+Python CI run `52032910768` passed **1,039 tests**, source/test compilation, and the existing 100% line/branch coverage gate. Python Code Quality run `52032910766` passed Ruff lint and formatting. Additional tests for all four directed target-initialization rollback paths and the production profile factory were then added; their current CI rerun is `52033369352` (Python CI) and `52033369363` (Code Quality), both in progress at this document update. The 20 production compatibility-matrix entries therefore remain NOT_ASSESSED pending those final runs and evidence review.
