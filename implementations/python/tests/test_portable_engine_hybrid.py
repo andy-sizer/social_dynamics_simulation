@@ -233,9 +233,7 @@ def test_portable_engine_event_reference_survives_state_restore_and_reschedule()
         "engine-record-v1",
         lambda _payload: lambda event_ref, time: observed.append((event_ref, time)),
     )
-    target = PortableEngineHybrid(
-        integration_step=1, callback_registry=target_registry
-    )
+    target = PortableEngineHybrid(integration_step=1, callback_registry=target_registry)
     target.bind_run_identity("engine-portable-ref")
     target.import_state(state)
     target.reschedule_portable(reference, 4)
