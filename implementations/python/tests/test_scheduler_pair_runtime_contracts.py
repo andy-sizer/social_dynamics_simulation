@@ -415,11 +415,16 @@ def test_mason_fixed_step_preserves_portable_refs_for_cancel_and_reschedule(
     baseline_runtime = make_event_runtime(source_id)
     baseline = baseline_runtime.create_run(
         RunConfig(scheduler_id=source_id, rng_seed=81723),
-        initial_state=restore_model({"counter": {"value": 0, "trace": [], "event_refs": []}}),
+        initial_state=dict(state),
     )
-    baseline.context_state = None
     baseline_runtime.start_run(baseline.run_id)
-    baseline_runtime.advance_run(baseline.run_id, 8)
+    baseline_runtime.advance_run(baseline.run_id, 3)
+    baseline_state = baseline_runtime._record(baseline.run_id).context.simulation_state
+    baseline_ref = PortableEventRef.from_record(baseline_state["event_refs"][1])
+    baseline_state["event_scheduler"].reschedule_portable(
+        baseline_ref, 8, priority=-3
+    )
+    baseline_runtime.advance_run(baseline.run_id, 9)
     baseline_trace = list(baseline_runtime._record(baseline.run_id).context.simulation_state["trace"])
 
     runtime = make_event_runtime(source_id)
