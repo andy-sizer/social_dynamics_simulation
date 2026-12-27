@@ -7,15 +7,12 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Protocol, TypeAlias
 
+from portable_scheduler_contracts import SchedulerNeutralProcessContext
+
 Time: TypeAlias = int
 
 
-@dataclass(frozen=True, slots=True)
-class HybridContext:
-    """Context for one recurring fixed-step process activation."""
-
-    time: Time
-    step_index: int
+HybridContext = SchedulerNeutralProcessContext
 
 
 class HybridProcess(Protocol):
