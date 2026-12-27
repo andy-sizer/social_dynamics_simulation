@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-GEO-001  
-**Version:** 0.1 (proposed scientific review)  
+**Version:** 0.2 (environmental hazards and cascading landscape effects linked)  
 **Status:** PROPOSED — evidence review and research framing only; no representation, resolution, data source, parameter or implementation approved  
 **Branch:** `v3.0.4`  
 **Date:** 27 December 2026  
@@ -260,3 +260,17 @@ This bibliography is an initial selection. The hydrology and groundwater evidenc
 This review is proposed scientific material only. It does not approve a geographic region, historical period, spatial topology, grid size, terrain-cost function, hydrological solver, palaeolandscape dataset, water-access rule, parameter value, environmental state schema or implementation.
 
 The next research stage should deepen the evidence review and compare representation alternatives against defined scientific questions. Any eventual decision should state what is empirically supported, what is simplified, what remains uncertain and how those uncertainties will be tested.
+
+
+## 16. Extreme events and landscape transformation
+
+The physical landscape and hydrological systems reviewed here are also the medium through which many rare, high-impact events propagate. V3-SCI-HAZ-001, “Environmental Hazards and Extreme Events Review 001”, sets out the broader event framework and candidate hazard families.
+
+For geography, geology, terrain and hydrology, the principal connections include:
+- tsunami generation and coastal inundation mediated by bathymetry, shoreline geometry, elevation and local topography;
+- tropical cyclone rainfall, storm surge, waves and wind interacting with catchments, floodplains, coastlines and slope stability;
+- river floods and flash floods changing inundation, erosion, sediment deposition, channel form and access;
+- volcanic events producing ashfall, lava, pyroclastic flows, lahars and longer-term changes to soils, drainage and landforms;
+- earthquakes and slope failures changing terrain, drainage and route connectivity.
+
+These processes can transform the environmental substrate and thereby alter subsequent resource distribution, mobility and exposure. Their event-specific occurrence, footprints and consequences must be distinguished; a generic shock to a landscape variable is not a substitute for hazard-specific causal pathways. No physical solver, event rate or impact function is approved.
