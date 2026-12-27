@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-SPEC-001  
-**Version:** 0.2 (proposal for owner decision; revised after initial scoping review)  
+**Version:** 0.3 (proposal for owner decision; foundational environmental domain added)  
 **Status:** PROPOSED — no scientific mechanism or parameter in this document is approved for implementation  
 **Branch:** `v3.0.4`  
 **Date:** 27 December 2026  
@@ -120,7 +120,24 @@ Approve the life-course stages; whether reproduction is individual-, pair-, hous
 
 No numerical fertility, mortality, lifespan, migration or disease parameter is proposed here.
 
-## 5. Geography, ecology and resources
+## 5. Foundational environmental and geographical systems
+
+The physical and biological environment is the foundational context within which all population, demographic, social, economic and cultural processes take place. It is not a static backdrop and must not be reduced to a single resource-abundance value. Human populations may also modify environmental conditions, so the scientific model must allow reciprocal feedback.
+
+The environmental ontology must distinguish the following connected domains:
+
+- **Geography, geology and spatial structure:** landforms, elevation, slope, terrain, coastlines, islands, rivers, lakes, watersheds, soils, substrate, barriers, corridors, routes, distance and effective movement cost.
+- **Hydrology:** surface water, groundwater, drainage, river flow, wetlands, water storage, seasonal availability and flood/drought dynamics.
+- **Meteorology and weather:** short-term temperature, precipitation, humidity, wind, storms, heatwaves, cold spells and other relevant extremes.
+- **Climate and palaeoclimate:** seasonal regimes, means, variability, predictability, extremes, multi-decadal change and reconstructed past climate conditions.
+- **Ecology and biological systems:** vegetation, animal populations, aquatic systems, habitats, biodiversity, food webs, species movement, fire ecology, soil processes, disease ecology, regeneration and ecological disturbance.
+- **Resource fields and systems:** spatially and temporally distributed food, water, fuel, materials, land and other usable resources, with distinct properties for quantity, quality, concentration, accessibility, predictability, regeneration, depletion, storage and substitutability.
+
+These domains are causally connected but operate at different spatial and temporal scales. Weather must not be conflated with climate; climate averages must not conceal seasonal variation or extremes; ecological productivity must not be treated as equivalent to human-usable resource availability. Environmental uncertainty, data provenance, reconstruction limits and scale choices must be explicit.
+
+The detailed proposed ontology, interactions, scale requirements, disturbance concepts, human–environment feedback, candidate experiment factors, diagnostics and open scientific decisions are defined in [V3-SCI-ENV-001](V3_FOUNDATIONAL_ENVIRONMENTAL_AND_GEOGRAPHICAL_SYSTEMS_001.md). That paper establishes a core research priority only; it approves no dataset, resolution, parameter, process mechanism or implementation.
+
+## 7. Geography, ecology and resources
 
 ### 5.1 Candidate spatial representation
 
@@ -151,7 +168,7 @@ For each resource class and relevant location/time interval, define stocks, infl
 
 Approve spatial topology/resolution, ecological process families, resource classes, regeneration and depletion equations, movement costs, and whether environmental shocks are included in the first implementation. Empirical ranges and sources must be attached to parameter definitions before calibration.
 
-## 6. Households, cooperation and social organisation
+## 7. Households, cooperation and social organisation
 
 ### 6.1 Candidate household semantics
 
@@ -169,7 +186,7 @@ Potential processes include shared production, pooled risk, reciprocal help, col
 
 Approve household operational definition, whether overlapping membership is allowed for each entity type, group identity and formation/dissolution rules, cooperation mechanisms, and explicit representation of genealogical kinship separately from social membership. Decide whether the candidate initial composition experiment is included: prevalence of mixed groups and non-relative share within mixed groups must be independent factors. The proposed initial composition is not a default or approved parameter.
 
-## 7. Relationships, interactions and evidence
+## 8. Relationships, interactions and evidence
 
 The five engineering producer ledgers are infrastructure for recording model evidence, not a substitute for the scientific mechanisms:
 
@@ -189,7 +206,7 @@ Evidence must distinguish:
 
 An observation process must not be treated as the underlying state itself. Measurement frequency, missingness, detection error and aggregation rules must be explicit when relevant.
 
-## 8. Exchange, accounting and economic organisation
+## 9. Exchange, accounting and economic organisation
 
 ### 8.1 Distinct interaction types
 
@@ -214,7 +231,7 @@ Maintain explicit ledgers for resource flows, stocks, claims, obligations and se
 
 Approve which exchange types enter the first implementation, whether valuation is endogenous or exogenous, how obligations are represented and settled, and under what conditions money-like media may emerge. No assumption is made that exchange necessarily evolves through a fixed sequence.
 
-## 9. Property, inheritance, institutions and power
+## 10. Property, inheritance, institutions and power
 
 ### 9.1 Distinguish concepts
 
