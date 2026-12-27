@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 4.5  
+**Version:** 4.6  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1232,3 +1232,16 @@ Automatic five-scheduler provider binding at code commit `daa3bb4232cc27868e45b6
 The latest DOC-007 commit `e81342e16b8ea1ece0df3398df3aa3a9cbeb295f` passed H0 `52079117393`. PR-event Code Quality `52079121991`, Engine-Hybrid `52079121984`, and H0 `52079121987` passed. PR-event Python CI `52079122013` was still in progress at this update. PR #78 remains open and unmerged; owner acceptance of the contract is recorded.
 
 The remaining technical gaps are actual scheduler-switch continuity, portable checkpoint/restore for the five-ledger bundle, and a canonical V3 scientific model/provider that adopts the integration boundary.
+
+
+## 37. V3 producer-state continuity and scientific-model dependency — 27 December 2026
+
+A further audit of the source tree at PR #78 head `d988a3470a8cba93a37a3cbdfe56d1f07f8104a1` confirms that `V3ModelConfig` in `v3_config.py` intentionally rejects non-empty scientific parameters and that `social_dynamics.py` is the V2.0.4 model. There is no canonical scientific V3 model/provider implementation in the current source tree.
+
+The four follow-on requirements are therefore recorded as:
+- **OPEN:** versioned data-only codec for complete five-ledger state and application model state;
+- **OPEN:** actual supported scheduler-switch continuity test for all five producer states and one logical run history;
+- **OPEN:** portable checkpoint/restore and continued execution proving application state, all five ledgers, recorder bindings, RNG and logical run identity;
+- **BLOCKED:** canonical scientific V3 model/provider assembly until an approved V3 scientific specification defines the model state, mechanisms and parameter catalogue.
+
+This is not a rejection of the previously accepted provider-binding contract. It is a boundary against treating the five evidence ledgers as a complete scientific model or reusing frozen V2.0.4 code as V3. No new scientific assumptions are accepted by this entry. PR #78 remains open and unmerged. Latest PR-head Python CI `52079276838`, Code Quality `52079276822`, Engine-Hybrid CI `52079276806`, and Collective Action H0 `52079276827` all passed; those runs validate the current provider-binding increment, not the four follow-on requirements. No scheduler compatibility/default/ranking changes.
