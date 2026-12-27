@@ -475,6 +475,118 @@ def mesa_event_only_to_mason(
     }
 
 
+
+def mason_event_to_engine_hybrid_event_only(
+    source_state: Mapping[str, object],
+) -> dict[str, object]:
+    """Translate portable MASON one-off events to a process-free EngineHybrid."""
+    state = _mapping(source_state, "MASON state")
+    required = {"schema_version", "now", "next_event_id", "next_sequence", "events"}
+    if set(state) != required or state["schema_version"] != PortableMasonEventScheduler.STATE_SCHEMA_VERSION:
+        raise SchedulerPairTranslationError("MASON state schema or fields invalid")
+    now = _integer(state["now"], "MASON time")
+    next_event_id = _integer(state["next_event_id"], "MASON next_event_id", minimum=1)
+    next_sequence = _integer(state["next_sequence"], "MASON next_sequence")
+    raw_events = state["events"]
+    if not isinstance(raw_events, list):
+        raise SchedulerPairTranslationError("MASON events must be a list")
+    events = []
+    for raw in raw_events:
+        event = _mapping(raw, "MASON event record")
+        if set(event) != {
+            "event_id", "time", "priority", "sequence", "generation",
+            "interval", "callback", "event_ref_protocol_version",
+        }:
+            raise SchedulerPairTranslationError("MASON event fields invalid")
+        if event["interval"] is not None:
+            raise SchedulerPairTranslationError("MASON recurring events are unsupported")
+        if event["event_ref_protocol_version"] != PORTABLE_EVENT_REF_SCHEMA_VERSION:
+            raise SchedulerPairTranslationError("MASON event does not use portable event references")
+        priority = event["priority"]
+        if type(priority) is not int:
+            raise SchedulerPairTranslationError("event priority must be an integer")
+        events.append({
+            "event_id": _integer(event["event_id"], "event_id", minimum=1),
+            "time": _integer(event["time"], "event time"),
+            "priority": priority,
+            "sequence": _integer(event["sequence"], "event sequence"),
+            "generation": _integer(event["generation"], "event generation"),
+            "callback": _callback_record(event["callback"], "MASON callback binding"),
+            "event_ref_protocol_version": event["event_ref_protocol_version"],
+        })
+    _validate_event_counters(events, now, next_event_id, next_sequence)
+    return {
+        "schema_version": "engine-hybrid-continuation-v2",
+        "now": now,
+        "integration_step": 1,
+        "next_integration_time": max(1, now + 1),
+        "started": True,
+        "next_event_id": next_event_id,
+        "next_sequence": next_sequence,
+        "processes": [],
+        "events": events,
+    }
+
+
+def engine_hybrid_event_only_to_mason(
+    source_state: Mapping[str, object],
+) -> dict[str, object]:
+    """Translate process-free EngineHybrid one-off events to portable MASON."""
+    state = _mapping(source_state, "EngineHybrid state")
+    required = {
+        "schema_version", "now", "integration_step", "next_integration_time",
+        "started", "next_event_id", "next_sequence", "processes", "events",
+    }
+    if set(state) != required or state["schema_version"] != "engine-hybrid-continuation-v2":
+        raise SchedulerPairTranslationError("EngineHybrid state schema or fields invalid")
+    if state["started"] is not True:
+        raise SchedulerPairTranslationError("EngineHybrid source must be started")
+    processes = state["processes"]
+    if not isinstance(processes, list):
+        raise SchedulerPairTranslationError("EngineHybrid processes must be a list")
+    if processes:
+        raise SchedulerPairTranslationError("EngineHybrid time-advance processes are unsupported")
+    now = _integer(state["now"], "EngineHybrid time")
+    _integer(state["integration_step"], "integration_step", minimum=1)
+    _integer(state["next_integration_time"], "next_integration_time", minimum=1)
+    next_event_id = _integer(state["next_event_id"], "EngineHybrid next_event_id", minimum=1)
+    next_sequence = _integer(state["next_sequence"], "EngineHybrid next_sequence")
+    raw_events = state["events"]
+    if not isinstance(raw_events, list):
+        raise SchedulerPairTranslationError("EngineHybrid events must be a list")
+    events = []
+    for raw in raw_events:
+        event = _mapping(raw, "EngineHybrid event record")
+        if set(event) != {
+            "event_id", "time", "priority", "sequence", "generation",
+            "callback", "event_ref_protocol_version",
+        }:
+            raise SchedulerPairTranslationError("EngineHybrid event fields invalid")
+        if event["event_ref_protocol_version"] != PORTABLE_EVENT_REF_SCHEMA_VERSION:
+            raise SchedulerPairTranslationError("EngineHybrid event does not use portable event references")
+        priority = event["priority"]
+        if type(priority) is not int:
+            raise SchedulerPairTranslationError("event priority must be an integer")
+        events.append({
+            "event_id": _integer(event["event_id"], "event_id", minimum=1),
+            "time": _integer(event["time"], "event time"),
+            "priority": priority,
+            "sequence": _integer(event["sequence"], "event sequence"),
+            "generation": _integer(event["generation"], "event generation"),
+            "interval": None,
+            "callback": _callback_record(event["callback"], "EngineHybrid callback binding"),
+            "event_ref_protocol_version": event["event_ref_protocol_version"],
+        })
+    _validate_event_counters(events, now, next_event_id, next_sequence)
+    return {
+        "schema_version": PortableMasonEventScheduler.STATE_SCHEMA_VERSION,
+        "now": now,
+        "next_event_id": next_event_id,
+        "next_sequence": next_sequence,
+        "events": events,
+    }
+
+
 def _validate_event_counters(
     events: list[dict[str, Any]],
     now: int,
@@ -516,6 +628,11 @@ def build_restricted_scheduler_transfer_profiles() -> SchedulerTransferProfileRe
         "implementations/python/tests/test_scheduler_pair_runtime_contracts.py",
         "SW-D13",
     )
+    engine_event_evidence = (
+        "implementations/python/tests/test_mason_engine_event_pair_semantics.py",
+        "implementations/python/tests/test_scheduler_pair_runtime_contracts.py",
+        "SW-D13",
+    )
     profiles = (
         SchedulerTransferProfile(
             "fixed_step",
@@ -552,6 +669,24 @@ def build_restricted_scheduler_transfer_profiles() -> SchedulerTransferProfileRe
             PortableMasonEventScheduler.STATE_SCHEMA_VERSION,
             mesa_event_only_to_mason,
             event_evidence,
+        ),
+        SchedulerTransferProfile(
+            "mason_event",
+            "engine_hybrid",
+            "mason-engine-portable-event-only-v1",
+            PortableMasonEventScheduler.STATE_SCHEMA_VERSION,
+            "engine-hybrid-continuation-v2",
+            mason_event_to_engine_hybrid_event_only,
+            engine_event_evidence,
+        ),
+        SchedulerTransferProfile(
+            "engine_hybrid",
+            "mason_event",
+            "engine-mason-portable-event-only-v1",
+            "engine-hybrid-continuation-v2",
+            PortableMasonEventScheduler.STATE_SCHEMA_VERSION,
+            engine_hybrid_event_only_to_mason,
+            engine_event_evidence,
         ),
     )
     for profile in profiles:
