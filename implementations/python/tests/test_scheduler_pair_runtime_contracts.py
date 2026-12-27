@@ -422,7 +422,9 @@ def test_mason_fixed_step_repeated_switches_match_uninterrupted_trace(
     )
     baseline_runtime.start_run(baseline.run_id)
     baseline_runtime.advance_run(baseline.run_id, 7)
-    baseline_trace = baseline_runtime._record(baseline.run_id).context.simulation_state["trace"]
+    baseline_trace = baseline_runtime._record(baseline.run_id).context.simulation_state[
+        "trace"
+    ]
 
     runtime = make_event_runtime(source_id)
     created = runtime.create_run(
