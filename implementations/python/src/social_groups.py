@@ -95,6 +95,11 @@ class GroupRegistry:
         return tuple(self._events)
 
     @property
+    def individuals(self) -> tuple[str, ...]:
+        """Return all registered individual IDs in stable order."""
+        return tuple(sorted(self._individuals))
+
+    @property
     def groups(self) -> tuple[SocialGroup, ...]:
         return tuple(self._groups[key] for key in sorted(self._groups))
 

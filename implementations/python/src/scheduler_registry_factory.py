@@ -16,10 +16,12 @@ from mason_event_scheduler_adapter import (
     build_mason_event_registration,
 )
 from mesa_hybrid_scheduler_adapter import (
+    CallbackRegistryFactory as MesaCallbackRegistryFactory,
     ProcessProvider as MesaProcessProvider,
     build_mesa_hybrid_registration,
 )
 from scheduler_runtime import SchedulerRegistry
+from v3_model_history import history_aware_v3_provider
 from simpy_process_scheduler_adapter import (
     ProcessProvider as SimPyProcessProvider,
     build_simpy_process_registration,
@@ -42,6 +44,7 @@ def build_v3_scheduler_registry(
     mesa_process_provider: MesaProcessProvider,
     engine_hybrid_process_provider: EngineHybridProcessProvider,
     default_scheduler_id: str = "fixed_step",
+    mesa_callback_registry_factory: MesaCallbackRegistryFactory | None = None,
 ) -> SchedulerRegistry:
     """Create one registry containing all five supported scheduler adapters.
 
@@ -63,16 +66,56 @@ def build_v3_scheduler_registry(
     for name, provider in providers:
         if not callable(provider):
             raise TypeError(f"{name} must be callable")
+    if mesa_callback_registry_factory is not None and not callable(
+        mesa_callback_registry_factory
+    ):
+        raise TypeError("mesa_callback_registry_factory must be callable")
 
     registry = SchedulerRegistry(default_scheduler_id=default_scheduler_id)
     registrations = (
         build_fixed_step_registration(fixed_step_process_provider),
         build_mason_event_registration(mason_event_provider),
         build_simpy_process_registration(simpy_process_provider),
-        build_mesa_hybrid_registration(mesa_process_provider),
+        build_mesa_hybrid_registration(
+            mesa_process_provider,
+            callback_registry_factory=mesa_callback_registry_factory,
+        ),
         build_engine_hybrid_registration(engine_hybrid_process_provider),
     )
     for registration in registrations:
         registry.register(registration)
 
     return registry
+
+
+def build_v3_model_scheduler_registry(
+    *,
+    fixed_step_process_provider: FixedStepProcessProvider,
+    mason_event_provider: MasonEventProvider,
+    simpy_process_provider: SimPyProcessProvider,
+    mesa_process_provider: MesaProcessProvider,
+    engine_hybrid_process_provider: EngineHybridProcessProvider,
+    default_scheduler_id: str = "fixed_step",
+    mesa_callback_registry_factory: MesaCallbackRegistryFactory | None = None,
+) -> SchedulerRegistry:
+    """Build the five-scheduler registry with mandatory V3 history binding.
+
+    Runs created through this registry must use V3ModelProviderState as their
+    initial model state. Each backend binds the complete producer bundle before
+    invoking the application's scheduler-specific provider. This same boundary
+    is re-entered when a target backend is initialized during a scheduler
+    switch and when a backend is initialized during checkpoint restoration.
+    """
+    return build_v3_scheduler_registry(
+        fixed_step_process_provider=history_aware_v3_provider(
+            fixed_step_process_provider
+        ),
+        mason_event_provider=history_aware_v3_provider(mason_event_provider),
+        simpy_process_provider=history_aware_v3_provider(simpy_process_provider),
+        mesa_process_provider=history_aware_v3_provider(mesa_process_provider),
+        engine_hybrid_process_provider=history_aware_v3_provider(
+            engine_hybrid_process_provider
+        ),
+        default_scheduler_id=default_scheduler_id,
+        mesa_callback_registry_factory=mesa_callback_registry_factory,
+    )

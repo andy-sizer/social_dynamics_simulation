@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 4.0  
+**Version:** 4.7  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1191,3 +1191,71 @@ The merged candidate implements the owner-approved SW-D15 bounded event-pump top
 Post-merge workflows: Python Code Quality `52069313296`, V3 MASON-Style Event Scheduler Prototype CI `52069313358`, and V3 Collective Action H0 CI `52069313479` passed. Python CI `52069313368` was still in progress at the time of this record; completion is not yet confirmed.
 
 The separate run-history producer binding gap and Stage 2 scheduler scaling benchmark implementation remain open.
+
+
+## 32. V3 run-history producer binding contract — 27 December 2026
+
+The provider-facing integration contract has been implemented on development branch `v3.0.3-run-history-producer-integration` in `implementations/python/src/v3_model_history.py`. The required `V3ModelHistoryProducers` bundle names all five dynamic producer roles and binds them through the run-scoped `RunContext`. Contract tests cover all-five event/observation capture, missing-recorder rejection before partial binding, inventory/type validation and rebinding to a restored history while preserving logical run identity.
+
+This implementation resolves the previously undefined provider-facing binding contract, but does not yet establish production integration. No canonical full V3 model provider currently constructs/owns the five ledgers and calls the helper, and no live-provider end-to-end switch/checkpoint continuity test has yet been completed. The integration requirement remains open until those pieces are implemented and verified. No H0/static or read-only registry component is added to the dynamic producer inventory.
+
+
+## 33. V3 producer binding runtime test and verification — 27 December 2026
+
+A scheduler backend/provider integration test now passes the complete five-ledger bundle through the runtime's `RunContext` at backend initialization, records activity through all five producers during a runtime advancement, and verifies that every record is appended to the same logical run history.
+
+Final code/test commit `c30e61fb92d1f413f8902aeee5a1d838ff41938b` passed Python CI `52077464582`: 1,117 tests, source/test compilation, 100.00% line coverage and 100.00% branch coverage. Python Code Quality `52077464598` passed Ruff lint and formatting. H0 runs `52077310320` and `52077305458` passed on adjacent documentation commits.
+
+The work defines and tests the provider-facing contract but does not close production integration: there is no canonical full V3 model provider in the current source tree, and all-five producer continuity across an actual scheduler switch and portable checkpoint/restore remains unproven. Those remain required before claiming full model-history integration.
+
+
+## 34. PR #78 — V3 producer binding contract review — 27 December 2026
+
+PR #78, “Define V3 model-history producer binding contract”, is open against `v3.0.3` from `v3.0.3-run-history-producer-integration`, head `632c2316594a7ad6c6a750ce45a2143c824f20b0`. Branch-push validation passed: Python CI `52077464582` (1,117 tests, compilation, 100.00% line/branch coverage), Python Code Quality `52077464598`, and H0 `52077685183` / `52077689866`. PR-event checks were queued at handoff. PR is unmerged and awaits owner review.
+
+The public contract is review-ready, but it does not close full production model integration. Canonical V3 model/provider assembly and actual scheduler-switch plus portable checkpoint/restore continuity remain unproven and require follow-on work. Do not mark the run-history integration requirement complete on the basis of this PR alone.
+
+
+## 35. V3 provider-binding acceptance and automatic scheduler integration — 27 December 2026
+
+The owner accepted the V3 model-history producer binding contract. Acceptance authorises implementation within scope but is not merge approval for PR #78.
+
+A model-specific `build_v3_model_scheduler_registry()` now wraps all five scheduler provider callbacks. Its `V3ModelProviderState` explicitly carries application state plus the required five dynamic producer ledgers. On backend initialisation the wrapper binds the complete bundle to the current run history before exposing the application-state payload to the provider. This path applies to fixed-step, MASON, SimPy, Mesa and EngineHybrid providers. Tests cover each adapter and assert that all five producer types append into one run history.
+
+The generic registry factory is unchanged. No scientific mechanisms or model parameters are invented. Full production model assembly is still absent; actual scheduler-switch continuity and portable checkpoint/restore of the complete producer bundle remain to be implemented and proven. PR #78 remains open and unmerged. Latest code commit `daa3bb4232cc27868e45b641c62f468e1c961254`; final-head CI was pending/in progress at this documentation update.
+
+
+## 36. V3 provider integration verification — 27 December 2026
+
+Automatic five-scheduler provider binding at code commit `daa3bb4232cc27868e45b641c62f468e1c961254` passed Python CI `52079041328` (1,126 tests; compilation; 100.00% line and branch coverage), Python Code Quality `52079041368`, Engine-Hybrid prototype CI `52079041376`, and Collective Action H0 `52079041315`.
+
+The latest DOC-007 commit `e81342e16b8ea1ece0df3398df3aa3a9cbeb295f` passed H0 `52079117393`. PR-event Code Quality `52079121991`, Engine-Hybrid `52079121984`, and H0 `52079121987` passed. PR-event Python CI `52079122013` was still in progress at this update. PR #78 remains open and unmerged; owner acceptance of the contract is recorded.
+
+The remaining technical gaps are actual scheduler-switch continuity, portable checkpoint/restore for the five-ledger bundle, and a canonical V3 scientific model/provider that adopts the integration boundary.
+
+
+## 37. V3 producer-state continuity and scientific-model dependency — 27 December 2026
+
+A further audit of the source tree at PR #78 head `d988a3470a8cba93a37a3cbdfe56d1f07f8104a1` confirms that `V3ModelConfig` in `v3_config.py` intentionally rejects non-empty scientific parameters and that `social_dynamics.py` is the V2.0.4 model. There is no canonical scientific V3 model/provider implementation in the current source tree.
+
+The four follow-on requirements are therefore recorded as:
+- **OPEN:** versioned data-only codec for complete five-ledger state and application model state;
+- **OPEN:** actual supported scheduler-switch continuity test for all five producer states and one logical run history;
+- **OPEN:** portable checkpoint/restore and continued execution proving application state, all five ledgers, recorder bindings, RNG and logical run identity;
+- **BLOCKED:** canonical scientific V3 model/provider assembly until an approved V3 scientific specification defines the model state, mechanisms and parameter catalogue.
+
+This is not a rejection of the previously accepted provider-binding contract. It is a boundary against treating the five evidence ledgers as a complete scientific model or reusing frozen V2.0.4 code as V3. No new scientific assumptions are accepted by this entry. PR #78 remains open and unmerged. Latest PR-head Python CI `52079276838`, Code Quality `52079276822`, Engine-Hybrid CI `52079276806`, and Collective Action H0 `52079276827` all passed; those runs validate the current provider-binding increment, not the four follow-on requirements. No scheduler compatibility/default/ranking changes.
+
+
+## 38. V3 producer-state codec and continuity evidence — 27 December 2026
+
+The accepted V3 producer-binding contract is now extended by a verified, versioned, data-only state codec and runtime continuity proofs on PR #78 head `c32539656434007c76cb8708a45c6fa1d4bd8dd2`.
+
+- **Verified:** codec round-trip of application state and all five producer ledgers, including individual inventory, event/episode history and identifier continuity; recorder resources are rebound after restore.
+- **Verified:** all-five producer recording continues across both supported fixed-step → Mesa and Mesa → fixed-step transfers, retaining one logical run ID, RNG state, scheduler segments and append-only run history.
+- **Verified:** runtime checkpoint/restore reconstructs application state, scheduler process state and all five ledgers; resumes the same run with identical history prefix and RNG stream continuation, then appends further producer records.
+- **Verified:** Python CI `52091948960` (1,133 passed, compile passed, configured line/branch coverage 100.00%); Python Code Quality `52091948944`; V3 Python Prototype `52091954852`; Registry Event Adapter `52091954802`; Engine-Level Hybrid `52091954834`; Collective Action H0 `52091954866`; RNG Descriptive Benchmark `52091954833` — all successful.
+
+**Still blocked:** canonical scientific V3 model/provider assembly. `V3ModelConfig` has no scientific parameter catalogue and `social_dynamics.py` remains frozen V2.0.4. An approved V3 scientific specification must define authoritative model state, transition mechanisms and parameters before this can be completed. No scientific semantics are inferred from the five evidence ledgers.
+
+PR #78 remains open and unmerged. The optional Mesa callback-registry factory enables portable process state when explicitly supplied; it does not change default scheduler selection or the compatibility matrix. No support status or ranking changes.
