@@ -419,3 +419,8 @@ The two SW-D15 candidate translators are excluded from the production transfer-p
 ## SW-D15 implementation review correction — 27 December 2026
 
 The initial candidate implementation exposed both MASON/fixed-step directions as `SUPPORTED` in the production opt-in factory before the SW-D15 proof/review gate. This has been corrected: production factories retain six previously reviewed pairs only; candidate translators are exercised in a test-only harness. The new integrated dispatch-limit test verifies fail-stop behaviour and preservation of the over-limit queued event. Neither SW-D15 direction is production-supported at this stage.
+
+
+## SW-D15 candidate verification — 27 December 2026
+
+Final Python CI run `52068317046` passed 1,111 tests, compilation, 100.00% line coverage and 100.00% branch coverage at code/test commit `c1cefb3ad44498f0b8df9838ca3360bb1af33606`. Python Code Quality run `52068317015` passed Ruff lint and formatting. The production profile factory remains limited to the six previously reviewed directed pairs; both MASON/fixed-step candidates remain `NOT_ASSESSED` in production and are activated only by test-only harness wiring. The final documentation update's H0 CI remains pending before PR creation.
