@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.59 (PR 76 merged; SW-D15 implementation verified; owner review pending)  
+**Version:** 0.60 (PR 76 merged; SW-D15 implementation verified; owner review handoff ready)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1136,4 +1136,14 @@ The implementation includes the fixed-step MASON event-pump process, strict bidi
 
 The test evidence covers uninterrupted-versus-switched trace equivalence, same-tick callback enqueue and priority/sequence order, recurring event state, portable cancellation/rescheduling, checkpoint/restore preserving the logical run ID and full event trace, mixed fixed-step process rejection, invalid state rejection, dispatch-limit fail-stop without dropping the queued event, and target-side-effect rollback.
 
-This implementation branch is ready for owner review after the final V3 Collective Action H0 CI run on this documentation update passes. No PR has been opened yet. No merge has been performed. The run-history producer wiring gap and Stage 2 scheduler scaling benchmark remain separate open workstreams. No Library upload was attempted.
+This implementation branch is ready for owner review after V3 Collective Action H0 CI run `52068485571` passed on commit `87e1f06b60e7a726c9b49bc976e5cdb97c1d60f4`; H0 run `52068480934` also passed on the preceding decision-register commit. No PR has been opened yet. No merge has been performed. The run-history producer wiring gap and Stage 2 scheduler scaling benchmark remain separate open workstreams. No Library upload was attempted.
+
+
+## 33. Final SW-D15 branch checks — 27 December 2026
+
+The complete SW-D15 candidate implementation has passed all applicable branch checks:
+- Python CI `52068317046` on code/test commit `c1cefb3ad44498f0b8df9838ca3360bb1af33606`: 1,111 tests passed, compilation passed, 100.00% line and branch coverage.
+- Python Code Quality `52068317015` on the same code/test commit: Ruff lint and formatting passed.
+- V3 Collective Action H0 CI `52068485571` on documentation commit `87e1f06b60e7a726c9b49bc976e5cdb97c1d60f4`: passed. H0 run `52068480934` on the preceding decision-register commit also passed.
+
+The production factories still expose only six previously reviewed directed pairs. Both SW-D15 directions remain `NOT_ASSESSED` in production; candidate transfer is confined to the test harness. The default compatibility matrix remains entirely `NOT_ASSESSED`. The branch is ready for owner review. No merge has been performed and no Library upload was attempted.
