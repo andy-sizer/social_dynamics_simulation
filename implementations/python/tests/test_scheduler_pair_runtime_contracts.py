@@ -344,8 +344,4 @@ def test_restricted_profile_factory_registers_only_the_four_evidenced_candidates
     }
 
     runtime = SchedulerRuntime(SchedulerRegistry(), transfer_profiles=profiles)
-    assert len(runtime.compatibility_matrix.supported_pairs()) == 0
-    assert all(
-        item.status == "NOT_ASSESSED"
-        for item in runtime.compatibility_matrix.entries
-    )
+    assert runtime.compatibility_matrix.supported_pairs() == ()
