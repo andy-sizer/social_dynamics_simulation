@@ -211,4 +211,4 @@ MASON, Mesa and EngineHybrid implement PortableEventRef for portable callbacks. 
  
 ### Review handoff
 
-PR #73 contains the approved D13/D14 adapter contract implementation. All 14 PR checks passed; Python CI passed 1,069 tests with compilation and 100% line/branch coverage, Code Quality passed, and EngineHybrid focused CI passed 40 tests. The PR is open and unmerged pending owner review.
+PR #73 contains the approved D13/D14 adapter contract implementation. All required PR checks passed; Python CI passed 1,069 tests with compilation and 100% line/branch coverage, Code Quality passed, and EngineHybrid focused CI passed 40 tests. The PR is open and unmerged pending owner review.
