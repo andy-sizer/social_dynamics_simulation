@@ -268,7 +268,11 @@ Decisions remain open on the initial technology set, adoption rules, production 
 
 ### 12.1 Social-organisation and stability measures
 
-The model should report social-organisation and stability measures alongside inequality measures. Candidate measures include group formation, fission, merger and dissolution rates; group size and composition; membership turnover; group-identity/structural continuity; relationship and network persistence; residential mobility; and recovery, adaptation or reorganisation following disturbance. Each measure needs a declared unit of analysis, operational definition and time window. Population stability must not be used as a proxy for group or social-system stability.\n\n### 12.2 Inequality measurement domains\n\nThe model should report separate distributions for:
+The model should report social-organisation and stability measures alongside inequality measures. Candidate measures include group formation, fission, merger and dissolution rates; group size and composition; membership turnover; group-identity/structural continuity; relationship and network persistence; residential mobility; and recovery, adaptation or reorganisation following disturbance. Each measure needs a declared unit of analysis, operational definition and time window. Population stability must not be used as a proxy for group or social-system stability.
+
+### 12.2 Inequality measurement domains
+
+The model should report separate distributions for:
 - resource access and realised consumption;
 - stored stocks and productive assets;
 - control/exclusion rights;
@@ -278,7 +282,7 @@ The model should report social-organisation and stability measures alongside ine
 - exposure to shocks and risk;
 - survival, fertility and other demographic outcomes.
 
-### 12.2 Required statistical reporting
+### 12.3 Required statistical reporting
 
 For each measure, specify unit of analysis, denominator, population at risk, treatment of zero values, missing observations, household/group aggregation, time window and uncertainty. Report distributions and not only a single scalar (e.g. means alongside quantiles, dispersion and concentration metrics where appropriate).
 
@@ -291,7 +295,7 @@ Explicitly distinguish:
 
 Per-capita measures must state the population denominator and household-equivalence assumptions. Avoid changing denominators silently when population composition changes.
 
-### 12.3 Causal interpretation
+### 12.4 Causal interpretation
 
 A model outcome is a conditional result under specified mechanisms and assumptions, not proof of a universal historical law. Distinguish descriptive association, mechanism-level causal effects within the model, and empirical external validity.
 
