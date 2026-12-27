@@ -37,10 +37,18 @@ class CounterCodec:
     schema_version = "counter-state-v1"
 
     def encode(self, state):
-        return {"value": state["value"], "trace": list(state["trace"])}
+        return {
+            "value": state["value"],
+            "trace": list(state["trace"]),
+            "fail_callback_registry": state.get("fail_callback_registry", False),
+        }
 
     def decode(self, payload):
-        return {"value": payload["value"], "trace": list(payload["trace"])}
+        return {
+            "value": payload["value"],
+            "trace": list(payload["trace"]),
+            "fail_callback_registry": payload["fail_callback_registry"],
+        }
 
 
 def export_model(state):
@@ -49,10 +57,16 @@ def export_model(state):
 
 def restore_model(decoded):
     state = decoded["counter"]
-    return {"value": state["value"], "trace": list(state["trace"])}
+    return {
+        "value": state["value"],
+        "trace": list(state["trace"]),
+        "fail_callback_registry": state.get("fail_callback_registry", False),
+    }
 
 
 def make_callback_registry(run_context):
+    if run_context.simulation_state.get("fail_callback_registry"):
+        raise RuntimeError("injected target callback registry failure")
     registry = CallbackRegistry()
 
     def record_factory(payload):
@@ -228,7 +242,8 @@ def make_process_runtime(source_id):
 def execute_switch(runtime, source_id, target_id, *, initial_state=None):
     created = runtime.create_run(
         RunConfig(scheduler_id=source_id, rng_seed=81723),
-        initial_state=initial_state or {"value": 0, "trace": []},
+        initial_state=initial_state
+        or {"value": 0, "trace": [], "fail_callback_registry": False},
     )
     runtime.start_run(created.run_id)
     runtime.advance_run(created.run_id, 3)
@@ -311,3 +326,47 @@ def test_recurring_process_pair_runtime_switch_preserves_model_rng_and_history(
         source_id,
         target_id,
     ]
+
+
+def test_event_pair_target_initialization_failure_rolls_back_to_source_segment():
+    runtime = make_event_runtime("mason_event")
+    created = runtime.create_run(
+        RunConfig(scheduler_id="mason_event", rng_seed=81723),
+        initial_state={"value": 0, "trace": [], "fail_callback_registry": False},
+    )
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 3)
+
+    result = runtime.switch_scheduler(
+        created.run_id,
+        "mesa_hybrid_abm",
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_exporter=export_model,
+        model_state_factory=lambda decoded: {
+            "value": decoded["counter"]["value"],
+            "trace": list(decoded["counter"]["trace"]),
+            "fail_callback_registry": True,
+        },
+    )
+
+    assert result.outcome == "failed"
+    record = runtime._record(created.run_id)
+    assert record.scheduler_id == "mason_event"
+    assert record.backend.current_time == 3
+    assert record.history.active_scheduler == "mason_event"
+    assert [
+        item.payload["scheduler_id"]
+        for item in record.history.records
+        if item.kind == "segment_started"
+    ] == ["mason_event"]
+
+    runtime.advance_run(created.run_id, 6)
+    assert record.context.simulation_state["value"] == 2
+    assert record.context.simulation_state["trace"] == [
+        [3, created.run_id, 1],
+        [5, created.run_id, 2],
+    ]
+    assert any(
+        item.kind == "switch_attempt" and item.payload["outcome"] == "failed"
+        for item in record.history.records
+    )
