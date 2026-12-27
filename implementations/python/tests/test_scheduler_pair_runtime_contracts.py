@@ -104,6 +104,10 @@ def make_callback_registry(run_context):
             model = run_context.simulation_state
             model["value"] += amount
             model["trace"].append([time, event_ref.run_id, event_ref.event_id])
+            if payload.get("enqueue_same_tick"):
+                model["event_scheduler"].schedule_portable_at(
+                    time, "record", {"amount": 2}, priority=-1
+                )
             run_context.history_recorder.record_model_event(
                 time, "portable_event_fired", {"event_id": event_ref.event_id}
             )
@@ -116,6 +120,16 @@ def make_callback_registry(run_context):
 
 def event_provider(context, scheduler):
     if context.simulation_state.get("fail_event_provider"):
+        return
+    context.simulation_state["event_scheduler"] = scheduler
+    if context.simulation_state.get("pump_contract_case"):
+        scheduler.schedule_portable_at(
+            3, "record", {"amount": 1, "enqueue_same_tick": True}, priority=0
+        )
+        scheduler.schedule_portable_at(3, "record", {"amount": 10}, priority=1)
+        scheduler.schedule_portable_every(
+            2, "record", {"amount": 5}, start_time=4, priority=0
+        )
         return
     scheduler.schedule_portable_at(3, "record", {"amount": 1}, priority=0)
     scheduler.schedule_portable_at(5, "record", {"amount": 1}, priority=0)
@@ -296,6 +310,58 @@ def test_event_pair_runtime_switch_preserves_refs_model_rng_and_history(
         ("mesa_hybrid_abm", "fixed_step"),
     ],
 )
+@pytest.mark.parametrize(
+    ("source_id", "target_id"),
+    [("mason_event", "fixed_step"), ("fixed_step", "mason_event")],
+)
+def test_mason_fixed_step_event_pump_preserves_same_tick_recurring_and_history(
+    source_id, target_id
+):
+    runtime = make_event_runtime(source_id)
+    created = runtime.create_run(
+        RunConfig(scheduler_id=source_id, rng_seed=81723),
+        initial_state={
+            "value": 0,
+            "trace": [],
+            "pump_contract_case": True,
+            "fail_callback_registry": False,
+            "fail_process_provider": False,
+            "fail_callback_resolution": False,
+            "fail_event_provider": False,
+            "fail_process_import": False,
+            "target_side_effect": None,
+        },
+    )
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 3)
+    result = runtime.switch_scheduler(
+        created.run_id,
+        target_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_exporter=export_model,
+        model_state_factory=restore_model,
+    )
+    assert result.outcome == "switched"
+    runtime.advance_run(created.run_id, 7)
+
+    record = runtime._record(created.run_id)
+    assert record.context.simulation_state["value"] == 23
+    assert [
+        (item[0], item[2]) for item in record.context.simulation_state["trace"]
+    ] == [(3, 1), (3, 4), (3, 2), (4, 3), (6, 3)]
+    assert [
+        item.payload["scheduler_id"]
+        for item in record.history.records
+        if item.kind == "segment_started"
+    ] == [source_id, target_id]
+    assert [
+        item.payload["data"]["event_id"]
+        for item in record.history.records
+        if item.kind == "model_event"
+        and item.payload["event_type"] == "portable_event_fired"
+    ] == [1, 4, 2, 3, 3]
+
+
 def test_recurring_process_pair_runtime_switch_preserves_model_rng_and_history(
     source_id, target_id
 ):
