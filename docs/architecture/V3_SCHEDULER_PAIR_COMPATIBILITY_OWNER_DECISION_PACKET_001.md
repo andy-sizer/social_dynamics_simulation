@@ -1,6 +1,6 @@
 # V3 Scheduler-Pair Compatibility — Owner Decision Packet 001
 
-**Status:** Open — owner decisions required before any production scheduler-pair profile is enabled  
+**Status:** D13 and D14 OWNER-APPROVED — implementation and CI verification in progress  
 **Date:** 27 December 2026  
 **Scope:** Cross-scheduler event references and recurring-process neutrality  
 **Related records:** `V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md`; `V3_LIVE_SCHEDULER_SWITCH_OWNER_DECISION_PACKET_001.md`
@@ -38,9 +38,9 @@ The callback contract should receive the portable reference and event time, not 
 - **B — adapter-specific rehydration:** preserve native handle references in model state and rebuild them after target import. This couples model codecs to every scheduler pair and complicates transactional target preparation.
 - **C — no external handle references:** allow only callbacks that ignore handles and prohibit model-held references. This is difficult to enforce and is not a sound general production contract.
 
-### Owner decision requested
+### Owner decision — approved 27 December 2026 (D13)
 
-Approve or reject Alternative A as the required contract for any event-queue scheduler pair that claims live-switch compatibility.
+**Decision:** Alternative A approved. Portable event references are the required contract for any event-queue scheduler pair that claims live-switch compatibility.
 
 ## 3. Decision D14 — scheduler-neutral recurring-process contract
 
@@ -66,9 +66,9 @@ Both fixed-step and Mesa adapters should invoke this same protocol. A production
 - **B — per-pair wrappers:** retain existing process interfaces and adapt them separately. This increases pair-specific code and risks subtly different process semantics.
 - **C — declare process neutrality by convention:** rely on providers not to use scheduler-specific features. This is not sufficiently enforceable for a production compatibility claim.
 
-### Owner decision requested
+### Owner decision — approved 27 December 2026 (D14)
 
-Approve or reject Alternative A as the required recurring-process contract before fixed-step ↔ Mesa can be assessed for production support.
+**Decision:** Alternative A approved. The shared scheduler-neutral process/context protocol is required before fixed-step ↔ Mesa can be assessed for production support.
 
 ## 4. Conditions for closing these decisions
 
@@ -91,3 +91,38 @@ Python CI run `52009462946` passed 1,023 tests, source/test compilation and 100.
 ## 6. Subsequent integration verification
 
 The run-history producer inventory has since been extended to five dynamic V3 ledgers: GroupRegistry, RelationshipEpisodeLedger, SocialInteractionEvidence, ObservationEvidenceLedger and AffiliationExperiment. Python CI 52010303565 passed 1,027 tests, compilation and 100.00% line/branch coverage; Python Code Quality 52010303551 passed; dedicated AffiliationExperiment CI 52010303597 passed 30 tests with 100.00% coverage and compilation. V3 Collective Action H0 CI 52009923576 also passed lint, H0 API/property tests, the non-gating scale benchmark and compilation. These results do not resolve D13 or D14.
+
+
+## 7. Owner approval and implementation record — 27 December 2026
+
+The project owner explicitly approved both recommendations and instructed implementation of all items.
+
+### D13 — implemented API foundation
+
+Implemented in `implementations/python/src/portable_scheduler_contracts.py` and integrated into `portable_mason_scheduler.py` and `portable_hybrid_abm.py`:
+
+- `PortableEventRef` is a frozen, data-only identity containing the logical `run_id`, stable `event_id`, and `sds-portable-event-ref-v1` schema version. It contains no scheduler ID or native handle.
+- Portable callbacks receive `PortableEventRef` and event time, never the native event handle.
+- MASON exposes `schedule_portable_at`, `schedule_portable_every`, `cancel_portable`, and `reschedule_portable`.
+- Mesa exposes `schedule_portable_at`, `cancel_portable`, and `reschedule_portable`.
+- The event record carries `event_ref_protocol_version`; the event ID is preserved by the directed translators, so a model-held reference resolves against the new active segment.
+- The runtime now supplies the stable logical run ID in `RunContext`; adapters bind it before invoking providers.
+- The old native-handle and registered-callback methods remain for legacy/same-scheduler use. They are not sufficient evidence for a cross-scheduler pair; a pair translator rejects event records that lack the portable-reference protocol.
+
+### D14 — implemented API foundation
+
+Implemented in `portable_scheduler_contracts.py`, `fixed_step_abm.py`, and `hybrid_abm.py`:
+
+- `SchedulerNeutralProcessContext` is the single context class, with canonical integer `tick` and `step_index`.
+- `StepContext` and `HybridContext` are compatibility aliases to that class. The legacy `time` property and `HybridContext(time=...)` keyword remain supported.
+- `SchedulerNeutralRecurringProcess` defines the shared step and versioned state export/import contract.
+- A process must declare `process_protocol_version = "sds-recurring-process-v1"` before the fixed-step/Mesa translators will accept it.
+- Fixed-step and Mesa portable state schemas are now v2 and record the process protocol version. v1 same-scheduler restore remains accepted for backward compatibility; v1 state is not eligible for cross-scheduler translation.
+
+### Verification and remaining closure work
+
+The restricted pair translators now require D13 portable event references and D14 process-protocol declarations. Property-based and deterministic pair tests exercise the APIs. New runtime integration tests cover both directions of MASON ↔ Mesa event-only transfer and fixed-step ↔ Mesa recurring-process transfer, including model-state preservation, RNG snapshot preservation, continuous run-history records, and injected target-initialization rollback.
+
+The implementation branch has Python CI and Ruff/format checks running against successive commits. Earlier CI runs exposed defects in adapter compatibility, process-record translation, and test formatting; those defects have been corrected and reruns are in progress. Do not treat any pair as production-supported until the latest complete CI run passes and its evidence is read back. Until then, all 20 production matrix entries remain `NOT_ASSESSED`.
+
+Approval of D13/D14 authorises the shared contracts and associated implementation. It does not automatically approve any compatibility pair, relax pair-specific restrictions, change a scheduler default, or rank schedulers.
