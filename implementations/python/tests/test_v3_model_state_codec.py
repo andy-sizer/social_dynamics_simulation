@@ -69,12 +69,12 @@ def emit_after_restore(producers):
     producers.relationships.start_episode("a", "c", "cooperation", 4, "source:2")
     producers.interactions.record_window("a", "c", 4, complete=False)
     producers.interactions.record_interaction("a", "c", 4, "cooperation")
+    producers.affiliations.record_opportunity("a", "c", 4)
+    producers.affiliations.record_association("a", "c", 4, False)
     producers.observations.record(
         "a", "c", "trust", "unknown", "observer-2", "survey", "protocol-2",
         4, 5, "field-note:2",
     )
-    producers.affiliations.record_opportunity("a", "c", 4)
-    producers.affiliations.record_association("a", "c", 4, False)
 
 
 def test_v3_provider_codec_round_trips_all_five_complete_ledgers():
