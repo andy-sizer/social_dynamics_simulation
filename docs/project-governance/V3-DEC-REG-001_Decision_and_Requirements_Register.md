@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 4.0  
+**Version:** 4.1  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1191,3 +1191,10 @@ The merged candidate implements the owner-approved SW-D15 bounded event-pump top
 Post-merge workflows: Python Code Quality `52069313296`, V3 MASON-Style Event Scheduler Prototype CI `52069313358`, and V3 Collective Action H0 CI `52069313479` passed. Python CI `52069313368` was still in progress at the time of this record; completion is not yet confirmed.
 
 The separate run-history producer binding gap and Stage 2 scheduler scaling benchmark implementation remain open.
+
+
+## 32. V3 run-history producer binding contract — 27 December 2026
+
+The provider-facing integration contract has been implemented on development branch `v3.0.3-run-history-producer-integration` in `implementations/python/src/v3_model_history.py`. The required `V3ModelHistoryProducers` bundle names all five dynamic producer roles and binds them through the run-scoped `RunContext`. Contract tests cover all-five event/observation capture, missing-recorder rejection before partial binding, inventory/type validation and rebinding to a restored history while preserving logical run identity.
+
+This implementation resolves the previously undefined provider-facing binding contract, but does not yet establish production integration. No canonical full V3 model provider currently constructs/owns the five ledgers and calls the helper, and no live-provider end-to-end switch/checkpoint continuity test has yet been completed. The integration requirement remains open until those pieces are implemented and verified. No H0/static or read-only registry component is added to the dynamic producer inventory.
