@@ -1,0 +1,193 @@
+# V3 Scientific Scoping Review — Social Organisation, Demography and Inequality
+
+**Project:** Social Dynamics Simulation  
+**Document ID:** V3-SCI-SCOPE-001  
+**Version:** 0.1 (working scoping review)  
+**Status:** PROPOSED — evidence synthesis and research framing; no mechanism or parameter approved for implementation  
+**Branch:** `v3.0.4`  
+**Date:** 27 December 2026  
+**Authority:** Scientific scoping document; subordinate to explicit owner decisions in V3-DEC-REG-001  
+**Related specification:** [V3-SCI-SPEC-001](V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md)
+
+## 1. Purpose
+
+This review develops the scientific framing for V3.0.4 by reconciling the current specification proposal with the project's established research direction and a first pass through relevant empirical and theoretical literature.
+
+The central research subject is **the emergence, persistence, transformation and breakdown of social organisation**. Inequality is a major outcome domain, but it is not the sole organising question and must not be treated as an inevitable endpoint.
+
+The purpose of this review is to identify the model's explanatory levels, the main interacting process families, evidence constraints, research priorities and specification gaps that should be resolved before a canonical scientific model is assembled.
+
+This is not a claim that the literature has been exhaustively reviewed. It is an initial scoping synthesis to guide a more systematic evidence register and owner decisions.
+
+## 2. Primary research question
+
+**How do demographic, relational, ecological and institutional processes generate and transform social organisation over time, and under what conditions do social structures persist, reorganise, expand, contract or disappear?**
+
+The model should investigate this through linked questions:
+
+1. How do individuals form and maintain social relationships, including kin and non-kin ties?
+2. How do relationships produce, support or constrain social groups?
+3. How do group identity, membership and organisation persist as members are born, die, join, leave or move?
+4. Under what conditions do groups grow, split, merge, aggregate, disperse or dissolve?
+5. How do households and residential units emerge, change and relate to wider kin and social networks?
+6. How do reproduction, caregiving, life-course structure and demographic change affect these processes?
+7. How do ecology, resource distribution, mobility, storage and technology shape opportunities and constraints?
+8. How do cooperation, exchange, conflict, authority, institutions and cultural transmission alter group stability and organisation?
+9. Under what conditions do differences in access, control, influence, status, risk and material outcomes emerge or persist?
+10. Which patterns are robust across plausible assumptions, parameter ranges, initial conditions and model formulations?
+
+The questions are deliberately conditional. They do not assume a universal sequence, a single stable social form, or one necessary cause of inequality.
+
+## 3. Distinguish the levels of social organisation
+
+The specification should avoid treating biological relatedness, social membership, residence and cooperation as interchangeable. These are related but distinct state domains.
+
+| Level or relation | Proposed meaning | Important distinction |
+|---|---|---|
+| Individual | A person with a life course, capabilities, needs, relationships and agency | The unit for birth, ageing, mortality and individual attributes |
+| Kinship network | Explicit genealogical and/or socially recognised kin relations | Kin can span households, camps and social groups |
+| Social group | A socially meaningful and persistent or episodic collective with recognised membership or identity | Need not be exclusively kin-based or co-resident |
+| Household | A residential and/or provisioning unit, with the exact operational definition to be decided | Not automatically a biological family or a whole social group |
+| Camp / settlement | A spatially situated residential aggregation | May contain multiple households and changing membership |
+| Party / task group | A temporary or recurring coordination unit for a specific activity | Membership can differ from residential or social-group membership |
+| Relationship / interaction network | Typed ties and observed interactions among individuals and collectives | Relationship, interaction and affiliation are not the same thing |
+| Region / environment | Spatial context, ecological conditions, resource fields and connectivity | Creates constraints and opportunities, not predetermined social outcomes |
+
+Group identity and group membership require separate treatment. A group may persist while its membership changes substantially; conversely, a population of similar size may experience repeated group formation, fission, merger and dissolution. The model should therefore track at least:
+
+- group identity and lineage/continuity, where defined;
+- membership episodes and membership transitions;
+- group size and composition;
+- internal structure, roles and decision arrangements, where modelled;
+- external relationships and interaction opportunities;
+- group formation, fission, merger, reconstitution and dissolution events.
+
+The identity rule itself remains a scientific decision. It should not be inferred from a shared location, common ancestry, a fixed membership threshold or a software identifier alone.
+
+## 4. Main interacting process families
+
+The first scientific model should be designed around modular process families whose causal assumptions and state changes can be independently inspected.
+
+### 4.1 Demography and life course
+
+Birth, maturation, ageing, mortality, partnership, caregiving, parent-offspring relations, household formation and migration alter the population from which social organisation emerges. These processes should be represented as demographic and social mechanisms, not hidden population corrections.
+
+A research hypothesis worth investigating is that reproductive strategies and associated patterns of partnership, parental investment and caregiving may influence group emergence, composition and persistence. This is an open research question only. It does not approve reproductive strategies, sex/gender categories, fertility rules or any particular family structure for implementation. Biological variables and culturally defined social roles must not be conflated.
+
+### 4.2 Kinship, affiliation and social networks
+
+Kinship can shape trust, support, residence and cooperation, but social ties also extend beyond close biological relatives. Networks may connect otherwise separate residential groups and support cooperation, information exchange and cultural transmission.
+
+The model should allow kinship, friendship/affiliation, cooperation, exchange, co-residence and group membership to be separately represented. Their correlations should emerge from specified mechanisms or empirical initial conditions rather than be hard-coded as equivalences.
+
+### 4.3 Group formation and reorganisation
+
+Candidate processes include affiliation, incorporation, departure, fission, merger, aggregation, dispersal, migration and dissolution. These need explicit eligibility, decision or interaction rules, costs, triggers and observable outcomes. Group size alone should not determine cohesion or stability.
+
+### 4.4 Ecology, resources and mobility
+
+Resource abundance, predictability, spatial concentration, storability, monopolizability and access costs are distinct ecological properties. Their joint effects may influence mobility, settlement, group size, cooperation, storage, territorial claims and opportunities for control. Abundance must not be used as a proxy for all resource properties.
+
+### 4.5 Cooperation, exchange, institutions and power
+
+Cooperation can support collective provisioning and risk-sharing while also producing unequal influence or dependence. Exchange, property claims, inheritance, authority, enforcement and institutions may alter the distribution and persistence of resources and decision power. These mechanisms must not be collapsed into a single generic economic or political variable.
+
+### 4.6 Culture, knowledge and technology
+
+Learning, teaching, imitation, innovation and transmission media can change group capabilities and intergenerational continuity. Technologies should not appear on a predetermined historical timetable. Adoption depends on access, learning, materials, costs, ecological fit and social transmission.
+
+### 4.7 Inequality and differentiated outcomes
+
+Measure inequality across distinct dimensions: access, consumption, stocks, productive assets, control, obligations, influence, status, risk exposure and demographic outcomes. Distinguish within-group from between-group distributions and individual from household/group measures. Do not collapse these into a composite score without an explicit scientific rationale.
+
+## 5. Stability, continuity and breakdown are outcomes
+
+The model should not contain an unexplained global population target or a universal stabilising force that makes social stability inevitable.
+
+At minimum, distinguish:
+
+- **Population stability:** persistence or change in population size and age structure.
+- **Membership stability:** persistence or turnover of members within a group.
+- **Structural continuity:** persistence of a group's identity, rules or organisation despite membership turnover.
+- **Relational stability:** persistence and renewal of important relationships and network structure.
+- **Organisational stability:** persistence of coordination, roles, collective practices or institutions.
+- **Resilience:** response to disturbance, including recovery, adaptation or reorganisation.
+- **Breakdown:** loss of identity, organisation or viability under a declared operational definition.
+
+Stability is multidimensional and scale-dependent. A group can retain identity while its membership turns over; a group can maintain population size while changing its organisation; and a social system can remain viable through repeated fission and merger. These outcomes require separate measures and should not be conflated.
+
+Extinction and dissolution are valid outcomes. Where a population or group disappears, statistics whose denominators no longer exist should be reported as undefined/not applicable rather than zero.
+
+## 6. Initial empirical and theoretical evidence
+
+The sources below are a starting set, not a universal template for ancestral societies. Contemporary foraging populations are diverse, historically situated and affected by contact, displacement and wider political-economic conditions. They provide comparative evidence about possible social mechanisms, not direct snapshots of deep prehistory.
+
+| Evidence area | Finding relevant to model design | Caution |
+|---|---|---|
+| Co-residence and kinship | A comparative study of 32 contemporary foraging societies found flexible dispersal/residence patterns and that most co-residents in sampled residential groups were genetically unrelated. This cautions against treating residential groups as biological families. | Contemporary ethnographic sample; not a direct reconstruction of ancestral populations. |
+| Networks and cooperation | Hadza network research found structural features including reciprocity, geographic decay and homophily, with cooperative behaviour associated with network position and social distance as well as kinship/proximity. | Associations in one studied population do not establish a universal causal rule. |
+| Flexible group size and composition | Research on Martu and other foragers challenges the assumption that residential or foraging groups are necessarily small, closed communities; group size and composition can vary with ecology and wider networks. | Specific ecological and historical context matters; do not universalise one case. |
+| Ecological defensibility and inequality | A theoretical synthesis links variation in social organisation to resource defensibility, production skills, complementarity, cooperation and economies of scale. | Framework and explanatory proposal, not a single settled causal model. |
+| Wealth transmission | Cross-population research finds wealth includes embodied, material and relational forms; transmission and inequality vary by wealth type and social/ecological setting. | Sample populations and wealth measures are heterogeneous; do not reduce wealth to material possessions or infer a single universal inequality level. |
+| Persistent inequality | A recent review argues that enduring wealth inequality is historically contingent and connected to combinations of technology, wealth persistence and concentrated political power, rather than a simple inevitable consequence of agriculture. | A synthesis of archaeological evidence and interpretation; competing explanations and regional variation remain important. |
+| Cultural transmission | Theoretical work on cumulative culture highlights the importance of imitation and teaching, with transmission fidelity and learning costs affecting cumulative complexity. | This does not imply a single universal sequence of transmission media or technologies. |
+
+### Selected references
+
+1. Hill, K. R. et al. (2011). “Co-residence patterns in hunter-gatherer societies show unique human social structure.” *Science*, 331(6022), 1286–1289. [https://doi.org/10.1126/science.1199071](https://doi.org/10.1126/science.1199071)
+2. Apicella, C. L. et al. (2012). “Social networks and cooperation in hunter-gatherers.” *Nature*, 481, 497–501. [https://doi.org/10.1038/nature10736](https://doi.org/10.1038/nature10736)
+3. Bird, D. W., Bliege Bird, R., Codding, B. F. & Zeanah, D. W. (2019). “Variability in the organization and size of hunter-gatherer groups: Foragers do not live in small-scale societies.” *Journal of Human Evolution*, 131, 96–108. [https://doi.org/10.1016/j.jhevol.2019.03.005](https://doi.org/10.1016/j.jhevol.2019.03.005)
+4. Kaplan, H. et al. (2009). “The evolutionary and ecological roots of human social organization.” *Philosophical Transactions of the Royal Society B*, 364, 3289–3299. [https://doi.org/10.1098/rstb.2009.0115](https://doi.org/10.1098/rstb.2009.0115)
+5. Smith, E. A. et al. (2010). “Wealth transmission and inequality among hunter-gatherers.” *Current Anthropology*, 51(1), 19–34. [https://doi.org/10.1086/648530](https://doi.org/10.1086/648530)
+6. Bowles, S. & Fochesato, M. (2024). “The Origins of Enduring Economic Inequality.” *Journal of Economic Literature*, 62(4), 1475–1537. [https://doi.org/10.1257/jel.20241718](https://doi.org/10.1257/jel.20241718)
+7. Thornton, A. & Raihani, N. (2014). “Cumulative cultural evolution: The role of teaching.” *Journal of Theoretical Biology*, 347, 74–83. [https://doi.org/10.1016/j.jtbi.2014.01.006](https://doi.org/10.1016/j.jtbi.2014.01.006)
+
+## 7. Implications for the current V3 specification proposal
+
+The existing V3-SCI-SPEC-001 proposal is a useful architecture and governance scaffold, but its opening purpose currently foregrounds inequality more strongly than the project's established research direction. Before it becomes an approved scientific specification, it should be revised so that:
+
+1. social organisation and its emergence, persistence, transformation and breakdown are the primary explanatory target;
+2. inequality is one important outcome family within that broader target;
+3. group identity, membership continuity, fission, merger and dissolution are explicit scientific concepts;
+4. kinship, social affiliation, household, camp, party and group membership remain distinct;
+5. demographic and reproductive processes are connected to group formation without presuming a particular reproductive or gender system;
+6. stability and resilience are measured at multiple levels and are not imposed by a global regulator;
+7. the B9 experimental programme includes social-organisation outcomes as well as inequality outcomes;
+8. evidence provenance distinguishes empirical observations, theoretical propositions, model assumptions and experimental findings.
+
+The existing requirements for multidimensional resource properties, multifactorial interaction testing, API-01 contracts, event/history provenance, scheduler alternatives and checkpoint continuity remain important and should be retained.
+
+## 8. Recommended scientific scoping sequence
+
+This is a proposed order for resolving the science, not implementation authorisation.
+
+1. **Research target and outcome definitions:** settle the explanatory target and operational definitions of group emergence, persistence, fission, merger, dissolution and stability.
+2. **Entity ontology and identity:** settle individual, kinship, group, household, camp, party, network and location semantics, including identity continuity.
+3. **Demographic and reproductive foundations:** specify birth, maturation, mortality, caregiving, partnership and migration questions; keep reproductive strategies as competing hypotheses until evidence and decisions justify a mechanism.
+4. **Group and network mechanisms:** specify affiliation, membership, cooperation, relationship formation, group growth and reorganisation.
+5. **Ecology and spatial context:** specify resource fields, mobility, predictability, concentration, access, storage and defensibility.
+6. **Outcome and measurement framework:** define social stability, network persistence, demographic outcomes and multidimensional inequality measures.
+7. **Additional mechanisms:** scope exchange, property, institutions, culture, technology, disease and warfare as separately justified modules.
+8. **Experimental design:** operationalise B9 factorial/fractional-factorial screening and interaction analysis with preregistered outcomes, contrasts and uncertainty.
+9. **Evidence and parameter catalogue:** attach source quality, context, ranges, uncertainty and calibration role to each parameter before numerical values are approved.
+10. **Implementation readiness:** approve a minimal mechanism set, deferred modules, invariants, module contracts and acceptance tests before a scientific provider is built.
+
+## 9. Questions to resolve before implementation
+
+- What operational criteria establish a social group's identity, and what events preserve or end that identity?
+- Are groups initially treated as cooperative affiliations, kin-based collectives, or a mixture whose composition is experimentally varied?
+- Which relationships are required to form or maintain a group, and which are merely correlated with membership?
+- How are membership, residence, provisioning and task participation represented when they do not coincide?
+- Which demographic and reproductive processes are essential to the first model, and which remain experimental extensions?
+- What are the candidate mechanisms for group fission, merger, migration and dissolution?
+- Which measures distinguish group persistence from membership turnover and population stability?
+- What ecological/resource properties jointly affect mobility, cooperation, settlement and defensibility?
+- Which inequality dimensions are primary outcomes, and which are secondary diagnostics?
+- What empirical datasets are suitable for calibration, validation or only qualitative comparison?
+
+## 10. Decision boundary
+
+This review is **PROPOSED**. It does not approve any mechanism, parameter, demographic category, group-identity rule, causal relationship, technology sequence or implementation scope.
+
+It recommends revising V3-SCI-SPEC-001 before owner decisions SCI-01 through SCI-14 are requested. Any eventual approval must be recorded in V3-DEC-REG-001 with its exact scope and provenance. Until then, the canonical scientific provider remains blocked. V2.0.4 remains frozen and is not a substitute scientific model.
+
