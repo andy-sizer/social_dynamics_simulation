@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-SPEC-001  
-**Version:** 0.9 (SCI-01, SCI-02, SCI-04 approved; SCI-06 and SCI-07 agreed)  
+**Version:** 1.0 (SCI-05 comparative research extended)  
 **Status:** PROPOSED — no scientific mechanism or parameter in this document is approved for implementation  
 **Branch:** `v3.0.4`  
 **Date:** 27 December 2026  
@@ -538,3 +538,12 @@ SCI-03 remains deferred. The owner clarified the conceptual separation: (a) occu
 SCI-05 remains under discussion pending research. The owner confirmed that group types should be formally defined analytical units usable both for initial scenario specification and for recognising emergence during a run, and that individuals may belong to multiple groups simultaneously. The final taxonomy is to be settled after scientific research. The first-pass review is V3-SCI-GROUP-TAX-001.
 
 No approval of a complete group taxonomy, specific group-emergence algorithm, numerical threshold, first-release mechanism set or source-code implementation is implied by these discussion outcomes.
+
+
+## 28. SCI-05 comparative terminology research — 27 December 2026
+
+Added V3-SCI-GROUP-MATRIX-001, a comparative terminology matrix supporting the open SCI-05 decision. The matrix separates relations, networks, categories/affiliations, spatial/activity aggregations and corporate/institutional groups. It compares kinship networks, kindreds, descent affiliations, lineages, clans, families, households, co-residential groups, camps, activity parties, cooperative groups, corporate groups, ritual/age-grade associations and wider identity formations.
+
+The research strengthens the requirement to keep residence, domestic functions, kinship, descent, activity participation, identity and collective organisation analytically distinct. It also records that multiple overlapping memberships are a general design requirement, while a particular descent system may impose exclusivity within its own type-specific membership rule. This qualification does not alter the owner's approval of simultaneous membership in multiple different groups.
+
+SCI-05 remains under research and owner discussion. The layered ontology is a research recommendation, not yet an approved taxonomy, API schema, first-release type set, emergence algorithm or implementation authorisation.
