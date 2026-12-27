@@ -54,12 +54,13 @@ def emit_one_record_from_each_producer(producers):
 
 def test_complete_v3_producer_inventory_binds_to_one_run_history():
     producers = make_producers()
-    context = make_context()
+    history = RunHistory("integration-run")
+    context = make_context(history)
 
     bind_v3_model_history_producers(context, producers)
     emit_one_record_from_each_producer(producers)
 
-    records = context.history_recorder._history.records
+    records = history.records
     assert len(records) == 9  # one segment marker plus eight producer records
     assert sum(item.kind == "model_event" for item in records) == 3
     assert sum(item.kind == "observation" for item in records) == 5
@@ -96,7 +97,7 @@ def test_bundle_rejects_missing_or_mistyped_producer():
         )
 
 
-def test_bundle_rejects_reusing_one_ledger_for_multiple_roles():
+def test_bundle_rejects_a_ledger_of_the_wrong_producer_type():
     groups = GroupRegistry()
     with pytest.raises(TypeError):
         V3ModelHistoryProducers(
