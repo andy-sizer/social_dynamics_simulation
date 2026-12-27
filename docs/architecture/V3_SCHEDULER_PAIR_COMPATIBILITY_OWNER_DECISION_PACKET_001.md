@@ -148,3 +148,16 @@ D13 has also been implemented in `PortableEngineHybrid` and `EngineHybridSchedul
 - Tests cover portable reference delivery, wrong-run rejection, state restoration and rescheduling. SimPy logical-process events already use stable event IDs and waiter process IDs in portable state, so no Python scheduler event-handle object is serialized there.
 
 Python CI `52034045805` passed **1,062 tests**, compilation, and 100.00% line/branch coverage. The EngineHybrid-specific run at that commit passed its lint check and the general Code Quality run passed, but its dedicated format gate identified one remaining formatting issue in `portable_engine_hybrid.py`; that was corrected in commit `3e5763f`. Latest Python CI, Code Quality and dedicated EngineHybrid reruns are pending. This EngineHybrid API addition does not add EngineHybrid to the four restricted transfer profiles; no EngineHybrid cross-scheduler pair is claimed supported.
+
+ 
+### 7.3 Final verification — D13/D14 implementation complete (27 December 2026)
+
+Final CI on code commit e8e48cf0538e2a84c3403cd28a4955ad4d000ec4 passed:
+
+- Python CI 52034651628: **1,063 tests passed**, source/test compilation passed, 100.00% line coverage and 100.00% branch coverage.
+- Python Code Quality 52034651683: Ruff lint and formatting passed.
+- EngineHybrid focused CI 52034651656: **40 tests passed**, lint, formatting and compilation passed.
+
+This final run includes the EngineHybrid portable event-reference API and its legacy v1 same-scheduler restore test, plus the four restricted directed runtime transfer paths and their initialization/import/model/RNG/history failure-injection coverage. D13 and D14 implementation is complete within the approved scope.
+
+The opt-in factory build_restricted_scheduler_switching() marks exactly four directed profiles SUPPORTED: fixed-step↔Mesa recurring-process under D14 and MASON↔Mesa one-off event-only under D13. The other 16 directed pairs remain NOT_ASSESSED. The default SchedulerRuntime matrix remains entirely NOT_ASSESSED unless an application explicitly supplies the opt-in profiles and matrix. No EngineHybrid cross-scheduler pair is enabled. No scheduler default, ranking or live-switch preference has changed.
