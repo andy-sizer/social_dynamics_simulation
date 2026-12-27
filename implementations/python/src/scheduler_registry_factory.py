@@ -98,9 +98,7 @@ def build_v3_model_scheduler_registry(
     switch and when a backend is initialized during checkpoint restoration.
     """
     return build_v3_scheduler_registry(
-        fixed_step_process_provider=history_aware_v3_provider(
-            fixed_step_process_provider
-        ),
+        fixed_step_process_provider=history_aware_v3_provider(fixed_step_process_provider),
         mason_event_provider=history_aware_v3_provider(mason_event_provider),
         simpy_process_provider=history_aware_v3_provider(simpy_process_provider),
         mesa_process_provider=history_aware_v3_provider(mesa_process_provider),
