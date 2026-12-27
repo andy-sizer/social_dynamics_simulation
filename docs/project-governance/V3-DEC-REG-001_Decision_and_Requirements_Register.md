@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 3.6  
+**Version:** 3.7  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1151,3 +1151,14 @@ PR #76, “Record PR #75 merge and CI verification”, was merged by the owner a
 ## 27. SW-D15 production compatibility gate correction — 27 December 2026
 
 A review found that the initial implementation added the two SW-D15 candidates to the production opt-in factory and marked them `SUPPORTED` before all proof obligations and owner review were complete. This was premature. The production profile and opt-in factories now retain only the six previously reviewed directed pairs. SW-D15 translators and runtime tests remain available in a test-only candidate harness; both MASON/fixed-step directions remain `NOT_ASSESSED` in production until proof, CI and owner review are complete. The default compatibility matrix remains entirely `NOT_ASSESSED`; no scheduler default or ranking changes.
+
+
+## 28. SW-D15 implementation verification — 27 December 2026
+
+The corrected candidate implementation passed final source/test verification at code/test commit `c1cefb3ad44498f0b8df9838ca3360bb1af33606`:
+- Python CI run `52068317046`: 1,111 tests passed; source/test compilation passed; line coverage 100.00%; branch coverage 100.00%.
+- Python Code Quality run `52068317015`: Ruff lint and formatting passed.
+
+The tests cover both candidate directions, exact uninterrupted-versus-switched traces, same-tick enqueue and ordering, recurrence generation and interval, cancellation/rescheduling, checkpoint/restore with preserved logical run identity and full trace, mixed-process rejection, malformed/non-integer state rejection, dispatch-limit fail-stop with the over-limit event retained, and target-preparation rollback including model/RNG/history side effects.
+
+Production transfer-profile and opt-in factories contain only the six previously reviewed directed pairs. The two SW-D15 directions remain `NOT_ASSESSED` in production; candidate switching is isolated to test-only harness wiring. The default compatibility matrix remains entirely `NOT_ASSESSED`. H0 CI for this final documentation update is pending; do not open the PR until it passes. Owner review remains outstanding.
