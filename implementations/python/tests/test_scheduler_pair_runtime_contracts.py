@@ -469,6 +469,7 @@ def test_mason_fixed_step_repeated_switches_match_uninterrupted_trace(
     ] == [source_id, target_id, source_id]
 
 
+
 @pytest.mark.parametrize(
     ("source_id", "target_id"),
     [("mason_event", "fixed_step"), ("fixed_step", "mason_event")],
