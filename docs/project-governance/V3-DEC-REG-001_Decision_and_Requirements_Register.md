@@ -1116,3 +1116,16 @@ However, no production source-module invocation of `bind_history_to()` or canoni
 **Requirement:** identify the authoritative V3 model/provider boundary, bind all five dynamic producers before model activity, and add an integrated test proving each producer records into the same logical run history before and after scheduler switching and checkpoint/restore. H0Ledger remains static scenario input; registry_event_adapters remains read-only.
 
 No implementation API is assumed or approved by this audit. The task remains open until the model/provider ownership boundary is identified and end-to-end evidence passes.
+
+
+## 24. V3 scheduler scaling benchmark design — 27 December 2026
+
+**Status: DESIGN ASSESSMENT COMPLETE — Stage 2 implementation pending.**
+
+The design is recorded in `docs/architecture/V3_SCHEDULER_SCALING_BENCHMARK_DESIGN_001.md`.
+
+The current stage-one runner retains correctness/repeatability checks, raw timed samples, seeded interleaving and Python-traced allocation. Its workloads are fixed-size, its memory measure is not process RSS, and it measures scheduler adapters rather than full integrated model runs.
+
+Stage 2 will parameterise the four common all-five-scheduler scenarios (S01, S03, S10 and S14), preserve capability-specific families separately, add deterministic workload configurations/digests, scaling and throughput measures, property-based correctness checks, and isolated per-case process peak RSS. Full-model benchmarking is gated on explicit model/provider assembly and demonstrated run-history producer binding.
+
+All five schedulers remain supported alternatives. The work does not select a winner, create a ranking, alter defaults or imply cross-scheduler semantic equivalence where the workload contracts differ.
