@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-SCOPE-001  
-**Version:** 0.2 (working scoping review; candidate hypotheses and experiment factors added)  
+**Version:** 0.3 (environmental foundation added as a core scientific domain)  
 **Status:** PROPOSED — evidence synthesis and research framing; no mechanism or parameter approved for implementation  
 **Branch:** `v3.0.4`  
 **Date:** 27 December 2026  
@@ -88,6 +88,8 @@ Candidate processes include affiliation, incorporation, departure, fission, merg
 
 Resource abundance, predictability, spatial concentration, storability, monopolizability and access costs are distinct ecological properties. Their joint effects may influence mobility, settlement, group size, cooperation, storage, territorial claims and opportunities for control. Abundance must not be used as a proxy for all resource properties.
 
+The environmental foundation is broader than ecology and resource availability alone. V3-SCI-ENV-001 defines a connected environmental system comprising geography/geology and spatial structure; meteorology and weather; climate and palaeoclimate; ecology and biological systems; hydrology; and spatially and temporally distributed resource fields. These domains must be distinguishable in the scientific ontology while allowing explicit causal interactions and feedback. Weather, climate, ecological productivity and resource availability operate at different timescales and must not be collapsed into annual averages or a single abundance measure. The environment is a foundational context for all population and social processes, not a fixed backdrop. Human activities may also modify environmental state. The new paper is a proposed research framework; it approves no environmental data, resolution, parameters or implementation.
+
 ### 4.5 Cooperation, exchange, institutions and power
 
 Cooperation can support collective provisioning and risk-sharing while also producing unequal influence or dependence. Exchange, property claims, inheritance, authority, enforcement and institutions may alter the distribution and persistence of resources and decision power. These mechanisms must not be collapsed into a single generic economic or political variable.
@@ -156,6 +158,10 @@ The existing V3-SCI-SPEC-001 proposal is a useful architecture and governance sc
 8. evidence provenance distinguishes empirical observations, theoretical propositions, model assumptions and experimental findings.
 
 The existing requirements for multidimensional resource properties, multifactorial interaction testing, API-01 contracts, event/history provenance, scheduler alternatives and checkpoint continuity remain important and should be retained.
+
+### 4.8 Foundational environmental systems
+
+The environmental domain is elevated to a foundational research priority. Its detailed scope, interacting domains, temporal and spatial scales, evidence requirements, uncertainty handling, candidate factors and implementation boundary are defined in [V3-SCI-ENV-001](V3_FOUNDATIONAL_ENVIRONMENTAL_AND_GEOGRAPHICAL_SYSTEMS_001.md). This expands the prior ecology/resource treatment and does not authorise implementation.
 
 ## 8. Candidate hypotheses and experimental factor structure
 
