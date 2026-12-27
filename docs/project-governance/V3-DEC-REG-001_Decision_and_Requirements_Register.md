@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.10
+**Version:** 5.11
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1358,3 +1358,17 @@ The owner clarified that formally defined social-group types must support both i
 Added V3-SCI-GROUP-TAX-001, a first-pass literature review. Its preliminary conclusion is to use a multi-axis analytical ontology, not a single flat or exclusive hierarchy. Kinship relations, kindreds, descent groups, family/domestic alliances, households, residential aggregations, activity groups, cooperative groups, corporate/institutional groups and wider identity formations have distinct organising principles and should not be conflated. Family is not synonymous with household; residence is not synonymous with social membership; residential groups and activity groups may have different compositions. Group recognition during a run should be type-specific and evidence-based, not inferred solely from proximity, common attributes or a network cluster.
 
 The review recommends common type definitions for initialisation and emergence, dynamic membership, explicit lifecycle/provenance for formation, persistence, fission, merger and dissolution, and a distinction between recognised groups and mere categories or candidate clusters. It is a research proposal only: no complete taxonomy, first-release inclusion, formation algorithm, numerical threshold or implementation is approved. SCI-03 remains under discussion with disease/warfare occurrence separated from social response; SCI-06 and SCI-07 are recorded as agreed.
+
+
+## 56. Owner decision status SCI-01–SCI-07 — 27 December 2026
+
+Record the owner's explicit positions:
+- SCI-01 — APPROVED.
+- SCI-02 — APPROVED.
+- SCI-03 — DEFERRED. The owner separates occurrence of disease and warfare as event mechanisms from social responses to disease and warfare as distinct mechanisms. First-release inclusion and detailed mechanisms remain unresolved.
+- SCI-04 — APPROVED.
+- SCI-05 — DEFERRED / UNDER DISCUSSION. The owner requires formally defined group types to support both scenario initialisation and in-run emergence recognition, and confirms simultaneous membership in multiple groups. Final taxonomy follows scientific research; see V3-SCI-GROUP-TAX-001.
+- SCI-06 — AGREED: distinguish model state, events, observations and derived measures; bind all five producer ledgers to the run-history recorder before model activity.
+- SCI-07 — AGREED: keep sharing, unilateral gifting, paired gifting, reciprocity, barter, negotiated trade, credit/debt, accounting and money analytically distinct. Whether paired gifting is included in the first implementation remains open.
+
+SCI-05 agreement is limited to the stated principles; it does not approve the final taxonomy, type-specific emergence algorithms, thresholds or first-release group types. SCI-06/07 agreement does not authorise unrelated mechanisms or numerical parameters.
