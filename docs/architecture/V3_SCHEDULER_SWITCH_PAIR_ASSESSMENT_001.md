@@ -227,3 +227,10 @@ The owner approved both recommendations on 27 December 2026. The implementation 
 - Directed translators now reject event records without D13 references and recurring processes without D14 protocol declarations.
 
 New tests exercise the API contracts, property-based trace equivalence, both directions of the two restricted candidate pairs, runtime model/RNG/history preservation, and target-initialization rollback. CI reruns are in progress after fixes to initial integration failures. **All 20 production compatibility-matrix entries remain NOT_ASSESSED until the latest complete Python CI and Code Quality/format checks pass and the evidence is reviewed.** No production profile is yet enabled.
+
+
+### Restricted profile factory
+
+`build_restricted_scheduler_transfer_profiles()` now returns four explicit directed profiles for the two bounded candidates: fixed-step↔Mesa recurring processes (D14) and MASON↔Mesa event-only queues (D13). Each profile binds a versioned source/target schema, translator and evidence references. The factory does not mutate the compatibility matrix or enable any pair. Runtime integration tests assess candidate entries only within isolated test runtimes to exercise actual transfer transactions; the default production matrix remains unchanged.
+
+Python CI `52032910768` passed 1,039 tests, compilation and the 100% line/branch coverage gate; Code Quality `52032910766` passed Ruff and formatting. Follow-up tests now cover target-initialization rollback in all four directed candidates and verify the profile factory does not auto-enable pairs. Their reruns `52033369352` and `52033369363` were in progress at this update. Keep all 20 production matrix entries NOT_ASSESSED until these reruns complete successfully and evidence is reviewed.
