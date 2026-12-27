@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.64 (V3 producer-binding contract and runtime test implemented; full model wiring pending)  
+**Version:** 0.65 (PR 78 open for V3 producer-binding contract; full model wiring pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1175,7 +1175,7 @@ A provider-facing contract was added on branch `v3.0.3-run-history-producer-inte
 
 This is a defined provider contract and test seam, not yet proof of live production integration: the repository does not yet have a canonical full V3 model provider that constructs/owns all five ledgers and invokes the helper. No integrated scheduler-switch/checkpoint test using a live provider has yet passed. The production wiring gap therefore remains open and must not be reported as closed. H0Ledger remains static scenario input and registry_event_adapters remains read-only.
 
-The implementation branch is undergoing CI and review-readiness checks. No PR is opened until all applicable checks pass and the implementation is review-ready. No Library upload was attempted.
+PR #78, “Define V3 model-history producer binding contract”, is open against `v3.0.3` from `v3.0.3-run-history-producer-integration` at head `632c2316594a7ad6c6a750ce45a2143c824f20b0`. Branch-push Python CI, Code Quality and H0 checks passed; PR-event checks were queued at handoff. PR #78 is unmerged and awaits owner review. No Library upload was attempted.
 
 
 ## 37. V3 producer binding runtime integration test — 27 December 2026
@@ -1183,3 +1183,12 @@ The implementation branch is undergoing CI and review-readiness checks. No PR is
 The V3 producer binding branch now tests the complete five-ledger inventory through a scheduler backend's `initialize(run_context)` provider boundary and a real `SchedulerRuntime` run advancement. All five producers append to the same logical run history. Final code/test commit `c30e61fb92d1f413f8902aeee5a1d838ff41938b` passed Python CI run `52077464582` (1,117 tests, compilation, 100.00% line/branch coverage) and Python Code Quality run `52077464598` (Ruff lint and formatting). H0 runs `52077310320` and `52077305458` passed on adjacent documentation commits.
 
 The contract and runtime integration test are implemented, but no canonical full V3 model provider currently exists to adopt the contract, and continuity through actual scheduler switching plus portable checkpoint/restore remains unproven. These are still open integration requirements. No PR is opened until the full scoped change is review-ready. No Library upload was attempted.
+
+
+## 38. PR #78 review handoff — 27 December 2026
+
+PR #78, “Define V3 model-history producer binding contract”, is open against `v3.0.3` from `v3.0.3-run-history-producer-integration`. PR head at opening: `632c2316594a7ad6c6a750ce45a2143c824f20b0`. URL: https://github.com/andy-sizer/social_dynamics_simulation/pull/78.
+
+Branch-push checks passed: Python CI `52077464582` (1,117 tests, compilation, 100.00% line and branch coverage); Python Code Quality `52077464598`; H0 `52077685183` and `52077689866`. PR-event Python CI, Code Quality and H0 checks were queued at the time of handoff. The PR is unmerged and requires owner review.
+
+The PR establishes the provider-facing five-ledger binding contract and a runtime initialization/advancement test. Canonical full-model provider wiring and all-five continuity across actual scheduler switching and portable checkpoint/restore remain open. No Library upload was attempted.
