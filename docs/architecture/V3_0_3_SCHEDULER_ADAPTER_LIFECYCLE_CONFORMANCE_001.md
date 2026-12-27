@@ -185,3 +185,11 @@ Added explicit recorder support to `AffiliationExperiment`: encounter opportunit
 ### Final verification — complete V3 evidence producer recorder support
 
 Python CI `52010303565` passed 1,027 tests, compilation and 100.00% line/branch coverage; Python Code Quality `52010303551` passed. Dedicated AffiliationExperiment CI `52010303597` passed 30 tests with 100.00% coverage and compilation. Five dynamic V3 producer ledgers now support recorder binding. Static H0 input is treated as model/configuration state, not a live producer; V2 social dynamics remains unchanged.
+
+## D13/D14 adapter contract implementation update (27 December 2026)
+
+Owner approval received for D13 and D14. The adapter integration now binds each portable event API to the stable logical run identity from `RunContext`. Portable event callbacks receive a `PortableEventRef`, never the native adapter handle; event identity remains stable across supported translation. MASON supports portable one-off/recurring events; Mesa supports portable one-off events. Both resolve portable cancellation/rescheduling requests in the active scheduler segment.
+
+Fixed-step and Mesa recurring activations now receive the same `SchedulerNeutralProcessContext`. The `tick` field is canonical, `step_index` is explicit, and the old Mesa `time` property/keyword remains a compatibility alias. Cross-scheduler transfer requires a versioned process protocol marker and process-owned state.
+
+Portable fixed-step, MASON and Mesa state schemas are v2; legacy v1 same-scheduler restore remains supported. Runtime pair integration and rollback tests have been added. Latest complete CI and formatting verification remain pending; all production pair statuses remain NOT_ASSESSED.
