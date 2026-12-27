@@ -7,6 +7,7 @@ from hypothesis import strategies as st
 from callback_registry import CallbackRegistry
 from fixed_step_abm import FixedStepABM
 from portable_hybrid_abm import PortableHybridABM
+from portable_scheduler_contracts import RECURRING_PROCESS_PROTOCOL_VERSION
 from scheduler_pair_translators import (
     fixed_step_to_mesa_hybrid,
     mesa_hybrid_to_fixed_step,
@@ -17,6 +18,7 @@ class DualStepProcess:
     """A process accepting both scheduler context types with identical semantics."""
 
     state_schema_version = "dual-step-process-v1"
+    process_protocol_version = RECURRING_PROCESS_PROTOCOL_VERSION
 
     def __init__(self, name, stage, shared_trace=None):
         self.name = name
