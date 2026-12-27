@@ -327,6 +327,7 @@ def test_portable_mesa_import_validates_all_callbacks_before_process_mutation():
 
     assert process_instances[0].local_count == 0
 
+
 def test_portable_reference_cannot_address_native_registered_event():
     registry = CallbackRegistry()
     registry.register(
