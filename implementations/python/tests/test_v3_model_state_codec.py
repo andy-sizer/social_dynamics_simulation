@@ -41,12 +41,12 @@ def emit_initial_records(producers):
     producers.groups.add_individual("a", tick=0)
     producers.groups.add_individual("b", tick=0)
     producers.groups.create_group("g", 0)
-    producers.groups.join_group("a", "g", 1)
-    producers.groups.leave_group("a", "g", 2)
-    producers.groups.dissolve_group("g", 3)
     producers.groups.create_party("p", 0, "shared task")
+    producers.groups.join_group("a", "g", 1)
     producers.groups.join_party("b", "p", 1)
+    producers.groups.leave_group("a", "g", 2)
     producers.groups.leave_party("b", "p", 2)
+    producers.groups.dissolve_group("g", 3)
     producers.groups.close_party("p", 3)
 
     episode = producers.relationships.start_episode(
