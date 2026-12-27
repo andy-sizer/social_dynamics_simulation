@@ -502,6 +502,7 @@ def test_mason_fixed_step_event_pump_checkpoint_restore_continues_same_run(
     assert record.history.run_id == created.run_id
     assert record.history.active_scheduler == target_id
 
+
 @pytest.mark.parametrize(
     ("source_id", "target_id"),
     [
