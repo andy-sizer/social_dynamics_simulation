@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.46 (PR 73 review handoff recorded; 1,069 tests passed)  
+**Version:** 0.47 (PR 73 all required checks green; owner review pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -986,4 +986,9 @@ This hardening does not change the four restricted opt-in directed pairs, the 16
  
 ## 19. PR #73 review handoff
 
-The D13/D14 implementation is submitted in PR #73 against v3.0.3: https://github.com/andy-sizer/social_dynamics_simulation/pull/73. All 14 PR checks passed. Python CI 52036177243 passed 1,069 tests, compilation and 100.00% line/branch coverage; Python Code Quality 52036177150 passed; EngineHybrid focused CI 52036177163 passed 40 tests, lint, formatting and compilation. PR is open and mergeable, not merged; owner review/approval is pending.
+The D13/D14 implementation is submitted in PR #73 against v3.0.3: https://github.com/andy-sizer/social_dynamics_simulation/pull/73. All required PR checks passed. Python CI 52036177243 passed 1,069 tests, compilation and 100.00% line/branch coverage; Python Code Quality 52036177150 passed; EngineHybrid focused CI 52036177163 passed 40 tests, lint, formatting and compilation. PR is open and mergeable, not merged; owner review/approval is pending.
+
+
+## 20. Final PR check confirmation
+
+PR #73 (head 9ce2813def3200895ae2ffa9c1afbf031811a749) is open, mergeable and unmerged. All required check runs completed successfully. Python CI 52036523158 passed 1,069 tests, compilation and 100.00% line/branch coverage; Python Code Quality passed; all focused V3 workflows passed. Owner review/approval is pending.
