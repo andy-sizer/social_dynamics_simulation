@@ -318,3 +318,10 @@ def test_fixed_step_and_mesa_state_round_trip_versioned_process_contract():
     assert mesa_state["processes"][0]["process_protocol_version"] == (
         RECURRING_PROCESS_PROTOCOL_VERSION
     )
+
+
+def test_shared_process_context_retains_legacy_mesa_time_keyword():
+    context = HybridContext(time=4, step_index=3)
+    assert context.tick == 4
+    assert context.time == 4
+    assert context.step_index == 3
