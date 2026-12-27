@@ -656,8 +656,14 @@ def _validate_mason_event_queue_state(
     for raw in raw_events:
         event = _mapping(raw, "MASON queue event")
         expected = {
-            "event_id", "time", "priority", "sequence", "generation",
-            "interval", "callback", "event_ref_protocol_version",
+            "event_id",
+            "time",
+            "priority",
+            "sequence",
+            "generation",
+            "interval",
+            "callback",
+            "event_ref_protocol_version",
         }
         if set(event) != expected:
             raise SchedulerPairTranslationError("MASON queue event fields invalid")
@@ -666,21 +672,27 @@ def _validate_mason_event_queue_state(
             interval = _integer(interval, "MASON recurrence interval", minimum=1)
         priority = event["priority"]
         if type(priority) is not int:
-            raise SchedulerPairTranslationError("MASON event priority must be an integer")
+            raise SchedulerPairTranslationError(
+                "MASON event priority must be an integer"
+            )
         if event["event_ref_protocol_version"] != PORTABLE_EVENT_REF_SCHEMA_VERSION:
             raise SchedulerPairTranslationError(
                 "MASON event does not use portable event references"
             )
-        events.append({
-            "event_id": _integer(event["event_id"], "event_id", minimum=1),
-            "time": _integer(event["time"], "event time"),
-            "priority": priority,
-            "sequence": _integer(event["sequence"], "event sequence"),
-            "generation": _integer(event["generation"], "event generation"),
-            "interval": interval,
-            "callback": _callback_record(event["callback"], "MASON callback binding"),
-            "event_ref_protocol_version": event["event_ref_protocol_version"],
-        })
+        events.append(
+            {
+                "event_id": _integer(event["event_id"], "event_id", minimum=1),
+                "time": _integer(event["time"], "event time"),
+                "priority": priority,
+                "sequence": _integer(event["sequence"], "event sequence"),
+                "generation": _integer(event["generation"], "event generation"),
+                "interval": interval,
+                "callback": _callback_record(
+                    event["callback"], "MASON callback binding"
+                ),
+                "event_ref_protocol_version": event["event_ref_protocol_version"],
+            }
+        )
     _validate_event_counters(events, now, next_event_id, next_sequence)
     return {
         "schema_version": PortableMasonEventScheduler.STATE_SCHEMA_VERSION,
@@ -701,14 +713,16 @@ def mason_event_to_fixed_step_event_pump(
         "tick": queue["now"],
         "started": True,
         "failed": False,
-        "processes": [{
-            "name": EVENT_PUMP_NAME,
-            "stage": EVENT_PUMP_STAGE,
-            "registration_order": 0,
-            "state_schema_version": EVENT_PUMP_STATE_SCHEMA,
-            "process_protocol_version": RECURRING_PROCESS_PROTOCOL_VERSION,
-            "state": {"event_queue": queue},
-        }],
+        "processes": [
+            {
+                "name": EVENT_PUMP_NAME,
+                "stage": EVENT_PUMP_STAGE,
+                "registration_order": 0,
+                "state_schema_version": EVENT_PUMP_STATE_SCHEMA,
+                "process_protocol_version": RECURRING_PROCESS_PROTOCOL_VERSION,
+                "state": {"event_queue": queue},
+            }
+        ],
     }
 
 
@@ -722,7 +736,9 @@ def fixed_step_event_pump_to_mason(
         raise SchedulerPairTranslationError("fixed-step event-pump schema invalid")
     tick = _integer(state["tick"], "fixed-step event-pump tick")
     if state["started"] is not True or state["failed"] is not False:
-        raise SchedulerPairTranslationError("fixed-step event-pump must be started and healthy")
+        raise SchedulerPairTranslationError(
+            "fixed-step event-pump must be started and healthy"
+        )
     processes = state["processes"]
     if not isinstance(processes, list) or len(processes) != 1:
         raise SchedulerPairTranslationError(
