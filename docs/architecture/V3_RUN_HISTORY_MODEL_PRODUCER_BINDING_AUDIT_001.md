@@ -3,8 +3,8 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-RUN-HISTORY-BINDING-AUDIT-001  
 **Date:** 27 December 2026  
-**Status:** Five-producer binding implemented; codec and continuity proofs open; canonical scientific provider blocked by V3 specification  
-**Branch:** `v3.0.3-mason-fixed-step-event-contract-assessment`  
+**Status:** Producer codec and switch/checkpoint continuity verified; canonical scientific provider blocked by V3 specification  
+**Branch:** `v3.0.3-run-history-producer-integration`  
 **Format:** Markdown (authoritative)
 
 ## 1. Purpose
@@ -164,3 +164,55 @@ Accordingly, the four follow-on technical requirements are tracked separately:
 4. **Canonical scientific V3 provider — BLOCKED BY MODEL SPECIFICATION.** Creating a structural assembly shell around the five evidence ledgers would not constitute a scientific model. Do not invent scientific state, mechanisms or parameters. The V3 scientific specification must define the model state and provider responsibilities before this item can be completed.
 
 PR #78 remains open and unmerged. Its existing five-scheduler binding tests are still valid, but they do not satisfy the four requirements above. The latest PR-head checks on `d988a3470a8cba93a37a3cbdfe56d1f07f8104a1` passed: Python CI `52079276838`, Python Code Quality `52079276822`, V3 Engine-Level Hybrid Prototype CI `52079276806`, and V3 Collective Action H0 CI `52079276827`. No scheduler compatibility status, default or ranking is changed.
+
+
+## 13. Portable producer state and end-to-end continuity — 27 December 2026
+
+The three engineering follow-ons are implemented and verified on PR #78 head `c32539656434007c76cb8708a45c6fa1d4bd8dd2`.
+
+### Portable state codec
+
+Added `implementations/python/src/v3_model_state_codec.py` with codec component ID `sds.v3.model-provider-state` and schema `sds-v3-model-provider-state-v1`.
+
+The codec round-trips JSON-compatible application state and the authoritative state of all five producer ledgers:
+
+- Group registry: complete individual inventory plus ordered registry events. The explicit `GroupRegistry.individuals` read API preserves individuals registered before recorder binding, while event replay reconstructs group/party membership episodes and their identifier counters.
+- Relationships: episode records and ordered start/end event history.
+- Interactions: observation windows and interaction events.
+- Observations: complete observation reports.
+- Affiliations: opportunities and association observations.
+
+Restoration uses public ledger mutation/read APIs and validates reconstructed records against the encoded state. The codec stores data only: no pickle, closures, native scheduler handles or private-object introspection. Run recorder objects are deliberately excluded because they are run-scoped resources; provider initialization rebinds every restored ledger to the current run recorder.
+
+### Provider access and scheduler switching
+
+- `RunContext.model_history_producers` exposes the bound V3 producer bundle to application scheduler providers without changing the application-state object supplied as `RunContext.simulation_state`.
+- `build_v3_scheduler_registry` and `build_v3_model_scheduler_registry` accept an optional `mesa_callback_registry_factory`. This allows the V3 model registry to instantiate Mesa in portable process-state mode when an application supplies a callback registry; the generic default remains non-portable unless explicitly configured.
+- End-to-end runtime tests exercise both currently supported directed profiles: fixed-step → Mesa and Mesa → fixed-step. They verify the same logical run ID, model-state continuation, RNG snapshot continuity, one append-only history with two scheduler segments, and continued recording from all five ledgers after the switch.
+
+### Checkpoint/restore
+
+An end-to-end runtime checkpoint test verifies:
+- all five ledgers and application state are exported and reconstructed through `StateCodecRegistry`;
+- portable scheduler process state is restored;
+- the restored run retains the same logical run ID and exact pre-checkpoint history prefix;
+- the RNG stream produces the same next value as the source run at the checkpoint boundary;
+- all five restored producers are rebound to the restored run recorder and append further records after resume.
+
+### Verification
+
+On PR #78 head `c32539656434007c76cb8708a45c6fa1d4bd8dd2`:
+
+- Python CI `52091948960`: 1,133 tests passed; source/test compilation passed; 100.00% line and branch coverage for the configured V2.0.5 coverage targets.
+- Python Code Quality `52091948944`: Ruff lint and formatting passed.
+- V3 Python Prototype CI `52091954852`: passed.
+- V3 Registry Event Adapter CI `52091954802`: passed.
+- V3 Engine-Level Hybrid Prototype CI `52091954834`: passed.
+- V3 Collective Action H0 CI `52091954866`: passed.
+- V3 RNG Descriptive Benchmark `52091954833`: passed.
+
+### Remaining model boundary
+
+The fourth item—canonical scientific V3 model/provider assembly—remains blocked. `V3ModelConfig` still has no registered scientific parameter catalogue and rejects non-empty scientific parameters; `social_dynamics.py` remains the frozen V2.0.4 model. The five ledgers are evidence/data infrastructure, not a scientific model. Do not invent model state transitions or reuse V2.0.4 to fill this gap.
+
+PR #78 remains open and unmerged. No scheduler compatibility status, default, or ranking has changed.
