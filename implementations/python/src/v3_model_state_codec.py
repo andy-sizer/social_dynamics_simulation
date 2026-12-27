@@ -63,6 +63,14 @@ def _group_state(ledger: GroupRegistry) -> dict[str, object]:
 def _restore_groups(payload: Mapping[str, object]) -> GroupRegistry:
     if set(payload) != {"individuals", "events"}:
         raise CheckpointError("group registry state fields are invalid")
+    individuals = payload["individuals"]
+    if (
+        not isinstance(individuals, list)
+        or any(not isinstance(item, str) or not item.strip() for item in individuals)
+        or len(set(individuals)) != len(individuals)
+        or individuals != sorted(individuals)
+    ):
+        raise CheckpointError("group registry individual inventory is invalid")
     ledger = GroupRegistry()
     events = _records(payload["events"], "group events")
     logged_individuals = {
