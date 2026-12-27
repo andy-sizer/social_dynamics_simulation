@@ -423,7 +423,7 @@ def test_recurring_process_pair_target_initialization_failure_rolls_back(
     )
 
 
-def test_restricted_profile_factory_registers_only_the_four_evidenced_candidates():
+def test_restricted_profile_factory_registers_only_the_six_evidenced_candidates():
     profiles = build_restricted_scheduler_transfer_profiles()
     assert {
         (item.source_scheduler_id, item.target_scheduler_id)
@@ -582,7 +582,7 @@ def test_all_restricted_pairs_rollback_target_import_failures(source_id, target_
         assert record.context.simulation_state["value"] == 6
 
 
-def test_opt_in_switching_factory_supports_only_the_four_restricted_pairs():
+def test_opt_in_switching_factory_supports_only_the_six_restricted_pairs():
     _profiles, matrix = build_restricted_scheduler_switching()
     assert {
         (entry.source_scheduler, entry.target_scheduler)
