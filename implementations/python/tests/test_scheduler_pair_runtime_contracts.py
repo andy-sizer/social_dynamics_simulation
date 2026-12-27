@@ -486,11 +486,14 @@ def test_mason_fixed_step_event_pump_dispatch_guard_fails_stop_without_dropping_
         },
     )
     runtime.start_run(created.run_id)
+    fixed_step_scheduler = runtime._record(created.run_id).backend._scheduler
+    assert fixed_step_scheduler is not None
     with pytest.raises(RuntimeError, match="dispatch limit exceeded"):
         runtime.advance_run(created.run_id, 1)
 
     record = runtime._record(created.run_id)
     event_scheduler = record.context.simulation_state["event_scheduler"]
+    assert fixed_step_scheduler.failed is True
     assert event_scheduler.failed is True
     assert event_scheduler.pending_count == 1
     assert record.context.simulation_state["value"] == 2
