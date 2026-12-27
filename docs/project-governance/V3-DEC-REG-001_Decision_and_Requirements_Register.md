@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 4.3  
+**Version:** 4.4  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1214,3 +1214,12 @@ The work defines and tests the provider-facing contract but does not close produ
 PR #78, “Define V3 model-history producer binding contract”, is open against `v3.0.3` from `v3.0.3-run-history-producer-integration`, head `632c2316594a7ad6c6a750ce45a2143c824f20b0`. Branch-push validation passed: Python CI `52077464582` (1,117 tests, compilation, 100.00% line/branch coverage), Python Code Quality `52077464598`, and H0 `52077685183` / `52077689866`. PR-event checks were queued at handoff. PR is unmerged and awaits owner review.
 
 The public contract is review-ready, but it does not close full production model integration. Canonical V3 model/provider assembly and actual scheduler-switch plus portable checkpoint/restore continuity remain unproven and require follow-on work. Do not mark the run-history integration requirement complete on the basis of this PR alone.
+
+
+## 35. V3 provider-binding acceptance and automatic scheduler integration — 27 December 2026
+
+The owner accepted the V3 model-history producer binding contract. Acceptance authorises implementation within scope but is not merge approval for PR #78.
+
+A model-specific `build_v3_model_scheduler_registry()` now wraps all five scheduler provider callbacks. Its `V3ModelProviderState` explicitly carries application state plus the required five dynamic producer ledgers. On backend initialisation the wrapper binds the complete bundle to the current run history before exposing the application-state payload to the provider. This path applies to fixed-step, MASON, SimPy, Mesa and EngineHybrid providers. Tests cover each adapter and assert that all five producer types append into one run history.
+
+The generic registry factory is unchanged. No scientific mechanisms or model parameters are invented. Full production model assembly is still absent; actual scheduler-switch continuity and portable checkpoint/restore of the complete producer bundle remain to be implemented and proven. PR #78 remains open and unmerged. Latest code commit `daa3bb4232cc27868e45b641c62f468e1c961254`; final-head CI was pending/in progress at this documentation update.
