@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.77 (V3.0.4 candidate hypotheses and B9 factor structure)  
+**Version:** 0.78 (V3.0.4 foundational environmental systems scoping)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1290,3 +1290,12 @@ V3-SCI-SCOPE-001 now gives a distinct minimal group-and-kinship foundation in th
 V3-SCI-SCOPE-001 is now version 0.2 and includes candidate, non-directional hypotheses for kin composition, non-kin integration, group identity and membership turnover, demography/reproduction, ecology/resources, cooperation/organisation and institutions/power. It proposes candidate B9 factor families and primary outcome families, with explicit interaction testing and no presumption of effect direction.
 
 V3-SCI-SPEC-001 version 0.2 now specifies independent candidate initial-composition factors (prevalence of mixed groups; non-relative share within mixed groups) and includes social-organisation outcomes in the B9 programme alongside demographic and multidimensional inequality outcomes. All remain proposals; no numeric ranges, parameter values or implementation are approved. V3-DEC-REG-001 section 46 records the status.
+
+
+## 50. V3 foundational environmental and geographical systems scoping — 27 December 2026
+
+Added and indexed `docs/scientific/V3_FOUNDATIONAL_ENVIRONMENTAL_AND_GEOGRAPHICAL_SYSTEMS_001.md` (V3-SCI-ENV-001), version 0.1. The paper defines the physical and biological environment as a foundational context for all population, demographic, social, economic and cultural processes, with reciprocal human–environment feedback.
+
+The scope explicitly separates geography/geology and spatial structure, hydrology, meteorology/weather, climate/palaeoclimate, ecology/biological systems and resource fields. It covers causal interactions, spatial and temporal scale, variability and disturbance, human niche construction, candidate experimental factors and interactions, environmental diagnostics, evidence provenance, uncertainty, modelling strategy and open scientific decisions.
+
+V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 were updated to incorporate this foundational domain. All material remains proposed. No environmental dataset, resolution, parameter, mechanism, model state or implementation is approved. No source code or runtime behaviour changed.
