@@ -5,7 +5,15 @@
 import pytest
 
 from scheduler_runtime import RunConfig, SchedulerRuntime
+from run_history import RunHistory
+from social_affiliation_experiments import AffiliationExperiment
+from social_groups import GroupRegistry
+from social_interaction_evidence import SocialInteractionEvidence
+from social_observation_evidence import ObservationEvidenceLedger
+from social_relationship_episodes import RelationshipEpisodeLedger
+from v3_model_history import V3ModelHistoryProducers, V3ModelProviderState
 from scheduler_registry_factory import (
+    build_v3_model_scheduler_registry,
     SUPPORTED_SCHEDULER_IDS,
     build_v3_scheduler_registry,
 )
@@ -143,3 +151,95 @@ def test_all_five_scheduler_adapters_receive_same_run_owned_rng_stream():
 
     assert tuple(observed) == SUPPORTED_SCHEDULER_IDS
     assert len(set(observed.values())) == 1
+
+
+
+def make_v3_provider_state(application_state=None):
+    producers = V3ModelHistoryProducers(
+        groups=GroupRegistry(),
+        relationships=RelationshipEpisodeLedger(),
+        interactions=SocialInteractionEvidence(),
+        observations=ObservationEvidenceLedger(),
+        affiliations=AffiliationExperiment(),
+    )
+    return V3ModelProviderState(application_state, producers)
+
+
+def emit_v3_provider_records(producers):
+    producers.groups.add_individual("a", tick=0)
+    producers.groups.create_group("g", 0)
+    producers.relationships.start_episode("a", "b", "kinship", 0, "source:1")
+    producers.interactions.record_window("a", "b", 0, complete=True)
+    producers.interactions.record_interaction("a", "b", 0, "care")
+    producers.affiliations.record_opportunity("a", "b", 0)
+    producers.affiliations.record_association("a", "b", 0, True)
+    producers.observations.record(
+        "a",
+        "b",
+        "trust",
+        "present",
+        "observer-1",
+        "interview",
+        "protocol-1",
+        0,
+        1,
+        "field-note:1",
+    )
+
+
+@pytest.mark.parametrize("scheduler_id", SUPPORTED_SCHEDULER_IDS)
+def test_v3_model_registry_binds_all_producers_before_each_scheduler_provider(
+    scheduler_id,
+):
+    application_state = {"model_marker": "application-state"}
+    observed = []
+
+    def fixed_provider(context):
+        observed.append(("fixed_step", context.simulation_state))
+        return ()
+
+    def provider(name):
+        def register(context, _scheduler):
+            observed.append((name, context.simulation_state))
+
+        return register
+
+    registry = build_v3_model_scheduler_registry(
+        fixed_step_process_provider=fixed_provider,
+        mason_event_provider=provider("mason_event"),
+        simpy_process_provider=provider("simpy_process"),
+        mesa_process_provider=provider("mesa_hybrid_abm"),
+        engine_hybrid_process_provider=provider("engine_hybrid"),
+    )
+    runtime = SchedulerRuntime(registry)
+    state = make_v3_provider_state(application_state)
+    created = runtime.create_run(
+        RunConfig(scheduler_id, rng_seed=987), initial_state=state
+    )
+
+    assert observed == [(scheduler_id, application_state)]
+    record = runtime._record(created.run_id)
+    assert record.context.simulation_state is state
+    assert all(
+        producer._history_recorder is record.context.history_recorder
+        for producer in (
+            state.history_producers.groups,
+            state.history_producers.relationships,
+            state.history_producers.interactions,
+            state.history_producers.observations,
+            state.history_producers.affiliations,
+        )
+    )
+
+    emit_v3_provider_records(state.history_producers)
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 1)
+    history = RunHistory.from_json(runtime.run_history_json(created.run_id))
+    assert history.run_id == created.run_id
+    assert sum(item.kind == "model_event" for item in history.records) == 3
+    assert sum(item.kind == "observation" for item in history.records) == 5
+
+
+def test_v3_model_provider_state_rejects_an_incomplete_producer_bundle():
+    with pytest.raises(TypeError, match="history_producers"):
+        V3ModelProviderState(None, None)
