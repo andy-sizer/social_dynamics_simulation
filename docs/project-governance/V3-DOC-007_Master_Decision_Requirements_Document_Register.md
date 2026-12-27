@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.49 (EngineHybrid–MASON restricted event-only profile verified)  
+**Version:** 0.50 (PR 74 open; all PR checks passed)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1012,7 +1012,7 @@ The merged implementation supports exactly four restricted directed scheduler-tr
 
 The scheduler-pair assessment register now records a fifth scheduler's bounded event-only transfer with EngineHybrid: MASON→EngineHybrid and EngineHybrid→MASON are supported only through explicit opt-in profiles for one-off portable callbacks and no EngineHybrid time-advance processes. Recurring MASON events and non-portable callback records are rejected. The opt-in profile count is six directed pairs; 14 directed pairs remain NOT_ASSESSED. The default SchedulerRuntime matrix remains entirely NOT_ASSESSED.
 
-The pair assessment, translator, semantic tests and runtime transaction tests have been updated on development branch `v3.0.3-engine-mason-event-only-switch`. Python CI run `52049494838` passed 1,083 tests, compilation and the workflow's selected 100.00% line/branch coverage gate at code/test head `91d3c2420142cbb9162a0f82271c7b0fab76d074`; Python Code Quality run `52049494841` passed Ruff lint and formatting. The remaining 14 directed pairs are individually assessed in the pair-assessment register. No PR has been opened and no merge has occurred. The integration branch `v3.0.3` remains unchanged.
+The pair assessment, translator, semantic tests and runtime transaction tests have been updated on development branch `v3.0.3-engine-mason-event-only-switch`. Python CI run `52049494838` passed 1,083 tests, compilation and the workflow's selected 100.00% line/branch coverage gate at code/test head `91d3c2420142cbb9162a0f82271c7b0fab76d074`; Python Code Quality run `52049494841` passed Ruff lint and formatting. The remaining 14 directed pairs are individually assessed in the pair-assessment register. PR #74 is now open against `v3.0.3`; no merge has occurred. The integration branch `v3.0.3` remains unchanged.
 
 
 ## 21. EngineHybrid–MASON pair verification and full remaining-pair assessment — 27 December 2026
@@ -1021,4 +1021,14 @@ The new D13 event-only transfer profile is implemented and tested bidirectionall
 
 Python CI run `52049494838` passed 1,083 tests and compilation at code/test head `91d3c2420142cbb9162a0f82271c7b0fab76d074`; the selected workflow coverage gate reported 100.00% line and branch coverage. Python Code Quality run `52049494841` passed Ruff lint and formatting. The assessment register contains the individual semantic gaps and proof obligations for all 14 remaining directed pairs, and identifies MASON↔fixed-step event-only as the next candidate for contract design—not as an approved or supported pair.
 
-The code and controlled documents are on development branch `v3.0.3-engine-mason-event-only-switch`. The integration branch `v3.0.3` is unchanged. The PR is to be opened only after final readback and readiness checks; owner review/approval and merge remain outstanding.
+The code and controlled documents are on development branch `v3.0.3-engine-mason-event-only-switch`. The integration branch `v3.0.3` is unchanged. PR #74 is open, mergeable and unmerged; owner review/approval and merge remain outstanding.
+
+
+## 22. PR #74 owner review handoff — 27 December 2026
+
+PR #74, “Add restricted EngineHybrid–MASON event-only scheduler switching”, is open against `v3.0.3` from `v3.0.3-engine-mason-event-only-switch`. The PR is mergeable and unmerged. All PR checks passed on head `baea297fef86f866d3105681edf2bb71359eea12`:
+- Python CI `52049862536`: 1,083 tests passed, compilation passed, selected workflow line/branch coverage gate 100.00% / 100.00%.
+- Python Code Quality `52049862460`: Ruff lint and formatting passed.
+- V3 Collective Action H0 CI `52049862515`: passed.
+
+The six restricted directed profiles and the 14 remaining NOT_ASSESSED pairs are documented in the scheduler-pair assessment register. The default SchedulerRuntime matrix remains fully NOT_ASSESSED. Owner review/approval and merge are pending. No merge has been performed.
