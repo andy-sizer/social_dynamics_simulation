@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 3.4  
+**Version:** 3.5  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1084,7 +1084,7 @@ PR #74 head `c75fd74cc7dd4411e31fda40cfa590d63aa5ccd8` passed all three workflow
 
 ## 22. MASON ↔ fixed-step event-only transfer candidate — 27 December 2026
 
-**Status: PROPOSED — owner decision required; implementation not yet authorised.**
+**Status: CONFIRMED — owner approved 27 December 2026; bounded implementation in progress.**
 
 The source-level assessment in `docs/architecture/V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md` proposes a restricted event-only topology for both MASON → fixed-step and fixed-step → MASON:
 
@@ -1100,7 +1100,7 @@ The source-level assessment in `docs/architecture/V3_SCHEDULER_SWITCH_PAIR_ASSES
 
 **Decision requested:** approve or reject the hard event-only topology restriction (exactly one event-pump process and no other fixed-step processes). Approval would authorise implementation of the bounded contract only; it would not mark either directed pair supported. Each direction must independently pass exact uninterrupted-versus-switched traces, event lifecycle and recurring-event tests, RNG/history preservation, checkpoint/restore, and runtime rollback tests before any compatibility status changes.
 
-Until explicit owner approval and complete evidence, both directed pairs remain `NOT_ASSESSED`; the default SchedulerRuntime matrix remains entirely `NOT_ASSESSED`. No scheduler default or ranking changes.
+Owner approval was given on 27 December 2026. It authorises implementation of this bounded event-only topology, not general MASON/fixed-step compatibility. Pair status remains `NOT_ASSESSED` until both directions pass the complete proof obligations and review. The default SchedulerRuntime matrix remains entirely `NOT_ASSESSED`. No scheduler default or ranking changes.
 
 
 ## 23. V3 run-history producer wiring audit — 27 December 2026
@@ -1129,3 +1129,22 @@ The current stage-one runner retains correctness/repeatability checks, raw timed
 Stage 2 will parameterise the four common all-five-scheduler scenarios (S01, S03, S10 and S14), preserve capability-specific families separately, add deterministic workload configurations/digests, scaling and throughput measures, property-based correctness checks, and isolated per-case process peak RSS. Full-model benchmarking is gated on explicit model/provider assembly and demonstrated run-history producer binding.
 
 All five schedulers remain supported alternatives. The work does not select a winner, create a ranking, alter defaults or imply cross-scheduler semantic equivalence where the workload contracts differ.
+
+## 28. SW-D15 owner approval and bounded implementation — 27 December 2026
+
+**Decision: CONFIRMED / APPROVED.** The owner explicitly approved SW-D15. Implementation is authorised only within the event-only topology defined in section 22:
+
+- a fixed-step segment contains exactly one `mason_event_pump` process, stage 0, registration order 0;
+- no other fixed-step process may be registered in a transferable segment;
+- the pump implements the D14 scheduler-neutral recurring-process protocol and owns a D13 portable MASON event queue/callback registry;
+- integer tick `t` dispatches `run_before(t + 1)`, preserving same-tick enqueue, priority/sequence ordering and exclusive-horizon semantics;
+- one-off and positive-interval recurring portable callbacks are eligible; native handles, non-portable callbacks and fractional times are excluded;
+- event IDs, generation, callback bindings, insertion sequence, recurrence interval and queue allocation counters must survive both translations;
+- an explicit fail-stop per-tick dispatch limit prevents an unbounded same-tick callback chain from hanging or silently dropping work; and
+- the stable portable queue object must remain usable by callback closures across import/restore.
+
+The implementation branch is `v3.0.3-mason-fixed-step-event-pump`. It adds the fixed-step event-pump process, bidirectional state translators, event dispatch guard, and runtime/semantic tests. The opt-in transfer-profile factory is extended with the two directed profiles. This does not modify the default compatibility matrix.
+
+**Verification gate:** both directed pairs remain `NOT_ASSESSED` until CI and semantic evidence establish exact uninterrupted-versus-switched traces, same-tick enqueue, equal-time priority/sequence ordering, cancellation/rescheduling, recurring generation progression, boundary retention, checkpoint/restore, RNG and continuous run-history preservation, rollback, and rejection of mixed fixed-step processes. Do not claim pair support before this gate passes and the resulting change is reviewed.
+
+Other scheduler pairs, scheduler defaults, ranking and automatic selection are unchanged.
