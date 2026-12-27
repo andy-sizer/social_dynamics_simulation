@@ -1,0 +1,441 @@
+# V3 Scientific Model Specification — Proposal 001
+
+**Project:** Social Dynamics Simulation  
+**Document ID:** V3-SCI-SPEC-001  
+**Version:** 0.1 (proposal for owner decision)  
+**Status:** PROPOSED — no scientific mechanism or parameter in this document is approved for implementation  
+**Branch:** `v3.0.4`  
+**Date:** 27 December 2026  
+**Authority:** Scientific design proposal; subordinate to explicit owner decisions recorded in V3-DEC-REG-001  
+**Scope:** General social-evolution model, not a replay of a predetermined historical period
+
+## 1. Purpose and decision boundary
+
+This document proposes a coherent scientific model architecture for V3.0.4. It converts the accepted project direction into an explicit, reviewable set of model boundaries, state domains, process families, measurement rules, experimental strategy and unresolved decisions.
+
+It is deliberately **not** an implementation specification yet. A proposal marked “candidate” is a design hypothesis for owner review, not a settled scientific fact. No code should implement candidate mechanisms, parameter values, causal assumptions or calibration targets until the relevant decisions are approved and entered in V3-DEC-REG-001.
+
+V1 and V2 remain separate. V2.0.4 is frozen and must not be copied, adapted or treated as the scientific definition of V3. The engineering baseline in V3.0.3 supplies reusable runtime, history, checkpoint and scheduler infrastructure only; it does not determine scientific semantics.
+
+## 2. Scientific purpose and explanatory target
+
+### 2.1 Proposed purpose
+
+Model how differences in social organisation, resource access, cooperation, exchange, institutions, technology, demography and environmental conditions can generate, maintain, reduce or transform social inequality over time.
+
+The model should explain mechanisms and conditional outcomes rather than reproduce a single historical chronology. It should permit alternative initial conditions and environmental regimes, long time horizons, and multiple organisational and temporal scales.
+
+### 2.2 Primary explanatory questions
+
+1. Under what combinations of ecological conditions and resource properties do persistent differences in access, control and outcomes emerge?
+2. How do mobility, settlement, storage, population density and demographic structure alter those outcomes?
+3. When do cooperation, reciprocity, exchange, collective action and group membership reduce or amplify inequality?
+4. Under what conditions can property claims, inheritance, institutions, authority and concentrated control become stable?
+5. How do technology, information transmission and network structure change these relationships?
+6. Which mechanisms interact, exhibit thresholds, or produce path dependence?
+7. Which outcomes are robust across plausible parameter ranges, random seeds, scheduler strategies and model formulations?
+
+These are questions, not claims that any one mechanism necessarily causes inequality.
+
+### 2.3 Scope exclusions
+
+- No assumption that inequality is inevitable, linear, or a universal endpoint.
+- No assumption that warfare, epidemic disease, slavery or caste are necessary stages or default causes.
+- No preselected “capitalist” or other modern economic endpoint.
+- No claim that a simulated pattern is historically validated merely because it resembles an observed outcome.
+- No fixed 65,000-year replay or prescribed historical sequence.
+
+## 3. Model architecture and units
+
+### 3.1 Multi-level, multi-timescale design
+
+The accepted requirement is to separate organisational levels from temporal processes. The model should represent interacting levels without forcing them into one universal agent type:
+
+- **Individual:** demographic attributes, capabilities, location, affiliations, relationships, resource access and life-course state.
+- **Household:** co-residence and/or cooperative provisioning unit, membership history, pooled resources and care/provisioning arrangements.
+- **Camp / settlement:** spatially situated aggregation with local population, shared infrastructure and resource-use context.
+- **Party / task group:** temporary or persistent coordination unit for travel, production, exchange, defence or other activities.
+- **Network / relationship:** dyadic and higher-order ties with explicit type, directionality where relevant, duration and evidence.
+- **Group / institution:** membership, rules, roles, authority, collective decisions, sanctions and resource-control arrangements.
+- **Region / environment:** spatially varying resource fields, hazards, ecological productivity and connectivity.
+
+These are distinct entities. In particular, `Individual.location_id`, `Household.location_id` and `Camp.location_id` are separate fields with separate semantics; they must not be conflated.
+
+### 3.2 Candidate temporal model
+
+Use chronological simulation time as the common reference, with explicit generation/life-course concepts as complementary measures rather than substitutes for time.
+
+Different processes may operate at different rates:
+- continuous or frequently updated environmental/resource processes;
+- discrete individual life events (birth, maturation, movement, death);
+- household and group membership changes;
+- episodic interactions, exchange, conflict and collective decisions;
+- slower institutional, cultural and technological change.
+
+The scientific specification must define each process's time basis, scheduling eligibility, ordering constraints and observation semantics. Scheduler choice is an execution strategy, not a scientific cause. The five scheduler prototypes remain supported alternatives; no winner, ranking or benchmark-driven default is implied. Whole-run identity and history must persist through scheduler changes.
+
+### 3.3 Candidate authoritative state domains
+
+The authoritative scientific state should be partitioned into versioned, typed domains:
+
+1. Population and life-course state.
+2. Household, camp, party and group membership.
+3. Spatial location and movement.
+4. Ecology, resources, access and stocks.
+5. Production, consumption, storage and losses.
+6. Relationships, interactions and network structure.
+7. Exchange, transfers, obligations and accounting.
+8. Property claims, control, inheritance and institutional rules.
+9. Culture, knowledge and transmission.
+10. Events, observations, provenance and experiment metadata.
+
+Derived measures must be reproducible from authoritative state and event history where practical. Derived indicators must not silently become causal state variables.
+
+## 4. Demography and life course
+
+### 4.1 Candidate entities and state
+
+Individuals should have stable IDs, birth time, optional death time, life-course stage, household membership history, location, relevant capabilities/needs and explicit status for modelled demographic processes. Age is derived from simulation time and birth time; generation is a separate derived/recorded concept with a declared definition.
+
+### 4.2 Candidate process families
+
+- Birth and reproduction, with explicit eligibility, probability/rate, timing and parentage rules.
+- Ageing and life-course transitions.
+- Mortality, with background and condition-dependent components only if separately approved.
+- Household formation, dissolution and membership change.
+- Migration and movement between locations.
+- Population mixing and demographic interaction between groups.
+- Epidemic disease as an optional experimental mechanism.
+- Warfare-related mortality/displacement as an optional experimental mechanism.
+
+Disease and warfare must be modular experimental mechanisms. They must not be assumed to exist in the baseline model or treated as default explanations of inequality. Their effects should be separable from ecological shocks, resource competition, social exclusion and other mechanisms.
+
+### 4.3 Decisions still required
+
+Approve the life-course stages; whether reproduction is individual-, pair-, household- or group-mediated; fertility and mortality functional forms; demographic stochasticity; migration decision rules; and whether disease/warfare are included in the first scientific implementation or deferred as plug-in experiments.
+
+No numerical fertility, mortality, lifespan, migration or disease parameter is proposed here.
+
+## 5. Geography, ecology and resources
+
+### 5.1 Candidate spatial representation
+
+Use a two-dimensional spatial representation with explicit locations and movement costs. Geography should be capable of representing resource patches, barriers, corridors, distance, local carrying constraints and regional heterogeneity. The resolution and topology (for example, grid, graph or continuous coordinates) remain owner decisions informed by performance and scientific needs.
+
+### 5.2 Resource properties must be independently controllable
+
+Resource abundance must not be used as a proxy for all ecological properties. At minimum, distinguish:
+
+- total abundance / productivity;
+- temporal predictability and variance;
+- spatial heterogeneity and concentration;
+- seasonal or episodic renewal;
+- storability and perishability;
+- divisibility and transportability;
+- monopolizability / excludability;
+- substitutability;
+- mobility and access cost;
+- regeneration and depletion dynamics.
+
+Resource classes may differ across these dimensions. The model must not collapse them into a single “richness” scalar.
+
+### 5.3 Resource accounting
+
+For each resource class and relevant location/time interval, define stocks, inflows, extraction/production, transfers, consumption, spoilage/loss, regeneration and closing stocks. Enforce conservation/accounting identities where appropriate. Distinguish resource existence from access, control, ownership claims and realised consumption.
+
+### 5.4 Decisions still required
+
+Approve spatial topology/resolution, ecological process families, resource classes, regeneration and depletion equations, movement costs, and whether environmental shocks are included in the first implementation. Empirical ranges and sources must be attached to parameter definitions before calibration.
+
+## 6. Households, cooperation and social organisation
+
+### 6.1 Candidate household semantics
+
+Households should be explicit, dynamic entities rather than a synonym for biological family. Membership may change through formation, joining, leaving, splitting, merging, birth, death and migration. The scientific definition must distinguish co-residence, shared provisioning, care and resource pooling; these may overlap but are not automatically identical.
+
+### 6.2 Camps, parties and groups
+
+Camps/settlements represent spatial aggregation; parties represent coordinated activity; groups represent socially meaningful membership or collective organisation. Membership can be overlapping where the mechanism requires it. Each membership relation needs start/end time, role or type, source event and provenance.
+
+### 6.3 Cooperation and collective action
+
+Potential processes include shared production, pooled risk, reciprocal help, collective resource management, coordination costs, free-riding, sanctions and collective resistance. They should be separately parameterised and observable. Do not assume cooperation is always egalitarian or that collective action always succeeds.
+
+### 6.4 Decisions still required
+
+Approve household operational definition, whether overlapping membership is allowed for each entity type, group formation/dissolution rules, cooperation mechanisms and whether kinship is represented explicitly or only as an optional relationship attribute.
+
+## 7. Relationships, interactions and evidence
+
+The five engineering producer ledgers are infrastructure for recording model evidence, not a substitute for the scientific mechanisms:
+
+- `GroupRegistry`
+- `RelationshipEpisodeLedger`
+- `SocialInteractionEvidence`
+- `ObservationEvidenceLedger`
+- `AffiliationExperiment`
+
+Every scientific mechanism that changes a relationship, group, interaction, observation or affiliation must define the event it emits, the state transition it represents and the provenance needed to reproduce it. All five producers must bind to the same logical run history before model activity. Their portable state must participate in checkpoint/restore and scheduler switching without loss of run identity or history.
+
+Evidence must distinguish:
+- model state (what is currently true in the simulation);
+- event records (what changed and when);
+- observations (what a measurement process detected);
+- inference/derived metrics (what analysis concludes from the records).
+
+An observation process must not be treated as the underlying state itself. Measurement frequency, missingness, detection error and aggregation rules must be explicit when relevant.
+
+## 8. Exchange, accounting and economic organisation
+
+### 8.1 Distinct interaction types
+
+The model should not collapse all transfers into “trade”. Candidate types include:
+
+- sharing and pooled provisioning;
+- gifts and transfers without an explicit return obligation;
+- reciprocity and delayed return expectations;
+- barter;
+- negotiated exchange/trade;
+- credit and debt;
+- accounting and unit-of-account systems;
+- money or other generally accepted exchange media.
+
+Each transfer record should identify parties, items/quantities, time, direction, stated or inferred obligation, valuation rule if any, and whether the transfer changes ownership, possession, access or debt.
+
+### 8.2 Accounting principles
+
+Maintain explicit ledgers for resource flows, stocks, claims, obligations and settlement. A transfer must not create or destroy physical resources unless a production, transformation or loss process is recorded. Valuation is not equivalent to physical quantity; monetary or abstract value must not be introduced without an approved unit and exchange mechanism.
+
+### 8.3 Decisions still required
+
+Approve which exchange types enter the first implementation, whether valuation is endogenous or exogenous, how obligations are represented and settled, and under what conditions money-like media may emerge. No assumption is made that exchange necessarily evolves through a fixed sequence.
+
+## 9. Property, inheritance, institutions and power
+
+### 9.1 Distinguish concepts
+
+The model must distinguish:
+- possession / current use;
+- access rights;
+- exclusion rights;
+- transferable claims;
+- collective or individual control;
+- recognised ownership/property claims;
+- inheritance or succession;
+- enforcement and dispute resolution.
+
+These concepts may arise in different combinations. A claim is not equivalent to effective control, and formal rules are not equivalent to compliance.
+
+### 9.2 Candidate institutional processes
+
+Potential mechanisms include norm formation, recognition of claims, rule-making, leadership, authority, enforcement, sanctions, dispute resolution, collective governance and resistance. Each mechanism requires an explicit actor, decision rule, scope, enforcement capability and observable consequence.
+
+Inheritance should be modelled only after the object of inheritance, eligible successors, transfer rules, competing claims and enforcement conditions are specified.
+
+### 9.3 Power and inequality
+
+Do not define inequality solely as wealth. Candidate outcome dimensions include resource access, consumption, stocks, control, obligations, influence, status, risk exposure, decision power and life-course outcomes. Report within- and between-household/group distributions separately.
+
+### 9.4 Decisions still required
+
+Approve the first property/claim types, whether property is individual/household/group/collective, recognition and enforcement rules, inheritance eligibility and transfer rules, institutional emergence mechanisms and power measures.
+
+## 10. Culture, knowledge and transmission media
+
+Potential transmission channels include oral communication, imitation, teaching, writing, painting/visual marks, songs, and knotted or encoded strings. These are alternative or coexisting media, not a predetermined technological ladder.
+
+A transmission mechanism should define:
+- information or practice being transmitted;
+- sender/receiver eligibility and network reach;
+- fidelity, mutation and loss;
+- learning effort and retention;
+- prestige, authority or coercion effects if any;
+- medium-specific capacity, persistence and accessibility.
+
+Technology adoption should be modelled as a decision/learning process with costs, benefits, access and social transmission, not as an automatic time trend.
+
+Decisions remain open on which media and knowledge domains are included in the first scientific release.
+
+## 11. Technology, production and mobility
+
+Candidate technology domains include tools, storage, transport, the wheel, draft animals and food-production systems. Their introduction must be conditional on explicit knowledge, materials, skills, ecological suitability, investment and transmission mechanisms. They must not appear automatically at a historical date.
+
+Production systems should distinguish gathering, hunting, cultivation, herding, processing, storage and other approved activities, with explicit inputs, outputs, labour/time costs, risk and resource effects. Mobility should distinguish individual, household, party and group movement where appropriate.
+
+Decisions remain open on the initial technology set, adoption rules, production modes and whether agriculture/herding are part of the first V3.0.4 implementation or later modules.
+
+## 12. Inequality and outcome measurement
+
+### 12.1 Measurement domains
+
+The model should report separate distributions for:
+- resource access and realised consumption;
+- stored stocks and productive assets;
+- control/exclusion rights;
+- debts and obligations;
+- influence and decision participation;
+- status/recognition where operationalised;
+- exposure to shocks and risk;
+- survival, fertility and other demographic outcomes.
+
+### 12.2 Required statistical reporting
+
+For each measure, specify unit of analysis, denominator, population at risk, treatment of zero values, missing observations, household/group aggregation, time window and uncertainty. Report distributions and not only a single scalar (e.g. means alongside quantiles, dispersion and concentration metrics where appropriate).
+
+Explicitly distinguish:
+- inequality of outcomes;
+- inequality of access/opportunity;
+- concentration of control;
+- between-group differences;
+- within-group differences.
+
+Per-capita measures must state the population denominator and household-equivalence assumptions. Avoid changing denominators silently when population composition changes.
+
+### 12.3 Causal interpretation
+
+A model outcome is a conditional result under specified mechanisms and assumptions, not proof of a universal historical law. Distinguish descriptive association, mechanism-level causal effects within the model, and empirical external validity.
+
+## 13. Experimental design and B9
+
+The accepted B9 direction is a multifactorial factorial/fractional-factorial programme with interaction analysis, not one-factor-at-a-time testing.
+
+### 13.1 Candidate staged programme
+
+1. **Verification:** invariants, limiting cases, conservation/accounting, deterministic replay, and mechanism-off baselines.
+2. **Screening:** identify influential factors across a broad, predeclared design.
+3. **Interaction analysis:** estimate two-way and selected higher-order interactions; do not infer independent effects from marginal rankings alone.
+4. **Nonlinearity and thresholds:** probe response curvature, discontinuities, tipping points and hysteresis where theoretically plausible.
+5. **Integrated scenarios:** combine demographic, ecological, organisational, institutional and technological factors.
+6. **Robustness:** vary seeds, parameter ranges, initial conditions, model formulations and scheduler implementations.
+7. **External validation:** compare selected model observables with independent empirical evidence and assess where the model fails.
+
+### 13.2 Required joint ecological factors
+
+At minimum, design experiments that vary resource abundance jointly with:
+- predictability;
+- spatial heterogeneity/concentration;
+- monopolizability/excludability;
+- mobility/access cost.
+
+Other factors should include storage, demography, group structure, network properties, exchange, institutional enforcement and technology only once those mechanisms are approved.
+
+### 13.3 Analysis requirements
+
+Pre-register primary outcomes, factor ranges, contrasts, replication counts and analysis rules. Retain raw run-level data, seeds, configurations, model revision, scheduler/segment history and analysis provenance. Avoid a composite “inequality score” unless its construction and scientific rationale are explicitly approved.
+
+## 14. Parameters, configuration and empirical grounding
+
+No numerical parameter values are approved by this proposal.
+
+Every parameter must have:
+- stable identifier and name;
+- scientific definition and unit;
+- owning mechanism/module;
+- admissible type, range and constraints;
+- default status (required, optional, derived, or disabled);
+- empirical or theoretical source and uncertainty range where available;
+- sensitivity/experimental role;
+- validation rules and compatibility/version policy.
+
+Configuration validation must reject unknown keys, wrong types, invalid ranges, inconsistent combinations and unsupported mechanism settings before a run starts. The configuration schema itself must be versioned and included in run provenance.
+
+Separate:
+- empirically grounded parameters;
+- theoretically motivated parameters;
+- calibration parameters;
+- exploratory parameters;
+- numerical/engineering settings.
+
+Do not present a calibrated value as independently validated evidence.
+
+## 15. API, modularity and implementation boundary
+
+The accepted API-01 requirement applies: every public module interface requires a contract and tests. Proposed scientific modules are:
+
+1. population/life course;
+2. household and social organisation;
+3. geography and ecology;
+4. resource accounting and subsistence;
+5. mobility and settlement;
+6. relationships, interactions and groups;
+7. exchange and accounting;
+8. institutions, property and power;
+9. culture, knowledge and technology;
+10. measurement, experiments and analysis.
+
+Each module must declare authoritative state, inputs, outputs, emitted events, invariants, time semantics, configuration schema, checkpoint representation and public API contract.
+
+The canonical scientific provider must assemble approved modules and bind all five history producers before any model activity. The existing engineering provider wrapper and codec are enabling infrastructure; they do not authorise a scientific provider until the model specification and parameter catalogue are approved.
+
+## 16. Reproducibility, checkpointing and scheduler equivalence
+
+Every run must retain:
+- immutable logical run ID;
+- model/specification and configuration versions;
+- initial conditions;
+- RNG algorithm and complete stream/state provenance;
+- scheduler segments and switch events;
+- complete append-only event/observation history;
+- checkpoint lineage and state-codec versions;
+- software revision and experiment identity.
+
+A scheduler switch must not create a new logical run or truncate history. For mechanisms expected to be scheduler-independent, define canonical event/observation traces and test uninterrupted versus switched execution. Where exact equivalence is not scientifically or semantically possible, document the difference and do not claim equivalence.
+
+Checkpoint/restore must preserve authoritative model state, all five producer states, RNG continuity, run identity and exact history prefix. No pickle or opaque runtime object serialization.
+
+## 17. Verification and validation
+
+Separate software verification from scientific validation.
+
+**Verification** includes module contracts, property-based tests, invariants, conservation/accounting, deterministic replay, checkpoint/restore, scheduler-switch continuity, boundary cases and statistical/reproducibility tests.
+
+**Scientific validation** includes empirical comparison, calibration uncertainty, independent data, sensitivity analysis, alternative formulations, face-validity limits and documented failures.
+
+A model can pass all software tests and still be scientifically inadequate. Conversely, resemblance to one empirical case does not excuse broken invariants or non-reproducible results.
+
+## 18. Proposed implementation sequence after approval
+
+1. Approve the scientific purpose, entity/state ontology and measurement framework.
+2. Approve a minimal first-release mechanism set and explicit deferred modules.
+3. Approve parameter catalogue structure, initial ranges and evidence requirements.
+4. Specify module contracts and invariants.
+5. Implement a minimal integrated scientific provider with all-five history binding.
+6. Add mechanism-specific tests, measurement validation and checkpoint/scheduler continuity.
+7. Establish B9 screening and interaction experiments.
+8. Calibrate and validate against independent evidence; publish limitations.
+
+No implementation step begins merely because this proposal is written.
+
+## 19. Owner decisions requested
+
+The following decisions are required before scientific implementation. Each is intentionally separated so the owner can approve, reject or amend a bounded scope.
+
+| ID | Decision requested | Proposal status |
+|---|---|---|
+| SCI-01 | Confirm the general explanatory purpose and non-historical-replay scope in Sections 1–2 | Awaiting owner decision |
+| SCI-02 | Confirm multi-level entity ontology and distinct location IDs in Section 3 | Awaiting owner decision |
+| SCI-03 | Approve the proposed demographic/life-course mechanism families, and decide whether disease/warfare are deferred experimental modules | Awaiting owner decision |
+| SCI-04 | Approve the 2D geography direction and independently controlled resource-property dimensions | Awaiting owner decision |
+| SCI-05 | Approve household/camp/party/group distinctions and candidate cooperation/collective-action scope | Awaiting owner decision |
+| SCI-06 | Approve the distinction between model state, events, observations and derived measures; require all five producer ledgers to bind before model activity | Awaiting owner decision |
+| SCI-07 | Decide which exchange/transfer types enter the first scientific implementation | Awaiting owner decision |
+| SCI-08 | Decide whether property, inheritance and institutional mechanisms enter the first release, and their initial scope | Awaiting owner decision |
+| SCI-09 | Decide which culture/transmission media and technology domains enter the first release versus later modules | Awaiting owner decision |
+| SCI-10 | Confirm multidimensional inequality measurement and explicit per-capita denominators | Awaiting owner decision |
+| SCI-11 | Confirm B9 multifactorial factorial/fractional-factorial design with interaction and threshold analysis | Awaiting owner decision |
+| SCI-12 | Approve parameter-catalogue and empirical-grounding requirements; defer all numerical values to a sourced catalogue | Awaiting owner decision |
+| SCI-13 | Confirm API-01 module contracts, reproducibility, full-history and checkpoint/scheduler continuity requirements for the scientific model | Awaiting owner decision |
+| SCI-14 | Select the minimal first-release mechanism set and explicitly list deferred modules | Awaiting owner decision |
+
+## 20. Approval rule and current disposition
+
+Approval of an individual SCI decision authorises only the scope stated in that decision. It does not automatically approve numerical parameter values, additional mechanisms, implementation details or unrelated decisions.
+
+Until recorded as approved in V3-DEC-REG-001:
+- this document remains a proposal;
+- scientific mechanisms and parameter values remain unapproved;
+- the canonical scientific provider remains unimplemented;
+- V2.0.4 remains frozen and is not a substitute;
+- V3.0.4 may contain specification, evidence review and contract preparation, but must not silently turn proposed assumptions into executable model behaviour.
+
+**Requested owner action:** review SCI-01 through SCI-14, approve or amend them individually or by clearly stated grouped decisions, and identify the intended minimal first-release scope.
