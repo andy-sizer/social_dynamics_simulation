@@ -19,6 +19,7 @@ def make_registry(trace):
 
     def record_factory(payload):
         label = payload["label"]
+
         def record(event_ref, time):
             assert isinstance(event_ref, PortableEventRef)
             trace.append((time, label))
