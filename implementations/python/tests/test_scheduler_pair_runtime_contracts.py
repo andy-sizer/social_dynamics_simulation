@@ -322,10 +322,11 @@ def test_recurring_process_pair_runtime_switch_preserves_model_rng_and_history(
         if item.kind == "model_event" and item.payload["event_type"] == "process_step"
     ]
     assert [item.tick for item in process_events] == list(range(6))
-    assert [item.scheduler_id for item in record.history.records if item.kind == "segment_started"] == [
-        source_id,
-        target_id,
-    ]
+    assert [
+        item.payload["scheduler_id"]
+        for item in record.history.records
+        if item.kind == "segment_started"
+    ] == [source_id, target_id]
 
 
 def test_event_pair_target_initialization_failure_rolls_back_to_source_segment():
