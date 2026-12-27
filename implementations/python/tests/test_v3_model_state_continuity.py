@@ -1,6 +1,8 @@
 """End-to-end V3 producer continuity through supported scheduler transfer."""
 
 from checkpointing import StateCodecRegistry
+from run_history import RunHistory
+from scheduler_runtime import RunContext
 from scheduler_pair_translators import build_restricted_scheduler_switching
 from scheduler_registry_factory import build_v3_model_scheduler_registry
 from scheduler_runtime import RunConfig, SchedulerRuntime
@@ -155,3 +157,60 @@ def test_all_five_ledgers_continue_across_fixed_step_to_mesa_switch():
         )
     )
     assert len(record.history.records) > len(original_history_prefix)
+
+
+def test_all_five_ledgers_survive_runtime_checkpoint_restore_and_continue():
+    codec = V3ModelProviderStateCodec()
+    codecs = StateCodecRegistry([codec])
+    config = RunConfig(scheduler_id="fixed_step", rng_seed=90210)
+    source_runtime = make_runtime()
+    created = source_runtime.create_run(config, initial_state=make_provider_state())
+    source_runtime.start_run(created.run_id)
+    source_runtime.advance_run(created.run_id, 2)
+    source_record = source_runtime._record(created.run_id)
+    prefix = tuple(source_record.history.records)
+    checkpoint = source_runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=codecs,
+        model_components=model_components(source_record.context.simulation_state),
+    )
+
+    restored_runtime = make_runtime()
+    restored = restored_runtime.restore_checkpoint(
+        checkpoint,
+        config=config,
+        state_codecs=codecs,
+        model_state_factory=restore_model,
+    )
+    assert restored.run_id == created.run_id
+    restored_runtime.start_run(restored.run_id)
+    restored_runtime.advance_run(restored.run_id, 4)
+
+    record = restored_runtime._record(restored.run_id)
+    state = record.context.simulation_state
+    producers = state.history_producers
+    assert state.application_state["steps"] == 4
+    assert record.history.run_id == created.run_id
+    assert tuple(record.history.records[: len(prefix)]) == prefix
+    assert [
+        item.payload["scheduler_id"]
+        for item in record.history.records
+        if item.kind == "segment_started"
+    ] == ["fixed_step"]
+    assert producers.groups.individuals == (
+        "person-0", "person-1", "person-2", "person-3"
+    )
+    assert len(producers.groups.groups) == 4
+    assert len(producers.relationships.episodes) == 4
+    assert len(producers.interactions.windows) == 4
+    assert len(producers.interactions.events) == 4
+    assert len(producers.observations.reports) == 4
+    assert len(producers.affiliations.opportunities) == 4
+    assert len(producers.affiliations.observations) == 4
+    assert all(
+        producer._history_recorder is record.context.history_recorder
+        for producer in (
+            producers.groups, producers.relationships, producers.interactions,
+            producers.observations, producers.affiliations,
+        )
+    )
