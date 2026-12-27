@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-
 import pytest
 
 from callback_registry import CallbackRegistry
@@ -63,7 +61,7 @@ def make_callback_registry(run_context):
                 raise TypeError("portable callbacks must receive PortableEventRef")
             model = run_context.simulation_state
             model["value"] += amount
-            model["trace"].append((time, event_ref.run_id, event_ref.event_id))
+            model["trace"].append([time, event_ref.run_id, event_ref.event_id])
             run_context.history_recorder.record_model_event(
                 time, "portable_event_fired", {"event_id": event_ref.event_id}
             )
@@ -81,6 +79,10 @@ def event_provider(_context, scheduler):
 
 def process_provider(run_context):
     return [CounterProcess(run_context)]
+
+
+def mesa_event_provider(context, scheduler):
+    event_provider(context, scheduler)
 
 
 def mesa_process_provider(run_context, scheduler):
@@ -104,7 +106,7 @@ class CounterProcess:
         )
         self._context.simulation_state["value"] += 1
         self._context.simulation_state["trace"].append(
-            (context.tick, self._context.run_id, "process")
+            [context.tick, self._context.run_id, "process"]
         )
         self.steps += 1
 
@@ -124,7 +126,7 @@ def make_event_runtime(source_id):
     )
     registry.register(
         build_mesa_hybrid_registration(
-            lambda _context, _scheduler: None,
+            mesa_event_provider,
             callback_registry_factory=make_callback_registry,
         )
     )
@@ -263,8 +265,8 @@ def test_event_pair_runtime_switch_preserves_refs_model_rng_and_history(
 
     assert record.context.simulation_state["value"] == 2
     assert record.context.simulation_state["trace"] == [
-        (3, run_id, 1),
-        (5, run_id, 2),
+        [3, run_id, 1],
+        [5, run_id, 2],
     ]
     model_events = [
         item for item in record.history.records if item.kind == "model_event"
@@ -274,10 +276,11 @@ def test_event_pair_runtime_switch_preserves_refs_model_rng_and_history(
         "portable_event_fired",
     ]
     assert [item.payload["data"]["event_id"] for item in model_events] == [1, 2]
-    assert [item.scheduler_id for item in record.history.records if item.kind == "segment_started"] == [
-        source_id,
-        target_id,
-    ]
+    assert [
+        item.payload["scheduler_id"]
+        for item in record.history.records
+        if item.kind == "segment_started"
+    ] == [source_id, target_id]
 
 
 @pytest.mark.parametrize(
@@ -295,7 +298,7 @@ def test_recurring_process_pair_runtime_switch_preserves_model_rng_and_history(
 
     assert record.context.simulation_state["value"] == 6
     assert record.context.simulation_state["trace"] == [
-        (tick, run_id, "process") for tick in range(6)
+        [tick, run_id, "process"] for tick in range(6)
     ]
     process_events = [
         item for item in record.history.records
