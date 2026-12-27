@@ -327,6 +327,18 @@ At minimum, design experiments that vary resource abundance jointly with:
 
 Other factors should include storage, demography, group structure, network properties, exchange, institutional enforcement and technology only once those mechanisms are approved.
 
+### 13.3 Candidate group-composition factors
+
+If initial group composition is approved for the first experimental programme, vary independently:
+- prevalence of mixed groups among all initially seeded groups;
+- non-relative share within mixed groups.
+
+Do not collapse these into a single “kinship” factor. Their effects should be tested in interaction with network connectivity, mobility/access cost and ecological/resource conditions. Subsequent changes in composition through joining, departure, partnership, adoption/social parenthood, migration, fission or merger require separate approved mechanisms and should not be silently bundled into initial conditions.
+
+### 13.4 Primary outcome families
+
+B9 primary outcomes should include group formation and duration, group identity/structural continuity, membership turnover, group size/composition, fission/merger/dissolution, network persistence/connectivity, residential mobility and post-disturbance persistence/recovery/reorganisation. Retain separate demographic and multidimensional inequality outcomes. Do not combine these into a single score without an approved scientific rationale.
+
 ### 13.3 Analysis requirements
 
 Pre-register primary outcomes, factor ranges, contrasts, replication counts and analysis rules. Retain raw run-level data, seeds, configurations, model revision, scheduler/segment history and analysis provenance. Avoid a composite “inequality score” unless its construction and scientific rationale are explicitly approved.
