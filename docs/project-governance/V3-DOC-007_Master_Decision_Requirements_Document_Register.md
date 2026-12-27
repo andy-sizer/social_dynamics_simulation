@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.66 (owner accepted binding contract; automatic V3 scheduler-provider binding implemented; switch/checkpoint proof pending)  
+**Version:** 0.67 (automatic V3 provider binding verified; switch/checkpoint proof pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1203,3 +1203,12 @@ The model-specific registry integration is implemented in `build_v3_model_schedu
 The generic `build_v3_scheduler_registry()` remains unchanged for generic/non-V3 use. This change does not add scientific model parameters or mechanisms and does not alter scheduler compatibility/defaults.
 
 Switch continuity and portable checkpoint/restore for the complete V3 producer bundle remain outstanding. A canonical scientific V3 model provider is not yet present. Latest code commit: `daa3bb4232cc27868e45b641c62f468e1c961254`. Final-head Python Code Quality, Python CI, Collective Action H0 and Engine-Hybrid prototype CI were pending/in progress when this entry was prepared; only completed results will be recorded as passed. PR #78 remains open and unmerged.
+
+
+## 40. V3 automatic provider-binding CI results — 27 December 2026
+
+Code commit `daa3bb4232cc27868e45b641c62f468e1c961254` passed Python CI `52079041328`: 1,126 tests, source/test compilation, 100.00% line coverage and 100.00% branch coverage. Python Code Quality `52079041368`, Engine-Hybrid prototype CI `52079041376`, and Collective Action H0 `52079041315` passed.
+
+The latest DOC-007 commit `e81342e16b8ea1ece0df3398df3aa3a9cbeb295f` passed H0 `52079117393`. PR-event Code Quality `52079121991`, Engine-Hybrid `52079121984`, and H0 `52079121987` passed on the PR head. PR-event Python CI `52079122013` remained in progress at the time of this update.
+
+PR #78 remains open and unmerged. The owner accepted the provider-binding contract. Actual scheduler-switch continuity and portable checkpoint/restore for the full producer bundle remain open, as does adoption by a canonical scientific V3 model provider.
