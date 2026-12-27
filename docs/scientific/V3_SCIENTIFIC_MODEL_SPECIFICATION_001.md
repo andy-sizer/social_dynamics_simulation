@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-SPEC-001  
-**Version:** 0.4 (geography, geology, terrain and hydrology review incorporated)  
+**Version:** 0.5 (environmental hazards and extreme events incorporated)  
 **Status:** PROPOSED — no scientific mechanism or parameter in this document is approved for implementation  
 **Branch:** `v3.0.4`  
 **Date:** 27 December 2026  
@@ -492,3 +492,12 @@ This revision remains **PROPOSED**. SCI-01 through SCI-14 remain awaiting owner 
 V3-SCI-GEO-001 develops the geography, geology, terrain and hydrology component of the foundational environmental domain. It identifies candidate landscape and water-system characteristics, temporal persistence and change, surface water and groundwater, terrain-dependent movement and connectivity, palaeogeographic reconstruction, uncertainty, candidate hypotheses and representation alternatives.
 
 The detailed review is linked from V3-SCI-ENV-001. It remains proposed scientific research material. No spatial topology, resolution, terrain-cost function, hydrological process model, dataset or implementation is approved.
+
+
+## 24. Environmental hazards and extreme events — 27 December 2026
+
+V3-SCI-HAZ-001 establishes infrequent but consequential environmental hazards as a required scientific capability. Candidate families include geological/geophysical, hydrological/oceanographic, meteorological/climatological and ecological/environmental hazards. Explicit examples include tsunamis, typhoons/tropical cyclones, floods, volcanic eruptions, earthquakes, landslides, drought and wildfire.
+
+The specification distinguishes hazard occurrence, physical footprint and propagation from exposure, vulnerability, capacity, impacts and recovery. It includes compound and cascading hazards and the possibility of persistent changes to environmental state and social organisation. Event occurrence must not be treated as an annual routine shock; stochastic rates, scenario-driven events and reconstructed sequences are distinct experimental approaches.
+
+The detailed review is linked from V3-SCI-ENV-001 and V3-SCI-GEO-001. This is proposed scientific scope only. No hazard priority, event frequency, magnitude distribution, process solver, vulnerability function, impact rule, recovery mechanism, dataset, parameter or implementation is approved.
