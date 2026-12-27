@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-SCOPE-001  
-**Version:** 0.1 (working scoping review)  
+**Version:** 0.2 (working scoping review; candidate hypotheses and experiment factors added)  
 **Status:** PROPOSED — evidence synthesis and research framing; no mechanism or parameter approved for implementation  
 **Branch:** `v3.0.4`  
 **Date:** 27 December 2026  
@@ -157,7 +157,49 @@ The existing V3-SCI-SPEC-001 proposal is a useful architecture and governance sc
 
 The existing requirements for multidimensional resource properties, multifactorial interaction testing, API-01 contracts, event/history provenance, scheduler alternatives and checkpoint continuity remain important and should be retained.
 
-## 8. Recommended scientific scoping sequence
+## 8. Candidate hypotheses and experimental factor structure
+
+The following are research hypotheses to compare, not directional assumptions or approved mechanisms. Each should be framed so that competing explanations can be distinguished.
+
+| Hypothesis ID | Research proposition | Competing possibilities | Candidate outcomes |
+|---|---|---|---|
+| H-SOC-01 | Initial kin composition influences group formation and persistence | Kin density may support trust/provisioning, constrain network reach, or have effects that depend on ecological and demographic conditions | Group duration, fission/merger/dissolution, membership turnover, cooperation and network reach |
+| H-SOC-02 | Incorporation of non-relatives changes group resilience and social-network structure | Non-kin ties may broaden cooperation and information exchange, increase coordination costs, or have context-dependent effects | Group persistence, network connectivity, support flows, conflict and recovery after shocks |
+| H-SOC-03 | Group identity can persist despite substantial membership turnover | Continuity may depend more on shared practices, rules, relationships or collective memory than on stable membership; alternative identity criteria may yield different results | Structural continuity, membership turnover, identity loss/reconstitution and intergenerational transmission |
+| H-DEM-01 | Reproductive, partnership and caregiving arrangements influence group emergence and continuity | Effects may operate through child survival, labour/provisioning, kin-network growth, residence and group affiliation; no single reproductive strategy is presumed | Birth/death flows, dependent-care load, kin-network structure, group composition and persistence |
+| H-ECO-01 | Ecological and resource properties jointly shape mobility, aggregation and group organisation | Abundance alone may be insufficient; predictability, concentration, defensibility and mobility may interact non-linearly | Residential mobility, group size/composition, fission/merger, resource access and inequality |
+| H-ORG-01 | Cooperation and collective organisation can both stabilise groups and create internal differentiation | Cooperation may distribute risk and resources, while roles, influence and control may become unequal; effects may vary by scale | Group persistence, participation, influence, resource flows, within-/between-group inequality |
+| H-INS-01 | Institutional rules and enforcement can change the persistence of resource/control differences | Rules may constrain accumulation, legitimise it, redistribute resources or fail to be enforced | Control concentration, claims, compliance, conflict, intergenerational persistence and group stability |
+
+### 8.1 Candidate B9 factors
+
+Subject to owner approval of the relevant mechanisms, a first multifactorial screening design should consider these factor families:
+
+- **Initial composition:** prevalence of mixed groups; non-relative share within mixed groups. Treat these as independent factors.
+- **Kinship and demography:** kin-network structure, birth/mortality regime, partnership and caregiving assumptions, migration. Reproductive strategy is a research dimension only until separately specified and approved.
+- **Ecology/resources:** abundance/productivity, predictability/variance, spatial heterogeneity/concentration, monopolizability/excludability, storability/perishability, mobility/access cost, regeneration/depletion.
+- **Social structure:** group size/composition, network connectivity, interaction frequency, overlapping affiliation, coordination costs.
+- **Organisation:** provisioning/cooperation rules, fission/merger conditions, collective decision processes and any approved institutional enforcement.
+- **Disturbance:** environmental shocks, disease and conflict only as separately approved experimental modules.
+
+The primary ecological interactions should include abundance × predictability, abundance × concentration, concentration × monopolizability, monopolizability × mobility/access cost, and resource predictability × storage. Group-composition factors should be tested for interactions with network connectivity, mobility and ecological conditions. The exact design resolution, factor ranges, contrasts and replication counts remain open pending mechanism definitions and evidence review.
+
+### 8.2 Candidate primary outcome families
+
+Pre-register multiple outcomes rather than a single composite index:
+
+- group formation, persistence/duration, fission, merger, dissolution and reconstitution;
+- group identity/structural continuity and membership turnover;
+- group size and composition, kin density and non-kin integration;
+- network reach, connectivity, relationship persistence and inter-group interaction;
+- residential mobility and spatial distribution;
+- demographic survival, reproduction, caregiving and population change;
+- resource access, consumption, storage, control, influence and multidimensional inequality;
+- response to disturbance, including persistence, recovery, adaptation, reorganisation or extinction.
+
+No hypothesis above establishes a causal direction. Effects may be nonlinear, conditional, scale-dependent or absent. A null result is scientifically informative.
+
+## 9. Recommended scientific scoping sequence
 
 This is a proposed order for resolving the science, not implementation authorisation.
 
@@ -173,7 +215,7 @@ This is a proposed order for resolving the science, not implementation authorisa
 10. **Evidence and parameter catalogue:** attach source quality, context, ranges, uncertainty and calibration role to each parameter before numerical values are approved.
 11. **Implementation readiness:** approve a minimal mechanism set, deferred modules, invariants, module contracts and acceptance tests before a scientific provider is built.
 
-## 9. Questions to resolve before implementation
+## 10. Questions to resolve before implementation
 
 - What operational criteria establish a social group's identity, and what events preserve or end that identity?
 - Are groups initially treated as cooperative affiliations, kin-based collectives, or a mixture whose composition is experimentally varied?
@@ -186,7 +228,7 @@ This is a proposed order for resolving the science, not implementation authorisa
 - Which inequality dimensions are primary outcomes, and which are secondary diagnostics?
 - What empirical datasets are suitable for calibration, validation or only qualitative comparison?
 
-## 10. Decision boundary
+## 11. Decision boundary
 
 This review is **PROPOSED**. It does not approve any mechanism, parameter, demographic category, group-identity rule, causal relationship, technology sequence or implementation scope.
 
