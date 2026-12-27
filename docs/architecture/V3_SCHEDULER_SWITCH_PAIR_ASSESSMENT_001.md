@@ -2,7 +2,7 @@
 
 **Status:** Six restricted directed pairs supported by explicit opt-in profiles; default runtime matrix remains NOT_ASSESSED  
 **Date:** 27 December 2026  
-**Branch:** `v3.0.3-mason-fixed-step-event-contract-assessment`
+**Branch:** `v3.0.3-mason-fixed-step-event-pump`
 
 ## Purpose and decision rule
 
