@@ -4,6 +4,7 @@ import pytest
 
 from callback_registry import CallbackRegistry
 from portable_mason_scheduler import PortableMasonEventScheduler
+from portable_scheduler_contracts import PortableEventRef
 
 
 def build_registry(calls):
@@ -113,3 +114,16 @@ def test_cancelled_event_is_not_exported():
     handle = scheduler.schedule_registered_at(2, "counter.append.v1", {"label": "x"})
     assert scheduler.cancel(handle)
     assert scheduler.export_state()["events"] == []
+
+def test_portable_reference_cannot_address_native_registered_event():
+    scheduler = PortableMasonEventScheduler(build_registry([]))
+    scheduler.bind_run_identity("mason-run")
+    native_handle = scheduler.schedule_registered_at(
+        4, "counter.append.v1", {"label": "native"}
+    )
+    forged = PortableEventRef("mason-run", native_handle.event_id)
+
+    with pytest.raises(ValueError, match="does not identify a portable event"):
+        scheduler.cancel_portable(forged)
+    with pytest.raises(ValueError, match="does not identify a portable event"):
+        scheduler.reschedule_portable(forged, 8)
