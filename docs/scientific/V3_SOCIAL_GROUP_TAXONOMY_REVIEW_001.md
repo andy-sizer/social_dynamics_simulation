@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-GROUP-TAX-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** RESEARCH REVIEW — proposed analytical framework; taxonomy and operational rules not approved  
 **Date:** 27 December 2026  
 **Purpose:** Literature-informed review supporting SCI-05; not an implementation specification.
@@ -136,3 +136,98 @@ The following principles are supported as a basis for owner consideration:
 ## 10. Decision boundary
 
 This review supports discussion of SCI-05 but does not itself approve the complete taxonomy, any particular group type for the first release, group formation/recognition algorithms, numerical thresholds, kinship or household mechanisms, or implementation. SCI-05 remains under discussion until the owner approves its principles and any required follow-on research decisions.
+
+## 11. Further literature findings — second research tranche
+
+This tranche expands the first-pass review with comparative kinship research, household archaeology, social-identity/group-formation theory and empirical hunter-gatherer network studies.
+
+### 11.1 Kinship should be represented as relations and culturally defined reckoning rules
+
+Cross-cultural research distinguishes systems for reckoning kin, descent principles and post-marital residence. These are related but not interchangeable. Descent rules select particular intergenerational relationships as socially salient and can influence inheritance, alliance and marriage rules. A lineage is not simply every biological relative of an individual; it is a socially recognised descent formation under a specified rule. A clan may be a wider putative or symbolic descent grouping, and its boundary may not be established by a fully traceable genealogical chain.
+
+Implication: model genealogical/social kin relations separately from descent-group membership. A scenario should be able to specify which kinship reckoning and descent rules apply; the model should not assume a universal patrilineal, matrilineal or bilateral system. Kinship can include adoption and socially recognised relations, not only biological parentage.
+
+Sources: HRAF's comparative Residence and Kinship summary; OpenStax's cross-cultural account of descent; Segalen's treatment of kinship and kin groups; Ember, Ember and Pasternak's comparative study of conditions associated with unilineal descent.
+- https://hraf.yale.edu/ehc/summaries/residence-and-kinship
+- https://openstax.org/books/introduction-anthropology/pages/11-3-reckoning-kinship-across-cultures
+- https://www.cambridge.org/core/books/abs/historical-anthropology-of-the-family/kinship-and-kinship-groups/9B14AA31496D3826DB77D56276C9471B
+- https://www.journals.uchicago.edu/doi/10.1086/jar.30.2.3629640
+
+### 11.2 Household is a contested analytical concept, not a simple residence container
+
+The literature does not offer one universally accepted household definition. Some approaches emphasise co-residence and shared living space; others define households through combinations of production, distribution/consumption, property transmission and social reproduction. Archaeological work cautions against equating a house, a household and a family. In some cases a household's social/economic membership may extend beyond one building, while co-residents need not all belong to one family.
+
+This means the model should not decide that everyone at the same coordinates belongs to one household, or that every household is a family. It may be necessary to represent several household functions separately: residence, provisioning, production, consumption, care, property/rights transmission and child socialisation. Which functions constitute a household in a particular scenario is a research and scenario-definition question.
+
+Sources:
+- Segalen, “The Domestic Group”, https://doi.org/10.1017/CBO9780511621864.003
+- Hendon (1996), “Archaeological Approaches to the Organization of Domestic Labor”, https://doi.org/10.1146/annurev.anthro.25.1.45
+- Wilk and Rathje (1982), “Household Archaeology”, https://eric.ed.gov/?id=EJ266337
+- Nash, “Hearths, Grinding Stones, and Households: Rethinking Domestic Economy in the Andes”, https://doi.org/10.1111/j.1551-8248.2008.00003.x
+- “Material Geographies of House Societies: Reconsidering Neolithic Çatalhöyük, Turkey”, https://www.cambridge.org/core/journals/cambridge-archaeological-journal/article/material-geographies-of-house-societies-reconsidering-neolithic-catalhoyuk-turkey/37275CACFF91D1D6FC6041A96EC452B8
+
+### 11.3 Residential groups and activity groups can have different membership
+
+The 2019 Bird et al. review and Martu case study directly challenge a simple nested-band model. In their analysis, residential groups and foraging groups had distinct compositions; both included many relationships between people who were not close biological relatives. Residential membership was fluid and supported wider interaction networks. Earlier comparative work across 32 present-day foraging societies likewise reported that most individuals in residential groups were genetically unrelated, while dispersal and residence patterns varied.
+
+Implication: a camp/residential aggregation, a foraging party and a kin group must be independently representable. They may overlap, but one must not be inferred from another. The project should not hard-code the assumption that a residential group is a small extended family or that activity groups are subsets of one permanent residential unit.
+
+Sources:
+- Bird et al. (2019), https://doi.org/10.1016/j.jhevol.2019.03.005
+- Hill et al. (2011), “Co-residence patterns in hunter-gatherer societies show unique human social structure”, https://pubmed.ncbi.nlm.nih.gov/21393537/
+
+### 11.4 Group identity, relationships and collective organisation are distinct dimensions
+
+Social identity research emphasises that group membership can involve a shared perception of “us” and recognition by others. Relational approaches emphasise ties and interaction among members. Organisational approaches focus on goals, roles, norms, authority, accepted obligations and capacity for coordinated action. These perspectives are complementary but not identical.
+
+A group can be socially meaningful without having formal offices or a permanent institution. Conversely, a category such as a demographic class or broad identity label should not automatically be represented as a bounded group capable of acting collectively. Corporate-group scholarship also warns that a descent category does not automatically become a corporate unit; collective representation, recognised boundaries or organised relations with other units may be needed.
+
+Implication: avoid one universal group-emergence test. Different group types may be recognised through different combinations of:
+- member or external recognition/identity;
+- sustained relationships or interaction;
+- shared activity or purpose;
+- mutual obligations and norms;
+- roles, decision procedures or collective representation;
+- continuity over a relevant time interval.
+
+Not every type needs every criterion. A kinship category may be recognised by a reckoning rule; a task party by coordinated participation; a corporate group by membership rules and collective procedures. These are candidate dimensions for future operational definitions, not approved thresholds.
+
+Sources:
+- Turner, “Social identification and psychological group formation”, https://doi.org/10.1017/CBO9780511759154.008
+- De Dreu, Gross and Romano (2023), “Group Formation and the Evolution of Human Social Organization”, https://doi.org/10.1177/17456916231179156
+- Ashforth and Mael (1989), “Social Identity Theory and the Organization”, https://doi.org/10.5465/amr.1989.4278999
+- “Some muddles in the models” (discussion of segment, descent category and corporate unit), https://www.journals.uchicago.edu/doi/10.14318/hau1.1.018
+
+### 11.5 Emergence mechanisms should be hypotheses, not baked-in universal rules
+
+Recent theoretical work on group formation proposes that socio-ecological interdependence, cooperation, reciprocity, reputation and partner selection can contribute to stable coalitions and groups. Agent-based research has also shown how repeated partner choice based on successful interactions can generate persistent social structure and kin-structured networks over generations. These are candidate mechanisms and model results, not proof of one universal pathway.
+
+Implication: the simulation should support alternative, independently switchable hypotheses for group formation and persistence. It should not assume that kinship always precedes cooperation, that cooperation always creates identity, or that resource competition necessarily creates groups.
+
+Sources:
+- De Dreu, Gross and Romano (2023), https://pmc.ncbi.nlm.nih.gov/articles/PMC10913362/
+- “Simple foraging rules in competitive environments can generate socially structured populations” (2018), https://pmc.ncbi.nlm.nih.gov/articles/PMC5980395/
+
+## 12. Revised synthesis for the simulation
+
+The second tranche strengthens the case for a multi-axis model and adds several safeguards:
+
+1. Represent kin relations, descent rules and descent-group membership separately.
+2. Do not treat family, household, house/building, residence and domestic production as synonyms.
+3. Permit a household's functional membership and its co-residential membership to differ where the scenario's definitions require it.
+4. Represent residential aggregations and activity/task groups independently.
+5. Treat social identity, relational ties and collective organisation as separate evidence dimensions.
+6. Do not infer a corporate group from a descent category without additional organisational criteria.
+7. Make emergence mechanisms competing hypotheses that can be experimentally varied, rather than universal rules.
+8. Keep group type definitions stable and versioned, while group instances, membership and relationships change through time.
+9. Preserve overlapping memberships and links between groups, including alliances, fission, merger and conflict.
+
+## 13. Proposed next research deliverable
+
+Before approving a final taxonomy, prepare a comparative terminology matrix. For each candidate term, record: disciplinary definitions; whether it denotes a relation, category, bounded group, residential unit, activity unit or corporate entity; membership basis; whether membership is individual-specific or shared; spatial assumptions; typical duration; collective functions; evidence needed for initialisation; and evidence needed for emergence recognition.
+
+The matrix should compare at least family, kindred, lineage, clan, household/domestic group, residential group/camp, activity/foraging party, cooperative group, corporate group and wider community/identity. It should explicitly document disagreements and culturally specific usages rather than forcing a single definition.
+
+## 14. Decision boundary — second tranche
+
+These findings refine the research basis for SCI-05 but do not settle the taxonomy or approve implementation. The owner-approved principles remain: initial scenario specification and in-run emergence must use the same formally defined group types; individuals may belong to multiple groups simultaneously; and the taxonomy is to be settled after research. All operational definitions, first-release inclusions, emergence thresholds and mechanisms remain subject to owner review.
