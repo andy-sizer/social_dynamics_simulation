@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.51 (PR 74 final head checks passed; owner review pending)  
+**Version:** 0.52 (PR 74 merged; post-merge checks passed; SW-D15 proposed)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1042,3 +1042,25 @@ Final PR head `c75fd74cc7dd4411e31fda40cfa590d63aa5ccd8` passed all workflows:
 - V3 Collective Action H0 CI `52050089754`: passed.
 
 PR #74 remains open, mergeable and unmerged. The six restricted opt-in pairs remain fixed-step↔Mesa, MASON↔Mesa and MASON↔EngineHybrid; the other 14 directed pairs remain NOT_ASSESSED. The default runtime compatibility matrix remains entirely NOT_ASSESSED. Owner review/approval and merge remain outstanding.
+
+
+## 24. PR #74 post-merge verification and next scheduler-pair assessment — 27 December 2026
+
+PR #74, “Add restricted EngineHybrid–MASON event-only scheduler switching”, was merged by the owner into `v3.0.3` at 2026-12-27 05:29:21 UTC. Merge commit: `83bef4312c9355061ea34d8895767041cb880b8f`. The development branch was deleted by the owner.
+
+All three workflows triggered on the merge commit completed successfully:
+- Python CI run `52062952235`: passed.
+- Python Code Quality run `52062952260`: passed.
+- V3 Collective Action H0 CI run `52062952200`: passed.
+
+The PR-head Python CI had already passed 1,083 tests, compilation and the selected 100.00% line/branch coverage gate; PR-head Code Quality and H0 checks also passed. The post-merge workflow run confirms integration on the merge commit.
+
+The opt-in factory continues to expose six restricted directed profiles: fixed-step ↔ Mesa, MASON ↔ Mesa, and MASON ↔ EngineHybrid. The remaining 14 directed pairs remain `NOT_ASSESSED`; the default `SchedulerRuntime` compatibility matrix remains entirely `NOT_ASSESSED`. No scheduler default or ranking changed.
+
+### New controlled assessment: MASON ↔ fixed-step event-only topology
+
+The scheduler-pair assessment register now contains a source-level proposal for an event-only fixed-step topology. It requires exactly one D14 scheduler-neutral MASON event-pump process and prohibits other fixed-step model processes in a transferable segment. The pump would preserve the D13 portable event queue, callback bindings, integer tick clock, event order, cancellation/rescheduling, recurring-event state and exclusive-horizon semantics.
+
+This is a **proposal only**. SW-D15 is recorded as PROPOSED in V3-DEC-REG-001. Explicit owner approval is required before implementation. Even after approval, each direction must independently pass exact trace, event lifecycle, RNG/history, checkpoint/restore and rollback evidence before it can be marked supported. Both directed pairs remain `NOT_ASSESSED`.
+
+**Controlled-document updates in this change:** V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001, V3-DEC-REG-001 (version 3.4), and V3-DOC-007 (version 0.52). No Library upload was attempted; the Git repository remains the authoritative V3 documentation location.
