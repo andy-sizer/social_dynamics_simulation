@@ -138,15 +138,11 @@ def event_provider(context, scheduler):
         return
     context.simulation_state["event_scheduler"] = scheduler
     if context.simulation_state.get("event_lifecycle_case"):
-        first = scheduler.schedule_portable_at(
-            3, "record", {"amount": 1}, priority=0
-        )
+        first = scheduler.schedule_portable_at(3, "record", {"amount": 1}, priority=0)
         cancelled = scheduler.schedule_portable_at(
             5, "record", {"amount": 100}, priority=0
         )
-        moved = scheduler.schedule_portable_at(
-            6, "record", {"amount": 2}, priority=1
-        )
+        moved = scheduler.schedule_portable_at(6, "record", {"amount": 2}, priority=1)
         assert scheduler.cancel_portable(cancelled) is True
         scheduler.reschedule_portable(moved, 7, priority=-2)
         context.simulation_state["event_refs"] = [
@@ -414,11 +410,11 @@ def test_mason_fixed_step_preserves_portable_refs_for_cancel_and_reschedule(
     baseline_runtime.advance_run(baseline.run_id, 3)
     baseline_state = baseline_runtime._record(baseline.run_id).context.simulation_state
     baseline_ref = PortableEventRef.from_record(baseline_state["event_refs"][1])
-    baseline_state["event_scheduler"].reschedule_portable(
-        baseline_ref, 8, priority=-3
-    )
+    baseline_state["event_scheduler"].reschedule_portable(baseline_ref, 8, priority=-3)
     baseline_runtime.advance_run(baseline.run_id, 9)
-    baseline_trace = list(baseline_runtime._record(baseline.run_id).context.simulation_state["trace"])
+    baseline_trace = list(
+        baseline_runtime._record(baseline.run_id).context.simulation_state["trace"]
+    )
 
     runtime = make_event_runtime(source_id)
     created = runtime.create_run(
@@ -436,9 +432,7 @@ def test_mason_fixed_step_preserves_portable_refs_for_cancel_and_reschedule(
     assert result.outcome == "switched"
     active_state = runtime._record(created.run_id).context.simulation_state
     moved_ref = PortableEventRef.from_record(active_state["event_refs"][1])
-    active_state["event_scheduler"].reschedule_portable(
-        moved_ref, 8, priority=-3
-    )
+    active_state["event_scheduler"].reschedule_portable(moved_ref, 8, priority=-3)
     runtime.advance_run(created.run_id, 9)
 
     record = runtime._record(created.run_id)
