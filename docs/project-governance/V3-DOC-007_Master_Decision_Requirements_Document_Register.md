@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.67 (automatic V3 provider binding verified; switch/checkpoint proof pending)  
+**Version:** 0.68 (producer-state continuity and model specification blockers recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1212,3 +1212,16 @@ Code commit `daa3bb4232cc27868e45b641c62f468e1c961254` passed Python CI `5207904
 The latest DOC-007 commit `e81342e16b8ea1ece0df3398df3aa3a9cbeb295f` passed H0 `52079117393`. PR-event Code Quality `52079121991`, Engine-Hybrid `52079121984`, and H0 `52079121987` passed on the PR head. PR-event Python CI `52079122013` remained in progress at the time of this update.
 
 PR #78 remains open and unmerged. The owner accepted the provider-binding contract. Actual scheduler-switch continuity and portable checkpoint/restore for the full producer bundle remain open, as does adoption by a canonical scientific V3 model provider.
+
+
+## 41. Remaining V3 producer-state integration requirements — 27 December 2026
+
+A source-tree audit at PR #78 head `d988a3470a8cba93a37a3cbdfe56d1f07f8104a1` confirmed that the repository has no canonical V3 scientific model/provider. `v3_config.py` deliberately rejects non-empty scientific parameter sets, and `social_dynamics.py` is the V2.0.4 model. The five evidence ledgers and model-specific scheduler binding wrapper do not define the scientific model.
+
+The remaining work is explicitly separated:
+- portable, versioned, data-only export/import codec for the complete state of all five producer ledgers and application model state — **OPEN**;
+- end-to-end all-five producer continuity across an actual supported scheduler switch — **OPEN**;
+- end-to-end all-five producer and application-state continuity through portable checkpoint/restore and continued execution — **OPEN**;
+- canonical scientific V3 model/provider assembly — **BLOCKED** until an approved scientific V3 specification defines the model state, mechanisms and parameters. Do not substitute the V2.0.4 model or invent these semantics.
+
+PR #78 remains open, unmerged and mergeable. Latest PR-head checks on `d988a3470a8cba93a37a3cbdfe56d1f07f8104a1` all passed: Python CI `52079276838`, Python Code Quality `52079276822`, Engine-Hybrid prototype CI `52079276806`, and Collective Action H0 `52079276827`. These checks validate the existing binding increment only; they do not verify the four open requirements. No scheduler support matrix/default/ranking changed. Library copies have not been modified.
