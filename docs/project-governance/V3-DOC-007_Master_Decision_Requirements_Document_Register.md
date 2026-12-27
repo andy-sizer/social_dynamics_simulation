@@ -982,3 +982,8 @@ Final verification: Python CI 52034651628 passed 1,063 tests, compilation and 10
 A review found that portable event-reference validation checked the run identity but did not check that the referenced event was created through the portable API. MASON, Mesa and EngineHybrid now require membership in the active portable-reference set before cancellation or rescheduling. Regression tests cover forged references targeting native registered events.
 
 This hardening does not change the four restricted opt-in directed pairs, the 16 NOT_ASSESSED pairs, or the fully NOT_ASSESSED default runtime matrix. Verification is pending for PR #73 commit 673f6005e33f94e38b3f14910a5ee04f647a523c; Python CI, Code Quality, MASON, fixed-step and registry-event adapter checks were queued/in progress at this update.
+
+ 
+## 19. PR #73 review handoff
+
+The D13/D14 implementation is submitted in PR #73 against v3.0.3: https://github.com/andy-sizer/social_dynamics_simulation/pull/73. All 14 PR checks passed. Python CI 52036177243 passed 1,069 tests, compilation and 100.00% line/branch coverage; Python Code Quality 52036177150 passed; EngineHybrid focused CI 52036177163 passed 40 tests, lint, formatting and compilation. PR is open and mergeable, not merged; owner review/approval is pending.
