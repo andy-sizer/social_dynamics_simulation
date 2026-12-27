@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.74 (V3.0.4 scientific scoping review 001 added)  
+**Version:** 0.75 (V3.0.4 scientific specification proposal 001 revised to 0.2)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1269,3 +1269,10 @@ Added `docs/scientific/V3_SCIENTIFIC_SCOPING_REVIEW_001.md` (V3-SCI-SCOPE-001), 
 The review is explicitly **PROPOSED** and non-exhaustive. It recommends revision of V3-SCI-SPEC-001 before SCI-01–SCI-14 are submitted for owner decisions. It does not approve mechanisms, numerical parameters, reproductive strategies, sex/gender categories, group identity rules or implementation. The five history producers and V3.0.3 runtime infrastructure remain enabling engineering components, not scientific model semantics.
 
 The document is indexed in `docs/README.md`. V3-DEC-REG-001 section 43 records the proposal boundary. No scientific source code, configuration schema, scheduler compatibility/default/status, or release tag was changed.
+
+
+## 47. V3 scientific specification proposal 001 revision 0.2 — 27 December 2026
+
+Revised `docs/scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md` to version 0.2 following the initial scoping review. The specification now centres social organisation and its emergence, persistence, transformation and breakdown, with inequality as a major but non-exclusive outcome domain. It distinguishes group identity from membership continuity and records the candidate initial mixed-group composition dimensions separately.
+
+V3-SCI-SPEC-001 remains **PROPOSED**; SCI-01–SCI-14 remain awaiting owner decision. The review and revision do not approve scientific mechanisms, parameter values, reproductive strategies, sex/gender categories, group identity rules or implementation. The canonical scientific provider remains blocked pending owner approval and a sourced parameter catalogue. V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 are indexed in `docs/README.md`.
