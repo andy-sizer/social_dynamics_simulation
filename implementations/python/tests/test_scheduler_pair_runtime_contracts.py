@@ -30,20 +30,10 @@ class CounterCodec:
     schema_version = "counter-state-v1"
 
     def encode(self, state):
-        return {
-            "value": state["value"],
-            "trace": list(state["trace"]),
-            "fail_callback_registry": state.get("fail_callback_registry", False),
-            "fail_process_provider": state.get("fail_process_provider", False),
-        }
+        return {"value": state["value"], "trace": list(state["trace"])}
 
     def decode(self, payload):
-        return {
-            "value": payload["value"],
-            "trace": list(payload["trace"]),
-            "fail_callback_registry": payload["fail_callback_registry"],
-            "fail_process_provider": payload["fail_process_provider"],
-        }
+        return {"value": payload["value"], "trace": list(payload["trace"])}
 
 
 def export_model(state):
@@ -57,15 +47,34 @@ def restore_model(decoded):
         "trace": list(state["trace"]),
         "fail_callback_registry": state.get("fail_callback_registry", False),
         "fail_process_provider": state.get("fail_process_provider", False),
+        "fail_callback_resolution": state.get("fail_callback_resolution", False),
+        "fail_event_provider": state.get("fail_event_provider", False),
+        "fail_process_import": state.get("fail_process_import", False),
+        "target_side_effect": state.get("target_side_effect"),
     }
+
+
+def inject_target_side_effect(run_context):
+    effect = run_context.simulation_state.get("target_side_effect")
+    if effect == "model":
+        run_context.simulation_state["value"] += 1000
+    elif effect == "rng":
+        run_context.rng.stream("switch-side-effect", 1).next_uint64()
+    elif effect == "history":
+        run_context.history_recorder.record_model_event(
+            3, "injected_target_history_mutation", {}
+        )
 
 
 def make_callback_registry(run_context):
     if run_context.simulation_state.get("fail_callback_registry"):
         raise RuntimeError("injected target callback registry failure")
+    inject_target_side_effect(run_context)
     registry = CallbackRegistry()
 
     def record_factory(payload):
+        if run_context.simulation_state.get("fail_callback_resolution"):
+            raise RuntimeError("injected target callback restore failure")
         amount = payload["amount"]
 
         def record(event_ref, time):
@@ -84,12 +93,15 @@ def make_callback_registry(run_context):
     return registry
 
 
-def event_provider(_context, scheduler):
+def event_provider(context, scheduler):
+    if context.simulation_state.get("fail_event_provider"):
+        return
     scheduler.schedule_portable_at(3, "record", {"amount": 1}, priority=0)
     scheduler.schedule_portable_at(5, "record", {"amount": 1}, priority=0)
 
 
 def process_provider(run_context):
+    inject_target_side_effect(run_context)
     if run_context.simulation_state.get("fail_process_provider"):
         raise RuntimeError("injected target process provider failure")
     return [CounterProcess(run_context)]
@@ -128,6 +140,8 @@ class CounterProcess:
         return {"steps": self.steps}
 
     def import_state(self, state):
+        if self._context.simulation_state.get("fail_process_import"):
+            raise RuntimeError("injected target process restore failure")
         self.steps = state["steps"]
 
 
