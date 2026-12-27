@@ -42,30 +42,26 @@ def emit_initial_records(producers):
     producers.groups.add_individual("b", tick=0)
     producers.groups.create_group("g", 0)
     producers.groups.create_party("p", 0, "shared task")
+    producers.relationships.start_episode("a", "b", "kinship", 0, "source:start")
+
     producers.groups.join_group("a", "g", 1)
     producers.groups.join_party("b", "p", 1)
-    producers.groups.leave_group("a", "g", 2)
-    producers.groups.leave_party("b", "p", 2)
-    producers.groups.dissolve_group("g", 3)
-    producers.groups.close_party("p", 3)
-
-    episode = producers.relationships.start_episode(
-        "a", "b", "kinship", 0, "source:start"
-    )
-    producers.relationships.end_episode(episode.episode_id, 2, "source:end")
-
     producers.interactions.record_window("a", "b", 1, complete=True)
     producers.interactions.record_interaction("a", "b", 1, "care")
+    producers.affiliations.record_opportunity("a", "b", 1)
+    producers.affiliations.record_association("a", "b", 1, True)
 
+    producers.groups.leave_group("a", "g", 2)
+    producers.groups.leave_party("b", "p", 2)
+    producers.relationships.end_episode(1, 2, "source:end")
     producers.observations.record(
         "a", "b", "trust", "present", "observer-1", "interview", "protocol-1",
         0, 2, "field-note:1", event_earliest_tick=1, event_latest_tick=1,
         effort=1.5, effort_unit="hours",
     )
 
-    producers.affiliations.record_opportunity("a", "b", 1)
-    producers.affiliations.record_association("a", "b", 1, True)
-
+    producers.groups.dissolve_group("g", 3)
+    producers.groups.close_party("p", 3)
 
 def emit_after_restore(producers):
     producers.groups.add_individual("c", tick=4)
