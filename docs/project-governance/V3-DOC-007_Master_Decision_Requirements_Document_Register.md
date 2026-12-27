@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.79 (V3.0.4 geography and hydrology research review)  
+**Version:** 0.80 (V3.0.4 environmental hazards and extreme events review)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1306,3 +1306,10 @@ V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 were updated to incorporate this foundation
 Added and indexed `docs/scientific/V3_GEOGRAPHY_GEOLOGY_TERRAIN_HYDROLOGY_REVIEW_001.md` (V3-SCI-GEO-001), version 0.1. The review develops the physical landscape and water-system foundations, including terrain, landforms, geological substrate, soils, surface water, groundwater, movement and landscape connectivity, palaeogeographic reconstruction, evidence and uncertainty, candidate research questions and representation alternatives.
 
 V3-SCI-ENV-001 is updated to link the detailed review; V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 are also updated. All content remains proposed research material. No spatial topology, resolution, environmental data, parameter, hydrological solver, movement-cost function or implementation is approved.
+
+
+## 52. V3 environmental hazards and extreme events review — 27 December 2026
+
+Added and indexed `docs/scientific/V3_ENVIRONMENTAL_HAZARDS_AND_EXTREME_EVENTS_REVIEW_001.md` (V3-SCI-HAZ-001), version 0.1. The review establishes infrequent but consequential environmental hazards as a required scientific capability. It covers hazard families, occurrence and rarity, event footprints and physical processes, exposure, vulnerability, coping capacity, environmental and social impacts, recovery, compound/cascading events, experiments, diagnostics, validation and uncertainty.
+
+V3-SCI-ENV-001, V3-SCI-GEO-001, V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 were updated to incorporate and cross-reference this scope. All changes remain proposed. No hazard priority, event frequency, magnitude distribution, physical solver, impact function, dataset, parameter or implementation is approved.
