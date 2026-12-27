@@ -104,3 +104,12 @@ Final code/test commit: `c30e61fb92d1f413f8902aeee5a1d838ff41938b`.
 - V3 Collective Action H0 CI runs `52077310320` and `52077305458` passed on the adjacent documentation commits.
 
 This establishes the provider binding contract and a runtime initialization/advancement path in tests. It does **not** yet establish integration into a canonical production V3 model provider (none currently exists in the source tree), nor all-five producer continuity through an actual scheduler switch and portable checkpoint/restore. Those remain explicit open requirements. The new test does not use a real V3 scientific model and is not full-model evidence.
+
+
+## 9. PR #78 review handoff — 27 December 2026
+
+The provider-binding contract increment is now in PR #78, “Define V3 model-history producer binding contract”, targeting `v3.0.3` from `v3.0.3-run-history-producer-integration`. PR head at opening: `632c2316594a7ad6c6a750ce45a2143c824f20b0`. PR URL: https://github.com/andy-sizer/social_dynamics_simulation/pull/78.
+
+Branch-push validation passed: Python CI `52077464582` (1,117 tests, compilation, 100.00% line/branch coverage); Python Code Quality `52077464598`; H0 `52077685183` and `52077689866`. PR-event Python CI, Code Quality and H0 checks were queued when the handoff was recorded. PR #78 is open, unmerged and mergeable. Owner review is required before merge.
+
+The PR scope is limited to the five-producer provider contract and its runtime-initialization test. It does not close canonical production model wiring or actual switch/checkpoint continuity. No merge has been performed.
