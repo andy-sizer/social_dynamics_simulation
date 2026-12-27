@@ -244,7 +244,9 @@ def test_portable_engine_event_reference_survives_state_restore_and_reschedule()
 
 def test_portable_engine_event_reference_rejects_wrong_run_identity():
     registry = CallbackRegistry()
-    registry.register("record", "engine-record-v1", lambda _payload: lambda *_args: None)
+    registry.register(
+        "record", "engine-record-v1", lambda _payload: lambda *_args: None
+    )
     engine = PortableEngineHybrid(integration_step=1, callback_registry=registry)
     engine.bind_run_identity("engine-run-a")
     reference = engine.schedule_portable_at(4, "record")
