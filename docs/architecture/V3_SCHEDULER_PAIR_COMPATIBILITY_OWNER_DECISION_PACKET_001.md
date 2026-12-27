@@ -169,3 +169,8 @@ A code review found that portable-reference validation in MASON, Mesa and Engine
 The three adapters now additionally require the event ID to be present in their active portable-reference identity set. Regression tests cover forged references against native registered events and assert that both cancellation and rescheduling are rejected. This is an in-scope D13 correctness hardening; it does not change pair eligibility or the four restricted opt-in profiles.
 
 Verification for the regression fix is running on PR #73 at commit 673f6005e33f94e38b3f14910a5ee04f647a523c: Python CI, Python Code Quality, MASON event-scheduler CI, fixed-step CI, and registry-event adapter CI. At the time of this update, those checks are queued or in progress; no pass is claimed yet.
+
+ 
+### 7.4 Review handoff — PR #73
+
+Opened pull request #73 against v3.0.3: https://github.com/andy-sizer/social_dynamics_simulation/pull/73. GitHub reports the PR open and mergeable, with all 14 pull-request checks successful. The PR head is 787c322ec475b2515f1f757feea4fdee9da68e7b. Python CI 52036177243 passed 1,069 tests, compilation and 100.00% line/branch coverage; Python Code Quality 52036177150 passed; EngineHybrid focused CI 52036177163 passed 40 tests, lint, formatting and compilation. The PR is awaiting owner review; it has not been merged.
