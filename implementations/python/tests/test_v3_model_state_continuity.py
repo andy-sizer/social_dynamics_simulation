@@ -40,8 +40,15 @@ class LedgerProcess:
         producers.affiliations.record_opportunity(first, second, tick)
         producers.affiliations.record_association(first, second, tick, True)
         producers.observations.record(
-            first, second, "co-presence", "present", f"observer-{tick}",
-            "direct-observation", "protocol-v1", tick, tick + 1,
+            first,
+            second,
+            "co-presence",
+            "present",
+            f"observer-{tick}",
+            "direct-observation",
+            "protocol-v1",
+            tick,
+            tick + 1,
             f"observation:{tick}",
         )
         self.context.simulation_state["steps"] += 1
@@ -130,7 +137,10 @@ def test_all_five_ledgers_continue_across_fixed_step_to_mesa_switch():
     assert state.application_state["steps"] == 4
     assert record.context.rng.to_snapshot_json() == source_rng
     assert record.history.run_id == created.run_id
-    assert tuple(record.history.records[: len(original_history_prefix)]) == original_history_prefix
+    assert (
+        tuple(record.history.records[: len(original_history_prefix)])
+        == original_history_prefix
+    )
     assert [
         item.payload["scheduler_id"]
         for item in record.history.records
@@ -138,7 +148,10 @@ def test_all_five_ledgers_continue_across_fixed_step_to_mesa_switch():
     ] == ["fixed_step", "mesa_hybrid_abm"]
 
     assert producers.groups.individuals == (
-        "person-0", "person-1", "person-2", "person-3"
+        "person-0",
+        "person-1",
+        "person-2",
+        "person-3",
     )
     assert len(producers.groups.groups) == 4
     assert len(producers.relationships.episodes) == 4
@@ -150,8 +163,11 @@ def test_all_five_ledgers_continue_across_fixed_step_to_mesa_switch():
     assert all(
         producer._history_recorder is record.context.history_recorder
         for producer in (
-            producers.groups, producers.relationships, producers.interactions,
-            producers.observations, producers.affiliations,
+            producers.groups,
+            producers.relationships,
+            producers.interactions,
+            producers.observations,
+            producers.affiliations,
         )
     )
     assert len(record.history.records) > len(original_history_prefix)
@@ -196,7 +212,10 @@ def test_all_five_ledgers_survive_runtime_checkpoint_restore_and_continue():
         if item.kind == "segment_started"
     ] == ["fixed_step"]
     assert producers.groups.individuals == (
-        "person-0", "person-1", "person-2", "person-3"
+        "person-0",
+        "person-1",
+        "person-2",
+        "person-3",
     )
     assert len(producers.groups.groups) == 4
     assert len(producers.relationships.episodes) == 4
@@ -208,7 +227,10 @@ def test_all_five_ledgers_survive_runtime_checkpoint_restore_and_continue():
     assert all(
         producer._history_recorder is record.context.history_recorder
         for producer in (
-            producers.groups, producers.relationships, producers.interactions,
-            producers.observations, producers.affiliations,
+            producers.groups,
+            producers.relationships,
+            producers.interactions,
+            producers.observations,
+            producers.affiliations,
         )
     )
