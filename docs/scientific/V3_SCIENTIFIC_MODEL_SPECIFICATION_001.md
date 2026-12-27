@@ -264,11 +264,11 @@ Production systems should distinguish gathering, hunting, cultivation, herding, 
 
 Decisions remain open on the initial technology set, adoption rules, production modes and whether agriculture/herding are part of the first V3.0.4 implementation or later modules.
 
-## 12. Inequality and outcome measurement
+## 12. Social organisation, stability and inequality measurement
 
-### 12.1 Measurement domains
+### 12.1 Social-organisation and stability measures
 
-The model should report separate distributions for:
+The model should report social-organisation and stability measures alongside inequality measures. Candidate measures include group formation, fission, merger and dissolution rates; group size and composition; membership turnover; group-identity/structural continuity; relationship and network persistence; residential mobility; and recovery, adaptation or reorganisation following disturbance. Each measure needs a declared unit of analysis, operational definition and time window. Population stability must not be used as a proxy for group or social-system stability.\n\n### 12.2 Inequality measurement domains\n\nThe model should report separate distributions for:
 - resource access and realised consumption;
 - stored stocks and productive assets;
 - control/exclusion rights;
