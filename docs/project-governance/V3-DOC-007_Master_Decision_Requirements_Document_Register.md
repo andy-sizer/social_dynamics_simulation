@@ -969,3 +969,10 @@ D13 PortableEventRef is now implemented in MASON, Mesa and EngineHybrid. MASON p
 D14 is implemented through one shared SchedulerNeutralProcessContext and SchedulerNeutralRecurringProcess contract for fixed-step and Mesa. Four restricted directed profiles are available through build_restricted_scheduler_switching(): fixed-step↔Mesa recurring-process and MASON↔Mesa event-only. The opt-in matrix supports only those four; the remaining 16 are NOT_ASSESSED. The default SchedulerRuntime matrix remains entirely NOT_ASSESSED.
 
 Python CI 52034045805 passed 1,062 tests, compilation and 100% line/branch coverage; EngineHybrid focused CI 52034497498 passed 40 tests, lint and compilation. Code Quality 52034497509 passed. A final EngineHybrid legacy-v1 restore test was added afterwards; current full CI and focused workflow reruns are pending.
+
+ 
+## 18. Final D13/D14 implementation and verification status
+
+D13 and D14 are implemented within approved scope. Portable event references cover MASON, Mesa and EngineHybrid; SimPy logical-process event/waiter state remains represented by stable data IDs. Fixed-step and Mesa share the recurring-process/context protocol. Four restricted directed pairs are supported through explicit opt-in; 16 remain NOT_ASSESSED. The default runtime matrix remains fully NOT_ASSESSED.
+
+Final verification: Python CI 52034651628 passed 1,063 tests, compilation and 100.00% line/branch coverage; Python Code Quality 52034651683 passed; EngineHybrid focused CI 52034651656 passed 40 tests, lint, formatting and compilation.
