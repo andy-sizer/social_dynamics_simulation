@@ -454,6 +454,64 @@ def test_mason_fixed_step_preserves_portable_refs_for_cancel_and_reschedule(
     assert record.context.simulation_state["value"] == 3
 
 
+@pytest.mark.parametrize(
+    ("source_id", "target_id"),
+    [("mason_event", "fixed_step"), ("fixed_step", "mason_event")],
+)
+def test_mason_fixed_step_event_pump_checkpoint_restore_continues_same_run(
+    source_id, target_id
+):
+    runtime = make_event_runtime(source_id)
+    created = runtime.create_run(
+        RunConfig(scheduler_id=source_id, rng_seed=81723),
+        initial_state={
+            "value": 0,
+            "trace": [],
+            "fail_callback_registry": False,
+            "fail_process_provider": False,
+            "fail_callback_resolution": False,
+            "fail_event_provider": False,
+            "fail_process_import": False,
+            "target_side_effect": None,
+        },
+    )
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 3)
+    switched = runtime.switch_scheduler(
+        created.run_id,
+        target_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_exporter=export_model,
+        model_state_factory=restore_model,
+    )
+    assert switched.outcome == "switched"
+    runtime.pause_run(created.run_id)
+    model_state = runtime._record(created.run_id).context.simulation_state
+    checkpoint = runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": model_state},
+    )
+
+    restored_runtime = make_event_runtime(target_id)
+    restored = restored_runtime.restore_checkpoint(
+        checkpoint,
+        config=RunConfig(scheduler_id=target_id, rng_seed=81723),
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_factory=restore_model,
+    )
+    restored_runtime.resume_run(restored.run_id)
+    restored_runtime.advance_run(restored.run_id, 6)
+
+    record = restored_runtime._record(restored.run_id)
+    assert record.scheduler_id == target_id
+    assert record.context.simulation_state["trace"] == [
+        [3, restored.run_id, 1],
+        [5, restored.run_id, 2],
+    ]
+    assert record.history.run_id == created.run_id
+    assert record.history.active_scheduler == target_id
+
 def test_recurring_process_pair_runtime_switch_preserves_model_rng_and_history(
     source_id, target_id
 ):
