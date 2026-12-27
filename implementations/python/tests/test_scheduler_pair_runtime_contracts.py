@@ -259,6 +259,8 @@ def execute_switch(runtime, source_id, target_id, *, initial_state=None):
         ("mesa_hybrid_abm", "mason_event"),
         ("mason_event", "engine_hybrid"),
         ("engine_hybrid", "mason_event"),
+        ("mason_event", "fixed_step"),
+        ("fixed_step", "mason_event"),
     ],
 )
 def test_event_pair_runtime_switch_preserves_refs_model_rng_and_history(
@@ -610,6 +612,8 @@ def test_opt_in_switching_factory_supports_only_the_eight_restricted_pairs():
         ("mesa_hybrid_abm", "mason_event"),
         ("mason_event", "engine_hybrid"),
         ("engine_hybrid", "mason_event"),
+        ("mason_event", "fixed_step"),
+        ("fixed_step", "mason_event"),
     }
 
     default_runtime = SchedulerRuntime(SchedulerRegistry())
