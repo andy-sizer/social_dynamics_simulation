@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.52 (PR 74 merged; post-merge checks passed; SW-D15 proposed)  
+**Version:** 0.53 (PR 74 merged; SW-D15 proposed; run-history wiring audit recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1064,3 +1064,16 @@ The scheduler-pair assessment register now contains a source-level proposal for 
 This is a **proposal only**. SW-D15 is recorded as PROPOSED in V3-DEC-REG-001. Explicit owner approval is required before implementation. Even after approval, each direction must independently pass exact trace, event lifecycle, RNG/history, checkpoint/restore and rollback evidence before it can be marked supported. Both directed pairs remain `NOT_ASSESSED`.
 
 **Controlled-document updates in this change:** V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001, V3-DEC-REG-001 (version 3.4), and V3-DOC-007 (version 0.52). No Library upload was attempted; the Git repository remains the authoritative V3 documentation location.
+
+
+## 25. V3 run-history producer binding audit — 27 December 2026
+
+Added controlled architecture record `docs/architecture/V3_RUN_HISTORY_MODEL_PRODUCER_BINDING_AUDIT_001.md`.
+
+The audit confirms that the runtime creates and passes a run-scoped history recorder through initialisation, checkpoint restore and scheduler-switch target preparation; the five dynamic producer ledgers expose binding hooks; and `RunContext.bind_history_to()` validates producer binders before invoking them.
+
+The audit did **not** identify a production source-module invocation of `bind_history_to()` or a canonical model/provider assembly function that binds all five producer ledgers. Existing runtime tests bind a subset explicitly and test group-history continuity across a generic scheduler switch. Complete all-five-producer wiring and continuity remain **NOT DEMONSTRATED**.
+
+This is an open engineering gap. The next step is to identify the authoritative V3 model/provider assembly boundary, then bind all five producers there and add integrated before/after switch and checkpoint/restore tests. The audit does not approve inventing a new provider API. H0Ledger remains static input; registry_event_adapters remains read-only.
+
+The decision register is updated to record this open requirement. No source code changed and no production history-completeness claim is made.
