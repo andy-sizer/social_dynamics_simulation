@@ -281,6 +281,7 @@ def test_engine_hybrid_v1_state_remains_restorable_without_portable_refs():
 
     assert observed == [(1, 3)]
 
+
 def test_portable_reference_cannot_address_native_registered_event():
     registry = CallbackRegistry()
     registry.register(
