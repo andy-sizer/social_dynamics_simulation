@@ -252,6 +252,4 @@ def test_portable_engine_event_reference_rejects_wrong_run_identity():
     reference = engine.schedule_portable_at(4, "record")
 
     with pytest.raises(ValueError, match="another run"):
-        engine.cancel_portable(
-            PortableEventRef("engine-run-b", reference.event_id)
-        )
+        engine.cancel_portable(PortableEventRef("engine-run-b", reference.event_id))
