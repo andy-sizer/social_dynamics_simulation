@@ -35,6 +35,7 @@ class StepProcess(Protocol):
     name: str
     stage: int
     state_schema_version: str
+    process_protocol_version: str
 
     def step(self, context: StepContext) -> None:
         """Execute this process for the supplied model interval."""
