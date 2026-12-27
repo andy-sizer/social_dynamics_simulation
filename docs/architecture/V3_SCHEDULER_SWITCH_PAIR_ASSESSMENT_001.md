@@ -424,3 +424,8 @@ The initial candidate implementation exposed both MASON/fixed-step directions as
 ## SW-D15 candidate verification — 27 December 2026
 
 Final Python CI run `52068317046` passed 1,111 tests, compilation, 100.00% line coverage and 100.00% branch coverage at code/test commit `c1cefb3ad44498f0b8df9838ca3360bb1af33606`. Python Code Quality run `52068317015` passed Ruff lint and formatting. The production profile factory remains limited to the six previously reviewed directed pairs; both MASON/fixed-step candidates remain `NOT_ASSESSED` in production and are activated only by test-only harness wiring. The final documentation update's H0 CI remains pending before PR creation.
+
+
+## SW-D15 final H0 verification — 27 December 2026
+
+V3 Collective Action H0 CI run `52068485571` passed on documentation commit `87e1f06b60e7a726c9b49bc976e5cdb97c1d60f4`; H0 run `52068480934` also passed on the preceding decision-register commit. Python CI `52068317046` and Code Quality `52068317015` passed on code/test commit `c1cefb3ad44498f0b8df9838ca3360bb1af33606`. Candidate pair status remains NOT_ASSESSED in production pending owner review; six previously reviewed production pairs are unchanged.
