@@ -960,3 +960,12 @@ The owner approved D13 and D14 on 27 December 2026:
 The owner decision packet is `docs/architecture/V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md`. Implementation is recorded in `portable_scheduler_contracts.py`, the MASON/Mesa portable schedulers, fixed-step/Mesa process contexts and state translators. State schemas advanced to v2 while same-scheduler v1 restore remains supported. Property-based and runtime tests cover both directions of MASON↔Mesa event-only and fixed-step↔Mesa recurring-process transfer, model/RNG/history preservation and target-initialization rollback.
 
 **Verification status:** Python CI and Code Quality/format reruns are in progress after earlier integration failures were corrected. All 20 production compatibility entries remain NOT_ASSESSED until complete current runs pass and evidence is reviewed. No production pair is enabled by owner approval alone.
+
+
+## 17. Restricted scheduler-pair support and EngineHybrid D13 extension
+
+D13 PortableEventRef is now implemented in MASON, Mesa and EngineHybrid. MASON provides portable one-off/recurring event scheduling; Mesa and EngineHybrid provide portable one-off event scheduling; all three support portable cancellation/rescheduling. EngineHybrid portable state v2 retains same-scheduler v1 restore. SimPy logical-process state already persists stable event IDs and waiter IDs as data.
+
+D14 is implemented through one shared SchedulerNeutralProcessContext and SchedulerNeutralRecurringProcess contract for fixed-step and Mesa. Four restricted directed profiles are available through build_restricted_scheduler_switching(): fixed-step↔Mesa recurring-process and MASON↔Mesa event-only. The opt-in matrix supports only those four; the remaining 16 are NOT_ASSESSED. The default SchedulerRuntime matrix remains entirely NOT_ASSESSED.
+
+Python CI 52034045805 passed 1,062 tests, compilation and 100% line/branch coverage; EngineHybrid focused CI 52034497498 passed 40 tests, lint and compilation. Code Quality 52034497509 passed. A final EngineHybrid legacy-v1 restore test was added afterwards; current full CI and focused workflow reruns are pending.
