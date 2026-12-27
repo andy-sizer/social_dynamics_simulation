@@ -779,11 +779,10 @@ def _validate_event_counters(
 
 
 def build_restricted_scheduler_transfer_profiles() -> SchedulerTransferProfileRegistry:
-    """Build the eight explicit restricted directed transfer profiles.
+    """Build the six previously evidenced restricted directed transfer profiles.
 
-    The returned registry contains only explicitly evidenced restricted
-    profiles. The MASON/fixed-step profile is event-only and requires exactly
-    one fixed-step event-pump process.
+    SW-D15 MASON/fixed-step candidates are deliberately excluded until their
+    proof obligations and review are complete.
     """
     registry = SchedulerTransferProfileRegistry()
     fixed_evidence = (
@@ -800,11 +799,6 @@ def build_restricted_scheduler_transfer_profiles() -> SchedulerTransferProfileRe
         "implementations/python/tests/test_mason_engine_event_pair_semantics.py",
         "implementations/python/tests/test_scheduler_pair_runtime_contracts.py",
         "SW-D13",
-    )
-    event_pump_evidence = (
-        "implementations/python/tests/test_mason_fixed_step_event_pair_semantics.py",
-        "implementations/python/tests/test_scheduler_pair_runtime_contracts.py",
-        "SW-D15",
     )
     profiles = (
         SchedulerTransferProfile(
@@ -860,24 +854,6 @@ def build_restricted_scheduler_transfer_profiles() -> SchedulerTransferProfileRe
             PortableMasonEventScheduler.STATE_SCHEMA_VERSION,
             engine_hybrid_event_only_to_mason,
             engine_event_evidence,
-        ),
-        SchedulerTransferProfile(
-            "mason_event",
-            "fixed_step",
-            "mason-fixed-step-event-pump-v1",
-            PortableMasonEventScheduler.STATE_SCHEMA_VERSION,
-            "fixed-step-state-v2",
-            mason_event_to_fixed_step_event_pump,
-            event_pump_evidence,
-        ),
-        SchedulerTransferProfile(
-            "fixed_step",
-            "mason_event",
-            "fixed-step-mason-event-pump-v1",
-            "fixed-step-state-v2",
-            PortableMasonEventScheduler.STATE_SCHEMA_VERSION,
-            fixed_step_event_pump_to_mason,
-            event_pump_evidence,
         ),
     )
     for profile in profiles:
