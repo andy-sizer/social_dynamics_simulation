@@ -174,3 +174,9 @@ Verification for the regression fix is running on PR #73 at commit 673f6005e33f9
 ### 7.4 Review handoff — PR #73
 
 Opened pull request #73 against v3.0.3: https://github.com/andy-sizer/social_dynamics_simulation/pull/73. GitHub reports the PR open and mergeable, with all 14 pull-request checks successful. The PR head is 787c322ec475b2515f1f757feea4fdee9da68e7b. Python CI 52036177243 passed 1,069 tests, compilation and 100.00% line/branch coverage; Python Code Quality 52036177150 passed; EngineHybrid focused CI 52036177163 passed 40 tests, lint, formatting and compilation. The PR is awaiting owner review; it has not been merged.
+
+### Current verification and review status — 27 December 2026
+
+The current development-branch head is `4971f020cb7e85a200efec1f19e02c545fe1f5d8`. Pull request #73 is open against `v3.0.3`, reports mergeable, and remains unmerged pending owner review. All 14 pull-request workflow runs associated with this head completed successfully. Python CI run `52036822868` passed 1,069 tests, source/test compilation, 100.00% line coverage and 100.00% branch coverage; Python Code Quality run `52036823017` passed Ruff lint and formatting. The focused fixed-step, MASON, Mesa, EngineHybrid, registry-event, group, relationship, interaction, observation, affiliation, RNG and H0 workflows also completed successfully.
+
+This confirmation supersedes earlier entries in this document that describe checks as queued, in progress, or pending. The default runtime compatibility matrix remains entirely `NOT_ASSESSED`; the four restricted directed profiles are available only through explicit application opt-in, and the other 16 directed pairs remain `NOT_ASSESSED`. No merge or change to scheduler defaults has occurred.
