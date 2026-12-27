@@ -123,7 +123,14 @@ def make_callback_registry(run_context):
             model = run_context.simulation_state
             model["value"] += amount
             model["trace"].append([time, event_ref.run_id, event_ref.event_id])
-            if payload.get("enqueue_same_tick"):
+            if payload.get("enqueue_same_tick_forever"):
+                model["event_scheduler"].schedule_portable_at(
+                    time,
+                    "record",
+                    {"amount": amount, "enqueue_same_tick_forever": True},
+                    priority=0,
+                )
+            elif payload.get("enqueue_same_tick"):
                 scheduler = model["event_scheduler"]
                 scheduler.schedule_portable_at(
                     time, "record", {"amount": 2}, priority=-1
@@ -145,6 +152,14 @@ def event_provider(context, scheduler):
     if context.simulation_state.get("fail_event_provider"):
         return
     context.simulation_state["event_scheduler"] = scheduler
+    if context.simulation_state.get("pump_guard_case"):
+        scheduler.schedule_portable_at(
+            0,
+            "record",
+            {"amount": 1, "enqueue_same_tick_forever": True},
+            priority=0,
+        )
+        return
     if context.simulation_state.get("event_lifecycle_case"):
         first = scheduler.schedule_portable_at(3, "record", {"amount": 1}, priority=0)
         cancelled = scheduler.schedule_portable_at(
@@ -263,7 +278,7 @@ def build_sw_d15_candidate_switching_for_tests():
         )
     return profiles, matrix
 
-def make_event_runtime(source_id):
+def make_event_runtime(source_id, *, max_events_per_tick=100_000):
     registry = SchedulerRegistry(default_scheduler_id=source_id)
     registry.register(
         build_mason_event_registration(
@@ -272,7 +287,9 @@ def make_event_runtime(source_id):
     )
     registry.register(
         build_fixed_step_mason_event_pump_registration(
-            event_provider, make_callback_registry
+            event_provider,
+            make_callback_registry,
+            max_events_per_tick=max_events_per_tick,
         )
     )
     registry.register(
@@ -450,6 +467,34 @@ def test_mason_fixed_step_event_pump_preserves_same_tick_recurring_and_history(
         if item.kind == "model_event"
         and item.payload["event_type"] == "portable_event_fired"
     ] == [1, 5, 2, 3, 6, 4, 4]
+
+
+def test_mason_fixed_step_event_pump_dispatch_guard_fails_stop_without_dropping_work():
+    runtime = make_event_runtime("fixed_step", max_events_per_tick=2)
+    created = runtime.create_run(
+        RunConfig(scheduler_id="fixed_step", rng_seed=81723),
+        initial_state={
+            "value": 0,
+            "trace": [],
+            "pump_guard_case": True,
+            "fail_callback_registry": False,
+            "fail_process_provider": False,
+            "fail_callback_resolution": False,
+            "fail_event_provider": False,
+            "fail_process_import": False,
+            "target_side_effect": None,
+        },
+    )
+    runtime.start_run(created.run_id)
+    with pytest.raises(RuntimeError, match="dispatch limit exceeded"):
+        runtime.advance_run(created.run_id, 1)
+
+    record = runtime._record(created.run_id)
+    event_scheduler = record.context.simulation_state["event_scheduler"]
+    assert record.backend.failed is True
+    assert event_scheduler.failed is True
+    assert event_scheduler.pending_count == 1
+    assert record.context.simulation_state["value"] == 2
 
 
 @pytest.mark.parametrize(
