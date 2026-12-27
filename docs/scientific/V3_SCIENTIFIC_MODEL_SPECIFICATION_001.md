@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-SPEC-001  
-**Version:** 0.3 (proposal for owner decision; foundational environmental domain added)  
+**Version:** 0.4 (geography, geology, terrain and hydrology review incorporated)  
 **Status:** PROPOSED — no scientific mechanism or parameter in this document is approved for implementation  
 **Branch:** `v3.0.4`  
 **Date:** 27 December 2026  
@@ -485,3 +485,10 @@ Version 0.2 incorporates the initial V3-SCI-SCOPE-001 review by placing social o
 The proposal now explicitly identifies group identity versus membership continuity as a scientific specification problem; separates kinship, social-group membership, household membership, co-residence, party participation and interaction; adds candidate social-organisation measures to the outcome framework; and clarifies that reproductive strategies and any associated biological/social categories remain research questions only. It also records the candidate initial-composition hypothesis (predominantly kin-based groups with a smaller proportion of mixed groups) as two independent experimental factors: prevalence of mixed groups and non-relative share within mixed groups. This is not an approved initial condition or parameter.
 
 This revision remains **PROPOSED**. SCI-01 through SCI-14 remain awaiting owner decision. No mechanism, parameter, reproductive strategy, gender model, group-identity rule or implementation scope is approved by this revision.
+
+
+## 23. Detailed physical landscape and hydrology review — 27 December 2026
+
+V3-SCI-GEO-001 develops the geography, geology, terrain and hydrology component of the foundational environmental domain. It identifies candidate landscape and water-system characteristics, temporal persistence and change, surface water and groundwater, terrain-dependent movement and connectivity, palaeogeographic reconstruction, uncertainty, candidate hypotheses and representation alternatives.
+
+The detailed review is linked from V3-SCI-ENV-001. It remains proposed scientific research material. No spatial topology, resolution, terrain-cost function, hydrological process model, dataset or implementation is approved.
