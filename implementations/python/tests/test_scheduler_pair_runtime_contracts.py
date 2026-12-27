@@ -16,6 +16,7 @@ from portable_scheduler_contracts import (
     RECURRING_PROCESS_PROTOCOL_VERSION,
 )
 from scheduler_pair_translators import (
+    build_restricted_scheduler_switching,
     build_restricted_scheduler_transfer_profiles,
 )
 from scheduler_runtime import (
@@ -170,26 +171,9 @@ def make_event_runtime(source_id):
             callback_registry_factory=make_callback_registry,
         )
     )
-    profiles = build_restricted_scheduler_transfer_profiles()
-    runtime = SchedulerRuntime(registry, transfer_profiles=profiles)
-    evidence = (
-        "implementations/python/tests/test_mason_mesa_event_pair_semantics.py",
-        "implementations/python/tests/test_scheduler_pair_runtime_contracts.py",
-        "SW-D13",
-    )
-    runtime.compatibility_matrix.assess(
-        "mason_event",
-        "mesa_hybrid_abm",
-        "SUPPORTED",
-        feature_profile="mason-mesa-portable-event-only-v1",
-        evidence_refs=evidence,
-    )
-    runtime.compatibility_matrix.assess(
-        "mesa_hybrid_abm",
-        "mason_event",
-        "SUPPORTED",
-        feature_profile="mesa-mason-portable-event-only-v1",
-        evidence_refs=evidence,
+    profiles, matrix = build_restricted_scheduler_switching()
+    runtime = SchedulerRuntime(
+        registry, transfer_profiles=profiles, compatibility_matrix=matrix
     )
     return runtime
 
@@ -203,26 +187,9 @@ def make_process_runtime(source_id):
             callback_registry_factory=lambda _context: CallbackRegistry(),
         )
     )
-    profiles = build_restricted_scheduler_transfer_profiles()
-    runtime = SchedulerRuntime(registry, transfer_profiles=profiles)
-    evidence = (
-        "implementations/python/tests/test_fixed_step_mesa_pair_semantics.py",
-        "implementations/python/tests/test_scheduler_pair_runtime_contracts.py",
-        "SW-D14",
-    )
-    runtime.compatibility_matrix.assess(
-        "fixed_step",
-        "mesa_hybrid_abm",
-        "SUPPORTED",
-        feature_profile="fixed-mesa-neutral-process-v1",
-        evidence_refs=evidence,
-    )
-    runtime.compatibility_matrix.assess(
-        "mesa_hybrid_abm",
-        "fixed_step",
-        "SUPPORTED",
-        feature_profile="mesa-fixed-neutral-process-v1",
-        evidence_refs=evidence,
+    profiles, matrix = build_restricted_scheduler_switching()
+    runtime = SchedulerRuntime(
+        registry, transfer_profiles=profiles, compatibility_matrix=matrix
     )
     return runtime
 
@@ -590,3 +557,20 @@ def test_all_restricted_pairs_rollback_target_import_failures(source_id, target_
         assert record.context.simulation_state["value"] == 2
     else:
         assert record.context.simulation_state["value"] == 6
+
+
+
+def test_opt_in_switching_factory_supports_only_the_four_restricted_pairs():
+    _profiles, matrix = build_restricted_scheduler_switching()
+    assert {
+        (entry.source_scheduler_id, entry.target_scheduler_id)
+        for entry in matrix.supported_pairs()
+    } == {
+        ("fixed_step", "mesa_hybrid_abm"),
+        ("mesa_hybrid_abm", "fixed_step"),
+        ("mason_event", "mesa_hybrid_abm"),
+        ("mesa_hybrid_abm", "mason_event"),
+    }
+
+    default_runtime = SchedulerRuntime(SchedulerRegistry())
+    assert default_runtime.compatibility_matrix.supported_pairs() == ()
