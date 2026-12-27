@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 4.2  
+**Version:** 4.3  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1207,3 +1207,10 @@ A scheduler backend/provider integration test now passes the complete five-ledge
 Final code/test commit `c30e61fb92d1f413f8902aeee5a1d838ff41938b` passed Python CI `52077464582`: 1,117 tests, source/test compilation, 100.00% line coverage and 100.00% branch coverage. Python Code Quality `52077464598` passed Ruff lint and formatting. H0 runs `52077310320` and `52077305458` passed on adjacent documentation commits.
 
 The work defines and tests the provider-facing contract but does not close production integration: there is no canonical full V3 model provider in the current source tree, and all-five producer continuity across an actual scheduler switch and portable checkpoint/restore remains unproven. Those remain required before claiming full model-history integration.
+
+
+## 34. PR #78 — V3 producer binding contract review — 27 December 2026
+
+PR #78, “Define V3 model-history producer binding contract”, is open against `v3.0.3` from `v3.0.3-run-history-producer-integration`, head `632c2316594a7ad6c6a750ce45a2143c824f20b0`. Branch-push validation passed: Python CI `52077464582` (1,117 tests, compilation, 100.00% line/branch coverage), Python Code Quality `52077464598`, and H0 `52077685183` / `52077689866`. PR-event checks were queued at handoff. PR is unmerged and awaits owner review.
+
+The public contract is review-ready, but it does not close full production model integration. Canonical V3 model/provider assembly and actual scheduler-switch plus portable checkpoint/restore continuity remain unproven and require follow-on work. Do not mark the run-history integration requirement complete on the basis of this PR alone.
