@@ -74,6 +74,7 @@ def emit_initial_records(producers):
     producers.groups.dissolve_group("g", 3)
     producers.groups.close_party("p", 3)
 
+
 def emit_after_restore(producers):
     producers.groups.add_individual("c", tick=4)
     producers.groups.create_group("g2", 4)
