@@ -203,7 +203,6 @@ def test_scheduler_backend_provider_binds_all_producers_before_model_activity():
     assert history.records[-1].tick == 1
 
 
-
 def test_v3_provider_context_rejects_non_runtime_context():
     with pytest.raises(TypeError, match="RunContext"):
         prepare_v3_model_provider_context(None)
