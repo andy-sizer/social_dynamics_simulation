@@ -188,6 +188,9 @@ def test_all_five_ledgers_survive_runtime_checkpoint_restore_and_continue():
         state_codecs=codecs,
         model_components=model_components(source_record.context.simulation_state),
     )
+    expected_rng_word = source_record.context.rng.stream(
+        "checkpoint-continuity", 7
+    ).next_uint64()
 
     restored_runtime = make_runtime()
     restored = restored_runtime.restore_checkpoint(
@@ -197,6 +200,10 @@ def test_all_five_ledgers_survive_runtime_checkpoint_restore_and_continue():
         model_state_factory=restore_model,
     )
     assert restored.run_id == created.run_id
+    restored_rng_word = restored_runtime._record(
+        restored.run_id
+    ).context.rng.stream("checkpoint-continuity", 7).next_uint64()
+    assert restored_rng_word == expected_rng_word
     restored_runtime.start_run(restored.run_id)
     restored_runtime.advance_run(restored.run_id, 4)
 
