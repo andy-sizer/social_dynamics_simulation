@@ -263,9 +263,7 @@ def test_engine_hybrid_v1_state_remains_restorable_without_portable_refs():
         "legacy-v1",
         lambda _payload: lambda handle, time: observed.append((handle.event_id, time)),
     )
-    source = PortableEngineHybrid(
-        integration_step=1, callback_registry=source_registry
-    )
+    source = PortableEngineHybrid(integration_step=1, callback_registry=source_registry)
     source.schedule_registered_at(3, "legacy")
     legacy_state = source.export_state()
     legacy_state["schema_version"] = "engine-hybrid-continuation-v1"
@@ -277,9 +275,7 @@ def test_engine_hybrid_v1_state_remains_restorable_without_portable_refs():
         "legacy-v1",
         lambda _payload: lambda handle, time: observed.append((handle.event_id, time)),
     )
-    target = PortableEngineHybrid(
-        integration_step=1, callback_registry=target_registry
-    )
+    target = PortableEngineHybrid(integration_step=1, callback_registry=target_registry)
     target.import_state(legacy_state)
     target.run_before(4)
 
