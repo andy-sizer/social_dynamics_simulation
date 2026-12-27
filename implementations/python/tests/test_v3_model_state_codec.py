@@ -81,6 +81,11 @@ def emit_initial_records(producers):
 def emit_after_restore(producers):
     producers.groups.add_individual("c", tick=4)
     producers.groups.create_group("g2", 4)
+    membership = producers.groups.join_group("c", "g2", 4)
+    producers.groups.create_party("p2", 4)
+    party_membership = producers.groups.join_party("c", "p2", 4)
+    assert membership.membership_id == 3
+    assert party_membership.party_membership_id == 2
     producers.relationships.start_episode("a", "c", "cooperation", 4, "source:2")
     producers.interactions.record_window("a", "c", 4, complete=False)
     producers.interactions.record_interaction("a", "c", 4, "cooperation")
