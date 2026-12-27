@@ -412,5 +412,10 @@ Implementation is underway on branch `v3.0.3-mason-fixed-step-event-pump` and cu
 - in-place portable queue state import so callback-held queue references remain valid across scheduler transfer and checkpoint restoration; and
 - semantic/runtime tests for both directions, same-tick callback enqueue, equal-time priority order, recurring callbacks, portable reference cancellation/rescheduling, uninterrupted-versus-switched trace equivalence, run-history continuity, checkpoint/restore, and target-side-effect rollback.
 
-The two directed profiles have been added to the explicit opt-in profile factory. The default `SchedulerRuntime` compatibility matrix remains entirely `NOT_ASSESSED`; no default scheduler or ranking is changed. The pair's final status remains `NOT_ASSESSED` pending completion of all current branch CI and review. The transfer profiles must not be treated as release-supported until the verification gate is complete.
+The two SW-D15 candidate translators are excluded from the production transfer-profile and opt-in switching factories. They are activated only by a test-only candidate harness for semantic/runtime verification. The six previously reviewed directed pairs remain the only production opt-in supported pairs. Both MASON/fixed-step directions remain `NOT_ASSESSED` in production pending complete proof, CI and owner review. The default `SchedulerRuntime` compatibility matrix remains entirely `NOT_ASSESSED`; no default scheduler or ranking is changed.
 
+
+
+## SW-D15 implementation review correction — 27 December 2026
+
+The initial candidate implementation exposed both MASON/fixed-step directions as `SUPPORTED` in the production opt-in factory before the SW-D15 proof/review gate. This has been corrected: production factories retain six previously reviewed pairs only; candidate translators are exercised in a test-only harness. The new integrated dispatch-limit test verifies fail-stop behaviour and preservation of the over-limit queued event. Neither SW-D15 direction is production-supported at this stage.
