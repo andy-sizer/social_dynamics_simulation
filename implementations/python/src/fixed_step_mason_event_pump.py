@@ -1,0 +1,118 @@
+"""D14 scheduler-neutral fixed-step process that pumps portable MASON events.
+
+The bounded switching profile permits exactly one instance of this process in a
+fixed-step segment. It advances the MASON queue over each half-open tick
+interval [t, t+1), retaining the exclusive-horizon boundary.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass, field
+
+from callback_registry import CallbackRegistry
+from portable_mason_scheduler import PortableMasonEventScheduler
+from portable_scheduler_contracts import (
+    RECURRING_PROCESS_PROTOCOL_VERSION,
+    SchedulerNeutralProcessContext,
+)
+from scheduler_runtime import RunContext
+
+
+EVENT_PUMP_NAME = "mason_event_pump"
+EVENT_PUMP_STAGE = 0
+EVENT_PUMP_STATE_SCHEMA = "sds-mason-event-pump-state-v1"
+
+
+EventProvider = Callable[[RunContext, PortableMasonEventScheduler], None]
+CallbackRegistryFactory = Callable[[RunContext], CallbackRegistry]
+
+
+@dataclass(slots=True)
+class MasonEventPumpProcess:
+    """One recurring fixed-step process owning a portable MASON event queue."""
+
+    run_context: RunContext
+    callback_registry: CallbackRegistry
+    max_events_per_tick: int = 100_000
+    name: str = field(init=False, default=EVENT_PUMP_NAME)
+    stage: int = field(init=False, default=EVENT_PUMP_STAGE)
+    state_schema_version: str = field(init=False, default=EVENT_PUMP_STATE_SCHEMA)
+    process_protocol_version: str = field(
+        init=False, default=RECURRING_PROCESS_PROTOCOL_VERSION
+    )
+    _scheduler: PortableMasonEventScheduler = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.run_context, RunContext):
+            raise TypeError("run_context must be a RunContext")
+        if not isinstance(self.callback_registry, CallbackRegistry):
+            raise TypeError("callback_registry must be a CallbackRegistry")
+        if type(self.max_events_per_tick) is not int or self.max_events_per_tick < 1:
+            raise ValueError("max_events_per_tick must be a positive integer")
+        run_id = self.run_context.run_id
+        if not isinstance(run_id, str) or not run_id.strip():
+            raise ValueError("event pump requires a stable logical run identity")
+        self._scheduler = PortableMasonEventScheduler(self.callback_registry)
+        self._scheduler.bind_run_identity(run_id)
+
+    @property
+    def event_scheduler(self) -> PortableMasonEventScheduler:
+        """Expose the portable queue API to the run's event-provider assembly."""
+        return self._scheduler
+
+    def step(self, context: SchedulerNeutralProcessContext) -> None:
+        if not isinstance(context, SchedulerNeutralProcessContext):
+            raise TypeError("event pump requires SchedulerNeutralProcessContext")
+        if self._scheduler.now != context.tick:
+            raise RuntimeError(
+                "event-pump queue clock must equal the fixed-step tick boundary"
+            )
+        self._scheduler.run_before(
+            context.tick + 1, max_events=self.max_events_per_tick
+        )
+
+    def export_state(self) -> Mapping[str, object]:
+        return {"event_queue": self._scheduler.export_state()}
+
+    def import_state(self, state: Mapping[str, object]) -> None:
+        if not isinstance(state, Mapping) or set(state) != {"event_queue"}:
+            raise ValueError("event-pump process state fields are invalid")
+        restored = PortableMasonEventScheduler.from_state(
+            state["event_queue"],
+            self.callback_registry,
+            run_id=self.run_context.run_id,
+        )
+        self._scheduler = restored
+
+
+def build_fixed_step_mason_event_process_provider(
+    event_provider: EventProvider,
+    callback_registry_factory: CallbackRegistryFactory,
+    *,
+    max_events_per_tick: int = 100_000,
+) -> Callable[[RunContext], Iterable[MasonEventPumpProcess]]:
+    """Build a fixed-step provider whose sole process is a portable MASON pump.
+
+    The event provider receives the same queue API as a MASON event provider.
+    It may register one-off or recurring portable callbacks; arbitrary Python
+    callbacks and native event handles are deliberately unavailable.
+    """
+    if not callable(event_provider):
+        raise TypeError("event_provider must be callable")
+    if not callable(callback_registry_factory):
+        raise TypeError("callback_registry_factory must be callable")
+    if type(max_events_per_tick) is not int or max_events_per_tick < 1:
+        raise ValueError("max_events_per_tick must be a positive integer")
+
+    def process_provider(run_context: RunContext) -> Iterable[MasonEventPumpProcess]:
+        registry = callback_registry_factory(run_context)
+        if not isinstance(registry, CallbackRegistry):
+            raise TypeError("callback_registry_factory must return CallbackRegistry")
+        process = MasonEventPumpProcess(
+            run_context, registry, max_events_per_tick=max_events_per_tick
+        )
+        event_provider(run_context, process.event_scheduler)
+        return (process,)
+
+    return process_provider
