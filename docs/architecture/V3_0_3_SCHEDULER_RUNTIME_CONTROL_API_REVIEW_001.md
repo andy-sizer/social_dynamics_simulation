@@ -215,3 +215,11 @@ The runtime now places the stable logical run ID on `RunContext`. `PortableEvent
 Fixed-step and Mesa now share `SchedulerNeutralProcessContext` (`tick`, `step_index`) and `SchedulerNeutralRecurringProcess`. `StepContext`/`HybridContext` are aliases; the legacy Mesa `time` property and constructor keyword remain supported. Cross-scheduler process state records require `sds-recurring-process-v1`.
 
 The fixed-step, MASON and Mesa portable state formats are v2, with same-scheduler v1 restore compatibility retained. API, property-based, runtime pair and rollback tests have been added. Latest full Python CI and Code Quality/format verification remain pending; therefore no production pair is yet marked supported.
+
+## D13/D14 implementation closure — restricted opt-in support
+
+Portable event references are now implemented in PortableMasonEventScheduler, PortableHybridABM and PortableEngineHybrid. Portable callback methods deliver PortableEventRef (logical run ID + event ID + reference schema) rather than native handles. MASON offers portable one-off and recurring scheduling; Mesa and EngineHybrid offer portable one-off scheduling; all three expose portable cancellation and rescheduling. The EngineHybrid portable state schema is v2 and retains v1 same-scheduler restore.
+
+Fixed-step and Mesa share SchedulerNeutralProcessContext (canonical tick and step_index), SchedulerNeutralRecurringProcess and protocol marker sds-recurring-process-v1. The old HybridContext.time property and time keyword remain compatible. State schemas are v2 with legacy same-scheduler restore.
+
+The production profile factory build_restricted_scheduler_switching() provides exactly four opt-in directed pairs: fixed-step↔Mesa recurring-process, and MASON↔Mesa event-only. SchedulerRuntime accepts an injected compatibility matrix; the default matrix remains fully NOT_ASSESSED. Runtime integration tests cover successful transfer and rollback for all four directions, including model/RNG/history mutations and target-import failures. Python CI 52034045805 passed 1,062 tests, compilation and 100% line/branch coverage; Code Quality 52034497509 passed; EngineHybrid focused CI 52034497498 passed 40 tests, lint and compilation. The additional EngineHybrid v1 legacy restore test awaits the latest rerun.
