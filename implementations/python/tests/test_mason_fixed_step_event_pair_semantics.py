@@ -104,15 +104,15 @@ def test_fixed_step_translation_rejects_any_additional_process():
             "approved MASON event-pump",
         ),
         (
-            lambda state: state["processes"][0]["state"]["event_queue"]["events"][0].update(
-                event_ref_protocol_version=None
-            ),
+            lambda state: state["processes"][0]["state"]["event_queue"]["events"][
+                0
+            ].update(event_ref_protocol_version=None),
             "portable event references",
         ),
         (
-            lambda state: state["processes"][0]["state"]["event_queue"]["events"][0].update(
-                interval=0
-            ),
+            lambda state: state["processes"][0]["state"]["event_queue"]["events"][
+                0
+            ].update(interval=0),
             "recurrence interval",
         ),
     ],
@@ -127,7 +127,9 @@ def test_fixed_step_translator_rejects_state_outside_contract(mutation, message)
 def test_mason_translator_rejects_nonportable_or_fractional_event_state():
     state = portable_queue()
     state["events"][0]["event_ref_protocol_version"] = None
-    with pytest.raises(SchedulerPairTranslationError, match="portable event references"):
+    with pytest.raises(
+        SchedulerPairTranslationError, match="portable event references"
+    ):
         mason_event_to_fixed_step_event_pump(state)
 
     state = portable_queue()
