@@ -436,10 +436,14 @@ def test_mason_fixed_step_preserves_portable_refs_for_cancel_and_reschedule(
     runtime.advance_run(created.run_id, 9)
 
     record = runtime._record(created.run_id)
-    assert [
-        (item[0], item[2]) for item in record.context.simulation_state["trace"]
-    ] == [(item[0], item[2]) for item in baseline_trace] == [(3, 1), (8, 3)]
-    assert all(item[1] == created.run_id for item in record.context.simulation_state["trace"])
+    assert (
+        [(item[0], item[2]) for item in record.context.simulation_state["trace"]]
+        == [(item[0], item[2]) for item in baseline_trace]
+        == [(3, 1), (8, 3)]
+    )
+    assert all(
+        item[1] == created.run_id for item in record.context.simulation_state["trace"]
+    )
     assert all(item[1] == baseline.run_id for item in baseline_trace)
     assert record.context.simulation_state["value"] == 3
 
