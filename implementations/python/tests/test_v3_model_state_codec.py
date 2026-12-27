@@ -118,7 +118,7 @@ def test_state_codec_registry_and_checkpoint_restore_rebind_and_continue_one_run
         config_fingerprint="0" * 64,
         model_state={"components": components},
         scheduler_state={},
-        rng_snapshot=RunRandomStreams(1234).snapshot(),
+        rng_snapshot=RunRandomStreams(1234).to_snapshot_json(),
         run_manifest='{"run_id":"checkpoint-producer-continuity"}',
         run_history_json=history.to_json(),
     )
