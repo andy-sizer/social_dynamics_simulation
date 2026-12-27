@@ -11,11 +11,11 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from callback_registry import CallbackBinding, CallbackRegistry
+from event_scheduler import EventHandle, EventScheduler, _Event
 from portable_scheduler_contracts import (
     PORTABLE_EVENT_REF_SCHEMA_VERSION,
     PortableEventRef,
 )
-from event_scheduler import EventHandle, EventScheduler, _Event
 
 
 class PortableMasonEventScheduler(EventScheduler):
