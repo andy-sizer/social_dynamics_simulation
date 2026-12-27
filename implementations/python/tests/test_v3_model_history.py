@@ -44,6 +44,8 @@ def emit_one_record_from_each_producer(producers):
     producers.relationships.start_episode("a", "b", "kinship", 0, "source:1")
     producers.interactions.record_window("a", "b", 0, complete=True)
     producers.interactions.record_interaction("a", "b", 0, "care")
+    producers.affiliations.record_opportunity("a", "b", 0)
+    producers.affiliations.record_association("a", "b", 0, True)
     producers.observations.record(
         "a",
         "b",
@@ -56,8 +58,6 @@ def emit_one_record_from_each_producer(producers):
         1,
         "field-note:1",
     )
-    producers.affiliations.record_opportunity("a", "b", 0)
-    producers.affiliations.record_association("a", "b", 0, True)
 
 
 def test_complete_v3_producer_inventory_binds_to_one_run_history():
@@ -72,7 +72,7 @@ def test_complete_v3_producer_inventory_binds_to_one_run_history():
     assert len(records) == 9  # one segment marker plus eight producer records
     assert sum(item.kind == "model_event" for item in records) == 3
     assert sum(item.kind == "observation" for item in records) == 5
-    assert {item.tick for item in records[1:]} == {0}
+    assert {item.tick for item in records[1:]} == {0, 1}
 
 
 def test_missing_history_recorder_fails_before_any_producer_is_bound():
