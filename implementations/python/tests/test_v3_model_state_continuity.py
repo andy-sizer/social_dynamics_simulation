@@ -219,7 +219,7 @@ def test_all_five_ledgers_survive_runtime_checkpoint_restore_and_continue():
         .next_uint64()
     )
     assert restored_rng_word == expected_rng_word
-    restored_runtime.start_run(restored.run_id)
+    restored_runtime.resume_run(restored.run_id)
     restored_runtime.advance_run(restored.run_id, 4)
 
     record = restored_runtime._record(restored.run_id)
