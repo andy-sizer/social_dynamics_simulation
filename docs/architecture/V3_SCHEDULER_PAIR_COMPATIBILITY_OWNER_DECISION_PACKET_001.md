@@ -105,6 +105,8 @@ Implemented in `implementations/python/src/portable_scheduler_contracts.py` and 
 - Portable callbacks receive `PortableEventRef` and event time, never the native event handle.
 - MASON exposes `schedule_portable_at`, `schedule_portable_every`, `cancel_portable`, and `reschedule_portable`.
 - Mesa exposes `schedule_portable_at`, `cancel_portable`, and `reschedule_portable`.
+- EngineHybrid exposes `schedule_portable_at`, `cancel_portable`, and `reschedule_portable`; its backend binds the logical run identity before model event providers execute.
+- The SimPy logical-process continuation format already represents event identity and waiter relationships as stable event IDs and process IDs, rather than serializing native scheduler handles; its portable state protocol remains data-only.
 - The event record carries `event_ref_protocol_version`; the event ID is preserved by the directed translators, so a model-held reference resolves against the new active segment.
 - The runtime now supplies the stable logical run ID in `RunContext`; adapters bind it before invoking providers.
 - The old native-handle and registered-callback methods remain for legacy/same-scheduler use. They are not sufficient evidence for a cross-scheduler pair; a pair translator rejects event records that lack the portable-reference protocol.
@@ -123,7 +125,7 @@ Implemented in `portable_scheduler_contracts.py`, `fixed_step_abm.py`, and `hybr
 
 The restricted pair translators now require D13 portable event references and D14 process-protocol declarations. Property-based and deterministic pair tests exercise the APIs. New runtime integration tests cover both directions of MASON ↔ Mesa event-only transfer and fixed-step ↔ Mesa recurring-process transfer, including model-state preservation, RNG snapshot preservation, continuous run-history records, and injected target-initialization rollback.
 
-The implementation branch has Python CI and Ruff/format checks running against successive commits. Earlier CI runs exposed defects in adapter compatibility, process-record translation, and test formatting; those defects have been corrected and reruns are in progress. Do not treat any pair as production-supported until the latest complete CI run passes and its evidence is read back. Until then, all 20 production matrix entries remain `NOT_ASSESSED`.
+The implementation branch has Python CI and Ruff/format checks running against successive commits. Earlier CI runs exposed defects in adapter compatibility, process-record translation, and formatting; those defects were corrected. The EngineHybrid portable event API and tests have now been added; its dedicated engine workflow and latest full CI/quality reruns are pending. Do not treat any pair as production-supported until the latest complete CI run passes and its evidence is read back. Until then, all 20 production matrix entries remain `NOT_ASSESSED`.
 
 Approval of D13/D14 authorises the shared contracts and associated implementation. It does not automatically approve any compatibility pair, relax pair-specific restrictions, change a scheduler default, or rank schedulers.
 
@@ -133,3 +135,16 @@ Approval of D13/D14 authorises the shared contracts and associated implementatio
 Added `build_restricted_scheduler_transfer_profiles()` in `scheduler_pair_translators.py`. It returns exactly four directed profiles, each with explicit v2 source/target schemas, profile ID, translator and evidence references. The factory does not alter the compatibility matrix or enable any pair. Runtime tests deliberately assess the relevant matrix entries only inside isolated test runtimes to exercise the transaction path.
 
 Python CI run `52032910768` passed **1,039 tests**, source/test compilation, and the existing 100% line/branch coverage gate. Python Code Quality run `52032910766` passed Ruff lint and formatting. Additional tests for all four directed target-initialization rollback paths and the production profile factory were then added; their current CI rerun is `52033369352` (Python CI) and `52033369363` (Code Quality), both in progress at this document update. The 20 production compatibility-matrix entries therefore remain NOT_ASSESSED pending those final runs and evidence review.
+
+
+### 7.2 D13 extension to EngineHybrid
+
+D13 has also been implemented in `PortableEngineHybrid` and `EngineHybridSchedulerBackend`:
+
+- EngineHybrid one-off registered callbacks can be scheduled through `schedule_portable_at`; callbacks receive `PortableEventRef`.
+- `cancel_portable` and `reschedule_portable` resolve the same run-scoped event identity in the active EngineHybrid segment.
+- The portable engine state schema is now `engine-hybrid-continuation-v2`, with explicit event-reference protocol metadata. v1 same-scheduler restore remains accepted.
+- EngineHybrid backend binds `RunContext.run_id` before event providers execute.
+- Tests cover portable reference delivery, wrong-run rejection, state restoration and rescheduling. SimPy logical-process events already use stable event IDs and waiter process IDs in portable state, so no Python scheduler event-handle object is serialized there.
+
+Python CI `52034045805` passed **1,062 tests**, compilation, and 100.00% line/branch coverage. The EngineHybrid-specific run at that commit passed its lint check and the general Code Quality run passed, but its dedicated format gate identified one remaining formatting issue in `portable_engine_hybrid.py`; that was corrected in commit `3e5763f`. Latest Python CI, Code Quality and dedicated EngineHybrid reruns are pending. This EngineHybrid API addition does not add EngineHybrid to the four restricted transfer profiles; no EngineHybrid cross-scheduler pair is claimed supported.
