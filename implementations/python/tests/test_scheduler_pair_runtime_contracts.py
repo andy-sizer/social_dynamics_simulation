@@ -366,6 +366,19 @@ def test_mason_fixed_step_event_pump_preserves_same_tick_recurring_and_history(
         model_state_factory=restore_model,
     )
     assert result.outcome == "switched"
+    runtime.advance_run(created.run_id, 5)
+
+    record = runtime._record(created.run_id)
+    recurring = next(
+        event
+        for event in record.context.simulation_state["event_scheduler"].export_state()[
+            "events"
+        ]
+        if event["event_id"] == 4
+    )
+    assert recurring["generation"] == 1
+    assert recurring["interval"] == 2
+    assert recurring["time"] == 6
     runtime.advance_run(created.run_id, 7)
 
     record = runtime._record(created.run_id)
