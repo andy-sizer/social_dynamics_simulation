@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-SPEC-001  
-**Version:** 0.7 (SCI-06 approved)  
+**Version:** 0.8 (SCI-06 and SCI-07 agreed; SCI-05 research review added)  
 **Status:** PROPOSED — no scientific mechanism or parameter in this document is approved for implementation  
 **Branch:** `v3.0.4`  
 **Date:** 27 December 2026  
@@ -518,3 +518,12 @@ The first-release inclusion of paired gifting remains part of SCI-07 and SCI-14 
 ## 26. Owner decision SCI-06 — 27 December 2026
 
 **SCI-06 — APPROVED.** The model must keep model state, events, observations and derived measures conceptually and structurally distinct. All five V3 model-history producer ledgers must be bound to the active run-history recorder before model activity begins. This confirms the existing provider-binding and run-history architecture as a scientific-model requirement. It does not approve additional scientific mechanisms, parameter values or first-release scope.
+
+
+## 26. SCI-05 owner discussion and literature review — 27 December 2026
+
+The owner clarified that social group types must be capable of both scenario initialisation and recognition as they emerge during a run. Group types should be formally defined analytical units with literature-grounded terminology and explicit properties. The owner also confirmed that individuals may belong to multiple groups simultaneously. The complete taxonomy is intentionally deferred until scientific research is completed.
+
+Added V3-SCI-GROUP-TAX-001, a literature-informed first-pass review. It recommends a multi-axis ontology rather than one flat hierarchy and distinguishes kinship relations/kindreds/descent groups, family/domestic alliances, households, residential aggregations, activity groups, cooperative groups, corporate/institutional groups and wider identity/community formations. It highlights that family and household, kinship and descent, residence and social membership, and residential versus activity groups are not interchangeable. It proposes type-specific initialisation and emergence recognition, dynamic membership, explicit lifecycle histories, and evidence-based recognition criteria.
+
+SCI-05 remains under discussion. This review does not approve a final taxonomy, any first-release group type, emergence algorithm, numerical threshold or implementation. Existing owner agreement to overlapping memberships and dual initialisation/emergence routes is recorded as design direction only.
