@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.71 (V3.0.3 engineering closure PR opened; V3.0.4 scientific work branch established)  
+**Version:** 0.73 (V3.0.4 scientific specification proposal 001 added)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1255,3 +1255,8 @@ The canonical scientific V3 model/provider remains **BLOCKED** pending an approv
 The V3.0.3 engineering exercise is treated as complete at integration commit `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. Documentation closure PR #79, “Close V3.0.3 engineering baseline and record PR #78 integration”, was opened against `v3.0.3`: https://github.com/andy-sizer/social_dynamics_simulation/pull/79. It records the engineering closure and verified PR #78 merge/CI. PR #79 remains open and must not be merged without owner approval.
 
 A separate branch `v3.0.4` was created from `v3.0.3` at exactly `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. It is the clean starting point for the scientific phase; no scientific model code or assumptions have yet been added. V3.0.4 work begins with a decision-ready scientific specification, followed by implementation only after owner approval. V2.0.4 remains frozen and excluded as a source of invented V3 semantics.
+
+
+## 45. V3.0.4 scientific specification proposal — 27 December 2026
+
+Added `docs/scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md` (V3-SCI-SPEC-001), version 0.1, on branch `v3.0.4`. It is a decision-ready proposal, not an approved scientific model. It defines candidate ontology/state domains, demography, geography/ecology/resources, social organisation, relationships/evidence, exchange, property/institutions, culture/technology, inequality measurement, B9 experimental design, parameter governance, API-01, reproducibility and implementation gates. Fourteen bounded owner decisions (SCI-01–SCI-14) are explicitly pending. No mechanism or numerical parameter is authorised for implementation by this proposal. V2.0.4 remains frozen and is not reused. The canonical scientific provider remains blocked pending owner decisions and a sourced parameter catalogue.
