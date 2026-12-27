@@ -134,6 +134,9 @@ class PortableHybridABM(HybridABM):
                     "registration_order": order,
                     "step_index": self._process_steps[process_id],
                     "state_schema_version": schema_version,
+                    "process_protocol_version": getattr(
+                        process, "process_protocol_version", None
+                    ),
                     "state": process_state,
                     "next_activation": next_activation,
                 }
@@ -226,6 +229,7 @@ class PortableHybridABM(HybridABM):
                 "registration_order",
                 "step_index",
                 "state_schema_version",
+                "process_protocol_version",
                 "state",
                 "next_activation",
             }:
@@ -246,6 +250,8 @@ class PortableHybridABM(HybridABM):
             if (
                 not isinstance(schema_version, str)
                 or raw["state_schema_version"] != schema_version
+                or raw["process_protocol_version"]
+                != getattr(process, "process_protocol_version", None)
                 or not callable(importer)
             ):
                 raise ValueError(
