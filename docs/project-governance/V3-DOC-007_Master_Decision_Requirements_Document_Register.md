@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.75 (V3.0.4 scientific specification proposal 001 revised to 0.2)  
+**Version:** 0.76 (V3.0.4 social-organisation outcome and group-composition refinement)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1276,3 +1276,10 @@ The document is indexed in `docs/README.md`. V3-DEC-REG-001 section 43 records t
 Revised `docs/scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md` to version 0.2 following the initial scoping review. The specification now centres social organisation and its emergence, persistence, transformation and breakdown, with inequality as a major but non-exclusive outcome domain. It distinguishes group identity from membership continuity and records the candidate initial mixed-group composition dimensions separately.
 
 V3-SCI-SPEC-001 remains **PROPOSED**; SCI-01–SCI-14 remain awaiting owner decision. The review and revision do not approve scientific mechanisms, parameter values, reproductive strategies, sex/gender categories, group identity rules or implementation. The canonical scientific provider remains blocked pending owner approval and a sourced parameter catalogue. V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 are indexed in `docs/README.md`.
+
+
+## 48. V3 social-organisation outcome and initial group-composition refinement — 27 December 2026
+
+V3-SCI-SPEC-001 version 0.2 now includes candidate social-organisation and stability outcomes alongside multidimensional inequality measures. It distinguishes population stability from group/social-system stability and identifies group formation, fission, merger, dissolution, membership turnover, structural continuity, network persistence, mobility and post-disturbance adaptation as separate candidate measures.
+
+V3-SCI-SCOPE-001 now gives a distinct minimal group-and-kinship foundation in the proposed scoping sequence. The initial mixed-group composition hypothesis is explicitly decomposed into prevalence of mixed groups and non-relative share within mixed groups. Both documents remain proposals; no scientific mechanisms, parameters or implementation are approved. V3-DEC-REG-001 section 45 records the status.
