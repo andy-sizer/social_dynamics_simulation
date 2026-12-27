@@ -1,5 +1,7 @@
 """End-to-end V3 producer continuity through supported scheduler transfer."""
 
+import pytest
+
 from checkpointing import StateCodecRegistry
 from scheduler_pair_translators import build_restricted_scheduler_switching
 from scheduler_registry_factory import build_v3_model_scheduler_registry
@@ -105,12 +107,21 @@ def restore_model(decoded):
     return decoded[V3ModelProviderStateCodec.component_id]
 
 
-def test_all_five_ledgers_continue_across_fixed_step_to_mesa_switch():
+@pytest.mark.parametrize(
+    ("source_scheduler", "target_scheduler"),
+    [
+        ("fixed_step", "mesa_hybrid_abm"),
+        ("mesa_hybrid_abm", "fixed_step"),
+    ],
+)
+def test_all_five_ledgers_continue_across_supported_scheduler_switch(
+    source_scheduler, target_scheduler
+):
     runtime = make_runtime()
     codec = V3ModelProviderStateCodec()
     codecs = StateCodecRegistry([codec])
     created = runtime.create_run(
-        RunConfig(scheduler_id="fixed_step", rng_seed=90210),
+        RunConfig(scheduler_id=source_scheduler, rng_seed=90210),
         initial_state=make_provider_state(),
     )
     runtime.start_run(created.run_id)
@@ -121,7 +132,7 @@ def test_all_five_ledgers_continue_across_fixed_step_to_mesa_switch():
     source_rng = source_record.context.rng.to_snapshot_json()
     result = runtime.switch_scheduler(
         created.run_id,
-        "mesa_hybrid_abm",
+        target_scheduler,
         state_codecs=codecs,
         model_state_exporter=model_components,
         model_state_factory=restore_model,
@@ -145,7 +156,7 @@ def test_all_five_ledgers_continue_across_fixed_step_to_mesa_switch():
         item.payload["scheduler_id"]
         for item in record.history.records
         if item.kind == "segment_started"
-    ] == ["fixed_step", "mesa_hybrid_abm"]
+    ] == [source_scheduler, target_scheduler]
 
     assert producers.groups.individuals == (
         "person-0",
