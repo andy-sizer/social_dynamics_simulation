@@ -1,12 +1,12 @@
 # V3 Scheduler Switch Pair Assessment Register 001
 
-**Status:** Four restricted directed pairs supported by explicit opt-in profiles; default runtime matrix remains NOT_ASSESSED  
+**Status:** Six restricted directed pairs supported by explicit opt-in profiles; default runtime matrix remains NOT_ASSESSED  
 **Date:** 27 December 2026  
 **Branch:** `v3.0.3-live-scheduler-switch-implementation`
 
 ## Purpose and decision rule
 
-This register enumerates the 20 directed, non-self scheduler pairs. It is an assessment worklist, not a ranking. The default runtime matrix remains NOT_ASSESSED for all 20 pairs. The explicit opt-in factory build_restricted_scheduler_switching() marks exactly four directed pairs SUPPORTED under narrow feature profiles; the other 16 remain NOT_ASSESSED. This is not a ranking and does not change any scheduler default.
+This register enumerates the 20 directed, non-self scheduler pairs. It is an assessment worklist, not a ranking. The default runtime matrix remains NOT_ASSESSED for all 20 pairs. The explicit opt-in factory build_restricted_scheduler_switching() marks exactly six directed pairs SUPPORTED under narrow feature profiles; the other 14 remain NOT_ASSESSED. This is not a ranking and does not change any scheduler default.
 
 A pair may be marked `SUPPORTED` only after:
 1. a versioned directed transfer profile translates the source adapter state into the target adapter state;
@@ -58,7 +58,7 @@ The schemas are deliberately scheduler-specific. Same-scheduler checkpoint impor
 
 The runtime now provides:
 - an explicit SchedulerTransferProfile registry for directed JSON-only state translators;
-- build_restricted_scheduler_transfer_profiles() and build_restricted_scheduler_switching() for four evidence-backed restricted profiles and an opt-in matrix;
+- build_restricted_scheduler_transfer_profiles() and build_restricted_scheduler_switching() for six evidence-backed restricted profiles and an opt-in matrix;
 - optional compatibility-matrix injection into SchedulerRuntime; default runtimes remain fully NOT_ASSESSED;
 - evidence matching between a profile and a `SUPPORTED` matrix entry;
 - staged target construction with detached model state and RNG;
@@ -67,7 +67,7 @@ The runtime now provides:
 - source-preserving rollback on target preparation/validation failure; and
 - run-manifest v2 plus checkpoint v2 for provenance/history continuity.
 
-Generic fake-adapter tests validate transaction mechanics, and the restricted pair integration tests now exercise actual MASON/Mesa and fixed-step/Mesa backends. The four SUPPORTED statuses apply only when an application explicitly uses the opt-in profile/matrix factory; a default SchedulerRuntime still has no supported pair. The other 16 directed pairs remain NOT_ASSESSED.
+Generic fake-adapter tests validate transaction mechanics, and the restricted pair integration tests now exercise actual MASON/Mesa and fixed-step/Mesa backends. The six SUPPORTED statuses apply only when an application explicitly uses the opt-in profile/matrix factory; a default SchedulerRuntime still has no supported pair. The other 14 directed pairs remain NOT_ASSESSED.
 
 ## Next assessment work
 
@@ -288,3 +288,16 @@ PR #73 was merged into `v3.0.3` at 2026-12-27 03:06:33 UTC. Merge commit: `308a9
 All 14 workflows triggered for the merge commit completed successfully. Python CI run `52048408875` passed 1,069 tests, source/test compilation and 100.00% line and branch coverage. Python Code Quality run `52048409082` passed. V3 Collective Action H0 CI run `52048408872` passed; the other focused V3 workflows (fixed-step, MASON, Mesa, EngineHybrid, registry event, relationship, interaction, observation and affiliation) also passed.
 
 The merged implementation supports exactly four restricted directed scheduler-transfer profiles through explicit opt-in: fixed-step→Mesa, Mesa→fixed-step, MASON→Mesa and Mesa→MASON. The other 16 directed pairs remain `NOT_ASSESSED`. The default SchedulerRuntime compatibility matrix remains entirely `NOT_ASSESSED`; no scheduler default or ranking changed. These restrictions remain in force after merge.
+
+
+## EngineHybrid ↔ MASON event-only assessment and restricted profile — 27 December 2026
+
+A bounded bidirectional candidate was identified from the actual portable state contracts. Both adapters use the same logical event ordering tuple (time, priority, insertion sequence), stable event IDs, generation counters, callback-registry bindings and D13 PortableEventRef identity. Both runtime adapters advance to an exclusive horizon. The semantic equivalence is therefore testable for event-only runs without time-advance processes.
+
+The new translators preserve event identity, run-bound portable references, callback schema/payload, event time, priority, insertion sequence, generation, and next-ID/sequence counters. The MASON→EngineHybrid translator rejects recurring events. Both directions reject callbacks that do not use PortableEventRef. EngineHybrid→MASON rejects any time-advance process; the reverse target is likewise initialized with no processes. The EngineHybrid integration boundary is inert in this restricted profile because there are no time-advance processes.
+
+Executable semantic tests cover bidirectional uninterrupted-versus-switched trace equivalence, same-time priority ordering, cancellation, rescheduling, recurring-event rejection, non-portable callback rejection, and rejection of EngineHybrid time-advance processes. Runtime tests add run identity, RNG and continuous history preservation, and target-side-effect/import-failure rollback checks.
+
+**Scope boundary:** this is not general EngineHybrid/MASON compatibility. Any time-advance process, recurring MASON event, non-portable callback, or event state outside the validated one-off portable contract rejects the transfer. No default runtime compatibility entry is enabled; application opt-in is required.
+
+At the time of this update, Python CI and Python Code Quality are running for the development branch. Their results must be recorded only after completion.
