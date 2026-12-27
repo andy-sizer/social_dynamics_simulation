@@ -9,12 +9,17 @@ from typing import Any
 
 from callback_registry import CallbackBinding, CallbackRegistry
 from engine_hybrid import EngineHybrid, EventHandle, _Event
+from portable_scheduler_contracts import (
+    PORTABLE_EVENT_REF_SCHEMA_VERSION,
+    PortableEventRef,
+)
 
 
 class PortableEngineHybrid(EngineHybrid):
     """EngineHybrid with registered events and versioned process-owned state."""
 
-    STATE_SCHEMA_VERSION = "engine-hybrid-continuation-v1"
+    STATE_SCHEMA_VERSION = "engine-hybrid-continuation-v2"
+    LEGACY_STATE_SCHEMA_VERSION = "engine-hybrid-continuation-v1"
 
     def __init__(
         self, *, integration_step: int = 1, callback_registry: CallbackRegistry
@@ -24,6 +29,72 @@ class PortableEngineHybrid(EngineHybrid):
         super().__init__(integration_step=integration_step)
         self._callback_registry = callback_registry
         self._portable_bindings: dict[int, CallbackBinding] = {}
+        self._portable_ref_event_ids: set[int] = set()
+        self._run_id: str | None = None
+
+    def bind_run_identity(self, run_id: str) -> None:
+        """Bind portable event references to the logical run identity."""
+        if not isinstance(run_id, str) or not run_id.strip():
+            raise ValueError("run_id must be a non-empty string")
+        if self._run_id is not None and self._run_id != run_id:
+            raise RuntimeError("portable engine is already bound to another run")
+        self._run_id = run_id
+
+    def _require_run_id(self) -> str:
+        if self._run_id is None:
+            raise RuntimeError("portable event API requires a bound run identity")
+        return self._run_id
+
+    def schedule_portable_at(
+        self,
+        time: int,
+        callback_id: str,
+        payload: Mapping[str, Any] | None = None,
+        *,
+        priority: int = 0,
+    ) -> PortableEventRef:
+        """Schedule a registered callback that receives a PortableEventRef."""
+        run_id = self._require_run_id()
+        binding = self._callback_registry.bind(callback_id, payload)
+        callback = self._callback_registry.resolve(binding)
+        event_ref: PortableEventRef | None = None
+
+        def invoke(_native_handle: EventHandle, event_time: int) -> None:
+            if event_ref is None:
+                raise RuntimeError("portable event reference was not initialised")
+            callback(event_ref, event_time)
+
+        handle = super().schedule_at(time, invoke, priority=priority)
+        event_ref = PortableEventRef(run_id, handle.event_id)
+        self._portable_bindings[handle.event_id] = binding
+        self._portable_ref_event_ids.add(handle.event_id)
+        return event_ref
+
+    def cancel_portable(self, event_ref: PortableEventRef) -> bool:
+        """Cancel a portable event reference in the active engine segment."""
+        self._validate_portable_ref(event_ref)
+        return self.cancel(EventHandle(event_ref.event_id, self._owner_token))
+
+    def reschedule_portable(
+        self,
+        event_ref: PortableEventRef,
+        time: int,
+        *,
+        priority: int | None = None,
+    ) -> None:
+        """Reschedule a portable reference without exposing an engine handle."""
+        self._validate_portable_ref(event_ref)
+        self.reschedule(
+            EventHandle(event_ref.event_id, self._owner_token),
+            time,
+            priority=priority,
+        )
+
+    def _validate_portable_ref(self, event_ref: PortableEventRef) -> None:
+        if not isinstance(event_ref, PortableEventRef):
+            raise TypeError("event_ref must be a PortableEventRef")
+        if event_ref.run_id != self._require_run_id():
+            raise ValueError("portable event reference belongs to another run")
 
     def schedule_at(
         self,
@@ -52,6 +123,7 @@ class PortableEngineHybrid(EngineHybrid):
         cancelled = super().cancel(handle)
         if cancelled:
             self._portable_bindings.pop(handle.event_id, None)
+            self._portable_ref_event_ids.discard(handle.event_id)
         return cancelled
 
     @staticmethod
@@ -125,6 +197,11 @@ class PortableEngineHybrid(EngineHybrid):
                     "sequence": event.sequence,
                     "generation": event.generation,
                     "callback": binding.to_record(),
+                    "event_ref_protocol_version": (
+                        PORTABLE_EVENT_REF_SCHEMA_VERSION
+                        if event_id in self._portable_ref_event_ids
+                        else None
+                    ),
                 }
             )
 
@@ -159,7 +236,10 @@ class PortableEngineHybrid(EngineHybrid):
         }
         if (
             set(state) != required
-            or state["schema_version"] != self.STATE_SCHEMA_VERSION
+            or state["schema_version"] not in {
+                self.STATE_SCHEMA_VERSION,
+                self.LEGACY_STATE_SCHEMA_VERSION,
+            }
         ):
             raise ValueError("engine scheduler state schema or fields are invalid")
 
@@ -242,14 +322,25 @@ class PortableEngineHybrid(EngineHybrid):
         max_event_id = 0
         max_sequence = -1
         for raw in raw_events:
-            if not isinstance(raw, Mapping) or set(raw) != {
-                "event_id",
-                "time",
-                "priority",
-                "sequence",
-                "generation",
-                "callback",
-            }:
+            if not isinstance(raw, Mapping) or set(raw) not in (
+                {
+                    "event_id",
+                    "time",
+                    "priority",
+                    "sequence",
+                    "generation",
+                    "callback",
+                },
+                {
+                    "event_id",
+                    "time",
+                    "priority",
+                    "sequence",
+                    "generation",
+                    "callback",
+                    "event_ref_protocol_version",
+                },
+            ):
                 raise ValueError("event record fields are invalid")
             event_id = integer(raw["event_id"], "event_id", minimum=1)
             time = integer(raw["time"], "event time")
@@ -265,6 +356,16 @@ class PortableEngineHybrid(EngineHybrid):
                 raise ValueError("event callback binding must be a mapping")
             binding = self._callback_registry.restore_binding(callback_record)
             callback = self._callback_registry.resolve(binding)
+            ref_protocol = raw.get("event_ref_protocol_version")
+            if ref_protocol is not None:
+                if ref_protocol != PORTABLE_EVENT_REF_SCHEMA_VERSION:
+                    raise ValueError("unsupported portable event reference protocol")
+                event_ref = PortableEventRef(self._require_run_id(), event_id)
+                portable_callback = callback
+
+                def callback(_handle, event_time, fn=portable_callback, ref=event_ref):
+                    fn(ref, event_time)
+
             staged_events[event_id] = _Event(
                 time, priority, sequence, generation, callback
             )
@@ -288,5 +389,15 @@ class PortableEngineHybrid(EngineHybrid):
         self._sequence = next_sequence
         self._events = staged_events
         self._portable_bindings = staged_bindings
+        self._portable_ref_event_ids = {
+            event_id
+            for event_id, event in staged_events.items()
+            if event_id in staged_bindings
+            and any(
+                raw.get("event_id") == event_id
+                and raw.get("event_ref_protocol_version") is not None
+                for raw in raw_events
+            )
+        }
         self._queue = queue_records
         heapq.heapify(self._queue)
