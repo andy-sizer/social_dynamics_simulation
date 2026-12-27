@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.44 (final D13/D14 verification recorded; 1,063 tests passed)  
+**Version:** 0.45 (D13 portable-reference ownership hardening recorded; verification pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -976,3 +976,9 @@ Python CI 52034045805 passed 1,062 tests, compilation and 100% line/branch cover
 D13 and D14 are implemented within approved scope. Portable event references cover MASON, Mesa and EngineHybrid; SimPy logical-process event/waiter state remains represented by stable data IDs. Fixed-step and Mesa share the recurring-process/context protocol. Four restricted directed pairs are supported through explicit opt-in; 16 remain NOT_ASSESSED. The default runtime matrix remains fully NOT_ASSESSED.
 
 Final verification: Python CI 52034651628 passed 1,063 tests, compilation and 100.00% line/branch coverage; Python Code Quality 52034651683 passed; EngineHybrid focused CI 52034651656 passed 40 tests, lint, formatting and compilation.
+
+## 19. D13 portable-reference ownership hardening
+
+A review found that portable event-reference validation checked the run identity but did not check that the referenced event was created through the portable API. MASON, Mesa and EngineHybrid now require membership in the active portable-reference set before cancellation or rescheduling. Regression tests cover forged references targeting native registered events.
+
+This hardening does not change the four restricted opt-in directed pairs, the 16 NOT_ASSESSED pairs, or the fully NOT_ASSESSED default runtime matrix. Verification is pending for PR #73 commit 673f6005e33f94e38b3f14910a5ee04f647a523c; Python CI, Code Quality, MASON, fixed-step and registry-event adapter checks were queued/in progress at this update.
