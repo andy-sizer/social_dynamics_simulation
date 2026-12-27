@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-GROUP-TAX-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** RESEARCH REVIEW — proposed analytical framework; taxonomy and operational rules not approved  
 **Date:** 27 December 2026  
 **Purpose:** Literature-informed review supporting SCI-05; not an implementation specification.
@@ -231,3 +231,12 @@ The matrix should compare at least family, kindred, lineage, clan, household/dom
 ## 14. Decision boundary — second tranche
 
 These findings refine the research basis for SCI-05 but do not settle the taxonomy or approve implementation. The owner-approved principles remain: initial scenario specification and in-run emergence must use the same formally defined group types; individuals may belong to multiple groups simultaneously; and the taxonomy is to be settled after research. All operational definitions, first-release inclusions, emergence thresholds and mechanisms remain subject to owner review.
+
+
+## 15. Comparative terminology matrix completed
+
+Added V3-SCI-GROUP-MATRIX-001, version 0.1. The matrix compares genealogical relations, kinship networks, kindreds, descent categories, lineages, clans, families, households, co-residential groups, camps, activity/task parties, cooperative groups, corporate/institutional groups, ritual/age-grade associations and wider identity/community formations.
+
+The matrix makes an explicit ontological distinction between relations, networks, categories/affiliations, spatial or activity aggregations, and organised/corporate groups. It records candidate membership bases, boundedness, relation to place/activity, and evidence relevant to scenario initialisation and emergence recognition. It highlights that overlapping memberships are broadly required, while particular descent systems may impose type-specific exclusivity; this must not be generalised to all affiliations. It also separates social identity from capacity for collective action.
+
+The matrix is a comparative research aid, not a final taxonomy or implementation contract. The next research stage is to test these distinctions against comparative ethnographic case studies and refine type-specific definitions.
