@@ -2,7 +2,7 @@
 
 **Status:** Six restricted directed pairs supported by explicit opt-in profiles; default runtime matrix remains NOT_ASSESSED  
 **Date:** 27 December 2026  
-**Branch:** `v3.0.3-live-scheduler-switch-implementation`
+**Branch:** `v3.0.3-engine-mason-event-only-switch`
 
 ## Purpose and decision rule
 
@@ -40,7 +40,7 @@ The schemas are deliberately scheduler-specific. Same-scheduler checkpoint impor
 | `mason_event` → `fixed_step` | NOT_ASSESSED | Convert pending time/priority/sequence/callback records into process state and tick activations; event callbacks may not have a step-process equivalent. |
 | `mason_event` → `simpy_process` | NOT_ASSESSED | Convert callback event lifecycle into logical-process resumptions and event waiters while preserving cancellation and same-time ordering. |
 | `mason_event` → `mesa_hybrid_abm` | SUPPORTED — opt-in D13 event-only profile | One-off events only; portable event references required; recurring MASON events and Mesa recurring processes are rejected. |
-| `mason_event` → `engine_hybrid` | NOT_ASSESSED | Reconcile discrete event time/priority with integration boundaries and time-advance process state. |
+| `mason_event` → `engine_hybrid` | SUPPORTED — opt-in D13 event-only profile | One-off events only; portable references, callback bindings, event IDs, insertion sequence, priority and generation transfer; EngineHybrid must have no time-advance processes. |
 | `simpy_process` → `fixed_step` | NOT_ASSESSED | Logical-process suspension, waiter ordering and resume payloads have no general fixed-step process representation. |
 | `simpy_process` → `mason_event` | NOT_ASSESSED | Translate process continuation and event waits into callback/event records without losing process identity or wake-up causality. |
 | `simpy_process` → `mesa_hybrid_abm` | NOT_ASSESSED | Map logical-process suspension/resumption into staged hybrid activations and irregular events. |
@@ -50,7 +50,7 @@ The schemas are deliberately scheduler-specific. Same-scheduler checkpoint impor
 | `mesa_hybrid_abm` → `simpy_process` | NOT_ASSESSED | Convert stage/step/next-activation state into logical-process suspension and event-wait state. |
 | `mesa_hybrid_abm` → `engine_hybrid` | NOT_ASSESSED | Both are hybrid, but step-size, integration boundary, process activation and event queue semantics need an exact mapping. |
 | `engine_hybrid` → `fixed_step` | NOT_ASSESSED | Continuous integration state and next integration boundary cannot be assumed equivalent to discrete fixed ticks. |
-| `engine_hybrid` → `mason_event` | NOT_ASSESSED | Event queue conversion alone omits time-advance process state and integration continuation. |
+| `engine_hybrid` → `mason_event` | SUPPORTED — opt-in D13 event-only profile | One-off events only; portable references and callback bindings transfer; EngineHybrid must have no time-advance processes. |
 | `engine_hybrid` → `simpy_process` | NOT_ASSESSED | Convert integration processes/boundaries into logical-process suspension and resume semantics. |
 | `engine_hybrid` → `mesa_hybrid_abm` | NOT_ASSESSED | Reconcile integration step/boundary with Mesa step size and process activation timing; no equivalence is assumed. |
 
