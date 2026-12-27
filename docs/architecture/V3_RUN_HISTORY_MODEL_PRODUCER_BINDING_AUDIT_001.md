@@ -113,3 +113,21 @@ The provider-binding contract increment is now in PR #78, “Define V3 model-his
 Branch-push validation passed: Python CI `52077464582` (1,117 tests, compilation, 100.00% line/branch coverage); Python Code Quality `52077464598`; H0 `52077685183` and `52077689866`. PR-event Python CI, Code Quality and H0 checks were queued when the handoff was recorded. PR #78 is open, unmerged and mergeable. Owner review is required before merge.
 
 The PR scope is limited to the five-producer provider contract and its runtime-initialization test. It does not close canonical production model wiring or actual switch/checkpoint continuity. No merge has been performed.
+
+
+## 10. Owner acceptance and scheduler-provider integration — 27 December 2026
+
+The owner explicitly accepted the provider-binding contract on 27 December 2026. This accepts the contract; it does not authorise merging PR #78 or changing scheduler compatibility assessments.
+
+The integration layer now includes:
+
+- `V3ModelProviderState`, which keeps application model state and the mandatory five-ledger bundle together for the life of one logical run.
+- `prepare_v3_model_provider_context()`, which validates the provider state, binds all five producers to the current run recorder, and creates the provider-facing context containing the application's model state.
+- `history_aware_v3_provider()`, which guarantees binding occurs before the scheduler-specific provider is invoked.
+- `build_v3_model_scheduler_registry()`, a model-specific five-scheduler registry factory that wraps all five provider functions. The generic scheduler registry factory remains available for non-V3/test uses.
+
+The test suite parameterises the model-specific registry over all five scheduler adapters. For each adapter it verifies that the provider sees the original application-state payload, all five ledgers bind to that run's recorder, and records from all five producers appear in the same runtime run history after advancement.
+
+This closes the missing automatic provider-initialisation binding path for the model-specific registry. It does not establish switch or checkpoint continuity: target-backend rebinding is designed into the same initialization wrapper, but an actual scheduler switch with a full V3 model state and a portable checkpoint codec for all five ledgers remain unimplemented/unproven. No canonical scientific V3 model/provider exists yet; this structural layer does not invent model mechanisms or parameters.
+
+Latest code commit at documentation update: `daa3bb4232cc27868e45b641c62f468e1c961254`. Python Code Quality run `52079041368` was in progress at the time of this record; Python CI `52079041328`, Collective Action H0 `52079041315`, and Engine-Hybrid prototype CI `52079041376` were pending/in progress. Earlier intermediate formatting failures were corrected; only final-head results are authoritative.
