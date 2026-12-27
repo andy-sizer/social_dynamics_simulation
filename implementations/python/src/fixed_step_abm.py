@@ -131,7 +131,7 @@ class FixedStepABM:
                 }
             )
         return {
-            "schema_version": "fixed-step-state-v1",
+            "schema_version": "fixed-step-state-v2",
             "tick": self._tick,
             "started": self._started,
             "failed": self._failed,
@@ -150,7 +150,8 @@ class FixedStepABM:
             "processes",
         }:
             raise ValueError("fixed-step state fields are invalid")
-        if state["schema_version"] != "fixed-step-state-v1":
+        state_schema = state["schema_version"]
+        if state_schema not in {"fixed-step-state-v1", "fixed-step-state-v2"}:
             raise ValueError("unsupported fixed-step state schema")
         tick = state["tick"]
         if type(tick) is not int or tick < 0:
@@ -172,9 +173,18 @@ class FixedStepABM:
                 "stage",
                 "registration_order",
                 "state_schema_version",
-                "process_protocol_version",
                 "state",
-            }:
+            } and not (
+                state_schema == "fixed-step-state-v2"
+                and set(raw) == {
+                    "name",
+                    "stage",
+                    "registration_order",
+                    "state_schema_version",
+                    "process_protocol_version",
+                    "state",
+                }
+            ):
                 raise ValueError("fixed-step process state record is invalid")
             if (
                 not isinstance(raw["name"], str)
@@ -186,8 +196,11 @@ class FixedStepABM:
                 or raw["registration_order"] != order
                 or raw["state_schema_version"]
                 != getattr(process, "state_schema_version", None)
-                or raw["process_protocol_version"]
-                != getattr(process, "process_protocol_version", None)
+                or (
+                    state_schema == "fixed-step-state-v2"
+                    and raw["process_protocol_version"]
+                    != getattr(process, "process_protocol_version", None)
+                )
             ):
                 raise ValueError(
                     "registered process identity/order does not match checkpoint"
