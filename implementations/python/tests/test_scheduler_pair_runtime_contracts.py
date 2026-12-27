@@ -10,7 +10,7 @@ from callback_registry import CallbackRegistry
 from checkpointing import StateCodecRegistry
 from fixed_step_scheduler_adapter import build_fixed_step_registration
 from fixed_step_mason_event_pump import (
-    build_fixed_step_mason_event_process_provider,
+    build_fixed_step_mason_event_pump_registration,
 )
 from engine_hybrid_scheduler_adapter import build_engine_hybrid_registration
 from mason_event_scheduler_adapter import build_mason_event_registration
@@ -220,10 +220,8 @@ def make_event_runtime(source_id):
         )
     )
     registry.register(
-        build_fixed_step_registration(
-            build_fixed_step_mason_event_process_provider(
-                event_provider, make_callback_registry
-            )
+        build_fixed_step_mason_event_pump_registration(
+            event_provider, make_callback_registry
         )
     )
     registry.register(
