@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-RUN-HISTORY-BINDING-AUDIT-001  
 **Date:** 27 December 2026  
-**Status:** Source audit complete; explicit five-producer binding contract implemented; live provider wiring and switch/restore integration proof remain outstanding  
+**Status:** Five-producer binding implemented; codec and continuity proofs open; canonical scientific provider blocked by V3 specification  
 **Branch:** `v3.0.3-mason-fixed-step-event-contract-assessment`  
 **Format:** Markdown (authoritative)
 
@@ -144,3 +144,23 @@ The automatic provider-binding implementation at code commit `daa3bb4232cc27868e
 The latest documentation commit `e81342e16b8ea1ece0df3398df3aa3a9cbeb295f` passed H0 run `52079117393`. PR-event Code Quality run `52079121991`, Engine-Hybrid run `52079121984`, and H0 run `52079121987` passed on the PR head. PR-event Python CI run `52079122013` was still running when this entry was written; its completion remains to be verified.
 
 PR #78 is open, unmerged, and mergeable. Owner accepted the binding contract; no merge has been performed. The implementation increment is validated for automatic binding across all five scheduler provider initializations. Actual scheduler-switch continuity and portable checkpoint/restore of the complete producer bundle remain outstanding, as does adoption by a canonical scientific V3 model provider.
+
+
+## 12. Remaining integration work and V3 model boundary — 27 December 2026
+
+A further source-tree audit was performed against PR #78 head `d988a3470a8cba93a37a3cbdfe56d1f07f8104a1`.
+
+The following findings are verified:
+
+- `implementations/python/src/v3_config.py` defines `V3ModelConfig` with an intentionally empty scientific parameter catalogue and rejects non-empty parameters with `no scientific V3 model parameters are registered yet`.
+- `implementations/python/src/social_dynamics.py` is explicitly labelled Social Dynamics Simulation Version 2.0.4. It is not a V3 model and must not be repurposed as one.
+- The source tree contains the five V3 evidence/data ledgers and the scheduler-provider binding wrapper, but no canonical V3 scientific model assembly/provider that defines the population, state transitions, model mechanisms or scientific parameter semantics.
+
+Accordingly, the four follow-on technical requirements are tracked separately:
+
+1. **Portable producer-state codec — OPEN.** A codec must round-trip the full authoritative state of each of the five ledgers, including identifiers/counters and active/closed records, without pickle or private-object introspection. The existing generic checkpoint codec registry is available, but no complete V3 producer codec has been implemented or verified.
+2. **Actual scheduler-switch continuity — OPEN.** The current tests establish initial binding and recording, not all-five ledger state and recorder continuity across an actual supported scheduler switch.
+3. **Checkpoint/restore continuity — OPEN.** The current rebinding test restores run history only; it does not reconstruct all five ledger states plus application state from a portable checkpoint and continue the same logical run.
+4. **Canonical scientific V3 provider — BLOCKED BY MODEL SPECIFICATION.** Creating a structural assembly shell around the five evidence ledgers would not constitute a scientific model. Do not invent scientific state, mechanisms or parameters. The V3 scientific specification must define the model state and provider responsibilities before this item can be completed.
+
+PR #78 remains open and unmerged. Its existing five-scheduler binding tests are still valid, but they do not satisfy the four requirements above. The latest PR-head checks on `d988a3470a8cba93a37a3cbdfe56d1f07f8104a1` passed: Python CI `52079276838`, Python Code Quality `52079276822`, V3 Engine-Level Hybrid Prototype CI `52079276806`, and V3 Collective Action H0 CI `52079276827`. No scheduler compatibility status, default or ranking is changed.
