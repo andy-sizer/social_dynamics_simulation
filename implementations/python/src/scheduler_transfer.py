@@ -222,7 +222,6 @@ def initial_switch_matrix() -> dict[tuple[str, str], str]:
     }
 
 
-
 @dataclass(frozen=True, slots=True)
 class SchedulerTransferProfile:
     """Explicit directed translation from one adapter state schema to another."""
