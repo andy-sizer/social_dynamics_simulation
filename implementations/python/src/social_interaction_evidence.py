@@ -52,7 +52,9 @@ class SocialInteractionEvidence:
     """Append-only ledger of observation windows and typed directed events."""
 
     def __init__(self, history_recorder: RunHistoryRecorder | None = None) -> None:
-        if history_recorder is not None and not isinstance(history_recorder, RunHistoryRecorder):
+        if history_recorder is not None and not isinstance(
+            history_recorder, RunHistoryRecorder
+        ):
             raise TypeError("history_recorder must be a RunHistoryRecorder or None")
         self._history_recorder = history_recorder
         self._windows: list[ObservationWindow] = []
