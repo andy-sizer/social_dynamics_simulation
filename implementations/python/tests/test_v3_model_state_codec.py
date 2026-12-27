@@ -21,6 +21,7 @@ def make_state():
         observations=ObservationEvidenceLedger(),
         affiliations=AffiliationExperiment(),
     )
+    producers.groups.add_individual("prebound")
     return V3ModelProviderState(
         {"population": [{"id": "a"}, {"id": "b"}], "tick": 3}, producers
     )
@@ -45,6 +46,7 @@ def emit_initial_records(producers):
     producers.relationships.start_episode("a", "b", "kinship", 0, "source:start")
 
     producers.groups.join_group("a", "g", 1)
+    producers.groups.join_group("prebound", "g", 1)
     producers.groups.join_party("b", "p", 1)
     producers.interactions.record_window("a", "b", 1, complete=True)
     producers.interactions.record_interaction("a", "b", 1, "care")
@@ -52,6 +54,7 @@ def emit_initial_records(producers):
     producers.affiliations.record_association("a", "b", 1, True)
 
     producers.groups.leave_group("a", "g", 2)
+    producers.groups.leave_group("prebound", "g", 2)
     producers.groups.leave_party("b", "p", 2)
     producers.relationships.end_episode(1, 2, "source:end")
     producers.observations.record(
@@ -110,7 +113,7 @@ def test_v3_provider_codec_round_trips_all_five_complete_ledgers():
 
     assert codec.encode(restored) == encoded
     assert restored.application_state == state.application_state
-    assert restored.history_producers.groups.individuals == ("a", "b")
+    assert restored.history_producers.groups.individuals == ("a", "b", "prebound")
     assert (
         restored.history_producers.groups.events
         == state.history_producers.groups.events
