@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.53 (PR 74 merged; SW-D15 proposed; run-history wiring audit recorded)  
+**Version:** 0.54 (PR 74 merged; SW-D15 proposed; run-history and benchmark audits recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1077,3 +1077,14 @@ The audit did **not** identify a production source-module invocation of `bind_hi
 This is an open engineering gap. The next step is to identify the authoritative V3 model/provider assembly boundary, then bind all five producers there and add integrated before/after switch and checkpoint/restore tests. The audit does not approve inventing a new provider API. H0Ledger remains static input; registry_event_adapters remains read-only.
 
 The decision register is updated to record this open requirement. No source code changed and no production history-completeness claim is made.
+
+
+## 26. V3 scheduler scaling benchmark design — 27 December 2026
+
+Added `docs/architecture/V3_SCHEDULER_SCALING_BENCHMARK_DESIGN_001.md` following review of the current stage-one runner, scenario adapters, protocol and initial results.
+
+The design records the current harness strengths (correctness/repeatability checks, raw samples, seeded interleaving and traceability) and limitations (fixed-size workloads, Python-traced allocation rather than process RSS, and adapter-level rather than integrated full-model measurement). It defines Stage 2 around the four common all-five-scheduler scenarios, capability-specific workload families, deterministic parameterised workload configurations, scaling/throughput metrics, isolated per-case process memory, property-based correctness checks and multi-environment provenance.
+
+Full-model performance benchmarking is explicitly dependent on identifying the model/provider assembly boundary and demonstrating all-five-producer run-history binding. The design does not select a scheduler winner, introduce ranking/default changes, or imply false semantic equivalence.
+
+The decision register records the design as complete for planning; Stage 2 implementation remains pending. All five scheduler alternatives remain supported.
