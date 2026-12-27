@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.60 (PR 76 merged; SW-D15 implementation verified; owner review handoff ready)  
+**Version:** 0.61 (PR 77 open; SW-D15 candidate implementation under owner review)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1147,3 +1147,12 @@ The complete SW-D15 candidate implementation has passed all applicable branch ch
 - V3 Collective Action H0 CI `52068485571` on documentation commit `87e1f06b60e7a726c9b49bc976e5cdb97c1d60f4`: passed. H0 run `52068480934` on the preceding decision-register commit also passed.
 
 The production factories still expose only six previously reviewed directed pairs. Both SW-D15 directions remain `NOT_ASSESSED` in production; candidate transfer is confined to the test harness. The default compatibility matrix remains entirely `NOT_ASSESSED`. The branch is ready for owner review. No merge has been performed and no Library upload was attempted.
+
+
+## 34. PR #77 owner review handoff — 27 December 2026
+
+PR #77, “Implement SW-D15 MASON–fixed-step event-pump candidate”, is open against `v3.0.3` from `v3.0.3-mason-fixed-step-event-pump`. PR head `480da976de5d12cded0795fe361444949847bc09` is based on integration head `8ec342096a49340a8cca3100dc21b46b60147e62`.
+
+All PR-head workflows passed: Python CI `52068734022` (1,111 tests, compilation, 100.00% line/branch coverage); Python Code Quality `52068734046`; V3 Collective Action H0 CI `52068734032`; and V3 MASON-Style Event Scheduler Prototype CI `52068734028` (61 contract tests, lint/format and compilation). PR #77 is mergeable and awaits owner review. No merge has been performed.
+
+The two SW-D15 directions remain `NOT_ASSESSED` in production and are candidate-only; production factories still expose only the six previously reviewed pairs. The default runtime compatibility matrix remains entirely `NOT_ASSESSED`. No Library upload was attempted.

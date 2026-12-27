@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 3.8  
+**Version:** 3.9  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1167,3 +1167,16 @@ Production transfer-profile and opt-in factories contain only the six previously
 ## 29. SW-D15 H0 verification — 27 December 2026
 
 V3 Collective Action H0 CI run `52068485571` passed on commit `87e1f06b60e7a726c9b49bc976e5cdb97c1d60f4`; H0 run `52068480934` also passed on the preceding decision-register commit. These runs include the final SW-D15 source/test implementation. Together with Python CI `52068317046` (1,111 tests, compilation, 100.00% line/branch coverage) and Python Code Quality `52068317015` (Ruff lint/format), all applicable branch checks have passed. The implementation is ready for owner review; no merge has been performed.
+
+
+## 30. PR #77 owner review handoff — 27 December 2026
+
+PR #77, “Implement SW-D15 MASON–fixed-step event-pump candidate”, was opened against `v3.0.3` at 06:25:33 UTC from branch `v3.0.3-mason-fixed-step-event-pump`. PR head: `480da976de5d12cded0795fe361444949847bc09`; base head: `8ec342096a49340a8cca3100dc21b46b60147e62`.
+
+All four PR-head workflows passed:
+- Python CI `52068734022`: 1,111 tests, compilation, 100.00% line and branch coverage.
+- Python Code Quality `52068734046`: Ruff lint and formatting.
+- V3 Collective Action H0 CI `52068734032`: passed.
+- V3 MASON-Style Event Scheduler Prototype CI `52068734028`: 61 contract tests, lint/format and compilation passed.
+
+PR #77 is open and mergeable. No merge has been performed. The two SW-D15 directions remain `NOT_ASSESSED` in production; the implementation is candidate-only pending owner review. The six previously reviewed production opt-in pairs and the entirely `NOT_ASSESSED` default matrix are unchanged.
