@@ -92,3 +92,15 @@ The source audit identified that scheduler adapters already pass a `RunContext` 
 New tests in `implementations/python/tests/test_v3_model_history.py` cover complete inventory binding, all-five producer event/observation capture in one run history, missing recorder rejection without partial binding, type/inventory validation, and rebinding to a restored history while preserving the logical run ID and append-only sequence.
 
 **Evidence boundary:** this defines and tests the provider contract, but the repository still has no canonical full V3 model provider/assembly implementation that constructs and owns all five ledgers. The new helper is not automatically invoked by existing scheduler adapters. No production model run or end-to-end scheduler-switch/checkpoint test has yet demonstrated the complete bundle through a live provider. Therefore full production wiring remains **NOT DEMONSTRATED** until an actual provider adopts this contract and end-to-end tests prove producer continuity across switch and restore. This implementation does not claim that gap is closed.
+
+
+## 8. Runtime provider integration test and CI result — 27 December 2026
+
+The contract test suite now includes a scheduler backend/provider integration test. The test passes the five-ledger bundle as the runtime's initial model state, binds it from the backend's `initialize(run_context)` method, emits through every producer during a runtime advancement, and verifies the records appear in the runtime's single logical run history.
+
+Final code/test commit: `c30e61fb92d1f413f8902aeee5a1d838ff41938b`.
+- Python CI run `52077464582`: 1,117 tests passed; source/test compilation passed; 100.00% line and branch coverage.
+- Python Code Quality run `52077464598`: Ruff lint and formatting passed.
+- V3 Collective Action H0 CI runs `52077310320` and `52077305458` passed on the adjacent documentation commits.
+
+This establishes the provider binding contract and a runtime initialization/advancement path in tests. It does **not** yet establish integration into a canonical production V3 model provider (none currently exists in the source tree), nor all-five producer continuity through an actual scheduler switch and portable checkpoint/restore. Those remain explicit open requirements. The new test does not use a real V3 scientific model and is not full-model evidence.
