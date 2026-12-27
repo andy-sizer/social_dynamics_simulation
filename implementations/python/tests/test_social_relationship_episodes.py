@@ -231,3 +231,28 @@ def test_relationship_history_failure_prevents_partial_episode_mutation():
 
     assert ledger.episodes == ()
     assert ledger.events == ()
+
+ 
+def test_history_recorder_binding_validation_and_detach():
+    with pytest.raises(TypeError, match="history_recorder"):
+        RelationshipEpisodeLedger(object())
+
+    ledger = RelationshipEpisodeLedger()
+    with pytest.raises(TypeError, match="recorder"):
+        ledger.bind_history_recorder(object())
+
+    history = RunHistory("relationship-recorder-binding")
+    history.start_segment("fixed_step", 0)
+    ledger.bind_history_recorder(RunHistoryRecorder(history))
+    episode = ledger.start_episode("a", "b", "kinship", 1, "start-source")
+    ledger.bind_history_recorder(None)
+    ledger.end_episode(episode.episode_id, 2, "end-source")
+
+    model_events = [item for item in history.records if item.kind == "model_event"]
+    assert [item.payload["event_type"] for item in model_events] == [
+        "RELATIONSHIP_STARTED"
+    ]
+    assert [item.event_type for item in ledger.events] == [
+        "RELATIONSHIP_STARTED",
+        "RELATIONSHIP_ENDED",
+    ]
