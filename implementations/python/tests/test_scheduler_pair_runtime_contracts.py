@@ -649,6 +649,7 @@ def test_mason_fixed_step_event_pump_checkpoint_restore_continues_same_run(
         initial_state={
             "value": 0,
             "trace": [],
+            "pump_contract_case": True,
             "fail_callback_registry": False,
             "fail_process_provider": False,
             "fail_callback_resolution": False,
@@ -683,13 +684,22 @@ def test_mason_fixed_step_event_pump_checkpoint_restore_continues_same_run(
         model_state_factory=restore_model,
     )
     restored_runtime.resume_run(restored.run_id)
-    restored_runtime.advance_run(restored.run_id, 6)
+    restored_runtime.advance_run(restored.run_id, 7)
 
     record = restored_runtime._record(restored.run_id)
+    assert restored.run_id == created.run_id
     assert record.scheduler_id == target_id
-    assert record.context.simulation_state["trace"] == [
-        [3, restored.run_id, 1],
-        [5, restored.run_id, 2],
+    assert [
+        (item[0], item[1], item[2])
+        for item in record.context.simulation_state["trace"]
+    ] == [
+        (3, restored.run_id, 1),
+        (3, restored.run_id, 5),
+        (3, restored.run_id, 2),
+        (3, restored.run_id, 3),
+        (4, restored.run_id, 6),
+        (4, restored.run_id, 4),
+        (6, restored.run_id, 4),
     ]
     assert record.history.run_id == created.run_id
     assert record.history.active_scheduler == target_id
