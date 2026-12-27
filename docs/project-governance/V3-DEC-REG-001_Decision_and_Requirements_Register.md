@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 3.7  
+**Version:** 3.8  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1161,4 +1161,9 @@ The corrected candidate implementation passed final source/test verification at 
 
 The tests cover both candidate directions, exact uninterrupted-versus-switched traces, same-tick enqueue and ordering, recurrence generation and interval, cancellation/rescheduling, checkpoint/restore with preserved logical run identity and full trace, mixed-process rejection, malformed/non-integer state rejection, dispatch-limit fail-stop with the over-limit event retained, and target-preparation rollback including model/RNG/history side effects.
 
-Production transfer-profile and opt-in factories contain only the six previously reviewed directed pairs. The two SW-D15 directions remain `NOT_ASSESSED` in production; candidate switching is isolated to test-only harness wiring. The default compatibility matrix remains entirely `NOT_ASSESSED`. H0 CI for this final documentation update is pending; do not open the PR until it passes. Owner review remains outstanding.
+Production transfer-profile and opt-in factories contain only the six previously reviewed directed pairs. The two SW-D15 directions remain `NOT_ASSESSED` in production; candidate switching is isolated to test-only harness wiring. The default compatibility matrix remains entirely `NOT_ASSESSED`. V3 Collective Action H0 CI run `52068485571` passed on the documentation commit `87e1f06b60e7a726c9b49bc976e5cdb97c1d60f4`, which includes the complete source/test implementation. The earlier decision-register documentation commit's H0 run `52068480934` also passed. Owner review remains outstanding.
+
+
+## 29. SW-D15 H0 verification — 27 December 2026
+
+V3 Collective Action H0 CI run `52068485571` passed on commit `87e1f06b60e7a726c9b49bc976e5cdb97c1d60f4`; H0 run `52068480934` also passed on the preceding decision-register commit. These runs include the final SW-D15 source/test implementation. Together with Python CI `52068317046` (1,111 tests, compilation, 100.00% line/branch coverage) and Python Code Quality `52068317015` (Ruff lint/format), all applicable branch checks have passed. The implementation is ready for owner review; no merge has been performed.
