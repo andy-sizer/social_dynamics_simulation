@@ -5,9 +5,12 @@ from __future__ import annotations
 import heapq
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Protocol, TypeAlias
+from typing import TypeAlias
 
-from portable_scheduler_contracts import SchedulerNeutralProcessContext
+from portable_scheduler_contracts import (
+    SchedulerNeutralProcessContext,
+    SchedulerNeutralRecurringProcess,
+)
 
 Time: TypeAlias = int
 
@@ -15,12 +18,7 @@ Time: TypeAlias = int
 HybridContext = SchedulerNeutralProcessContext
 
 
-class HybridProcess(Protocol):
-    name: str
-    stage: int
-
-    def step(self, context: HybridContext) -> None:
-        """Execute one recurring ABM process activation."""
+HybridProcess = SchedulerNeutralRecurringProcess
 
 
 @dataclass(frozen=True, slots=True)
