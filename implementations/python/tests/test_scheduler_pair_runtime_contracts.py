@@ -398,10 +398,6 @@ def test_mason_fixed_step_event_pump_preserves_same_tick_recurring_and_history(
     ("source_id", "target_id"),
     [("mason_event", "fixed_step"), ("fixed_step", "mason_event")],
 )
-@pytest.mark.parametrize(
-    ("source_id", "target_id"),
-    [("mason_event", "fixed_step"), ("fixed_step", "mason_event")],
-)
 def test_mason_fixed_step_repeated_switches_match_uninterrupted_trace(
     source_id, target_id
 ):
@@ -472,6 +468,11 @@ def test_mason_fixed_step_repeated_switches_match_uninterrupted_trace(
         if item.kind == "segment_started"
     ] == [source_id, target_id, source_id]
 
+
+@pytest.mark.parametrize(
+    ("source_id", "target_id"),
+    [("mason_event", "fixed_step"), ("fixed_step", "mason_event")],
+)
 def test_mason_fixed_step_preserves_portable_refs_for_cancel_and_reschedule(
     source_id, target_id
 ):
