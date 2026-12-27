@@ -9,12 +9,17 @@ from typing import Any
 
 from callback_registry import CallbackBinding, CallbackRegistry
 from hybrid_abm import EventHandle, HybridABM, _Event
+from portable_scheduler_contracts import (
+    PORTABLE_EVENT_REF_SCHEMA_VERSION,
+    PortableEventRef,
+)
 
 
 class PortableHybridABM(HybridABM):
     """HybridABM with explicit process state and registered event callbacks."""
 
-    STATE_SCHEMA_VERSION = "mesa-hybrid-continuation-v1"
+    STATE_SCHEMA_VERSION = "mesa-hybrid-continuation-v2"
+    LEGACY_STATE_SCHEMA_VERSION = "mesa-hybrid-continuation-v1"
 
     def __init__(
         self, *, step_size: int = 1, callback_registry: CallbackRegistry
@@ -24,6 +29,71 @@ class PortableHybridABM(HybridABM):
         super().__init__(step_size=step_size)
         self._callback_registry = callback_registry
         self._portable_bindings: dict[int, CallbackBinding] = {}
+
+        self._run_id: str | None = None
+        self._portable_ref_event_ids: set[int] = set()
+
+    def bind_run_identity(self, run_id: str) -> None:
+        """Bind portable references to the stable logical run identity."""
+        if not isinstance(run_id, str) or not run_id.strip():
+            raise ValueError("run_id must be a non-empty string")
+        if self._run_id is not None and self._run_id != run_id:
+            raise RuntimeError("portable scheduler is already bound to another run")
+        self._run_id = run_id
+
+    def _require_run_id(self) -> str:
+        if self._run_id is None:
+            raise RuntimeError("portable event API requires a bound run identity")
+        return self._run_id
+
+    def schedule_portable_at(
+        self,
+        time: int,
+        callback_id: str,
+        payload: Mapping[str, Any] | None = None,
+        *,
+        priority: int = 0,
+    ) -> PortableEventRef:
+        """Schedule a registered callback that receives a portable event ref."""
+        run_id = self._require_run_id()
+        binding = self._callback_registry.bind(callback_id, payload)
+        callback = self._callback_registry.resolve(binding)
+        event_ref: PortableEventRef | None = None
+
+        def invoke(_native_handle: EventHandle, event_time: int) -> None:
+            if event_ref is None:
+                raise RuntimeError("portable event reference was not initialised")
+            callback(event_ref, event_time)
+
+        handle = super().schedule_at(time, invoke, priority=priority)
+        event_ref = PortableEventRef(run_id, handle.event_id)
+        self._portable_bindings[handle.event_id] = binding
+        self._portable_ref_event_ids.add(handle.event_id)
+        return event_ref
+
+    def cancel_portable(self, event_ref: PortableEventRef) -> bool:
+        """Cancel a portable event reference resolved by the active segment."""
+        self._validate_portable_ref(event_ref)
+        return self.cancel(EventHandle(event_ref.event_id, self._owner_token))
+
+    def reschedule_portable(
+        self, event_ref: PortableEventRef, time: int, *, priority: int | None = None
+    ) -> None:
+        """Reschedule a portable event without exposing a native event handle."""
+        self._validate_portable_ref(event_ref)
+        self.reschedule(
+            EventHandle(event_ref.event_id, self._owner_token), time, priority=priority
+        )
+
+    def _validate_portable_ref(self, event_ref: PortableEventRef) -> None:
+        if not isinstance(event_ref, PortableEventRef):
+            raise TypeError("event_ref must be a PortableEventRef")
+        if event_ref.run_id != self._require_run_id():
+            raise ValueError("portable event reference belongs to another run")
+        if event_ref.event_id not in self._portable_ref_event_ids:
+            raise ValueError(
+                "portable event reference does not identify a portable event"
+            )
 
     def schedule_at(
         self,
@@ -52,6 +122,7 @@ class PortableHybridABM(HybridABM):
         cancelled = super().cancel(handle)
         if cancelled:
             self._portable_bindings.pop(handle.event_id, None)
+            self._portable_ref_event_ids.discard(handle.event_id)
         return cancelled
 
     @staticmethod
@@ -103,7 +174,8 @@ class PortableHybridABM(HybridABM):
                 or not callable(importer)
             ):
                 raise RuntimeError(
-                    f"process {process.name!r} lacks the portable process-state protocol"
+                    f"process {process.name!r} lacks the portable "
+                    "process-state protocol"
                 )
             process_state = self._portable_mapping(
                 exporter(), f"process {process.name!r} state"
@@ -134,6 +206,9 @@ class PortableHybridABM(HybridABM):
                     "registration_order": order,
                     "step_index": self._process_steps[process_id],
                     "state_schema_version": schema_version,
+                    "process_protocol_version": getattr(
+                        process, "process_protocol_version", None
+                    ),
                     "state": process_state,
                     "next_activation": next_activation,
                 }
@@ -154,6 +229,11 @@ class PortableHybridABM(HybridABM):
                     "sequence": event.sequence,
                     "generation": event.generation,
                     "callback": binding.to_record(),
+                    "event_ref_protocol_version": (
+                        PORTABLE_EVENT_REF_SCHEMA_VERSION
+                        if event_id in self._portable_ref_event_ids
+                        else None
+                    ),
                 }
             )
 
@@ -184,10 +264,10 @@ class PortableHybridABM(HybridABM):
             "processes",
             "events",
         }
-        if (
-            set(state) != required
-            or state["schema_version"] != self.STATE_SCHEMA_VERSION
-        ):
+        if set(state) != required or state["schema_version"] not in {
+            self.STATE_SCHEMA_VERSION,
+            self.LEGACY_STATE_SCHEMA_VERSION,
+        }:
             raise ValueError("hybrid scheduler state schema or fields are invalid")
 
         def integer(value: object, label: str, *, minimum: int = 0) -> int:
@@ -219,7 +299,7 @@ class PortableHybridABM(HybridABM):
         queue_records: list[tuple[int, int, int, str, int, int]] = []
         for order, (raw, registered) in enumerate(zip(raw_processes, self._processes)):
             stage, process_id, process = registered
-            if not isinstance(raw, Mapping) or set(raw) != {
+            expected_process_fields = {
                 "process_id",
                 "name",
                 "stage",
@@ -228,7 +308,10 @@ class PortableHybridABM(HybridABM):
                 "state_schema_version",
                 "state",
                 "next_activation",
-            }:
+            }
+            if state["schema_version"] == self.STATE_SCHEMA_VERSION:
+                expected_process_fields.add("process_protocol_version")
+            if not isinstance(raw, Mapping) or set(raw) != expected_process_fields:
                 raise ValueError("process record fields are invalid")
             raw_process_id = integer(raw["process_id"], "process_id", minimum=1)
             raw_stage = raw["stage"]
@@ -246,6 +329,11 @@ class PortableHybridABM(HybridABM):
             if (
                 not isinstance(schema_version, str)
                 or raw["state_schema_version"] != schema_version
+                or (
+                    state["schema_version"] == self.STATE_SCHEMA_VERSION
+                    and raw["process_protocol_version"]
+                    != getattr(process, "process_protocol_version", None)
+                )
                 or not callable(importer)
             ):
                 raise ValueError(
@@ -290,14 +378,28 @@ class PortableHybridABM(HybridABM):
         max_event_id = 0
         max_sequence = max(seen_sequences, default=-1)
         for raw in raw_events:
-            if not isinstance(raw, Mapping) or set(raw) != {
-                "event_id",
-                "time",
-                "priority",
-                "sequence",
-                "generation",
-                "callback",
-            }:
+            if (
+                not isinstance(raw, Mapping)
+                or set(raw)
+                != {
+                    "event_id",
+                    "time",
+                    "priority",
+                    "sequence",
+                    "generation",
+                    "callback",
+                }
+                and set(raw)
+                != {
+                    "event_id",
+                    "time",
+                    "priority",
+                    "sequence",
+                    "generation",
+                    "callback",
+                    "event_ref_protocol_version",
+                }
+            ):
                 raise ValueError("event record fields are invalid")
             event_id = integer(raw["event_id"], "event_id", minimum=1)
             time = integer(raw["time"], "event time")
@@ -315,6 +417,16 @@ class PortableHybridABM(HybridABM):
                 raise ValueError("event callback binding must be a mapping")
             binding = self._callback_registry.restore_binding(callback_record)
             callback = self._callback_registry.resolve(binding)
+            ref_protocol = raw.get("event_ref_protocol_version")
+            if ref_protocol is not None:
+                if ref_protocol != PORTABLE_EVENT_REF_SCHEMA_VERSION:
+                    raise ValueError("unsupported portable event reference protocol")
+                event_ref = PortableEventRef(self._require_run_id(), event_id)
+                portable_callback = callback
+
+                def callback(_handle, event_time, fn=portable_callback, ref=event_ref):
+                    fn(ref, event_time)
+
             staged_events[event_id] = _Event(
                 time, priority, sequence, generation, callback
             )
@@ -340,5 +452,14 @@ class PortableHybridABM(HybridABM):
         self._process_steps = process_steps
         self._events = staged_events
         self._portable_bindings = staged_bindings
+        self._portable_ref_event_ids = {
+            event_id
+            for event_id, raw in (
+                (item["event_id"], item)
+                for item in raw_events
+                if isinstance(item, Mapping)
+            )
+            if raw.get("event_ref_protocol_version") is not None
+        }
         self._queue = queue_records
         heapq.heapify(self._queue)

@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass
 from typing import Protocol
+
+from portable_scheduler_contracts import SchedulerNeutralProcessContext
 
 
 def _require_string_object_keys(value: object, path: str = "$") -> None:
@@ -25,12 +26,7 @@ def _require_string_object_keys(value: object, path: str = "$") -> None:
             _require_string_object_keys(child, f"{path}[{index}]")
 
 
-@dataclass(frozen=True, slots=True)
-class StepContext:
-    """Temporal context supplied for one model interval."""
-
-    tick: int
-    step_index: int
+StepContext = SchedulerNeutralProcessContext
 
 
 class StepProcess(Protocol):
@@ -39,6 +35,7 @@ class StepProcess(Protocol):
     name: str
     stage: int
     state_schema_version: str
+    process_protocol_version: str
 
     def step(self, context: StepContext) -> None:
         """Execute this process for the supplied model interval."""
@@ -128,11 +125,14 @@ class FixedStepABM:
                     "stage": stage,
                     "registration_order": order,
                     "state_schema_version": schema_version,
+                    "process_protocol_version": getattr(
+                        process, "process_protocol_version", None
+                    ),
                     "state": dict(payload),
                 }
             )
         return {
-            "schema_version": "fixed-step-state-v1",
+            "schema_version": "fixed-step-state-v2",
             "tick": self._tick,
             "started": self._started,
             "failed": self._failed,
@@ -151,7 +151,8 @@ class FixedStepABM:
             "processes",
         }:
             raise ValueError("fixed-step state fields are invalid")
-        if state["schema_version"] != "fixed-step-state-v1":
+        state_schema = state["schema_version"]
+        if state_schema not in {"fixed-step-state-v1", "fixed-step-state-v2"}:
             raise ValueError("unsupported fixed-step state schema")
         tick = state["tick"]
         if type(tick) is not int or tick < 0:
@@ -168,13 +169,16 @@ class FixedStepABM:
             raise ValueError("registered process set does not match checkpoint")
         imports = []
         for raw, (stage, order, process) in zip(raw_processes, ordered, strict=True):
-            if not isinstance(raw, Mapping) or set(raw) != {
+            expected_fields = {
                 "name",
                 "stage",
                 "registration_order",
                 "state_schema_version",
                 "state",
-            }:
+            }
+            if state_schema == "fixed-step-state-v2":
+                expected_fields.add("process_protocol_version")
+            if not isinstance(raw, Mapping) or set(raw) != expected_fields:
                 raise ValueError("fixed-step process state record is invalid")
             if (
                 not isinstance(raw["name"], str)
@@ -186,6 +190,11 @@ class FixedStepABM:
                 or raw["registration_order"] != order
                 or raw["state_schema_version"]
                 != getattr(process, "state_schema_version", None)
+                or (
+                    state_schema == "fixed-step-state-v2"
+                    and raw["process_protocol_version"]
+                    != getattr(process, "process_protocol_version", None)
+                )
             ):
                 raise ValueError(
                     "registered process identity/order does not match checkpoint"

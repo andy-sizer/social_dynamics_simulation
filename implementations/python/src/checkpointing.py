@@ -4,6 +4,8 @@ This module deliberately stores explicit JSON-compatible state. It does not
 serialize Python objects, scheduler generators, or executable code.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import hashlib
@@ -15,8 +17,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from run_history import RunHistory, RunHistoryError
 
-CHECKPOINT_SCHEMA_VERSION = "sds-checkpoint-v1"
+
+CHECKPOINT_SCHEMA_VERSION = "sds-checkpoint-v2"
+LEGACY_CHECKPOINT_SCHEMA_VERSION = "sds-checkpoint-v1"
 
 
 class CheckpointError(ValueError):
@@ -82,11 +87,37 @@ class CheckpointEnvelope:
     scheduler_state: Mapping[str, object]
     rng_snapshot: str
     run_manifest: str
+    run_history_json: str | None = None
     schema_version: str = CHECKPOINT_SCHEMA_VERSION
 
     def __post_init__(self) -> None:
-        if self.schema_version != CHECKPOINT_SCHEMA_VERSION:
+        if self.schema_version not in {
+            CHECKPOINT_SCHEMA_VERSION,
+            LEGACY_CHECKPOINT_SCHEMA_VERSION,
+        }:
             raise CheckpointError("unsupported checkpoint schema version")
+        if self.schema_version == LEGACY_CHECKPOINT_SCHEMA_VERSION and (
+            self.run_history_json is not None
+        ):
+            raise CheckpointError("legacy checkpoint schema cannot contain run history")
+        if self.run_history_json is not None:
+            if not isinstance(self.run_history_json, str) or not self.run_history_json:
+                raise CheckpointError("run_history_json must be non-empty JSON text")
+            try:
+                history = RunHistory.from_json(self.run_history_json)
+                if history.to_json() != self.run_history_json:
+                    raise ValueError("history JSON must be canonical")
+                last_tick = history.records[-1].tick if history.records else 0
+                if history.run_id != self.run_id:
+                    raise ValueError("history run ID does not match checkpoint")
+                if history.active_scheduler != self.scheduler_id:
+                    raise ValueError(
+                        "history active scheduler does not match checkpoint"
+                    )
+                if last_tick > self.tick:
+                    raise ValueError("history tick is later than checkpoint tick")
+            except (RunHistoryError, TypeError, ValueError) as exc:
+                raise CheckpointError(f"invalid checkpoint run history: {exc}") from exc
         for name in ("run_id", "scheduler_id", "config_fingerprint"):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
@@ -116,6 +147,11 @@ class CheckpointEnvelope:
             "scheduler_state": dict(self.scheduler_state),
             "rng_snapshot": self.rng_snapshot,
             "run_manifest": self.run_manifest,
+            **(
+                {"run_history_json": self.run_history_json}
+                if self.schema_version == CHECKPOINT_SCHEMA_VERSION
+                else {}
+            ),
         }
 
     def to_json(self) -> str:
@@ -148,6 +184,11 @@ class CheckpointEnvelope:
                 "rng_snapshot",
                 "run_manifest",
             }
+            schema = body.get("schema_version")
+            if schema == CHECKPOINT_SCHEMA_VERSION:
+                required.add("run_history_json")
+            elif schema != LEGACY_CHECKPOINT_SCHEMA_VERSION:
+                raise CheckpointError("unsupported checkpoint schema version")
             if set(body) != required:
                 raise CheckpointError("checkpoint body fields are invalid")
             return cls(**body)

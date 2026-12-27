@@ -37,6 +37,7 @@ class EngineHybridSchedulerBackend:
         init=False, default=None, repr=False
     )
     _closed: bool = field(init=False, default=False, repr=False)
+    _run_id: str | None = field(init=False, default=None, repr=False)
 
     def __post_init__(self) -> None:
         if not callable(self.process_provider):
@@ -52,6 +53,9 @@ class EngineHybridSchedulerBackend:
             raise RuntimeError("backend is closed")
         if self._engine is not None:
             raise RuntimeError("backend is already initialized")
+        run_id = getattr(run_context, "run_id", None)
+        if run_id is not None:
+            self._run_id = run_id
         registry = None
         if self.callback_registry_factory is None:
             engine: EngineHybrid = EngineHybrid(integration_step=self.integration_step)
@@ -64,6 +68,8 @@ class EngineHybridSchedulerBackend:
             engine = PortableEngineHybrid(
                 integration_step=self.integration_step, callback_registry=registry
             )
+        if isinstance(engine, PortableEngineHybrid) and self._run_id is not None:
+            engine.bind_run_identity(self._run_id)
         self.process_provider(run_context, engine)
         if isinstance(engine, PortableEngineHybrid):
             engine.export_state()

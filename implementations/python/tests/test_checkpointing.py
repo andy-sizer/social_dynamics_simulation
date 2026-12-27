@@ -34,6 +34,23 @@ def test_checkpoint_round_trip_is_canonical():
     assert restored.to_json() == encoded
 
 
+def test_legacy_v1_checkpoint_remains_readable_without_run_history():
+    legacy = CheckpointEnvelope(
+        run_id="run-legacy",
+        scheduler_id="fixed_step",
+        tick=3,
+        config_fingerprint="b" * 64,
+        model_state={},
+        scheduler_state={},
+        rng_snapshot="rng",
+        run_manifest="manifest",
+        schema_version="sds-checkpoint-v1",
+    )
+    restored = CheckpointEnvelope.from_json(legacy.to_json())
+    assert restored == legacy
+    assert restored.run_history_json is None
+
+
 def test_checkpoint_rejects_tampered_body():
     raw = json.loads(sample_checkpoint().to_json())
     raw["checkpoint"]["tick"] = 99

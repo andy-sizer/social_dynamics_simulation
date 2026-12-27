@@ -4,6 +4,8 @@ Public methods return immutable detached snapshots and results. Mutable model
 state and scheduler adapters remain private to the runtime.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import hashlib
@@ -16,7 +18,18 @@ from typing import Protocol, runtime_checkable
 from uuid import uuid4
 
 from checkpointing import CheckpointEnvelope, StateCodecRegistry
+from run_history import RunHistory, RunHistoryError, RunHistoryRecorder
+from run_history_store import AtomicRunHistoryStore
 from run_rng import RNGDescriptor, RunRandomStreams
+from scheduler_transfer import (
+    SchedulerTransferEnvelope,
+    SchedulerTransferProfileRegistry,
+    SchedulerTransferError,
+)
+from scheduler_switch_compatibility import (
+    CompatibilityMatrixError,
+    SwitchCompatibilityMatrix,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,6 +101,34 @@ class RunContext:
 
     simulation_state: object
     rng: RunRandomStreams
+    history_recorder: RunHistoryRecorder | None = None
+    run_id: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.run_id is not None and (
+            not isinstance(self.run_id, str) or not self.run_id.strip()
+        ):
+            raise ValueError("run_id must be a non-empty string or None")
+
+    def bind_history_to(self, *producers: object) -> None:
+        """Bind model event/observation producers to this run's append-only history.
+
+        Producers must expose bind_history_recorder(recorder). Validate every
+        producer before binding any of them, so a malformed provider cannot
+        leave only part of the model connected to run history.
+        """
+        if self.history_recorder is None:
+            raise RuntimeError("this run context has no history recorder")
+        binders = []
+        for producer in producers:
+            binder = getattr(producer, "bind_history_recorder", None)
+            if not callable(binder):
+                raise TypeError(
+                    "every history producer must provide bind_history_recorder()"
+                )
+            binders.append(binder)
+        for binder in binders:
+            binder(self.history_recorder)
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,6 +137,7 @@ class RunManifest:
 
     schema_version: str
     run_id: str
+    initial_scheduler_id: str
     scheduler_id: str
     config_version: str
     config_fingerprint: str | None
@@ -107,6 +149,7 @@ class RunManifest:
         payload = {
             "schema_version": self.schema_version,
             "run_id": self.run_id,
+            "initial_scheduler_id": self.initial_scheduler_id,
             "scheduler_id": self.scheduler_id,
             "config_version": self.config_version,
             "config_fingerprint": self.config_fingerprint,
@@ -133,6 +176,9 @@ class RuntimeErrorCode:
     ADVANCEMENT_FAILED = "ADVANCEMENT_FAILED"
     CLEANUP_FAILED = "CLEANUP_FAILED"
     ADAPTER_CONTRACT = "ADAPTER_CONTRACT"
+    SWITCH_NOT_ASSESSED = "SWITCH_NOT_ASSESSED"
+    SWITCH_UNSUPPORTED = "SWITCH_UNSUPPORTED"
+    SWITCH_PREPARE_FAILED = "SWITCH_PREPARE_FAILED"
 
 
 class RuntimeLifecycleError(RuntimeError):
@@ -195,6 +241,22 @@ class RunSnapshot:
 
 
 @dataclass(frozen=True, slots=True)
+class SchedulerSwitchResult:
+    """Detached, versioned outcome of a scheduler-switch request."""
+
+    schema_version: str
+    run_id: str
+    operation_revision: int
+    source_scheduler_id: str
+    requested_target_scheduler_id: str
+    outcome: str
+    resulting_scheduler_id: str
+    model_tick: int
+    reason_code: str | None = None
+    diagnostic: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class AdvanceResult:
     """Immutable record of one explicit exclusive-horizon advancement."""
 
@@ -216,6 +278,7 @@ class _RunRecord:
     backend: SchedulerBackend | None
     context: RunContext
     manifest: RunManifest
+    history: RunHistory | None = None
     state: str = "created"
     revision: int = 0
     failure_summary: str | None = None
@@ -312,12 +375,39 @@ class SchedulerRuntime:
     CONFIG_VERSION = "runtime-config-v2"
     SNAPSHOT_VERSION = "run-snapshot-v2"
     ADVANCE_VERSION = "advance-result-v1"
+    SWITCH_RESULT_VERSION = "scheduler-switch-result-v1"
     TERMINAL = frozenset({"stopped", "completed", "failed"})
 
-    def __init__(self, registry: SchedulerRegistry) -> None:
+    def __init__(
+        self,
+        registry: SchedulerRegistry,
+        *,
+        history_store: AtomicRunHistoryStore | None = None,
+        transfer_profiles: SchedulerTransferProfileRegistry | None = None,
+        compatibility_matrix: SwitchCompatibilityMatrix | None = None,
+    ) -> None:
         if not isinstance(registry, SchedulerRegistry):
             raise TypeError("registry must be a SchedulerRegistry")
+        if history_store is not None and not isinstance(
+            history_store, AtomicRunHistoryStore
+        ):
+            raise TypeError("history_store must be an AtomicRunHistoryStore or None")
         self.registry = registry
+        self.history_store = history_store
+        if compatibility_matrix is not None and not isinstance(
+            compatibility_matrix, SwitchCompatibilityMatrix
+        ):
+            raise TypeError(
+                "compatibility_matrix must be a SwitchCompatibilityMatrix or None"
+            )
+        self.compatibility_matrix = compatibility_matrix or SwitchCompatibilityMatrix()
+        if transfer_profiles is not None and not isinstance(
+            transfer_profiles, SchedulerTransferProfileRegistry
+        ):
+            raise TypeError(
+                "transfer_profiles must be a SchedulerTransferProfileRegistry or None"
+            )
+        self.transfer_profiles = transfer_profiles or SchedulerTransferProfileRegistry()
         self._runs: dict[str, _RunRecord] = {}
         self._lock = RLock()
 
@@ -341,6 +431,19 @@ class SchedulerRuntime:
         except (TypeError, ValueError):
             return None
         return hashlib.sha256(encoded).hexdigest()
+
+    def _persist_history_for(self, record: _RunRecord, history: RunHistory) -> None:
+        if self.history_store is not None:
+            self.history_store.save(history)
+
+    def _persist_history(self, record: _RunRecord) -> None:
+        if self.history_store is not None and record.history is not None:
+            self.history_store.save(record.history)
+
+    def _close_history_segment(self, record: _RunRecord, reason: str) -> None:
+        if record.history is not None and record.history.active_scheduler is not None:
+            record.history.end_segment(record.scheduler_id, record.tick, reason)
+            self._persist_history(record)
 
     def _publish(self, record: _RunRecord) -> RunSnapshot:
         tick = record.tick
@@ -392,16 +495,23 @@ class SchedulerRuntime:
         run_id = str(uuid4())
         fingerprint = self._fingerprint(resolved)
         manifest = RunManifest(
-            "sds-run-manifest-v1",
+            "sds-run-manifest-v2",
             run_id,
+            scheduler_id,
             scheduler_id,
             self.CONFIG_VERSION,
             fingerprint,
             resolved.source_config_fingerprint,
             rng.descriptor,
         )
-        context = RunContext(initial_state, rng)
-        record = _RunRecord(run_id, resolved, scheduler_id, backend, context, manifest)
+        history = RunHistory(run_id)
+        history.start_segment(scheduler_id, 0)
+        context = RunContext(
+            initial_state, rng, RunHistoryRecorder(history), run_id=run_id
+        )
+        record = _RunRecord(
+            run_id, resolved, scheduler_id, backend, context, manifest, history=history
+        )
         with self._lock:
             self._runs[record.run_id] = record
         try:
@@ -409,6 +519,7 @@ class SchedulerRuntime:
         except Exception as exc:
             record.state = "failed"
             record.failure_summary = f"initialization: {type(exc).__name__}: {exc}"
+            self._close_history_segment(record, "initialization_failed")
             try:
                 backend.close()
             except Exception as cleanup_exc:
@@ -416,6 +527,7 @@ class SchedulerRuntime:
                     f"; cleanup: {type(cleanup_exc).__name__}: {cleanup_exc}"
                 )
             return self._publish(record)
+        self._persist_history(record)
         return self._publish(record)
 
     def checkpoint_run(
@@ -477,6 +589,9 @@ class SchedulerRuntime:
                     scheduler_state=dict(scheduler_state),
                     rng_snapshot=rng_snapshot,
                     run_manifest=record.manifest.to_json(),
+                    run_history_json=(
+                        record.history.to_json() if record.history is not None else None
+                    ),
                 )
             except RuntimeLifecycleError:
                 raise
@@ -495,6 +610,7 @@ class SchedulerRuntime:
         config: RunConfig,
         state_codecs: StateCodecRegistry,
         model_state_factory: Callable[[Mapping[str, object]], object],
+        run_history: RunHistory | None = None,
     ) -> RunSnapshot:
         """Restore a checkpoint into a fresh runtime as a paused run.
 
@@ -510,7 +626,40 @@ class SchedulerRuntime:
             raise TypeError("state_codecs must be a StateCodecRegistry")
         if not callable(model_state_factory):
             raise TypeError("model_state_factory must be callable")
+        if run_history is not None and not isinstance(run_history, RunHistory):
+            raise TypeError("run_history must be a RunHistory or None")
         scheduler_id = checkpoint.scheduler_id
+        restored_history = None
+        try:
+            if checkpoint.run_history_json is not None:
+                restored_history = RunHistory.from_json(checkpoint.run_history_json)
+            if run_history is not None:
+                supplied_history = RunHistory.from_json(run_history.to_json())
+                if (
+                    restored_history is not None
+                    and supplied_history.to_json() != restored_history.to_json()
+                ):
+                    raise ValueError(
+                        "supplied history sidecar differs from checkpoint history"
+                    )
+                restored_history = supplied_history
+            if restored_history is not None:
+                last_history_tick = (
+                    restored_history.records[-1].tick if restored_history.records else 0
+                )
+                if (
+                    restored_history.run_id != checkpoint.run_id
+                    or restored_history.active_scheduler != scheduler_id
+                    or last_history_tick > checkpoint.tick
+                ):
+                    raise ValueError(
+                        "run history identity, active scheduler or tick does not match checkpoint"
+                    )
+        except Exception as exc:
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.ADAPTER_CONTRACT,
+                f"checkpoint run-history validation failed: {exc}",
+            ) from exc
         if config.scheduler_id not in {None, scheduler_id}:
             raise RuntimeLifecycleError(
                 RuntimeErrorCode.ADAPTER_CONTRACT,
@@ -566,7 +715,7 @@ class SchedulerRuntime:
             )
             if canonical_manifest != checkpoint.run_manifest:
                 raise ValueError("run manifest is not canonical JSON")
-            required_manifest = {
+            required_manifest_v1 = {
                 "schema_version",
                 "run_id",
                 "scheduler_id",
@@ -575,11 +724,27 @@ class SchedulerRuntime:
                 "source_config_fingerprint",
                 "rng",
             }
-            if (
-                not isinstance(manifest_raw, dict)
-                or set(manifest_raw) != required_manifest
-            ):
+            required_manifest_v2 = required_manifest_v1 | {"initial_scheduler_id"}
+            if not isinstance(manifest_raw, dict):
                 raise ValueError("run manifest fields are invalid")
+            manifest_schema = manifest_raw.get("schema_version")
+            if (
+                manifest_schema == "sds-run-manifest-v1"
+                and set(manifest_raw) == required_manifest_v1
+            ):
+                initial_scheduler_id = manifest_raw["scheduler_id"]
+            elif (
+                manifest_schema == "sds-run-manifest-v2"
+                and set(manifest_raw) == required_manifest_v2
+            ):
+                initial_scheduler_id = manifest_raw["initial_scheduler_id"]
+                if (
+                    not isinstance(initial_scheduler_id, str)
+                    or not initial_scheduler_id.strip()
+                ):
+                    raise ValueError("initial scheduler identity is invalid")
+            else:
+                raise ValueError("run manifest fields/schema are invalid")
             rng_raw = manifest_raw["rng"]
             if not isinstance(rng_raw, dict) or set(rng_raw) != {
                 "algorithm_id",
@@ -614,6 +779,26 @@ class SchedulerRuntime:
                 != resolved_config.source_config_fingerprint
             ):
                 raise ValueError("run manifest does not match checkpoint/configuration")
+            if restored_history is not None:
+                first_segment = next(
+                    (
+                        item
+                        for item in restored_history.records
+                        if item.kind == "segment_started"
+                    ),
+                    None,
+                )
+                if (
+                    first_segment is None
+                    or first_segment.payload["scheduler_id"] != initial_scheduler_id
+                ):
+                    raise ValueError(
+                        "run history initial scheduler does not match run manifest"
+                    )
+            elif initial_scheduler_id != scheduler_id:
+                raise ValueError(
+                    "checkpoint without history cannot validate a changed scheduler"
+                )
             decoded = state_codecs.decode_components(checkpoint.model_state)
             model_state = model_state_factory(decoded)
             if model_state is None:
@@ -636,7 +821,14 @@ class SchedulerRuntime:
                 raise TypeError(
                     "scheduler advertises state import but has no import_state()"
                 )
-            context = RunContext(model_state, rng)
+            context = RunContext(
+                model_state,
+                rng,
+                RunHistoryRecorder(restored_history)
+                if restored_history is not None
+                else None,
+                run_id=checkpoint.run_id,
+            )
             importer_backend.initialize(context)
             importer(checkpoint.scheduler_state)
             if (
@@ -645,8 +837,9 @@ class SchedulerRuntime:
             ):
                 raise ValueError("restored scheduler tick/state validation failed")
             manifest = RunManifest(
-                manifest_raw["schema_version"],
+                "sds-run-manifest-v2",
                 checkpoint.run_id,
+                initial_scheduler_id,
                 scheduler_id,
                 manifest_raw["config_version"],
                 fingerprint,
@@ -662,7 +855,9 @@ class SchedulerRuntime:
                 manifest,
                 state="paused",
                 tick=checkpoint.tick,
+                history=restored_history,
             )
+            self._persist_history(record)
             with self._lock:
                 if checkpoint.run_id in self._runs:
                     raise ValueError("a run with this checkpoint run_id already exists")
@@ -774,9 +969,11 @@ class SchedulerRuntime:
                 if status not in {"active", "quiescent", "completed"}:
                     raise TypeError(f"invalid adapter completion_status: {status!r}")
                 record.tick = record.backend.current_time
+                self._persist_history(record)
                 if status == "completed":
                     record.state = "completed"
                     record.backend.close()
+                    self._close_history_segment(record, "completed")
                     outcome = "completed"
                 else:
                     outcome = "quiescent" if status == "quiescent" else "advanced"
@@ -795,6 +992,7 @@ class SchedulerRuntime:
             except Exception as exc:
                 record.state = "failed"
                 record.failure_summary = f"advancement: {type(exc).__name__}: {exc}"
+                self._close_history_segment(record, "advancement_failed")
                 try:
                     record.backend.close()
                 except Exception as cleanup_exc:
@@ -806,6 +1004,381 @@ class SchedulerRuntime:
                     RuntimeErrorCode.ADVANCEMENT_FAILED, record.failure_summary
                 ) from exc
         finally:
+            record.mutation_lock.release()
+
+    def switch_scheduler(
+        self,
+        run_id: str,
+        target_scheduler_id: str,
+        *,
+        state_codecs: StateCodecRegistry | None = None,
+        model_state_exporter: Callable[[object], Mapping[str, object]] | None = None,
+        model_state_factory: Callable[[Mapping[str, object]], object] | None = None,
+    ) -> SchedulerSwitchResult:
+        """Switch at a completed safe point using staged target state and rollback.
+
+        Cross-scheduler switching is enabled only for directed pairs with an
+        evidence-backed compatibility entry and matching transfer profile.
+        Model state is reconstructed into a detached target object; the source
+        model and RNG remain untouched until the target passes validation.
+        """
+        if not isinstance(target_scheduler_id, str) or not target_scheduler_id.strip():
+            raise RuntimeLifecycleError(
+                RuntimeErrorCode.INVALID_TARGET,
+                "target_scheduler_id must be a non-empty string",
+            )
+        record = self._record(run_id)
+        self._begin_mutation(record)
+        target_backend: SchedulerBackend | None = None
+        target_preparation_started = False
+        source_id = record.scheduler_id
+        diagnostic = ""
+        reason_code: str | None = None
+        outcome = "not_assessed"
+        try:
+            self._require_state(record, {"created", "running", "paused"}, "switch")
+            if record.history is None:
+                outcome = "rejected"
+                reason_code = RuntimeErrorCode.ADAPTER_CONTRACT
+                diagnostic = (
+                    "run history is unavailable; switching is blocked to preserve "
+                    "the complete logical-run history requirement"
+                )
+            elif target_scheduler_id == source_id:
+                outcome = "already_selected"
+                diagnostic = (
+                    "requested scheduler is already selected; no transfer performed"
+                )
+            else:
+                try:
+                    target_registration = self.registry.registration(
+                        target_scheduler_id
+                    )
+                    entry = self.compatibility_matrix.get(
+                        source_id, target_scheduler_id
+                    )
+                except (KeyError, CompatibilityMatrixError) as exc:
+                    outcome = "rejected"
+                    reason_code = RuntimeErrorCode.INVALID_TARGET
+                    diagnostic = str(exc)
+                else:
+                    if entry.status == "UNSUPPORTED":
+                        outcome = "unsupported"
+                        reason_code = RuntimeErrorCode.SWITCH_UNSUPPORTED
+                        diagnostic = entry.reason or "scheduler pair is unsupported"
+                    elif entry.status == "NOT_ASSESSED":
+                        outcome = "not_assessed"
+                        reason_code = RuntimeErrorCode.SWITCH_NOT_ASSESSED
+                        diagnostic = "directed scheduler pair has not been assessed"
+                    else:
+                        try:
+                            profile = self.transfer_profiles.resolve(
+                                source_id, target_scheduler_id
+                            )
+                            if profile.profile_id != entry.feature_profile or not set(
+                                profile.evidence_refs
+                            ).issubset(set(entry.evidence_refs)):
+                                raise SchedulerTransferError(
+                                    "transfer profile identity/evidence does not match "
+                                    "the compatibility assessment"
+                                )
+                            source_registration = self.registry.registration(source_id)
+                            if not source_registration.supports_state_export:
+                                raise SchedulerTransferError(
+                                    "source scheduler does not advertise state export"
+                                )
+                            if not target_registration.supports_state_import:
+                                raise SchedulerTransferError(
+                                    "target scheduler does not advertise state import"
+                                )
+                            if not isinstance(state_codecs, StateCodecRegistry):
+                                raise SchedulerTransferError(
+                                    "switch requires an explicit StateCodecRegistry"
+                                )
+                            if not callable(model_state_exporter) or not callable(
+                                model_state_factory
+                            ):
+                                raise SchedulerTransferError(
+                                    "switch requires model_state_exporter and "
+                                    "model_state_factory callbacks"
+                                )
+                            source_backend = record.backend
+                            if source_backend is None:
+                                raise SchedulerTransferError(
+                                    "source run has no live scheduler backend"
+                                )
+                            if source_backend.failed:
+                                raise SchedulerTransferError(
+                                    "source scheduler is failed and cannot be transferred"
+                                )
+                            if source_backend.current_time != record.tick:
+                                raise SchedulerTransferError(
+                                    "source scheduler is not at the runtime's recorded safe-point tick"
+                                )
+                            source_exporter = getattr(
+                                source_backend, "export_state", None
+                            )
+                            if not callable(source_exporter):
+                                raise SchedulerTransferError(
+                                    "source backend does not implement export_state()"
+                                )
+                            target_config = RunConfig(
+                                scheduler_id=target_scheduler_id,
+                                options=record.config.options,
+                                rng_seed=record.config.rng_seed,
+                                rng_seed_source=record.config.rng_seed_source,
+                                source_config_fingerprint=(
+                                    record.config.source_config_fingerprint
+                                ),
+                            )
+                            target_fingerprint = self._fingerprint(target_config)
+                            if target_fingerprint is None:
+                                raise SchedulerTransferError(
+                                    "target run configuration is not fingerprintable"
+                                )
+                            source_components = model_state_exporter(
+                                record.context.simulation_state
+                            )
+                            if not isinstance(source_components, Mapping):
+                                raise SchedulerTransferError(
+                                    "model_state_exporter must return a mapping"
+                                )
+                            encoded_model = state_codecs.encode_components(
+                                source_components
+                            )
+                            decoded_model = state_codecs.decode_components(
+                                encoded_model
+                            )
+                            target_preparation_started = True
+                            target_model = model_state_factory(decoded_model)
+                            if (
+                                target_model is None
+                                or target_model is record.context.simulation_state
+                            ):
+                                raise SchedulerTransferError(
+                                    "model_state_factory must return a detached model state"
+                                )
+                            source_rng_json = record.context.rng.to_snapshot_json()
+                            target_rng = RunRandomStreams.from_snapshot_json(
+                                source_rng_json
+                            )
+                            source_scheduler_state = source_exporter()
+                            if not isinstance(source_scheduler_state, Mapping):
+                                raise SchedulerTransferError(
+                                    "source export_state() must return a mapping"
+                                )
+                            target_scheduler_state = profile.translate(
+                                source_scheduler_state
+                            )
+                            staged_history = RunHistory.from_json(
+                                record.history.to_json()
+                            )
+                            staged_history.record_switch_attempt(
+                                record.tick,
+                                source_id,
+                                target_scheduler_id,
+                                "switched",
+                                None,
+                            )
+                            staged_history.end_segment(
+                                source_id, record.tick, "scheduler_switch"
+                            )
+                            staged_history.start_segment(
+                                target_scheduler_id, record.tick
+                            )
+                            staged_history_json = staged_history.to_json()
+                            target_manifest = RunManifest(
+                                "sds-run-manifest-v2",
+                                record.run_id,
+                                record.manifest.initial_scheduler_id,
+                                target_scheduler_id,
+                                self.CONFIG_VERSION,
+                                target_fingerprint,
+                                target_config.source_config_fingerprint,
+                                target_rng.descriptor,
+                            )
+                            envelope = SchedulerTransferEnvelope(
+                                run_id=record.run_id,
+                                source_scheduler_id=source_id,
+                                target_scheduler_id=target_scheduler_id,
+                                operation_revision=record.revision,
+                                model_tick=record.tick,
+                                capability_profile=profile.profile_id,
+                                source_adapter_schema=profile.source_schema,
+                                target_adapter_schema=profile.target_schema,
+                                model_state=encoded_model,
+                                scheduler_state=target_scheduler_state,
+                                rng_snapshot=source_rng_json,
+                                run_manifest=target_manifest.to_json(),
+                                run_history_json=staged_history.to_json(),
+                                config_fingerprint=target_fingerprint,
+                            )
+                            envelope = SchedulerTransferEnvelope.from_json(
+                                envelope.to_json()
+                            )
+                            actual_target_id, target_backend = (
+                                self.registry.create_backend(target_config)
+                            )
+                            if actual_target_id != target_scheduler_id:
+                                raise SchedulerTransferError(
+                                    "scheduler registry resolved a different target"
+                                )
+                            target_importer = getattr(
+                                target_backend, "import_state", None
+                            )
+                            if not callable(target_importer):
+                                raise SchedulerTransferError(
+                                    "target backend does not implement import_state()"
+                                )
+                            target_context = RunContext(
+                                target_model,
+                                target_rng,
+                                RunHistoryRecorder(staged_history),
+                                run_id=record.run_id,
+                            )
+                            target_backend.initialize(target_context)
+                            target_importer(envelope.scheduler_state)
+                            if staged_history.to_json() != staged_history_json:
+                                raise SchedulerTransferError(
+                                    "target initialization/import mutated run history"
+                                )
+                            if (
+                                target_backend.failed
+                                or target_backend.current_time != record.tick
+                                or target_backend.completion_status
+                                not in {"active", "quiescent", "completed"}
+                            ):
+                                raise SchedulerTransferError(
+                                    "target scheduler failed safe-point/tick validation"
+                                )
+                            target_components = model_state_exporter(target_model)
+                            if not isinstance(target_components, Mapping):
+                                raise SchedulerTransferError(
+                                    "target model exporter did not return a mapping"
+                                )
+                            if (
+                                state_codecs.encode_components(target_components)
+                                != encoded_model
+                            ):
+                                raise SchedulerTransferError(
+                                    "target initialization/import changed authoritative model state"
+                                )
+                            if target_rng.to_snapshot_json() != source_rng_json:
+                                raise SchedulerTransferError(
+                                    "target initialization/import consumed or changed RNG state"
+                                )
+                            self._persist_history_for(record, staged_history)
+                            record.history = staged_history
+                            record.context = target_context
+                            record.backend = target_backend
+                            record.scheduler_id = target_scheduler_id
+                            record.config = target_config
+                            record.manifest = target_manifest
+                            target_backend = None
+                            try:
+                                source_backend.close()
+                            except Exception as cleanup_exc:
+                                record.state = "failed"
+                                record.failure_summary = (
+                                    "source scheduler cleanup after committed switch: "
+                                    f"{type(cleanup_exc).__name__}: {cleanup_exc}"
+                                )
+                                if record.backend is not None:
+                                    try:
+                                        record.backend.close()
+                                    except Exception as target_cleanup_exc:
+                                        record.failure_summary += (
+                                            "; target cleanup: "
+                                            f"{type(target_cleanup_exc).__name__}: "
+                                            f"{target_cleanup_exc}"
+                                        )
+                                    record.backend = None
+                                self._close_history_segment(
+                                    record, "switch_cleanup_failed"
+                                )
+                                outcome = "switched_cleanup_failed"
+                                reason_code = RuntimeErrorCode.CLEANUP_FAILED
+                                diagnostic = record.failure_summary
+                            else:
+                                outcome = "switched"
+                                diagnostic = (
+                                    "target scheduler committed after state, model, "
+                                    "RNG, tick and history validation"
+                                )
+                        except Exception as exc:
+                            if target_backend is not None:
+                                try:
+                                    target_backend.close()
+                                except Exception as cleanup_exc:
+                                    diagnostic = (
+                                        f"{type(exc).__name__}: {exc}; target cleanup: "
+                                        f"{type(cleanup_exc).__name__}: {cleanup_exc}"
+                                    )
+                                target_backend = None
+                            if not diagnostic:
+                                diagnostic = f"{type(exc).__name__}: {exc}"
+                            outcome = (
+                                "failed" if target_preparation_started else "rejected"
+                            )
+                            reason_code = RuntimeErrorCode.SWITCH_PREPARE_FAILED
+                            failed_history = RunHistory.from_json(
+                                record.history.to_json()
+                            )
+                            failed_history.record_switch_attempt(
+                                record.tick,
+                                source_id,
+                                target_scheduler_id,
+                                outcome,
+                                reason_code,
+                            )
+                            try:
+                                self._persist_history_for(record, failed_history)
+                            except Exception as history_exc:
+                                diagnostic += (
+                                    f"; failure history persistence: "
+                                    f"{type(history_exc).__name__}: {history_exc}"
+                                )
+                            record.history = failed_history
+                            recorder = record.context.history_recorder
+                            if recorder is not None:
+                                recorder.replace_history(failed_history)
+            if record.history is not None and outcome != "switched":
+                if target_scheduler_id == source_id and outcome == "already_selected":
+                    record.history.record_switch_attempt(
+                        record.tick, source_id, target_scheduler_id, outcome, None
+                    )
+                    self._persist_history(record)
+                elif outcome in {"not_assessed", "unsupported", "rejected"}:
+                    record.history.record_switch_attempt(
+                        record.tick,
+                        source_id,
+                        target_scheduler_id,
+                        outcome,
+                        reason_code,
+                    )
+                    self._persist_history(record)
+            snapshot = record.snapshot
+            if outcome != "already_selected":
+                snapshot = self._publish(record)
+            assert snapshot is not None
+            return SchedulerSwitchResult(
+                self.SWITCH_RESULT_VERSION,
+                run_id,
+                snapshot.revision,
+                source_id,
+                target_scheduler_id,
+                outcome,
+                record.scheduler_id,
+                record.tick,
+                reason_code,
+                diagnostic,
+            )
+        finally:
+            if target_backend is not None:
+                try:
+                    target_backend.close()
+                except Exception:
+                    pass
             record.mutation_lock.release()
 
     def stop_run(self, run_id: str) -> RunSnapshot:
@@ -824,7 +1397,76 @@ class SchedulerRuntime:
                     RuntimeErrorCode.CLEANUP_FAILED, record.failure_summary
                 ) from exc
             record.state = "stopped"
+            self._close_history_segment(record, "stopped")
             return self._publish(record)
+        finally:
+            record.mutation_lock.release()
+
+    def run_history_json(self, run_id: str) -> str:
+        """Return the complete persisted/in-memory history for a run.
+
+        Restored checkpoints created before history was part of the checkpoint
+        contract deliberately report history unavailable rather than fabricate
+        an incomplete history and present it as complete.
+        """
+        record = self._record(run_id)
+        self._begin_mutation(record)
+        try:
+            if record.history is None:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADAPTER_CONTRACT,
+                    "run history is unavailable: checkpoint did not carry history",
+                )
+            self._persist_history(record)
+            return record.history.to_json()
+        finally:
+            record.mutation_lock.release()
+
+    def record_model_event(
+        self, run_id: str, event_type: str, data: Mapping[str, object]
+    ) -> None:
+        """Append a model-visible event between completed runtime advances."""
+        record = self._record(run_id)
+        self._begin_mutation(record)
+        try:
+            if record.history is None or record.state in self.TERMINAL:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADAPTER_CONTRACT,
+                    "model event cannot be recorded for this run state/history",
+                )
+            try:
+                record.history.record_model_event(record.tick, event_type, dict(data))
+                self._persist_history(record)
+            except (RunHistoryError, OSError) as exc:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADAPTER_CONTRACT,
+                    f"model event history append failed: {exc}",
+                ) from exc
+        finally:
+            record.mutation_lock.release()
+
+    def record_observation(
+        self, run_id: str, observation_type: str, data: Mapping[str, object]
+    ) -> None:
+        """Append a model observation between completed runtime advances."""
+        record = self._record(run_id)
+        self._begin_mutation(record)
+        try:
+            if record.history is None or record.state in self.TERMINAL:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADAPTER_CONTRACT,
+                    "observation cannot be recorded for this run state/history",
+                )
+            try:
+                record.history.record_observation(
+                    record.tick, observation_type, dict(data)
+                )
+                self._persist_history(record)
+            except (RunHistoryError, OSError) as exc:
+                raise RuntimeLifecycleError(
+                    RuntimeErrorCode.ADAPTER_CONTRACT,
+                    f"observation history append failed: {exc}",
+                ) from exc
         finally:
             record.mutation_lock.release()
 

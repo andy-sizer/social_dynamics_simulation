@@ -47,6 +47,10 @@ jobs:
         run: |
           ruff check implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/src/scheduler_registry_factory.py implementations/python/src/callback_registry.py implementations/python/src/portable_engine_hybrid.py implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_portable_engine_hybrid.py implementations/python/tests/test_scheduler_registry_factory.py
           ruff format --check implementations/python/src/engine_hybrid.py implementations/python/src/engine_hybrid_scheduler_adapter.py implementations/python/src/scheduler_registry_factory.py implementations/python/src/callback_registry.py implementations/python/src/portable_engine_hybrid.py implementations/python/tests/test_engine_hybrid.py implementations/python/tests/test_engine_hybrid_scheduler_adapter.py implementations/python/tests/test_portable_engine_hybrid.py implementations/python/tests/test_scheduler_registry_factory.py
+      - name: Show formatting diff after a failed formatting check
+        if: failure()
+        run: |
+          ruff format --diff implementations/python/src/portable_engine_hybrid.py implementations/python/tests/test_portable_engine_hybrid.py
       - name: Run engine hybrid contract tests
         env:
           PYTHONPATH: implementations/python/src

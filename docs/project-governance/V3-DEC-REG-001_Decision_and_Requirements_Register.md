@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 2.7  
+**Version:** 3.2  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -820,3 +820,231 @@ The approved checkpoint/restore implementation sequence has now reached the SimP
 - SimPy: portable logical-process factory mode supports process/event continuation; legacy generator mode remains unsupported.
 
 All five schedulers remain supported alternatives. Restore continues with the same scheduler. No scheduler ranking, default change or live switching has been introduced. The development branch remains unmerged and no PR has been opened.
+
+
+## 16. Live scheduler switching — architectural requirement and proposed contract (27 December 2026)
+
+### Confirmed architectural requirement
+
+The project requirement is that all five scheduler prototypes remain supported alternatives, users can select a scheduler when creating a run, and users can switch the scheduler of an active run. Scheduler selection is per run; the architecture must not select a winner or silently change the configured default. This records the architectural requirement only; it does not approve the detailed API, transfer protocol, pair compatibility, or implementation.
+
+**Status:** CONFIRMED — ARCHITECTURAL REQUIREMENT; detailed contract and implementation pending.  
+**Affected documents:** scheduler runtime architecture; adapter contracts; transfer schema; pairwise compatibility matrix; API and conformance tests; V3-DOC-007.
+
+### Proposed owner decision packet
+
+- **Document ID:** V3-SWITCH-001
+- **Title:** V3.0.3 Live Scheduler Switching — Owner Decision Packet 001
+- **Location:** `docs/architecture/V3_LIVE_SCHEDULER_SWITCH_OWNER_DECISION_PACKET_001.md`
+- **Branch:** `v3.0.3-live-scheduler-switch-contract`
+- **Status:** PROPOSED — owner decision required; no switching implementation authorised.
+- **Purpose:** Define runtime-owned switching API, safe-point semantics, versioned transfer envelope, RNG/model-state continuity, directed 20-pair capability matrix, two-phase atomic transfer, failure semantics, acceptance tests and implementation tasks.
+- **Dependencies:** merged runtime lifecycle (PR #69), RNG-01 (PR #70), and portable same-scheduler checkpoint/restore (PR #72).
+- **Boundary:** same-scheduler checkpoint/restore does not imply cross-scheduler transfer. No source/target pair is declared supported by this proposal.
+
+### Owner decisions outstanding
+
+SW-D1 through SW-D11 in V3-SWITCH-001 remain PENDING. They cover API shape, safe-point and concurrency rules, model/RNG continuity, transfer format, directed capability mapping, exact semantic fidelity, two-phase commit/rollback, lifecycle-state handling, SimPy generator limits, audit/diagnostics, and gated implementation. No code changes are authorised until the owner approves the relevant decisions.
+
+### Checkpoint/restore integration status correction
+
+PR #72 was merged by the project owner into `v3.0.3` at `59e29b78ef3a7957cebfa6e0a9812f78bf050aee`; its feature branch was deleted. The portable continuation implementation supports same-scheduler restore conditionally across all five scheduler paths. This does not enable live switching. The next decision gate is V3-SWITCH-001.
+
+
+### Owner feedback — scheduler-switch history continuity (27 December 2026)
+
+The project owner raised an objection to disposal of the old run when a scheduler switch occurs, noting that the whole run history should remain available at the end. The contract interpretation is that switching changes the scheduler executing the **same logical run**; it does not terminate, replace, fork, or delete that run.
+
+The live scheduler-switch decision packet has therefore been amended to add SW-D12 (pending owner approval): preserve one stable run identity and the complete ordered run history across all scheduler execution segments, make that history available for inspection/export after termination, and dispose only of obsolete live backend resources after the target scheduler is committed. The run history must include segment boundaries and scheduler identities, all switch attempts/outcomes, and the model/event/observation history captured by the run recorder. Recording and retention semantics must be explicit; an audit log alone must not be represented as the full simulation history.
+
+**Status:** OWNER CONCERN INCORPORATED INTO PROPOSAL; SW-D12 PENDING. No switching implementation authorised.
+
+
+### Owner approval — live scheduler switching (27 December 2026)
+
+The project owner explicitly approved all twelve decisions SW-D1 through SW-D12 in `V3_LIVE_SCHEDULER_SWITCH_OWNER_DECISION_PACKET_001.md`. This authorises implementation within the approved scope: runtime-owned switching at safe points, pair-specific evidence-based compatibility, portable data-only transfer, atomic target publication, source preservation before commit, same-logical-run continuity, and complete append-only run history available after termination. Only obsolete live backend resources may be disposed after successful commit. No scheduler ranking/default change is authorised. The owner retains PR review and merge authority.
+
+**Implementation branch:** `v3.0.3-live-scheduler-switch-implementation` (created from the approved decision packet). Initial engineering foundations added: JSON-only `SchedulerTransferEnvelope`, all-20-pair `NOT_ASSESSED` matrix initializer, and append-only `RunHistory` records with integrity-checked export/restore. These are foundational components only; runtime integration, model event/observation capture, pairwise adapters, and exact continuation tests remain outstanding. No pair is enabled.
+
+
+### Live scheduler switching — Phase A engineering foundations (27 December 2026)
+
+Following owner approval of SW-D1–SW-D12, the implementation branch now contains:
+- `implementations/python/src/scheduler_transfer.py`: versioned `sds-scheduler-transfer-v1` data-only transfer envelope, strict field/schema validation, canonical JSON, duplicate-key rejection, SHA-256 integrity check, source/target schema/profile identifiers, and embedded integrity-checked run-history JSON whose run ID must match the transfer run ID. It contains no executable scheduler objects or native handles.
+- `implementations/python/src/run_history.py`: append-only, stable-run-ID history records for scheduler segment starts/ends, model events, observations and switch attempts; non-decreasing tick and segment-state validation; canonical JSON export/restore with integrity and sequence checks.
+- `implementations/python/src/scheduler_switch_compatibility.py`: complete 20-directed-pair matrix; supported status requires a declared feature profile and test evidence; unsupported status requires a specific reason; unassessed cells cannot carry claims.
+- Corresponding focused tests and additions to the Python Code Quality Ruff allow-list.
+
+**Verification:** the Python CI run at intermediate head `2c9dcc28faff4d13fcf851b770c2d26a49609de6` passed 954 tests; Python Code Quality passed at that head. Later additions to transfer-history binding and the 20-pair compatibility model have newer workflows still running or queued; no claim is made that the current branch head is fully verified. No runtime switch operation is yet implemented, no scheduler pair is enabled, and full event/observation capture through the live runtime/model adapters remains outstanding.
+
+
+### Run-history persistence foundation (27 December 2026)
+
+Added `implementations/python/src/run_history_store.py` (`AtomicRunHistoryStore`) and focused tests. The store writes complete history snapshots using a same-directory temporary file, flush/fsync and atomic replacement; it verifies the previous record sequence is an exact prefix of the new sequence, rejects history replacement/truncation, reloads through the history integrity/schema validator, uses a hashed run-ID filename, and provides no delete operation. Runtime integration must serialize writes per run and invoke persistence at the required lifecycle/switch points. The component is a persistence primitive, not yet wired into `SchedulerRuntime` or the model event pipeline.
+
+**Current verification boundary:** Python Code Quality/Ruff passed at intermediate head `b5f44821c26515bc3687be90eaf28be28542b750` after the switch-history sequencing validation. New store module/tests are undergoing CI at later heads; latest-head result pending. No full switch runtime implementation or pair capability is enabled.
+
+
+### Latest verification checkpoint — scheduler switching foundations (27 December 2026)
+
+- Python Code Quality passed at intermediate head `f80cb561fd8a87c7aa5fa52666e0e922f5bdd106`, including the transfer, run-history, compatibility-matrix and atomic history-store source/test files then present in the Ruff allow-list.
+- Python CI at `f80cb561fd8a87c7aa5fa52666e0e922f5bdd106` reported **963 passed, 1 failed**. The sole failure was the expected ordering assertion in the new run-history segment/switch test; implementation ordering was correct (switch attempt is recorded while the source segment is active, then the source segment closes). The assertion was corrected.
+- Python Code Quality at `06ed3707fd9a036d7b02c8aeec69ca460f36f56f` failed only because the updated run-history test needed Ruff formatting. Formatting was corrected in `71fa69f68f7c127d81a1a419a00fac13d5675dfa`.
+- At the time of this register update, Python CI and Python Code Quality for `71fa69f68f7c127d81a1a419a00fac13d5675dfa` are queued; no latest-head pass is claimed.
+
+The current branch is intentionally not PR-ready: runtime wiring, complete model event/observation capture, checkpoint/history continuity, scheduler adapter transfer, all-pair assessment, two-phase switch transaction and exact cross-scheduler continuation/failure-injection tests remain outstanding.
+
+### Runtime history integration — implementation checkpoint (27 December 2026)
+
+SchedulerRuntime now owns a RunHistory for each newly created run. It opens/closes scheduler segments at lifecycle boundaries, exposes explicit record_model_event, record_observation and run_history_json operations, and optionally persists full snapshots through AtomicRunHistoryStore while holding the per-run mutation gate. A focused runtime-history test covers ordered event/observation recording, stop closure, JSON round-trip and persistence read-back.
+
+This is not yet automatic capture of every model transition: model/event/observation producers must call the explicit recorder operations. Checkpoint schema v1 does not include history; runs restored from those checkpoints deliberately report history unavailable rather than fabricate a partial record. Sidecar history restore, checkpoint/history atomicity, automatic model-pipeline instrumentation, adapter transfer and actual scheduler switching remain outstanding. No compatibility pair is enabled. The initial Code Quality failure was a syntax error in the runtime constructor and was corrected; subsequent CI is queued/in progress, so no pass is claimed.
+
+### Checkpoint restore — explicit history sidecar continuity (27 December 2026)
+
+`restore_checkpoint` now accepts an optional RunHistory sidecar, validates run ID, active scheduler and tick against the checkpoint, reloads it into a detached runtime-owned history, and continues recording after restore. A focused test verifies export → checkpoint → restore-with-sidecar → continued observation → stop while retaining the original logical run ID and earlier records. Without a sidecar, history remains unavailable by design. Checkpoint schema v1 remains unchanged and does not embed or atomically persist the history; the sidecar must be exported and supplied separately.
+
+### Runtime switch-request API foundation (27 December 2026)
+
+SchedulerRuntime now exposes switch_scheduler under the per-run mutation gate with a detached versioned SchedulerSwitchResult. Same-scheduler requests return already_selected without backend recreation or revision change. Unknown targets are rejected. Directed compatibility is checked against the evidence matrix; every pair remains NOT_ASSESSED, so no scheduler is switched. Each valid attempt is appended to the same run's history and optionally persisted. Focused tests verify that an unassessed request is auditable and leaves both backends untouched. This is an API/audit foundation only: no cross-scheduler transfer, two-phase commit/rollback or supported pair is implemented. Ruff formatting issues identified on the first API commit were corrected; current CI is pending.
+
+### Latest CI checkpoint — runtime history and switch request (27 December 2026)
+
+Python Code Quality passed at b0038575ebba24b9b6883e92f401a8a205fa8850. Python CI passed at preceding implementation head 658bc83a530ecc7fc76fee19f6617ae3750055b6 with 968 tests passed. The subsequent b0038575 change adds a guard preventing switches when a restored run lacks its required history sidecar; its Python CI run remains in progress. V3 Collective Action H0 CI passed on the latest documentation commits. No latest-head Python CI pass is claimed yet.
+
+### Checkpoint v2, history recorder and directed transfer profiles (27 December 2026)
+
+Checkpoint schema `sds-checkpoint-v2` embeds complete canonical run history and validates integrity, schema, run ID, active scheduler and history tick against the checkpoint. Restore now recovers history automatically. Optional sidecar history must exactly match the embedded history. Legacy v1 checkpoints remain readable but have no history, so their restored runs still cannot claim complete history unless a valid sidecar is supplied.
+
+`RunContext.history_recorder` exposes synchronous model-facing event/observation append methods with explicit ticks. The runtime persists accumulated records after completed advances. Model/event producers must call these methods; capture is not inferred automatically from arbitrary model internals.
+
+Added a directed scheduler transfer profile registry. Each profile defines a specific source-to-target scheduler-state translator, state schema identifiers and evidence references. Translation operates on detached JSON state and validates output. The runtime now requires a supported matrix assessment to match a registered profile's identity/evidence. This does not enable any pair or complete the switch transaction; model-state clone/reconstruction, target staging, RNG checks, atomic commit/rollback and exact semantic equivalence tests remain outstanding.
+
+Python CI passed at `3faec5d31f1133beb36b411a4af2cf1c5e685979`. Code Quality at that commit failed only on formatting of the runtime-history test; formatting was corrected at `f5fc6ec5b2717eba3c213d4e094de806d26b9518`. Latest-head verification remains pending.
+
+### Two-phase scheduler switch implementation and run-manifest v2 (27 December 2026)
+
+`SchedulerRuntime.switch_scheduler` now contains a staged two-phase transaction. It requires a `SUPPORTED` directed matrix entry, matching transfer profile/evidence, source state-export and target state-import capability, and explicit model codecs/exporter/factory. The model factory reconstructs a detached target model; target RNG is cloned from the source snapshot. The target backend is initialized and imports translated scheduler state; target tick/status, exact encoded model state, RNG snapshot and transfer envelope are validated before commit. The runtime stages and persists the complete switch history (attempt, source segment end, target segment start) before replacing the active runtime context/backend. Preparation/validation failure closes the target and preserves the source backend/model/RNG; cleanup failure after commit is explicit and terminal.
+
+Run manifest v2 records both initial and active scheduler IDs. Checkpoint v2 embeds full run history and restores it automatically, allowing checkpoint/restore after a scheduler change under the same logical run ID. Generic transaction tests with fake adapters cover successful transfer, target-mutation rollback and post-switch checkpoint/restore. These are transaction-mechanics tests, not production pair compatibility evidence. All 20 real scheduler pairs remain `NOT_ASSESSED`; each needs its own adapter-state mapping, exact trace equivalence and failure-injection evidence.
+
+Python CI passed at `3f467e3dc02dc0c37f22b9b81d3f0bf7b30bbba8` (976 tests); Python Code Quality passed at `638d90b2e7903598e7c6dfa711873194867b9fea`. Latest-head Python CI is still in progress.
+
+### Production pair assessment register and latest CI (27 December 2026)
+
+The new architecture register `V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md` enumerates all 20 directed production scheduler pairs, their current `NOT_ASSESSED` status and the principal state/time/process/event mapping gaps. It is an assessment worklist, not a ranking or a declaration of incompatibility. Python CI run `51999307575` passed at `638d90b2e7903598e7c6dfa711873194867b9fea` with 976 tests; compilation and coverage upload passed. Python Code Quality run `51999307675` also passed at that code head.
+
+### Expanded scheduler-switch failure-injection and pair-gate tests (27 December 2026)
+
+A runtime test now exercises all 20 directed production scheduler pairs and confirms every unassessed request is rejected without target factory creation or source scheduler mutation. Fake-adapter transaction tests cover successful commit with persistent full history, checkpoint/restore after switching, transfer evidence mismatch, target factory/init/import failures, target model mutation, target RNG consumption, target history mutation, and source cleanup failure after commit. These are transaction-mechanics tests, not production pair compatibility evidence; all 20 real pairs remain `NOT_ASSESSED`.
+
+Python CI run `52000343432` passed with 983 tests, compilation and coverage upload. Python Code Quality run `52000388696` passed. CI for the subsequent formatting-only head was still in progress.
+
+### Final verification checkpoint (27 December 2026)
+
+Python CI run `52000388687` passed at code head `e8dde90fcc607e99e14288240a49d02af0369156` with 983 tests, source/test compilation and coverage upload. Python Code Quality run `52000388696` passed at the same code head.
+
+## Scheduler switching — Mesa/engine pair assessment update (27 December 2026)
+
+A source-level comparison of the Mesa hybrid and engine hybrid portable continuation contracts found that they share an irregular-event queue concept but have materially different recurring-process semantics. Mesa uses point activations with stage priority, step index and explicit next activation. Engine uses positive-duration half-open interval advancement, invoking time-advance processes at event-induced interval splits and integration boundaries, before discrete callbacks at shared boundaries. Equal step-size and integration-step values do not establish equivalence.
+
+The two directed pairs (mesa_hybrid_abm → engine_hybrid and engine_hybrid → mesa_hybrid_abm) remain NOT_ASSESSED. No generic translator or production transfer profile was added. The finding is not proof of impossibility and does not justify UNSUPPORTED; a restricted dual-protocol profile would require independently specified model semantics and exact trace equivalence around event splitting, boundary events, same-time ordering, priorities and non-unit steps. All other pair statuses remain unchanged.
+
+V3 Collective Action H0 CI run 52000638015 completed successfully, including formatting/lint, H0 API/property tests, scale benchmark and compilation. This is not scheduler-pair evidence. No PR has been opened and the integration branch remains unchanged.
+
+## Scheduler switching — executable Mesa/engine semantic probes (27 December 2026)
+
+Added `implementations/python/tests/test_hybrid_scheduler_pair_semantics.py` with a dual-protocol fixture and five cases. The aligned no-event baseline matches at an aligned tick-eight safe point. Counterexamples show divergence at a non-aligned tick-five safe point, at an event inside an integration interval, at an integration-boundary event when Mesa stage priority precedes the event, and when Mesa stage order differs from Engine registration order. The result is that a dual-protocol process is not sufficient: event visibility, activation phase, horizon alignment and ordering need explicit model/API constraints. No such constraints are currently specified in the public runtime contract. Both directed Mesa/engine pairs remain `NOT_ASSESSED`; no translator or runtime gate change was made. CI is pending.
+
+## Scheduler switching — Mesa/engine switched trace evidence (27 December 2026)
+
+The semantic suite now includes a test-only translator between the actual portable Mesa and Engine scheduler state formats. In the narrowly constrained one-process, no-pending-event fixture, an uninterrupted Mesa run and a Mesa→Engine continuation agree at aligned tick eight after switching at tick four. The restricted translation rejects non-aligned tick two; bypassing that guard in a separate unsafe test produces a different state at tick four (four versus six). Eight tests now cover aligned baseline/switch, non-aligned rejection/divergence, non-aligned horizon, event-split observation, boundary event visibility and process ordering.
+
+This is not a production transfer profile. Multiple processes, callback creation, event sequence/cancellation/rescheduling, RNG and runtime transaction equivalence remain unproven. Both Mesa/Engine production directions remain NOT_ASSESSED. Python Code Quality run 52006420024 passed; Python CI run 52006420079 remains pending/in progress.
+
+### Verification correction — Mesa/engine semantic suite
+
+Python CI run `52006420079` failed one non-aligned switched-trace test because the unsafe comparison still encountered an activation-alignment guard. The test fixture now bypasses that guard only for the explicitly unsafe counterexample; the restricted translator rejection is asserted separately. Latest code commit `646e515e5629d5dff6f64f67a4da91aacb05f723`. Python Code Quality `52006619738` and Python CI `52006619742` remain pending/in progress. H0 CI `52006567420` passed. No final Python test pass is claimed.
+
+### Final verification — Mesa/engine semantic suite
+
+Python CI run `52006619742` passed with **991 tests**, successful source/test compilation, and 100.00% line and branch coverage under the existing gate. Python Code Quality run `52006619738` passed. The eight Mesa/Engine semantic probes are included. H0 run `52006730227` passed lint and H0 API/property tests; the non-gating scale benchmark remained in progress at this update. This is test-suite evidence only; both production Mesa/Engine directions remain NOT_ASSESSED.
+
+## Scheduler switching — fixed-step/Mesa candidate pair (27 December 2026)
+
+A source-level comparison found that fixed-step and Mesa hybrid share point-activation process semantics, integer ticks and stage-then-registration ordering. Added a test-only bidirectional translator plus six tests. The event-free unit-step fixture reproduces uninterrupted traces in both directions, including two processes registered in an order different from stage order. Mesa→fixed translation rejects non-unit step size, pending events, and event scheduling history (including a cancelled event) using a recurring-process-only sequence-count invariant. This is not production enablement: no transfer profile or matrix status changed, and the public process contract does not guarantee event-free continuation after switching. Runtime transaction, RNG and full history equivalence remain to be proven. Both production pairs remain NOT_ASSESSED; CI pending.
+
+## Run-history producer integration (27 December 2026)
+
+Added `RunContext.bind_history_to(*producers)` and recorder support in four V3 ledgers. Group/party registry and relationship lifecycle changes emit model-event records; interaction windows, typed interaction observations and dyadic observation reports emit observation records. History is appended before local ledger mutation. Binding remains explicit: model/provider initialization must bind every relevant ledger; no automatic recursive model-state discovery is performed. Tests cover binding, capture and failure handling; CI pending. This advances, but does not yet prove, complete capture of every model event/observation source.
+
+### Run-history producer completeness — timed individual registration and segment continuity
+
+`GroupRegistry.add_individual` now accepts a tick and records `INDIVIDUAL_ADDED`; when history recording is bound, a tick is mandatory. A runtime test binds the group registry in source and target backend initialization, records events on each side of a generic successful switch, and verifies that the continuous run history retains both. This demonstrates explicit producer binding across a backend replacement, not automatic capture of every model producer or production pair compatibility. Latest CI pending.
+
+### Scheduler switching and run-history verification update (27 December 2026)
+
+The fixed-step↔Mesa test-only translator now has bidirectional Hypothesis trace-equivalence tests (30 examples per direction), varying process counts, stage assignments including same-stage ordering, switch ticks and final horizons. A runtime integration test confirms an explicitly bound GroupRegistry producer appends events before and after a generic two-phase scheduler switch into one continuous run history. Recorder-bound `GroupRegistry.add_individual` requires a tick and emits `INDIVIDUAL_ADDED`.
+
+Python CI `52008348505`: 1,012 tests passed, compilation passed, 100.00% line/branch coverage. Python Code Quality `52008348543`: passed. V3 Prototype CI `52008314146`: 49 focused tests passed, compilation and deterministic probe passed, 100% coverage. The pair translator remains test-only; all 20 production directed pairs remain NOT_ASSESSED.
+
+### Scheduler pair translator progress — 27 December 2026
+
+Added four schema-checked source translators for two restricted candidate pairs: fixed-step↔Mesa (unit step, event-free, activation-aligned recurring processes) and MASON↔Mesa (one-off event-only queues; recurring MASON events and Mesa processes rejected). Added bidirectional Hypothesis trace tests with 30 examples per direction for each pair, plus deterministic tests for equal-time ordering, cancellation/rescheduling and strict callback/state payload validation.
+
+No production pair was enabled. The event-handle classes differ across MASON and Mesa and there is no portable handle/reference rebinding contract; callbacks that depend on scheduler-specific handles are not covered. The fixed-step/Mesa process-neutrality contract also remains unproven for production providers. All 20 directed pairs remain NOT_ASSESSED. Python CI `52009462946`: 1,023 tests passed, compile passed, 100.00% line/branch coverage. Python Code Quality `52009462958`: passed.
+
+### Open owner decisions — production scheduler-pair contracts (27 December 2026)
+
+Created `docs/architecture/V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md` for two decisions required before production pair support can be claimed:
+- **D13:** adopt a scheduler-neutral, data-only `PortableEventRef` and callback contract so model-held event references, cancellation and rescheduling survive adapter replacement; native handles remain adapter-private.
+- **D14:** adopt one shared recurring-process/context protocol for fixed-step and Mesa, with stable process identity, integer tick/step index, versioned process state and no adapter-private scheduler dependency.
+
+Both recommendations are pending owner approval. They also gate the preliminary fixed-step ↔ MASON recurring-event candidate, where MASON would need to invoke scheduler-neutral processes through registered callbacks. No implementation of these new contracts or production pair enablement is authorised until the decisions are approved. Approval would authorise the contracts only; each directed pair would still require exact runtime and trace evidence. All 20 production pairs remain NOT_ASSESSED.
+
+### Run-history producer inventory — affiliation evidence
+
+Added recorder binding to AffiliationExperiment for encounter-opportunity and association observations; each is appended to run history before local evidence mutation. The five dynamic producer ledgers now covered are GroupRegistry, RelationshipEpisodeLedger, SocialInteractionEvidence, ObservationEvidenceLedger and AffiliationExperiment. H0Ledger is an immutable scenario-input snapshot, not a dynamic producer; registry_event_adapters is read-only; V2 social_dynamics.py was not changed. Dedicated CI `52010303597` passed 30 tests, 100% line/branch coverage and compilation. Full Python CI pending at update time.
+
+### Final CI verification — dynamic model-history producers
+
+Python CI `52010303565`: **1,027 tests passed**, compilation passed, 100.00% line/branch coverage. Python Code Quality `52010303551`: passed Ruff. Dedicated AffiliationExperiment CI `52010303597`: 30 tests passed, compilation passed, 100.00% line/branch coverage. Five dynamic V3 producer ledgers support RunHistoryRecorder binding; H0Ledger is static scenario input and V2 social_dynamics.py remains untouched.
+
+ 
+## 11. Scheduler-pair contract decisions — D13 and D14 (27 December 2026)
+
+| ID | Date | Decision | Status | Rationale and consequences | Source / provenance |
+|---|---|---|---|---|---|
+| SW-D13 | 27 Dec 2026 | Adopt a scheduler-neutral, data-only `PortableEventRef` containing logical run ID, stable event ID and a reference schema version. Portable callbacks receive this reference, not native adapter handles. Scheduler adapters resolve it for cancellation/rescheduling in the active segment. | CONFIRMED; implemented; four restricted directed pairs pass runtime tests; final EngineHybrid legacy-restore rerun pending | Native handles carry adapter ownership and cannot be transferred safely. Portable references preserve identity across a directed transfer while keeping native handles private to adapters. Legacy APIs may remain for non-switchable paths but do not establish pair compatibility. | Explicit owner approval, 27 Dec 2026, in response to V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md. |
+| SW-D14 | 27 Dec 2026 | Adopt one shared scheduler-neutral recurring-process/context protocol for fixed-step and Mesa, with canonical integer tick, step index, stable process identity, versioned JSON process state and no adapter-private scheduler dependency. | CONFIRMED; implementation and verification in progress | Prevents process semantics from depending on concrete scheduler context types. Both adapters use SchedulerNeutralProcessContext; cross-scheduler translation requires the explicit protocol version marker. | Explicit owner approval, 27 Dec 2026, in response to V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md. |
+
+Implementation includes portable event APIs in MASON, Mesa and EngineHybrid; SimPy logical-process state already uses stable event and waiter IDs. Fixed-step and Mesa share the versioned recurring-process/context protocol. The explicit opt-in factory build_restricted_scheduler_switching() marks exactly four directed profiles SUPPORTED: fixed-step↔Mesa recurring-process and MASON↔Mesa event-only. The other 16 remain NOT_ASSESSED, and the default runtime matrix remains fully NOT_ASSESSED. Runtime tests cover successful transfers and target initialization/import/model/RNG/history failure rollback. Python CI 52034045805 passed 1,062 tests, compilation and 100% line/branch coverage; Code Quality 52034497509 passed; EngineHybrid focused CI 52034497498 passed 40 tests, lint and compilation. An additional EngineHybrid v1 legacy-restore test is awaiting final CI reruns.
+
+ 
+### Final verification and implementation status — SW-D13 / SW-D14
+
+Implementation is complete within the approved scope. D13 portable event references cover MASON, Mesa and EngineHybrid; SimPy logical-process state already persists event IDs and waiter IDs as portable data. D14 provides the shared fixed-step/Mesa process context and protocol. Four directed restricted pairs are supported through the explicit opt-in factory; the other 16 remain NOT_ASSESSED. Default SchedulerRuntime compatibility remains fully NOT_ASSESSED.
+
+Final CI: Python CI 52034651628 passed 1,063 tests, compilation, 100.00% line/branch coverage; Python Code Quality 52034651683 passed; EngineHybrid focused CI 52034651656 passed 40 tests, lint, formatting and compilation.
+
+### D13 implementation hardening — portable event-reference ownership (27 December 2026)
+
+A post-implementation review identified that run-ID validation alone allowed a forged same-run PortableEventRef to address a native registered-event ID. MASON, Mesa and EngineHybrid now require the event ID to belong to the active portable-reference set before cancellation or rescheduling. Regression tests cover forged references against native registered events. This change strengthens D13 encapsulation without changing the supported-pair set or enabling any additional pair.
+
+Verification is pending for PR #73 commit 673f6005e33f94e38b3f14910a5ee04f647a523c: Python CI, Python Code Quality, MASON, fixed-step and registry-event adapter workflows were queued or in progress at document update.
+
+ 
+### Review status — D13/D14
+
+Implementation is submitted for owner review in PR #73 against v3.0.3. All required PR checks passed. Python CI: 1,069 tests, compilation, 100% line/branch coverage; Code Quality and EngineHybrid focused CI passed. PR is open and unmerged; no production merge has been performed.
+
+
+### Final PR check confirmation
+
+PR #73 head 9ce2813def3200895ae2ffa9c1afbf031811a749 is open, mergeable and unmerged. All required PR check runs completed successfully. Python CI run 52036523158 passed 1,069 tests, compilation and 100.00% line/branch coverage; Python Code Quality passed; all focused V3 workflows passed. No merge was performed.
+
+### Current verification and review status — 27 December 2026
+
+The current development-branch head is `4971f020cb7e85a200efec1f19e02c545fe1f5d8`. Pull request #73 is open against `v3.0.3`, reports mergeable, and remains unmerged pending owner review. All 14 pull-request workflow runs associated with this head completed successfully. Python CI run `52036822868` passed 1,069 tests, source/test compilation, 100.00% line coverage and 100.00% branch coverage; Python Code Quality run `52036823017` passed Ruff lint and formatting. The focused fixed-step, MASON, Mesa, EngineHybrid, registry-event, group, relationship, interaction, observation, affiliation, RNG and H0 workflows also completed successfully.
+
+This confirmation supersedes earlier entries in this document that describe checks as queued, in progress, or pending. The default runtime compatibility matrix remains entirely `NOT_ASSESSED`; the four restricted directed profiles are available only through explicit application opt-in, and the other 16 directed pairs remain `NOT_ASSESSED`. No merge or change to scheduler defaults has occurred.

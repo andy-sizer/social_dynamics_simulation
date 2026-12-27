@@ -13,6 +13,7 @@ from mesa_hybrid_scheduler_adapter import (
     build_mesa_hybrid_scheduler_registry,
 )
 from portable_hybrid_abm import PortableHybridABM
+from portable_scheduler_contracts import PortableEventRef
 from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
 
 
@@ -325,3 +326,21 @@ def test_portable_mesa_import_validates_all_callbacks_before_process_mutation():
         backend.import_state(tampered)
 
     assert process_instances[0].local_count == 0
+
+
+def test_portable_reference_cannot_address_native_registered_event():
+    registry = CallbackRegistry()
+    registry.register(
+        "native",
+        "native-v1",
+        lambda _payload: lambda _handle, _tick: None,
+    )
+    scheduler = PortableHybridABM(step_size=1, callback_registry=registry)
+    scheduler.bind_run_identity("mesa-run")
+    native_handle = scheduler.schedule_registered_at(4, "native")
+    forged = PortableEventRef("mesa-run", native_handle.event_id)
+
+    with pytest.raises(ValueError, match="does not identify a portable event"):
+        scheduler.cancel_portable(forged)
+    with pytest.raises(ValueError, match="does not identify a portable event"):
+        scheduler.reschedule_portable(forged, 8)
