@@ -5,9 +5,13 @@ from hypothesis import assume, given, settings
 from hypothesis import strategies as st
 
 from callback_registry import CallbackRegistry
-from fixed_step_abm import FixedStepABM
+from fixed_step_abm import FixedStepABM, StepContext
 from portable_hybrid_abm import PortableHybridABM
-from portable_scheduler_contracts import RECURRING_PROCESS_PROTOCOL_VERSION
+from hybrid_abm import HybridContext
+from portable_scheduler_contracts import (
+    RECURRING_PROCESS_PROTOCOL_VERSION,
+    SchedulerNeutralProcessContext,
+)
 from scheduler_pair_translators import (
     fixed_step_to_mesa_hybrid,
     mesa_hybrid_to_fixed_step,
@@ -258,3 +262,59 @@ def test_mesa_to_fixed_rejects_noncanonical_activation_sequence():
 
     with pytest.raises(ValueError, match="sequence is not canonical"):
         mesa_hybrid_to_fixed_step(state)
+
+
+def test_fixed_step_and_mesa_supply_the_same_scheduler_neutral_context_type():
+    contexts = []
+
+    class ContextProbe(DualStepProcess):
+        def step(self, context):
+            contexts.append(context)
+
+    fixed = FixedStepABM()
+    fixed.register(ContextProbe("fixed", 0))
+    fixed.run(1)
+
+    mesa = PortableHybridABM(step_size=1, callback_registry=CallbackRegistry())
+    mesa.register(ContextProbe("mesa", 0))
+    mesa.run_before(1)
+
+    assert StepContext is HybridContext is SchedulerNeutralProcessContext
+    assert [type(item) for item in contexts] == [
+        SchedulerNeutralProcessContext,
+        SchedulerNeutralProcessContext,
+    ]
+    assert [(item.tick, item.time, item.step_index) for item in contexts] == [
+        (0, 0, 0),
+        (0, 0, 0),
+    ]
+
+
+def test_fixed_to_mesa_rejects_process_without_shared_protocol_version():
+    class LegacyProcess(DualStepProcess):
+        process_protocol_version = None
+
+    source = FixedStepABM()
+    source.register(LegacyProcess("legacy", 0))
+    source.run(1)
+
+    with pytest.raises(ValueError, match="scheduler-neutral recurring protocol"):
+        fixed_step_to_mesa_hybrid(source.export_state())
+
+
+def test_fixed_step_and_mesa_state_round_trip_versioned_process_contract():
+    fixed = FixedStepABM()
+    fixed.register(DualStepProcess("portable", 0))
+    fixed.run(2)
+    state = fixed.export_state()
+
+    assert state["schema_version"] == "fixed-step-state-v2"
+    assert state["processes"][0]["process_protocol_version"] == (
+        RECURRING_PROCESS_PROTOCOL_VERSION
+    )
+
+    mesa_state = fixed_step_to_mesa_hybrid(state)
+    assert mesa_state["schema_version"] == PortableHybridABM.STATE_SCHEMA_VERSION
+    assert mesa_state["processes"][0]["process_protocol_version"] == (
+        RECURRING_PROCESS_PROTOCOL_VERSION
+    )
