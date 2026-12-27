@@ -131,3 +131,16 @@ The test suite parameterises the model-specific registry over all five scheduler
 This closes the missing automatic provider-initialisation binding path for the model-specific registry. It does not establish switch or checkpoint continuity: target-backend rebinding is designed into the same initialization wrapper, but an actual scheduler switch with a full V3 model state and a portable checkpoint codec for all five ledgers remain unimplemented/unproven. No canonical scientific V3 model/provider exists yet; this structural layer does not invent model mechanisms or parameters.
 
 Latest code commit at documentation update: `daa3bb4232cc27868e45b641c62f468e1c961254`. Python Code Quality run `52079041368` was in progress at the time of this record; Python CI `52079041328`, Collective Action H0 `52079041315`, and Engine-Hybrid prototype CI `52079041376` were pending/in progress. Earlier intermediate formatting failures were corrected; only final-head results are authoritative.
+
+
+## 11. Provider integration CI verification — 27 December 2026
+
+The automatic provider-binding implementation at code commit `daa3bb4232cc27868e45b641c62f468e1c961254` passed:
+- Python CI run `52079041328`: 1,126 tests passed; source/test compilation passed; 100.00% line and branch coverage.
+- Python Code Quality run `52079041368`: Ruff lint and formatting passed.
+- V3 Engine-Level Hybrid Prototype CI run `52079041376`: passed.
+- V3 Collective Action H0 CI run `52079041315`: passed.
+
+The latest documentation commit `e81342e16b8ea1ece0df3398df3aa3a9cbeb295f` passed H0 run `52079117393`. PR-event Code Quality run `52079121991`, Engine-Hybrid run `52079121984`, and H0 run `52079121987` passed on the PR head. PR-event Python CI run `52079122013` was still running when this entry was written; its completion remains to be verified.
+
+PR #78 is open, unmerged, and mergeable. Owner accepted the binding contract; no merge has been performed. The implementation increment is validated for automatic binding across all five scheduler provider initializations. Actual scheduler-switch continuity and portable checkpoint/restore of the complete producer bundle remain outstanding, as does adoption by a canonical scientific V3 model provider.
