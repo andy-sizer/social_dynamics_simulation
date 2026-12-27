@@ -16,7 +16,7 @@ from portable_scheduler_contracts import (
     RECURRING_PROCESS_PROTOCOL_VERSION,
     SchedulerNeutralProcessContext,
 )
-from scheduler_runtime import RunContext
+from scheduler_runtime import RunContext, SchedulerRegistration
 
 
 EVENT_PUMP_NAME = "mason_event_pump"
@@ -118,7 +118,7 @@ def build_fixed_step_mason_event_pump_registration(
     callback_registry_factory: CallbackRegistryFactory,
     *,
     max_events_per_tick: int = 100_000,
-):
+) -> SchedulerRegistration:
     """Build the fixed_step runtime registration for the restricted event pump."""
     from fixed_step_scheduler_adapter import build_fixed_step_registration
 
