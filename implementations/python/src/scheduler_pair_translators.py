@@ -779,7 +779,7 @@ def _validate_event_counters(
 
 
 def build_restricted_scheduler_transfer_profiles() -> SchedulerTransferProfileRegistry:
-    """Build the six explicit D13/D14 restricted directed transfer profiles.
+    """Build the eight explicit restricted directed transfer profiles.
 
     The returned registry contains only explicitly evidenced restricted
     profiles. The MASON/fixed-step profile is event-only and requires exactly
