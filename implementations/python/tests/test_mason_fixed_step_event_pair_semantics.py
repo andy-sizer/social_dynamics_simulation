@@ -96,6 +96,14 @@ def test_fixed_step_translation_rejects_any_additional_process():
             "approved MASON event-pump",
         ),
         (
+            lambda state: state["processes"][0].update(stage=False),
+            "approved MASON event-pump",
+        ),
+        (
+            lambda state: state["processes"][0].update(registration_order=False),
+            "approved MASON event-pump",
+        ),
+        (
             lambda state: state["processes"][0]["state"]["event_queue"]["events"][0].update(
                 event_ref_protocol_version=None
             ),
