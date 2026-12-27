@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 4.6  
+**Version:** 4.7  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1245,3 +1245,17 @@ The four follow-on requirements are therefore recorded as:
 - **BLOCKED:** canonical scientific V3 model/provider assembly until an approved V3 scientific specification defines the model state, mechanisms and parameter catalogue.
 
 This is not a rejection of the previously accepted provider-binding contract. It is a boundary against treating the five evidence ledgers as a complete scientific model or reusing frozen V2.0.4 code as V3. No new scientific assumptions are accepted by this entry. PR #78 remains open and unmerged. Latest PR-head Python CI `52079276838`, Code Quality `52079276822`, Engine-Hybrid CI `52079276806`, and Collective Action H0 `52079276827` all passed; those runs validate the current provider-binding increment, not the four follow-on requirements. No scheduler compatibility/default/ranking changes.
+
+
+## 38. V3 producer-state codec and continuity evidence — 27 December 2026
+
+The accepted V3 producer-binding contract is now extended by a verified, versioned, data-only state codec and runtime continuity proofs on PR #78 head `c32539656434007c76cb8708a45c6fa1d4bd8dd2`.
+
+- **Verified:** codec round-trip of application state and all five producer ledgers, including individual inventory, event/episode history and identifier continuity; recorder resources are rebound after restore.
+- **Verified:** all-five producer recording continues across both supported fixed-step → Mesa and Mesa → fixed-step transfers, retaining one logical run ID, RNG state, scheduler segments and append-only run history.
+- **Verified:** runtime checkpoint/restore reconstructs application state, scheduler process state and all five ledgers; resumes the same run with identical history prefix and RNG stream continuation, then appends further producer records.
+- **Verified:** Python CI `52091948960` (1,133 passed, compile passed, configured line/branch coverage 100.00%); Python Code Quality `52091948944`; V3 Python Prototype `52091954852`; Registry Event Adapter `52091954802`; Engine-Level Hybrid `52091954834`; Collective Action H0 `52091954866`; RNG Descriptive Benchmark `52091954833` — all successful.
+
+**Still blocked:** canonical scientific V3 model/provider assembly. `V3ModelConfig` has no scientific parameter catalogue and `social_dynamics.py` remains frozen V2.0.4. An approved V3 scientific specification must define authoritative model state, transition mechanisms and parameters before this can be completed. No scientific semantics are inferred from the five evidence ledgers.
+
+PR #78 remains open and unmerged. The optional Mesa callback-registry factory enables portable process state when explicitly supplied; it does not change default scheduler selection or the compatibility matrix. No support status or ranking changes.
