@@ -400,9 +400,7 @@ class SchedulerRuntime:
             raise TypeError(
                 "compatibility_matrix must be a SwitchCompatibilityMatrix or None"
             )
-        self.compatibility_matrix = (
-            compatibility_matrix or SwitchCompatibilityMatrix()
-        )
+        self.compatibility_matrix = compatibility_matrix or SwitchCompatibilityMatrix()
         if transfer_profiles is not None and not isinstance(
             transfer_profiles, SchedulerTransferProfileRegistry
         ):
