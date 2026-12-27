@@ -224,6 +224,6 @@ The implementation described in section 13 was merged into `v3.0.3` by the repos
 
 The codec, provider binding, all-five producer continuity across the two supported fixed-step/Mesa scheduler directions, and all-five producer checkpoint/restore continuation are now integrated in the repository baseline. Earlier statements in sections 1–12 describing these items as open/not demonstrated are historical findings from their respective audit stages; section 13 records their later verification and this section records their merge into the integration branch.
 
-Post-merge CI on the merge commit: Python Code Quality `52094414251`, V3 Python Prototype `52094414258`, V3 Registry Event Adapter `52094414279`, V3 Engine-Level Hybrid Prototype `52094414276`, and V3 Collective Action H0 `52094414290` passed. Python CI `52094414319` was still running at the time of this update.
+Post-merge CI on the merge commit: Python Code Quality `52094414251`, V3 Python Prototype `52094414258`, V3 Registry Event Adapter `52094414279`, V3 Engine-Level Hybrid Prototype `52094414276`, and V3 Collective Action H0 `52094414290` passed. Python CI `52094414319` passed: 1,133 tests passed in 49.16s; source/test compilation passed; configured line and branch coverage were both 100%.
 
 The canonical scientific V3 model/provider is still not implemented. It remains blocked pending an approved scientific specification for model state, transition mechanisms and parameters. No scheduler compatibility/default/ranking changes were made by PR #78.
