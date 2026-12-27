@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-SPEC-001  
-**Version:** 0.6 (owner-endorsed specification framework; paired gifting added to exchange scope)  
+**Version:** 0.7 (SCI-06 approved)  
 **Status:** PROPOSED — no scientific mechanism or parameter in this document is approved for implementation  
 **Branch:** `v3.0.4`  
 **Date:** 27 December 2026  
@@ -457,7 +457,7 @@ The following decisions are required before scientific implementation. Each is i
 | SCI-03 | Approve the proposed demographic/life-course mechanism families, and decide whether disease/warfare are deferred experimental modules | Awaiting owner decision |
 | SCI-04 | Approve the 2D geography direction and independently controlled resource-property dimensions | Awaiting owner decision |
 | SCI-05 | Approve household/camp/party/group distinctions, kinship versus social membership, candidate initial group-composition factors, and cooperation/collective-action scope | Awaiting owner decision |
-| SCI-06 | Approve the distinction between model state, events, observations and derived measures; require all five producer ledgers to bind before model activity | Awaiting owner decision |
+| SCI-06 | Approve the distinction between model state, events, observations and derived measures; require all five producer ledgers to bind before model activity | APPROVED |
 | SCI-07 | Decide which exchange/transfer types enter the first scientific implementation, including whether paired gifting is included as a distinct mechanism | Awaiting owner decision |
 | SCI-08 | Decide whether property, inheritance and institutional mechanisms enter the first release, and their initial scope | Awaiting owner decision |
 | SCI-09 | Decide which culture/transmission media and technology domains enter the first release versus later modules | Awaiting owner decision |
@@ -513,3 +513,8 @@ The owner endorsed the scientific specification's overall analytical breakdown a
 The owner identified **paired gifting** as a distinct phenomenon missing from the exchange section. Version 0.6 adds it separately from unilateral gifting and other forms of reciprocity. The proposed representation treats paired gifting as linked gifts between parties, with separate records for each direction and optional linkage, timing, expectation and equivalence metadata. It is not collapsed into negotiated trade or priced exchange. The possible role of paired gifting as a precursor or pathway toward trading is recorded as a testable hypothesis only; no universal sequence or causal transition is assumed.
 
 The first-release inclusion of paired gifting remains part of SCI-07 and SCI-14 and requires specific owner decision. No source code or runtime behaviour is authorised by this amendment.
+
+
+## 26. Owner decision SCI-06 — 27 December 2026
+
+**SCI-06 — APPROVED.** The model must keep model state, events, observations and derived measures conceptually and structurally distinct. All five V3 model-history producer ledgers must be bound to the active run-history recorder before model activity begins. This confirms the existing provider-binding and run-history architecture as a scientific-model requirement. It does not approve additional scientific mechanisms, parameter values or first-release scope.
