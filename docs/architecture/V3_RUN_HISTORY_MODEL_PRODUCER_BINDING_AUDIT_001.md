@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-RUN-HISTORY-BINDING-AUDIT-001  
 **Date:** 27 December 2026  
-**Status:** Source audit complete; model/provider integration remains incomplete or unverified  
+**Status:** Source audit complete; explicit five-producer binding contract implemented; live provider wiring and switch/restore integration proof remain outstanding  
 **Branch:** `v3.0.3-mason-fixed-step-event-contract-assessment`  
 **Format:** Markdown (authoritative)
 
@@ -77,3 +77,18 @@ The implementation should preserve the existing distinction that H0Ledger is sta
 This is an evidence audit and recommendation, not approval to invent a new model assembly API. The owning model/provider boundary must be identified before implementation. No source code or runtime behaviour was changed by this audit.
 
 **Current conclusion:** recorder infrastructure and all five producer hooks exist, but complete production model/provider wiring and all-five-producer switch continuity are not yet demonstrated. Treat V3 run-history producer integration as an open engineering task, not a completed capability.
+
+
+## 7. Integration implementation — 27 December 2026
+
+The source audit identified that scheduler adapters already pass a `RunContext` to provider callbacks, but no single V3 model assembly/provider object owned and bound the complete dynamic producer inventory. The implementation therefore defines an explicit provider-facing boundary in `implementations/python/src/v3_model_history.py`:
+
+- `V3ModelHistoryProducers` is a required typed bundle containing exactly the five dynamic producer roles: groups, relationships, interactions, observations and affiliations.
+- Construction rejects missing/mistyped roles and rejects reusing one object across roles.
+- `bind_v3_model_history_producers(run_context, producers)` is the provider-facing call. It delegates to `RunContext.bind_history_to()`, which validates all binder methods before applying the binding.
+- Providers are required to invoke the binding during backend initialization, before emitting model activity. Target providers must bind their reconstructed producer bundle to the staged/restored run context after a scheduler switch or checkpoint restore.
+- H0Ledger remains static scenario input; registry_event_adapters remains read-only and neither is included as a dynamic producer.
+
+New tests in `implementations/python/tests/test_v3_model_history.py` cover complete inventory binding, all-five producer event/observation capture in one run history, missing recorder rejection without partial binding, type/inventory validation, and rebinding to a restored history while preserving the logical run ID and append-only sequence.
+
+**Evidence boundary:** this defines and tests the provider contract, but the repository still has no canonical full V3 model provider/assembly implementation that constructs and owns all five ledgers. The new helper is not automatically invoked by existing scheduler adapters. No production model run or end-to-end scheduler-switch/checkpoint test has yet demonstrated the complete bundle through a live provider. Therefore full production wiring remains **NOT DEMONSTRATED** until an actual provider adopts this contract and end-to-end tests prove producer continuity across switch and restore. This implementation does not claim that gap is closed.
