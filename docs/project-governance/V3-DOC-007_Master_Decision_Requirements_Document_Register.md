@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.68 (producer-state continuity and model specification blockers recorded)  
+**Version:** 0.69 (producer codec and continuity verified; scientific model specification pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1225,3 +1225,15 @@ The remaining work is explicitly separated:
 - canonical scientific V3 model/provider assembly — **BLOCKED** until an approved scientific V3 specification defines the model state, mechanisms and parameters. Do not substitute the V2.0.4 model or invent these semantics.
 
 PR #78 remains open, unmerged and mergeable. Latest PR-head checks on `d988a3470a8cba93a37a3cbdfe56d1f07f8104a1` all passed: Python CI `52079276838`, Python Code Quality `52079276822`, Engine-Hybrid prototype CI `52079276806`, and Collective Action H0 `52079276827`. These checks validate the existing binding increment only; they do not verify the four open requirements. No scheduler support matrix/default/ranking changed. Library copies have not been modified.
+
+
+## 42. V3 producer codec and continuity verification — 27 December 2026
+
+PR #78 head `c32539656434007c76cb8708a45c6fa1d4bd8dd2` now includes a versioned data-only codec for application state and all five V3 producer ledgers, end-to-end runtime continuity tests across both supported fixed-step/Mesa switch directions, and end-to-end checkpoint/restore continuation with the same run identity, RNG continuation and append-only history.
+
+Verification on that head:
+- Python CI `52091948960`: 1,133 passed, compilation passed, configured line/branch coverage 100.00%.
+- Python Code Quality `52091948944`: passed.
+- V3 Python Prototype `52091954852`, Registry Event Adapter `52091954802`, Engine-Level Hybrid `52091954834`, Collective Action H0 `52091954866`, and RNG Descriptive Benchmark `52091954833`: all passed.
+
+The remaining canonical scientific V3 provider assembly is **BLOCKED** pending an approved scientific V3 model specification. The current V3 config has no scientific parameter catalogue; V2.0.4 remains frozen and is not to be reused as V3. PR #78 remains open and unmerged. No scheduler compatibility/default/ranking change. The six previously supported directed scheduler profiles remain unchanged.
