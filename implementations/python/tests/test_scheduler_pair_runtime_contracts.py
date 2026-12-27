@@ -305,13 +305,6 @@ def test_event_pair_runtime_switch_preserves_refs_model_rng_and_history(
 
 @pytest.mark.parametrize(
     ("source_id", "target_id"),
-    [
-        ("fixed_step", "mesa_hybrid_abm"),
-        ("mesa_hybrid_abm", "fixed_step"),
-    ],
-)
-@pytest.mark.parametrize(
-    ("source_id", "target_id"),
     [("mason_event", "fixed_step"), ("fixed_step", "mason_event")],
 )
 def test_mason_fixed_step_event_pump_preserves_same_tick_recurring_and_history(
@@ -362,6 +355,13 @@ def test_mason_fixed_step_event_pump_preserves_same_tick_recurring_and_history(
     ] == [1, 4, 2, 3, 3]
 
 
+@pytest.mark.parametrize(
+    ("source_id", "target_id"),
+    [
+        ("fixed_step", "mesa_hybrid_abm"),
+        ("mesa_hybrid_abm", "fixed_step"),
+    ],
+)
 def test_recurring_process_pair_runtime_switch_preserves_model_rng_and_history(
     source_id, target_id
 ):
