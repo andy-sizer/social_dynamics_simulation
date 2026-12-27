@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.7  
+**Version:** 5.8  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1328,3 +1328,12 @@ V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 are updated to incorporate this foundationa
 Added V3-SCI-GEO-001, “V3 Geography, Geology, Terrain and Hydrology — Scientific Review 001”, version 0.1, and indexed it in `docs/README.md`. The review develops the physical landscape and water-system foundations, distinguishing relatively persistent spatial structure from slowly changing and episodic processes. It covers landforms and terrain, geological substrate and soils, surface water, groundwater, hydrology, landscape connectivity and movement, palaeogeographic reconstruction, candidate hypotheses and diagnostics, representation alternatives, and evidence uncertainty.
 
 V3-SCI-ENV-001 is updated to link the detailed review (version 0.2); V3-SCI-SCOPE-001 is updated to version 0.4; and V3-SCI-SPEC-001 is updated to version 0.4. All changes remain proposed scientific scoping/review material. No region, historical period, spatial topology, resolution, data source, terrain-cost function, hydrological solver, parameter or implementation is approved. No source code or runtime behaviour changed.
+
+
+## 49. V3 environmental hazards and extreme events scientific review — 27 December 2026
+
+Added V3-SCI-HAZ-001, “V3 Environmental Hazards and Extreme Events — Scientific Review 001”, version 0.1, and indexed it in `docs/README.md`. The review establishes infrequent but consequential environmental hazards as a required scientific capability. It covers geological/geophysical, hydrological/oceanographic, meteorological/climatological and ecological/environmental hazards, including tsunamis, tropical cyclones/typhoons, floods, volcanic eruptions, earthquakes, landslides, droughts and wildfires.
+
+The review separates hazard source and occurrence, physical propagation and footprint, exposure, vulnerability, coping/response capacity, impacts and recovery. It considers event frequency and clustering, compound/cascading hazards, long-term landscape and ecological transformation, social and demographic consequences, experimental design and validation. V3-SCI-ENV-001 is updated to version 0.3; V3-SCI-GEO-001 to version 0.2; V3-SCI-SCOPE-001 to version 0.5; V3-SCI-SPEC-001 to version 0.5.
+
+All changes remain proposed scientific scope/review material. No event rate, magnitude distribution, hazard solver, vulnerability or impact function, recovery mechanism, dataset, parameter or implementation is approved. No source code or runtime behaviour changed.
