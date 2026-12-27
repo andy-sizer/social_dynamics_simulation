@@ -463,3 +463,11 @@ The explicit opt-in profile/matrix factory enables exactly four restricted direc
 ## 16.24 Review handoff
 
 PR #73 is open against v3.0.3 and is reported mergeable. All required pull-request checks passed. Python CI 52036177243 passed 1,069 tests, compilation and 100.00% line/branch coverage; Python Code Quality 52036177150 passed; EngineHybrid focused CI 52036177163 passed 40 tests, lint, formatting and compilation. PR URL: https://github.com/andy-sizer/social_dynamics_simulation/pull/73. No merge has been performed; owner review/approval is pending.
+
+### Post-merge confirmation — 27 December 2026
+
+PR #73 was merged into `v3.0.3` at 2026-12-27 03:06:33 UTC. Merge commit: `308a9af148985eea91dcdd21f556acbdfad52174`. The associated development branch was deleted by the owner. The integration branch now points to the merge commit.
+
+All 14 workflows triggered for the merge commit completed successfully. Python CI run `52048408875` passed 1,069 tests, source/test compilation and 100.00% line and branch coverage. Python Code Quality run `52048409082` passed. V3 Collective Action H0 CI run `52048408872` passed; the other focused V3 workflows (fixed-step, MASON, Mesa, EngineHybrid, registry event, relationship, interaction, observation and affiliation) also passed.
+
+The merged implementation supports exactly four restricted directed scheduler-transfer profiles through explicit opt-in: fixed-step→Mesa, Mesa→fixed-step, MASON→Mesa and Mesa→MASON. The other 16 directed pairs remain `NOT_ASSESSED`. The default SchedulerRuntime compatibility matrix remains entirely `NOT_ASSESSED`; no scheduler default or ranking changed. These restrictions remain in force after merge.
