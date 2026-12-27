@@ -37,13 +37,13 @@ class LedgerProcess:
         )
         producers.interactions.record_window(first, second, tick, complete=True)
         producers.interactions.record_interaction(first, second, tick, "cooperation")
+        producers.affiliations.record_opportunity(first, second, tick)
+        producers.affiliations.record_association(first, second, tick, True)
         producers.observations.record(
             first, second, "co-presence", "present", f"observer-{tick}",
             "direct-observation", "protocol-v1", tick, tick + 1,
             f"observation:{tick}",
         )
-        producers.affiliations.record_opportunity(first, second, tick)
-        producers.affiliations.record_association(first, second, tick, True)
         self.context.simulation_state["steps"] += 1
         self.steps += 1
 
