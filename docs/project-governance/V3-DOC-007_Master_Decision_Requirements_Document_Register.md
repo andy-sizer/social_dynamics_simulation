@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.73 (V3.0.4 scientific specification proposal 001 added)  
+**Version:** 0.74 (V3.0.4 scientific scoping review 001 added)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1260,3 +1260,12 @@ A separate branch `v3.0.4` was created from `v3.0.3` at exactly `a97f36efd2f3eae
 ## 45. V3.0.4 scientific specification proposal — 27 December 2026
 
 Added `docs/scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md` (V3-SCI-SPEC-001), version 0.1, on branch `v3.0.4`. It is a decision-ready proposal, not an approved scientific model. It defines candidate ontology/state domains, demography, geography/ecology/resources, social organisation, relationships/evidence, exchange, property/institutions, culture/technology, inequality measurement, B9 experimental design, parameter governance, API-01, reproducibility and implementation gates. Fourteen bounded owner decisions (SCI-01–SCI-14) are explicitly pending. No mechanism or numerical parameter is authorised for implementation by this proposal. V2.0.4 remains frozen and is not reused. The canonical scientific provider remains blocked pending owner decisions and a sourced parameter catalogue.
+
+
+## 46. V3.0.4 scientific scoping review 001 — 27 December 2026
+
+Added `docs/scientific/V3_SCIENTIFIC_SCOPING_REVIEW_001.md` (V3-SCI-SCOPE-001), version 0.1, on branch `v3.0.4`. The review establishes the next scientific scoping step: centre the model on emergence, persistence, transformation and breakdown of social organisation, with inequality treated as a major but non-exclusive outcome domain. It separates individual, kinship, group, household, camp, party, network and regional levels; identifies group identity versus membership continuity as a core specification problem; and synthesises initial empirical/theoretical literature relevant to social networks, co-residence, ecological constraints, wealth transmission and cultural learning.
+
+The review is explicitly **PROPOSED** and non-exhaustive. It recommends revision of V3-SCI-SPEC-001 before SCI-01–SCI-14 are submitted for owner decisions. It does not approve mechanisms, numerical parameters, reproductive strategies, sex/gender categories, group identity rules or implementation. The five history producers and V3.0.3 runtime infrastructure remain enabling engineering components, not scientific model semantics.
+
+The document is indexed in `docs/README.md`. V3-DEC-REG-001 section 43 records the proposal boundary. No scientific source code, configuration schema, scheduler compatibility/default/status, or release tag was changed.
