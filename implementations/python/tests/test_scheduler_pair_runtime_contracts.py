@@ -16,19 +16,12 @@ from portable_scheduler_contracts import (
     RECURRING_PROCESS_PROTOCOL_VERSION,
 )
 from scheduler_pair_translators import (
-    fixed_step_to_mesa_hybrid,
-    mason_event_to_mesa_event_only,
-    mesa_event_only_to_mason,
-    mesa_hybrid_to_fixed_step,
+    build_restricted_scheduler_transfer_profiles,
 )
 from scheduler_runtime import (
     RunConfig,
     SchedulerRegistry,
     SchedulerRuntime,
-)
-from scheduler_transfer import (
-    SchedulerTransferProfile,
-    SchedulerTransferProfileRegistry,
 )
 
 
@@ -146,31 +139,13 @@ def make_event_runtime(source_id):
             callback_registry_factory=make_callback_registry,
         )
     )
-    profiles = SchedulerTransferProfileRegistry()
-    profiles.register(
-        SchedulerTransferProfile(
-            "mason_event",
-            "mesa_hybrid_abm",
-            "mason-mesa-portable-event-only-v1",
-            "mason-event-queue-v2",
-            "mesa-hybrid-continuation-v2",
-            mason_event_to_mesa_event_only,
-            ("test_mason_mesa_event_pair_semantics.py", "portable_event_ref-v1"),
-        )
-    )
-    profiles.register(
-        SchedulerTransferProfile(
-            "mesa_hybrid_abm",
-            "mason_event",
-            "mesa-mason-portable-event-only-v1",
-            "mesa-hybrid-continuation-v2",
-            "mason-event-queue-v2",
-            mesa_event_only_to_mason,
-            ("test_mason_mesa_event_pair_semantics.py", "portable_event_ref-v1"),
-        )
-    )
+    profiles = build_restricted_scheduler_transfer_profiles()
     runtime = SchedulerRuntime(registry, transfer_profiles=profiles)
-    evidence = ("test_mason_mesa_event_pair_semantics.py", "portable_event_ref-v1")
+    evidence = (
+        "implementations/python/tests/test_mason_mesa_event_pair_semantics.py",
+        "implementations/python/tests/test_scheduler_pair_runtime_contracts.py",
+        "SW-D13",
+    )
     runtime.compatibility_matrix.assess(
         "mason_event",
         "mesa_hybrid_abm",
@@ -197,31 +172,13 @@ def make_process_runtime(source_id):
             callback_registry_factory=lambda _context: CallbackRegistry(),
         )
     )
-    profiles = SchedulerTransferProfileRegistry()
-    profiles.register(
-        SchedulerTransferProfile(
-            "fixed_step",
-            "mesa_hybrid_abm",
-            "fixed-mesa-neutral-process-v1",
-            "fixed-step-state-v2",
-            "mesa-hybrid-continuation-v2",
-            fixed_step_to_mesa_hybrid,
-            ("test_fixed_step_mesa_pair_semantics.py", "recurring_process-v1"),
-        )
-    )
-    profiles.register(
-        SchedulerTransferProfile(
-            "mesa_hybrid_abm",
-            "fixed_step",
-            "mesa-fixed-neutral-process-v1",
-            "mesa-hybrid-continuation-v2",
-            "fixed-step-state-v2",
-            mesa_hybrid_to_fixed_step,
-            ("test_fixed_step_mesa_pair_semantics.py", "recurring_process-v1"),
-        )
-    )
+    profiles = build_restricted_scheduler_transfer_profiles()
     runtime = SchedulerRuntime(registry, transfer_profiles=profiles)
-    evidence = ("test_fixed_step_mesa_pair_semantics.py", "recurring_process-v1")
+    evidence = (
+        "implementations/python/tests/test_fixed_step_mesa_pair_semantics.py",
+        "implementations/python/tests/test_scheduler_pair_runtime_contracts.py",
+        "SW-D14",
+    )
     runtime.compatibility_matrix.assess(
         "fixed_step",
         "mesa_hybrid_abm",
@@ -371,4 +328,24 @@ def test_event_pair_target_initialization_failure_rolls_back_to_source_segment()
     assert any(
         item.kind == "switch_attempt" and item.payload["outcome"] == "failed"
         for item in record.history.records
+    )
+
+
+def test_restricted_profile_factory_registers_only_the_four_evidenced_candidates():
+    profiles = build_restricted_scheduler_transfer_profiles()
+    assert {
+        (item.source_scheduler_id, item.target_scheduler_id)
+        for item in profiles.profiles
+    } == {
+        ("fixed_step", "mesa_hybrid_abm"),
+        ("mesa_hybrid_abm", "fixed_step"),
+        ("mason_event", "mesa_hybrid_abm"),
+        ("mesa_hybrid_abm", "mason_event"),
+    }
+
+    runtime = SchedulerRuntime(SchedulerRegistry(), transfer_profiles=profiles)
+    assert len(runtime.compatibility_matrix.supported_pairs()) == 0
+    assert all(
+        item.status == "NOT_ASSESSED"
+        for item in runtime.compatibility_matrix.entries
     )
