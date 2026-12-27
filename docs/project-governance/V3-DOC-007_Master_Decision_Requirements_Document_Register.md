@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.80 (V3.0.4 environmental hazards and extreme events review)  
+**Version:** 0.81 (V3.0.4 specification framework endorsed; paired gifting incorporated)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1313,3 +1313,10 @@ V3-SCI-ENV-001 is updated to link the detailed review; V3-SCI-SCOPE-001 and V3-S
 Added and indexed `docs/scientific/V3_ENVIRONMENTAL_HAZARDS_AND_EXTREME_EVENTS_REVIEW_001.md` (V3-SCI-HAZ-001), version 0.1. The review establishes infrequent but consequential environmental hazards as a required scientific capability. It covers hazard families, occurrence and rarity, event footprints and physical processes, exposure, vulnerability, coping capacity, environmental and social impacts, recovery, compound/cascading events, experiments, diagnostics, validation and uncertainty.
 
 V3-SCI-ENV-001, V3-SCI-GEO-001, V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 were updated to incorporate and cross-reference this scope. All changes remain proposed. No hazard priority, event frequency, magnitude distribution, physical solver, impact function, dataset, parameter or implementation is approved.
+
+
+## 53. Owner review of scientific specification and paired-gifting amendment — 27 December 2026
+
+The owner endorsed the overall analytical breakdown and structure of V3-SCI-SPEC-001 as a reasonable reflection of prior project discussions, subject to adding paired gifting to the exchange domain. The specification is updated to version 0.6. Paired gifting is represented distinctly from unilateral gifts, other reciprocity and negotiated trade, with the possible transition toward more formalised trading treated as a testable hypothesis rather than an assumed evolutionary sequence.
+
+This endorsement approves the specification framework as the basis for detailed decisions; it does not blanket-approve each candidate mechanism, parameter, first-release inclusion or implementation. SCI-01–SCI-14 remain subject to their specific approval requirements. In particular, SCI-07 now explicitly includes the decision whether paired gifting is in the first scientific implementation. No source code or runtime behaviour changed.
