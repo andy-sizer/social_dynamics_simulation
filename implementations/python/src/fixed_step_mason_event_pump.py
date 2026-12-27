@@ -111,3 +111,20 @@ def build_fixed_step_mason_event_process_provider(
         return (process,)
 
     return process_provider
+
+
+def build_fixed_step_mason_event_pump_registration(
+    event_provider: EventProvider,
+    callback_registry_factory: CallbackRegistryFactory,
+    *,
+    max_events_per_tick: int = 100_000,
+):
+    """Build the fixed_step runtime registration for the restricted event pump."""
+    from fixed_step_scheduler_adapter import build_fixed_step_registration
+
+    provider = build_fixed_step_mason_event_process_provider(
+        event_provider,
+        callback_registry_factory,
+        max_events_per_tick=max_events_per_tick,
+    )
+    return build_fixed_step_registration(provider)
