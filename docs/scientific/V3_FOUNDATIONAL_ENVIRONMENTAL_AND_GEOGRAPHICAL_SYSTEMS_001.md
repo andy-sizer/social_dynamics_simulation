@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-ENV-001  
-**Version:** 0.2 (geography, geology, terrain and hydrology review linked)  
+**Version:** 0.3 (environmental hazards and extreme events added)  
 **Status:** PROPOSED — research framework only; no environmental mechanism, parameter, dataset, resolution or implementation is approved  
 **Branch:** `v3.0.4`  
 **Date:** 27 December 2026  
@@ -367,3 +367,12 @@ The environmental foundation should be treated as a core scientific priority in 
 The first detailed component of this environmental programme is documented in [V3-SCI-GEO-001 — Geography, Geology, Terrain and Hydrology Review 001](V3_GEOGRAPHY_GEOLOGY_TERRAIN_HYDROLOGY_REVIEW_001.md). It develops the physical landscape and water-system scope, including landscape persistence and change, terrain and landform properties, geological substrate and soils, surface water and groundwater, landscape connectivity and movement, palaeogeographic reconstruction, candidate research questions, state diagnostics, representation alternatives, and evidence uncertainty.
 
 This review reinforces that modern maps cannot automatically be treated as representations of past landscapes. Spatial data must be appropriate to the simulated period, and the uncertainty and provenance of reconstructions must remain explicit. No spatial representation, resolution, dataset, hydrological solver or movement-cost function is approved.
+
+
+## 16. Environmental hazards and extreme events
+
+The environmental foundation includes infrequent but consequential natural hazards and extreme events as a required capability for scientific investigation. The dedicated review is [V3-SCI-HAZ-001 — Environmental Hazards and Extreme Events Review 001](V3_ENVIRONMENTAL_HAZARDS_AND_EXTREME_EVENTS_REVIEW_001.md).
+
+The review covers geological/geophysical, hydrological/oceanographic, meteorological/climatological and ecological/environmental hazards, including tsunamis, tropical cyclones (typhoons), floods, volcanic eruptions, earthquakes, landslides, droughts and wildfires. It distinguishes hazard occurrence and physical footprint from exposure, vulnerability, capacity, impacts and recovery, and explicitly considers compound and cascading events.
+
+These events are infrequent relative to everyday environmental variation but can produce long-lived changes to landscapes, ecosystems, resources, populations and social organisation. Their representation must be spatially and temporally grounded and proportionate to the evidence and research question. No event frequency, magnitude distribution, hazard process model, impact function or implementation is approved.
