@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.11
+**Version:** 5.12
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1372,3 +1372,12 @@ Record the owner's explicit positions:
 - SCI-07 — AGREED: keep sharing, unilateral gifting, paired gifting, reciprocity, barter, negotiated trade, credit/debt, accounting and money analytically distinct. Whether paired gifting is included in the first implementation remains open.
 
 SCI-05 agreement is limited to the stated principles; it does not approve the final taxonomy, type-specific emergence algorithms, thresholds or first-release group types. SCI-06/07 agreement does not authorise unrelated mechanisms or numerical parameters.
+
+
+## 57. SCI-05 literature review expanded — second research tranche
+
+V3-SCI-GROUP-TAX-001 advanced to version 0.2. The second research tranche adds comparative kinship/descent, household archaeology, residential versus activity-group evidence, social identity and group-formation research.
+
+Key findings: kin relations and descent-group membership require separate representations; family, household, house and residence are not interchangeable; residential and foraging/activity groups may have distinct and fluid membership; social identity, relational ties and corporate organisation are separate dimensions; and proposed group-formation mechanisms should be treated as competing hypotheses rather than universal rules. The review recommends a comparative terminology matrix before the taxonomy is finalised.
+
+SCI-05 remains under research and discussion. No final taxonomy, first-release type set, emergence criteria, threshold or implementation has been approved.
