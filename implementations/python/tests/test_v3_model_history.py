@@ -45,8 +45,16 @@ def emit_one_record_from_each_producer(producers):
     producers.interactions.record_window("a", "b", 0, complete=True)
     producers.interactions.record_interaction("a", "b", 0, "care")
     producers.observations.record(
-        "a", "b", "trust", "present", "observer-1", "interview",
-        "protocol-1", 0, 1, "field-note:1",
+        "a",
+        "b",
+        "trust",
+        "present",
+        "observer-1",
+        "interview",
+        "protocol-1",
+        0,
+        1,
+        "field-note:1",
     )
     producers.affiliations.record_opportunity("a", "b", 0)
     producers.affiliations.record_association("a", "b", 0, True)
