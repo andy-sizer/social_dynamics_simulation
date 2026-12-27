@@ -611,7 +611,7 @@ def _validate_event_counters(
 
 
 def build_restricted_scheduler_transfer_profiles() -> SchedulerTransferProfileRegistry:
-    """Build the four explicit D13/D14 restricted directed transfer profiles.
+    """Build the six explicit D13/D14 restricted directed transfer profiles.
 
     The returned registry does not assess or enable any compatibility-matrix
     entry. Callers must separately establish and record evidence before a
