@@ -690,8 +690,7 @@ def test_mason_fixed_step_event_pump_checkpoint_restore_continues_same_run(
     assert restored.run_id == created.run_id
     assert record.scheduler_id == target_id
     assert [
-        (item[0], item[1], item[2])
-        for item in record.context.simulation_state["trace"]
+        (item[0], item[1], item[2]) for item in record.context.simulation_state["trace"]
     ] == [
         (3, restored.run_id, 1),
         (3, restored.run_id, 5),
