@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 4.4  
+**Version:** 4.5  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1223,3 +1223,12 @@ The owner accepted the V3 model-history producer binding contract. Acceptance au
 A model-specific `build_v3_model_scheduler_registry()` now wraps all five scheduler provider callbacks. Its `V3ModelProviderState` explicitly carries application state plus the required five dynamic producer ledgers. On backend initialisation the wrapper binds the complete bundle to the current run history before exposing the application-state payload to the provider. This path applies to fixed-step, MASON, SimPy, Mesa and EngineHybrid providers. Tests cover each adapter and assert that all five producer types append into one run history.
 
 The generic registry factory is unchanged. No scientific mechanisms or model parameters are invented. Full production model assembly is still absent; actual scheduler-switch continuity and portable checkpoint/restore of the complete producer bundle remain to be implemented and proven. PR #78 remains open and unmerged. Latest code commit `daa3bb4232cc27868e45b641c62f468e1c961254`; final-head CI was pending/in progress at this documentation update.
+
+
+## 36. V3 provider integration verification — 27 December 2026
+
+Automatic five-scheduler provider binding at code commit `daa3bb4232cc27868e45b641c62f468e1c961254` passed Python CI `52079041328` (1,126 tests; compilation; 100.00% line and branch coverage), Python Code Quality `52079041368`, Engine-Hybrid prototype CI `52079041376`, and Collective Action H0 `52079041315`.
+
+The latest DOC-007 commit `e81342e16b8ea1ece0df3398df3aa3a9cbeb295f` passed H0 `52079117393`. PR-event Code Quality `52079121991`, Engine-Hybrid `52079121984`, and H0 `52079121987` passed. PR-event Python CI `52079122013` was still in progress at this update. PR #78 remains open and unmerged; owner acceptance of the contract is recorded.
+
+The remaining technical gaps are actual scheduler-switch continuity, portable checkpoint/restore for the five-ledger bundle, and a canonical V3 scientific model/provider that adopts the integration boundary.
