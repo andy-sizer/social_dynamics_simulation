@@ -175,6 +175,7 @@ def fixed_step_to_mesa_hybrid(source_state: Mapping[str, object]) -> dict[str, o
                 "registration_order": order,
                 "step_index": tick,
                 "state_schema_version": item["state_schema_version"],
+                "process_protocol_version": item["process_protocol_version"],
                 "state": item["state"],
                 "next_activation": {
                     "time": tick,
