@@ -61,7 +61,7 @@ The accepted requirement is to separate organisational levels from temporal proc
 
 These are distinct entities. In particular, `Individual.location_id`, `Household.location_id` and `Camp.location_id` are separate fields with separate semantics; they must not be conflated. Kinship, social-group membership, household membership, co-residence, party participation and observed interaction must likewise remain separately represented. A relationship may influence membership without being identical to membership.
 
-### 3.1.1 Group identity and membership continuity\n\nThe scientific specification must distinguish a group's identity/continuity from its current membership. A group may persist while individuals are born, die, join, leave or move; a similarly sized population may instead experience repeated formation, fission, merger and dissolution. The operational identity rule is unresolved and must not be inferred solely from shared location, common ancestry, a fixed size threshold or a software identifier. Candidate observables include group formation and dissolution events, membership episodes and turnover, group size/composition, continuity of collective practices or rules where modelled, and inter-group relationships.\n\n### 3.2 Candidate temporal model
+### 3.1.1 Group identity and membership continuity\n\nThe scientific specification must distinguish a group's identity/continuity from its current membership. A group may persist while individuals are born, die, join, leave or move; a similarly sized population may instead experience repeated formation, fission, merger and dissolution. The operational identity rule is unresolved and must not be inferred solely from shared location, common ancestry, a fixed size threshold or a software identifier. Earlier project research direction proposes investigating predominantly kin-based initial groups alongside a smaller proportion of mixed groups. This remains a candidate experimental hypothesis, not an approved universal initial condition. If adopted, prevalence of mixed groups and non-relative share within mixed groups must be separate experimental factors. Candidate observables include group formation and dissolution events, membership episodes and turnover, group size/composition, continuity of collective practices or rules where modelled, and inter-group relationships.\n\n### 3.2 Candidate temporal model
 
 Use chronological simulation time as the common reference, with explicit generation/life-course concepts as complementary measures rather than substitutes for time.
 
@@ -163,7 +163,7 @@ Potential processes include shared production, pooled risk, reciprocal help, col
 
 ### 6.4 Decisions still required
 
-Approve household operational definition, whether overlapping membership is allowed for each entity type, group formation/dissolution rules, cooperation mechanisms and whether kinship is represented explicitly or only as an optional relationship attribute.
+Approve household operational definition, whether overlapping membership is allowed for each entity type, group identity and formation/dissolution rules, cooperation mechanisms, and explicit representation of genealogical kinship separately from social membership. Decide whether the candidate initial composition experiment is included: prevalence of mixed groups and non-relative share within mixed groups must be independent factors. The proposed initial composition is not a default or approved parameter.
 
 ## 7. Relationships, interactions and evidence
 
@@ -413,10 +413,10 @@ The following decisions are required before scientific implementation. Each is i
 | ID | Decision requested | Proposal status |
 |---|---|---|
 | SCI-01 | Confirm the general explanatory purpose and non-historical-replay scope in Sections 1–2 | Awaiting owner decision |
-| SCI-02 | Confirm multi-level entity ontology and distinct location IDs in Section 3 | Awaiting owner decision |
+| SCI-02 | Confirm multi-level entity ontology, distinct location IDs, and separation of group identity from membership continuity in Section 3 | Awaiting owner decision |
 | SCI-03 | Approve the proposed demographic/life-course mechanism families, and decide whether disease/warfare are deferred experimental modules | Awaiting owner decision |
 | SCI-04 | Approve the 2D geography direction and independently controlled resource-property dimensions | Awaiting owner decision |
-| SCI-05 | Approve household/camp/party/group distinctions and candidate cooperation/collective-action scope | Awaiting owner decision |
+| SCI-05 | Approve household/camp/party/group distinctions, kinship versus social membership, candidate initial group-composition factors, and cooperation/collective-action scope | Awaiting owner decision |
 | SCI-06 | Approve the distinction between model state, events, observations and derived measures; require all five producer ledgers to bind before model activity | Awaiting owner decision |
 | SCI-07 | Decide which exchange/transfer types enter the first scientific implementation | Awaiting owner decision |
 | SCI-08 | Decide whether property, inheritance and institutional mechanisms enter the first release, and their initial scope | Awaiting owner decision |
@@ -445,6 +445,6 @@ Until recorded as approved in V3-DEC-REG-001:
 
 Version 0.2 incorporates the initial V3-SCI-SCOPE-001 review by placing social organisation and its emergence, persistence, transformation and breakdown at the centre of the explanatory purpose. Inequality remains a major, multidimensional outcome domain rather than the sole research target.
 
-The proposal now explicitly identifies group identity versus membership continuity as a scientific specification problem; separates kinship, social-group membership, household membership, co-residence, party participation and interaction; adds candidate social-organisation measures to the outcome framework; and clarifies that reproductive strategies and any associated biological/social categories remain research questions only.
+The proposal now explicitly identifies group identity versus membership continuity as a scientific specification problem; separates kinship, social-group membership, household membership, co-residence, party participation and interaction; adds candidate social-organisation measures to the outcome framework; and clarifies that reproductive strategies and any associated biological/social categories remain research questions only. It also records the candidate initial-composition hypothesis (predominantly kin-based groups with a smaller proportion of mixed groups) as two independent experimental factors: prevalence of mixed groups and non-relative share within mixed groups. This is not an approved initial condition or parameter.
 
 This revision remains **PROPOSED**. SCI-01 through SCI-14 remain awaiting owner decision. No mechanism, parameter, reproductive strategy, gender model, group-identity rule or implementation scope is approved by this revision.
