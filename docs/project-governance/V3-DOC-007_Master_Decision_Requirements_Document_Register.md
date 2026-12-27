@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.56 (SW-D15 approved; bounded implementation and verification in progress)  
+**Version:** 0.58 (PR 76 merged; SW-D15 approved; bounded implementation under verification)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1096,17 +1096,33 @@ The documentation-only assessment package is submitted in [PR #75](https://githu
 
 The PR includes the MASON ↔ fixed-step event-only contract proposal (SW-D15), the run-history producer binding audit, the Stage 2 scheduler scaling benchmark design, and updates to this register and V3-DEC-REG-001. Owner review is requested, especially approval or rejection of the SW-D15 topology. Approval would authorise bounded implementation only; no scheduler pair is enabled by this proposal.
 
-The branch's V3 Collective Action H0 CI run `52064393168` passed, including formatting/lint, H0 API/property tests, the non-gating scale benchmark and compilation. The latest PR-head checks must be confirmed before any merge. PR #75 is open and unmerged; no merge has been performed.
+The PR-head V3 Collective Action H0 CI run `52064489249` passed, including formatting/lint, H0 API/property tests, the non-gating scale benchmark and compilation. After merge, V3 Collective Action H0 CI run `52064911785` passed on merge commit `91a4780466c210e7bbda1fb52354b1a865434b43`. PR #75 was merged on 27 December 2026 at 05:48:51 UTC; the development branch was deleted by the owner. The merge commit is now the `v3.0.3` branch head.
 
 
-## 28. SW-D15 approval and implementation control — 27 December 2026
+## 28. PR #75 merge and post-merge verification — 27 December 2026
 
-The owner approved SW-D15 on 27 December 2026. Implementation is in progress on `v3.0.3-mason-fixed-step-event-pump` and is restricted to the event-only topology: exactly one D14 `mason_event_pump` process in a fixed-step segment, no other fixed-step processes, portable D13 callbacks, integer ticks, exact exclusive-horizon semantics, and a fail-stop per-tick dispatch guard.
+PR #75, “Record scheduler-pair, run-history and benchmark assessments”, was merged by the owner into `v3.0.3` at 2026-12-27 05:48:51 UTC. Merge commit: `91a4780466c210e7bbda1fb52354b1a865434b43`. The owner deleted the development branch `v3.0.3-mason-fixed-step-event-contract-assessment`. The current `v3.0.3` branch head was verified to equal the merge commit.
 
-The change adds a fixed-step event-pump process, bidirectional MASON/fixed-step state translators, stable in-place portable queue restoration, and semantic/runtime tests. The explicit opt-in profile factory contains both directed candidates; the default `SchedulerRuntime` matrix remains entirely `NOT_ASSESSED`.
+The PR-head V3 Collective Action H0 CI run `52064489249` passed. Post-merge H0 CI run `52064911785` also passed on the merge commit. No other workflow families were triggered by this documentation-only PR.
 
-Verification is not yet complete. The branch CI must pass all applicable Python CI, Ruff quality, and focused MASON checks, with exact trace, same-tick enqueue, recurrence, cancellation/rescheduling, checkpoint/restore, history/RNG continuity and rollback tests. Do not mark either directed pair supported or create a review-ready PR until the complete evidence is confirmed.
+The merged documentation records:
+- the proposed SW-D15 MASON ↔ fixed-step event-only event-pump topology; both directed pairs remain `NOT_ASSESSED`, and explicit owner decision remains required before implementation;
+- the open run-history producer integration gap: no production assembly wiring of all five dynamic producers was demonstrated;
+- the Stage 2 scheduler scaling benchmark design, with all five schedulers retained as alternatives and no winner/default/ranking change.
 
-The run-history producer binding gap and Stage 2 scheduler scaling benchmark implementation remain separate open work items. The five schedulers remain supported alternatives; no winner, ranking or default change is proposed.
+This register and V3-DEC-REG-001 are updated in the follow-on documentation-status change. No Library upload was attempted.
 
-No Library upload was attempted.
+
+## 29. PR #76 merge and document verification — 27 December 2026
+
+PR #76, “Record PR #75 merge and CI verification”, was merged by the owner at 06:08:44 UTC. Merge commit: `8ec342096a49340a8cca3100dc21b46b60147e62`; `v3.0.3` was verified at this head. The documentation H0 checks on the PR branch passed: `52067099062` and `52067104301`.
+
+## 30. SW-D15 approval and bounded implementation — 27 December 2026
+
+The owner approved SW-D15. Implementation is underway on `v3.0.3-mason-fixed-step-event-pump` and is limited to the single-process MASON event-pump topology, portable event references, integer tick intervals, exact exclusive-horizon semantics, recurring callbacks, stable queue restoration and fail-stop dispatch limit. The six previously reviewed directed pairs remain the only production opt-in supported pairs. SW-D15 candidate translators are tested in an isolated test harness; both MASON/fixed-step directions remain `NOT_ASSESSED` in production.
+
+## 31. SW-D15 implementation review correction — 27 December 2026
+
+Review found and corrected premature production exposure of the two SW-D15 candidates. They are no longer present in the production transfer-profile or opt-in switching factories. Candidate-only test wiring exercises both directions without changing product compatibility status. The new runtime test also exercises the per-tick dispatch limit and confirms the event exceeding the limit remains queued while both scheduler layers fail-stop. Final post-integration CI and semantic review remain pending. No PR is opened until all applicable checks pass and the branch is review-ready.
+
+The run-history producer integration gap and Stage 2 scheduler scaling benchmark implementation remain separate open work items. No Library upload was attempted.
