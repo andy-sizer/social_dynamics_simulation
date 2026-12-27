@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.78 (V3.0.4 foundational environmental systems scoping)  
+**Version:** 0.79 (V3.0.4 geography and hydrology research review)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1299,3 +1299,10 @@ Added and indexed `docs/scientific/V3_FOUNDATIONAL_ENVIRONMENTAL_AND_GEOGRAPHICA
 The scope explicitly separates geography/geology and spatial structure, hydrology, meteorology/weather, climate/palaeoclimate, ecology/biological systems and resource fields. It covers causal interactions, spatial and temporal scale, variability and disturbance, human niche construction, candidate experimental factors and interactions, environmental diagnostics, evidence provenance, uncertainty, modelling strategy and open scientific decisions.
 
 V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 were updated to incorporate this foundational domain. All material remains proposed. No environmental dataset, resolution, parameter, mechanism, model state or implementation is approved. No source code or runtime behaviour changed.
+
+
+## 51. V3 geography, geology, terrain and hydrology review — 27 December 2026
+
+Added and indexed `docs/scientific/V3_GEOGRAPHY_GEOLOGY_TERRAIN_HYDROLOGY_REVIEW_001.md` (V3-SCI-GEO-001), version 0.1. The review develops the physical landscape and water-system foundations, including terrain, landforms, geological substrate, soils, surface water, groundwater, movement and landscape connectivity, palaeogeographic reconstruction, evidence and uncertainty, candidate research questions and representation alternatives.
+
+V3-SCI-ENV-001 is updated to link the detailed review; V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 are also updated. All content remains proposed research material. No spatial topology, resolution, environmental data, parameter, hydrological solver, movement-cost function or implementation is approved.
