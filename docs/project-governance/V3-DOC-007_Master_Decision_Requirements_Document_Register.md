@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.83
+**Version:** 0.84
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1341,3 +1341,10 @@ V3-SCI-SPEC-001 is updated to version 0.8 and links this research. SCI-05 remain
 The scientific specification records SCI-01 APPROVED, SCI-02 APPROVED and SCI-04 APPROVED. SCI-03 is DEFERRED; the owner distinguishes occurrence of disease/warfare from social responses to those events as separate mechanisms. SCI-05 remains DEFERRED/UNDER DISCUSSION pending a literature-grounded group taxonomy; owner principles for initialisation, emergence recognition and overlapping memberships are recorded in V3-SCI-GROUP-TAX-001. SCI-06 and SCI-07 are recorded as agreed, including paired gifting as a distinct exchange concept. First-release inclusion of paired gifting remains unresolved.
 
 V3-SCI-SPEC-001 is version 0.9. No complete group taxonomy, emergence algorithm, numerical threshold, first-release mechanism set or scientific source-code implementation is authorised by these records.
+
+
+## 57. SCI-05 literature review expanded — second research tranche
+
+V3-SCI-GROUP-TAX-001 updated to version 0.2 with further research on kinship/descent, household archaeology, hunter-gatherer residential and activity groups, social identity, corporate organisation and group formation. The review strengthens the multi-axis approach and recommends a comparative terminology matrix as the next research deliverable.
+
+The review does not settle the taxonomy or approve implementation. SCI-05 remains under research and owner discussion. No source code or runtime behaviour changed.
