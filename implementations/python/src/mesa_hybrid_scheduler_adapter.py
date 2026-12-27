@@ -69,11 +69,11 @@ class MesaHybridSchedulerBackend:
             scheduler = PortableHybridABM(
                 step_size=self.step_size, callback_registry=registry
             )
+        if isinstance(scheduler, PortableHybridABM) and self._run_id is not None:
+            scheduler.bind_run_identity(self._run_id)
         self.process_provider(run_context, scheduler)
         if isinstance(scheduler, PortableHybridABM):
             scheduler.export_state()
-        if isinstance(scheduler, PortableHybridABM) and self._run_id is not None:
-            scheduler.bind_run_identity(self._run_id)
         self._callback_registry = registry
         self._scheduler = scheduler
 
