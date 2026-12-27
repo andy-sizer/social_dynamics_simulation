@@ -459,3 +459,7 @@ Final code verification (commit e8e48cf0538e2a84c3403cd28a4955ad4d000ec4) passed
 D13 is implemented across MASON, Mesa and EngineHybrid portable event callback APIs. SimPy logical-process continuation already stores event IDs and waiter process IDs as data. D14 is implemented as the shared fixed-step/Mesa recurring-process context and state protocol.
 
 The explicit opt-in profile/matrix factory enables exactly four restricted directed pairs: fixed-step↔Mesa recurring-process and MASON↔Mesa one-off event-only. Sixteen directed pairs remain NOT_ASSESSED. The default runtime matrix remains entirely NOT_ASSESSED. No scheduler default or ranking has changed, and no EngineHybrid cross-scheduler pair is enabled.
+
+## 16.24 Review handoff
+
+PR #73 is open against v3.0.3 and is reported mergeable. All 14 pull-request checks passed. Python CI 52036177243 passed 1,069 tests, compilation and 100.00% line/branch coverage; Python Code Quality 52036177150 passed; EngineHybrid focused CI 52036177163 passed 40 tests, lint, formatting and compilation. PR URL: https://github.com/andy-sizer/social_dynamics_simulation/pull/73. No merge has been performed; owner review/approval is pending.
