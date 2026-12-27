@@ -39,9 +39,7 @@ def _mapping(value: object, label: str) -> Mapping[str, Any]:
 
 def _integer(value: object, label: str, *, minimum: int = 0) -> int:
     if type(value) is not int or value < minimum:
-        raise SchedulerPairTranslationError(
-            f"{label} must be an integer >= {minimum}"
-        )
+        raise SchedulerPairTranslationError(f"{label} must be an integer >= {minimum}")
     return value
 
 
@@ -281,8 +279,7 @@ def mesa_hybrid_to_fixed_step(source_state: Mapping[str, object]) -> dict[str, o
             or step_index != tick
             or not isinstance(schema, str)
             or not schema.strip()
-            or process["process_protocol_version"]
-            != RECURRING_PROCESS_PROTOCOL_VERSION
+            or process["process_protocol_version"] != RECURRING_PROCESS_PROTOCOL_VERSION
         ):
             raise SchedulerPairTranslationError("Mesa process identity/state invalid")
         activation = _mapping(process["next_activation"], "Mesa next_activation")
@@ -344,8 +341,7 @@ def mason_event_to_mesa_event_only(
     required = {"schema_version", "now", "next_event_id", "next_sequence", "events"}
     if (
         set(state) != required
-        or state["schema_version"]
-        != PortableMasonEventScheduler.STATE_SCHEMA_VERSION
+        or state["schema_version"] != PortableMasonEventScheduler.STATE_SCHEMA_VERSION
     ):
         raise SchedulerPairTranslationError("MASON state schema or fields invalid")
     now = _integer(state["now"], "MASON time")
@@ -502,7 +498,6 @@ def _validate_event_counters(
         )
 
 
-
 def build_restricted_scheduler_transfer_profiles() -> SchedulerTransferProfileRegistry:
     """Build the four explicit D13/D14 restricted directed transfer profiles.
 
@@ -562,7 +557,6 @@ def build_restricted_scheduler_transfer_profiles() -> SchedulerTransferProfileRe
     for profile in profiles:
         registry.register(profile)
     return registry
-
 
 
 def build_restricted_scheduler_switching() -> tuple[
