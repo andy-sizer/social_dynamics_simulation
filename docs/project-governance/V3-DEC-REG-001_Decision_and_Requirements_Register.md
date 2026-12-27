@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.1  
+**Version:** 5.2  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1280,3 +1280,12 @@ The new `v3.0.4` branch has been created from `v3.0.3` at the same baseline comm
 ## 42. Scientific specification proposal 001 — 27 December 2026
 
 Added `docs/scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md` on `v3.0.4`, status PROPOSED. SCI-01 through SCI-14 are awaiting owner decision. The proposal carries forward accepted V3 direction: general social-evolution rather than fixed historical replay; multi-level/multi-timescale architecture; 2D geography; distinct household/camp/party/group/network concepts; distinct transfer types; API-01 contracts; multidimensional inequality measures; and B9 multifactorial/fractional-factorial analysis with interactions. It makes no scientific mechanism or numerical parameter an approved implementation requirement. Disease and warfare are explicitly optional experimental mechanisms, not presumed causes of inequality. The canonical provider remains blocked pending owner approval of the scientific ontology, initial mechanism set and parameter catalogue. No code implementation has been authorised by the proposal itself.
+
+
+## 43. V3 scientific scoping review 001 — 27 December 2026
+
+Added `docs/scientific/V3_SCIENTIFIC_SCOPING_REVIEW_001.md` on branch `v3.0.4`. The review reconciles the V3 scientific specification proposal with the established research direction: the primary research subject is the emergence, persistence, transformation and breakdown of social organisation; inequality is a major outcome domain, not the sole explanatory target.
+
+The review develops candidate distinctions among individuals, kinship networks, social groups, households, camps, parties, relationships and regions; separates group identity from membership continuity; and identifies demographic/reproductive processes, group formation/reorganisation, social networks, ecology/resources, cooperation, institutions, culture and multidimensional inequality as interacting research domains. It includes an initial, non-exhaustive literature synthesis and recommends revising V3-SCI-SPEC-001 before requesting owner decisions SCI-01–SCI-14.
+
+This is a **PROPOSED scoping synthesis**, not a new owner decision. It does not approve any scientific mechanism, demographic category, reproductive strategy, group identity rule, parameter or implementation. In particular, reproductive strategy and any associated sex/gender modelling remain research questions only. The canonical scientific provider remains blocked pending explicit owner decisions and a sourced parameter catalogue.
