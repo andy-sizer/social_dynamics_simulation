@@ -49,8 +49,9 @@ class MasonEventSchedulerBackend:
         """Create a fresh run-scoped queue and populate its initial events."""
         if self._closed:
             raise RuntimeError("backend is closed")
-        if run_context.run_id is not None:
-            self._run_id = run_context.run_id
+        run_id = getattr(run_context, "run_id", None)
+        if run_id is not None:
+            self._run_id = run_id
         if self._scheduler is not None:
             raise RuntimeError("backend is already initialized")
         registry = None
@@ -63,8 +64,8 @@ class MasonEventSchedulerBackend:
                     "callback_registry_factory must return a CallbackRegistry"
                 )
             scheduler = PortableMasonEventScheduler(registry)
-        if isinstance(scheduler, PortableMasonEventScheduler) and run_context.run_id:
-            scheduler.bind_run_identity(run_context.run_id)
+        if isinstance(scheduler, PortableMasonEventScheduler) and run_id:
+            scheduler.bind_run_identity(run_id)
         self._event_provider(run_context, scheduler)
         self._callback_registry = registry
         self._scheduler = scheduler
