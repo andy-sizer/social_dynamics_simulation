@@ -6,8 +6,8 @@ import pytest
 
 from terrain_environment_scenario_runner import (
     DeterministicScenarioPlan,
-    ScenarioResult,
     ScenarioFrame,
+    ScenarioResult,
     run_deterministic_demo_scenario,
 )
 from ui_scenario_timeline import render_scenario_timeline
