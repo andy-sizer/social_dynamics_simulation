@@ -367,3 +367,21 @@ Added a dependency-free D8 routing function and focused tests:
 
 This is a standalone first routing mechanism, not yet connected to the recurring environmental process or the UI snapshot. It is not a calibrated hydrological model: no depression filling/breaching, multiple-flow direction, channel routing, river stage, flood extent, infiltration re-coupling or erosion is claimed. Validation passed on PR head `dbe3faba9c7ff6f6599e2ecb8c5a7927fe9495d4`: Python CI run `52302959277` passed 1,191 tests and compilation; Python Code Quality run `52302959204` passed Ruff lint and formatting. The configured 100% line/branch coverage report covers the repository's existing selected targets and is not a claim of dedicated coverage for this new module.
 
+## 18. Optional routing integration into recurring environmental process
+
+The standalone D8 mechanism is now available as an explicit opt-in in `EnvironmentalProcessConfig`:
+
+- `route_runoff` defaults to `False`; enabling it routes the current step's runoff after the existing cell-local rainfall/infiltration/overflow calculation.
+- `boundary_cells_are_outlets` defaults to `False`; when enabled, valid boundary cells are terminal outlets. Neither option is inferred silently.
+- The process uses the world's elevation raster and metric cell size. Retained sink water is added to the process-owned surface-water raster before the step completes; that updated raster is included in the existing checkpoint continuation state.
+- The routing result exposes per-step input, retained and outlet volumes, downstream links and the mass-balance residual. The most recent routing result is a diagnostic, not continuation state; it is cleared on checkpoint restore, while the resulting water state is preserved.
+- When routing is enabled, environmental state must preserve the elevation no-data mask so that water is not routed through undefined terrain.
+- Tests cover enabled routing, sink retention, explicit boundary outlets, checkpoint round-trip and invalid routing configuration. The existing default process path remains cell-local unless routing is explicitly enabled.
+
+Validation on code head `e481fe57751d2df449b60432e7b35a21e9e57ecd`:
+- Python CI run `52304176055`: **1,194 tests passed** in 30.69 seconds; compile checks passed.
+- Python Code Quality run `52304176060`: Ruff lint and formatting passed.
+- The configured coverage summary remains limited to the repository's existing selected targets; it is not a dedicated coverage claim for the new geography, routing or UI modules.
+
+The integrated route is still an experimental single-flow approximation. It does not yet feed a river-stage model, flood-extent model or a distinct UI routing layer. The next hydrology increment is a separately tested river response, preceded by review of the route's accumulation and sink behaviour on multiple terrain fixtures.
+
