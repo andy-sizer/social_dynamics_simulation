@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.85 (records corrected-head Code Quality and H0 checks)  
+**Version:** 0.86 (schedules formal SW-D15 production compatibility assessment as next PR)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1643,3 +1643,56 @@ PR #96 remains open, draft, mergeable and unmerged. Full Python CI remains the o
 | Version | Date | Change |
 |---|---|---|
 | 0.85 | 29 Dec 2026 | Records successful corrected-head Code Quality and adjacent H0 checks; full Python CI remains in progress. |
+
+
+## 16.27 MASON event scheduler ↔ fixed-step assessment — next PR scheduled, 29 December 2026
+
+### Clarification of the outstanding status
+
+The outstanding item is not whether the standalone MASON-style event scheduler exists or whether its adapter has basic contract tests. Those are implemented and tested. The unresolved directed scheduler-switch compatibility is the SW-D15 event-only topology:
+
+- `mason_event -> fixed_step`
+- `fixed_step -> mason_event`
+
+The MASON event scheduler's native exclusive-horizon operation and runtime adapter are already implemented. The V3 common runtime uses integer ticks and exclusive advancement; the legacy inclusive native API remains a standalone compatibility surface.
+
+### Existing candidate implementation and evidence
+
+PR #77, **“Implement SW-D15 MASON–fixed-step event-pump candidate”**, was merged into the V3.0.3 integration branch at merge commit `b98bbe1a1d6860bdaabf7edf26d00d997a48a815`. Its bounded candidate implementation is also present in the current repository source tree:
+
+- A fixed-step event-pump recurring process, stage 0 and sole process in the restricted profile, owns the portable MASON event queue and dispatches events over each half-open tick interval.
+- Bidirectional candidate translators preserve portable event queue records and reject any fixed-step process topology other than the single approved event pump.
+- A fail-stop per-tick dispatch limit leaves over-limit work queued rather than silently dropping it.
+- Candidate semantic/runtime tests cover translation, same-tick enqueue, equal-time priority ordering, recurring callbacks, cancellation/rescheduling, uninterrupted-versus-switched traces, run-history continuity, checkpoint/restore and target-side-effect rollback.
+- PR #77 reported all four PR-head workflows passing on `82aeff1c3ee525146da7c7e853fd7534637be5ef`: Python CI (1,111 tests), Python Code Quality, V3 Collective Action H0 CI and MASON event scheduler prototype CI (61 contract tests).
+
+### Why the status was not upgraded in PR #77
+
+PR #77 deliberately implemented and tested the event-pump topology as a **candidate only**. The candidate translators were excluded from `build_restricted_scheduler_transfer_profiles()` and the opt-in production compatibility matrix. That separation corrected an earlier premature exposure of the candidate as SUPPORTED before its proof/review gate. The merge therefore integrated the implementation but did not promote either directed pair.
+
+This status is distinct from the default runtime matrix: even after a restricted pair is accepted, the default `SchedulerRuntime` matrix remains `NOT_ASSESSED` unless an application explicitly opts into the evidence-backed restricted switching factory. No global scheduler default or general-purpose compatibility claim is intended.
+
+### Decision: separate next PR, not PR #96
+
+Do not add the production scheduler-pair promotion to PR #96. PR #96 is scoped to deterministic scenario orchestration and observation frames. The SW-D15 work changes runtime transfer-profile registration, compatibility evidence and production switch eligibility; combining them would make review and regression attribution unnecessarily difficult.
+
+**Next PR work item (priority: immediately after PR #96): “Promote restricted SW-D15 MASON/fixed-step event-only compatibility, subject to evidence review.”**
+
+Planned scope:
+
+1. Audit the merged PR #77 candidate source, test harness and all recorded workflow evidence against the SW-D15 proof obligations; do not assume PR #77's candidate tests automatically satisfy production promotion.
+2. Verify both directed paths at runtime safe points, including repeated switching, exact exclusive-boundary behaviour, same-time priority/insertion ordering, same-tick callback enqueue, recurrence, cancellation/rescheduling, empty-queue/quiescence, RNG and run-history continuity.
+3. Verify checkpoint/restore after switching and failure injection for target construction, initialisation/import, model/RNG/history mutation and rollback/source preservation.
+4. Confirm the fixed-step event pump is the only process in the restricted topology; reject mixed model processes and non-portable/fractional event state.
+5. If all evidence is complete, add versioned restricted transfer profiles and mark both directed pairs `SUPPORTED` **only in the explicit opt-in compatibility factory**, with evidence references and a clear event-only feature profile. Keep the default runtime matrix unchanged.
+6. If any proof obligation is missing, add the smallest necessary tests/fixes and keep the affected direction `NOT_ASSESSED`; do not infer support from the reverse direction.
+7. Run full Python CI, Code Quality, MASON prototype CI and relevant runtime/scheduler workflows; record exact tested commit and workflow IDs.
+8. Update the scheduler-pair assessment register, decision register and this master document through the next reviewed PR.
+
+**Promotion is conditional, not pre-authorised:** this work item authorises assessment and preparation. The status may be upgraded only when the evidence and review gate is satisfied. No scheduler default, ranking, or general mixed-process compatibility is changed.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.86 | 29 Dec 2026 | Clarifies the distinction between the MASON scheduler implementation and SW-D15 directed transfer compatibility; records PR #77 candidate implementation/evidence, explains why production status remained NOT_ASSESSED, and schedules formal promotion assessment as the next PR after PR #96. |
