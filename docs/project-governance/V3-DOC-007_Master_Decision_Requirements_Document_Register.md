@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.92 (records explicit river-network topology and validation pending)  
+**Version:** 0.93 (records river-network Ruff success and Python CI evidence)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1766,3 +1766,12 @@ The detailed implementation record is in [the geography–environment implementa
 | Version | Date | Change |
 |---|---|---|
 | 0.92 | 29 Dec 2026 | Records explicit directed river-network topology, disjoint catchment source-cell attribution, confluence routing and pending CI/quality validation. |
+
+
+### Verification addendum — river network increment
+
+The Python CI run on pre-format code head `299f23ce0b7f19c80010a4ca151554896c2b0e41` completed with **1,286 tests passed**, source/test compilation passed, and configured line/branch coverage each at 100.00%. The Ruff formatting failure identified on that head was corrected in commit `e73693da6a9bccf375b8e2f7ee1c2fcef06642b9`. The explicit Ruff allow-list was extended to include the reach-response and reach-network modules and both test files. Python Code Quality run `52374173262` on commit `8cfbb72f9ebc2d76e020a4ca151554896c2b0e41` passed. Python CI run `52374076172` for the formatted code head was in progress at the time of this update; confirm its completion before review readiness.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.93 | 29 Dec 2026 | Records the 1,286-test Python CI result on pre-format code, formatting correction, explicit Ruff allow-list expansion and successful Code Quality run; final formatted-head Python CI remains to be confirmed. |
