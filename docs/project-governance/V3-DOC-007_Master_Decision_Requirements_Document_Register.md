@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.74 (adds PR #94 geography/environment implementation and UI/routing verification)  
+**Version:** 0.75 (records opt-in environmental runoff-routing integration and CI evidence)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1351,4 +1351,28 @@ The D8 routing function has not yet been coupled to the recurring environmental 
 | Version | Date | Change |
 |---|---|---|
 | 0.74 | 28 Dec 2026 | Records PR #94 geography/environment, selected-cell UI, static explorer, standalone D8 runoff routing, exact CI evidence and retained scientific/scheduler boundaries. PR remains open, draft and unmerged. |
+
+## 16.21 Optional runoff-routing integration — 28 December 2026
+
+The standalone D8 routing mechanism is now available as an explicit opt-in within the recurring environmental process. This is an engineering increment, not a scientific validation or production hydrology approval.
+
+- `EnvironmentalProcessConfig.route_runoff` defaults to `False`; routing is only activated by explicit scenario configuration.
+- `boundary_cells_are_outlets` also defaults to `False`; boundary export is an explicit domain-boundary policy.
+- When enabled, the process routes the current step's runoff using the world's elevation and cell-size metadata, then adds sink-retained water to its process-owned surface-water state.
+- The updated surface-water raster is included in checkpoint continuation state. The last routing diagnostic is ephemeral and is cleared on restore.
+- Routing-enabled process construction checks that environmental state preserves elevation no-data cells.
+- Tests cover route-enabled processing, sink retention, boundary outlet handling, checkpoint round-trip and configuration validation.
+
+Verification on code head `e481fe57751d2df449b60432e7b35a21e9e57ecd`:
+- Python CI run `52304176055`: 1,194 tests passed in 30.69 seconds; compilation passed.
+- Python Code Quality run `52304176060`: Ruff lint and formatting passed.
+- The 100% line/branch coverage summary applies only to the repository's configured existing coverage targets, not dedicated coverage of the new V3 modules.
+
+PR #94 remains open, draft and unmerged. The current PR head after this document-only update is `4a55ea1859fa3c572a3ea4113b3064e1fe83fbe4`; this commit changes the implementation plan only, with no source/test changes after the validated code head. The routing mechanism remains an experimental single-flow approximation. It is not calibrated hydrology and is not yet connected to river stage, flood extent or a separate UI routing observation. The directed production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`; no scheduler compatibility status/default was changed. Settlements/social exposure remain deferred; the GIS binary/licensing audit remains deferred until the end of V3.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.75 | 28 Dec 2026 | Records optional D8 routing integration in the recurring environmental process and successful 1,194-test CI / Ruff evidence. PR #94 remains draft and unmerged. |
 
