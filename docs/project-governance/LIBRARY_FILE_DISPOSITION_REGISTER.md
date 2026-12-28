@@ -236,3 +236,12 @@ The **16 raw-byte-unavailable assets** (3 ZIP plus 13 tabular/image/document ass
 ### Acceptance boundary
 
 The 115-file inventory and disposition work is complete. Text/source migration is complete at the documented destination level. Binary/data byte migration is intentionally not claimed for the 16 unavailable assets; they are preserved in place with explicit status. The Library remains the retained archive and is not retired by this work.
+
+
+## Live inventory supplement — 28 December 2026
+
+The 115-row table above remains the reconciled record for the 21 December 2026 inventory snapshot. A fresh recursive Library listing on 28 December returned 203 current files in 38 folders. The live listing contains 91 additional paths not covered by the original table; three paths from the original table are no longer present in the current Library listing.
+
+The path-level supplement is maintained in [LIBRARY_MIGRATION_COMPLETION_ADDENDUM_2026-12-28.md](LIBRARY_MIGRATION_COMPLETION_ADDENDUM_2026-12-28.md). Read the two records together: the original table covers the initial 115 paths, and the addendum covers the 91 additional current paths and records the three no-longer-listed paths. The addendum also records same-name Git counterparts, migrated design documents, register consolidations, and proposed archival dispositions.
+
+The expanded inventory is **not yet fully reconciled**. Same-name content comparisons and final review of unique historical/discussion records remain open. No Library item has been deleted or modified.
