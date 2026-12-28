@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.15
+**Version:** 5.16
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1417,3 +1417,34 @@ The owner asked whether terminology sensitivities around “tribe” and “nati
 Findings: in ancient/early medieval Europe, “tribe” remains a conventional historical label but may obscure shifting identities, outsider ethnonyms and political formations. In African studies, “tribe” is especially contested as a default because colonial administration sometimes fixed fluid affiliations into territorial/ethnic/administrative units; however, precolonial identities and institutions were not simply invented by colonialism. In Australia, guidance stresses specificity and the diversity of Aboriginal and Torres Strait Islander peoples, with local preferences varying; overlapping affiliations to Nation, clan, family, community, island, language and Country must be representable.
 
 The common methodological rule is to privilege documented self-designation and context, while keeping identity, kinship, language, residence, territory, governance, alliances and external labels distinct. “Tribe” is not universally taboo; “nation” is not a universal neutral replacement. This is research synthesis, not owner approval of a final taxonomy or implementation. SCI-05 remains open.
+
+
+## Geospatial technology and compatibility decisions — 28 December 2026
+
+The owner completed an interactive review and explicitly confirmed the following policy decisions. Full rationale, scope, verification gates and outstanding work are recorded in `docs/architecture/V3_GEOGRAPHICAL_TECHNOLOGY_AND_COMPATIBILITY_POLICY_001.md` (V3-TECH-GEO-001).
+
+| ID | Confirmed decision | Status |
+|---|---|---|
+| GEO-LIC-001 | Prefer MIT, BSD and Apache dependencies. Audit transitive and bundled native components. LGPL requires a specific owner-approved exception; GPL-family dependencies are excluded wherever practicable and require separate consideration. | CONFIRMED |
+| GEO-LIC-002 | Approve the specific Shapely/GEOS LGPL exception for the source-first Linux installation model, with licence inventory and reassessment if distribution changes. No blanket LGPL approval. | CONFIRMED — SPECIFIC EXCEPTION |
+| GEO-LIC-003 | Require a binary dependency licence audit of selected Linux wheels and bundled native components before finalising the production dependency stack. | CONFIRMED |
+| GEO-PLAT-001 | Linux only is officially supported initially; Ubuntu LTS is the reference CI/development environment. Windows and macOS are outside the initial support guarantee. | CONFIRMED |
+| GEO-INST-001 | Use pip and standard Python virtual environments as the primary installation route; Conda/Mamba are optional alternatives. | CONFIRMED |
+| GEO-NATIVE-001 | Prefer published Python wheels; document system-managed GDAL/GEOS/PROJ as a specialist fallback. Test actual combinations for interoperability. | CONFIRMED |
+| GEO-PY-001 | Official CPython support is 3.12–3.14; 3.13 is primary CI; 3.15 is experimental. | CONFIRMED |
+| GEO-CI-001 | Run full geospatial integration/regression tests on 3.12 and 3.14; complete applicable suite and benchmarks on 3.13; non-blocking experimental checks on 3.15. | CONFIRMED |
+| GEO-DEP-001 | Use compatible version ranges for project installation and a fully resolved pinned environment for CI/release validation; schedule compatibility checks. | CONFIRMED |
+| GEO-DEP-002 | GeoPandas is optional; core simulation execution must not require it without a demonstrated architectural need. | CONFIRMED |
+| GEO-IMP-001 | Minimum import target: GeoTIFF, GeoPackage, CRS identification/transformation and validated import with useful errors; Shapefile and GeoJSON where practical. | CONFIRMED |
+| GEO-DATA-001 | Use synthetic data for routine tests; track source, licence, attribution, version/date and modifications for real geographical test datasets in a separate provenance/licence register. | CONFIRMED |
+| GEO-CRS-001 | Require explicit CRS; never guess silently; handle axis order, units, vertical metadata and transformation provenance; use suitable projected coordinates for local distance/area. | CONFIRMED |
+| GEO-VEC-001 | Validate vector geometries; never silently repair; preserve originals and record explicit repair method/outcome. | CONFIRMED |
+| GEO-RAST-001 | Preserve raster data/metadata; require explicit grid-combination rules; use and record data-appropriate resampling; never silently replace NoData. | CONFIRMED |
+| GEO-SPAT-001 | Preserve source precision; use double precision for continuous agent positions; keep individual, household and camp locations distinct; do not snap agents to raster centres; test tolerances. | CONFIRMED |
+| GEO-BENCH-001 | Benchmark small, medium and large datasets across import/validation, memory, raster/vector queries, CRS transforms, spatial operations and scaling; measure before setting thresholds. | CONFIRMED |
+
+**Implementation boundary:** These decisions establish policy and compatibility targets. They do not establish that the selected wheel contents have passed the licence audit, that the full Python matrix has passed, that performance targets have been achieved, or that Stage A implementation is authorised.
+
+## Documentation authority decision — 28 December 2026
+
+The owner confirmed GitHub as the authoritative persistent record for active V3 documentation. ChatGPT Library copies are optional reference/archive material and are not a required publication destination. See `docs/project-governance/GITHUB_AUTHORITATIVE_DOCUMENTATION_DECISION_2026-12-28.md`.
