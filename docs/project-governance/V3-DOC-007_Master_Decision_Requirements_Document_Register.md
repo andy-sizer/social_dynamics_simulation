@@ -3,9 +3,9 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.86 (schedules formal SW-D15 production compatibility assessment as next PR)  
+**Version:** 0.87 (records completed SW-D15 restricted compatibility assessment and promotion)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
-**Issue date:** 27 December 2026  
+**Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
 **Authoritative format:** Markdown
 
@@ -545,6 +545,27 @@ This requirement does not approve replaying a particular 65,000-year history, no
 7. Explicit list of unresolved choices and mechanisms requiring separate approval.
 
 **Status:** Approved requirement and V3.0.2 scope item. Detailed architecture and implementation remain pending comparative review and subsequent design approval.
+
+## 16.28 SW-D15 restricted MASON/fixed-step compatibility assessment — 29 December 2026
+
+PR #96 is confirmed merged into `main` at `e08373e35dcebcdebdcf1116c794e6745239c4fa`. The next development work item scheduled in Section 16.27 has been carried out on branch `v3.0.4-swd15-mason-fixed-step-assessment`.
+
+The SW-D15 review confirms both directed event-only paths and promotes them to `SUPPORTED` only through the explicit opt-in `build_restricted_scheduler_switching()` factory:
+
+- `mason_event → fixed_step`: `mason-fixed-step-event-pump-v1`
+- `fixed_step → mason_event`: `fixed-step-mason-event-pump-v1`
+
+The fixed-step segment is restricted to exactly one `mason_event_pump` process (stage 0, registration order 0). Mixed fixed-step processes and non-portable or malformed event state are rejected. The other 12 directed pairs remain `NOT_ASSESSED`; the default `SchedulerRuntime` matrix remains `NOT_ASSESSED` for all 20 pairs. No scheduler default, ranking or automatic selection has changed.
+
+The assessment found and fixed a lifecycle mismatch before promotion: an empty MASON queue reported `quiescent`, whereas the fixed-step event pump had been reported `active` because it remained registered. FixedStepABM now aggregates optional process lifecycle declarations. Legacy processes without a declaration remain active; the event pump reports active with pending events and quiescent when empty; completed is reported only when all processes explicitly declare completion. Queue emptiness alone does not imply model completion.
+
+The validated code/test head is `9a980728bc9dce55dbf714044db33080e1564595`:
+- Python CI `52366849729`: 1,251 tests passed; source/test compilation passed; 100.00% line and branch coverage.
+- Python Code Quality `52366849721`: Ruff lint and formatting passed.
+- V3 Fixed-Step ABM Prototype CI `52366849747`: passed.
+- MASON event scheduler prototype CI from PR #77 `52068734028`: 61 contract tests passed; MASON scheduler source was unchanged in this assessment.
+
+The scheduler-pair assessment register, lifecycle conformance document and decision register have been updated on this branch. Final document readback and documentation workflow verification remain part of PR readiness. PR creation follows the project's late-PR workflow; no merge has been performed or authorised. The ChatGPT Project Library remains untouched.
 
 ### Change history
 
@@ -1696,3 +1717,4 @@ Planned scope:
 | Version | Date | Change |
 |---|---|---|
 | 0.86 | 29 Dec 2026 | Clarifies the distinction between the MASON scheduler implementation and SW-D15 directed transfer compatibility; records PR #77 candidate implementation/evidence, explains why production status remained NOT_ASSESSED, and schedules formal promotion assessment as the next PR after PR #96. |
+| 0.87 | 29 Dec 2026 | Records the completed SW-D15 assessment, the fixed-step quiescence parity correction, promotion of both restricted event-only directions to SUPPORTED in the explicit opt-in factory, full verification evidence, and unchanged default matrix. |
