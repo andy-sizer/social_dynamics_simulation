@@ -1376,3 +1376,57 @@ PR #94 remains open, draft and unmerged. The current PR head after this document
 |---|---|---|
 | 0.75 | 28 Dec 2026 | Records optional D8 routing integration in the recurring environmental process and successful 1,194-test CI / Ruff evidence. PR #94 remains draft and unmerged. |
 
+
+
+## 16.22 PR #94 merge and runtime observation-history integration — 28 December 2026
+
+### PR #94 closure
+
+PR #94, `feat: begin first integrated geography-environment scenario`, was merged by the project owner on 28 December 2026.
+
+- Merge commit: `e3ba260b0d11eb484ebdf1343c38bb97a4ddb20f`.
+- The four workflows associated with the merge commit passed: Python CI, Python Code Quality, V3 Python Prototype CI and V3 Collective Action H0 CI.
+- The merged branch may now be deleted; its code and history are preserved by the merge commit and closed PR.
+- The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`. No compatibility matrix entry/default was changed.
+- Settlements and social exposure remain deferred pending a substantially broader terrain/environment/event/process foundation. The GIS binary/licensing audit remains deferred until the end of V3.
+
+### PR #95 runtime observation-history integration
+
+A new development branch, `v3-runtime-observation-history-integration`, was created from `main`. Draft PR #95 is open and unmerged:
+
+- PR: https://github.com/andy-sizer/social_dynamics_simulation/pull/95
+- Current head at this register update: `b974203c4ff400571c1e390d4c351c1ba1b29645`.
+- Status: open, draft, unmerged. No merge is authorised.
+
+Implemented in this increment:
+
+- Runtime facade composes the existing `SchedulerRuntime`, fixed-step adapter and deterministic valley/storm environmental process.
+- A thin process decorator delegates all model equations to `EnvironmentalStepProcess` and appends typed `ProcessObservation` records at interval-start ticks.
+- A completed advance returns the runtime snapshot, an immutable environment snapshot at the resulting exclusive boundary tick, and a stable page of run-scoped event/process history.
+- Event observations may be recorded at a completed safe point only when run ID and tick exactly match the runtime snapshot.
+- Histories are isolated per run and have canonical JSON serialization/validated restoration.
+- The process wrapper's continuation payload contains both delegated environmental state and observation history.
+- Integration tests cover shared run/tick identity, interval-start process records, safe-point event validation, pause/resume, independent runs and typed history round-trip.
+
+Time semantics are explicit: a process activation at tick `t` represents `[t,t+1)`; advancing to exclusive boundary `T` yields a current-state snapshot at `T`. The process observation history therefore contains activation ticks below the boundary, not a fabricated process activation at the boundary.
+
+Known limits retained:
+
+- Discrete storm lifecycle events are not yet automatically wired into this fixed-step run; safe-point event recording is currently an explicit integration seam.
+- End-to-end `SchedulerRuntime` checkpoint/restore still needs a scenario-specific model-state codec/factory and is not claimed by this increment.
+- The UI remains a read-only client; no HTTP transport, browser command channel or independent simulation clock is added.
+- No scheduler-transfer compatibility claim is made; production compatibility remains unchanged.
+- Settlements/social exposure remain deferred; the GIS audit remains deferred until the end of V3.
+
+### Verification status at time of writing
+
+- Python Code Quality run `52335278928` on the pre-format-fix head completed successfully, including Ruff lint and formatting after the formatting correction was committed to the branch.
+- Python CI run `52335279150` on the pre-format-fix head was still in progress at the time of this register update.
+- The latest code head `b974203c4ff400571c1e390d4c351c1ba1b29645` has a new Python Code Quality run queued/in progress and a Python CI run queued/in progress. Results must be refreshed against the exact latest head before claiming validation.
+- No V3 Python Prototype or Collective Action H0 run has been observed for PR #95 at this point.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.76 | 28 Dec 2026 | Records owner merge of PR #94, four successful merge-commit workflows, and PR #95 runtime observation-history integration with exact branch/head/CI qualifications. |
