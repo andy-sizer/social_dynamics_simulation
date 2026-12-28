@@ -42,8 +42,8 @@ class DeterministicScenarioPlan:
             raise ValueError("boundary_cells_are_outlets must be a boolean")
         if self.boundary_cells_are_outlets and not self.route_runoff:
             raise ValueError("boundary outlets require runoff routing")
-        if type(self.history_limit) is not int or not 1 <= self.history_limit <= 10_000:
-            raise ValueError("history_limit must be an integer from 1 to 10000")
+        if type(self.history_limit) is not int or not 1 <= self.history_limit <= 500:
+            raise ValueError("history_limit must be an integer from 1 to 500")
 
 
 @dataclass(frozen=True, slots=True)
