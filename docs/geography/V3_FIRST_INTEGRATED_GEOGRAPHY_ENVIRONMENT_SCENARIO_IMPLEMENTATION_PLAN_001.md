@@ -1,7 +1,7 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 0.5  
+**Version:** 0.6  
 **Date:** 29 December 2026  
 **Status:** Active implementation plan; initial vertical-slice scope  
 **Active development branch:** `v3.0.4-river-response-and-water-accounting`  
@@ -442,3 +442,19 @@ The new network test file contains 11 test cases including parametrised invalid-
 - Python CI run `52374076172` on formatted code head `e73693da6a9bccf375b8e2f7ee1c2fcef06642b9` was still in progress at this documentation update. Its final result must be confirmed before review readiness.
 
 No PR has been opened. No scientific validation is claimed.
+
+
+## 21. D8 runoff-to-river catchment delineation
+
+Added `implementations/python/src/river_catchment_delineation.py` and focused tests in `implementations/python/tests/test_river_catchment_delineation.py`.
+
+- The function consumes the **local runoff-depth raster** and the D8 downstream-cell links, plus explicit river-reach cell membership.
+- Each valid source cell follows its downstream links and is assigned to the first declared river-reach cell it encounters. A cell on a reach is assigned to that reach before following its downstream link.
+- Each source cell is assigned at most once. Reach-cell sets must not overlap, downstream links must be in bounds and target valid runoff cells, and traversed D8 paths must be acyclic.
+- Local runoff depth (mm) is converted to volume (m³) using explicit regular-cell area. Per-reach catchment records use the unique source-cell membership contract from `river_reach_network.py`.
+- Cells that reach no declared river cell are retained in an explicit unassigned-cell and unassigned-volume diagnostic; they are not silently discarded or attributed to an arbitrary reach.
+- Tests exercise two tributary catchments and a downstream main reach, local reach-cell assignment, zero runoff, unassigned sinks, no-data barriers, overlapping reach cells, cycles, invalid geometry and negative runoff.
+
+This closes the immediate attribution gap between local D8 runoff and explicit reach inputs without summing accumulated D8 volumes. It does **not** derive the river-reach topology itself, infer channel discharge or travel time, or connect the network router to the environmental process. The reach network remains a caller-supplied directed acyclic graph, and routing remains instantaneous/zero-storage.
+
+Python CI and Ruff validation are running on the latest code head `e824c2e0240cf06b12026220357d52b1998782a3` (Python CI run `52374778925`; Code Quality run `52374778995`). Earlier quality failures identified formatting-only issues in the new source/test files; these were corrected and are being rechecked. No PR has been opened and no scientific validation is claimed.
