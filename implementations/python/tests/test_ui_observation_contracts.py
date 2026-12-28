@@ -1,0 +1,149 @@
+"""Contract tests for versioned UI observation DTOs."""
+
+import pytest
+
+from environment_state import EnvironmentalState
+from geography_world import RasterLayer, build_demo_world
+from ui_observation_contracts import (
+    EnvironmentSnapshot,
+    RasterObservation,
+    build_environment_snapshot,
+)
+
+
+def make_environment():
+    world = build_demo_world()
+    shape = (world.grid.rows, world.grid.columns)
+    state = EnvironmentalState(
+        temperature_c=RasterLayer(
+            "temperature",
+            "temperature",
+            "degC",
+            tuple(tuple(18.0 for _ in range(shape[1])) for _ in range(shape[0])),
+        ),
+        soil_moisture_mm=RasterLayer(
+            "soil_moisture",
+            "soil_moisture",
+            "mm",
+            tuple(tuple(2.0 for _ in range(shape[1])) for _ in range(shape[0])),
+        ),
+        surface_water_mm=RasterLayer(
+            "surface_water",
+            "surface_water",
+            "mm",
+            tuple(tuple(0.0 for _ in range(shape[1])) for _ in range(shape[0])),
+        ),
+    )
+    return world, state
+
+
+def test_snapshot_contains_versioned_layers_and_same_authoritative_tick():
+    world, state = make_environment()
+
+    snapshot = build_environment_snapshot("run-001", 7, world, state)
+
+    assert snapshot.schema_version == "sds-environment-snapshot-v1"
+    assert snapshot.world.schema_version == "sds-world-descriptor-v1"
+    assert snapshot.world.world_id == world.world_id
+    assert {raster.layer_id for raster in snapshot.rasters} == {
+        "elevation",
+        "temperature",
+        "soil_moisture",
+        "surface_water",
+    }
+    assert all(raster.tick == 7 for raster in snapshot.rasters)
+    assert all(raster.run_id == "run-001" for raster in snapshot.rasters)
+    assert snapshot.world.features[0].feature_id == "river-main"
+
+
+def test_snapshot_preserves_explicit_no_data_values():
+    world, state = make_environment()
+    temperature = state.temperature_c
+    rows = [list(row) for row in temperature.values]
+    rows[0][0] = None
+    state = EnvironmentalState(
+        temperature_c=RasterLayer(
+            temperature.layer_id,
+            temperature.semantic,
+            temperature.unit,
+            tuple(tuple(row) for row in rows),
+        ),
+        soil_moisture_mm=state.soil_moisture_mm,
+        surface_water_mm=state.surface_water_mm,
+    )
+
+    snapshot = build_environment_snapshot("run-002", 0, world, state)
+
+    observed = next(r for r in snapshot.rasters if r.layer_id == "temperature")
+    assert observed.values[0][0] is None
+
+
+def test_raster_observation_rejects_invalid_values_and_shapes():
+    with pytest.raises(ValueError, match="finite numbers or null"):
+        RasterObservation(
+            "sds-raster-observation-v1",
+            "run",
+            "world",
+            "rain",
+            "rainfall",
+            "mm",
+            0,
+            1,
+            1,
+            ((float("nan"),),),
+        )
+    with pytest.raises(ValueError, match="column count"):
+        RasterObservation(
+            "sds-raster-observation-v1",
+            "run",
+            "world",
+            "rain",
+            "rainfall",
+            "mm",
+            0,
+            1,
+            2,
+            ((1.0,),),
+        )
+
+
+def test_snapshot_rejects_mixed_ticks_and_duplicate_layer_ids():
+    world, state = make_environment()
+    snapshot = build_environment_snapshot("run-003", 4, world, state)
+    first = snapshot.rasters[0]
+    changed = RasterObservation(
+        first.schema_version,
+        first.run_id,
+        first.world_id,
+        first.layer_id,
+        first.semantic,
+        first.unit,
+        5,
+        first.rows,
+        first.columns,
+        first.values,
+    )
+    with pytest.raises(ValueError, match="identity, dimensions or tick mismatch"):
+        EnvironmentSnapshot(
+            snapshot.schema_version,
+            snapshot.run_id,
+            snapshot.tick,
+            snapshot.world,
+            (changed, *snapshot.rasters[1:]),
+        )
+    with pytest.raises(ValueError, match="layer IDs must be unique"):
+        EnvironmentSnapshot(
+            snapshot.schema_version,
+            snapshot.run_id,
+            snapshot.tick,
+            snapshot.world,
+            (first, first),
+        )
+
+
+def test_snapshot_rejects_empty_run_id_and_negative_tick():
+    world, state = make_environment()
+    with pytest.raises(ValueError, match="run_id"):
+        build_environment_snapshot(" ", 0, world, state)
+    with pytest.raises(ValueError, match="tick"):
+        build_environment_snapshot("run", -1, world, state)
