@@ -30,6 +30,7 @@ def test_timeline_renders_frames_layers_events_and_process_activity():
     assert 'id="event-list"' in page
     assert "elevation" in page
     assert "surface_water" in page
+    assert '"origin_y_m":' in page
     assert "Storm started" in page
     assert "Storm intensity changed" in page
     assert "Storm ended" in page
@@ -100,9 +101,7 @@ def test_timeline_escapes_embedded_json_from_script_termination():
     final_environment = replace(
         final_snapshot, world=final_world, rasters=final_rasters
     )
-    final_observation = replace(
-        result.final_observation, environment=final_environment
-    )
+    final_observation = replace(result.final_observation, environment=final_environment)
     altered = ScenarioResult(
         result.run_id,
         result.plan,

@@ -23,6 +23,7 @@ def _environment_payload(snapshot: object) -> dict[str, object]:
             "columns": world.columns,
             "cell_size_m": world.cell_size_m,
             "origin_x_m": world.origin_x_m,
+            "origin_y_m": world.origin_y_m,
             "layers": [
                 {
                     "layer_id": raster.layer_id,
