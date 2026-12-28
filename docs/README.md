@@ -43,6 +43,11 @@ Historical migration inventories, asset audits, and archived snapshots are retai
 - [Historical version archives](archive/)
 - [Historical source archives](../historical-source/README.md)
 
+## Scheduler evidence and interpretation
+
+- [Scheduler benchmark results interpretation — 25 December 2026](architecture/SDS_SCHEDULER_RESULTS_INTERPRETATION_2026-12-25.md)
+- [Scheduler stress-test final implementation status — 25 December 2026](architecture/SDS_STRESS_TEST_IMPLEMENTATION_STATUS_2026-12-25_UPDATE_02.md)
+
 ## Technical documentation
 
 Scientific specifications, architecture, API contracts, testing, experiments, and technical release notes are organised in their respective subdirectories.
