@@ -1,4 +1,5 @@
 """Tests for the loopback live runtime-control adapter."""
+
 from __future__ import annotations
 
 import json
@@ -124,9 +125,7 @@ def test_request_id_makes_retries_idempotent_and_detects_reuse():
     _, retry = service.create_run(create_payload())
     assert retry["run_id"] == first["run_id"]
 
-    status, conflict = service.create_run(
-        {"request_id": "create-1", "rng_seed": 43}
-    )
+    status, conflict = service.create_run({"request_id": "create-1", "rng_seed": 43})
     assert status == 409
     assert conflict["result_code"] == "REQUEST_ID_REUSED"
 

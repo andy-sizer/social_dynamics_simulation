@@ -3,6 +3,7 @@
 The page contains presentation logic only. Every mutation is sent to the
 loopback API and the display is rebuilt from the runtime's returned snapshot.
 """
+
 from __future__ import annotations
 
 
