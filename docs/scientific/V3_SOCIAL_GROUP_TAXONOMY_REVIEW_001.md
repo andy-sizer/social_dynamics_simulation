@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-GROUP-TAX-001  
-**Version:** 0.4  
+**Version:** 0.5  
 **Status:** RESEARCH REVIEW — proposed analytical framework; taxonomy and operational rules not approved  
 **Date:** 27 December 2026  
 **Purpose:** Literature-informed review supporting SCI-05; not an implementation specification.
@@ -261,3 +261,18 @@ This is a terminology and ontology research finding, not an approved first-relea
 - Native American Rights Fund, [Frequently Asked Questions about Native American People and Tribal Nations](https://narf.org/frequently-asked-questions/).
 - U.S. Geological Survey, [Tribal-Related Guidance for USGS Authors](https://www.usgs.gov/office-of-science-quality-and-integrity/tribal-related-guidance-usgs-authors).
 - American Psychological Association, [Inclusive Language Guidelines](https://www.apa.org/about/apa/equity-diversity-inclusion/language-guidelines).
+
+
+## 9. Regional comparison: Europe, Africa and Australia
+
+A further comparative review extends the terminology analysis beyond the Sioux Nation / Oceti Sakowin example.
+
+**Europe:** “Tribe” remains common in some ancient and early medieval historical descriptions, but ancient ethnonyms and terms such as ethnos, gens and natio do not map neatly onto modern ethnic or political categories. Some named formations were political communities, alliances or kingdoms; identities and membership could change. Archaeological culture alone cannot establish ethnic identity.
+
+**Africa:** “Tribe” is especially contested as a default descriptor because colonial administrations and scholarship often fixed fluid affiliations into territorial, ethnic and chiefly units. However, the historiography does not support a simplistic claim that all identities were colonial inventions: precolonial identities and institutions had their own histories and were reinterpreted, reshaped and sometimes codified under colonial rule. African histories include kingdoms and states, political communities, language groups, descent affiliations, trade networks and overlapping identities.
+
+**Australia:** Contemporary guidance emphasises the diversity of Aboriginal and Torres Strait Islander peoples and recommends using specific Nation, island, community or language-group names when known and appropriate. “First Nations” and “Aboriginal and Torres Strait Islander peoples” are broad collective terms, not a single homogeneous identity. Some communities use “tribe”; other guidance recommends alternatives. Identity can involve overlapping connections to Nation, clan, family, community, island, language and Country. Torres Strait Islander peoples must not be subsumed under Aboriginal identity.
+
+**Cross-regional conclusion:** the same methodological caution applies everywhere, but the historical and political reasons differ. “Tribe” is not a universally forbidden word; it is often imprecise and carries specific colonial or hierarchical associations in some contexts. “Nation” is not a universal neutral replacement because it may imply political sovereignty or a self-designation that does not fit. Prefer documented self-designations and distinguish external labels, identity, kinship, language, residence, territory, governance and alliance.
+
+The expanded comparative matrix is V3-SCI-GROUP-MATRIX-001 version 0.3. This remains research synthesis; SCI-05 is still open and no final taxonomy or implementation is approved.
