@@ -173,3 +173,12 @@ The following remain open:
 - document the pip installation and system-library fallback.
 
 No implementation or release approval is implied by this policy.
+
+
+## 15. Initial Linux architecture and NumPy wheel exception — 28 December 2026
+
+The owner explicitly confirmed **Linux x86_64 as the initial officially supported architecture**. The first binary dependency licence audit and reference installation validation must therefore target the actual Linux x86_64 wheels in the Ubuntu LTS / CPython 3.13 reference environment. Linux ARM64 and other architectures are outside the initial support commitment and require separate assessment before being advertised as supported.
+
+The owner also approved a specific, narrowly scoped exception for the standard NumPy Linux wheel containing `libgfortran` under **GPL-3.0-with-GCC-exception**. This approval is limited to that identified runtime component and wheel context; it is not blanket approval for GPL-family dependencies. The selected wheel's actual contents and licence notices must still be verified and retained in the audit record. Any additional LGPL, GPL-family or proprietary component requires its own review under the project licensing policy; in particular, the `libgfortran` approval does not approve a distinct LGPL component if one is present.
+
+These owner decisions establish the initial architecture and one specific licence exception. They do not complete or pass the binary dependency audit, certify any package combination, or authorise implementation or release.
