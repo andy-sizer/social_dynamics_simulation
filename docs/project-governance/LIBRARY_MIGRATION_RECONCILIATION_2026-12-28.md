@@ -278,3 +278,18 @@ The correction amendment was committed on this migration branch in commit `0abd4
 The two Library correction-amendment records are not equivalent versions: the suffixed `(1)` file is the later, corrected record. Both originals remain untouched in the Library.
 
 **Updated status:** one additional authoritative document migrated; one intermediate amendment classified as superseded; two Library register snapshots confirmed stale against later Git-controlled versions. The broader 214-item reconciliation remains in progress.
+
+
+## Reconciliation progress — V3 group research records (28 December 2026)
+
+Seven Library records concerning V3 social-group foundations and related research have been migrated to `docs/research-direction/` and preserved with their original status qualifications:
+
+- `GROUP_MODEL_DESIGN_PROPOSAL_2026-12-21.md` — design proposal; not an approved implementation specification.
+- `PRIMATE_COMPARATIVE_SOCIALITY_ADDENDUM_2026-12-21.md` — comparative design addendum; not an approved implementation specification.
+- `SOCIAL_GROUP_DISCUSSION_SUMMARY_2026-12-21.md` — concise discussion record; records the user's endorsement of the conceptual direction but explicitly does not freeze schemas or implementation details.
+- `SDS_GROUP_IDENTITY_BOUNDARIES_DISCUSSION_2026-12-23.md` — conceptual examination only; no ontology, membership rule or mechanism approved.
+- `SDS_GROUP_TRANSITIONS_DISCUSSION_2026-12-23.md` — conceptual examination only; no lifecycle or transition mechanism approved.
+- `SDS_INTERGROUP_CULTURAL_TRANSMISSION_DISCUSSION_2026-12-23.md` — discussion record; status remains as stated in the source.
+- `SDS_KINSHIP_INTERGENERATIONAL_TRANSMISSION_DISCUSSION_2026-12-23.md` — discussion record; status remains as stated in the source.
+
+These documents were copied from their Library source contents without elevating proposals or discussion findings into implementation authority. Each creation returned a Git commit SHA; read-back validation is the next check. No Library originals were changed or deleted.
