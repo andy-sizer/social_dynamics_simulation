@@ -159,3 +159,82 @@ def test_history_restore_rejects_mismatched_run_identity():
                 "{}",
             ),
         )
+
+
+def test_checkpoint_restore_continuation_matches_uninterrupted_run():
+    uninterrupted = TerrainEnvironmentSimulation()
+    full_run = uninterrupted.create_demo_run(rng_seed=24680, route_runoff=True)
+    uninterrupted.start_run(full_run.run_id)
+    _, expected = uninterrupted.advance_run(full_run.run_id, 8)
+
+    first_segment = TerrainEnvironmentSimulation()
+    split_run = first_segment.create_demo_run(rng_seed=24680, route_runoff=True)
+    first_segment.start_run(split_run.run_id)
+    _, before_checkpoint = first_segment.advance_run(split_run.run_id, 3)
+    checkpoint = first_segment.checkpoint_run(split_run.run_id)
+
+    # Exercise the portable envelope boundary rather than passing an in-memory
+    # Python object graph to the restore path.
+    from checkpointing import CheckpointEnvelope
+
+    portable = CheckpointEnvelope.from_json(checkpoint.to_json())
+    restored_simulation = TerrainEnvironmentSimulation()
+    restored = restored_simulation.restore_checkpoint(portable)
+
+    assert restored.run_id == split_run.run_id
+    assert restored.tick == 3
+    assert restored.state == "paused"
+    restored_simulation.resume_run(restored.run_id)
+    _, actual = restored_simulation.advance_run(restored.run_id, 8)
+
+    assert actual.environment == expected.environment
+    assert actual.history == expected.history
+    assert [record.observation.tick for record in actual.history.records] == list(
+        range(8)
+    )
+    assert before_checkpoint.history.snapshot_count == 3
+
+
+def test_checkpoint_restore_preserves_routed_run_configuration():
+    source = TerrainEnvironmentSimulation()
+    created = source.create_demo_run(
+        rng_seed=97531,
+        route_runoff=True,
+        boundary_cells_are_outlets=True,
+    )
+    source.start_run(created.run_id)
+    source.advance_run(created.run_id, 2)
+    checkpoint = source.checkpoint_run(created.run_id)
+
+    restored = TerrainEnvironmentSimulation()
+    restored_snapshot = restored.restore_checkpoint(checkpoint)
+    restored.resume_run(restored_snapshot.run_id)
+    _, observed = restored.advance_run(restored_snapshot.run_id, 4)
+
+    assert observed.run.tick == 4
+    assert observed.history.snapshot_count == 4
+
+
+def test_checkpoint_restore_rejects_corrupt_or_unsupported_scenario_codec():
+    source = TerrainEnvironmentSimulation()
+    created = source.create_demo_run()
+    source.start_run(created.run_id)
+    checkpoint = source.checkpoint_run(created.run_id)
+
+    from checkpointing import CheckpointEnvelope, CheckpointError
+
+    payload = json.loads(checkpoint.to_json())
+    payload["checkpoint"]["model_state"]["terrain_environment"]["scenario_id"] = (
+        "unknown-scenario"
+    )
+    import hashlib
+
+    body = payload["checkpoint"]
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    payload["sha256"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    altered = CheckpointEnvelope.from_json(
+        json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    )
+
+    with pytest.raises(Exception, match="unsupported terrain environment scenario"):
+        TerrainEnvironmentSimulation().restore_checkpoint(altered)
