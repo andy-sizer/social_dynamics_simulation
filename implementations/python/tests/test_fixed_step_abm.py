@@ -306,6 +306,7 @@ def test_import_rejects_non_string_process_state_object_keys():
     assert restored.tick == 0
     assert restored._started is False
 
+
 def test_completion_status_aggregates_process_lifecycle_conservatively():
     class QuiescentProcess(RecordingProcess):
         @property
