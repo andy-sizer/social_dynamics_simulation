@@ -2,9 +2,9 @@
 
 **Document ID:** V3-DEC-REG-001  
 **Version:** 5.16
-**Issue date:** 27 December 2026  
+**Issue date:** 28 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
-**Location:** `V3/doc/00 Document Register/`  
+**Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
 **Format:** Markdown (authoritative)
 
 ## 1. Purpose and rules
