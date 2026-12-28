@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.8  
+**Version:** 5.9  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1351,3 +1351,14 @@ Python CI run `52373928984` and Python Code Quality run `52373929076` were queue
 ### Verification addendum — 29 December 2026
 
 The initial Python CI run on code head `299f23ce0b7f19c80010a4ca151554896c2b0e41` passed **1,286 tests** and source/test compilation; configured line and branch coverage were each reported as 100.00%. Ruff initially reported two formatting differences in the new network source. They were corrected in `e73693da6a9bccf375b8e2f7ee1c2fcef06642b9`. The explicit Ruff allow-list was extended to cover `river_channel_response.py`, `river_reach_network.py` and their test files. Code Quality run `52374173262` passed on `8cfbb72f9ebc2d76e020a4ca151554896c2b0e41`. Formatted-head Python CI run `52374076172` remained in progress at this update; final validation status is not yet closed.
+
+
+## 46. D8 runoff-to-river catchment attribution — 29 December 2026
+
+**Status: IMPLEMENTED; FINAL CI AND QUALITY VALIDATION PENDING.** A new dependency-free delineation function partitions local runoff-depth cells into non-overlapping river-reach catchments.
+
+Each valid runoff cell follows its D8 downstream links until the first declared river-reach cell is encountered. The source cell and its local runoff volume are assigned once to that reach's catchment. Reach-cell sets must be disjoint; downstream links must be valid and in bounds; D8 paths must be acyclic. Cells that do not reach a declared river cell remain explicitly unassigned with their volume reported. The function consumes local runoff depths, not accumulated D8 diagnostics.
+
+Implementation: `implementations/python/src/river_catchment_delineation.py`; tests: `implementations/python/tests/test_river_catchment_delineation.py`. The explicit Ruff allow-list includes this module and test. Python CI run `52374778925` and Code Quality run `52374778995` are pending on code head `e824c2e0240cf06b12026220357d52b1998782a3`. Earlier formatting-only failures have been corrected; final results remain to be confirmed.
+
+This does not infer reach topology, discharge, travel time, channel stage or flood extent. It is not integrated into the environmental process and is not scientifically validated.
