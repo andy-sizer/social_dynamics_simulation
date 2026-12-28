@@ -7,7 +7,7 @@ carry explicit units, authoritative ticks and null no-data values.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 from environment_state import EnvironmentalState
 from geography_world import GeographicFeature, RasterLayer, World
@@ -399,3 +399,20 @@ def build_selected_cell_inspection(
         readings=readings,
         feature_ids=feature_ids,
     )
+
+
+
+def environment_snapshot_payload(snapshot: EnvironmentSnapshot) -> dict[str, object]:
+    """Return a JSON-compatible payload for one immutable environment snapshot."""
+    if not isinstance(snapshot, EnvironmentSnapshot):
+        raise TypeError("snapshot must be an EnvironmentSnapshot")
+    return asdict(snapshot)
+
+
+def selected_cell_inspection_payload(
+    inspection: SelectedCellInspection,
+) -> dict[str, object]:
+    """Return a JSON-compatible payload for one immutable selected-cell inspection."""
+    if not isinstance(inspection, SelectedCellInspection):
+        raise TypeError("inspection must be a SelectedCellInspection")
+    return asdict(inspection)
