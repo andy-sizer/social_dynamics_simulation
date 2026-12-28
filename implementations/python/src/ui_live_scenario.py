@@ -108,7 +108,13 @@ async function api(path, method = "GET", payload = null) {
   return body;
 }
 function commandPayload(command, extra = {}) {
-  return { request_id: requestId(), command, expected_tick: currentView.run.tick, ...extra };
+  return {
+    request_id: requestId(),
+    command,
+    expected_tick: currentView.run.tick,
+    expected_revision: currentView.run.revision,
+    ...extra
+  };
 }
 function setMessage(message) { byId("message").textContent = message; }
 function currentRaster() {
@@ -272,6 +278,19 @@ byId("layer").addEventListener("change", event => {
   selectedLayer = event.target.value;
   renderGrid();
 });
+async function restoreLatestRun() {
+  try {
+    const result = await api("/api/runs");
+    if (result.runs.length) {
+      const latest = result.runs[result.runs.length - 1];
+      render(await api("/api/runs/" + encodeURIComponent(latest.run_id)));
+      setMessage("Restored the latest in-memory run from the runtime.");
+    }
+  } catch (error) {
+    setMessage(error.message);
+  }
+}
+restoreLatestRun();
 </script>
 </body>
 </html>"""

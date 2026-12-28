@@ -40,7 +40,12 @@ def test_live_commands_delegate_state_and_time_to_runtime():
 
     _, started = service.command(
         run_id,
-        {"request_id": "start-1", "command": "start", "expected_tick": 0},
+        {
+            "request_id": "start-1",
+            "command": "start",
+            "expected_tick": 0,
+            "expected_revision": created["view"]["run"]["revision"],
+        },
     )
     assert started["state"] == "running"
 
@@ -49,7 +54,8 @@ def test_live_commands_delegate_state_and_time_to_runtime():
         {
             "request_id": "advance-1",
             "command": "advance_to_tick",
-            "expected_tick": 0,
+            "expected_tick": started["view"]["run"]["tick"],
+            "expected_revision": started["view"]["run"]["revision"],
             "target_tick": 2,
         },
     )
@@ -59,17 +65,32 @@ def test_live_commands_delegate_state_and_time_to_runtime():
 
     _, paused = service.command(
         run_id,
-        {"request_id": "pause-1", "command": "pause", "expected_tick": 2},
+        {
+            "request_id": "pause-1",
+            "command": "pause",
+            "expected_tick": 2,
+            "expected_revision": advanced["view"]["run"]["revision"],
+        },
     )
     assert paused["state"] == "paused"
     _, resumed = service.command(
         run_id,
-        {"request_id": "resume-1", "command": "resume", "expected_tick": 2},
+        {
+            "request_id": "resume-1",
+            "command": "resume",
+            "expected_tick": 2,
+            "expected_revision": paused["view"]["run"]["revision"],
+        },
     )
     assert resumed["state"] == "running"
     _, stopped = service.command(
         run_id,
-        {"request_id": "stop-1", "command": "stop", "expected_tick": 2},
+        {
+            "request_id": "stop-1",
+            "command": "stop",
+            "expected_tick": 2,
+            "expected_revision": resumed["view"]["run"]["revision"],
+        },
     )
     assert stopped["state"] == "stopped"
     assert stopped["tick"] == 2
@@ -82,12 +103,17 @@ def test_stale_tick_is_rejected_without_mutating_the_run():
 
     status, result = service.command(
         run_id,
-        {"request_id": "stale-1", "command": "start", "expected_tick": 1},
+        {
+            "request_id": "stale-1",
+            "command": "start",
+            "expected_tick": 0,
+            "expected_revision": created["view"]["run"]["revision"] + 1,
+        },
     )
 
     assert status == 409
     assert result["accepted"] is False
-    assert result["result_code"] == "STALE_TICK"
+    assert result["result_code"] == "STALE_RUN_VERSION"
     assert result["view"]["run"]["state"] == "created"
     assert result["view"]["run"]["tick"] == 0
 
@@ -109,14 +135,20 @@ def test_retried_advance_does_not_advance_twice():
     service = RuntimeControlService()
     _, created = service.create_run(create_payload())
     run_id = created["run_id"]
-    service.command(
+    _, started = service.command(
         run_id,
-        {"request_id": "start-1", "command": "start", "expected_tick": 0},
+        {
+            "request_id": "start-1",
+            "command": "start",
+            "expected_tick": 0,
+            "expected_revision": created["view"]["run"]["revision"],
+        },
     )
     request = {
         "request_id": "advance-retry",
         "command": "advance_to_tick",
         "expected_tick": 0,
+        "expected_revision": started["view"]["run"]["revision"],
         "target_tick": 2,
     }
 
@@ -133,7 +165,12 @@ def test_invalid_runtime_transition_is_not_reported_as_accepted():
 
     status, result = service.command(
         created["run_id"],
-        {"request_id": "pause-created", "command": "pause", "expected_tick": 0},
+        {
+            "request_id": "pause-created",
+            "command": "pause",
+            "expected_tick": 0,
+            "expected_revision": created["view"]["run"]["revision"],
+        },
     )
     assert status == 409
     assert result["accepted"] is False
@@ -165,6 +202,9 @@ def test_local_http_server_serves_ui_and_accepts_runtime_commands():
             created = json.loads(response.read())
             assert response.status == 201
         run_id = created["run_id"]
+        with urlopen(root + "/api/runs", timeout=3) as response:
+            listed = json.loads(response.read())
+            assert listed["runs"][-1]["run_id"] == run_id
 
         command = Request(
             root + f"/api/runs/{run_id}/commands",
@@ -173,6 +213,7 @@ def test_local_http_server_serves_ui_and_accepts_runtime_commands():
                     "request_id": "http-start",
                     "command": "start",
                     "expected_tick": 0,
+                    "expected_revision": created["view"]["run"]["revision"],
                 }
             ).encode("utf-8"),
             headers={"Content-Type": "application/json"},

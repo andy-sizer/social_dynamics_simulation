@@ -33,6 +33,7 @@ class RuntimeControlService:
         self._simulation = simulation or TerrainEnvironmentSimulation()
         self._lock = RLock()
         self._requests: dict[str, tuple[str, int, dict[str, object]]] = {}
+        self._run_ids: list[str] = []
 
     @staticmethod
     def _json(value: object) -> str:
@@ -97,6 +98,7 @@ class RuntimeControlService:
             if type(seed) is not int or not 0 <= seed < (1 << 128):
                 raise ValueError("rng_seed must be an unsigned 128-bit integer")
             snapshot = self._simulation.create_demo_run(rng_seed=seed)
+            self._run_ids.append(snapshot.run_id)
             body = {
                 "schema_version": self.SCHEMA_VERSION,
                 "request_id": request_id,
@@ -120,16 +122,23 @@ class RuntimeControlService:
                 return cached
             if not isinstance(payload, dict):
                 raise ValueError("request body must be a JSON object")
-            if set(payload) - {"request_id", "command", "expected_tick", "target_tick"}:
+            if set(payload) - {
+                "request_id", "command", "expected_tick", "expected_revision", "target_tick"
+            }:
                 raise ValueError("command request contains unsupported fields")
             command = payload.get("command")
             if command not in {"start", "pause", "resume", "advance_to_tick", "stop"}:
                 raise ValueError("command must be start, pause, resume, advance_to_tick or stop")
+            if command != "advance_to_tick" and "target_tick" in payload:
+                raise ValueError("target_tick is valid only for advance_to_tick")
             expected_tick = payload.get("expected_tick")
+            expected_revision = payload.get("expected_revision")
             if type(expected_tick) is not int or expected_tick < 0:
                 raise ValueError("expected_tick must be a non-negative integer")
+            if type(expected_revision) is not int or expected_revision < 1:
+                raise ValueError("expected_revision must be a positive integer")
             current = self._simulation.observe(run_id, history_limit=1).run
-            if current.tick != expected_tick:
+            if current.tick != expected_tick or current.revision != expected_revision:
                 body = {
                     "schema_version": self.SCHEMA_VERSION,
                     "request_id": request_id,
@@ -137,7 +146,7 @@ class RuntimeControlService:
                     "accepted": False,
                     "state": current.state,
                     "tick": current.tick,
-                    "result_code": "STALE_TICK",
+                    "result_code": "STALE_RUN_VERSION",
                     "message": "The run changed since this command was prepared. Refresh and retry.",
                     "view": self._view(run_id),
                 }
@@ -201,6 +210,14 @@ class RuntimeControlService:
             }
             self._remember(request_id, fingerprint, 200, body)
             return 200, body
+
+    def list_runs(self) -> dict[str, object]:
+        with self._lock:
+            runs = [
+                asdict(self._simulation.observe(run_id, history_limit=1).run)
+                for run_id in self._run_ids[-50:]
+            ]
+            return {"schema_version": "sds-run-list-v1", "runs": runs}
 
     def observe(self, run_id: str) -> dict[str, object]:
         with self._lock:
@@ -277,6 +294,9 @@ def create_local_server(
                 return
             if self.path == "/":
                 self._send(200, render_live_scenario_app(), "text/html")
+                return
+            if self.path == "/api/runs":
+                self._send(200, control.list_runs())
                 return
             match = _RUN_PATH.fullmatch(self.path)
             if match:
