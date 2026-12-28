@@ -1,47 +1,51 @@
 # V3 Runtime Observation History Integration 001
 
 **Document ID:** V3-RUNTIME-OBSERVATION-001  
-**Version:** 0.1  
-**Date:** 28 December 2026  
-**Status:** Implemented prototype; validation pending  
+**Version:** 0.2  
+**Date:** 29 December 2026  
+**Status:** Implemented and merged in PR #95  
 **Project:** Social Dynamics Simulation V3
 
 ## Purpose
 
-Connect the existing fixed-step scheduler runtime, recurring terrain/environment process, immutable UI observation DTOs and append-only observation history. This is the first runtime-backed read-model slice for the non-developer simulator interface.
+Connect the fixed-step scheduler runtime, recurring terrain/environment process, immutable UI observation DTOs and append-only observation history. The scheduler remains the sole owner of execution and time; this is a runtime-backed read model, not a second simulation engine.
 
-## Implemented
+## Implemented and merged
 
-- `TerrainEnvironmentSimulation` composes the existing `SchedulerRuntime` with the existing fixed-step scheduler registration and deterministic valley/storm fixture.
+- `TerrainEnvironmentSimulation` composes the existing `SchedulerRuntime`, fixed-step scheduler registration and deterministic valley/storm fixture.
 - Each run receives its own world, environmental process, run ID and observation-history recorder.
-- A thin process decorator delegates all model work to `EnvironmentalStepProcess`; it does not implement rainfall, infiltration, runoff or storm equations.
-- After each completed process activation, the decorator records one typed `ProcessObservation` at the activation's authoritative interval-start tick.
-- The process diagnostic payload records water-balance error, process count, the explicitly named cumulative per-cell runoff-depth sum, routing mode and storm position before/after the activation.
-- After an explicit runtime advance completes, the facade builds one immutable `EnvironmentSnapshot` at the runtime's resulting boundary tick and returns it with the runtime snapshot and a stable history page.
-- Event observations can be appended at a completed safe point. The API requires exact run ID and current runtime tick; this is a recording seam for event-producing model components, not a claim that the separate storm lifecycle event scheduler is already wired into this fixed-step run.
-- Observation history now has canonical JSON serialization and validated restoration. The recording process includes both delegated environmental continuation state and observation history in its own checkpoint payload.
-- Facade-level locking serializes create/start/pause/resume/advance/observe/event-record/stop operations so the published environment snapshot is read after a completed runtime mutation, not concurrently with one.
+- A thin recurring-process decorator delegates all model work to `EnvironmentalStepProcess`; it does not implement rainfall, infiltration, runoff or storm equations.
+- Each process activation records a typed `ProcessObservation` at its authoritative interval-start tick.
+- Discrete storm lifecycle events are automatically dispatched in the fixed-step demo run and recorded in the same history before the process observation for that activation.
+- The demo lifecycle is fixed: storm starts at tick 0, intensity multiplier changes to 1.5 at tick 3, and the storm ends at tick 7. Inactive periods use zero effective rainfall forcing while retaining the configured lifecycle intensity.
+- After an explicit advance completes, the facade returns a coherent runtime snapshot, immutable environment snapshot at the resulting exclusive boundary tick, and a page of run-scoped event/process history.
+- Histories are isolated per run and support canonical JSON serialization and validated restoration.
+- Scenario-specific checkpoint capture/restore uses the existing `CheckpointEnvelope`, `StateCodecRegistry` and `SchedulerRuntime` APIs. The continuation includes delegated environmental state, storm lifecycle state and typed observation history. Restored runs are paused and require explicit resume.
+- Facade-level locking serializes run mutations and observation retrieval so snapshots are taken after a completed runtime mutation.
 
 ## Time semantics
 
-The fixed-step process activated at tick `t` represents interval `[t, t+1)`. Its process observation is therefore anchored at `t`. After advancing to exclusive boundary `T`, the environment snapshot and runtime snapshot are both anchored at `T`. A run advanced to boundary 3 has process activations at ticks 0, 1 and 2 and a current-state snapshot at tick 3.
+A process activation at tick `t` represents interval `[t, t+1)`. Its process observation is anchored at `t`. A lifecycle event due at `t` is dispatched and recorded before the process observation for that interval. After advancing to exclusive boundary `T`, runtime and environment snapshots are both anchored at `T`; there is no process activation observation at the boundary itself.
+
+## Checkpoint and recovery scope
+
+The continuation schema is `terrain-observation-wrapper-v2`; the scenario codec ID is `deterministic-valley-storm-lifecycle-v1`. Checkpoint state preserves the delegated process continuation, observation-history JSON, lifecycle active state, next event-plan index, configured intensity and event trace. Restore validates the saved lifecycle state and trace against the deterministic event plan and checks effective intensity consistency with the delegated process state.
+
+This codec supports the versioned deterministic demo scenario only. It is not a general arbitrary-world serialization format.
 
 ## Explicit limits
 
-- This is a single fixed-step runtime scenario composition, not a general UI server or transport.
-- The UI remains a read-only client. This increment provides programmatic start/pause/resume/advance/stop and observation methods, not a browser command channel.
-- Event recording is exposed at safe points; storm lifecycle events are not yet automatically translated into the same run's observation stream.
-- The run's UI observation history is preserved in the wrapped process continuation payload. Full end-to-end checkpoint/restore through `SchedulerRuntime` still requires a scenario-specific model-state codec/factory and is not claimed by these tests.
-- No cross-scheduler transfer is introduced or implied. The production scheduler compatibility status remains unchanged.
-- No settlements, households, individuals or social exposure are introduced.
+- The lifecycle plan is a deterministic demo fixture, not a general user-configurable event-plan API.
+- Lifecycle dispatch occurs inside the fixed-step activation path. The separate portable MASON event queue/callback adapter is not integrated into this run.
+- No cross-scheduler transfer or production compatibility claim is made. The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`.
+- The UI remains a read-only client at this stage; no HTTP transport, browser command channel or independent simulation clock is introduced.
+- Settlements and social exposure remain deferred pending a substantially broader terrain/environment/event/process foundation.
+- The GIS binary/licensing audit remains deferred until the end of V3.
 
-## Validation plan
+## Verification
 
-CI must run Python CI, Python Code Quality, V3 Python Prototype CI and V3 Collective Action H0 CI on the exact branch head. The new tests cover aligned run/snapshot ticks, process observation interval ticks, event safe-point validation, pause/resume, independent run histories and history JSON round-trip/rejection.
+PR #95 merged into `main` at `ca41e067fc2179793f27b97ece6a283e12c9de15`. The latest recorded PR-head checks before merge included Python CI run `52342561783` (1,229 tests passed), Python Code Quality run `52342561992` (Ruff lint and changed-file formatting passed), and V3 Collective Action H0 run `52342561822` (adjacent H0 checks passed; not terrain/environment scientific validation). The implementation code had no source changes after its verified code head; subsequent changes were documentation-only.
 
 ## Next increment
 
-1. Wire actual discrete storm lifecycle event production into the same runtime-owned run observation recorder, with clear event-time semantics.
-2. Add a deterministic multi-step scenario runner/example that emits a sequence of UI observations without duplicating the simulation clock.
-3. Extend the static explorer to consume a sequence of snapshots and timeline pages, still without model equations or independent time advancement.
-4. Add end-to-end scenario checkpoint/restore tests before advertising the observation history as fully resumable.
+Use the runtime's ordered immutable boundary snapshots and typed event/process history as the source for a deterministic multi-step scenario runner and, subsequently, the non-developer UI timeline and time controls. The runner must remain an orchestration client of the runtime, never a second simulation engine or clock.
