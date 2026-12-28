@@ -203,5 +203,5 @@ The selected-cell builder accepts only an immutable `EnvironmentSnapshot`, so va
 
 A first static explorer is implemented with the Python standard library. It renders a self-contained HTML page from one snapshot, offers layer selection and grid-cell selection, and shows the selected cell's readings and feature membership. It is deliberately read-only and contains no simulation equations, scheduler, external network dependency or model mutation path. It is a prototype for usability learning, not yet a production UI shell.
 
-The remaining UI-1 validation is the latest full Python CI and Ruff run. Run controls, dynamic refresh and editable scenario configuration remain later increments and must be connected through runtime-owned command/snapshot APIs.
+The UI-1 selected-cell contract and static explorer passed on PR head `dbe3faba9c7ff6f6599e2ecb8c5a7927fe9495d4`: Python CI run `52302959277` passed 1,191 tests and compilation; Python Code Quality run `52302959204` passed Ruff lint and formatting. Run controls, dynamic refresh and editable scenario configuration remain later increments and must be connected through runtime-owned command/snapshot APIs.
 
