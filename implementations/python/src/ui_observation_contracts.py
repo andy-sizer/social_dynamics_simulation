@@ -12,9 +12,11 @@ from dataclasses import asdict, dataclass
 from environment_state import EnvironmentalState
 from geography_world import GeographicFeature, RasterLayer, World
 
+
 def _require_identifier(value: object, label: str) -> None:
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{label} must be a non-empty string")
+
 
 def _require_tick(value: object) -> None:
     if type(value) is not int or value < 0:
@@ -22,6 +24,8 @@ def _require_tick(value: object) -> None:
 
 
 @dataclass(frozen=True, slots=True)
+
+
 class LayerDescriptor:
     """Stable metadata needed to label and render one raster layer."""
 
@@ -45,6 +49,8 @@ class LayerDescriptor:
 
 
 @dataclass(frozen=True, slots=True)
+
+
 class FeatureDescriptor:
     """Stable, display-safe geographic feature metadata."""
 
@@ -65,6 +71,8 @@ class FeatureDescriptor:
 
 
 @dataclass(frozen=True, slots=True)
+
+
 class WorldDescriptor:
     """Versioned, serialisable description of the canonical model grid."""
 
@@ -126,6 +134,8 @@ class WorldDescriptor:
 
 
 @dataclass(frozen=True, slots=True)
+
+
 class RasterObservation:
     """One typed raster layer observed at one authoritative run tick."""
 
@@ -171,6 +181,8 @@ class RasterObservation:
 
 
 @dataclass(frozen=True, slots=True)
+
+
 class EnvironmentSnapshot:
     """Consistent world descriptor and raster observations for one run tick."""
 
@@ -209,12 +221,14 @@ class EnvironmentSnapshot:
                 raise ValueError("snapshot raster metadata does not match world layer")
             layer_ids.add(raster.layer_id)
 
+
 def _feature_descriptor(feature: GeographicFeature) -> FeatureDescriptor:
     return FeatureDescriptor(
         feature_id=feature.feature_id,
         feature_type=feature.feature_type,
         cells=feature.cells,
     )
+
 
 def _layer_descriptor(layer: RasterLayer) -> LayerDescriptor:
     rows, columns = layer.shape
@@ -225,6 +239,7 @@ def _layer_descriptor(layer: RasterLayer) -> LayerDescriptor:
         rows=rows,
         columns=columns,
     )
+
 
 def _raster_observation(
     run_id: str, world_id: str, tick: int, layer: RasterLayer
@@ -242,6 +257,7 @@ def _raster_observation(
         columns=columns,
         values=layer.values,
     )
+
 
 def build_environment_snapshot(
     run_id: str,
@@ -287,6 +303,8 @@ def build_environment_snapshot(
 
 
 @dataclass(frozen=True, slots=True)
+
+
 class CellLayerReading:
     """One selected-cell value with the layer's semantic and unit."""
 
@@ -311,6 +329,8 @@ class CellLayerReading:
 
 
 @dataclass(frozen=True, slots=True)
+
+
 class SelectedCellInspection:
     """Immutable inspection of one cell from a single environment snapshot."""
 
@@ -356,6 +376,7 @@ class SelectedCellInspection:
         ):
             raise ValueError("feature IDs must be non-empty strings")
 
+
 def build_selected_cell_inspection(
     snapshot: EnvironmentSnapshot, row: int, column: int
 ) -> SelectedCellInspection:
@@ -394,12 +415,12 @@ def build_selected_cell_inspection(
     )
 
 
-
 def environment_snapshot_payload(snapshot: EnvironmentSnapshot) -> dict[str, object]:
     """Return a JSON-compatible payload for one immutable environment snapshot."""
     if not isinstance(snapshot, EnvironmentSnapshot):
         raise TypeError("snapshot must be an EnvironmentSnapshot")
     return asdict(snapshot)
+
 
 def selected_cell_inspection_payload(
     inspection: SelectedCellInspection,
