@@ -231,4 +231,3 @@ class EnvironmentalStepProcess:
         self.last_result = None
         self.last_routing_result = None
         self.runoff_cell_depth_sum_mm = float(runoff)
-        self.last_result = None
