@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.13
+**Version:** 5.14
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1399,3 +1399,12 @@ Added V3-SCI-GROUP-MATRIX-001, version 0.1, and advanced V3-SCI-GROUP-TAX-001 to
 The principal research recommendation is a layered ontology with type-specific definitions, rather than one flat taxonomy. The matrix distinguishes broad overlapping memberships from possible type-specific exclusivity under particular descent rules. It also separates social identity from coordinated collective action, and residence from household/domestic functions.
 
 This is research synthesis only. SCI-05 remains open; no final taxonomy, API schema, first-release type set, emergence algorithm, numeric threshold or implementation is approved.
+
+
+## 59. SCI-05 terminology research: tribe, nation and confederacy
+
+The owner identified “tribe” and “nation” as missing from the SCI-05 group terminology analysis, including the Sioux Nation example. The research matrix V3-SCI-GROUP-MATRIX-001 advances to version 0.2 and the supporting review V3-SCI-GROUP-TAX-001 to version 0.4.
+
+Research distinguishes tribe, Tribal Nation, nation, people and confederacy/alliance. There is no universal taboo or universal preference: “tribe” remains a legal/administrative term in some contexts and part of some communities' self-designations, while also carrying colonial and sometimes pejorative associations. “Nation” can indicate sovereignty/political organisation but must not be imposed as a generic replacement. Community self-designation and context take precedence.
+
+The Sioux Nation / Oceti Sakowin example requires separating shared peoplehood, constituent communities/governments, alliance arrangements and external legal/historical labels. This is a research conclusion, not owner approval of final taxonomy or implementation. SCI-05 remains open.
