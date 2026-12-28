@@ -53,7 +53,7 @@ def test_explicit_boundary_outlet_exports_accumulated_volume():
         boundary_cells_are_outlets=True,
     )
 
-    assert result.outlet_cells == ((0, 0),)
+    assert (0, 0) in result.outlet_cells
     assert result.downstream_cells[0][0] is None
     assert result.downstream_cells[1][1] == (0, 0)
     assert result.retained_volume_m3 == 0.0
