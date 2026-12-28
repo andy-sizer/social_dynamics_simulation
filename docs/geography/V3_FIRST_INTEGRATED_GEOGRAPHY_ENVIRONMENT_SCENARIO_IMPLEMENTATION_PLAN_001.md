@@ -1,0 +1,525 @@
+# V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
+
+**Document ID:** V3-GEO-ENV-SCENARIO-001  
+**Version:** 1.3  
+**Date:** 29 December 2026  
+**Status:** Active implementation plan; initial vertical-slice scope  
+**Active development branch:** `v3.0.4-river-response-and-water-accounting`  
+**Project:** Social Dynamics Simulation  
+**Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
+**Related scheduler records:** `V3_PORTABLE_SCHEDULER_CONTINUATION_STATE_CONTRACT_001.md`; `V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md`; `V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md`
+
+## 1. Delivery objective
+
+Deliver an executable V3 experimental system focused initially on the interaction of:
+
+1. a spatially heterogeneous geographical world;
+2. dynamic environmental state and processes;
+3. discrete environmental events;
+4. event-based and step-based scheduler infrastructure;
+5. reproducible scenario execution, observation and diagnostics; and
+6. an early non-developer-facing interface for inspecting and controlling runs.
+
+**Settlements, individuals, households, social exposure and social accessibility are explicitly deferred.** They should be introduced only after a substantially broader range of terrain types and environmental events/processes has been implemented and exercised. The first vertical slice is intended to build confidence and experience in the scheduler interacting with geography and environment, without introducing social-system complexity.
+
+This is an experiment and implementation vertical slice, not a claim that environmental equations are empirically validated or that the selected scheduler pair is generally production-compatible. The purpose is to expose incorrect, inappropriate, unstable or poorly specified mechanisms early.
+
+The system should be runnable, reproducible, inspectable and understandable without specialist GIS or software-development knowledge.
+
+## 2. Scope of the first scenario
+
+### 2.1 Geography
+
+Use a small bounded world represented initially by an SDS-owned canonical model. The first procedural map should contain:
+
+- a modest elevation raster with upland, low valley/floodplain and varied slope;
+- river/drainage paths and one lake or other standing-water feature;
+- stable world, layer, feature and location identifiers;
+- eventually, multiple terrain types and scales to exercise different environmental mechanisms.
+
+Do not add settlement sites or social geography in this phase. The initial implementation may use a regular in-memory grid and simple vector-like feature records. It must not require a production GIS dependency or make a final file-format/CRS decision. Imported data is a subsequent input adapter; it must produce the same canonical world representation as procedural generation.
+
+### 2.2 Environmental state
+
+Keep durable geography separate from dynamic state. The initial dynamic state should include, at minimum:
+
+- air temperature;
+- rainfall rate or rainfall accumulated per cell;
+- soil-moisture store;
+- surface-water depth;
+- river/channel water level or a clearly documented simplified proxy;
+- storm position, movement and intensity.
+
+Every quantity must have explicit units, valid ranges, update semantics and a documented simplification. Missing/invalid cells must not be silently interpreted as zero.
+
+### 2.3 Environmental processes
+
+Implement a deliberately simple and transparent rainfall–runoff–inundation mechanism:
+
+1. storm rainfall is distributed over affected cells according to a documented spatial intensity profile;
+2. a bounded fraction infiltrates into available soil-moisture capacity;
+3. excess water becomes surface runoff;
+4. runoff is routed downslope using the first implementation's declared drainage rule;
+5. channel/lowland water accumulation produces surface-water depth;
+6. flood extent is derived from a declared depth threshold;
+7. water recession/drainage is represented by a simple, explicit loss/routing rule.
+
+This is a mechanism test, not a calibrated hydrological model. Do not describe it as a physically complete or predictive flood model. Keep equations and parameters isolated so they can be replaced and sensitivity-tested.
+
+### 2.4 Deferred social layer
+
+Settlements, individuals, households, social exposure, movement/accessibility, resource access and social consequences are explicitly out of scope for this workstream. Introduce them only after a substantially broader range of terrain and environmental events/processes has been implemented and exercised. When those layers are later added, preserve the distinct identifiers `Individual.location_id`, `Household.location_id` and `Camp.location_id`.
+
+## 3. Scheduler experiment
+
+### 3.1 Intended scenario sequence
+
+The scenario is one logical run with a continuous model clock and continuous environmental/model state.
+
+| Segment | Intended scheduler | Work |
+|---|---|---|
+| Initialisation and normal conditions | `mason_event` | Initialise world/state; schedule season/weather changes and storm arrival |
+| Storm approach and onset | `mason_event` | Storm-position/intensity events; event-triggered diagnostics |
+| Scheduler transition boundary | Explicit safe point | Capture state, pending work, RNG and history; attempt directed transfer |
+| Rainfall and flood evolution | `fixed_step` | Advance environmental fields and water processes at fixed ticks |
+| Threshold/recovery events | Step-based process plus portable event queue | Detect and record environmental threshold crossings; schedule discrete process transitions |
+| Scenario completion | Step-based, then final observation | Record final state and comparison diagnostics |
+
+The transition time must be a scenario parameter, not an incidental wall-clock or code-order effect. It must occur only after a completed runtime operation at a valid safe point.
+
+### 3.2 Scheduler pair boundary — important restriction
+
+The production scheduler-pair assessment currently leaves the directed `mason_event → fixed_step` pair `NOT_ASSESSED`. A fixed-step MASON event-pump candidate exists, but it is not production-enabled and must not be represented as approved general scheduler interoperability.
+
+Therefore:
+
+- implement the scenario transition as a restricted, evidence-producing candidate experiment;
+- use the existing portable event-reference and scheduler-neutral recurring-process contracts;
+- preserve MASON pending-event records in the fixed-step event-pump process only within the explicitly tested profile;
+- do not change the production compatibility matrix, default scheduler, or pair status merely to make the scenario run;
+- do not bypass the runtime's compatibility gate or call an unregistered translator;
+- if the existing candidate cannot be exercised through an honest runtime-owned transfer path, stop and report the exact gap rather than silently substituting a restart or pretending a switch occurred.
+
+The experiment must compare uninterrupted reference execution with execution split at the transition boundary. It must verify model state, scheduler clock, pending event identities/order, process state, RNG streams, run history and subsequent event/process trace. Any accepted differences must be specified as numerical discretisation differences, not hand-waved.
+
+### 3.3 Time semantics
+
+Use the existing integer model-time/tick contracts for the first slice. Declare the physical duration represented by one tick. Preserve half-open advancement intervals and exclusive horizons. Do not introduce a second clock inside the environmental model.
+
+Event callbacks and step processes must not independently advance the authoritative clock. The runtime owns scheduler progression; environmental state updates consume the supplied tick/time context.
+
+### 3.4 Determinism and random numbers
+
+Use the run-scoped RNG streams already provided by the runtime. The scenario configuration and seed must be recorded in run provenance. Any stochastic storm or terrain generation must use named, reproducible streams and must not draw from global process RNG state.
+
+The same seed/configuration should reproduce the same initial world, event ordering, and scheduler-independent portions of the trace. If the two scheduler modes consume random draws differently, identify and test the cause; do not silently accept shifted streams.
+
+## 4. Implementation boundaries
+
+Keep the first implementation modular and SDS-owned:
+
+- `geography/`: canonical world, grid/layer metadata, feature records, sampling and validation;
+- `environment/`: dynamic environmental state, storms, rainfall/runoff/water update rules, and later terrain-specific processes;
+- `scenario/`: deterministic scenario configuration, world generator and orchestration, without settlements or social agents;
+- existing scheduler adapters/runtime: scheduler integration, callback registration, process registration and transfer experiment;
+- observation/history: structured event, state observation and diagnostic records;
+- UI: presentation and user commands over stable observation/configuration contracts, never a second simulation runtime.
+
+The exact package layout may follow existing repository conventions after inspection. Do not duplicate scheduler abstractions or create a parallel scheduler runtime.
+
+Public interfaces must have explicit contracts and tests. Prefer small pure update functions over hidden mutation where practical. Keep numerical mechanisms independent of raster/GIS vendor libraries.
+
+## 5. Minimum observable outputs
+
+A run should provide a time-indexed record of:
+
+- elevation/terrain;
+- storm footprint, position and intensity;
+- rainfall input;
+- soil moisture;
+- runoff;
+- river/surface-water depth;
+- flood extent and depth;
+- settlement/individual exposure;
+- accessibility/movement cost;
+- scheduler segment, active scheduler and transition result;
+- event and process execution trace;
+- RNG/run provenance.
+
+The first presentation may be a compact grid/ASCII or structured diagnostic output if no existing visualisation layer is suitable. In parallel, design and prototype an early non-developer UI: map/grid view, time controls, run/pause/step/reset, scenario and parameter selection, layer toggles, event timeline, key diagnostics, and plain-language explanations of what is happening. The UI must consume canonical model observations and must not become a second source of simulation state. State must remain exportable for later map views without changing model semantics.
+
+## 6. Acceptance tests
+
+### 6.1 Unit tests
+
+- world/grid dimensions, coordinates, bounds and no-data validation;
+- stable feature/location identity and layer metadata;
+- environmental variable units/ranges and state initialisation;
+- storm footprint/intensity calculation;
+- infiltration capacity and water conservation accounting;
+- runoff routing and water-depth/flood-threshold calculations;
+- exposure/accessibility response functions;
+- event callbacks and step-process update functions.
+
+### 6.2 API contract tests
+
+- canonical world creation from procedural input;
+- geography/environment query and update interfaces;
+- scenario initialisation and deterministic configuration;
+- environmental process invocation at an explicit tick;
+- event provider and recurring-process contracts;
+- observation/history output schemas.
+
+### 6.3 Property-based tests
+
+- water stores never become negative;
+- infiltration never exceeds rainfall or available soil capacity;
+- no-data cells are not treated as valid dry cells;
+- mass-balance accounting closes within declared numerical tolerance;
+- increasing rainfall cannot reduce local input water for an otherwise identical isolated cell;
+- increasing elevation barrier/obstruction does not create uphill flow under the selected drainage rule;
+- repeated identical seeds/configuration reproduce canonical initial state;
+- boundary and threshold calculations behave consistently at exact limits.
+
+### 6.4 Integration tests
+
+- procedural world → environmental state → storm → rainfall/runoff/water response;
+- event-based initial segment schedules and executes the storm events;
+- fixed-step segment evolves environmental processes;
+- scheduler transition retains the logical scenario identity and required state;
+- pending events execute exactly once after transition;
+- threshold and recovery events are reflected in observations/history.
+
+### 6.5 Regression tests
+
+- fixed scenario seed and reference outputs;
+- uninterrupted versus split-at-transition trace comparison;
+- no change to V1/V2 behaviour;
+- no change to scheduler defaults or existing production compatibility statuses;
+- existing scheduler conformance suites remain green.
+
+### 6.6 Statistical/reproducibility tests
+
+- repeat-run determinism for fixed seed/configuration;
+- bounded sensitivity sweeps over rainfall, infiltration and drainage parameters;
+- resolution/time-step sensitivity checks before making claims about quantitative flood predictions;
+- record distributional outcomes only when multiple seeds are intentionally used.
+
+## 7. Implementation sequence
+
+1. Inspect existing Python package, test, scenario, run-history and scheduler integration conventions.
+2. Add the canonical in-memory geography model and deterministic procedural terrain fixture.
+3. Add environmental state structures and explicit unit/range validation.
+4. Add deterministic storm state, movement and spatial rainfall forcing.
+5. Integrate event-based storm lifecycle events with runtime-owned callback contracts.
+6. Add repeated rainfall/infiltration/runoff processes and conservation/property tests.
+7. Add downslope routing, channel/river response and water recession as separately testable mechanisms.
+8. Add a broader terrain/environment event suite (for example, seasonal temperature and rainfall variation, drought, wind, snow/ice where justified, and other distinct terrain-process interactions).
+9. Establish stable observation/configuration contracts and implement an early non-developer UI prototype in parallel with model work.
+10. Exercise the restricted MASON-to-fixed-step candidate through the runtime transfer path; close gaps with tests without changing production compatibility status.
+11. Expand the UI to show dynamic layers, event history, run controls and scheduler diagnostics.
+12. Only after the terrain/environment suite is broad enough, design a separate social/settlement integration phase.
+13. Run focused tests, full Python CI, quality checks and applicable scheduler workflows before requesting review.
+
+Related work should be bundled into reviewable increments where practical. Do not merge without explicit owner approval.
+
+## 8. Explicit non-goals and deferred decisions
+
+- no production GIS binary/licensing audit work before the end-of-V3 checkpoint;
+- no final GIS dependency pins, licence exceptions or production GIS stack decision;
+- no requirement for imported geographic data in the first executable slice;
+- no full meteorological or hydrological model;
+- no global-scale realistic terrain generator;
+- no elaborate social ontology, demography, trade or inequality mechanisms;
+- no scheduler default/ranking changes;
+- no promotion of the MASON-to-fixed-step pair to production-supported status without separate evidence and owner decision;
+- no changes to V1 or V2.
+
+## 9. Completion definition
+
+The initial geography/environment entry phase is complete when a user can run and inspect a deterministic scenario that exercises multiple terrain/environment mechanisms and their event/step scheduling, with clear observations and diagnostics through an early non-developer UI. The scheduler transition experiment must use a runtime-owned, evidence-producing path; if the existing candidate cannot support it, report the exact gap rather than claiming success.
+
+This phase does **not** require settlements, individuals, households or social consequences. Those form a later phase after broad terrain/environment experience has been gained. All relevant tests must pass and scientific simplifications must be visible to users.
+
+## 10. Implementation progress
+
+### Increment 1 — canonical geography foundation
+
+Implemented on the active scenario branch:
+
+- dependency-free regular-grid geometry in local model metres;
+- typed elevation raster with explicit units and preserved no-data cells;
+- stable-ID river and lake features;
+- deterministic 9 × 12 valley fixture;
+- focused contract tests for grid geometry, raster validity, feature identity and world bounds.
+
+### Increment 2 — environmental state and conservative water accounting
+
+Implemented as an initial, deliberately simplified mechanism:
+
+- temperature, soil-moisture and surface-water rasters with explicit semantics and units;
+- finite/non-negative validation for water stores and water-capacity parameters;
+- pure per-cell update applying rainfall, infiltration limits, soil storage limits and surface overflow;
+- explicit rainfall, infiltration and runoff output layers;
+- per-step water-balance error diagnostic;
+- no-data propagation rather than treating missing cells as dry terrain;
+- unit and parameterised invariant tests covering zero input, saturation, overflow and boundary cases.
+
+The current water mechanism is local to each cell. It does not yet route runoff downslope or calculate river stage/flood extent. Those are subsequent increments and must preserve explicit water accounting when introduced.
+
+### Current validation state
+
+The initial geography-only CI cycle reported Python tests passing and a Ruff formatting failure in one test file. That formatting issue was corrected. A new CI cycle was triggered after adding environmental state and tests; its final result must be confirmed against the latest branch head before the PR is marked ready for review.
+
+The geography/environment, environmental-state and storm-forcing checks passed on commit `2fa1f0b682cc28ade8c8fb07476692df90edbe64` (Python CI and Ruff both successful). A subsequent increment adds portable storm lifecycle callbacks and runtime integration tests; the latest CI run must be confirmed on the new branch head before review readiness. The PR remains a draft. No scheduler compatibility status/default has changed, no production scheduler switch is claimed, and no merge has occurred.
+
+
+## 11. Revised delivery direction — terrain, environment and UI first
+
+Following project direction confirmed on 28 December 2026:
+
+- Settlements and all social/agent consequences are deferred until a substantially broader terrain and environmental-event/process library exists.
+- The immediate engineering learning objective is the scheduler infrastructure interacting with geography and environmental state, not social-system behaviour.
+- Expand beyond the first valley/storm/water mechanism through distinct terrain forms and environmental events (for example, seasonal temperature/rainfall shifts, wind/storm movement, drought, snow/ice where appropriate, river response and erosion/deposition as separate later mechanisms).
+- Treat the user interface as an early workstream. Non-developer usability is an architectural requirement, not a final presentation phase.
+- Start with a simple inspectable interface and use it to discover the right interaction model. Keep the UI read/write boundary explicit: users edit validated scenario configuration and issue run controls; the simulation runtime remains the sole owner of model state.
+- UI observations should include a map/grid layer view, simulation time, event timeline, active scheduler/segment, run controls, scenario parameters, and clear diagnostics/provenance. Avoid building a complex general-purpose visual editor prematurely.
+
+## 12. Implementation progress — storm forcing
+
+Added a deterministic moving-storm state and radial rainfall-field generator:
+
+- storm position, velocity, radius, peak rainfall and intensity multiplier are explicit state;
+- motion advances by an explicit number of integer model ticks;
+- rainfall is spatially distributed using a transparent linear radial attenuation;
+- no-data geography remains no-data in the rainfall field;
+- the model is deterministic and independent of global RNG state.
+
+This is a controlled forcing function for scheduler/environment experiments, not a meteorological model. It currently generates rainfall at a given storm state; scheduler-owned storm-arrival/intensity-change/departure events and repeated rainfall/water-process integration remain subsequent work.
+
+
+## 13. Implementation progress — runtime-owned storm lifecycle events
+
+Added a first event-scheduler integration increment:
+
+- a typed storm lifecycle plan represents start, intensity-change and end as discrete events at absolute integer ticks;
+- registered portable callback factories apply those transitions to the run-owned storm scenario state;
+- events are registered through the existing portable MASON event queue and dispatched by the existing runtime adapter;
+- integration tests exercise runtime-owned advancement and verify exclusive-horizon semantics: an event exactly at the requested target tick remains pending until a later advance;
+- the event layer does not advance the authoritative clock, mutate geography, or perform rainfall/water updates;
+- no scheduler compatibility matrix entry, default, transfer profile or production status is changed.
+
+The next step is to broaden the environmental process suite (downslope routing and river response) while implementing the UI-0/UI-1 observation contract and static explorer. The event-based storm lifecycle test and fixed-step environmental process test currently exercise their respective runtime adapters separately; they do not yet demonstrate one continuous scenario or MASON-to-fixed-step transfer compatibility.
+
+
+## 14. Implementation progress — recurring fixed-step environmental process
+
+Added a scheduler-neutral recurring process and registered it through the existing fixed-step runtime adapter:
+
+- each process activation consumes the supplied integer tick and represents one half-open interval `[tick, tick + 1)`;
+- the process calculates the current storm rainfall field, applies the existing conservative cell-local infiltration/surface-water update, then advances storm position by one tick;
+- it records step count, last processed tick and a cumulative sum of per-cell runoff depths (explicitly not a water volume);
+- process-owned continuation state includes storm state and the dynamic soil-moisture/surface-water rasters, with explicit export/import methods for the fixed-step checkpoint contract;
+- tests cover one-step water balance, consecutive-tick enforcement, process-state round-trip and dispatch through `SchedulerRuntime` and the fixed-step adapter.
+
+This is a separate fixed-step runtime exercise from the MASON storm lifecycle event test. The two increments have not yet been joined into one scenario, and this does not establish scheduler-pair transfer compatibility or production support. The current water mechanism remains cell-local: no downslope routing, river stage or flood extent is claimed.
+
+
+## 15. UI-0 implementation progress — immutable environment snapshots
+
+Started the non-developer interface work before the environmental model is complete:
+
+- added versioned immutable DTOs for world descriptors, layer descriptors, raster observations and consistent environment snapshots;
+- snapshots carry run ID, world ID and one authoritative tick across all included layers;
+- units and dimensions are explicit; no-data is preserved as null and invalid/non-finite raster values are rejected;
+- the first snapshot builder exposes elevation, temperature, soil moisture and surface water, plus stable river/lake feature descriptors;
+- contract tests cover schema identity, layer identity, dimensions, tick consistency, no-data preservation and invalid values;
+- the new module and tests are included in the explicit Ruff allow-list.
+
+This is the UI observation boundary, not a UI renderer or a second simulation runtime. The next UI increment is selected-cell inspection and a static terrain/layer explorer using these DTOs. Dynamic updates and run controls will be connected only through authoritative runtime snapshots/commands.
+
+## 16. UI-1 implementation progress — selected-cell inspection and static explorer
+
+Added the next UI increment on the active scenario branch:
+
+- a versioned immutable selected-cell observation carries run/world identity, authoritative tick, row/column, cell-centre coordinates in metres, typed layer readings and matching geographic feature IDs;
+- the builder accepts one immutable environment snapshot, rejects invalid/out-of-grid indices and preserves null/no-data readings;
+- a dependency-free Python standard-library renderer produces a self-contained HTML terrain/layer explorer;
+- the prototype supports layer switching, grid-cell selection and display of all layer readings and feature membership for the selected cell;
+- the page is a read-only view of a supplied snapshot. It does not advance time, calculate environmental state, call external services or mutate the runtime;
+- tests and the explicit Ruff allow-list have been extended for the renderer and its contract.
+
+The UI-1 code and tests passed on PR head `dbe3faba9c7ff6f6599e2ecb8c5a7927fe9495d4`: Python CI run `52302959277` passed 1,191 tests and compilation; Python Code Quality run `52302959204` passed Ruff lint and formatting. The repository CI's 100% line/branch coverage figure applies only to its configured existing coverage targets, not as a dedicated coverage claim for the new V3 modules.
+
+Next: inspect the prototype against real snapshots, then add hydrological routing with explicit downhill flow, sink/outlet handling, no-data boundaries and volume conservation before river-stage/flood-response mechanisms. Do not start settlements or social exposure work in this sequence.
+
+## 17. Initial downslope runoff-routing increment
+
+Added a dependency-free D8 routing function and focused tests:
+
+- each valid cell selects the steepest strictly lower valid neighbour using distance-adjusted gradient across the eight adjacent cells;
+- strict downhill routing makes the flow graph acyclic, with deterministic tie handling;
+- runoff depth in millimetres is converted to cubic metres using the explicit regular-cell area;
+- interior local minima retain accumulated water as a surface-water depth;
+- a separately explicit boundary policy can classify boundary cells as domain outlets; the default is to retain at sinks rather than silently discard water;
+- no-data remains null and acts as a routing barrier; non-null runoff over an elevation no-data cell is rejected;
+- the result reports downstream links, accumulated cell volumes, sink/outlet cells and an explicit input = retained + outlet volume balance.
+
+This is a standalone first routing mechanism, not yet connected to the recurring environmental process or the UI snapshot. It is not a calibrated hydrological model: no depression filling/breaching, multiple-flow direction, channel routing, river stage, flood extent, infiltration re-coupling or erosion is claimed. Validation passed on PR head `dbe3faba9c7ff6f6599e2ecb8c5a7927fe9495d4`: Python CI run `52302959277` passed 1,191 tests and compilation; Python Code Quality run `52302959204` passed Ruff lint and formatting. The configured 100% line/branch coverage report covers the repository's existing selected targets and is not a claim of dedicated coverage for this new module.
+
+## 18. Optional routing integration into recurring environmental process
+
+The standalone D8 mechanism is now available as an explicit opt-in in `EnvironmentalProcessConfig`:
+
+- `route_runoff` defaults to `False`; enabling it routes the current step's runoff after the existing cell-local rainfall/infiltration/overflow calculation.
+- `boundary_cells_are_outlets` defaults to `False`; when enabled, valid boundary cells are terminal outlets. Neither option is inferred silently.
+- The process uses the world's elevation raster and metric cell size. Retained sink water is added to the process-owned surface-water raster before the step completes; that updated raster is included in the existing checkpoint continuation state.
+- The routing result exposes per-step input, retained and outlet volumes, downstream links and the mass-balance residual. The most recent routing result is a diagnostic, not continuation state; it is cleared on checkpoint restore, while the resulting water state is preserved.
+- When routing is enabled, environmental state must preserve the elevation no-data mask so that water is not routed through undefined terrain.
+- Tests cover enabled routing, sink retention, explicit boundary outlets, checkpoint round-trip and invalid routing configuration. The existing default process path remains cell-local unless routing is explicitly enabled.
+
+Validation on code head `e481fe57751d2df449b60432e7b35a21e9e57ecd`:
+- Python CI run `52304176055`: **1,194 tests passed** in 30.69 seconds; compile checks passed.
+- Python Code Quality run `52304176060`: Ruff lint and formatting passed.
+- The configured coverage summary remains limited to the repository's existing selected targets; it is not a dedicated coverage claim for the new geography, routing or UI modules.
+
+The integrated route is still an experimental single-flow approximation. It does not yet feed a river-stage model, flood-extent model or a distinct UI routing layer. The next hydrology increment is a separately tested river response, preceded by review of the route's accumulation and sink behaviour on multiple terrain fixtures.
+
+
+
+### Increment 3 — UI-1 browser demonstration entry point
+
+Implemented on the active scenario branch:
+
+- Added `examples/render_terrain_explorer.py`, a standard-library command-line entry point that constructs the deterministic valley/environment snapshot and writes the self-contained explorer HTML to a user-selected path (default: `terrain-explorer.html`).
+- Added a smoke test for the example snapshot and its four initial raster layers.
+- Documented exact run commands and the read-only/tick-zero limitations in `implementations/python/examples/README.md`.
+- Added the example and its test to the explicit Ruff allow-list.
+
+This makes the first UI prototype directly runnable by a project user without a web framework, GIS installation or live simulation controls. It remains a static snapshot; live run creation, playback, pause/step/reset, dynamic refresh, event timeline and runtime-owned command handling are subsequent increments.
+
+Validation is pending for the latest branch head. The previously validated PR head `d4ab86b1ad6824b2a534d24fede2c9851d69ae2a` passed Python CI, Python Code Quality and V3 Collective Action H0 CI; the new example increment must be validated independently before it is considered complete.
+
+
+## 19. Explicit-input river-reach storage and stage response
+
+Added a dependency-free, reach-local mechanism in `implementations/python/src/river_channel_response.py`, with focused tests in `implementations/python/tests/test_river_channel_response.py`.
+
+- Each reach has an explicit stable ID, length, bottom width, symmetric side-slope ratio and bankfull depth.
+- Continuation state is the reach's stored water volume in cubic metres.
+- A step accepts explicit inflow and outflow volumes. It rejects negative/non-finite values, mismatched reach identity and outflow greater than available water.
+- The resulting water depth is derived by inverting the prismatic trapezoidal cross-section volume relation; rectangular channels are supported as the zero-side-slope case.
+- The result reports bankfull exceedance separately from water depth. Exceedance is a channel diagnostic only; it is not a floodplain extent or inundation claim.
+- The continuity equation is initial storage + inflow = final storage + outflow, with an explicit residual.
+
+**Scope limitation:** this is an explicit-input storage/stage response, not a calibrated hydraulic model. Outflow is supplied by the caller; no discharge rating curve, travel-time model, reach-network propagation, coupling from D8 accumulated runoff, channel erosion, floodplain exchange or spatial flood extent is implemented. The new module is standalone and is not yet registered in `EnvironmentalStepProcess` or exposed in the UI snapshot. The next engineering gate is independent test/quality validation, followed by review of reach-network topology and explicit hydrological coupling before adding inferred flow physics.
+
+The code and tests have been committed to branch `v3.0.4-river-response-and-water-accounting`. A focused isolated execution of the exact module/test contents passed **24 tests**; Python compilation passed. Ruff is not installed in the isolated execution environment, and repository Python CI/Code Quality have not yet run for this branch. This is software-level evidence only, not scientific validation.
+
+
+## 20. Directed river-reach network and unique catchment inputs
+
+Added a dependency-free directed reach-network accounting primitive in `implementations/python/src/river_reach_network.py`, with focused tests in `implementations/python/tests/test_river_reach_network.py`.
+
+- `RiverReachLink` defines a stable reach ID and at most one immediate downstream reach. Multiple upstream reaches may converge at a confluence; disconnected network components are allowed.
+- `CatchmentRunoff` supplies one explicit runoff volume in cubic metres at one named reach outlet, together with the source-cell membership for that catchment.
+- Catchment IDs must be unique, reach references must resolve, and source-cell memberships must be disjoint. This prevents the same source cell being assigned to overlapping catchment inputs.
+- The network must be acyclic. A deterministic topological pass propagates each reach's complete inflow once to its downstream reach.
+- Terminal reach outflows are exported from the model domain. The result reports per-reach inflow/outflow, terminal reaches, total catchment input, total terminal export and the network balance residual.
+- Tests exercise a two-tributary confluence, local catchment contribution at the confluence, disconnected components, empty input, duplicate/overlapping catchments, unknown references, cycles and invalid volumes/cells.
+
+**Important boundary:** this module does not derive catchment volumes from D8 accumulated-cell diagnostics, and it does not yet build catchments from the canonical terrain/drainage graph. Inputs are explicit and uniquely attributed. Routing is instantaneous and zero-storage within an accounting interval; it does not infer discharge, travel time, reach-local storage, stage, floodplain exchange or flood extent. It is not yet integrated into `EnvironmentalStepProcess`.
+
+The new network test file contains 11 test cases including parametrised invalid-volume cases. Python CI and Code Quality were triggered on code head `299f23ce0b7f19c80010c1630381733b2e3651be`; their results must be confirmed before this increment is treated as validated. No scientific validation is claimed.
+
+
+### Increment 20 verification update
+
+- Python CI run `52373928984` on pre-format code head `299f23ce0b7f19c80010c1630381733b2e3651be`: **1,286 tests passed**; Python source/test compilation passed; configured line and branch coverage each reported 100.00%. The coverage figure is the repository's configured suite coverage and is not a dedicated coverage claim for the new module.
+- The first Ruff quality run exposed two formatting differences in `river_reach_network.py`. Those were corrected in `e73693da6a9bccf375b8e2f7ee1c2fcef06642b9`.
+- Ruff allow-list now explicitly includes both river modules and their tests, as well as the earlier reach-response module and tests.
+- Python Code Quality run `52374173262` on commit `8cfbb72f9ebc2d76e020a4ca151554896c2b0e41`: **passed**, including Ruff lint of the four river files and formatting check for the changed Python source.
+- Python CI run `52374076172` on formatted code head `e73693da6a9bccf375b8e2f7ee1c2fcef06642b9` was still in progress at this documentation update. Its final result must be confirmed before review readiness.
+
+No PR has been opened. No scientific validation is claimed.
+
+
+## 21. D8 runoff-to-river catchment delineation
+
+Added `implementations/python/src/river_catchment_delineation.py` and focused tests in `implementations/python/tests/test_river_catchment_delineation.py`.
+
+- The function consumes the **local runoff-depth raster** and the D8 downstream-cell links, plus explicit river-reach cell membership.
+- Each valid source cell follows its downstream links and is assigned to the first declared river-reach cell it encounters. A cell on a reach is assigned to that reach before following its downstream link.
+- Each source cell is assigned at most once. Reach-cell sets must not overlap, downstream links must be in bounds and target valid runoff cells, and traversed D8 paths must be acyclic.
+- Local runoff depth (mm) is converted to volume (m³) using explicit regular-cell area. Per-reach catchment records use the unique source-cell membership contract from `river_reach_network.py`.
+- Cells that reach no declared river cell are retained in an explicit unassigned-cell and unassigned-volume diagnostic; they are not silently discarded or attributed to an arbitrary reach.
+- Tests exercise two tributary catchments and a downstream main reach, local reach-cell assignment, zero runoff, unassigned sinks, no-data barriers, overlapping reach cells, cycles, invalid geometry and negative runoff.
+
+This closes the immediate attribution gap between local D8 runoff and explicit reach inputs without summing accumulated D8 volumes. It does **not** derive the river-reach topology itself, infer channel discharge or travel time, or connect the network router to the environmental process. The reach network remains a caller-supplied directed acyclic graph, and routing remains instantaneous/zero-storage.
+
+Python CI and Ruff validation are running on the latest code head `e824c2e0240cf06b12026220357d52b1998782a3` (Python CI run `52374778925`; Code Quality run `52374778995`). Earlier quality failures identified formatting-only issues in the new source/test files; these were corrected and are being rechecked. No PR has been opened and no scientific validation is claimed.
+
+
+## 22. Integrated terrain-to-river water accounting
+
+Added a first integrated one-interval sequence in `implementations/python/src/river_network_integration.py`:
+
+1. Route the local runoff-depth raster over the terrain using the existing D8 surface-runoff mechanism.
+2. Attribute each valid source cell to the first declared river-reach cell encountered, using local runoff depth only; retain cells that do not reach a declared river as explicitly unassigned.
+3. Validate the explicit directed reach network and process it in topological order.
+4. At each reach, combine its uniquely attributed local catchment input with the actual outflow from upstream reaches, then update reach storage and derive channel stage using the existing reach-response function.
+5. Pass each non-terminal reach's explicit outflow to its downstream reach exactly once; count only terminal reach outflow as domain export.
+6. Report initial/final channel storage, assigned/unassigned runoff, terminal export and whole-network water-balance residual.
+
+The caller must supply an outflow volume for every reach and every interval. This increment does not infer discharge, travel time, a rating curve, floodplain exchange, inundation extent, sediment transport or a hydraulic solution. Unassigned runoff remains separately reported; this pipeline does not silently route it into a river.
+
+The sequence is not yet registered as an `EnvironmentalStepProcess`, does not persist its result as environmental continuation state, and is not yet exposed in the UI. Those are separate integration gates. Tests and repository CI/Code Quality must pass before this increment is treated as engineering-validated. No scientific validation is claimed; no PR has been opened or merged.
+
+
+## 23. Successive-interval continuation
+
+Added explicit restartable continuation records and an interval-advance wrapper to `river_network_integration.py`:
+
+- `RiverNetworkContinuationState` contains a schema version, non-negative interval index and one immutable `RiverReachState` per reach.
+- `RiverNetworkContinuationState.initial(...)` creates interval zero.
+- `advance_river_network_interval(...)` consumes the prior continuation state, runs one complete interval using caller-supplied local runoff and per-reach outflow volumes, and returns both interval diagnostics and the next continuation state.
+- The returned state is the only carry-over for channel storage; replaying the same state and inputs is deterministic.
+- The interval wrapper introduces no independent clock, hidden scheduler, inferred time step or automatic discharge law.
+
+Focused tests exercise two successive intervals, storage carry-over, dry second interval, exact water balance, deterministic replay and invalid continuation-state identity/index. This is still an explicit-input accounting layer, not an `EnvironmentalStepProcess` adapter. It does not yet define how a calibrated outflow law or time-step duration should be supplied. Validation of the latest code head remains the gate before PR preparation.
+
+
+## 24. Tributary confluence verification
+
+The integrated sequence's focused tests now include a two-tributary confluence. Two upstream reaches each pass their explicit outflow once into a shared downstream reach; the downstream inflow equals its local catchment contribution plus both tributary outflows. The test checks the resulting storage, terminal export and whole-network water-balance residual. This exercises confluence accounting in the integrated pipeline, not only in the standalone reach-network router.
+
+The latest Python CI and Code Quality runs are being checked against the current implementation head before PR preparation. No scientific calibration or validation is claimed.
+
+
+## 25. Engineering verification and review readiness
+
+The integrated river-accounting branch passed the repository's Python CI and Python Code Quality workflows on code head `b81e888d5fa7b0b14a5849b214d7a2e6536f9f1f`:
+
+- Python CI run `52379499879`: **1,307 tests passed**; source/test compilation passed; configured repository line and branch coverage each reported **100.00%**.
+- Python Code Quality run `52379499813`: Ruff lint and formatting checks passed.
+- The H0 documentation/governance workflow is being checked against the latest documentation commit before opening the PR.
+
+The coverage percentage is the repository workflow's configured coverage scope; it is not a separate claim that every new river module has 100% individual line/branch coverage. The focused river tests cover storage continuity, directed network validation, unique catchment attribution, integrated whole-network conservation, successive-interval continuation, deterministic replay and tributary confluence.
+
+**Engineering status:** implementation and independent repository checks complete; ready for PR once the latest documentation workflow is green. No PR has yet been opened. No merge or scientific validation is claimed.
+
+
+## 26. Review submission
+
+**PR #98 opened:** [Integrate conservative terrain-to-river water accounting](https://github.com/andy-sizer/social_dynamics_simulation/pull/98). The PR targets `main`, from `v3.0.4-river-response-and-water-accounting`, with head `30ef1fddbb154d7e2796b49b870fce2917833703` at opening. It is open and unmerged. The pre-PR Python CI, Ruff and latest H0 documentation workflow passed as recorded above. PR-specific checks/review remain pending. No merge has been performed.
+
+
+## 27. PR #98 verification update
+
+PR #98 remains open and unmerged. Following PR-wide formatting corrections, the latest code-bearing commit is `b57c0c8a2e2aad4ff4ddbe2c7eb07740d889648a`; subsequent branch commits update only project documentation. PR-triggered checks on the final documentation-bearing head at that verification point all passed:
+
+- Python CI run `52380214473`: 1,307 tests passed; source/test compilation passed; configured repository line and branch coverage each 100.00%.
+- Python Code Quality run `52380214565`: Ruff lint and full changed-file formatting passed.
+- V3 Collective Action H0 CI run `52380214579`: API/property tests, non-gating scale benchmark and compilation passed.
+
+The PR remains ready for review. No merge has been performed; no scientific validation is claimed.

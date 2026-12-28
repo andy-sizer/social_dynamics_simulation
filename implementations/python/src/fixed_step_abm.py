@@ -77,6 +77,30 @@ class FixedStepABM:
         return tuple(item[2].name for item in ordered)
 
     @property
+    def completion_status(self) -> str:
+        """Aggregate optional process lifecycle status without implying completion.
+
+        Processes without an explicit completion_status remain active. This
+        preserves the conservative legacy contract while allowing bounded
+        event-pump processes to report quiescence accurately.
+        """
+        if not self._processes:
+            return "quiescent"
+        ordered = sorted(self._processes, key=lambda item: (item[0], item[1]))
+        statuses = [
+            getattr(process, "completion_status", "active") for _, _, process in ordered
+        ]
+        if any(
+            status not in {"active", "quiescent", "completed"} for status in statuses
+        ):
+            return "active"
+        if "active" in statuses:
+            return "active"
+        if all(status == "completed" for status in statuses):
+            return "completed"
+        return "quiescent"
+
+    @property
     def failed(self) -> bool:
         """Whether a process failure has made this scheduler unusable."""
         return self._failed

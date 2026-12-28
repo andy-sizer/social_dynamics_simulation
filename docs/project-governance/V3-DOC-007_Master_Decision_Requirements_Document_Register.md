@@ -3,9 +3,9 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.89
+**Version:** 1.02 (open PR 98 passed PR-wide CI and quality checks)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
-**Issue date:** 28 December 2026  
+**Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
 **Authoritative format:** Markdown
 
@@ -111,9 +111,9 @@ For every substantive project decision or document change:
 5. Update every affected document's change history and cross-reference.
 6. Preserve superseded entries; do not erase history.
 7. If provenance is missing, mark `UNVERIFIED` and ask for evidence rather than infer.
-8. Before upload, validate identifiers, links, paths, version numbers, and consistency across records.
-9. After upload, read the exact Library copies back and compare them with the intended content.
-10. Record publication status and verification date here.
+8. Before publication, validate identifiers, links, paths, version numbers, and consistency across records.
+9. Publish authoritative source/document changes to the GitHub repository through a reviewed branch and pull request; verify the exact committed files by reading them back from GitHub.
+10. Record PR, commit, verification status and date here. Do not create duplicate ongoing status or control records in the ChatGPT Project Library.
 
 ## 9. End-of-discussion document-control gate
 
@@ -122,9 +122,9 @@ At the end of each substantive project discussion, perform and report the follow
 - identify every new decision, changed requirement, correction, and unresolved question;
 - update the decision ledger and affected project documents;
 - update this register's document inventory, version, and change history;
-- export Markdown masters;
-- upload to the correct V3 Library folder;
-- read back and verify each uploaded file;
+- update the authoritative Markdown documents in the GitHub repository;
+- publish changes through a branch and pull request, and read back the exact GitHub files to verify the committed content;
+- do not update the ChatGPT Project Library as an ongoing documentation destination; it is migration source material only until migration/reconciliation is verified;
 - report each item as `UPDATED AND VERIFIED`, `NOT UPDATED` with a reason, or `NOT APPLICABLE`;
 - do not state that project documentation is up to date while any required update remains outstanding.
 
@@ -142,7 +142,7 @@ This is a mandatory workflow control, not an optional reminder.
 
 ## 11. Project-wide software architecture cross-reference
 
-The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, recorded in this decision ledger and specified in `docs/architecture/REPOSITORY_ARCHITECTURE.md`. The Git repository is the authoritative home for source code, scientific documentation, decisions, requirements, evidence registers and project records. The ChatGPT Library is a transitional archive during the V2.0.7 migration; it is not an independent writable source of truth.
+The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, recorded in this decision ledger and specified in `docs/architecture/REPOSITORY_ARCHITECTURE.md`. The Git repository is the sole authoritative home for source code, scientific documentation, decisions, requirements, evidence registers, project status and PR records. ChatGPT Project Library material is migration source material only until verified migration/reconciliation; it is not an ongoing documentation destination and must not be maintained as a duplicate status repository.
 
 ## 12. Version history
 
@@ -545,6 +545,68 @@ This requirement does not approve replaying a particular 65,000-year history, no
 7. Explicit list of unresolved choices and mechanisms requiring separate approval.
 
 **Status:** Approved requirement and V3.0.2 scope item. Detailed architecture and implementation remain pending comparative review and subsequent design approval.
+
+## 16.28 SW-D15 restricted MASON/fixed-step compatibility assessment — 29 December 2026
+
+PR #96 is confirmed merged into `main` at `e08373e35dcebcdebdcf1116c794e6745239c4fa`. The next development work item scheduled in Section 16.27 has been carried out on branch `v3.0.4-swd15-mason-fixed-step-assessment`.
+
+The SW-D15 review confirms both directed event-only paths and promotes them to `SUPPORTED` only through the explicit opt-in `build_restricted_scheduler_switching()` factory:
+
+- `mason_event → fixed_step`: `mason-fixed-step-event-pump-v1`
+- `fixed_step → mason_event`: `fixed-step-mason-event-pump-v1`
+
+The fixed-step segment is restricted to exactly one `mason_event_pump` process (stage 0, registration order 0). Mixed fixed-step processes and non-portable or malformed event state are rejected. The other 12 directed pairs remain `NOT_ASSESSED`; the default `SchedulerRuntime` matrix remains `NOT_ASSESSED` for all 20 pairs. No scheduler default, ranking or automatic selection has changed.
+
+The assessment found and fixed a lifecycle mismatch before promotion: an empty MASON queue reported `quiescent`, whereas the fixed-step event pump had been reported `active` because it remained registered. FixedStepABM now aggregates optional process lifecycle declarations. Legacy processes without a declaration remain active; the event pump reports active with pending events and quiescent when empty; completed is reported only when all processes explicitly declare completion. Queue emptiness alone does not imply model completion.
+
+The validated code/test head is `9a980728bc9dce55dbf714044db33080e1564595`:
+- Python CI `52366849729`: 1,251 tests passed; source/test compilation passed; 100.00% line and branch coverage.
+- Python Code Quality `52366849721`: Ruff lint and formatting passed.
+- V3 Fixed-Step ABM Prototype CI `52366849747`: passed.
+- MASON event scheduler prototype CI from PR #77 `52068734028`: 61 contract tests passed; MASON scheduler source was unchanged in this assessment.
+
+The scheduler-pair assessment register, lifecycle conformance document and decision register have been updated and read back. Documentation H0 CI run `52367338807` passed. The review-ready implementation is submitted in [PR #97](https://github.com/andy-sizer/social_dynamics_simulation/pull/97), open against `main` from `v3.0.4-swd15-mason-fixed-step-assessment`. PR #97 was merged to `main` at `d028bcb1278092907d9aa2e4c855df28fca58291`. The ChatGPT Project Library remains untouched.
+
+## 47. Integrated terrain-to-river water accounting
+
+**Status: IMPLEMENTED ON ACTIVE DEVELOPMENT BRANCH; VALIDATION PENDING.** Added `implementations/python/src/river_network_integration.py` and its focused tests. The sequence composes terrain D8 surface-runoff routing, unique D8-to-reach catchment attribution, explicit directed-network validation/topological ordering, reach-local storage/stage response, downstream transfer of actual reach outflow and terminal-export accounting.
+
+Every reach requires explicit geometry, initial storage and caller-supplied outflow volume for the interval. Upstream outflow is transferred to the downstream reach once. Runoff not attributed to a declared reach remains explicitly unassigned. The whole-network balance is initial channel storage + assigned catchment runoff = final channel storage + terminal export, within floating-point tolerance.
+
+This is an accounting integration, not a calibrated hydraulic model. No discharge, travel time, floodplain exchange, flood extent or sediment process is inferred. It is not yet registered with `EnvironmentalStepProcess` or exposed in the UI. The new source and test are added to the explicit Ruff allow-list. Final Python CI and Code Quality evidence must be recorded before review readiness. No PR or merge has occurred; no scientific validation is claimed.
+
+Files: `implementations/python/src/river_network_integration.py`; `implementations/python/tests/test_river_network_integration.py`.
+
+## 48. Successive-interval river continuation
+
+**Status: IMPLEMENTED ON ACTIVE DEVELOPMENT BRANCH; VALIDATION PENDING.** `river_network_integration.py` now defines `RiverNetworkContinuationState` and `advance_river_network_interval`. The immutable continuation record carries an interval index and one reach-storage state per reach. Advancing an interval consumes the previous state and returns the next state together with the integrated terrain/catchment/network/channel accounting result. This supports explicit successive intervals, restart and deterministic replay without creating a second clock or scheduler.
+
+Tests cover two intervals, storage carry-over, zero-runoff continuation, conservation and deterministic replay. This remains an explicit-input accounting API, not an environmental scheduler process; time-step duration and discharge/outflow physics remain caller responsibilities. Final CI/quality evidence is pending.
+
+## 49. Integrated tributary confluence verification
+
+Added a focused integration test in `test_river_network_integration.py` for two tributary reaches converging on one downstream reach. It verifies that each upstream explicit outflow is transferred once, that downstream inflow includes local catchment runoff plus both tributaries, and that final storage plus terminal export closes the whole-network balance. This is engineering test coverage only, not scientific validation. Final latest-head Python CI is pending; Ruff has passed on the preceding code head.
+
+## 50. Integrated river accounting — engineering verification
+
+**Status: IMPLEMENTED; PYTHON CI AND CODE QUALITY PASSED; PR PREPARATION READY.** Latest code head `b81e888d5fa7b0b14a5849b214d7a2e6536f9f1f` passed Python CI run `52379499879` (1,307 tests; source/test compilation passed; configured repository line and branch coverage 100.00%) and Python Code Quality run `52379499813` (Ruff lint and formatting passed). Coverage figures refer to the repository workflow's configured scope, not a per-new-module coverage assertion.
+
+The implementation now covers explicit-input reach storage/stage response, directed network routing, local D8 runoff catchment attribution, the integrated terrain-to-river accounting sequence, restartable interval continuation and tributary confluence accounting. Whole-network conservation tests include internal transfers, final storage and terminal export. Unassigned runoff remains explicit.
+
+The H0 documentation workflow on the latest documentation commit is the final pre-PR check. No PR has yet been opened. No scientific validation, calibrated discharge law, travel-time model, floodplain exchange or flood extent is claimed.
+
+## 51. PR #98 — integrated terrain-to-river water accounting
+
+**Status: OPEN; NOT MERGED.** Review PR [#98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98) targets `main` from `v3.0.4-river-response-and-water-accounting`. PR head at opening: `30ef1fddbb154d7e2796b49b870fce2917833703`. The pre-PR Python CI (1,307 tests, compilation, configured 100% line/branch coverage), Ruff lint/formatting and H0 documentation workflow passed. PR-specific checks and review are pending. Do not treat this as merged or scientifically validated.
+
+## 52. PR #98 — PR-wide verification passed
+
+**Status: OPEN; UNMERGED; REVIEW READY.** Latest code-bearing commit `b57c0c8a2e2aad4ff4ddbe2c7eb07740d889648a`; later branch commits update only persistent project documentation. PR-triggered checks on the documentation-bearing PR head passed:
+- Python CI `52380214473`: 1,307 tests; source/test compilation; configured repository line/branch coverage 100.00%.
+- Python Code Quality `52380214565`: Ruff lint and changed-file formatting.
+- V3 Collective Action H0 CI `52380214579`: API/property tests, non-gating scale benchmark and compilation.
+
+The PR is [#98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98), targeting `main`. It remains open and unmerged. No scientific validation is claimed. Do not merge without explicit user authorisation.
 
 ### Change history
 
@@ -1257,12 +1319,529 @@ The V3.0.3 engineering exercise is treated as complete at integration commit `a9
 A separate branch `v3.0.4` was created from `v3.0.3` at exactly `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. It is the clean starting point for the scientific phase; no scientific model code or assumptions have yet been added. V3.0.4 work begins with a decision-ready scientific specification, followed by implementation only after owner approval. V2.0.4 remains frozen and excluded as a source of invented V3 semantics.
 
 
-## 45. V3.0.4 scientific specification proposal — 27 December 2026
+## 45. Geography and environment design and compatibility records — 28 December 2026
+
+The geography/environment design package has been migrated from the project Library into `docs/geography/`. These documents are controlled design and evidence records; their individual approval boundaries remain in force.
+
+| Document ID | GitHub location | Controlled status |
+|---|---|---|
+| V3-GEO-ARCH-001 | [Geography and environment architecture](../geography/V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md) | Proposed hybrid architecture; user-endorsed direction, not frozen |
+| V3-GEO-SCHEMA-001 | [Canonical world schema and Stage A design](../geography/V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md) | Proposed schema/vertical slice; not implementation authorisation |
+| V3-GEO-TECH-001 | [Python technology evaluation](../geography/V3_GEOGRAPHY_PYTHON_TECHNOLOGY_EVALUATION_001.md) | Candidate stack only; no permanent dependency pins approved |
+| V3-GEO-REPO-001 | [Repository compatibility review](../geography/V3_GEO_REPOSITORY_COMPATIBILITY_REVIEW_001.md) | Read-only repository inspection record |
+| V3-GEO-COMPAT-001 | [Compatibility spike report](../geography/V3_GEOGRAPHY_COMPATIBILITY_SPIKE_REPORT_001.md) | Linux/Python 3.13 compatibility evidence |
+| V3-GEO-COMPAT-RESULTS-001 | [Compatibility results addendum](../geography/V3_GEOGRAPHY_COMPATIBILITY_SPIKE_RESULTS_ADDENDUM_001.md) | Final CI evidence for the scoped compatibility spike |
+
+### Verified engineering status
+
+- PR #82 (geospatial compatibility spike) merged into `v3.0.4` on 28 December 2026 at merge commit `26e13e4e4c84597868b8083703b8efaed10d454c`.
+- The final spike head passed Python CI and Python Code Quality; 1,138 tests passed, with 100% line and branch coverage for the repository's configured coverage target. This evidence is limited to the tested Ubuntu 26.04 / CPython 3.13.18 environment and the operations in the spike.
+- PR #85 corrected the Pyogrio runtime-reporting workflow and merged into PR #84's branch. PR #84 then merged into `v3.0.4` at `6f693131227b2d0c2cb89226942e48590c88338e`.
+- The geospatial binary licence audit remains **NOT CLEARED** pending manual review of the complete transitive/native inventory, licence texts, GDAL details, approved GEOS/libgfortran exceptions and unresolved GPL-family or proprietary components.
+- Candidate package versions remain compatibility-spike observations, not approved production pins. The compatibility result does not establish Windows, macOS, other Linux or Android support.
+
+### Design and implementation boundary
+
+The endorsed direction is a hybrid spatial representation combining raster surfaces, vector features, explicit networks/connectivity and independently positioned agents. The scenario editor is intended to support both procedural world generation and imported geographical data, with both routes producing the same canonical world representation. Geography and time-varying environmental state remain distinct. The environmental foundation must accommodate infrequent consequential hazards, including floods, typhoons/tropical cyclones, tsunamis and volcanic eruptions.
+
+These are design directions, not a frozen technical specification or implemented scientific mechanisms. Stage A implementation, exact CRS/serialization choices, permanent dependency pins and platform support require separate decisions. Hazard occurrence must not be treated as an automatic social-collapse or inequality mechanism. Preserve LOC-01 and the distinct Individual, Household and Camp location identities.
+
+V1 and V2 remain unchanged.
+
+
+## 46. Migrated research and verification records — 28 December 2026
+
+The following additional Library materials have been placed in GitHub with their original status qualifications preserved.
+
+| Record | GitHub location | Status / interpretation |
+|---|---|---|
+| Group model design proposal, 21 Dec 2026 | [Research direction](../research-direction/GROUP_MODEL_DESIGN_PROPOSAL_2026-12-21.md) | Proposed conceptual architecture; not an approved implementation specification |
+| Primate comparative sociality addendum, 21 Dec 2026 | [Research direction](../research-direction/PRIMATE_COMPARATIVE_SOCIALITY_ADDENDUM_2026-12-21.md) | Comparative research context; not a model mechanism |
+| Group identity, transitions, intergroup cultural transmission, kinship/intergenerational transmission, and social-group discussion summary | [Research discussion records](../research-direction/discussions/README.md) | Historical conceptual discussion records; no group ontology, causal mechanism or implementation approved by these notes |
+| Scheduler benchmark results interpretation, 25 Dec 2026 | [Scheduler interpretation](../architecture/SDS_SCHEDULER_RESULTS_INTERPRETATION_2026-12-25.md) | Dated interpretation of workload-specific benchmark evidence; no scheduler winner selected |
+| Scheduler stress-test final implementation status, 25 Dec 2026 | [Stress-test status](../architecture/SDS_STRESS_TEST_IMPLEMENTATION_STATUS_2026-12-25_UPDATE_02.md) | Final dated verification snapshot with measurement and scope qualifications |
+| Phase 1 synthetic affiliation counterexamples, 21 Dec 2026 | [Counterexample verification snapshot](../testing/V3_PHASE_1_SYNTHETIC_COUNTEREXAMPLES_FINAL_2026-12-21.md) | Historical software-verification evidence; not empirical validation or approval of endogenous group mechanisms |
+
+The group discussion records are explicitly non-normative. The scheduler reports characterise workload-specific engineering measurements and do not select a winning scheduler or change the requirement to support alternative execution strategies. The Phase 1 report's old PR/branch state is historical; current source, tests and scientific boundaries are controlled by the current GitHub repository.
+
+## 16.20 Geography/environment implementation and early UI — 28 December 2026
+
+This section records engineering progress on the active geography/environment-first scenario branch. It does not add a new scientific mechanism, approve a production scheduler pairing, or authorise a merge.
+
+### GitHub implementation and review status
+
+- Repository: `andy-sizer/social_dynamics_simulation`.
+- PR #94: https://github.com/andy-sizer/social_dynamics_simulation/pull/94
+- Branch: `v3-geography-environment-first-scenario`.
+- Current PR head: `a132d351a98725174b4334a63c83cbb5670ccca6`.
+- Validated code head: `dbe3faba9c7ff6f6599e2ecb8c5a7927fe9495d4`; the two commits after this code head changed documentation only.
+- State: open, draft, unmerged. No merge is authorised by this status record.
+
+### Implemented engineering increments
+
+- Dependency-free canonical regular-grid world, metric cell geometry, elevation raster, no-data handling and stable river/lake feature IDs.
+- Environmental rasters for temperature, soil moisture and surface water, with cell-local rainfall, infiltration, runoff and explicit water-balance diagnostics.
+- Deterministic moving storm forcing, portable storm lifecycle events through the existing MASON event adapter, and a recurring environmental process through the existing fixed-step adapter with checkpoint export/restore.
+- Versioned immutable UI observation snapshots, selected-cell inspection and a self-contained HTML terrain/layer explorer. The explorer is read-only and does not implement a second simulation engine.
+- Initial standalone D8 surface-runoff routing with distance-adjusted steepest-lower-neighbour selection, explicit cell-area conversion, accumulated volumes, interior sink retention, optional terminal boundary outlets, no-data barriers and water-volume accounting.
+
+The D8 routing function has not yet been coupled to the recurring environmental process or UI snapshot. It is an experimental single-flow approximation, not calibrated hydrology. Depression filling/breaching, channel routing, river stage, flood extent and erosion remain unimplemented.
+
+### Verification
+
+- Python CI run `52302959277`: passed **1,191 tests** in 44.17 seconds; Python source and tests compiled successfully.
+- Python Code Quality run `52302959204`: passed Ruff lint and formatting.
+- The repository CI's 100.00% line/branch coverage report applies to its configured existing coverage targets. It is not a dedicated coverage claim for the new V3 geography, routing or UI modules.
+
+### Scientific, scheduler and scope boundaries
+
+- The directed production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`. The storm event path and recurring fixed-step process are separately exercised; no continuous cross-scheduler transfer is claimed. No compatibility matrix entry or scheduler default was changed.
+- Settlements, individuals, households, social exposure, movement/accessibility and social consequences remain deferred until a substantially broader terrain and environmental-event/process library has been implemented and exercised.
+- The GIS binary/licensing audit remains deferred until the end of V3 and does not block substantive model development.
+- V1 and V2 remain unchanged.
+
+### Next implementation sequence
+
+1. Integrate the standalone routing mechanism into the recurring environmental process with checkpoint/state and mass-balance tests.
+2. Add river response and then flood evolution as separately testable mechanisms.
+3. Broaden terrain and environmental events/processes, keeping the early UI in parallel and exposing only authoritative runtime observations and commands.
+4. Produce scheduler-transfer evidence through the runtime-owned compatibility path; do not promote production compatibility without evidence and a separate decision.
+5. Consider settlements/social exposure only after the environmental scope has become substantially broader.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.74 | 28 Dec 2026 | Records PR #94 geography/environment, selected-cell UI, static explorer, standalone D8 runoff routing, exact CI evidence and retained scientific/scheduler boundaries. PR remains open, draft and unmerged. |
+
+## 16.21 Optional runoff-routing integration — 28 December 2026
+
+The standalone D8 routing mechanism is now available as an explicit opt-in within the recurring environmental process. This is an engineering increment, not a scientific validation or production hydrology approval.
+
+- `EnvironmentalProcessConfig.route_runoff` defaults to `False`; routing is only activated by explicit scenario configuration.
+- `boundary_cells_are_outlets` also defaults to `False`; boundary export is an explicit domain-boundary policy.
+- When enabled, the process routes the current step's runoff using the world's elevation and cell-size metadata, then adds sink-retained water to its process-owned surface-water state.
+- The updated surface-water raster is included in checkpoint continuation state. The last routing diagnostic is ephemeral and is cleared on restore.
+- Routing-enabled process construction checks that environmental state preserves elevation no-data cells.
+- Tests cover route-enabled processing, sink retention, boundary outlet handling, checkpoint round-trip and configuration validation.
+
+Verification on code head `e481fe57751d2df449b60432e7b35a21e9e57ecd`:
+- Python CI run `52304176055`: 1,194 tests passed in 30.69 seconds; compilation passed.
+- Python Code Quality run `52304176060`: Ruff lint and formatting passed.
+- The 100% line/branch coverage summary applies only to the repository's configured existing coverage targets, not dedicated coverage of the new V3 modules.
+
+PR #94 remains open, draft and unmerged. The current PR head after this document-only update is `4a55ea1859fa3c572a3ea4113b3064e1fe83fbe4`; this commit changes the implementation plan only, with no source/test changes after the validated code head. The routing mechanism remains an experimental single-flow approximation. It is not calibrated hydrology and is not yet connected to river stage, flood extent or a separate UI routing observation. The directed production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`; no scheduler compatibility status/default was changed. Settlements/social exposure remain deferred; the GIS binary/licensing audit remains deferred until the end of V3.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.75 | 28 Dec 2026 | Records optional D8 routing integration in the recurring environmental process and successful 1,194-test CI / Ruff evidence. PR #94 remains draft and unmerged. |
+
+
+
+## 16.22 PR #94 merge and runtime observation-history integration — 28 December 2026
+
+### PR #94 closure
+
+PR #94, `feat: begin first integrated geography-environment scenario`, was merged by the project owner on 28 December 2026.
+
+- Merge commit: `e3ba260b0d11eb484ebdf1343c38bb97a4ddb20f`.
+- The four workflows associated with the merge commit passed: Python CI, Python Code Quality, V3 Python Prototype CI and V3 Collective Action H0 CI.
+- The merged branch may now be deleted; its code and history are preserved by the merge commit and closed PR.
+- The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`. No compatibility matrix entry/default was changed.
+- Settlements and social exposure remain deferred pending a substantially broader terrain/environment/event/process foundation. The GIS binary/licensing audit remains deferred until the end of V3.
+
+### PR #95 runtime observation-history integration
+
+A new development branch, `v3-runtime-observation-history-integration`, was created from `main`. Draft PR #95 is open and unmerged:
+
+- PR: https://github.com/andy-sizer/social_dynamics_simulation/pull/95
+- Current branch head after this register update: `64246b621d63ef857b857d69cd56c51b7efef7fe` (documentation-only commit after the code head below).
+- Status: open, draft, unmerged. No merge is authorised.
+
+Implemented in this increment:
+
+- Runtime facade composes the existing `SchedulerRuntime`, fixed-step adapter and deterministic valley/storm environmental process.
+- A thin process decorator delegates all model equations to `EnvironmentalStepProcess` and appends typed `ProcessObservation` records at interval-start ticks.
+- A completed advance returns the runtime snapshot, an immutable environment snapshot at the resulting exclusive boundary tick, and a stable page of run-scoped event/process history.
+- Event observations may be recorded at a completed safe point only when run ID and tick exactly match the runtime snapshot.
+- Histories are isolated per run and have canonical JSON serialization/validated restoration.
+- The process wrapper's continuation payload contains both delegated environmental state and observation history.
+- Integration tests cover shared run/tick identity, interval-start process records, safe-point event validation, pause/resume, independent runs and typed history round-trip.
+
+Time semantics are explicit: a process activation at tick `t` represents `[t,t+1)`; advancing to exclusive boundary `T` yields a current-state snapshot at `T`. The process observation history therefore contains activation ticks below the boundary, not a fabricated process activation at the boundary.
+
+Known limits retained:
+
+- Discrete storm lifecycle events are not yet automatically wired into this fixed-step run; safe-point event recording is currently an explicit integration seam.
+- End-to-end `SchedulerRuntime` checkpoint/restore still needs a scenario-specific model-state codec/factory and is not claimed by this increment.
+- The UI remains a read-only client; no HTTP transport, browser command channel or independent simulation clock is added.
+- No scheduler-transfer compatibility claim is made; production compatibility remains unchanged.
+- Settlements/social exposure remain deferred; the GIS audit remains deferred until the end of V3.
+
+### Verification status
+
+- Python Code Quality run `52335278928` on code head `b974203c4ff400571c1e390d4c351c1ba1b29645` passed Ruff lint and formatting.
+- Python CI run `52335279150` on the same code head passed **1,225 tests** in 41.35 seconds; compilation passed; configured repository coverage reported 100.00% line and branch coverage.
+- The 100% coverage summary is for the repository's configured existing coverage targets; it is not a dedicated coverage claim for the new terrain/environment observation module.
+- The current PR head `b02f72deaf1e5792b4e85013da083b0e7d1f3efb` contains documentation-only register updates after the validated code head `b974203c4ff400571c1e390d4c351c1ba1b29645`.
+- No V3 Python Prototype or Collective Action H0 run has been observed for PR #95. The focused Python CI and Code Quality checks are successful; no broader workflow success is implied.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.76 | 28 Dec 2026 | Records owner merge of PR #94, four successful merge-commit workflows, and PR #95 runtime observation-history integration with exact branch/head/CI qualifications. |
+
+
+## 16.23 Terrain/environment checkpoint and recovery integration — 28 December 2026
+
+PR #95 adds scenario-specific checkpoint capture and restore using the existing runtime-owned checkpoint foundation. This extends runtime observation-history integration; it does not introduce a second checkpoint mechanism.
+
+- The facade exposes `checkpoint_run(run_id)` and `restore_checkpoint(checkpoint)`.
+- A versioned model-state codec records the deterministic demo scenario identity and its explicit runoff-routing/boundary-outlet options.
+- The fixed-step scheduler export/import carries recurring-process continuation state, including storm state, soil/surface-water rasters, cumulative diagnostics and typed observation history.
+- The runtime envelope carries scheduler state, RNG snapshot, run manifest/config fingerprint and run-level history.
+- Restore rebuilds a fresh deterministic demo world, imports scheduler/process state, preserves the logical run ID, and returns the run paused. Explicit resume is required.
+- Tests compare uninterrupted and split-run outcomes with runoff routing enabled, exercise portable checkpoint JSON round-trip, preserve routing options, and reject unsupported scenario identifiers.
+
+The codec is specific to the versioned deterministic demo scenario; it is not a general arbitrary-world serialization format. Automatic storm lifecycle event production, UI checkpoint controls and scheduler-transfer compatibility are not included.
+
+Implementation note: [V3 Terrain/Environment Checkpoint and Recovery Equivalence](../ui/V3_TERRAIN_ENVIRONMENT_CHECKPOINT_RECOVERY_EQUIVALENCE_001.md).
+
+Verification completed on code head `00f8d0d3376c724341aba53a8be2cc3f9f1de41b`: Python CI run `52341046489` passed **1,228 tests** in 38.25 seconds and source/test compilation; Python Code Quality run `52341046713` passed Ruff lint and formatting; V3 Collective Action H0 CI run `52341046632` passed its focused tests, non-gating scale benchmark and compilation. The H0 workflow is adjacent verification only, not terrain/environment validation. No merge is authorised. The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`; no compatibility matrix entry/default has changed. Settlements/social exposure remain deferred. The GIS binary/licensing audit remains deferred until the end of V3.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.77 | 28 Dec 2026 | Records runtime observation-history integration and scenario-specific checkpoint/recovery implementation submitted in PR #95; verification pending. |
+
+
+### Verification update — 28 December 2026
+
+The scenario checkpoint/recovery implementation and its expanded event-history equivalence test are verified on code head `00f8d0d3376c724341aba53a8be2cc3f9f1de41b`.
+
+- Python CI `52341046489`: **1,228 tests passed** in 38.25 seconds; Python source and test compilation passed.
+- Python Code Quality `52341046713`: Ruff lint and formatting passed.
+- V3 Collective Action H0 CI `52341046632`: passed its focused tests, non-gating scale benchmark and compilation. This is not a terrain/environment validation result.
+- The repository's configured coverage targets are not a dedicated coverage claim for the new V3 terrain/environment modules.
+
+The checkpoint test compares an uninterrupted eight-step run with a run checkpointed at boundary 3, restored into a fresh facade, resumed and advanced to boundary 8. It includes runoff routing and a discrete event appended at the checkpoint boundary. Environment/raster values and typed event/process history match after normalising the distinct reference run IDs. Restore returns paused and explicit resume is required.
+
+The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`; no compatibility matrix entry/default changed. Settlements/social exposure remain deferred. The GIS binary/licensing audit remains deferred until the end of V3. PR #95 remains open, draft and unmerged; no merge is authorised.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.78 | 28 Dec 2026 | Records CI-verified terrain checkpoint and recovery equivalence, exact test count and workflow IDs. |
+
+
+## 16.24 Fixed-step storm lifecycle observation integration — 28 December 2026
+
+PR #95 now automatically emits discrete storm lifecycle events into the same runtime-owned observation history as the recurring environmental water process.
+
+The deterministic demo plan is versioned and currently contains:
+- Tick 0: storm start, active before rainfall for interval `[0,1)`.
+- Tick 3: intensity multiplier changes to 1.5 before interval `[3,4)`.
+- Tick 7: storm end; rainfall forcing is zero during interval `[7,8)`.
+
+The fixed-step scheduler remains the sole clock owner. The scenario wrapper dispatches due lifecycle transitions at the start of the corresponding fixed-step activation, records an `EventObservation`, updates effective storm forcing, delegates water/rainfall equations to the existing `EnvironmentalStepProcess`, then records a `ProcessObservation`. Inactive storm periods use an effective rainfall multiplier of zero while preserving configured lifecycle intensity for later transitions and diagnostics.
+
+Checkpoint continuation schema is `terrain-observation-wrapper-v2`. It preserves delegated process state, observation history, lifecycle active state, next event index, configured intensity and event trace. Restore validates lifecycle continuation against the versioned scenario plan and verifies consistency with delegated storm process state. The model codec uses scenario identifier `deterministic-valley-storm-lifecycle-v1`.
+
+Implementation note: [V3 Storm Lifecycle Runtime Observation Integration](../ui/V3_STORM_LIFECYCLE_RUNTIME_OBSERVATION_INTEGRATION_001.md). Checkpoint detail: [V3 Terrain/Environment Checkpoint and Recovery Equivalence](../ui/V3_TERRAIN_ENVIRONMENT_CHECKPOINT_RECOVERY_EQUIVALENCE_001.md).
+
+### CI verification
+
+Verified on code head `1caa44c5eb290509544070a01f7b36bf9343b3cf`:
+- Python CI run `52342175032`: **1,229 tests passed** in 42.83 seconds; source/test compilation passed.
+- Python Code Quality run `52342175030`: Ruff lint and formatting passed.
+- V3 Collective Action H0 CI run `52342175040`: passed focused tests, non-gating scale benchmark and compilation. This is adjacent workflow evidence, not terrain/environment scientific validation.
+
+### Limits and governance
+
+The lifecycle plan is a deterministic demo fixture, not yet a general user-configurable event-plan API. Lifecycle dispatch is implemented within the existing fixed-step activation path. The separate portable MASON event queue/callback adapter is not integrated into this run; no cross-scheduler transfer or compatibility claim is made. The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`; no compatibility matrix entry/default has changed.
+
+Settlements and social exposure remain deferred until a broader terrain/environment event range has been implemented and exercised. The GIS binary/licensing audit remains deferred until the end of V3. PR #95 remains open, draft and unmerged; no merge is authorised.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.79 | 28 Dec 2026 | Records fixed-step storm lifecycle event production, typed history integration, lifecycle checkpoint continuation and CI evidence. |
+
+
+## 16.25 Latest PR #95 head verification — 29 December 2026
+
+A fresh pull-request workflow set completed successfully against the current PR head `767b12ca18cb39f3669dce3274abc9baa4664212`. This head contains the already-verified implementation plus subsequent documentation updates.
+
+- Python CI run `52342561783`: **1,229 tests passed** in 37.62 seconds.
+- Python Code Quality run `52342561992`: Ruff lint and changed-file formatting passed.
+- V3 Collective Action H0 CI run `52342561822`: H0 API/property tests, non-gating scale benchmark, formatting/lint and compilation passed. This is adjacent workflow evidence, not terrain/environment scientific validation.
+
+PR #95 remains open, draft, mergeable and unmerged. No merge is authorised. The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`. Settlements/social exposure remain deferred; the GIS binary/licensing audit remains deferred until the end of V3.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.80 | 29 Dec 2026 | Records fresh successful workflow results on current PR #95 head. |
+
+
+## 16.26 PR #95 merge and deterministic multi-step scenario runner — 29 December 2026
+
+### PR #95 closure and reconciliation
+
+PR #95, `feat: integrate terrain scenario with runtime observation history`, is **closed and merged**, not merely closed.
+
+- Merge commit: `ca41e067fc2179793f27b97ece6a283e12c9de15`.
+- The repository `main` branch is identical to that merge commit at the time of this update.
+- The merged implementation includes automatic fixed-step storm lifecycle event observations, scenario-specific checkpoint/recovery continuation and run-scoped typed observation history.
+- The prior `V3_RUNTIME_OBSERVATION_HISTORY_INTEGRATION_001.md` note was stale: it described storm lifecycle dispatch and end-to-end scenario checkpoint/recovery as future work. It has been corrected to version 0.2 and now reflects the merged implementation and its actual limits.
+
+### Deterministic scenario runner — PR #96
+
+A new branch `v3-deterministic-scenario-runner` was created from the PR #95 merge commit. Draft PR #96 is open and unmerged:
+
+- PR: https://github.com/andy-sizer/social_dynamics_simulation/pull/96
+- Head at publication: `973f301c358b0c308607c1ffa7fcb002708ba49f`.
+- Status: open, draft, mergeable; CI results not yet returned by the GitHub workflow-run lookup. No merge is authorised.
+
+Implemented on the branch:
+
+- `DeterministicScenarioPlan` validates ordered exclusive tick boundaries, unsigned 128-bit RNG seed, runoff-routing options and bounded history limit.
+- `run_deterministic_demo_scenario` orchestrates the existing `TerrainEnvironmentSimulation` facade, advances the runtime sequentially to each requested boundary and captures an immutable observation frame at each boundary.
+- `ScenarioFrame` and `ScenarioResult` validate boundary/run identity and preserve ordered frames plus final typed history.
+- The runner does not implement a second scheduler, clock, environmental process or model equation.
+- Tests cover invalid plans, boundary sequencing, lifecycle event-before-process ordering, repeated-run observation equivalence after run-ID normalisation, supplied-runtime use, frame consistency and explicit history-truncation rejection.
+- Python Code Quality's explicit V3 allow-list includes the new source and test modules.
+- New design note: `docs/ui/V3_DETERMINISTIC_MULTI_STEP_SCENARIO_RUNNER_001.md`.
+
+### Current validation and limits
+
+- The runner implementation and tests are committed to the PR branch, but **CI is pending/unverified** in this register issue. Do not claim tests passed until workflow evidence is available.
+- The scenario runner currently supports the deterministic valley/storm demo fixture only; it is not a general scenario DSL or arbitrary-world loader.
+- The storm event plan remains a fixed demo fixture.
+- Production scheduler compatibility `mason_event -> fixed_step` remains `NOT_ASSESSED`; no compatibility promotion or default change is made.
+- Settlements/social exposure remain deferred until a substantially broader range of terrain and environmental events/processes has been implemented and exercised.
+- GIS binary/licensing audit remains deferred until the end of V3.
+- V1 and V2 remain unchanged.
+
+### Source-of-truth and publication control
+
+GitHub is the sole authoritative source for project code, status, decision registers, document registers, PR records and persistent project documentation. The ChatGPT Project Library is not updated as part of ongoing project maintenance.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.81 | 29 Dec 2026 | Confirms PR #95 merge, corrects stale runtime integration note, records deterministic scenario runner PR #96 and its pending validation status, and aligns document-control workflow with GitHub-only source of truth. |
+
+
+### Verification update — PR #96, 29 December 2026
+
+The initial PR #96 workflow checks were retrieved:
+
+- Python Code Quality run `52355901035`: **passed**. Ruff lint and changed-file formatting both completed successfully on the PR worktree containing the scenario runner source, tests and allow-list update.
+- Python CI run `52355900996`: still **in progress** at the latest check; dependency installation completed and the full Python test step was running. Compilation and final test result were not yet available.
+- The tested code tree includes the new runner and tests. Subsequent branch-head update `e77b41c87f4c7c2115cd1a7a3266c35ca169da13` changes documentation only; no scenario-runner source or test changes followed the tested tree.
+
+PR #96 remains open, draft, mergeable and unmerged. Do not mark the runner validated until Python CI completes successfully.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.82 | 29 Dec 2026 | Records successful Ruff/formatting validation for PR #96 and the still-running Python CI test job. |
+
+
+### PR #96 test correction and rerun — 29 December 2026
+
+The first full Python CI run `52355900996` completed with **1,242 passed and 5 failed**. All five failures had the same cause: the runner requested a history page size of 10,000, while the existing `ObservationHistory.page` API enforces a maximum of 500. No unrelated test failure was reported in that run.
+
+Correction committed to the PR branch:
+
+- Runner plan validation now limits `history_limit` to 1–500, matching the runtime API.
+- Invalid-input test now checks rejection above the supported maximum (501).
+- Corrected PR head: `d394790f0b7639a8f66832642d37ac2160a1d6bc`.
+
+Fresh workflows on the corrected head were observed as queued/in progress:
+
+- Python CI: `52356191487`.
+- Python Code Quality: `52356191492`.
+- V3 Collective Action H0 CI: `52356191520` (adjacent H0 validation only, not terrain/environment validation).
+
+The earlier Code Quality run `52355901035` passed. The corrected-head workflows must complete before the runner can be described as validated. PR #96 remains open, draft and unmerged.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.83 | 29 Dec 2026 | Records the first-run page-size integration failure, corrective change and fresh workflow IDs on the corrected PR #96 head. |
+
+
+### PR #96 history-limit default correction — 29 December 2026
+
+The first page-size correction lowered the validation maximum but left the dataclass default at 10,000. A subsequent GitHub read-back caught this inconsistency before merge. The default is now explicitly 500, and a regression test asserts that default.
+
+- Corrected source commit: `3f92c6bcd4119ed41ced15e0604b471f13f84882`.
+- Added default-value test commit: `0a91dba93182cd8f801ff0984bbad888b9996536`.
+- Current corrected code/test head: `0a91dba93182cd8f801ff0984bbad888b9996536`.
+- Fresh workflows: Python CI `52356352206` queued; Python Code Quality `52356352175` in progress; V3 Collective Action H0 CI `52356352465` in progress.
+- Earlier code revision CI remains failed because the default was still too high. Do not use those failed runs as validation of the corrected head.
+
+PR #96 remains open, draft, mergeable and unmerged. The runner is not yet validated; wait for the exact corrected-head Python CI and Code Quality results.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.84 | 29 Dec 2026 | Records the default-value inconsistency found on read-back, its correction and the fresh exact-head CI workflow IDs. |
+
+
+### Corrected-head workflow update — PR #96, 29 December 2026
+
+On corrected source/test head `0a91dba93182cd8f801ff0984bbad888b9996536`:
+
+- Python Code Quality `52356352175`: **passed** Ruff lint and changed-file formatting.
+- V3 Collective Action H0 CI `52356352465`: **passed** H0 API/property tests, non-gating scale benchmark, formatting/lint and compilation. This is adjacent verification only, not terrain/environment scientific validation.
+- Python CI `52356352206`: **in progress** at the latest check; dependency installation was running and the full Python test step had not yet started.
+
+The corrected runner default and maximum history page size are both 500, matching `ObservationHistory.page`; a regression test asserts the default. The source/test changes are committed; later changes to PR description and governance documentation do not alter those source/test files.
+
+PR #96 remains open, draft, mergeable and unmerged. Full Python CI remains the outstanding validation gate. No merge is authorised.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.85 | 29 Dec 2026 | Records successful corrected-head Code Quality and adjacent H0 checks; full Python CI remains in progress. |
+
+
+## 16.27 MASON event scheduler ↔ fixed-step assessment — next PR scheduled, 29 December 2026
+
+### Clarification of the outstanding status
+
+The outstanding item is not whether the standalone MASON-style event scheduler exists or whether its adapter has basic contract tests. Those are implemented and tested. The unresolved directed scheduler-switch compatibility is the SW-D15 event-only topology:
+
+- `mason_event -> fixed_step`
+- `fixed_step -> mason_event`
+
+The MASON event scheduler's native exclusive-horizon operation and runtime adapter are already implemented. The V3 common runtime uses integer ticks and exclusive advancement; the legacy inclusive native API remains a standalone compatibility surface.
+
+### Existing candidate implementation and evidence
+
+PR #77, **“Implement SW-D15 MASON–fixed-step event-pump candidate”**, was merged into the V3.0.3 integration branch at merge commit `b98bbe1a1d6860bdaabf7edf26d00d997a48a815`. Its bounded candidate implementation is also present in the current repository source tree:
+
+- A fixed-step event-pump recurring process, stage 0 and sole process in the restricted profile, owns the portable MASON event queue and dispatches events over each half-open tick interval.
+- Bidirectional candidate translators preserve portable event queue records and reject any fixed-step process topology other than the single approved event pump.
+- A fail-stop per-tick dispatch limit leaves over-limit work queued rather than silently dropping it.
+- Candidate semantic/runtime tests cover translation, same-tick enqueue, equal-time priority ordering, recurring callbacks, cancellation/rescheduling, uninterrupted-versus-switched traces, run-history continuity, checkpoint/restore and target-side-effect rollback.
+- PR #77 reported all four PR-head workflows passing on `82aeff1c3ee525146da7c7e853fd7534637be5ef`: Python CI (1,111 tests), Python Code Quality, V3 Collective Action H0 CI and MASON event scheduler prototype CI (61 contract tests).
+
+### Why the status was not upgraded in PR #77
+
+PR #77 deliberately implemented and tested the event-pump topology as a **candidate only**. The candidate translators were excluded from `build_restricted_scheduler_transfer_profiles()` and the opt-in production compatibility matrix. That separation corrected an earlier premature exposure of the candidate as SUPPORTED before its proof/review gate. The merge therefore integrated the implementation but did not promote either directed pair.
+
+This status is distinct from the default runtime matrix: even after a restricted pair is accepted, the default `SchedulerRuntime` matrix remains `NOT_ASSESSED` unless an application explicitly opts into the evidence-backed restricted switching factory. No global scheduler default or general-purpose compatibility claim is intended.
+
+### Decision: separate next PR, not PR #96
+
+Do not add the production scheduler-pair promotion to PR #96. PR #96 is scoped to deterministic scenario orchestration and observation frames. The SW-D15 work changes runtime transfer-profile registration, compatibility evidence and production switch eligibility; combining them would make review and regression attribution unnecessarily difficult.
+
+**Next PR work item (priority: immediately after PR #96): “Promote restricted SW-D15 MASON/fixed-step event-only compatibility, subject to evidence review.”**
+
+Planned scope:
+
+1. Audit the merged PR #77 candidate source, test harness and all recorded workflow evidence against the SW-D15 proof obligations; do not assume PR #77's candidate tests automatically satisfy production promotion.
+2. Verify both directed paths at runtime safe points, including repeated switching, exact exclusive-boundary behaviour, same-time priority/insertion ordering, same-tick callback enqueue, recurrence, cancellation/rescheduling, empty-queue/quiescence, RNG and run-history continuity.
+3. Verify checkpoint/restore after switching and failure injection for target construction, initialisation/import, model/RNG/history mutation and rollback/source preservation.
+4. Confirm the fixed-step event pump is the only process in the restricted topology; reject mixed model processes and non-portable/fractional event state.
+5. If all evidence is complete, add versioned restricted transfer profiles and mark both directed pairs `SUPPORTED` **only in the explicit opt-in compatibility factory**, with evidence references and a clear event-only feature profile. Keep the default runtime matrix unchanged.
+6. If any proof obligation is missing, add the smallest necessary tests/fixes and keep the affected direction `NOT_ASSESSED`; do not infer support from the reverse direction.
+7. Run full Python CI, Code Quality, MASON prototype CI and relevant runtime/scheduler workflows; record exact tested commit and workflow IDs.
+8. Update the scheduler-pair assessment register, decision register and this master document through the next reviewed PR.
+
+**Promotion is conditional, not pre-authorised:** this work item authorises assessment and preparation. The status may be upgraded only when the evidence and review gate is satisfied. No scheduler default, ranking, or general mixed-process compatibility is changed.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.86 | 29 Dec 2026 | Clarifies the distinction between the MASON scheduler implementation and SW-D15 directed transfer compatibility; records PR #77 candidate implementation/evidence, explains why production status remained NOT_ASSESSED, and schedules formal promotion assessment as the next PR after PR #96. |
+| 0.87 | 29 Dec 2026 | Records the completed SW-D15 assessment, the fixed-step quiescence parity correction, promotion of both restricted event-only directions to SUPPORTED in the explicit opt-in factory, full verification evidence, and unchanged default matrix. |
+| 0.88 | 29 Dec 2026 | Records PR #97 creation after final documentation readback and H0 verification; confirms the PR is open/unmerged and awaits owner review. |
+| 0.89 | 29 Dec 2026 | Removes a stale PR-head hash from the handoff, records the final documentation H0 run, and confirms the open/unmerged review state. |
+
+
+## 45. River-reach response implementation status — 29 December 2026
+
+PR #97 is merged. Its SW-D15 promotion remains restricted to the two event-only MASON/fixed-step directions in the explicit opt-in factory; the default runtime compatibility matrix is unchanged.
+
+The next V3 environmental increment is being developed on `v3.0.4-river-response-and-water-accounting`. The first code slice adds a standalone explicit-input river-reach storage/stage function and tests:
+
+- immutable reach geometry/state/result records;
+- reach-local water continuity using explicit inflow and outflow volumes;
+- stage derived from a rectangular/trapezoidal prismatic cross-section;
+- bankfull exceedance reported as a channel diagnostic only.
+
+This is not yet coupled to D8 accumulated runoff or the recurring environmental process. It does not infer discharge, propagate flow through a reach network, or calculate flood extent. An isolated focused execution of the exact module/test contents passed 24 tests and Python compilation passed. Ruff was unavailable in that isolated environment; repository Python CI and Code Quality remain pending. This is software-level evidence only, not scientific validation. No PR has been opened; follow the late-PR workflow after implementation, tests and applicable CI are complete.
+
+The authoritative detailed implementation record is in [V3 First Integrated Geography–Environment Scenario — Implementation Plan 001](../geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md), Section 19.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.90 | 29 Dec 2026 | Records PR #97 merge and the initial, standalone river-reach storage/stage engineering increment; explicitly marks validation and hydrological coupling as pending. |
+| 0.91 | 29 Dec 2026 | Records the 24-test focused local execution and compilation result, while keeping repository CI, Code Quality and scientific validation explicitly pending. |
+
+
+## 46. Directed river-network implementation status — 29 December 2026
+
+The active branch `v3.0.4-river-response-and-water-accounting` now contains a second, separately bounded hydrology increment: explicit directed reach-network accounting.
+
+- `RiverReachLink` supports one downstream link per reach and multiple upstream tributaries at confluences.
+- `CatchmentRunoff` provides explicit catchment volume inputs with disjoint source-cell membership, preventing overlapping catchment inputs from counting the same source cell twice.
+- The network is validated as acyclic and routed in deterministic topological order.
+- Every terminal reach exports its accumulated input; the network reports a whole-system input/export balance.
+- Focused tests cover confluences, disconnected components, zero input, overlap/duplicate rejection, invalid references, cycles and invalid values.
+
+This module deliberately does not convert D8 accumulated volumes into catchment inputs. D8 accumulation is a diagnostic at every cell, not a set of independent contributions to sum along the river. Catchment delineation and a defensible mapping from terrain/runoff cells to unique reach-entry volumes remain open engineering work. The new network router is instantaneous and zero-storage; it is not a hydraulic model and is not integrated into the environmental process.
+
+The code/test head is `299f23ce0b7f19c80010c1630381733b2e3651be`. Python CI run `52373928984` and Python Code Quality run `52373929076` were queued for that head; final results remain pending. No PR has been opened and no merge has occurred. The implementation is not scientifically validated.
+
+The detailed implementation record is in [the geography–environment implementation plan](../geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md), Section 20.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.92 | 29 Dec 2026 | Records explicit directed river-network topology, disjoint catchment source-cell attribution, confluence routing and pending CI/quality validation. |
+
+
+### Verification addendum — river network increment
+
+The Python CI run on pre-format code head `299f23ce0b7f19c80010a4ca151554896c2b0e41` completed with **1,286 tests passed**, source/test compilation passed, and configured line/branch coverage each at 100.00%. The Ruff formatting failure identified on that head was corrected in commit `e73693da6a9bccf375b8e2f7ee1c2fcef06642b9`. The explicit Ruff allow-list was extended to include the reach-response and reach-network modules and both test files. Python Code Quality run `52374173262` on commit `8cfbb72f9ebc2d76e020a4ca151554896c2b0e41` passed. Python CI run `52374076172` for the formatted code head was in progress at the time of this update; confirm its completion before review readiness.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.93 | 29 Dec 2026 | Records the 1,286-test Python CI result on pre-format code, formatting correction, explicit Ruff allow-list expansion and successful Code Quality run; final formatted-head Python CI remains to be confirmed. |
+
+
+## 47. D8-to-river catchment delineation — 29 December 2026
+
+The active V3.0.4 hydrology branch now includes a first explicit partition from local D8 runoff to river-reach catchments.
+
+`delineate_river_catchments` follows each source cell's D8 downstream links to the first declared river-reach cell and assigns the local runoff volume to that reach's catchment. Catchment source-cell membership is unique and non-overlapping. Cells that do not reach a declared river cell remain explicitly unassigned with their runoff volume reported. The function consumes local runoff depths, not accumulated D8 volumes.
+
+This provides a defensible input-preparation mechanism for the directed reach network, but it does not infer the reach graph, discharge, travel time or hydraulic response. It is not yet integrated into the environmental process.
+
+Files: `implementations/python/src/river_catchment_delineation.py` and `implementations/python/tests/test_river_catchment_delineation.py`. The explicit Ruff allow-list has been extended to include this module and its tests.
+
+Python CI run `52374778925` and Code Quality run `52374778995` are running against code head `e824c2e0240cf06b12026220357d52b1998782a3`. Prior formatting-only failures have been corrected and final verification is pending. No PR or merge has occurred; no scientific validation is claimed.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 1.01 | 29 Dec 2026 | Clarifies latest validated code commit and records PR #98 open/unmerged with PR-wide checks passed. |
+
+## 48. V3.0.4 scientific specification proposal — 27 December 2026
 
 Added `docs/scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md` (V3-SCI-SPEC-001), version 0.1, on branch `v3.0.4`. It is a decision-ready proposal, not an approved scientific model. It defines candidate ontology/state domains, demography, geography/ecology/resources, social organisation, relationships/evidence, exchange, property/institutions, culture/technology, inequality measurement, B9 experimental design, parameter governance, API-01, reproducibility and implementation gates. Fourteen bounded owner decisions (SCI-01–SCI-14) are explicitly pending. No mechanism or numerical parameter is authorised for implementation by this proposal. V2.0.4 remains frozen and is not reused. The canonical scientific provider remains blocked pending owner decisions and a sourced parameter catalogue.
 
 
-## 46. V3.0.4 scientific scoping review 001 — 27 December 2026
+## 49. V3.0.4 scientific scoping review 001 — 27 December 2026
 
 Added `docs/scientific/V3_SCIENTIFIC_SCOPING_REVIEW_001.md` (V3-SCI-SCOPE-001), version 0.1, on branch `v3.0.4`. The review establishes the next scientific scoping step: centre the model on emergence, persistence, transformation and breakdown of social organisation, with inequality treated as a major but non-exclusive outcome domain. It separates individual, kinship, group, household, camp, party, network and regional levels; identifies group identity versus membership continuity as a core specification problem; and synthesises initial empirical/theoretical literature relevant to social networks, co-residence, ecological constraints, wealth transmission and cultural learning.
 
@@ -1271,28 +1850,28 @@ The review is explicitly **PROPOSED** and non-exhaustive. It recommends revision
 The document is indexed in `docs/README.md`. V3-DEC-REG-001 section 43 records the proposal boundary. No scientific source code, configuration schema, scheduler compatibility/default/status, or release tag was changed.
 
 
-## 47. V3 scientific specification proposal 001 revision 0.2 — 27 December 2026
+## 50. V3 scientific specification proposal 001 revision 0.2 — 27 December 2026
 
 Revised `docs/scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md` to version 0.2 following the initial scoping review. The specification now centres social organisation and its emergence, persistence, transformation and breakdown, with inequality as a major but non-exclusive outcome domain. It distinguishes group identity from membership continuity and records the candidate initial mixed-group composition dimensions separately.
 
 V3-SCI-SPEC-001 remains **PROPOSED**; SCI-01–SCI-14 remain awaiting owner decision. The review and revision do not approve scientific mechanisms, parameter values, reproductive strategies, sex/gender categories, group identity rules or implementation. The canonical scientific provider remains blocked pending owner approval and a sourced parameter catalogue. V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 are indexed in `docs/README.md`.
 
 
-## 48. V3 social-organisation outcome and initial group-composition refinement — 27 December 2026
+## 51. V3 social-organisation outcome and initial group-composition refinement — 27 December 2026
 
 V3-SCI-SPEC-001 version 0.2 now includes candidate social-organisation and stability outcomes alongside multidimensional inequality measures. It distinguishes population stability from group/social-system stability and identifies group formation, fission, merger, dissolution, membership turnover, structural continuity, network persistence, mobility and post-disturbance adaptation as separate candidate measures.
 
 V3-SCI-SCOPE-001 now gives a distinct minimal group-and-kinship foundation in the proposed scoping sequence. The initial mixed-group composition hypothesis is explicitly decomposed into prevalence of mixed groups and non-relative share within mixed groups. Both documents remain proposals; no scientific mechanisms, parameters or implementation are approved. V3-DEC-REG-001 section 45 records the status.
 
 
-## 49. V3 candidate hypotheses and B9 factor structure — 27 December 2026
+## 52. V3 candidate hypotheses and B9 factor structure — 27 December 2026
 
 V3-SCI-SCOPE-001 is now version 0.2 and includes candidate, non-directional hypotheses for kin composition, non-kin integration, group identity and membership turnover, demography/reproduction, ecology/resources, cooperation/organisation and institutions/power. It proposes candidate B9 factor families and primary outcome families, with explicit interaction testing and no presumption of effect direction.
 
 V3-SCI-SPEC-001 version 0.2 now specifies independent candidate initial-composition factors (prevalence of mixed groups; non-relative share within mixed groups) and includes social-organisation outcomes in the B9 programme alongside demographic and multidimensional inequality outcomes. All remain proposals; no numeric ranges, parameter values or implementation are approved. V3-DEC-REG-001 section 46 records the status.
 
 
-## 50. V3 foundational environmental and geographical systems scoping — 27 December 2026
+## 53. V3 foundational environmental and geographical systems scoping — 27 December 2026
 
 Added and indexed `docs/scientific/V3_FOUNDATIONAL_ENVIRONMENTAL_AND_GEOGRAPHICAL_SYSTEMS_001.md` (V3-SCI-ENV-001), version 0.1. The paper defines the physical and biological environment as a foundational context for all population, demographic, social, economic and cultural processes, with reciprocal human–environment feedback.
 
@@ -1301,33 +1880,33 @@ The scope explicitly separates geography/geology and spatial structure, hydrolog
 V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 were updated to incorporate this foundational domain. All material remains proposed. No environmental dataset, resolution, parameter, mechanism, model state or implementation is approved. No source code or runtime behaviour changed.
 
 
-## 51. V3 geography, geology, terrain and hydrology review — 27 December 2026
+## 54. V3 geography, geology, terrain and hydrology review — 27 December 2026
 
 Added and indexed `docs/scientific/V3_GEOGRAPHY_GEOLOGY_TERRAIN_HYDROLOGY_REVIEW_001.md` (V3-SCI-GEO-001), version 0.1. The review develops the physical landscape and water-system foundations, including terrain, landforms, geological substrate, soils, surface water, groundwater, movement and landscape connectivity, palaeogeographic reconstruction, evidence and uncertainty, candidate research questions and representation alternatives.
 
 V3-SCI-ENV-001 is updated to link the detailed review; V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 are also updated. All content remains proposed research material. No spatial topology, resolution, environmental data, parameter, hydrological solver, movement-cost function or implementation is approved.
 
 
-## 52. V3 environmental hazards and extreme events review — 27 December 2026
+## 55. V3 environmental hazards and extreme events review — 27 December 2026
 
 Added and indexed `docs/scientific/V3_ENVIRONMENTAL_HAZARDS_AND_EXTREME_EVENTS_REVIEW_001.md` (V3-SCI-HAZ-001), version 0.1. The review establishes infrequent but consequential environmental hazards as a required scientific capability. It covers hazard families, occurrence and rarity, event footprints and physical processes, exposure, vulnerability, coping capacity, environmental and social impacts, recovery, compound/cascading events, experiments, diagnostics, validation and uncertainty.
 
 V3-SCI-ENV-001, V3-SCI-GEO-001, V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 were updated to incorporate and cross-reference this scope. All changes remain proposed. No hazard priority, event frequency, magnitude distribution, physical solver, impact function, dataset, parameter or implementation is approved.
 
 
-## 53. Owner review of scientific specification and paired-gifting amendment — 27 December 2026
+## 56. Owner review of scientific specification and paired-gifting amendment — 27 December 2026
 
 The owner endorsed the overall analytical breakdown and structure of V3-SCI-SPEC-001 as a reasonable reflection of prior project discussions, subject to adding paired gifting to the exchange domain. The specification is updated to version 0.6. Paired gifting is represented distinctly from unilateral gifts, other reciprocity and negotiated trade, with the possible transition toward more formalised trading treated as a testable hypothesis rather than an assumed evolutionary sequence.
 
 This endorsement approves the specification framework as the basis for detailed decisions; it does not blanket-approve each candidate mechanism, parameter, first-release inclusion or implementation. SCI-01–SCI-14 remain subject to their specific approval requirements. In particular, SCI-07 now explicitly includes the decision whether paired gifting is in the first scientific implementation. No source code or runtime behaviour changed.
 
 
-## 54. SCI-06 owner approval recorded — 27 December 2026
+## 57. SCI-06 owner approval recorded — 27 December 2026
 
 V3 scientific specification version 0.7 records SCI-06 as approved. The owner confirmed the distinction between model state, events, observations and derived measures, and the requirement that all five model-history producer ledgers bind to the active run-history recorder before model activity begins. No additional scientific mechanisms, parameter values or first-release inclusions are authorised by this decision. SCI-03 and SCI-05 remain deferred; other decisions SCI-07–SCI-14 remain pending.
 
 
-## 55. SCI-05 social-group taxonomy research review — 27 December 2026
+## 58. SCI-05 social-group taxonomy research review — 27 December 2026
 
 Added docs/scientific/V3_SOCIAL_GROUP_TAXONOMY_REVIEW_001.md (V3-SCI-GROUP-TAX-001), version 0.1. The review responds to the owner's SCI-05 clarification: social group types are formally defined analytical units usable both for initial scenario specification and for recognition of groups emerging during a run; individuals may belong to multiple groups simultaneously; the final taxonomy is deferred pending research.
 
@@ -1336,42 +1915,42 @@ The review synthesises anthropology, kinship studies, household archaeology and 
 V3-SCI-SPEC-001 is updated to version 0.8 and links this research. SCI-05 remains under discussion; the review approves no final taxonomy, first-release inclusion, emergence algorithm, threshold or implementation. SCI-06 and SCI-07 are recorded as agreed; SCI-03 remains under discussion. No scientific source code or runtime behaviour changed.
 
 
-## 56. Owner decision status SCI-01–SCI-07 — 27 December 2026
+## 59. Owner decision status SCI-01–SCI-07 — 27 December 2026
 
 The scientific specification records SCI-01 APPROVED, SCI-02 APPROVED and SCI-04 APPROVED. SCI-03 is DEFERRED; the owner distinguishes occurrence of disease/warfare from social responses to those events as separate mechanisms. SCI-05 remains DEFERRED/UNDER DISCUSSION pending a literature-grounded group taxonomy; owner principles for initialisation, emergence recognition and overlapping memberships are recorded in V3-SCI-GROUP-TAX-001. SCI-06 and SCI-07 are recorded as agreed, including paired gifting as a distinct exchange concept. First-release inclusion of paired gifting remains unresolved.
 
 V3-SCI-SPEC-001 is version 0.9. No complete group taxonomy, emergence algorithm, numerical threshold, first-release mechanism set or scientific source-code implementation is authorised by these records.
 
 
-## 57. SCI-05 literature review expanded — second research tranche
+## 60. SCI-05 literature review expanded — second research tranche
 
 V3-SCI-GROUP-TAX-001 updated to version 0.2 with further research on kinship/descent, household archaeology, hunter-gatherer residential and activity groups, social identity, corporate organisation and group formation. The review strengthens the multi-axis approach and recommends a comparative terminology matrix as the next research deliverable.
 
 The review does not settle the taxonomy or approve implementation. SCI-05 remains under research and owner discussion. No source code or runtime behaviour changed.
 
 
-## 58. SCI-05 comparative terminology matrix completed
+## 61. SCI-05 comparative terminology matrix completed
 
 Added `docs/scientific/V3_SOCIAL_GROUP_TERMINOLOGY_MATRIX_001.md` (V3-SCI-GROUP-MATRIX-001), version 0.1, and advanced the supporting taxonomy research review V3-SCI-GROUP-TAX-001 to version 0.3. The matrix compares candidate terms and distinguishes relations, networks, categories/affiliations, spatial/activity aggregations and corporate/institutional groups.
 
 The research recommends a layered ontology with type-specific definitions, but this remains a proposal for owner review. SCI-05 remains open; no final taxonomy or implementation decision is recorded. No source code or runtime behaviour changed.
 
 
-## 59. SCI-05 terminology research expanded: tribe, nation and confederacy
+## 62. SCI-05 terminology research expanded: tribe, nation and confederacy
 
 Expanded V3-SCI-GROUP-MATRIX-001 to version 0.2 and V3-SCI-GROUP-TAX-001 to version 0.4 to address “tribe”, “Tribal Nation”, “nation”, “people” and “confederacy/alliance”. The research finds no universal taboo or universal preferred term. “Tribe” remains a formal legal/administrative term in some jurisdictions and part of some communities' chosen names, while also carrying colonial and sometimes pejorative associations; “nation” may foreground sovereignty but is not a universal replacement. The specific community's self-designation and context take precedence.
 
 The Sioux Nation / Oceti Sakowin example is used to distinguish peoplehood/identity, constituent communities and governments, alliance/confederacy arrangements, and external historical/legal labels. The matrix now records a proposed terminology policy and additional authoritative references. SCI-05 remains open; no final taxonomy, first-release type or implementation is approved. No source code or runtime behaviour changed.
 
 
-## 60. SCI-05 regional terminology research: Europe, Africa and Australia
+## 63. SCI-05 regional terminology research: Europe, Africa and Australia
 
 Expanded V3-SCI-GROUP-MATRIX-001 to version 0.3 and V3-SCI-GROUP-TAX-001 to version 0.5. The research compares ancient/early medieval European ethnonyms and political formations; African precolonial identities and institutions alongside colonial classification and codification; and Aboriginal and Torres Strait Islander terminology, self-identification and overlapping connections to Nation, clan, family, community, island, language and Country.
 
 The cross-regional conclusion is that “tribe” is not universally forbidden, but its precision and associations vary; “nation” is not a universal neutral substitute. The project should prefer documented self-designations and distinguish identity, kinship, language, residence, territory, governance, alliances and external labels. SCI-05 remains open; no final taxonomy or implementation is approved. No source code changed.
 
 
-## 10. Geospatial technology policy and decision records — 28 December 2026
+## 64. Geospatial technology policy and decision records — 28 December 2026
 
 | Document ID | Document | Status | Control / next action |
 |---|---|---|---|
@@ -1381,6 +1960,6 @@ The cross-regional conclusion is that “tribe” is not universally forbidden, 
 
 The geospatial policy records owner-approved decisions from 28 December 2026. The binary licence audit has a preliminary evidence report, but is not cleared pending exact artifact-level verification. The Python matrix, import/accuracy tests, performance baselines and any subsequent implementation authorisation remain outstanding.
 
-## 11. Documentation storage authority — 28 December 2026
+## 65. Documentation storage authority — 28 December 2026
 
 GitHub is the authoritative persistent store for active V3 project documentation. ChatGPT Library is optional reference/archive storage and is not a required publication destination. The current Git versions of this register and V3-DEC-REG-001 govern where older Library copies differ.

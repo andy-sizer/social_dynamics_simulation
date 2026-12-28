@@ -11,7 +11,7 @@
 | `V2/baseline_validation/baseline_run_2026_12_16/baseline_summary.csv` | CSV | 3,634 B | `236aa8827d1135a3a34aa459536939c4bb929d484bf8a70ba9588e96c9243aa2` | 1 data row, 76 columns; baseline summary. |
 | `V2/results/scenario_comparisons.png` | PNG | 98,690 B | `6a4a9010c65e9ab96b8161625e71e53b4d7aac18e356bbfe5281ff13395644b2` | 1,600 × 880 RGBA image. |
 | `V2/validation/validation_archive_2026_12_16/SCIENTIFIC_VALIDATION_PROTOCOL.docx` | DOCX | 42,401 B | `6f151ef748a5bbd8917e47205637ccadd1bb31c8d65e8b19eda1d69e94969712` | DOCX container validated; Markdown protocol is the preferred source format. |
-| `V2/V2.0.6/V2_0_6_LONG_HORIZON_PAIRED_CONTRASTS.csv` | CSV | 19,557 B | `4ed21eb8cbb20bfe0fde7b61779c7ee9ecdca4dc386249320fd9688d19d9755f` | 126 data rows, 8 columns; paired seed-block contrasts across early/middle/late windows. |
+| `V2/V2.0.6/V2_0_6_LONG_HORIZON_PAIRED_CONTRASTS.csv` | CSV | 19,557 B | `4ed21eb8cbb20bfe0fde7b61779c7ee9ecdca4dc386249320fd9688d19d9755f` | 126 data rows, 9 columns; paired seed-block contrasts across early/middle/late windows. |
 | `V2/V2.0.1/source_bundle_contents/V2_42_CELL_FACTORIAL_REANALYSIS.csv` | CSV | 1,577 B | `5e85caf16f01275c5591472ea4968b5ba702d0e54e0b6b2eaba46a8ea2dace88` | 12 data rows, 7 columns; factorial reanalysis of abundance × storage-capacity effects. |
 
 ## Duplicate comparison results

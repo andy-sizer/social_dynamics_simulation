@@ -104,8 +104,8 @@
 | `/social dynamics/V2/V2.0.6/V2_0_6_DEVELOPMENT_STATUS_UPDATE_2026-12-20.md` | text/markdown | Historical status/incident record; superseded by final release state. Preserve only as dated archive if needed; do not use as current status. |
 | `/social dynamics/V2/V2.0.6/V2_0_6_GIT_WORKFLOW_CORRECTION_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
 | `/social dynamics/V2/V2.0.6/V2_0_6_GROUPS_KINSHIP_HOUSEHOLD_EMERGENCE_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
-| `/social dynamics/V2/V2.0.6/V2_0_6_HOUSEHOLD_FAMILY_UNIT_DESIGN_NOTE_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
-| `/social dynamics/V2/V2.0.6/V2_0_6_LONG_HORIZON_PAIRED_CONTRASTS.csv` | text/csv | Materialised and inspected; SHA-256 `4ed21eb8cbb20bfe0fde7b61779c7ee9ecdca4dc386249320fd9688d19d9755f`; 126 rows, 8 columns; supports V2.0.6 scientific review. |
+| `/social dynamics/V2/V2.0.6/V2_0_6_HOUSEHOLD_FAMILY_UNIT_DESIGN_NOTE_2026-12-20.md` | text/markdown | Preserved as a historical source snapshot at `docs/archive/library-snapshots/V2/V2_0_6_HOUSEHOLD_FAMILY_UNIT_DESIGN_NOTE_LIBRARY_SNAPSHOT_2026-12-20.md`; records an earlier household/extended-family-first proposal, later developed/qualified by the group-first conceptual direction in `docs/research-direction/GROUPS_KINSHIP_AND_HOUSEHOLD_EMERGENCE.md`. Neither is an approved implementation specification. |
+| `/social dynamics/V2/V2.0.6/V2_0_6_LONG_HORIZON_PAIRED_CONTRASTS.csv` | text/csv | Materialised and inspected; SHA-256 `4ed21eb8cbb20bfe0fde7b61779c7ee9ecdca4dc386249320fd9688d19d9755f`; 126 rows, 9 columns; supports V2.0.6 scientific review. |
 | `/social dynamics/V2/V2.0.6/V2_0_6_LONG_HORIZON_SCIENTIFIC_REVIEW_2026-12-20.md` | text/markdown | Git scientific-model counterpart exists; content/provenance equivalence check still required. |
 | `/social dynamics/V2/V2.0.6/V2_0_6_LONG_HORIZON_STUDY_ANALYSIS_2026-12-20.md` | text/markdown | Git scientific-model counterpart exists; content/provenance equivalence check still required. |
 | `/social dynamics/V2/V2.0.6/V2_0_6_LONG_HORIZON_STUDY_DATA.zip` | application/zip | Inspected: SHA-256 `f6888f34e35d224e1b79958a2ae857f8e0ada25b1476946ba91242a0b094f9dc`; 7 members, 18,806,182 uncompressed bytes. Preserve as study evidence, not normal Git. |
@@ -128,7 +128,7 @@
 | `/social dynamics/V3/doc/00 Document Register/V3-DOC-007_Master_Decision_Requirements_Document_Register.md` | text/markdown | Same-name Git file exists at docs/project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md; content equivalence not yet verified. |
 | `/social dynamics/V3/design/V3_GEOGRAPHY_TERRAIN_AND_WATER_DESIGN_NOTE_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
 | `/social dynamics/V3/design/V3_INITIAL_GROUP_COMPOSITION_PARAMETER_NOTE_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
-| `/social dynamics/V3/design/V3_NEXT_STEPS_AND_DESIGN_SEQUENCE_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
+| `/social dynamics/V3/design/V3_NEXT_STEPS_AND_DESIGN_SEQUENCE_2026-12-20.md` | text/markdown | Content inspection shows this is a variant copy of the initial group-composition parameter note, not a separate next-steps sequence. Its substantive content is consolidated in `docs/research-direction/INITIAL_GROUP_COMPOSITION_PARAMETERS.md`; the adjacent `V3_INITIAL_GROUP_COMPOSITION_PARAMETER_NOTE_2026-12-20.md` is the matching source record. No separate V3 next-steps plan is inferred from this filename. |
 | `/social dynamics/V3/design/V3_RESEARCH_THEME_GROUP_DYNAMICS_AND_STABILITY_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
 | `/social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/VALIDATION_REPORT.txt` | text/plain | Archived historical snapshot at `docs/archive/library-snapshots/V1/legacy_project_archive/historical_mixed_V1_V2_material/VALIDATION_REPORT.txt`; original Library path recorded and former project title normalised. |
 | `/social dynamics/V2/V2.0.1/source_bundle_contents/ZIP_ARCHIVE_AUDIT_2026-12-17.md` | text/markdown | Archived historical snapshot at `docs/archive/library-snapshots/V2/V2.0.1/source_bundle_contents/ZIP_ARCHIVE_AUDIT_2026-12-17.md`; original Library path recorded and former project title normalised. |
@@ -236,3 +236,12 @@ The **16 raw-byte-unavailable assets** (3 ZIP plus 13 tabular/image/document ass
 ### Acceptance boundary
 
 The 115-file inventory and disposition work is complete. Text/source migration is complete at the documented destination level. Binary/data byte migration is intentionally not claimed for the 16 unavailable assets; they are preserved in place with explicit status. The Library remains the retained archive and is not retired by this work.
+
+
+## Live inventory supplement — 28 December 2026
+
+The 115-row table above remains the reconciled record for the 21 December 2026 inventory snapshot. A fresh recursive Library listing on 28 December returned 203 current files in 38 folders. The live listing contains 91 additional paths not covered by the original table; three paths from the original table are no longer present in the current Library listing.
+
+The path-level supplement is maintained in [LIBRARY_MIGRATION_COMPLETION_ADDENDUM_2026-12-28.md](LIBRARY_MIGRATION_COMPLETION_ADDENDUM_2026-12-28.md). Read the two records together: the original table covers the initial 115 paths, and the addendum covers the 91 additional current paths and records the three no-longer-listed paths. The addendum also records same-name Git counterparts, migrated design documents, register consolidations, and proposed archival dispositions.
+
+The expanded inventory is **not yet fully reconciled**. Same-name content comparisons and final review of unique historical/discussion records remain open. No Library item has been deleted or modified.

@@ -22,11 +22,7 @@ from portable_scheduler_contracts import (
 from scheduler_pair_translators import (
     build_restricted_scheduler_switching,
     build_restricted_scheduler_transfer_profiles,
-    fixed_step_event_pump_to_mason,
-    mason_event_to_fixed_step_event_pump,
 )
-from scheduler_switch_compatibility import SwitchCompatibilityMatrix
-from scheduler_transfer import SchedulerTransferProfile
 from scheduler_runtime import (
     RunConfig,
     SchedulerRegistry,
@@ -237,45 +233,8 @@ def engine_event_provider(context, scheduler):
 
 
 def build_sw_d15_candidate_switching_for_tests():
-    """Test-only activation of SW-D15 candidates; never a product opt-in factory."""
-    profiles = build_restricted_scheduler_transfer_profiles()
-    evidence = (
-        "implementations/python/tests/test_mason_fixed_step_event_pair_semantics.py",
-        "implementations/python/tests/test_scheduler_pair_runtime_contracts.py",
-        "SW-D15 candidate test harness only",
-    )
-    profiles.register(
-        SchedulerTransferProfile(
-            "mason_event",
-            "fixed_step",
-            "mason-fixed-step-event-pump-test-candidate-v1",
-            "mason-event-queue-v2",
-            "fixed-step-state-v2",
-            mason_event_to_fixed_step_event_pump,
-            evidence,
-        )
-    )
-    profiles.register(
-        SchedulerTransferProfile(
-            "fixed_step",
-            "mason_event",
-            "fixed-step-mason-event-pump-test-candidate-v1",
-            "fixed-step-state-v2",
-            "mason-event-queue-v2",
-            fixed_step_event_pump_to_mason,
-            evidence,
-        )
-    )
-    matrix = SwitchCompatibilityMatrix()
-    for profile in profiles.profiles:
-        matrix.assess(
-            profile.source_scheduler_id,
-            profile.target_scheduler_id,
-            "SUPPORTED",
-            feature_profile=profile.profile_id,
-            evidence_refs=profile.evidence_refs,
-        )
-    return profiles, matrix
+    """Use the production opt-in factory for all evidence-backed restricted pairs."""
+    return build_restricted_scheduler_switching()
 
 
 def make_event_runtime(source_id, *, max_events_per_tick=100_000):
@@ -420,6 +379,14 @@ def test_mason_fixed_step_event_pump_preserves_same_tick_recurring_and_history(
     )
     runtime.start_run(created.run_id)
     runtime.advance_run(created.run_id, 3)
+    boundary_queue = (
+        runtime._record(created.run_id)
+        .context.simulation_state["event_scheduler"]
+        .export_state()
+    )
+    assert boundary_queue["now"] == 3
+    assert any(event["time"] == 3 for event in boundary_queue["events"])
+
     result = runtime.switch_scheduler(
         created.run_id,
         target_id,
@@ -572,6 +539,45 @@ def test_mason_fixed_step_repeated_switches_match_uninterrupted_trace(
         for item in record.history.records
         if item.kind == "segment_started"
     ] == [source_id, target_id, source_id]
+
+
+@pytest.mark.parametrize(
+    ("source_id", "target_id"),
+    [("mason_event", "fixed_step"), ("fixed_step", "mason_event")],
+)
+def test_mason_fixed_step_switch_preserves_active_and_quiescent_status(
+    source_id, target_id
+):
+    runtime = make_event_runtime(source_id)
+    created = runtime.create_run(
+        RunConfig(scheduler_id=source_id, rng_seed=81723),
+        initial_state={
+            "value": 0,
+            "trace": [],
+            "fail_callback_registry": False,
+            "fail_process_provider": False,
+            "fail_callback_resolution": False,
+            "fail_event_provider": False,
+            "fail_process_import": False,
+            "target_side_effect": None,
+        },
+    )
+    record = runtime._record(created.run_id)
+    assert record.backend.completion_status == "active"
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 7)
+    assert record.backend.completion_status == "quiescent"
+
+    result = runtime.switch_scheduler(
+        created.run_id,
+        target_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_exporter=export_model,
+        model_state_factory=restore_model,
+    )
+    assert result.outcome == "switched"
+    assert record.backend.completion_status == "quiescent"
+    assert record.history.active_scheduler == target_id
 
 
 @pytest.mark.parametrize(
@@ -854,7 +860,7 @@ def test_recurring_process_pair_target_initialization_failure_rolls_back(
     )
 
 
-def test_restricted_profile_factory_registers_only_the_six_reviewed_pairs():
+def test_restricted_profile_factory_registers_only_the_eight_reviewed_pairs():
     profiles = build_restricted_scheduler_transfer_profiles()
     assert {
         (item.source_scheduler_id, item.target_scheduler_id)
@@ -866,14 +872,8 @@ def test_restricted_profile_factory_registers_only_the_six_reviewed_pairs():
         ("mesa_hybrid_abm", "mason_event"),
         ("mason_event", "engine_hybrid"),
         ("engine_hybrid", "mason_event"),
-    }
-    assert ("mason_event", "fixed_step") not in {
-        (item.source_scheduler_id, item.target_scheduler_id)
-        for item in profiles.profiles
-    }
-    assert ("fixed_step", "mason_event") not in {
-        (item.source_scheduler_id, item.target_scheduler_id)
-        for item in profiles.profiles
+        ("mason_event", "fixed_step"),
+        ("fixed_step", "mason_event"),
     }
 
     runtime = SchedulerRuntime(SchedulerRegistry(), transfer_profiles=profiles)
@@ -1026,7 +1026,7 @@ def test_all_restricted_pairs_rollback_target_import_failures(source_id, target_
         assert record.context.simulation_state["value"] == 6
 
 
-def test_opt_in_switching_factory_supports_only_the_six_reviewed_pairs():
+def test_opt_in_switching_factory_supports_only_the_eight_reviewed_pairs():
     _profiles, matrix = build_restricted_scheduler_switching()
     assert {
         (entry.source_scheduler, entry.target_scheduler)
@@ -1038,6 +1038,8 @@ def test_opt_in_switching_factory_supports_only_the_six_reviewed_pairs():
         ("mesa_hybrid_abm", "mason_event"),
         ("mason_event", "engine_hybrid"),
         ("engine_hybrid", "mason_event"),
+        ("mason_event", "fixed_step"),
+        ("fixed_step", "mason_event"),
     }
 
     default_runtime = SchedulerRuntime(SchedulerRegistry())

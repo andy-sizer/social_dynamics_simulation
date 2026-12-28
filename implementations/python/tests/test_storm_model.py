@@ -1,0 +1,97 @@
+"""Contract and invariant tests for deterministic storm forcing."""
+
+import pytest
+
+from geography_world import RasterLayer, World, build_demo_world
+from storm_model import StormState, advance_storm, rainfall_field
+
+
+def test_storm_motion_is_deterministic_and_tick_based() -> None:
+    storm = StormState(
+        "storm-a",
+        1.0,
+        2.0,
+        3.0,
+        12.0,
+        velocity_rows_per_tick=0.5,
+        velocity_columns_per_tick=1.0,
+    )
+
+    assert advance_storm(storm, ticks=4) == StormState(
+        "storm-a",
+        3.0,
+        6.0,
+        3.0,
+        12.0,
+        velocity_rows_per_tick=0.5,
+        velocity_columns_per_tick=1.0,
+    )
+    assert advance_storm(storm, ticks=0) == storm
+
+
+def test_rainfall_field_has_radial_intensity_and_finite_support() -> None:
+    world = build_demo_world()
+    storm = StormState("storm-a", 4.0, 5.0, 2.0, 10.0)
+    rainfall = rainfall_field(world, storm)
+
+    assert rainfall.semantic == "rainfall"
+    assert rainfall.unit == "mm"
+    assert rainfall.sample((4, 5)) == pytest.approx(10.0)
+    assert rainfall.sample((4, 6)) == pytest.approx(5.0)
+    assert rainfall.sample((4, 7)) == pytest.approx(0.0)
+    assert rainfall.sample((0, 0)) == pytest.approx(0.0)
+
+
+def test_rainfall_respects_intensity_multiplier() -> None:
+    world = build_demo_world()
+    storm = StormState("storm-a", 4.0, 5.0, 2.0, 10.0, intensity_multiplier=0.4)
+
+    assert rainfall_field(world, storm).sample((4, 5)) == pytest.approx(4.0)
+
+
+def test_rainfall_preserves_geographic_no_data_cells() -> None:
+    world = build_demo_world()
+    elevation = world.elevation
+    masked = RasterLayer(
+        elevation.layer_id,
+        elevation.semantic,
+        elevation.unit,
+        tuple(
+            tuple(None if (r, c) == (4, 5) else value for c, value in enumerate(row))
+            for r, row in enumerate(elevation.values)
+        ),
+    )
+
+    masked_world = World(world.world_id, world.grid, masked, world.features)
+    rainfall = rainfall_field(masked_world, StormState("storm-a", 4.0, 5.0, 2.0, 10.0))
+
+    assert rainfall.sample((4, 5)) is None
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"radius_cells": 0.0},
+        {"peak_rainfall_mm_per_tick": -1.0},
+        {"intensity_multiplier": -0.1},
+        {"velocity_rows_per_tick": float("nan")},
+    ],
+)
+def test_invalid_storm_parameters_are_rejected(kwargs) -> None:
+    values = {
+        "storm_id": "storm-a",
+        "centre_row": 1.0,
+        "centre_column": 1.0,
+        "radius_cells": 2.0,
+        "peak_rainfall_mm_per_tick": 10.0,
+    }
+    values.update(kwargs)
+    with pytest.raises(ValueError):
+        StormState(**values)
+
+
+@pytest.mark.parametrize("ticks", [-1, True, 1.5])
+def test_invalid_storm_advance_ticks_are_rejected(ticks) -> None:
+    storm = StormState("storm-a", 1.0, 1.0, 2.0, 10.0)
+    with pytest.raises(ValueError):
+        advance_storm(storm, ticks=ticks)

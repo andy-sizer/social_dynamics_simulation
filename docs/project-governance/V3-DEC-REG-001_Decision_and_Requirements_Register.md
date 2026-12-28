@@ -1,8 +1,8 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.16
-**Issue date:** 28 December 2026  
+**Version:** 6.7  
+**Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
 **Format:** Markdown (authoritative)
@@ -1277,12 +1277,144 @@ V3.0.3 is designated the completed engineering baseline at commit `a97f36efd2f3e
 The new `v3.0.4` branch has been created from `v3.0.3` at the same baseline commit `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. It is reserved for scientific specification and model development. No scientific mechanisms or parameters are approved merely by creating the branch. Prepare a decision-ready specification first; implementation follows explicit owner approval. V2.0.4 remains frozen and is not to be reused as a V3 model.
 
 
-## 42. Scientific specification proposal 001 — 27 December 2026
+## 41. Geography and environment design directions — 28 December 2026
+
+| ID | Decision / requirement | Status | Rationale and boundary | Source / affected records |
+|---|---|---|---|---|
+| V3-GEO-DIRECTION-001 | Develop V3 geography using a hybrid representation: raster surfaces for spatially distributed fields, vector features for identifiable geometries, explicit networks where connectivity matters, and independently positioned agents. Distinguish durable physical geography from time-varying environmental state. | CONFIRMED DESIGN DIRECTION; technical specification remains open | The representation should express spatial heterogeneity and environmental constraints without encoding predetermined social outcomes. It must preserve LOC-01 and keep Individual, Household and Camp location identities distinct. | Explicit user endorsement in the V3 geography design discussion, 28 Dec 2026; V3-GEO-ARCH-001 and V3-GEO-SCHEMA-001. |
+| V3-GEO-SCENARIO-001 | Support both procedurally generated geographical environments and environments created from imported geographical data. Both authoring routes should produce the same canonical hybrid spatial representation so that the resulting worlds can be edited and simulated consistently. | CONFIRMED DESIGN DIRECTION; implementation details open | Avoids incompatible scenario types or separate simulation pathways. Generator algorithms, import formats, CRS, serialization and editor implementation remain open. | Explicit user endorsement in the scenario-editor discussion, 28 Dec 2026; V3-GEO-ARCH-001 and V3-GEO-SCHEMA-001. |
+| V3-GEO-HAZ-001 | The environmental foundation must accommodate infrequent but consequential hazards, including floods, typhoons/tropical cyclones, tsunamis and volcanic eruptions. | CONFIRMED ARCHITECTURAL REQUIREMENT; mechanisms and timing open | Hazard occurrence, exposure, vulnerability and consequences must remain distinct. Do not encode an event as automatic social collapse or inequality. Detailed event models and implementation stages remain open. | Explicit user requirement, 27 Dec 2026; V3-GEO-ARCH-001. |
+
+These entries approve research and architecture direction only. They do not approve a complete scientific environmental model, Stage A implementation, permanent GIS dependencies, package pins, a platform matrix, a CRS, a serialization format or a V3 release. The compatibility spike is engineering evidence for one Linux/Python environment, not scientific or cross-platform validation.
+
+
+## 42. Historical V3.0.1 branch governance decision — 21 December 2026
+
+| ID | Decision / requirement | Status | Provenance and current interpretation |
+|---|---|---|---|
+| V3-ORG-004 | For the V3.0.1 release cycle, use `v3.0.1` as the development/integration branch; create discrete task branches from its current head and integrate completed, verified work back into it; keep `main` as the stable release line; merge the completed V3.0.1 scope into `main` only after release gates pass. Ordinary task PRs must not target `main`; stacked task PRs are exceptional and require a real dependency. | SUPERSEDED FOR THE SPECIFIC V3.0.1 BRANCH NAMES; HISTORICAL DECISION RETAINED | Explicit user instruction, 21 Dec 2026, preserved in the Library amendment V3_ORG_004_REGISTER_AMENDMENT_2026-12-21.md. The specific `v3.0.1` branch arrangement was later superseded by the V3.0.3 engineering closure and V3.0.4 scientific-work branch recorded in Sections 39–40 and V3-DOC-007 Section 44. The general separation of task development, integration and stable release remains reflected in current Git branch synchronisation and documentation-governance policies. Do not apply the obsolete `v3.0.1` branch name to current work. |
+
+This entry preserves the historical user decision and its scope without reviving an obsolete branch topology. Current branch names and release boundaries are governed by the latest repository state and current governance documents.
+
+## 43. SW-D15 evidence assessment and opt-in compatibility promotion — 29 December 2026
+
+**Status: PROMOTED WITHIN RESTRICTED OPT-IN SCOPE.** Following the owner-approved SW-D15 topology and a fresh audit of the merged PR #77 implementation, both directed event-only pairs are now marked `SUPPORTED` in the explicit opt-in `build_restricted_scheduler_switching()` factory:
+
+- `mason_event → fixed_step`: `mason-fixed-step-event-pump-v1`
+- `fixed_step → mason_event`: `fixed-step-mason-event-pump-v1`
+
+The restriction is unchanged: the fixed-step segment must contain exactly one stage-0, registration-order-0 `mason_event_pump` process. Mixed fixed-step model processes, non-portable callback/event state, fractional/non-integer time, failed scheduler state and malformed pump state are rejected. This is not general compatibility between MASON callbacks and arbitrary fixed-step processes.
+
+The evidence audit confirmed both directions at runtime safe points, exclusive half-open tick boundaries, same-time priority/insertion ordering, same-tick callback enqueue, recurring callbacks, cancellation/rescheduling, repeated switching against uninterrupted traces, checkpoint/restore with the same logical run identity, RNG continuity, run-history continuity and source-preserving target-failure rollback. The fail-stop per-tick dispatch guard retains the event that exceeds its limit.
+
+One lifecycle gap was found and corrected before promotion. MASON reports `quiescent` when its event queue is empty; the fixed-step adapter previously reported `active` solely because the event-pump process remained registered. FixedStepABM now aggregates optional process lifecycle declarations: ordinary processes without an explicit declaration remain active; the event pump reports active while events are pending and quiescent when the queue is empty; the scheduler reports completed only when all registered processes explicitly report completed. Queue emptiness alone never implies model completion.
+
+**Verification at code/test head `9a980728bc9dce55dbf714044db33080e1564595`:**
+- Python CI run `52366849729`: **1,251 tests passed**, source/test compilation passed, line coverage 100.00%, branch coverage 100.00%.
+- Python Code Quality run `52366849721`: Ruff lint and formatting passed.
+- V3 Fixed-Step ABM Prototype CI run `52366849747`: passed.
+- MASON-style event scheduler contract CI run `52068734028` from PR #77: 61 contract tests passed; the MASON scheduler implementation itself was unchanged in this assessment.
+
+The production opt-in factory now contains eight restricted directed profiles; the remaining 12 directed pairs remain `NOT_ASSESSED`. The default `SchedulerRuntime` matrix remains entirely `NOT_ASSESSED`. No scheduler default, ranking, or automatic selection changed. The completed work is submitted in [PR #97](https://github.com/andy-sizer/social_dynamics_simulation/pull/97), open against `main` from `v3.0.4-swd15-mason-fixed-step-assessment`. PR #97 was merged to `main` at `d028bcb1278092907d9aa2e4c855df28fca58291`.
+
+
+## 44. River-reach response engineering increment — 29 December 2026
+
+**Status: IMPLEMENTATION IN PROGRESS; VALIDATION PENDING.** The current V3.0.4 development branch introduces an explicit-input, reach-local water-storage and stage-response mechanism. This records implementation scope, not approval of a calibrated river model or a scientific claim.
+
+The initial contract is deliberately bounded:
+
+- Reach geometry is explicit: length, bottom width, side-slope ratio and bankfull depth.
+- Reach continuation state is stored water volume.
+- Each update receives explicit inflow and outflow volumes and enforces non-negative finite inputs and water continuity.
+- Water depth is derived from the prismatic cross-section geometry; bankfull exceedance is reported separately.
+- Outflow is not inferred. No rating curve, travel-time model, reach-network propagation, D8 runoff coupling or flood extent is claimed.
+
+Implementation: `implementations/python/src/river_channel_response.py` and `implementations/python/tests/test_river_channel_response.py` on branch `v3.0.4-river-response-and-water-accounting`.
+
+This engineering slice does not change the environmental process defaults, scheduler, or UI. It is not yet integrated into `EnvironmentalStepProcess`. A focused isolated execution of the exact module/test contents passed 24 tests and Python compilation passed. Ruff was unavailable in that isolated environment; repository Python CI and Code Quality remain pending. Tests and applicable CI must pass before the increment is considered complete. Any later decision to add flow physics, network coupling or floodplain exchange requires explicit scientific specification and verification; it must not be inferred from this storage/stage function.
+
+
+## 45. Explicit river-network topology and catchment attribution — 29 December 2026
+
+**Status: IMPLEMENTED; CI AND QUALITY VALIDATION PENDING.** The active river-response branch adds an explicit directed river-reach network accounting primitive.
+
+The contract supports one downstream reach per reach and any number of upstream tributaries, including confluences. Each catchment contributes one explicitly supplied runoff volume at one named reach outlet. Catchment IDs must be unique and source-cell memberships disjoint; reach references must resolve and the network must be acyclic. A deterministic topological pass propagates each contribution once, and terminal reach exports must balance total catchment input.
+
+This is intentionally not yet coupled to D8 accumulation. D8 accumulated runoff values at successive cells are not independent inputs and must not be summed. Catchment delineation and unique mapping of routed terrain runoff to reach-entry volumes remain unresolved. The current network propagation is instantaneous and zero-storage; no discharge, travel-time, hydraulic stage, floodplain exchange or flood extent is inferred.
+
+Implementation: `implementations/python/src/river_reach_network.py`; tests: `implementations/python/tests/test_river_reach_network.py`. The 11 focused test cases cover confluence accounting, disconnected components, empty input, catchment overlap/identity, invalid references, cycles and invalid volume/cell values.
+
+Python CI run `52373928984` and Python Code Quality run `52373929076` were queued on code head `299f23ce0b7f19c80010c1630381733b2e3651be`; their outcomes must be confirmed before validation is claimed. No PR has been opened and no merge has occurred. This is engineering evidence only, not scientific validation.
+
+
+### Verification addendum — 29 December 2026
+
+The initial Python CI run on code head `299f23ce0b7f19c80010a4ca151554896c2b0e41` passed **1,286 tests** and source/test compilation; configured line and branch coverage were each reported as 100.00%. Ruff initially reported two formatting differences in the new network source. They were corrected in `e73693da6a9bccf375b8e2f7ee1c2fcef06642b9`. The explicit Ruff allow-list was extended to cover `river_channel_response.py`, `river_reach_network.py` and their test files. Code Quality run `52374173262` passed on `8cfbb72f9ebc2d76e020a4ca151554896c2b0e41`. Formatted-head Python CI run `52374076172` remained in progress at this update; final validation status is not yet closed.
+
+
+## 46. D8 runoff-to-river catchment attribution — 29 December 2026
+
+**Status: IMPLEMENTED; FINAL CI AND QUALITY VALIDATION PENDING.** A new dependency-free delineation function partitions local runoff-depth cells into non-overlapping river-reach catchments.
+
+Each valid runoff cell follows its D8 downstream links until the first declared river-reach cell is encountered. The source cell and its local runoff volume are assigned once to that reach's catchment. Reach-cell sets must be disjoint; downstream links must be valid and in bounds; D8 paths must be acyclic. Cells that do not reach a declared river cell remain explicitly unassigned with their volume reported. The function consumes local runoff depths, not accumulated D8 diagnostics.
+
+Implementation: `implementations/python/src/river_catchment_delineation.py`; tests: `implementations/python/tests/test_river_catchment_delineation.py`. The explicit Ruff allow-list includes this module and test. Python CI run `52374778925` and Code Quality run `52374778995` are pending on code head `e824c2e0240cf06b12026220357d52b1998782a3`. Earlier formatting-only failures have been corrected; final results remain to be confirmed.
+
+This does not infer reach topology, discharge, travel time, channel stage or flood extent. It is not integrated into the environmental process and is not scientifically validated.
+
+
+## 47. Integrated terrain-to-river accounting boundary — 29 December 2026
+
+**Status: ENGINEERING IMPLEMENTATION ADDED; VALIDATION PENDING.** The active V3.0.4 river branch now contains an orchestration function that composes local terrain runoff routing, unique D8 catchment attribution, directed reach-network processing, reach storage/stage response and terminal export accounting.
+
+The accounting contract is sequential: a reach receives local catchment runoff plus the actual outflow of its upstream reaches; each reach's caller-supplied outflow is applied once and passed downstream once; only terminal outflow leaves the network. Initial and final reach storage are included in the whole-network balance. Runoff that does not reach a declared river remains explicitly unassigned.
+
+**Boundary:** every reach outflow is an explicit caller input. The implementation does not infer discharge, travel time, floodplain exchange, flood extent, sediment transport or a calibrated hydraulic process. It is not yet connected to the recurring environmental process or UI, and it does not establish scientific validity. Python CI and Code Quality results remain the gate before PR preparation. No scheduler status/default, environmental process default or scientific parameter is changed.
+
+
+## 48. River interval continuation contract — 29 December 2026
+
+**Status: IMPLEMENTED; VALIDATION PENDING.** The integrated river accounting module now provides an immutable continuation record containing a schema version, integer interval index and complete reach-storage state. A single interval advance consumes this state and returns the next state plus the interval accounting result. Repeating the same interval from the same state and inputs is deterministic; the caller controls sequencing and persistence.
+
+This contract does not introduce a new clock or scheduler. It does not prescribe interval duration or infer discharge/outflow. Environmental-process registration remains a later integration gate, after the explicit-input accounting API and its tests are validated. No scheduler defaults, scheduler compatibility assessments or scientific parameters are changed.
+
+
+## 49. Integrated tributary confluence verification — 29 December 2026
+
+**Status: TEST ADDED; FINAL CI PENDING.** A two-tributary integration test verifies that explicit outflows from both upstream reaches enter their shared downstream reach exactly once, together with that reach's local catchment runoff. It checks downstream inflow, final storage, terminal export and whole-network conservation.
+
+This is verification of the implemented accounting contract only. It does not validate a physical discharge law, travel time, hydraulic response or flood extent.
+
+
+## 50. River accounting engineering verification — 29 December 2026
+
+**Status: ENGINEERING CHECKS PASSED; PR PREPARATION READY.** Code head `b81e888d5fa7b0b14a5849b214d7a2e6536f9f1f` passed Python CI run `52379499879` (1,307 tests; source/test compilation passed; configured repository line and branch coverage 100.00%) and Python Code Quality run `52379499813` (Ruff lint and formatting passed). The coverage figures are the repository workflow's configured scope and are not a per-module coverage assertion.
+
+The verified contract composes terrain D8 runoff routing, unique source-cell catchment attribution, explicit directed reach-network routing, reach storage/stage response, successive-interval continuation and tributary confluence accounting. Each reach outflow remains an explicit caller input and is transferred downstream exactly once. The integrated balance includes initial storage, assigned catchment runoff, final storage and terminal export; unassigned runoff is reported separately.
+
+The latest documentation/governance workflow is the remaining pre-PR check. This is engineering verification, not scientific validation. No discharge law, travel-time model, floodplain exchange or flood extent is inferred. No scheduler status/default is changed.
+
+
+## 51. PR #98 submission status — 29 December 2026
+
+**Status: OPEN; NOT MERGED.** The integrated terrain-to-river accounting increment has been submitted as [PR #98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98), targeting `main` from `v3.0.4-river-response-and-water-accounting`. Head at opening: `30ef1fddbb154d7e2796b49b870fce2917833703`. Pre-PR Python CI, Ruff and H0 documentation verification passed. PR-specific checks and review remain pending.
+
+This is an engineering implementation and accounting contract only. No scientific validation is claimed. No scheduler default or compatibility status is changed. Do not merge without explicit user authorisation.
+
+
+## 52. PR #98 verification status — 29 December 2026
+
+**Status: OPEN; UNMERGED; ALL PR-WIDE CHECKS PASSED.** Latest code-bearing commit `b57c0c8a2e2aad4ff4ddbe2c7eb07740d889648a` passed Python CI `52380214473` (1,307 tests, compilation, configured repository line/branch coverage 100.00%), Python Code Quality `52380214565` (Ruff lint and changed-file formatting), and V3 Collective Action H0 CI `52380214579` (API/property tests, scale benchmark and compilation).
+
+The review PR is [#98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98) targeting `main`; subsequent branch commits after the code-bearing commit are documentation-only and the final PR head also passed all three workflows. No merge has occurred. Engineering checks do not constitute scientific validation. No scheduler default or compatibility status has changed.
+
+## 53. Scientific specification proposal 001 — 27 December 2026
 
 Added `docs/scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md` on `v3.0.4`, status PROPOSED. SCI-01 through SCI-14 are awaiting owner decision. The proposal carries forward accepted V3 direction: general social-evolution rather than fixed historical replay; multi-level/multi-timescale architecture; 2D geography; distinct household/camp/party/group/network concepts; distinct transfer types; API-01 contracts; multidimensional inequality measures; and B9 multifactorial/fractional-factorial analysis with interactions. It makes no scientific mechanism or numerical parameter an approved implementation requirement. Disease and warfare are explicitly optional experimental mechanisms, not presumed causes of inequality. The canonical provider remains blocked pending owner approval of the scientific ontology, initial mechanism set and parameter catalogue. No code implementation has been authorised by the proposal itself.
 
 
-## 43. V3 scientific scoping review 001 — 27 December 2026
+## 54. V3 scientific scoping review 001 — 27 December 2026
 
 Added `docs/scientific/V3_SCIENTIFIC_SCOPING_REVIEW_001.md` on branch `v3.0.4`. The review reconciles the V3 scientific specification proposal with the established research direction: the primary research subject is the emergence, persistence, transformation and breakdown of social organisation; inequality is a major outcome domain, not the sole explanatory target.
 
@@ -1291,7 +1423,7 @@ The review develops candidate distinctions among individuals, kinship networks, 
 This is a **PROPOSED scoping synthesis**, not a new owner decision. It does not approve any scientific mechanism, demographic category, reproductive strategy, group identity rule, parameter or implementation. In particular, reproductive strategy and any associated sex/gender modelling remain research questions only. The canonical scientific provider remains blocked pending explicit owner decisions and a sourced parameter catalogue.
 
 
-## 44. V3 scientific specification proposal 001 revision 0.2 — 27 December 2026
+## 55. V3 scientific specification proposal 001 revision 0.2 — 27 December 2026
 
 Revised `docs/scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md` to version 0.2 following V3-SCI-SCOPE-001. The explanatory purpose now centres social organisation and its emergence, persistence, transformation and breakdown; inequality is retained as a major, multidimensional outcome domain. The proposal adds group identity versus membership continuity, candidate social-organisation outcome measures, and explicit research-only status for reproductive-strategy questions.
 
@@ -1300,21 +1432,21 @@ The proposal also records the earlier candidate hypothesis that initial groups m
 SCI-01 through SCI-14 remain **UNRESOLVED / awaiting owner decision**. The revision does not authorise mechanisms, numerical values, reproductive strategies, sex/gender categories, group identity rules or implementation. Canonical scientific provider assembly remains blocked.
 
 
-## 45. V3 social-organisation outcome and initial group-composition refinement — 27 December 2026
+## 56. V3 social-organisation outcome and initial group-composition refinement — 27 December 2026
 
 Further refined V3-SCI-SPEC-001 version 0.2 and V3-SCI-SCOPE-001 version 0.1. The scientific specification now defines candidate social-organisation/stability measures alongside inequality measures: group formation, fission, merger and dissolution; group size/composition; membership turnover; structural continuity; network persistence; residential mobility; and recovery/adaptation/reorganisation after disturbance. Population stability is explicitly not a proxy for social or group stability.
 
 The scoping sequence now includes a distinct minimal group-and-kinship foundation before broader group/network mechanisms. The initial composition hypothesis remains experimental only, with prevalence of mixed groups and non-relative share within mixed groups treated as separate factors. No new owner decision or implementation approval is implied.
 
 
-## 46. V3 candidate hypotheses and B9 factor structure — 27 December 2026
+## 57. V3 candidate hypotheses and B9 factor structure — 27 December 2026
 
 V3-SCI-SCOPE-001 is revised to version 0.2 with a proposed hypothesis set covering kin composition, non-kin integration, group identity/membership turnover, demography/reproduction, ecology/resource interactions, cooperation/organisation and institutions/power. The review also identifies candidate B9 factor families and primary outcome families. Hypotheses have no assumed directional effects; competing explanations, conditional effects and null results remain admissible.
 
 V3-SCI-SPEC-001 version 0.2 now includes independent candidate factors for prevalence of mixed groups and non-relative share within mixed groups, and identifies social-organisation outcomes for B9 alongside demographic and multidimensional inequality outcomes. All factors and mechanisms remain proposed pending owner decisions. No numeric ranges or parameter values are approved; no scientific implementation is authorised.
 
 
-## 47. V3 foundational environmental and geographical systems — 27 December 2026
+## 58. V3 foundational environmental and geographical systems — 27 December 2026
 
 Added V3-SCI-ENV-001, “V3 Foundational Environmental and Geographical Systems — Scientific Scoping Paper 001”, version 0.1, and indexed it in `docs/README.md`. The paper establishes the physical and biological environment as a foundational context for population, demographic, social, economic and cultural processes, with reciprocal human–environment feedback.
 
@@ -1323,14 +1455,14 @@ The proposed environmental ontology explicitly distinguishes geography/geology a
 V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 are updated to incorporate this foundational environmental domain. All changes are **PROPOSED** scoping/specification material. No environmental mechanism, dataset, spatial or temporal resolution, parameter value, model state, implementation or scientific provider is approved. The environmental foundation is recorded as a core V3.0.4 scientific priority. No source code, configuration schema, scheduler behaviour, compatibility/default/status, or release tag was changed.
 
 
-## 48. V3 geography, geology, terrain and hydrology scientific review — 27 December 2026
+## 59. V3 geography, geology, terrain and hydrology scientific review — 27 December 2026
 
 Added V3-SCI-GEO-001, “V3 Geography, Geology, Terrain and Hydrology — Scientific Review 001”, version 0.1, and indexed it in `docs/README.md`. The review develops the physical landscape and water-system foundations, distinguishing relatively persistent spatial structure from slowly changing and episodic processes. It covers landforms and terrain, geological substrate and soils, surface water, groundwater, hydrology, landscape connectivity and movement, palaeogeographic reconstruction, candidate hypotheses and diagnostics, representation alternatives, and evidence uncertainty.
 
 V3-SCI-ENV-001 is updated to link the detailed review (version 0.2); V3-SCI-SCOPE-001 is updated to version 0.4; and V3-SCI-SPEC-001 is updated to version 0.4. All changes remain proposed scientific scoping/review material. No region, historical period, spatial topology, resolution, data source, terrain-cost function, hydrological solver, parameter or implementation is approved. No source code or runtime behaviour changed.
 
 
-## 49. V3 environmental hazards and extreme events scientific review — 27 December 2026
+## 60. V3 environmental hazards and extreme events scientific review — 27 December 2026
 
 Added V3-SCI-HAZ-001, “V3 Environmental Hazards and Extreme Events — Scientific Review 001”, version 0.1, and indexed it in `docs/README.md`. The review establishes infrequent but consequential environmental hazards as a required scientific capability. It covers geological/geophysical, hydrological/oceanographic, meteorological/climatological and ecological/environmental hazards, including tsunamis, tropical cyclones/typhoons, floods, volcanic eruptions, earthquakes, landslides, droughts and wildfires.
 
@@ -1339,19 +1471,19 @@ The review separates hazard source and occurrence, physical propagation and foot
 All changes remain proposed scientific scope/review material. No event rate, magnitude distribution, hazard solver, vulnerability or impact function, recovery mechanism, dataset, parameter or implementation is approved. No source code or runtime behaviour changed.
 
 
-## 53. Owner endorsement of scientific specification framework and paired gifting — 27 December 2026
+## 61. Owner endorsement of scientific specification framework and paired gifting — 27 December 2026
 
 The owner endorsed the overall analytical breakdown and structure of V3-SCI-SPEC-001 as a reasonable reflection of prior discussions, subject to amendment for paired gifting. This endorsement accepts the specification as a working scientific framework; it does not constitute blanket approval of all candidate mechanisms, parameter values, first-release scope or implementation. The specific decisions SCI-01–SCI-14 remain individually open unless separately confirmed.
 
 The owner identified paired gifting as a distinct transfer phenomenon omitted from the exchange section. V3-SCI-SPEC-001 is updated to version 0.6. Paired gifting is distinguished from unilateral gifting, generalized reciprocity, balanced reciprocity and negotiated trade. A possible pathway from paired gifting toward more formalised trading is recorded as a research hypothesis, not a universal sequence or assumed causal progression. Whether paired gifting enters the first implementation remains a specific SCI-07 / SCI-14 decision. No code or runtime behaviour is authorised by this endorsement.
 
 
-## 54. SCI-06 approved — 27 December 2026
+## 62. SCI-06 approved — 27 December 2026
 
 The owner approved SCI-06: maintain a clear distinction between model state, events, observations and derived measures, and require all five V3 model-history producer ledgers to bind to the active run-history recorder before model activity begins. This ratifies the existing producer-binding and run-history architecture as a requirement for the scientific model. It does not approve further scientific mechanisms, numerical parameters or first-release scope. SCI-01, SCI-02 and SCI-04 were also confirmed approved in the same decision discussion; SCI-03 and SCI-05 remain deferred.
 
 
-## 55. SCI-05 social-group principles and literature review — 27 December 2026
+## 63. SCI-05 social-group principles and literature review — 27 December 2026
 
 The owner clarified that formally defined social-group types must support both initial scenario instantiation and recognition of groups emerging during a run. Individuals may hold multiple simultaneous group memberships. The complete taxonomy is deferred pending scientific research; SCI-05 remains under discussion and is not blanket-approved.
 
@@ -1360,7 +1492,7 @@ Added V3-SCI-GROUP-TAX-001, a first-pass literature review. Its preliminary conc
 The review recommends common type definitions for initialisation and emergence, dynamic membership, explicit lifecycle/provenance for formation, persistence, fission, merger and dissolution, and a distinction between recognised groups and mere categories or candidate clusters. It is a research proposal only: no complete taxonomy, first-release inclusion, formation algorithm, numerical threshold or implementation is approved. SCI-03 remains under discussion with disease/warfare occurrence separated from social response; SCI-06 and SCI-07 are recorded as agreed.
 
 
-## 56. Owner decision status SCI-01–SCI-07 — 27 December 2026
+## 64. Owner decision status SCI-01–SCI-07 — 27 December 2026
 
 Record the owner's explicit positions:
 - SCI-01 — APPROVED.
@@ -1374,7 +1506,7 @@ Record the owner's explicit positions:
 SCI-05 agreement is limited to the stated principles; it does not approve the final taxonomy, type-specific emergence algorithms, thresholds or first-release group types. SCI-06/07 agreement does not authorise unrelated mechanisms or numerical parameters.
 
 
-## 57. SCI-05 literature review expanded — second research tranche
+## 65. SCI-05 literature review expanded — second research tranche
 
 V3-SCI-GROUP-TAX-001 advanced to version 0.2. The second research tranche adds comparative kinship/descent, household archaeology, residential versus activity-group evidence, social identity and group-formation research.
 
@@ -1383,16 +1515,10 @@ Key findings: kin relations and descent-group membership require separate repres
 SCI-05 remains under research and discussion. No final taxonomy, first-release type set, emergence criteria, threshold or implementation has been approved.
 
 
-## 57. SCI-05 literature review expanded — second research tranche
-
-V3-SCI-GROUP-TAX-001 advanced to version 0.2. The second research tranche adds comparative kinship/descent, household archaeology, residential versus activity-group evidence, social identity and group-formation research.
-
-Key findings: kin relations and descent-group membership require separate representations; family, household, house and residence are not interchangeable; residential and foraging/activity groups may have distinct and fluid membership; social identity, relational ties and corporate organisation are separate dimensions; and proposed group-formation mechanisms should be treated as competing hypotheses rather than universal rules. The review recommends a comparative terminology matrix before the taxonomy is finalised.
-
-SCI-05 remains under research and discussion. No final taxonomy, first-release type set, emergence criteria, threshold or implementation has been approved.
 
 
-## 58. SCI-05 comparative terminology matrix completed
+
+## 66. SCI-05 comparative terminology matrix completed
 
 Added V3-SCI-GROUP-MATRIX-001, version 0.1, and advanced V3-SCI-GROUP-TAX-001 to version 0.3. The matrix compares relations, networks, categories/affiliations, spatial/activity aggregations and corporate/institutional groups, including candidate terms for kinship, descent, family, household, residence, activity, cooperation, institutions and wider identity.
 
@@ -1401,7 +1527,7 @@ The principal research recommendation is a layered ontology with type-specific d
 This is research synthesis only. SCI-05 remains open; no final taxonomy, API schema, first-release type set, emergence algorithm, numeric threshold or implementation is approved.
 
 
-## 59. SCI-05 terminology research: tribe, nation and confederacy
+## 67. SCI-05 terminology research: tribe, nation and confederacy
 
 The owner identified “tribe” and “nation” as missing from the SCI-05 group terminology analysis, including the Sioux Nation example. The research matrix V3-SCI-GROUP-MATRIX-001 advances to version 0.2 and the supporting review V3-SCI-GROUP-TAX-001 to version 0.4.
 
@@ -1410,7 +1536,7 @@ Research distinguishes tribe, Tribal Nation, nation, people and confederacy/alli
 The Sioux Nation / Oceti Sakowin example requires separating shared peoplehood, constituent communities/governments, alliance arrangements and external legal/historical labels. This is a research conclusion, not owner approval of final taxonomy or implementation. SCI-05 remains open.
 
 
-## 60. SCI-05 regional terminology research: Europe, Africa and Australia
+## 68. SCI-05 regional terminology research: Europe, Africa and Australia
 
 The owner asked whether terminology sensitivities around “tribe” and “nation” also apply to earlier European peoples and to African and Australian peoples. The research matrix V3-SCI-GROUP-MATRIX-001 advances to version 0.3; V3-SCI-GROUP-TAX-001 advances to version 0.5.
 

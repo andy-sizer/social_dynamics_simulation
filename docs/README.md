@@ -21,6 +21,8 @@ The Git repository is the authoritative, version-controlled home for current pro
 - [V3 master document register](project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md)
 - [V3 decision and requirements ledger](project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md)
 - [Public publication readiness audit](project-governance/PUBLICATION_READINESS_AUDIT_2026-12-25.md)
+- [Library file disposition register — original inventory](project-governance/LIBRARY_FILE_DISPOSITION_REGISTER.md)
+- [Library migration completion addendum — 28 December 2026](project-governance/LIBRARY_MIGRATION_COMPLETION_ADDENDUM_2026-12-28.md)
 
 Historical migration inventories, asset audits, and archived snapshots are retained for provenance. They describe earlier project-administration work and should not be treated as current operational instructions.
 
@@ -41,6 +43,8 @@ Historical migration inventories, asset audits, and archived snapshots are retai
 - [Initial group composition parameters](research-direction/INITIAL_GROUP_COMPOSITION_PARAMETERS.md)
 - [Geography, terrain and water](research-direction/GEOGRAPHY_TERRAIN_AND_WATER_DESIGN_NOTE.md)
 - [V3 design sequence context](research-direction/V3_DESIGN_SEQUENCE_CONTEXT.md)
+- [Group model design proposal — 21 December 2026](research-direction/GROUP_MODEL_DESIGN_PROPOSAL_2026-12-21.md)
+- [Primate comparative sociality addendum — 21 December 2026](research-direction/PRIMATE_COMPARATIVE_SOCIALITY_ADDENDUM_2026-12-21.md)
 
 ## Historical project records
 
@@ -48,6 +52,36 @@ Historical migration inventories, asset audits, and archived snapshots are retai
 - [Historical version archives](archive/)
 - [Historical source archives](../historical-source/README.md)
 
+- [Phase 1 synthetic affiliation counterexample verification snapshot](testing/V3_PHASE_1_SYNTHETIC_COUNTEREXAMPLES_FINAL_2026-12-21.md)
+
+## Scheduler evidence and interpretation
+
+- [Scheduler benchmark results interpretation — 25 December 2026](architecture/SDS_SCHEDULER_RESULTS_INTERPRETATION_2026-12-25.md)
+- [Scheduler stress-test final implementation status — 25 December 2026](architecture/SDS_STRESS_TEST_IMPLEMENTATION_STATUS_2026-12-25_UPDATE_02.md)
+
 ## Technical documentation
 
 Scientific specifications, architecture, API contracts, testing, experiments, and technical release notes are organised in their respective subdirectories.
+
+
+## Geography and environment
+
+- [Geography and environment architecture](geography/V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md)
+- [Canonical world schema and Stage A design](geography/V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md)
+- [Python geospatial technology evaluation](geography/V3_GEOGRAPHY_PYTHON_TECHNOLOGY_EVALUATION_001.md)
+- [Repository compatibility review](geography/V3_GEO_REPOSITORY_COMPATIBILITY_REVIEW_001.md)
+- [Geospatial compatibility spike report](geography/V3_GEOGRAPHY_COMPATIBILITY_SPIKE_REPORT_001.md)
+- [Final compatibility spike results](geography/V3_GEOGRAPHY_COMPATIBILITY_SPIKE_RESULTS_ADDENDUM_001.md)
+
+
+
+## Research discussion records
+
+The following records preserve exploratory group and kinship discussions. They are conceptual notes, not approved model specifications.
+
+- [Group identity, boundaries and belonging](research-direction/discussions/SDS_GROUP_IDENTITY_BOUNDARIES_DISCUSSION_2026-12-23.md)
+- [Group formation, splitting, merging and dissolution](research-direction/discussions/SDS_GROUP_TRANSITIONS_DISCUSSION_2026-12-23.md)
+- [Intergroup knowledge and cultural transmission](research-direction/discussions/SDS_INTERGROUP_CULTURAL_TRANSMISSION_DISCUSSION_2026-12-23.md)
+- [Kinship and intergenerational transmission](research-direction/discussions/SDS_KINSHIP_INTERGENERATIONAL_TRANSMISSION_DISCUSSION_2026-12-23.md)
+- [Research discussion records index](research-direction/discussions/README.md)
+- [Social group discussion summary](research-direction/discussions/SOCIAL_GROUP_DISCUSSION_SUMMARY_2026-12-21.md)

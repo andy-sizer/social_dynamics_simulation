@@ -61,6 +61,11 @@ class MasonEventPumpProcess:
         """Expose the portable queue API to the run's event-provider assembly."""
         return self._scheduler
 
+    @property
+    def completion_status(self) -> str:
+        """Expose the queue's active/quiescent lifecycle state."""
+        return "active" if self._scheduler.pending_count else "quiescent"
+
     def step(self, context: SchedulerNeutralProcessContext) -> None:
         if not isinstance(context, SchedulerNeutralProcessContext):
             raise TypeError("event pump requires SchedulerNeutralProcessContext")

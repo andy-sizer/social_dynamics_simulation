@@ -305,3 +305,29 @@ def test_import_rejects_non_string_process_state_object_keys():
     assert restored_process.calls == 0
     assert restored.tick == 0
     assert restored._started is False
+
+
+def test_completion_status_aggregates_process_lifecycle_conservatively():
+    class QuiescentProcess(RecordingProcess):
+        @property
+        def completion_status(self):
+            return "quiescent"
+
+    class CompletedProcess(RecordingProcess):
+        @property
+        def completion_status(self):
+            return "completed"
+
+    mixed = FixedStepABM()
+    mixed.register(QuiescentProcess("quiescent", 0, []))
+    mixed.register(CompletedProcess("completed", 1, []))
+    assert mixed.completion_status == "quiescent"
+
+    completed = FixedStepABM()
+    completed.register(CompletedProcess("completed-a", 0, []))
+    completed.register(CompletedProcess("completed-b", 1, []))
+    assert completed.completion_status == "completed"
+
+    legacy = FixedStepABM()
+    legacy.register(RecordingProcess("legacy", 0, []))
+    assert legacy.completion_status == "active"
