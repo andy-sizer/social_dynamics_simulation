@@ -161,9 +161,7 @@ def test_continuation_state_advances_storage_across_intervals():
     )
 
     elevation, runoff = layers()
-    initial = RiverNetworkContinuationState.initial(
-        (RiverReachState("main", 0.0),)
-    )
+    initial = RiverNetworkContinuationState.initial((RiverReachState("main", 0.0),))
     first = advance_river_network_interval(
         initial,
         elevation,
@@ -208,9 +206,7 @@ def test_continuation_replay_is_deterministic():
     )
 
     elevation, runoff = layers()
-    initial = RiverNetworkContinuationState.initial(
-        (RiverReachState("main", 2.0),)
-    )
+    initial = RiverNetworkContinuationState.initial((RiverReachState("main", 2.0),))
     kwargs = dict(
         cell_size_m=10.0,
         reach_cells=(("main", ((0, 2),)),),
