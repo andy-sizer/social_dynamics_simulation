@@ -313,3 +313,18 @@ Content/path comparison has confirmed that the following Library records already
 The Git counterpart checks were performed against the migration branch. These are disposition decisions based on the actual corresponding Git files, not basename matches alone. Historical Library source records remain untouched.
 
 **Updated status:** eight additional Library records resolved without duplicate copying; five current/consolidated Git counterparts confirmed, plus three Library-only draft/status snapshots classified as superseded or transitional. No claim is made that all scheduler-related records are reconciled; the remaining benchmark status notes and PR chronology still require review.
+
+
+## Reconciliation progress — relationship episode and V1 archive checks (28 December 2026)
+
+Three additional Library documents have confirmed Git counterparts with near-identical content and the same substantive contract/design/test status; they were not copied again:
+
+- `V3_RELATIONSHIP_EPISODE_API_CONTRACT_001.md` → `docs/api-contracts/V3_RELATIONSHIP_EPISODE_API_CONTRACT_001.md`
+- `V3_RELATIONSHIP_EPISODE_DESIGN_001.md` → `docs/research-direction/V3_RELATIONSHIP_EPISODE_DESIGN_001.md`
+- `V3_RELATIONSHIP_EPISODE_TEST_MATRIX_001.md` → `docs/testing/V3_RELATIONSHIP_EPISODE_TEST_MATRIX_001.md`
+
+The older V1/V2 mixed archive's `VALIDATION_REPORT.txt` required a corrective action: its Git archival snapshot previously contained only a failed-read placeholder, while the original 840-byte Library text was recoverable. The original validation content has now been restored below the existing archival provenance header at `docs/archive/library-snapshots/V1/legacy_project_archive/historical_mixed_V1_V2_material/VALIDATION_REPORT.txt`. Commit: `1cd21acce0820a65c4ef0284aba1384bffc3b876`. It is explicitly labelled historical evidence, not current V2 release validation. GitHub read-back verification is the next check.
+
+The V1 archive also contains large CSV datasets (including multi-megabyte annual/seasonal results), Python source snapshots, images and ZIP bundles. These are not to be imported blindly into ordinary Git. They require file-by-file provenance, duplication, version and storage-policy decisions. The current archive paths are preserved pending that review.
+
+No Library source files were modified or deleted.
