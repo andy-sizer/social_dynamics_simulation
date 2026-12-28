@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.96 (records restartable successive-interval river accounting; validation pending)  
+**Version:** 0.97 (records confluence verification in integrated river accounting; final CI pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -582,6 +582,10 @@ Files: `implementations/python/src/river_network_integration.py`; `implementatio
 **Status: IMPLEMENTED ON ACTIVE DEVELOPMENT BRANCH; VALIDATION PENDING.** `river_network_integration.py` now defines `RiverNetworkContinuationState` and `advance_river_network_interval`. The immutable continuation record carries an interval index and one reach-storage state per reach. Advancing an interval consumes the previous state and returns the next state together with the integrated terrain/catchment/network/channel accounting result. This supports explicit successive intervals, restart and deterministic replay without creating a second clock or scheduler.
 
 Tests cover two intervals, storage carry-over, zero-runoff continuation, conservation and deterministic replay. This remains an explicit-input accounting API, not an environmental scheduler process; time-step duration and discharge/outflow physics remain caller responsibilities. Final CI/quality evidence is pending.
+
+## 49. Integrated tributary confluence verification
+
+Added a focused integration test in `test_river_network_integration.py` for two tributary reaches converging on one downstream reach. It verifies that each upstream explicit outflow is transferred once, that downstream inflow includes local catchment runoff plus both tributaries, and that final storage plus terminal export closes the whole-network balance. This is engineering test coverage only, not scientific validation. Final latest-head Python CI is pending; Ruff has passed on the preceding code head.
 
 ### Change history
 
@@ -1809,4 +1813,4 @@ Python CI run `52374778925` and Code Quality run `52374778995` are running again
 
 | Version | Date | Change |
 |---|---|---|
-| 0.96 | 29 Dec 2026 | Records integrated D8-to-river accounting plus restartable successive-interval continuation; validation pending. |
+| 0.97 | 29 Dec 2026 | Records integrated accounting, restartable continuation and tributary-confluence verification; final CI pending. |
