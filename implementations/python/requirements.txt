@@ -5,3 +5,8 @@ scipy
 pytest
 pytest-cov
 hypothesis
+geopandas
+pyogrio
+pyproj
+rasterio
+shapely
