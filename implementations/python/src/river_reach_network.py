@@ -93,10 +93,10 @@ class RiverNetworkRoutingResult:
             ("balance_error_m3", self.balance_error_m3),
         ):
             if (
-            isinstance(value, bool)
-            or not isinstance(value, (int, float))
-            or not math.isfinite(value)
-        ):
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+            ):
                 raise ValueError(f"{name} must be finite")
         if min(self.total_catchment_input_m3, self.total_terminal_export_m3) < 0:
             raise ValueError("network volumes must be non-negative")
@@ -157,11 +157,7 @@ def route_river_network(
 
     # Kahn ordering is deterministic and also rejects cycles.
     ready = deque(
-        sorted(
-            reach_id
-            for reach_id, count in upstream_count.items()
-            if count == 0
-        )
+        sorted(reach_id for reach_id, count in upstream_count.items() if count == 0)
     )
     order: list[str] = []
     while ready:
