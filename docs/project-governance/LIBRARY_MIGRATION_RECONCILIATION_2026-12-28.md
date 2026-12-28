@@ -259,3 +259,22 @@ Files outside the two named project roots are excluded from this project migrati
 ## Current status
 
 **Inventory refresh complete; item-level reconciliation in progress.** No claim is made that all 214 project-root files are migrated or that exact-basename candidates are content-verified. No Library files have been deleted or modified.
+
+
+## Reconciliation progress — 28 December 2026 (continued)
+
+The following content-level checks and dispositions have now been completed:
+
+| Library item | Verified Git disposition | Notes |
+|---|---|---|
+| `V3_GEO_AUDIT_WORKFLOW_CORRECTION_AMENDMENT_2026-12-28(1).md` (4,448 bytes) | Migrated to `docs/project-governance/register-amendments/V3_GEO_AUDIT_WORKFLOW_CORRECTION_AMENDMENT_2026-12-28.md` | The latest copy records the completed corrective CI run, PR #85 merge into PR #84, and the continuing NOT CLEARED licence-audit status. GitHub read-back is required/recorded separately. |
+| `V3_GEO_AUDIT_WORKFLOW_CORRECTION_AMENDMENT_2026-12-28.md` (3,959 bytes) | Superseded historical intermediate; do not migrate as current | Its earlier status says CI was still in progress and PR #85 had not yet been merged. Retain as provenance; no deletion. |
+| Library `V3-DEC-REG-001_Decision_and_Requirements_Register.md` (version 1.2, issue date 28 Dec) | Superseded by the substantially later Git-controlled register | The Git branch contains the canonical register at version 4.9, 168,415 characters, with a later 27 Dec issue date and extensive intervening decision history. Do not replace it with the older Library snapshot. The Library snapshot's claim that the Project Library remains authoritative is stale and contradicted by the later Git source-of-truth policy. |
+| Library `V3-DOC-007_Master_Decision_Requirements_Document_Register.md` (version 23; 52,309 bytes) | Superseded by the substantially later Git-controlled master register | The Git branch version is materially longer and contains later sections/status; it is already the controlled source. Do not replace it with the Library snapshot. |
+| Existing `LIBRARY_FILE_DISPOSITION_REGISTER.md` | Retain as historical audit evidence; reconcile rather than overwrite | It covers the earlier 115-file scope (21 Dec). This refreshed inventory covers 214 project-root files and must become the current reconciliation record after remaining dispositions are completed. |
+
+The correction amendment was committed on this migration branch in commit `0abd439e7dd9845ca0a836a1c2e745f37665e0fc`. This is a migration-branch commit only; it has not been merged to `main`.
+
+The two Library correction-amendment records are not equivalent versions: the suffixed `(1)` file is the later, corrected record. Both originals remain untouched in the Library.
+
+**Updated status:** one additional authoritative document migrated; one intermediate amendment classified as superseded; two Library register snapshots confirmed stale against later Git-controlled versions. The broader 214-item reconciliation remains in progress.
