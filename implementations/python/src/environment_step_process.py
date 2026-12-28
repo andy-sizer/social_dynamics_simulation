@@ -129,12 +129,17 @@ class EnvironmentalStepProcess:
             raise ValueError("last_tick must be a non-negative integer or None")
         if type(steps) is not int or steps < 0:
             raise ValueError("steps_completed must be a non-negative integer")
+        if (steps == 0 and last_tick is not None) or (
+            steps > 0 and last_tick != steps - 1
+        ):
+            raise ValueError("last_tick and steps_completed are inconsistent")
         if (
             isinstance(runoff, bool)
             or not isinstance(runoff, (int, float))
+            or not math.isfinite(runoff)
             or runoff < 0
         ):
-            raise ValueError("total_runoff_mm must be non-negative")
+            raise ValueError("total_runoff_mm must be finite and non-negative")
         raw_storm = state["storm"]
         if not isinstance(raw_storm, Mapping):
             raise ValueError("storm state must be a mapping")
