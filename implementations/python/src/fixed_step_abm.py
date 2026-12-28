@@ -80,9 +80,9 @@ class FixedStepABM:
     def completion_status(self) -> str:
         """Aggregate optional process lifecycle status without implying completion.
 
-        Processes that do not expose a completion_status property are treated
-        as active. This keeps the legacy fixed-step contract conservative while
-        allowing bounded event-pump processes to report quiescence accurately.
+        Processes without an explicit completion_status remain active. This
+        preserves the conservative legacy contract while allowing bounded
+        event-pump processes to report quiescence accurately.
         """
         if not self._processes:
             return "quiescent"
