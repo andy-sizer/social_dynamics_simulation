@@ -12,11 +12,9 @@ from dataclasses import asdict, dataclass
 from environment_state import EnvironmentalState
 from geography_world import GeographicFeature, RasterLayer, World
 
-
 def _require_identifier(value: object, label: str) -> None:
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{label} must be a non-empty string")
-
 
 def _require_tick(value: object) -> None:
     if type(value) is not int or value < 0:
@@ -211,14 +209,12 @@ class EnvironmentSnapshot:
                 raise ValueError("snapshot raster metadata does not match world layer")
             layer_ids.add(raster.layer_id)
 
-
 def _feature_descriptor(feature: GeographicFeature) -> FeatureDescriptor:
     return FeatureDescriptor(
         feature_id=feature.feature_id,
         feature_type=feature.feature_type,
         cells=feature.cells,
     )
-
 
 def _layer_descriptor(layer: RasterLayer) -> LayerDescriptor:
     rows, columns = layer.shape
@@ -229,7 +225,6 @@ def _layer_descriptor(layer: RasterLayer) -> LayerDescriptor:
         rows=rows,
         columns=columns,
     )
-
 
 def _raster_observation(
     run_id: str, world_id: str, tick: int, layer: RasterLayer
@@ -247,7 +242,6 @@ def _raster_observation(
         columns=columns,
         values=layer.values,
     )
-
 
 def build_environment_snapshot(
     run_id: str,
@@ -362,7 +356,6 @@ class SelectedCellInspection:
         ):
             raise ValueError("feature IDs must be non-empty strings")
 
-
 def build_selected_cell_inspection(
     snapshot: EnvironmentSnapshot, row: int, column: int
 ) -> SelectedCellInspection:
@@ -400,14 +393,11 @@ def build_selected_cell_inspection(
         feature_ids=feature_ids,
     )
 
-
-
 def environment_snapshot_payload(snapshot: EnvironmentSnapshot) -> dict[str, object]:
     """Return a JSON-compatible payload for one immutable environment snapshot."""
     if not isinstance(snapshot, EnvironmentSnapshot):
         raise TypeError("snapshot must be an EnvironmentSnapshot")
     return asdict(snapshot)
-
 
 def selected_cell_inspection_payload(
     inspection: SelectedCellInspection,
