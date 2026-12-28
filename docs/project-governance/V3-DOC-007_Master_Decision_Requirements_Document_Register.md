@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.86
+**Version:** 0.87
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1362,3 +1362,10 @@ The research recommends a layered ontology with type-specific definitions, but t
 Expanded V3-SCI-GROUP-MATRIX-001 to version 0.2 and V3-SCI-GROUP-TAX-001 to version 0.4 to address “tribe”, “Tribal Nation”, “nation”, “people” and “confederacy/alliance”. The research finds no universal taboo or universal preferred term. “Tribe” remains a formal legal/administrative term in some jurisdictions and part of some communities' chosen names, while also carrying colonial and sometimes pejorative associations; “nation” may foreground sovereignty but is not a universal replacement. The specific community's self-designation and context take precedence.
 
 The Sioux Nation / Oceti Sakowin example is used to distinguish peoplehood/identity, constituent communities and governments, alliance/confederacy arrangements, and external historical/legal labels. The matrix now records a proposed terminology policy and additional authoritative references. SCI-05 remains open; no final taxonomy, first-release type or implementation is approved. No source code or runtime behaviour changed.
+
+
+## 60. SCI-05 regional terminology research: Europe, Africa and Australia
+
+Expanded V3-SCI-GROUP-MATRIX-001 to version 0.3 and V3-SCI-GROUP-TAX-001 to version 0.5. The research compares ancient/early medieval European ethnonyms and political formations; African precolonial identities and institutions alongside colonial classification and codification; and Aboriginal and Torres Strait Islander terminology, self-identification and overlapping connections to Nation, clan, family, community, island, language and Country.
+
+The cross-regional conclusion is that “tribe” is not universally forbidden, but its precision and associations vary; “nation” is not a universal neutral substitute. The project should prefer documented self-designations and distinguish identity, kinship, language, residence, territory, governance, alliances and external labels. SCI-05 remains open; no final taxonomy or implementation is approved. No source code changed.
