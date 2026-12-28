@@ -202,7 +202,9 @@ def test_selected_cell_inspection_reports_coordinates_layers_and_features():
 
     assert inspection.schema_version == "sds-selected-cell-v1"
     assert (inspection.run_id, inspection.world_id, inspection.tick) == (
-        "run-cell", world.world_id, 9
+        "run-cell",
+        world.world_id,
+        9,
     )
     assert (inspection.row, inspection.column) == (1, 3)
     assert (inspection.centre_x_m, inspection.centre_y_m) == (350.0, 150.0)
