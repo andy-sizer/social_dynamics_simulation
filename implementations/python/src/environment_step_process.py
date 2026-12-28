@@ -81,10 +81,7 @@ class EnvironmentalStepProcess:
         self.environmental_state = result.state
         self.last_result = result
         self.total_runoff_mm += sum(
-            value
-            for row in result.runoff_mm
-            for value in row
-            if value is not None
+            value for row in result.runoff_mm for value in row if value is not None
         )
         self.storm = advance_storm(self.storm)
         self.last_tick = context.tick
