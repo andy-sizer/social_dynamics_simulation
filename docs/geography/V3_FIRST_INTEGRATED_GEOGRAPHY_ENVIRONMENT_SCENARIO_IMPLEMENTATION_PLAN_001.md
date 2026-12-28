@@ -1,7 +1,7 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 0.7  
+**Version:** 0.8  
 **Date:** 29 December 2026  
 **Status:** Active implementation plan; initial vertical-slice scope  
 **Active development branch:** `v3.0.4-river-response-and-water-accounting`  
@@ -474,3 +474,16 @@ Added a first integrated one-interval sequence in `implementations/python/src/ri
 The caller must supply an outflow volume for every reach and every interval. This increment does not infer discharge, travel time, a rating curve, floodplain exchange, inundation extent, sediment transport or a hydraulic solution. Unassigned runoff remains separately reported; this pipeline does not silently route it into a river.
 
 The sequence is not yet registered as an `EnvironmentalStepProcess`, does not persist its result as environmental continuation state, and is not yet exposed in the UI. Those are separate integration gates. Tests and repository CI/Code Quality must pass before this increment is treated as engineering-validated. No scientific validation is claimed; no PR has been opened or merged.
+
+
+## 23. Successive-interval continuation
+
+Added explicit restartable continuation records and an interval-advance wrapper to `river_network_integration.py`:
+
+- `RiverNetworkContinuationState` contains a schema version, non-negative interval index and one immutable `RiverReachState` per reach.
+- `RiverNetworkContinuationState.initial(...)` creates interval zero.
+- `advance_river_network_interval(...)` consumes the prior continuation state, runs one complete interval using caller-supplied local runoff and per-reach outflow volumes, and returns both interval diagnostics and the next continuation state.
+- The returned state is the only carry-over for channel storage; replaying the same state and inputs is deterministic.
+- The interval wrapper introduces no independent clock, hidden scheduler, inferred time step or automatic discharge law.
+
+Focused tests exercise two successive intervals, storage carry-over, dry second interval, exact water balance, deterministic replay and invalid continuation-state identity/index. This is still an explicit-input accounting layer, not an `EnvironmentalStepProcess` adapter. It does not yet define how a calibrated outflow law or time-step duration should be supplied. Validation of the latest code head remains the gate before PR preparation.
