@@ -22,7 +22,7 @@ def test_native_geospatial_stack_reports_runtime_versions() -> None:
     assert shapely.geos_version_string
     assert pyproj.proj_version_str
     assert pyogrio.__version__
-    assert pyogrio.get_gdal_version()
+    assert pyogrio.__gdal_version__
 
 
 def test_rasterio_geotiff_memory_round_trip() -> None:
@@ -35,7 +35,7 @@ def test_rasterio_geotiff_memory_round_trip() -> None:
             width=values.shape[1],
             count=1,
             dtype=values.dtype,
-            crs="EPSG:32648",
+            crs="EPSG:32649",
             transform=transform,
         ) as dataset:
             dataset.write(values, 1)
@@ -46,12 +46,12 @@ def test_rasterio_geotiff_memory_round_trip() -> None:
 
 
 def test_crs_transform_uses_explicit_xy_axis_order() -> None:
-    transformer = pyproj.Transformer.from_crs("EPSG:4326", "EPSG:32648", always_xy=True)
+    transformer = pyproj.Transformer.from_crs("EPSG:4326", "EPSG:32649", always_xy=True)
     x, y = transformer.transform(108.2022, 16.0544)
-    assert 400_000 < x < 600_000
+    assert 100_000 < x < 400_000
     assert 1_700_000 < y < 1_900_000
 
-    reverse = pyproj.Transformer.from_crs("EPSG:32648", "EPSG:4326", always_xy=True)
+    reverse = pyproj.Transformer.from_crs("EPSG:32649", "EPSG:4326", always_xy=True)
     lon, lat = reverse.transform(x, y)
     assert abs(lon - 108.2022) < 1e-7
     assert abs(lat - 16.0544) < 1e-7
@@ -84,7 +84,7 @@ def test_pyogrio_geopackage_vector_round_trip(tmp_path) -> None:
             ),
             Point(500_250, 1_600_050),
         ],
-        crs="EPSG:32648",
+        crs="EPSG:32649",
     )
     path = tmp_path / "features.gpkg"
     pyogrio.write_dataframe(source, path, layer="features", driver="GPKG")
