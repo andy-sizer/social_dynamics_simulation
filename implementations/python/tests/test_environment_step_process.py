@@ -69,7 +69,7 @@ def test_one_step_applies_rainfall_water_accounting_and_storm_motion():
         for row in process.last_result.rainfall_input_mm
         for value in row
     )
-    assert process.total_runoff_mm >= 0
+    assert process.runoff_cell_depth_sum_mm >= 0
 
 
 def test_process_requires_consecutive_ticks():
@@ -129,6 +129,6 @@ def test_checkpoint_rejects_inconsistent_tick_and_step_count():
 def test_checkpoint_rejects_nonfinite_runoff_diagnostic():
     process = make_process()
     checkpoint = dict(process.export_state())
-    checkpoint["total_runoff_mm"] = float("nan")
+    checkpoint["runoff_cell_depth_sum_mm"] = float("nan")
     with pytest.raises(ValueError, match="finite and non-negative"):
         process.import_state(checkpoint)
