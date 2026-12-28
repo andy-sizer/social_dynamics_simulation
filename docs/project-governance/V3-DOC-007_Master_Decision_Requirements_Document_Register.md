@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.97 (records confluence verification in integrated river accounting; final CI pending)  
+**Version:** 0.98 (integrated river accounting engineering checks passed; documentation workflow pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -586,6 +586,14 @@ Tests cover two intervals, storage carry-over, zero-runoff continuation, conserv
 ## 49. Integrated tributary confluence verification
 
 Added a focused integration test in `test_river_network_integration.py` for two tributary reaches converging on one downstream reach. It verifies that each upstream explicit outflow is transferred once, that downstream inflow includes local catchment runoff plus both tributaries, and that final storage plus terminal export closes the whole-network balance. This is engineering test coverage only, not scientific validation. Final latest-head Python CI is pending; Ruff has passed on the preceding code head.
+
+## 50. Integrated river accounting — engineering verification
+
+**Status: IMPLEMENTED; PYTHON CI AND CODE QUALITY PASSED; PR PREPARATION READY.** Latest code head `b81e888d5fa7b0b14a5849b214d7a2e6536f9f1f` passed Python CI run `52379499879` (1,307 tests; source/test compilation passed; configured repository line and branch coverage 100.00%) and Python Code Quality run `52379499813` (Ruff lint and formatting passed). Coverage figures refer to the repository workflow's configured scope, not a per-new-module coverage assertion.
+
+The implementation now covers explicit-input reach storage/stage response, directed network routing, local D8 runoff catchment attribution, the integrated terrain-to-river accounting sequence, restartable interval continuation and tributary confluence accounting. Whole-network conservation tests include internal transfers, final storage and terminal export. Unassigned runoff remains explicit.
+
+The H0 documentation workflow on the latest documentation commit is the final pre-PR check. No PR has yet been opened. No scientific validation, calibrated discharge law, travel-time model, floodplain exchange or flood extent is claimed.
 
 ### Change history
 
@@ -1813,4 +1821,4 @@ Python CI run `52374778925` and Code Quality run `52374778995` are running again
 
 | Version | Date | Change |
 |---|---|---|
-| 0.97 | 29 Dec 2026 | Records integrated accounting, restartable continuation and tributary-confluence verification; final CI pending. |
+| 0.98 | 29 Dec 2026 | Records integrated river accounting, continuation and confluence tests; Python CI and Ruff passed, final documentation check pending. |
