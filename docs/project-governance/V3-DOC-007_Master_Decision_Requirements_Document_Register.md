@@ -1289,3 +1289,12 @@ This workflow/evidence integration does **not** clear the geospatial dependency 
 GitHub Issue #86, “Migrate persistent project documentation from ChatGPT Library to GitHub”, is the coordinated migration work item. Branch `docs/library-migration-issue-86` contains a refreshed recursive inventory and the geography-document migration described above. The refreshed inventory covers 214 files under the two project-named Library roots; 17 other Library files were excluded as outside project scope. Exact-basename matches are candidates only and require content/provenance verification.
 
 The migration remains in progress. No Library records have been deleted or modified. No migration PR has been opened or merged. The Git repository is the intended sole authoritative home for active persistent project documentation once the full reconciliation is validated and reviewed; the Library remains intact pending that validation and owner approval.
+
+
+## 46. Library-to-Git migration — V3 group research records (28 December 2026)
+
+Seven V3 group-related research and discussion records have been migrated on the dedicated Issue #86 branch under `docs/research-direction/`: the group model design proposal, comparative sociality addendum, 21 December discussion summary, and four 23 December discussion records covering group identity/boundaries, group transitions, intergroup cultural transmission, and kinship/intergenerational transmission.
+
+**Status control:** migration preserves each source document's own authority level. The group model proposal and comparative addendum remain proposals, not approved implementation specifications. The 21 December summary records endorsement of the conceptual direction only; it does not freeze schemas, behavioural rules, parameters or implementation. The 23 December records remain conceptual discussion material and do not independently authorise mechanisms.
+
+These are documentation migrations only. No model source, schema, scientific mechanism, release status or V1/V2 baseline was changed. The source Library items remain untouched pending final migration verification and user approval of any archival/removal.
