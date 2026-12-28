@@ -32,13 +32,12 @@ The system should be runnable, reproducible, inspectable and understandable with
 
 Use a small bounded world represented initially by an SDS-owned canonical model. The first procedural map should contain:
 
-- a modest elevation raster with at least one upland area and a low-lying valley/floodplain;
-- a river/drainage path crossing the world;
-- one lake or other standing-water feature;
-- a small number of settlement sites, including at least one exposed low-lying site;
-- stable world, layer, feature and location identifiers.
+- a modest elevation raster with upland, low valley/floodplain and varied slope;
+- river/drainage paths and one lake or other standing-water feature;
+- stable world, layer, feature and location identifiers;
+- eventually, multiple terrain types and scales to exercise different environmental mechanisms.
 
-The initial implementation may use a regular in-memory grid and simple vector-like feature records. It must not require a production GIS dependency or make a final file-format/CRS decision. Imported data is a subsequent input adapter; it must produce the same canonical world representation as procedural generation.
+Do not add settlement sites or social geography in this phase. The initial implementation may use a regular in-memory grid and simple vector-like feature records. It must not require a production GIS dependency or make a final file-format/CRS decision. Imported data is a subsequent input adapter; it must produce the same canonical world representation as procedural generation.
 
 ### 2.2 Environmental state
 
@@ -67,16 +66,9 @@ Implement a deliberately simple and transparent rainfall–runoff–inundation m
 
 This is a mechanism test, not a calibrated hydrological model. Do not describe it as a physically complete or predictive flood model. Keep equations and parameters isolated so they can be replaced and sensitivity-tested.
 
-### 2.4 Social footprint
+### 2.4 Deferred social layer
 
-Use a very small set of settlements and individuals. The first slice should demonstrate only a few consequences:
-
-- settlement/individual exposure derived from local flood depth;
-- movement/access cost or accessibility changing with flood depth;
-- one or more resources or locations becoming temporarily inaccessible;
-- recovery when floodwater recedes.
-
-Do not add social group taxonomies, inequality mechanisms or elaborate demography to this first scenario. Preserve the existing identity/location distinction: `Individual.location_id`, `Household.location_id` and `Camp.location_id` remain distinct where those entities are represented.
+Settlements, individuals, households, social exposure, movement/accessibility, resource access and social consequences are explicitly out of scope for this workstream. Introduce them only after a substantially broader range of terrain and environmental events/processes has been implemented and exercised. When those layers are later added, preserve the distinct identifiers `Individual.location_id`, `Household.location_id` and `Camp.location_id`.
 
 ## 3. Scheduler experiment
 
@@ -89,8 +81,8 @@ The scenario is one logical run with a continuous model clock and continuous env
 | Initialisation and normal conditions | `mason_event` | Initialise world/state; schedule season/weather changes and storm arrival |
 | Storm approach and onset | `mason_event` | Storm-position/intensity events; event-triggered diagnostics |
 | Scheduler transition boundary | Explicit safe point | Capture state, pending work, RNG and history; attempt directed transfer |
-| Rainfall and flood evolution | `fixed_step` | Advance rainfall, infiltration, runoff, water depth and social exposure at fixed ticks |
-| Threshold/recovery events | Step-based process plus portable event queue | Detect and record threshold crossings; schedule discrete warnings/recovery milestones |
+| Rainfall and flood evolution | `fixed_step` | Advance environmental fields and water processes at fixed ticks |
+| Threshold/recovery events | Step-based process plus portable event queue | Detect and record environmental threshold crossings; schedule discrete process transitions |
 | Scenario completion | Step-based, then final observation | Record final state and comparison diagnostics |
 
 The transition time must be a scenario parameter, not an incidental wall-clock or code-order effect. It must occur only after a completed runtime operation at a valid safe point.
@@ -127,14 +119,15 @@ The same seed/configuration should reproduce the same initial world, event order
 Keep the first implementation modular and SDS-owned:
 
 - `geography/`: canonical world, grid/layer metadata, feature records, sampling and validation;
-- `environment/`: dynamic environmental state, storm representation, rainfall/runoff/water update rules;
-- `scenario/`: deterministic scenario configuration, world generator, initial settlement/agent placement and orchestration;
+- `environment/`: dynamic environmental state, storms, rainfall/runoff/water update rules, and later terrain-specific processes;
+- `scenario/`: deterministic scenario configuration, world generator and orchestration, without settlements or social agents;
 - existing scheduler adapters/runtime: scheduler integration, callback registration, process registration and transfer experiment;
-- observation/history: structured event, state observation and diagnostic records.
+- observation/history: structured event, state observation and diagnostic records;
+- UI: presentation and user commands over stable observation/configuration contracts, never a second simulation runtime.
 
 The exact package layout may follow existing repository conventions after inspection. Do not duplicate scheduler abstractions or create a parallel scheduler runtime.
 
-Public interfaces must have explicit contracts and tests. Prefer small pure update functions over hidden mutation where practical. Keep the numerical mechanism independent of raster/GIS vendor libraries.
+Public interfaces must have explicit contracts and tests. Prefer small pure update functions over hidden mutation where practical. Keep numerical mechanisms independent of raster/GIS vendor libraries.
 
 ## 5. Minimum observable outputs
 
@@ -190,7 +183,7 @@ The first presentation may be a compact grid/ASCII or structured diagnostic outp
 
 ### 6.4 Integration tests
 
-- procedural world → environmental state → storm → runoff/flood → settlement exposure;
+- procedural world → environmental state → storm → rainfall/runoff/water response;
 - event-based initial segment schedules and executes the storm events;
 - fixed-step segment evolves environmental processes;
 - scheduler transition retains the logical scenario identity and required state;
@@ -215,16 +208,20 @@ The first presentation may be a compact grid/ASCII or structured diagnostic outp
 ## 7. Implementation sequence
 
 1. Inspect existing Python package, test, scenario, run-history and scheduler integration conventions.
-2. Add the smallest canonical in-memory geography model and deterministic procedural map fixture.
+2. Add the canonical in-memory geography model and deterministic procedural terrain fixture.
 3. Add environmental state structures and explicit unit/range validation.
-4. Add storm event representation and event-based initialisation.
-5. Add rainfall/infiltration/runoff/flood step process and unit/property tests.
-6. Add settlement/individual exposure and accessibility observations.
-7. Exercise the restricted MASON-to-fixed-step candidate through the runtime transfer path; close gaps with tests, without changing production compatibility status.
-8. Add an end-to-end scenario runner and human-readable observations.
-9. Run focused tests, full Python CI, quality checks and applicable scheduler workflows before requesting review.
+4. Add deterministic storm state, movement and spatial rainfall forcing.
+5. Integrate event-based storm lifecycle events with runtime-owned callback contracts.
+6. Add repeated rainfall/infiltration/runoff processes and conservation/property tests.
+7. Add downslope routing, channel/river response and water recession as separately testable mechanisms.
+8. Add a broader terrain/environment event suite (for example, seasonal temperature and rainfall variation, drought, wind, snow/ice where justified, and other distinct terrain-process interactions).
+9. Establish stable observation/configuration contracts and implement an early non-developer UI prototype in parallel with model work.
+10. Exercise the restricted MASON-to-fixed-step candidate through the runtime transfer path; close gaps with tests without changing production compatibility status.
+11. Expand the UI to show dynamic layers, event history, run controls and scheduler diagnostics.
+12. Only after the terrain/environment suite is broad enough, design a separate social/settlement integration phase.
+13. Run focused tests, full Python CI, quality checks and applicable scheduler workflows before requesting review.
 
-Related work should be bundled into one reviewable vertical-slice PR where practical. Do not merge without explicit owner approval.
+Related work should be bundled into reviewable increments where practical. Do not merge without explicit owner approval.
 
 ## 8. Explicit non-goals and deferred decisions
 
@@ -240,7 +237,9 @@ Related work should be bundled into one reviewable vertical-slice PR where pract
 
 ## 9. Completion definition
 
-The entry target is complete when a user can run one small deterministic scenario and inspect a coherent sequence from terrain and initial environmental state, through storm events and flood evolution, across an explicitly recorded event-to-step scheduler transition, to observable consequences for settlements/individuals. The run must pass the relevant test layers, and any remaining scientific limitations must be clearly reported.
+The initial geography/environment entry phase is complete when a user can run and inspect a deterministic scenario that exercises multiple terrain/environment mechanisms and their event/step scheduling, with clear observations and diagnostics through an early non-developer UI. The scheduler transition experiment must use a runtime-owned, evidence-producing path; if the existing candidate cannot support it, report the exact gap rather than claiming success.
+
+This phase does **not** require settlements, individuals, households or social consequences. Those form a later phase after broad terrain/environment experience has been gained. All relevant tests must pass and scientific simplifications must be visible to users.
 
 ## 10. Implementation progress
 
@@ -272,7 +271,7 @@ The current water mechanism is local to each cell. It does not yet route runoff 
 
 The initial geography-only CI cycle reported Python tests passing and a Ruff formatting failure in one test file. That formatting issue was corrected. A new CI cycle was triggered after adding environmental state and tests; its final result must be confirmed against the latest branch head before the PR is marked ready for review.
 
-The PR remains a draft. No scheduler compatibility status/default has changed, no production scheduler switch is claimed, and no merge has occurred.
+The initial geography/environment and environmental-state code-quality and Python CI checks passed on commit `3e81a07`. The subsequent storm forcing change exposed formatting issues; these were corrected and a new CI cycle is running against the latest storm commit. Do not mark the PR ready until the latest checks pass. The PR remains a draft. No scheduler compatibility status/default has changed, no production scheduler switch is claimed, and no merge has occurred.
 
 
 ## 11. Revised delivery direction — terrain, environment and UI first
