@@ -67,7 +67,9 @@ def test_no_data_cells_remain_null_and_block_routing():
 
 def test_diagonal_flow_uses_distance_adjusted_steepest_gradient():
     elevation = layer(
-        "elevation", "elevation", "m",
+        "elevation",
+        "elevation",
+        "m",
         [[20.0, 19.0], [18.0, 0.0]],
     )
     runoff = layer("runoff", "runoff", "mm", [[1.0, 0.0], [0.0, 0.0]])
