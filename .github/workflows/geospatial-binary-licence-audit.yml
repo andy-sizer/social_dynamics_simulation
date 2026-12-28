@@ -14,7 +14,7 @@ jobs:
   linux-x86_64-wheel-audit:
     name: Linux x86_64 / CPython 3.13 wheel evidence
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -30,26 +30,82 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install auditwheel cyclonedx-bom pipdeptree
 
-      - name: Download exact candidate wheels and transitive dependencies
+      - name: Define core and optional dependency sets
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p audit/wheelhouse audit/reports audit/unpacked
-          cat > audit/candidate-requirements.txt <<'EOF'
+          cat > audit/core-requirements.txt <<'EOF'
           numpy==2.5.5
           rasterio==1.5.2
           shapely==2.2.0
           pyproj==3.8.0
           pyogrio==0.13.0
+          EOF
+          cat > audit/optional-geopandas-requirements.txt <<'EOF'
           geopandas==1.2.1
           EOF
-          python -m pip download \
-            --only-binary=:all: \
-            --dest audit/wheelhouse \
-            --requirement audit/candidate-requirements.txt
+          cp audit/core-requirements.txt audit/reports/
+          cp audit/optional-geopandas-requirements.txt audit/reports/
+
+      - name: Download exact candidate wheels and transitive dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip download --only-binary=:all: --dest audit/wheelhouse \
+            --requirement audit/core-requirements.txt \
+            --requirement audit/optional-geopandas-requirements.txt
           sha256sum audit/wheelhouse/* | tee audit/reports/wheel-sha256.txt
           python -m pip freeze --all > audit/reports/audit-runner-freeze.txt
-          cp audit/candidate-requirements.txt audit/reports/
+
+      - name: Record PyPI release file provenance metadata
+        shell: bash
+        run: |
+          python - <<'PY'
+          import email
+          import json
+          import pathlib
+          import urllib.error
+          import urllib.request
+          import zipfile
+
+          records = []
+          for wheel in sorted(pathlib.Path("audit/wheelhouse").glob("*.whl")):
+              with zipfile.ZipFile(wheel) as archive:
+                  metadata_name = next(
+                      (name for name in archive.namelist() if name.endswith(".dist-info/METADATA")),
+                      None,
+                  )
+                  metadata = email.message_from_bytes(archive.read(metadata_name)) if metadata_name else {}
+              name = metadata.get("Name")
+              version = metadata.get("Version")
+              record = {"wheel": wheel.name, "distribution": name, "version": version}
+              if name and version:
+                  url = f"https://pypi.org/pypi/{name}/{version}/json"
+                  try:
+                      request = urllib.request.Request(url, headers={"User-Agent": "SDS-geospatial-audit/1"})
+                      with urllib.request.urlopen(request, timeout=30) as response:
+                          release = json.load(response)
+                      matches = [item for item in release.get("urls", []) if item.get("filename") == wheel.name]
+                      record["pypi_release_url"] = url
+                      record["files"] = [
+                          {
+                              "filename": item.get("filename"),
+                              "url": item.get("url"),
+                              "digests": item.get("digests"),
+                              "upload_time_iso_8601": item.get("upload_time_iso_8601"),
+                              "provenance": item.get("provenance"),
+                          }
+                          for item in matches
+                      ]
+                      record["matching_file_found"] = bool(matches)
+                  except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+                      record["metadata_error"] = str(exc)
+              records.append(record)
+          pathlib.Path("audit/reports/pypi-release-file-metadata.json").write_text(
+              json.dumps(records, indent=2), encoding="utf-8"
+          )
+          PY
 
       - name: Inspect wheel metadata, licence files and native binaries
         shell: bash
@@ -57,16 +113,16 @@ jobs:
           set -euo pipefail
           python - <<'PY'
           import email
+          import hashlib
           import json
           import pathlib
+          import re
           import zipfile
 
           root = pathlib.Path("audit")
-          wheelhouse = root / "wheelhouse"
-          unpacked = root / "unpacked"
           report = []
-          for wheel in sorted(wheelhouse.glob("*.whl")):
-              target = unpacked / wheel.stem
+          for wheel in sorted((root / "wheelhouse").glob("*.whl")):
+              target = root / "unpacked" / wheel.stem
               target.mkdir(parents=True, exist_ok=True)
               with zipfile.ZipFile(wheel) as archive:
                   names = archive.namelist()
@@ -76,12 +132,19 @@ jobs:
                   license_files = [
                       n for n in names
                       if ".dist-info/licenses/" in n.lower()
-                      or pathlib.PurePosixPath(n).name.lower().startswith(("license", "licence", "copying", "notice", "copyright"))
+                      or pathlib.PurePosixPath(n).name.lower().startswith(
+                          ("license", "licence", "copying", "notice", "copyright")
+                      )
                   ]
-                  native_files = [n for n in names if n.lower().endswith((".so", ".so.0", ".dylib", ".dll"))]
+                  # Match ELF shared objects named libfoo.so, libfoo.so.1, or libfoo.so.1.2.3.
+                  native_files = [
+                      n for n in names
+                      if re.search(r"\.so(?:\.|$)", pathlib.PurePosixPath(n).name, re.IGNORECASE)
+                      or n.lower().endswith((".dylib", ".dll"))
+                  ]
                   report.append({
                       "wheel": wheel.name,
-                      "sha256": __import__("hashlib").sha256(wheel.read_bytes()).hexdigest(),
+                      "sha256": hashlib.sha256(wheel.read_bytes()).hexdigest(),
                       "distribution": metadata.get("Name"),
                       "version": metadata.get("Version"),
                       "license_expression": metadata.get("License-Expression"),
@@ -89,6 +152,7 @@ jobs:
                       "project_urls": metadata.get_all("Project-URL", []),
                       "license_files": license_files,
                       "native_binary_files": native_files,
+                      "native_binary_count": len(native_files),
                   })
           (root / "reports" / "wheel-content-inventory.json").write_text(
               json.dumps(report, indent=2), encoding="utf-8"
@@ -100,13 +164,12 @@ jobs:
             mkdir -p "audit/reports/licence-notices/$(dirname "$rel")"
             cp "$file" "audit/reports/licence-notices/$rel"
           done < audit/reports/licence-notice-file-list.txt
-          find audit/unpacked -type f -name '*.so*' -print0 |
+          find audit/unpacked -type f \( -name '*.so*' -o -name '*.dylib' -o -name '*.dll' \) -print0 |
             while IFS= read -r -d '' sofile; do
               printf '\n===== %s =====\n' "$sofile"
               readelf -d "$sofile" 2>&1 || true
               ldd "$sofile" 2>&1 || true
             done > audit/reports/elf-dependencies.txt
-          rm -rf audit/unpacked  # licence notices and ELF reports are retained separately
 
       - name: Run auditwheel on every downloaded wheel
         shell: bash
@@ -117,18 +180,25 @@ jobs:
             auditwheel show "$wheel" || true
           done | tee audit/reports/auditwheel-show.txt
 
-      - name: Install candidate stack and capture resolved environment
+      - name: Install and inspect the core environment
         shell: bash
         run: |
           set -euo pipefail
-          python -m venv /tmp/geospatial-audit-venv
-          /tmp/geospatial-audit-venv/bin/python -m pip install --no-index --find-links audit/wheelhouse \
-            --requirement audit/candidate-requirements.txt
-          /tmp/geospatial-audit-venv/bin/python -m pip freeze --all > audit/reports/resolved-environment.txt
-          pipdeptree --python /tmp/geospatial-audit-venv/bin/python --json-tree > audit/reports/dependency-tree.json
-          python -m cyclonedx_py requirements audit/reports/resolved-environment.txt --output-format JSON --output-file audit/reports/environment-sbom.json
-          /tmp/geospatial-audit-venv/bin/python - <<'PY' > audit/reports/geospatial-runtime-versions.txt
-          import numpy, rasterio, shapely, pyproj, pyogrio, geopandas
+          python -m venv /tmp/geospatial-core-venv
+          /tmp/geospatial-core-venv/bin/python -m pip install --no-index --find-links audit/wheelhouse \
+            --requirement audit/core-requirements.txt
+          /tmp/geospatial-core-venv/bin/python -m pip freeze --all > audit/reports/core-resolved-environment.txt
+          pipdeptree --python /tmp/geospatial-core-venv/bin/python --json-tree > audit/reports/core-dependency-tree.json
+          python -m cyclonedx_py requirements audit/reports/core-resolved-environment.txt \
+            --output-format JSON --output-file audit/reports/core-python-distribution-sbom.json
+          /tmp/geospatial-core-venv/bin/python - <<'PY' > audit/reports/core-geospatial-runtime-and-drivers.txt
+          import json
+          import numpy
+          import rasterio
+          import shapely
+          import pyproj
+          import pyogrio
+
           print("NumPy:", numpy.__version__)
           print("Rasterio:", rasterio.__version__, "GDAL:", rasterio.__gdal_version__)
           print("Shapely:", shapely.__version__, "GEOS:", shapely.geos_version_string)
@@ -136,8 +206,28 @@ jobs:
           print("Pyogrio:", pyogrio.__version__)
           print("Pyogrio GDAL:", pyogrio.__gdal_version_string__)
           print("Pyogrio GDAL GEOS:", pyogrio.__gdal_geos_version__)
-          print("GeoPandas:", geopandas.__version__)
+          with rasterio.Env() as env:
+              rasterio_drivers = env.drivers()
+          print("Rasterio GDAL drivers:", json.dumps(rasterio_drivers, sort_keys=True))
+          print("Pyogrio GDAL drivers:", json.dumps(pyogrio.list_drivers(), sort_keys=True))
+          print("Build configuration note: Python bindings expose runtime versions and driver lists here; "
+                "this output is not a complete GDAL build-options manifest.")
           PY
+
+      - name: Install and inspect the optional GeoPandas environment separately
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv /tmp/geospatial-optional-venv
+          /tmp/geospatial-optional-venv/bin/python -m pip install --no-index --find-links audit/wheelhouse \
+            --requirement audit/core-requirements.txt \
+            --requirement audit/optional-geopandas-requirements.txt
+          /tmp/geospatial-optional-venv/bin/python -m pip freeze --all > audit/reports/optional-geopandas-resolved-environment.txt
+          pipdeptree --python /tmp/geospatial-optional-venv/bin/python --json-tree > audit/reports/optional-geopandas-dependency-tree.json
+          python -m cyclonedx_py requirements audit/reports/optional-geopandas-resolved-environment.txt \
+            --output-format JSON --output-file audit/reports/optional-geopandas-python-distribution-sbom.json
+          /tmp/geospatial-optional-venv/bin/python -c "import geopandas; print('GeoPandas:', geopandas.__version__)" \
+            > audit/reports/optional-geopandas-runtime.txt
 
       - name: Upload complete audit evidence
         if: always()
