@@ -15,6 +15,7 @@ from environment_state import EnvironmentalState, WaterStepResult, advance_water
 from fixed_step_abm import StepContext
 from geography_world import RasterLayer, World
 from storm_model import StormState, advance_storm, rainfall_field
+from surface_runoff_routing import SurfaceRunoffRoutingResult, route_surface_runoff
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,6 +25,8 @@ class EnvironmentalProcessConfig:
     infiltration_capacity_mm: float
     soil_capacity_mm: float
     surface_water_capacity_mm: float
+    route_runoff: bool = False
+    boundary_cells_are_outlets: bool = False
 
     def __post_init__(self) -> None:
         for name, value in (
@@ -35,6 +38,10 @@ class EnvironmentalProcessConfig:
                 raise ValueError(f"{name} must be a finite non-negative number")
             if not math.isfinite(value) or value < 0:
                 raise ValueError(f"{name} must be a finite non-negative number")
+        if type(self.route_runoff) is not bool:
+            raise ValueError("route_runoff must be a boolean")
+        if type(self.boundary_cells_are_outlets) is not bool:
+            raise ValueError("boundary_cells_are_outlets must be a boolean")
 
 
 class EnvironmentalStepProcess:
@@ -63,6 +70,22 @@ class EnvironmentalStepProcess:
         self.config = config
         self.last_tick: int | None = None
         self.last_result: WaterStepResult | None = None
+        self.last_routing_result: SurfaceRunoffRoutingResult | None = None
+        if config.route_runoff:
+            for row in range(world.grid.rows):
+                for column in range(world.grid.columns):
+                    if world.elevation.values[row][column] is None and any(
+                        layer.values[row][column] is not None
+                        for layer in (
+                            environmental_state.temperature_c,
+                            environmental_state.soil_moisture_mm,
+                            environmental_state.surface_water_mm,
+                        )
+                    ):
+                        raise ValueError(
+                            "environmental state must preserve elevation no-data "
+                            "where runoff routing is enabled"
+                        )
         self.runoff_cell_depth_sum_mm = 0.0
         self.steps_completed = 0
 
@@ -78,6 +101,47 @@ class EnvironmentalStepProcess:
             soil_capacity_mm=self.config.soil_capacity_mm,
             surface_water_capacity_mm=self.config.surface_water_capacity_mm,
         )
+        if self.config.route_runoff:
+            routing_result = route_surface_runoff(
+                self.world.elevation,
+                RasterLayer("runoff", "runoff", "mm", result.runoff_mm),
+                cell_size_m=self.world.grid.cell_size_m,
+                boundary_cells_are_outlets=self.config.boundary_cells_are_outlets,
+            )
+            routed_surface = tuple(
+                tuple(
+                    None
+                    if surface is None
+                    else surface
+                    if retained is None
+                    else surface + retained
+                    for surface, retained in zip(
+                        surface_row, retained_row, strict=True
+                    )
+                )
+                for surface_row, retained_row in zip(
+                    result.state.surface_water_mm.values,
+                    routing_result.retained_surface_water.values,
+                    strict=True,
+                )
+            )
+            routed_state = EnvironmentalState(
+                temperature_c=result.state.temperature_c,
+                soil_moisture_mm=result.state.soil_moisture_mm,
+                surface_water_mm=RasterLayer(
+                    "surface_water", "surface_water", "mm", routed_surface
+                ),
+            )
+            result = WaterStepResult(
+                state=routed_state,
+                rainfall_input_mm=result.rainfall_input_mm,
+                infiltration_mm=result.infiltration_mm,
+                runoff_mm=result.runoff_mm,
+                water_balance_error_mm=result.water_balance_error_mm,
+            )
+            self.last_routing_result = routing_result
+        else:
+            self.last_routing_result = None
         self.environmental_state = result.state
         self.last_result = result
         self.runoff_cell_depth_sum_mm += sum(
@@ -164,5 +228,7 @@ class EnvironmentalStepProcess:
         )
         self.last_tick = last_tick
         self.steps_completed = steps
+        self.last_result = None
+        self.last_routing_result = None
         self.runoff_cell_depth_sum_mm = float(runoff)
         self.last_result = None
