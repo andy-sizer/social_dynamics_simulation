@@ -106,6 +106,7 @@ jobs:
               readelf -d "$sofile" 2>&1 || true
               ldd "$sofile" 2>&1 || true
             done > audit/reports/elf-dependencies.txt
+          rm -rf audit/unpacked  # licence notices and ELF reports are retained separately
 
       - name: Run auditwheel on every downloaded wheel
         shell: bash
