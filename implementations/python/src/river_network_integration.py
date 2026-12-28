@@ -78,6 +78,52 @@ class IntegratedRiverAccountingResult:
             raise ValueError("integrated river water balance does not close")
 
 
+
+@dataclass(frozen=True, slots=True)
+class RiverNetworkContinuationState:
+    """Serializable state needed to continue successive river intervals."""
+
+    schema_version: str
+    interval_index: int
+    reach_states: tuple[RiverReachState, ...]
+
+    def __post_init__(self) -> None:
+        if self.schema_version != "sds-river-network-continuation-v1":
+            raise ValueError("unsupported river continuation schema")
+        if type(self.interval_index) is not int or self.interval_index < 0:
+            raise ValueError("interval_index must be a non-negative integer")
+        if not isinstance(self.reach_states, tuple) or not self.reach_states:
+            raise ValueError("reach_states must be a non-empty tuple")
+        ids = [state.reach_id for state in self.reach_states]
+        if len(set(ids)) != len(ids):
+            raise ValueError("continuation reach IDs must be unique")
+
+    @classmethod
+    def initial(
+        cls, reach_states: tuple[RiverReachState, ...]
+    ) -> RiverNetworkContinuationState:
+        """Create the initial continuation state at interval zero."""
+        return cls(
+            schema_version="sds-river-network-continuation-v1",
+            interval_index=0,
+            reach_states=reach_states,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class RiverNetworkIntervalResult:
+    """One deterministic interval result and its next continuation state."""
+
+    interval_index: int
+    accounting: IntegratedRiverAccountingResult
+    next_state: RiverNetworkContinuationState
+
+    def __post_init__(self) -> None:
+        if type(self.interval_index) is not int or self.interval_index < 0:
+            raise ValueError("interval_index must be a non-negative integer")
+        if self.next_state.interval_index != self.interval_index + 1:
+            raise ValueError("next continuation state must advance one interval")
+
 def _topological_order(reaches: tuple[RiverReachLink, ...]) -> tuple[str, ...]:
     by_id = {reach.reach_id: reach for reach in reaches}
     indegree = {reach_id: 0 for reach_id in by_id}
@@ -209,4 +255,48 @@ def integrate_river_accounting(
         assigned_runoff_volume_m3=assigned_runoff,
         unassigned_runoff_volume_m3=delineation.unassigned_runoff_volume_m3,
         whole_network_balance_error_m3=balance_error,
+    )
+
+
+
+def advance_river_network_interval(
+    continuation: RiverNetworkContinuationState,
+    elevation: RasterLayer,
+    local_runoff: RasterLayer,
+    *,
+    cell_size_m: float,
+    reach_cells: tuple[tuple[str, tuple[tuple[int, int], ...]], ...],
+    reaches: tuple[RiverReachLink, ...],
+    geometries: tuple[RiverReachGeometry, ...],
+    reach_outflow_volumes_m3: tuple[tuple[str, float], ...],
+    boundary_cells_are_outlets: bool = False,
+) -> RiverNetworkIntervalResult:
+    """Advance one interval from saved reach storage and return next state.
+
+    Reusing the returned state is the explicit mechanism for successive
+    intervals, restart and deterministic replay. The caller supplies each
+    interval's local runoff and per-reach outflow volumes; no hidden clock or
+    automatically inferred flow law is introduced.
+    """
+    accounting = integrate_river_accounting(
+        elevation,
+        local_runoff,
+        cell_size_m=cell_size_m,
+        reach_cells=reach_cells,
+        reaches=reaches,
+        geometries=geometries,
+        states=continuation.reach_states,
+        reach_outflow_volumes_m3=reach_outflow_volumes_m3,
+        boundary_cells_are_outlets=boundary_cells_are_outlets,
+    )
+    next_states = tuple(result.state for _, result in accounting.reach_results)
+    next_state = RiverNetworkContinuationState(
+        schema_version="sds-river-network-continuation-v1",
+        interval_index=continuation.interval_index + 1,
+        reach_states=next_states,
+    )
+    return RiverNetworkIntervalResult(
+        interval_index=continuation.interval_index,
+        accounting=accounting,
+        next_state=next_state,
     )
