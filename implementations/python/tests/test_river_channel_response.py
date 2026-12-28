@@ -106,3 +106,34 @@ def test_side_slope_depth_solution_is_finite_for_large_volume():
     )
     assert math.isfinite(result.water_depth_m)
     assert result.water_depth_m > 0.0
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("length_m", 0.0),
+        ("bottom_width_m", -1.0),
+        ("bankfull_depth_m", float("nan")),
+        ("side_slope_hv", float("inf")),
+    ],
+)
+def test_geometry_rejects_invalid_dimensions(field, value):
+    with pytest.raises(ValueError):
+        geometry(**{field: value})
+
+
+@pytest.mark.parametrize("value", [True, -0.1, float("nan"), float("inf")])
+def test_state_rejects_invalid_stored_volume(value):
+    with pytest.raises(ValueError, match="stored_volume_m3"):
+        RiverReachState("reach-a", value)
+
+
+@pytest.mark.parametrize("value", [True, -0.1, float("nan"), float("inf")])
+def test_outflow_must_be_finite_nonnegative_number(value):
+    with pytest.raises(ValueError, match="outflow_volume_m3"):
+        advance_river_reach(
+            geometry(),
+            RiverReachState("reach-a", 1.0),
+            inflow_volume_m3=1.0,
+            outflow_volume_m3=value,
+        )
