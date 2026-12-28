@@ -1395,7 +1395,7 @@ PR #94, `feat: begin first integrated geography-environment scenario`, was merge
 A new development branch, `v3-runtime-observation-history-integration`, was created from `main`. Draft PR #95 is open and unmerged:
 
 - PR: https://github.com/andy-sizer/social_dynamics_simulation/pull/95
-- Current head at this register update: `b974203c4ff400571c1e390d4c351c1ba1b29645`.
+- Current branch head after this register update: `64246b621d63ef857b857d69cd56c51b7efef7fe` (documentation-only commit after the code head below).
 - Status: open, draft, unmerged. No merge is authorised.
 
 Implemented in this increment:
@@ -1420,9 +1420,9 @@ Known limits retained:
 
 ### Verification status at time of writing
 
-- Python Code Quality run `52335278928` on the pre-format-fix head completed successfully, including Ruff lint and formatting after the formatting correction was committed to the branch.
-- Python CI run `52335279150` on the pre-format-fix head was still in progress at the time of this register update.
-- The latest code head `b974203c4ff400571c1e390d4c351c1ba1b29645` has a new Python Code Quality run queued/in progress and a Python CI run queued/in progress. Results must be refreshed against the exact latest head before claiming validation.
+- Python Code Quality run `52335278928` on code head `b974203c4ff400571c1e390d4c351c1ba1b29645` completed successfully, including Ruff lint and formatting.
+- Python CI run `52335279150` on code head `b974203c4ff400571c1e390d4c351c1ba1b29645` was still in progress at the time of this register update.
+- The code head `b974203c4ff400571c1e390d4c351c1ba1b29645` is unchanged by the subsequent register-only commit. No new code validation result is claimed for the documentation-only head.
 - No V3 Python Prototype or Collective Action H0 run has been observed for PR #95 at this point.
 
 ### Change history
