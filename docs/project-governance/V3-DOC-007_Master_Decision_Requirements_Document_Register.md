@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.81 (records PR #95 merge and deterministic scenario runner PR #96)  
+**Version:** 0.82 (records PR #96 initial Code Quality verification)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1571,3 +1571,18 @@ GitHub is the sole authoritative source for project code, status, decision regis
 | Version | Date | Change |
 |---|---|---|
 | 0.81 | 29 Dec 2026 | Confirms PR #95 merge, corrects stale runtime integration note, records deterministic scenario runner PR #96 and its pending validation status, and aligns document-control workflow with GitHub-only source of truth. |
+
+
+### Verification update — PR #96, 29 December 2026
+
+The initial PR #96 workflow checks were retrieved:
+
+- Python Code Quality run `52355901035`: **passed**. Ruff lint and changed-file formatting both completed successfully on the PR worktree containing the scenario runner source, tests and allow-list update.
+- Python CI run `52355900996`: still **in progress** at the latest check; dependency installation completed and the full Python test step was running. Compilation and final test result were not yet available.
+- The tested code tree includes the new runner and tests. Subsequent branch-head update `e77b41c87f4c7c2115cd1a7a3266c35ca169da13` changes documentation only; no scenario-runner source or test changes followed the tested tree.
+
+PR #96 remains open, draft, mergeable and unmerged. Do not mark the runner validated until Python CI completes successfully.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.82 | 29 Dec 2026 | Records successful Ruff/formatting validation for PR #96 and the still-running Python CI test job. |
