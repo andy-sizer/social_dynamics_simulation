@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.93 (records river-network Ruff success and Python CI evidence)  
+**Version:** 0.94 (records D8 river catchment delineation and pending validation)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1775,3 +1775,22 @@ The Python CI run on pre-format code head `299f23ce0b7f19c80010a4ca151554896c2b0
 | Version | Date | Change |
 |---|---|---|
 | 0.93 | 29 Dec 2026 | Records the 1,286-test Python CI result on pre-format code, formatting correction, explicit Ruff allow-list expansion and successful Code Quality run; final formatted-head Python CI remains to be confirmed. |
+
+
+## 47. D8-to-river catchment delineation — 29 December 2026
+
+The active V3.0.4 hydrology branch now includes a first explicit partition from local D8 runoff to river-reach catchments.
+
+`delineate_river_catchments` follows each source cell's D8 downstream links to the first declared river-reach cell and assigns the local runoff volume to that reach's catchment. Catchment source-cell membership is unique and non-overlapping. Cells that do not reach a declared river cell remain explicitly unassigned with their runoff volume reported. The function consumes local runoff depths, not accumulated D8 volumes.
+
+This provides a defensible input-preparation mechanism for the directed reach network, but it does not infer the reach graph, discharge, travel time or hydraulic response. It is not yet integrated into the environmental process.
+
+Files: `implementations/python/src/river_catchment_delineation.py` and `implementations/python/tests/test_river_catchment_delineation.py`. The explicit Ruff allow-list has been extended to include this module and its tests.
+
+Python CI run `52374778925` and Code Quality run `52374778995` are running against code head `e824c2e0240cf06b12026220357d52b1998782a3`. Prior formatting-only failures have been corrected and final verification is pending. No PR or merge has occurred; no scientific validation is claimed.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.94 | 29 Dec 2026 | Records local D8-to-river catchment partition, unique source-cell assignment, explicit unassigned runoff accounting and pending final CI/quality validation. |
