@@ -16,7 +16,7 @@ All five adapter implementations now expose the common lifecycle surface: `initi
 
 | Adapter | Native engine | Action count | Conservative completion/quiescence | Cleanup |
 |---|---|---|---|---|
-| `fixed_step` | `FixedStepABM` | Process activations (ticks × registered processes) | Active while recurring processes exist; otherwise quiescent | Detach native scheduler |
+| `fixed_step` | `FixedStepABM` | Process activations (ticks × registered processes) | Active if any process is active (legacy processes default active); quiescent when no process is active; completed only when all processes explicitly report completed | Detach native scheduler |
 | `mason_event` | `EventScheduler` | Executed event callbacks | Active while events remain; otherwise quiescent | Detach native scheduler |
 | `simpy_process` | `Environment` | Process resumptions | Completed only when a non-empty process set has terminated; live waiters with an empty queue are quiescent | Close live generators, clear queue, detach environment |
 | `mesa_hybrid_abm` | `HybridABM` | Recurring process activations and event callbacks | Active while recurring processes or events remain; otherwise quiescent | Detach native scheduler |
@@ -212,3 +212,14 @@ MASON, Mesa and EngineHybrid implement PortableEventRef for portable callbacks. 
 ### Review handoff
 
 PR #73 contains the approved D13/D14 adapter contract implementation. All required PR checks passed; Python CI passed 1,069 tests with compilation and 100% line/branch coverage, Code Quality passed, and EngineHybrid focused CI passed 40 tests. The PR is open and unmerged pending owner review.
+
+
+## Fixed-step process lifecycle aggregation — 29 December 2026
+
+The fixed-step process contract now permits an optional `completion_status` declaration. A process that does not expose this property is conservatively treated as `active`, preserving existing process behaviour. The scheduler reports:
+
+- `active` if any registered process reports active or an invalid status;
+- `completed` only if every registered process explicitly reports completed;
+- otherwise `quiescent`.
+
+The SW-D15 `MasonEventPumpProcess` reports active while its portable MASON queue contains pending events and quiescent when the queue is empty. Queue emptiness does not imply model completion. This makes the fixed-step event-only profile's lifecycle status consistent with the MASON adapter without changing the lifecycle semantics of ordinary fixed-step processes.
