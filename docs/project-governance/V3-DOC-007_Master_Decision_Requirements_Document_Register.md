@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.95 (records integrated terrain-to-river water accounting; validation pending)  
+**Version:** 0.96 (records restartable successive-interval river accounting; validation pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -576,6 +576,12 @@ Every reach requires explicit geometry, initial storage and caller-supplied outf
 This is an accounting integration, not a calibrated hydraulic model. No discharge, travel time, floodplain exchange, flood extent or sediment process is inferred. It is not yet registered with `EnvironmentalStepProcess` or exposed in the UI. The new source and test are added to the explicit Ruff allow-list. Final Python CI and Code Quality evidence must be recorded before review readiness. No PR or merge has occurred; no scientific validation is claimed.
 
 Files: `implementations/python/src/river_network_integration.py`; `implementations/python/tests/test_river_network_integration.py`.
+
+## 48. Successive-interval river continuation
+
+**Status: IMPLEMENTED ON ACTIVE DEVELOPMENT BRANCH; VALIDATION PENDING.** `river_network_integration.py` now defines `RiverNetworkContinuationState` and `advance_river_network_interval`. The immutable continuation record carries an interval index and one reach-storage state per reach. Advancing an interval consumes the previous state and returns the next state together with the integrated terrain/catchment/network/channel accounting result. This supports explicit successive intervals, restart and deterministic replay without creating a second clock or scheduler.
+
+Tests cover two intervals, storage carry-over, zero-runoff continuation, conservation and deterministic replay. This remains an explicit-input accounting API, not an environmental scheduler process; time-step duration and discharge/outflow physics remain caller responsibilities. Final CI/quality evidence is pending.
 
 ### Change history
 
@@ -1803,4 +1809,4 @@ Python CI run `52374778925` and Code Quality run `52374778995` are running again
 
 | Version | Date | Change |
 |---|---|---|
-| 0.95 | 29 Dec 2026 | Records integrated D8-to-river catchment, directed network, reach-storage and terminal-export accounting sequence; validation pending. |
+| 0.96 | 29 Dec 2026 | Records integrated D8-to-river accounting plus restartable successive-interval continuation; validation pending. |
