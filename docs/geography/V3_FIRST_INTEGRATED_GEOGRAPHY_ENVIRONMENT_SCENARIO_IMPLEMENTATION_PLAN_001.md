@@ -1,0 +1,241 @@
+# V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
+
+**Document ID:** V3-GEO-ENV-SCENARIO-001  
+**Version:** 0.1  
+**Date:** 28 December 2026  
+**Status:** Active implementation plan; initial vertical-slice scope  
+**Branch:** `v3-geography-environment-first-scenario`  
+**Project:** Social Dynamics Simulation  
+**Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
+**Related scheduler records:** `V3_PORTABLE_SCHEDULER_CONTINUATION_STATE_CONTRACT_001.md`; `V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md`; `V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md`
+
+## 1. Delivery objective
+
+Deliver the smallest executable V3 scenario that integrates:
+
+1. a spatially heterogeneous geographical world;
+2. dynamic environmental state;
+3. discrete environmental events;
+4. continuously evolving environmental processes;
+5. a small settlement/agent population affected by environmental change; and
+6. an observable transition from event-based to step-based scheduling during one logical scenario.
+
+This is an experiment and implementation vertical slice, not a claim that the environmental equations are empirically validated or that the selected scheduler pair is generally production-compatible. The purpose is to expose incorrect, inappropriate, unstable or poorly specified mechanisms early.
+
+The first scenario should be runnable, reproducible, inspectable and understandable without specialist GIS knowledge.
+
+## 2. Scope of the first scenario
+
+### 2.1 Geography
+
+Use a small bounded world represented initially by an SDS-owned canonical model. The first procedural map should contain:
+
+- a modest elevation raster with at least one upland area and a low-lying valley/floodplain;
+- a river/drainage path crossing the world;
+- one lake or other standing-water feature;
+- a small number of settlement sites, including at least one exposed low-lying site;
+- stable world, layer, feature and location identifiers.
+
+The initial implementation may use a regular in-memory grid and simple vector-like feature records. It must not require a production GIS dependency or make a final file-format/CRS decision. Imported data is a subsequent input adapter; it must produce the same canonical world representation as procedural generation.
+
+### 2.2 Environmental state
+
+Keep durable geography separate from dynamic state. The initial dynamic state should include, at minimum:
+
+- air temperature;
+- rainfall rate or rainfall accumulated per cell;
+- soil-moisture store;
+- surface-water depth;
+- river/channel water level or a clearly documented simplified proxy;
+- storm position, movement and intensity.
+
+Every quantity must have explicit units, valid ranges, update semantics and a documented simplification. Missing/invalid cells must not be silently interpreted as zero.
+
+### 2.3 Environmental processes
+
+Implement a deliberately simple and transparent rainfall–runoff–inundation mechanism:
+
+1. storm rainfall is distributed over affected cells according to a documented spatial intensity profile;
+2. a bounded fraction infiltrates into available soil-moisture capacity;
+3. excess water becomes surface runoff;
+4. runoff is routed downslope using the first implementation's declared drainage rule;
+5. channel/lowland water accumulation produces surface-water depth;
+6. flood extent is derived from a declared depth threshold;
+7. water recession/drainage is represented by a simple, explicit loss/routing rule.
+
+This is a mechanism test, not a calibrated hydrological model. Do not describe it as a physically complete or predictive flood model. Keep equations and parameters isolated so they can be replaced and sensitivity-tested.
+
+### 2.4 Social footprint
+
+Use a very small set of settlements and individuals. The first slice should demonstrate only a few consequences:
+
+- settlement/individual exposure derived from local flood depth;
+- movement/access cost or accessibility changing with flood depth;
+- one or more resources or locations becoming temporarily inaccessible;
+- recovery when floodwater recedes.
+
+Do not add social group taxonomies, inequality mechanisms or elaborate demography to this first scenario. Preserve the existing identity/location distinction: `Individual.location_id`, `Household.location_id` and `Camp.location_id` remain distinct where those entities are represented.
+
+## 3. Scheduler experiment
+
+### 3.1 Intended scenario sequence
+
+The scenario is one logical run with a continuous model clock and continuous environmental/model state.
+
+| Segment | Intended scheduler | Work |
+|---|---|---|
+| Initialisation and normal conditions | `mason_event` | Initialise world/state; schedule season/weather changes and storm arrival |
+| Storm approach and onset | `mason_event` | Storm-position/intensity events; event-triggered diagnostics |
+| Scheduler transition boundary | Explicit safe point | Capture state, pending work, RNG and history; attempt directed transfer |
+| Rainfall and flood evolution | `fixed_step` | Advance rainfall, infiltration, runoff, water depth and social exposure at fixed ticks |
+| Threshold/recovery events | Step-based process plus portable event queue | Detect and record threshold crossings; schedule discrete warnings/recovery milestones |
+| Scenario completion | Step-based, then final observation | Record final state and comparison diagnostics |
+
+The transition time must be a scenario parameter, not an incidental wall-clock or code-order effect. It must occur only after a completed runtime operation at a valid safe point.
+
+### 3.2 Scheduler pair boundary — important restriction
+
+The production scheduler-pair assessment currently leaves the directed `mason_event → fixed_step` pair `NOT_ASSESSED`. A fixed-step MASON event-pump candidate exists, but it is not production-enabled and must not be represented as approved general scheduler interoperability.
+
+Therefore:
+
+- implement the scenario transition as a restricted, evidence-producing candidate experiment;
+- use the existing portable event-reference and scheduler-neutral recurring-process contracts;
+- preserve MASON pending-event records in the fixed-step event-pump process only within the explicitly tested profile;
+- do not change the production compatibility matrix, default scheduler, or pair status merely to make the scenario run;
+- do not bypass the runtime's compatibility gate or call an unregistered translator;
+- if the existing candidate cannot be exercised through an honest runtime-owned transfer path, stop and report the exact gap rather than silently substituting a restart or pretending a switch occurred.
+
+The experiment must compare uninterrupted reference execution with execution split at the transition boundary. It must verify model state, scheduler clock, pending event identities/order, process state, RNG streams, run history and subsequent event/process trace. Any accepted differences must be specified as numerical discretisation differences, not hand-waved.
+
+### 3.3 Time semantics
+
+Use the existing integer model-time/tick contracts for the first slice. Declare the physical duration represented by one tick. Preserve half-open advancement intervals and exclusive horizons. Do not introduce a second clock inside the environmental model.
+
+Event callbacks and step processes must not independently advance the authoritative clock. The runtime owns scheduler progression; environmental state updates consume the supplied tick/time context.
+
+### 3.4 Determinism and random numbers
+
+Use the run-scoped RNG streams already provided by the runtime. The scenario configuration and seed must be recorded in run provenance. Any stochastic storm or terrain generation must use named, reproducible streams and must not draw from global process RNG state.
+
+The same seed/configuration should reproduce the same initial world, event ordering, and scheduler-independent portions of the trace. If the two scheduler modes consume random draws differently, identify and test the cause; do not silently accept shifted streams.
+
+## 4. Implementation boundaries
+
+Keep the first implementation modular and SDS-owned:
+
+- `geography/`: canonical world, grid/layer metadata, feature records, sampling and validation;
+- `environment/`: dynamic environmental state, storm representation, rainfall/runoff/water update rules;
+- `scenario/`: deterministic scenario configuration, world generator, initial settlement/agent placement and orchestration;
+- existing scheduler adapters/runtime: scheduler integration, callback registration, process registration and transfer experiment;
+- observation/history: structured event, state observation and diagnostic records.
+
+The exact package layout may follow existing repository conventions after inspection. Do not duplicate scheduler abstractions or create a parallel scheduler runtime.
+
+Public interfaces must have explicit contracts and tests. Prefer small pure update functions over hidden mutation where practical. Keep the numerical mechanism independent of raster/GIS vendor libraries.
+
+## 5. Minimum observable outputs
+
+A run should provide a time-indexed record of:
+
+- elevation/terrain;
+- storm footprint, position and intensity;
+- rainfall input;
+- soil moisture;
+- runoff;
+- river/surface-water depth;
+- flood extent and depth;
+- settlement/individual exposure;
+- accessibility/movement cost;
+- scheduler segment, active scheduler and transition result;
+- event and process execution trace;
+- RNG/run provenance.
+
+The first presentation may be a compact grid/ASCII or structured diagnostic output if no existing visualisation layer is suitable. The state must nevertheless be exportable in a form that a later map viewer can display without changing model semantics.
+
+## 6. Acceptance tests
+
+### 6.1 Unit tests
+
+- world/grid dimensions, coordinates, bounds and no-data validation;
+- stable feature/location identity and layer metadata;
+- environmental variable units/ranges and state initialisation;
+- storm footprint/intensity calculation;
+- infiltration capacity and water conservation accounting;
+- runoff routing and water-depth/flood-threshold calculations;
+- exposure/accessibility response functions;
+- event callbacks and step-process update functions.
+
+### 6.2 API contract tests
+
+- canonical world creation from procedural input;
+- geography/environment query and update interfaces;
+- scenario initialisation and deterministic configuration;
+- environmental process invocation at an explicit tick;
+- event provider and recurring-process contracts;
+- observation/history output schemas.
+
+### 6.3 Property-based tests
+
+- water stores never become negative;
+- infiltration never exceeds rainfall or available soil capacity;
+- no-data cells are not treated as valid dry cells;
+- mass-balance accounting closes within declared numerical tolerance;
+- increasing rainfall cannot reduce local input water for an otherwise identical isolated cell;
+- increasing elevation barrier/obstruction does not create uphill flow under the selected drainage rule;
+- repeated identical seeds/configuration reproduce canonical initial state;
+- boundary and threshold calculations behave consistently at exact limits.
+
+### 6.4 Integration tests
+
+- procedural world → environmental state → storm → runoff/flood → settlement exposure;
+- event-based initial segment schedules and executes the storm events;
+- fixed-step segment evolves environmental processes;
+- scheduler transition retains the logical scenario identity and required state;
+- pending events execute exactly once after transition;
+- threshold and recovery events are reflected in observations/history.
+
+### 6.5 Regression tests
+
+- fixed scenario seed and reference outputs;
+- uninterrupted versus split-at-transition trace comparison;
+- no change to V1/V2 behaviour;
+- no change to scheduler defaults or existing production compatibility statuses;
+- existing scheduler conformance suites remain green.
+
+### 6.6 Statistical/reproducibility tests
+
+- repeat-run determinism for fixed seed/configuration;
+- bounded sensitivity sweeps over rainfall, infiltration and drainage parameters;
+- resolution/time-step sensitivity checks before making claims about quantitative flood predictions;
+- record distributional outcomes only when multiple seeds are intentionally used.
+
+## 7. Implementation sequence
+
+1. Inspect existing Python package, test, scenario, run-history and scheduler integration conventions.
+2. Add the smallest canonical in-memory geography model and deterministic procedural map fixture.
+3. Add environmental state structures and explicit unit/range validation.
+4. Add storm event representation and event-based initialisation.
+5. Add rainfall/infiltration/runoff/flood step process and unit/property tests.
+6. Add settlement/individual exposure and accessibility observations.
+7. Exercise the restricted MASON-to-fixed-step candidate through the runtime transfer path; close gaps with tests, without changing production compatibility status.
+8. Add an end-to-end scenario runner and human-readable observations.
+9. Run focused tests, full Python CI, quality checks and applicable scheduler workflows before requesting review.
+
+Related work should be bundled into one reviewable vertical-slice PR where practical. Do not merge without explicit owner approval.
+
+## 8. Explicit non-goals and deferred decisions
+
+- no production GIS binary/licensing audit work before the end-of-V3 checkpoint;
+- no final GIS dependency pins, licence exceptions or production GIS stack decision;
+- no requirement for imported geographic data in the first executable slice;
+- no full meteorological or hydrological model;
+- no global-scale realistic terrain generator;
+- no elaborate social ontology, demography, trade or inequality mechanisms;
+- no scheduler default/ranking changes;
+- no promotion of the MASON-to-fixed-step pair to production-supported status without separate evidence and owner decision;
+- no changes to V1 or V2.
+
+## 9. Completion definition
+
+The entry target is complete when a user can run one small deterministic scenario and inspect a coherent sequence from terrain and initial environmental state, through storm events and flood evolution, across an explicitly recorded event-to-step scheduler transition, to observable consequences for settlements/individuals. The run must pass the relevant test layers, and any remaining scientific limitations must be clearly reported.
