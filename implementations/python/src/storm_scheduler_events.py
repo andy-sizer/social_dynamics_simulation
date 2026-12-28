@@ -40,9 +40,7 @@ class StormLifecycleEvent:
                 or not isinstance(self.intensity_multiplier, (int, float))
                 or self.intensity_multiplier < 0
             ):
-                raise ValueError(
-                    "intensity changes require a non-negative multiplier"
-                )
+                raise ValueError("intensity changes require a non-negative multiplier")
         elif self.intensity_multiplier is not None:
             raise ValueError(
                 "only intensity_change events may specify an intensity multiplier"
@@ -111,7 +109,9 @@ def build_storm_callback_registry(run_context: RunContext) -> CallbackRegistry:
                     state.active = True
                 elif action == "intensity_change":
                     if not state.active:
-                        raise RuntimeError("cannot change intensity of an inactive storm")
+                        raise RuntimeError(
+                            "cannot change intensity of an inactive storm"
+                        )
                     state.storm = replace(
                         state.storm, intensity_multiplier=float(multiplier)
                     )
