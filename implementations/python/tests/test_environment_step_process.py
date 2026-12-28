@@ -2,7 +2,7 @@
 
 import pytest
 
-from environment_state import EnvironmentalState
+from environment_state import EnvironmentalState, advance_water_step
 from environment_step_process import (
     EnvironmentalProcessConfig,
     EnvironmentalStepProcess,
@@ -11,7 +11,7 @@ from fixed_step_abm import StepContext
 from fixed_step_scheduler_adapter import build_fixed_step_registration
 from geography_world import RasterLayer, build_demo_world
 from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
-from storm_model import StormState
+from storm_model import StormState, rainfall_field
 
 
 def make_process(*, route_runoff=False, boundary_cells_are_outlets=False):
@@ -138,7 +138,13 @@ def test_checkpoint_rejects_nonfinite_runoff_diagnostic():
 
 def test_process_routes_runoff_and_retains_water_at_sinks():
     process = make_process(route_runoff=True)
-    initial_surface = process.environmental_state.surface_water_mm.values
+    base_result = advance_water_step(
+        process.environmental_state,
+        rainfall_field(process.world, process.storm),
+        infiltration_capacity_mm=process.config.infiltration_capacity_mm,
+        soil_capacity_mm=process.config.soil_capacity_mm,
+        surface_water_capacity_mm=process.config.surface_water_capacity_mm,
+    )
 
     process.step(StepContext(tick=0, step_index=0))
 
@@ -150,19 +156,19 @@ def test_process_routes_runoff_and_retains_water_at_sinks():
     )
     assert process.last_result is not None
     assert process.last_result.state == process.environmental_state
-    for initial_row, retained_row, actual_row in zip(
-        initial_surface,
+    for base_row, retained_row, actual_row in zip(
+        base_result.state.surface_water_mm.values,
         routing.retained_surface_water.values,
         process.environmental_state.surface_water_mm.values,
         strict=True,
     ):
-        for initial, retained, actual in zip(
-            initial_row, retained_row, actual_row, strict=True
+        for base, retained, actual in zip(
+            base_row, retained_row, actual_row, strict=True
         ):
-            if initial is None:
+            if base is None:
                 assert actual is None
             else:
-                assert actual == pytest.approx(initial + (retained or 0.0))
+                assert actual == pytest.approx(base + (retained or 0.0))
 
 
 def test_process_can_route_to_explicit_domain_boundary_outlets():
