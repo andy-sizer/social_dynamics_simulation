@@ -1,10 +1,10 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 0.1  
-**Date:** 28 December 2026  
+**Version:** 0.2  
+**Date:** 29 December 2026  
 **Status:** Active implementation plan; initial vertical-slice scope  
-**Branch:** `v3-geography-environment-first-scenario`  
+**Active development branch:** `v3.0.4-river-response-and-water-accounting`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
 **Related scheduler records:** `V3_PORTABLE_SCHEDULER_CONTINUATION_STATE_CONTRACT_001.md`; `V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md`; `V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md`
@@ -399,3 +399,19 @@ Implemented on the active scenario branch:
 This makes the first UI prototype directly runnable by a project user without a web framework, GIS installation or live simulation controls. It remains a static snapshot; live run creation, playback, pause/step/reset, dynamic refresh, event timeline and runtime-owned command handling are subsequent increments.
 
 Validation is pending for the latest branch head. The previously validated PR head `d4ab86b1ad6824b2a534d24fede2c9851d69ae2a` passed Python CI, Python Code Quality and V3 Collective Action H0 CI; the new example increment must be validated independently before it is considered complete.
+
+
+## 19. Explicit-input river-reach storage and stage response
+
+Added a dependency-free, reach-local mechanism in `implementations/python/src/river_channel_response.py`, with focused tests in `implementations/python/tests/test_river_channel_response.py`.
+
+- Each reach has an explicit stable ID, length, bottom width, symmetric side-slope ratio and bankfull depth.
+- Continuation state is the reach's stored water volume in cubic metres.
+- A step accepts explicit inflow and outflow volumes. It rejects negative/non-finite values, mismatched reach identity and outflow greater than available water.
+- The resulting water depth is derived by inverting the prismatic trapezoidal cross-section volume relation; rectangular channels are supported as the zero-side-slope case.
+- The result reports bankfull exceedance separately from water depth. Exceedance is a channel diagnostic only; it is not a floodplain extent or inundation claim.
+- The continuity equation is initial storage + inflow = final storage + outflow, with an explicit residual.
+
+**Scope limitation:** this is an explicit-input storage/stage response, not a calibrated hydraulic model. Outflow is supplied by the caller; no discharge rating curve, travel-time model, reach-network propagation, coupling from D8 accumulated runoff, channel erosion, floodplain exchange or spatial flood extent is implemented. The new module is standalone and is not yet registered in `EnvironmentalStepProcess` or exposed in the UI snapshot. The next engineering gate is independent test/quality validation, followed by review of reach-network topology and explicit hydrological coupling before adding inferred flow physics.
+
+The code and tests have been committed to branch `v3.0.4-river-response-and-water-accounting`. Validation is pending; no CI pass or scientific validation is claimed in this entry.
