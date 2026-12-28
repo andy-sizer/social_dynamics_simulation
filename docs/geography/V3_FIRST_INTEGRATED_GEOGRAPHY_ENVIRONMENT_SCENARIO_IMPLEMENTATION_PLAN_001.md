@@ -1,7 +1,7 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 29 December 2026  
 **Status:** Active implementation plan; initial vertical-slice scope  
 **Active development branch:** `v3.0.4-river-response-and-water-accounting`  
@@ -415,3 +415,19 @@ Added a dependency-free, reach-local mechanism in `implementations/python/src/ri
 **Scope limitation:** this is an explicit-input storage/stage response, not a calibrated hydraulic model. Outflow is supplied by the caller; no discharge rating curve, travel-time model, reach-network propagation, coupling from D8 accumulated runoff, channel erosion, floodplain exchange or spatial flood extent is implemented. The new module is standalone and is not yet registered in `EnvironmentalStepProcess` or exposed in the UI snapshot. The next engineering gate is independent test/quality validation, followed by review of reach-network topology and explicit hydrological coupling before adding inferred flow physics.
 
 The code and tests have been committed to branch `v3.0.4-river-response-and-water-accounting`. A focused isolated execution of the exact module/test contents passed **24 tests**; Python compilation passed. Ruff is not installed in the isolated execution environment, and repository Python CI/Code Quality have not yet run for this branch. This is software-level evidence only, not scientific validation.
+
+
+## 20. Directed river-reach network and unique catchment inputs
+
+Added a dependency-free directed reach-network accounting primitive in `implementations/python/src/river_reach_network.py`, with focused tests in `implementations/python/tests/test_river_reach_network.py`.
+
+- `RiverReachLink` defines a stable reach ID and at most one immediate downstream reach. Multiple upstream reaches may converge at a confluence; disconnected network components are allowed.
+- `CatchmentRunoff` supplies one explicit runoff volume in cubic metres at one named reach outlet, together with the source-cell membership for that catchment.
+- Catchment IDs must be unique, reach references must resolve, and source-cell memberships must be disjoint. This prevents the same source cell being assigned to overlapping catchment inputs.
+- The network must be acyclic. A deterministic topological pass propagates each reach's complete inflow once to its downstream reach.
+- Terminal reach outflows are exported from the model domain. The result reports per-reach inflow/outflow, terminal reaches, total catchment input, total terminal export and the network balance residual.
+- Tests exercise a two-tributary confluence, local catchment contribution at the confluence, disconnected components, empty input, duplicate/overlapping catchments, unknown references, cycles and invalid volumes/cells.
+
+**Important boundary:** this module does not derive catchment volumes from D8 accumulated-cell diagnostics, and it does not yet build catchments from the canonical terrain/drainage graph. Inputs are explicit and uniquely attributed. Routing is instantaneous and zero-storage within an accounting interval; it does not infer discharge, travel time, reach-local storage, stage, floodplain exchange or flood extent. It is not yet integrated into `EnvironmentalStepProcess`.
+
+The new network test file contains 11 test cases including parametrised invalid-volume cases. Python CI and Code Quality were triggered on code head `299f23ce0b7f19c80010c1630381733b2e3651be`; their results must be confirmed before this increment is treated as validated. No scientific validation is claimed.
