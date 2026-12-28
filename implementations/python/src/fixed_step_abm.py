@@ -96,7 +96,7 @@ class FixedStepABM:
             return "active"
         if "active" in statuses:
             return "active"
-        if "completed" in statuses:
+        if all(status == "completed" for status in statuses):
             return "completed"
         return "quiescent"
 
