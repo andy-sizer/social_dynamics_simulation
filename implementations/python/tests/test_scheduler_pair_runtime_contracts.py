@@ -578,6 +578,45 @@ def test_mason_fixed_step_repeated_switches_match_uninterrupted_trace(
     ("source_id", "target_id"),
     [("mason_event", "fixed_step"), ("fixed_step", "mason_event")],
 )
+def test_mason_fixed_step_switch_preserves_active_and_quiescent_status(
+    source_id, target_id
+):
+    runtime = make_event_runtime(source_id)
+    created = runtime.create_run(
+        RunConfig(scheduler_id=source_id, rng_seed=81723),
+        initial_state={
+            "value": 0,
+            "trace": [],
+            "fail_callback_registry": False,
+            "fail_process_provider": False,
+            "fail_callback_resolution": False,
+            "fail_event_provider": False,
+            "fail_process_import": False,
+            "target_side_effect": None,
+        },
+    )
+    record = runtime._record(created.run_id)
+    assert record.backend.completion_status == "active"
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 7)
+    assert record.backend.completion_status == "quiescent"
+
+    result = runtime.switch_scheduler(
+        created.run_id,
+        target_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_exporter=export_model,
+        model_state_factory=restore_model,
+    )
+    assert result.outcome == "switched"
+    assert record.backend.completion_status == "quiescent"
+    assert record.history.active_scheduler == target_id
+
+
+@pytest.mark.parametrize(
+    ("source_id", "target_id"),
+    [("mason_event", "fixed_step"), ("fixed_step", "mason_event")],
+)
 def test_mason_fixed_step_preserves_portable_refs_for_cancel_and_reschedule(
     source_id, target_id
 ):
