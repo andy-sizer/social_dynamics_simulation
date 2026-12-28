@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-GROUP-MATRIX-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** RESEARCH SYNTHESIS — candidate analytical distinctions; not an approved taxonomy or implementation contract  
 **Date:** 27 December 2026  
 **Supports:** SCI-05 and V3-SCI-GROUP-TAX-001
@@ -120,3 +120,60 @@ The next research stage should test this framework against a broader comparative
 ## 9. Decision boundary
 
 This matrix is a research aid for SCI-05. It does not approve the complete taxonomy, API schemas, a universal group ontology, first-release inclusion of any candidate type, emergence algorithms, numeric thresholds or source-code implementation. Owner approval remains required before those decisions are adopted.
+
+
+## 10. Tribe, Tribal Nation and nation
+
+These terms require separate treatment. They are not interchangeable synonyms for a generic social group, and neither should be used as a universal evolutionary stage.
+
+| Term | Common analytical or institutional use | Membership / organisation | Main caution for V3 |
+|---|---|---|---|
+| Tribe | A historically widespread anthropological and colonial-administrative label; in some contemporary settings also a community's own chosen name or a formal legal designation | Highly variable: may refer to a people, political community, confederation, or legally recognised Indigenous government | Do not use as a universal type defined by size, kinship, technology, or a presumed stage between band and state. Record the community's own terminology and the historical/legal context. |
+| Tribal Nation | In United States usage, commonly denotes an Indigenous political community with inherent sovereignty and its own government; also used in government-to-government legal and administrative contexts | Political citizenship, governance, law, territory/rights and recognised political authority may be central | Treat as a political/institutional form, not merely a larger ethnic or residential group. Legal recognition by an external state is not the same thing as the community's existence or legitimacy. |
+| Nation | May denote a sovereign political community, a people with shared identity/history, or a modern state; these meanings overlap but are not identical | May involve collective identity, political institutions, sovereignty, territory, citizenship or claims to self-determination | Never infer statehood, centralised government, fixed borders or uniform identity from the word alone. Define the particular use. |
+| People / Indigenous People | A collective peoplehood or identity, often with historical continuity and self-identification; may or may not be organised as one corporate political actor | Self-identification, external recognition, shared history, language, culture, territory or political affiliation in varying combinations | A people may contain several nations, governments, communities or local groups; conversely, political boundaries need not map neatly onto cultural identity. |
+| Confederacy / alliance | A relationship among constituent communities or polities that coordinate for specified purposes | Constituent groups retain some identity or autonomy while coordinating through agreed institutions, councils, leaders or practices | Model constituent entities and the alliance separately; do not assume a single unitary government or permanent membership. |
+
+### 10.1 Are the words outdated or taboo?
+
+There is no universal prohibition. Contemporary guidance is context-sensitive:
+
+- The Smithsonian National Museum of the American Indian advises using the specific community's own collective name and notes that “tribe” and “nation” can be used interchangeably in some settings but carry different meanings for many Native people. Preferences vary among communities and even individuals.
+- Some academic and institutional style guidance recommends “people” or “nation” rather than “tribe” when speaking generally about Indigenous communities, because “tribe” carries colonial and sometimes pejorative associations.
+- In United States law and government administration, “Tribe” remains an established formal term. Some Indigenous governments use it in their official names; others use “Nation,” “Pueblo,” “Band,” “Community,” “Oyate,” or their own language's name. “Tribal Nation” is also used to foreground political sovereignty.
+- “Nation” is not automatically the neutral replacement in every case: it can imply a political status or institutional structure that may not fit a particular community. The community's own name and preferred terminology take precedence.
+
+For V3 prose, use a named people/community/nation where known. Use “tribe” only when it is the documented self-designation, formal legal term, or historically specific term being discussed; explain the context. Avoid using “tribe” colloquially for any small or supposedly primitive group.
+
+### 10.2 The Sioux Nation / Oceti Sakowin example
+
+“Sioux” is a historically established umbrella label used in legal, historical and external descriptions for Lakota and Dakota peoples and related groupings; it is not a simple substitute for each community's own name. The United States Forest Service's Black Hills assessment reports that Oceti Sakowin (“Seven Council Fires”) is preferred by many in place of “Sioux,” while retaining “Sioux” when referring to treaties, laws and court decisions. The same assessment describes Oceti Sakowin as an alliance of Lakota and Dakota groups, while cautioning that the historical evidence does not establish a single higher political organisation in the sense sometimes assumed. Modern constituent Tribal Nations have their own distinct governments and official names.
+
+This example illustrates why V3 must separate:
+1. a peoplehood or shared identity;
+2. constituent communities and political nations;
+3. a confederacy/alliance and its coordination arrangements;
+4. external labels used in treaties, legal records or scholarship.
+
+The model must not collapse these into one “tribe” or “nation” object without context-specific evidence. Nor should it presume that a historical alliance and present-day governments are the same institutional entity.
+
+## 11. Terminology policy proposed for V3 documentation
+
+1. Prefer the specific self-designation of the people/community being described.
+2. Preserve official legal names when discussing laws, treaties, government recognition or historical records, and explain when the name is an external or inherited label.
+3. Treat “tribe,” “nation,” “people,” “band,” “Pueblo,” “confederacy” and similar terms as context-bearing labels, not universal ontological classes.
+4. Record both the source term and a normalised analytical description; never silently replace a community's chosen name.
+5. Separate cultural identity, political citizenship, territorial authority, collective governance and alliance membership in the underlying concepts.
+6. Do not impose a band → tribe → chiefdom → state progression or define these formations solely by population size.
+
+## 12. Additional sources
+
+- Smithsonian National Museum of the American Indian, [The Impact of Words and Tips for Using Appropriate Terminology](https://americanindian.si.edu/nk360/informational/impact-words-tips).
+- U.S. Forest Service, [Black Hills National Forest Revised Forest Assessment: Areas of Tribal Importance](https://www.fs.usda.gov/sites/nfs/files/legacy-media/blackhills/2023.10%20BKNF%20AreasTribalImportance%20revised.pdf), especially discussion of Oceti Sakowin and use of “Sioux”.
+- Native American Rights Fund, [Frequently Asked Questions about Native American People and Tribal Nations](https://narf.org/frequently-asked-questions/).
+- U.S. Geological Survey, [Tribal-Related Guidance for USGS Authors](https://www.usgs.gov/office-of-science-quality-and-integrity/tribal-related-guidance-usgs-authors).
+- American Psychological Association, [Inclusive Language Guidelines](https://www.apa.org/about/apa/equity-diversity-inclusion/language-guidelines).
+
+## 13. Decision boundary
+
+The terminology analysis does not approve a “tribe” or “nation” type for first-release implementation. Whether V3 represents a particular formation as an identity, political community, corporate group, alliance/confederacy, or several linked entities must depend on its documented properties and the scientific scenario. SCI-05 remains open.
