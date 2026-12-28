@@ -224,9 +224,9 @@ def test_checkpoint_restore_rejects_corrupt_or_unsupported_scenario_codec():
     from checkpointing import CheckpointEnvelope
 
     payload = json.loads(checkpoint.to_json())
-    payload["checkpoint"]["model_state"]["terrain_environment"]["payload"]["scenario_id"] = (
-        "unknown-scenario"
-    )
+    payload["checkpoint"]["model_state"]["terrain_environment"]["payload"][
+        "scenario_id"
+    ] = "unknown-scenario"
     import hashlib
 
     body = payload["checkpoint"]
