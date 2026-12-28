@@ -4,12 +4,12 @@
 **Version:** 0.1  
 **Review date:** 28 December 2026  
 **Scope:** Initial Linux x86_64; Ubuntu LTS reference environment; CPython 3.13  
-**Status:** PRELIMINARY EVIDENCE REVIEW — NOT CLEARED; artifact-level verification outstanding  
+**Status:** FOLLOW-UP ARTIFACT EVIDENCE REVIEW COMPLETE — NOT CLEARED FOR PRODUCTION  
 **Related policy:** `V3_GEOGRAPHICAL_TECHNOLOGY_AND_COMPATIBILITY_POLICY_001.md`
 
 ## 1. Executive result
 
-This review reconciles the published package licences, release notes and upstream documentation for the compatibility-spike versions. It identifies the principal bundled native components and records the owner-approved exceptions.
+This review reconciles published package licences, release notes, upstream documentation and two Linux x86_64 / CPython 3.13 wheel-audit artifacts for the compatibility-spike versions. It identifies the principal bundled native components and records the owner-approved exceptions.
 
 **The production binary dependency set is not yet licence-cleared.** The exact Linux x86_64 wheel archives, SHA-256 hashes, internal shared-library manifests, and complete per-wheel licence-notice inventories were not available for direct inspection during this review. Public package metadata and release notes are useful evidence but are not a substitute for inspecting the exact binary artifacts selected for the resolved installation.
 
@@ -292,3 +292,90 @@ A driver list is not itself a complete GDAL build configuration. If the selected
 ### 9.6 Updated overall disposition
 
 **OVERALL: NOT CLEARED.** The first artifact materially improves the evidence base and identifies a previously unrecorded GEOS runtime inside Rasterio's bundled GDAL stack. It also exposes audit-workflow gaps. The core dependency set, native components, optional dependency set and distribution obligations remain subject to reconciliation. Do not finalise production pins, authorise Stage A, or describe the stack as licence-cleared on the strength of this run.
+
+
+### 9.7 Follow-up artifact audit — 28 December 2026
+
+The amended workflow completed successfully on the PR #89 head commit:
+
+- Workflow run: [52269282713](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52269282713)
+- Head commit: `e24c132c7ea65d3e6e946a2da796aa0008046ca6`
+- Run conclusion: success; all 12 substantive workflow steps completed successfully. This confirms evidence collection and runtime inspection completed, not licence clearance.
+- Artifact: `geospatial-binary-licence-audit-linux-x86_64-py313`, ID `18038158161`, SHA-256 `992855dde7d629c1508d8d34125c4b132f518e89d4ee99a6b0f93100336ea840`.
+- Artifact retention: GitHub Actions 90 days, expiring 28 March 2027. The artifact is not yet a durable, permanent repository evidence record.
+
+#### 9.7.1 Workflow correction and validation
+
+The first PR #89 run failed during runtime reporting because the workflow treated Pyogrio's `__gdal_version_string__` and `__gdal_geos_version__` values as callable functions. They are attributes. Both calls were corrected to read the values directly. The corrected run passed the core runtime inspection and the separate optional GeoPandas environment.
+
+All of the following completed successfully in the follow-up run:
+
+- exact candidate wheel download;
+- PyPI release-file metadata retrieval;
+- wheel metadata, licence-notice and native-binary inventory;
+- `auditwheel show` across all downloaded wheels;
+- core environment installation, dependency-tree and Python-distribution SBOM generation;
+- core geospatial runtime-version and GDAL-driver capture;
+- separate optional GeoPandas environment installation, dependency-tree and runtime capture;
+- artifact upload.
+
+#### 9.7.2 Resolved environments and runtime observations
+
+The core environment contains 12 distributions and excludes GeoPandas. The optional environment contains 15 distributions and includes GeoPandas 1.2.1. The optional environment is separately resolved and recorded; it is not silently part of the core environment.
+
+The core runtime report confirms:
+
+| Component | Runtime version |
+|---|---:|
+| NumPy | 2.5.5 |
+| Rasterio | 1.5.2 |
+| GDAL via Rasterio | 3.12.2 |
+| Shapely | 2.2.0 |
+| GEOS via Shapely | 3.14.1 |
+| pyproj | 3.8.0 |
+| PROJ via pyproj | 9.8.1 |
+| Pyogrio | 0.13.0 |
+| GDAL via Pyogrio | 3.12.4 |
+| GEOS reported via Pyogrio GDAL | 3.14.1 |
+
+Rasterio and Pyogrio driver lists were captured independently in `core-geospatial-runtime-and-drivers.txt`. The output explicitly states that runtime versions and driver lists do not constitute a complete GDAL build-options manifest. Driver capture therefore closes the earlier workflow evidence gap only partially; upstream build-option and statically linked dependency reconciliation remains outstanding.
+
+#### 9.7.3 Native wheel inventory and provenance
+
+The corrected filename detector now identifies versioned shared-library names. The artifact inventory reports these native-file counts (including Python extension modules, not just vendored shared libraries):
+
+| Wheel | Native files detected |
+|---|---:|
+| NumPy 2.5.5 | 20 |
+| pandas 3.1.2 | 45 |
+| Pyogrio 0.13.0 | 6 |
+| pyproj 3.8.0 | 15 |
+| Rasterio 1.5.2 | 43 |
+| Shapely 2.2.0 | 5 |
+
+The inventory explicitly identifies:
+
+- Rasterio's GDAL 3.12.2 library, plus separately bundled GEOS 3.14.1 and GEOS C 1.20.5 libraries;
+- Pyogrio's GDAL 3.12.4 library;
+- pyproj's PROJ 9.8.1, SQLite, TIFF, curl and nghttp2 libraries;
+- Shapely's GEOS 3.14.1 and GEOS C 1.20.5 libraries;
+- NumPy's bundled OpenBLAS library.
+
+The PyPI metadata report found an exact matching release file for all 15 downloaded wheels and records each file URL, SHA-256 digest and upload timestamp. The PyPI JSON `provenance` field was null for all 15 files. Therefore the workflow records release-file metadata but does **not** establish a provenance attestation for these wheels.
+
+The core Python-distribution CycloneDX SBOM contains 12 components. It remains a Python-distribution SBOM and does not constitute a complete native-library SBOM or attach reconciled licence expressions to every vendored native component.
+
+#### 9.7.4 Updated disposition
+
+The follow-up run validates that the amended evidence workflow functions end to end on this one Linux x86_64 / CPython 3.13 environment. It does not establish support for other operating systems or architectures, and it does not close the licensing questions.
+
+In particular:
+
+1. Rasterio's additional bundled GEOS/GEOS C copy remains outside the explicitly approved Shapely/GEOS exception unless the owner makes a separate scope decision.
+2. GDAL build options, enabled-driver dependency closure and statically incorporated third-party components remain to be reconciled for both GDAL 3.12.2 and 3.12.4.
+3. Every bundled native component and its licence/notice still needs manual reconciliation; the current Python SBOM is insufficient.
+4. PyPI provenance/attestation evidence was not returned for any of the 15 wheel files.
+5. The 90-day artifact retention is temporary. Raw evidence must be placed in a durable repository record or another approved retention location before the audit can meet its exit criteria.
+6. The audit is limited to Linux x86_64 / CPython 3.13 on the Ubuntu 24.04 GitHub Actions runner used by this run.
+
+**Updated overall result: NOT CLEARED FOR PRODUCTION DEPENDENCY FINALISATION.** The evidence workflow is now passing and materially more complete, but no production pins, new licence exception, Stage A geography work or implementation are authorised by this result.
