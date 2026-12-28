@@ -123,11 +123,11 @@ jobs:
           python -m venv /tmp/geospatial-audit-venv
           /tmp/geospatial-audit-venv/bin/python -m pip install --no-index --find-links audit/wheelhouse \
             --requirement audit/candidate-requirements.txt
-          audit/venv/bin/python -m pip freeze --all > audit/reports/resolved-environment.txt
-          audit/venv/bin/python -m pipdeptree --json-tree > audit/reports/dependency-tree.json
-          audit/venv/bin/python -m cyclonedx_py environment \
+          /tmp/geospatial-audit-venv/bin/python -m pip freeze --all > audit/reports/resolved-environment.txt
+          pipdeptree --python /tmp/geospatial-audit-venv/bin/python --json-tree > audit/reports/dependency-tree.json
+          /tmp/geospatial-audit-venv/bin/python -m cyclonedx_py environment \
             --output-format JSON --output-file audit/reports/environment-sbom.json
-          audit/venv/bin/python - <<'PY' > audit/reports/geospatial-runtime-versions.txt
+          /tmp/geospatial-audit-venv/bin/python - <<'PY' > audit/reports/geospatial-runtime-versions.txt
           import numpy, rasterio, shapely, pyproj, pyogrio, geopandas
           print("NumPy:", numpy.__version__)
           print("Rasterio:", rasterio.__version__, "GDAL:", rasterio.__gdal_version__)
