@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.0  
+**Version:** 6.1  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1371,3 +1371,10 @@ This does not infer reach topology, discharge, travel time, channel stage or flo
 The accounting contract is sequential: a reach receives local catchment runoff plus the actual outflow of its upstream reaches; each reach's caller-supplied outflow is applied once and passed downstream once; only terminal outflow leaves the network. Initial and final reach storage are included in the whole-network balance. Runoff that does not reach a declared river remains explicitly unassigned.
 
 **Boundary:** every reach outflow is an explicit caller input. The implementation does not infer discharge, travel time, floodplain exchange, flood extent, sediment transport or a calibrated hydraulic process. It is not yet connected to the recurring environmental process or UI, and it does not establish scientific validity. Python CI and Code Quality results remain the gate before PR preparation. No scheduler status/default, environmental process default or scientific parameter is changed.
+
+
+## 48. River interval continuation contract — 29 December 2026
+
+**Status: IMPLEMENTED; VALIDATION PENDING.** The integrated river accounting module now provides an immutable continuation record containing a schema version, integer interval index and complete reach-storage state. A single interval advance consumes this state and returns the next state plus the interval accounting result. Repeating the same interval from the same state and inputs is deterministic; the caller controls sequencing and persistence.
+
+This contract does not introduce a new clock or scheduler. It does not prescribe interval duration or infer discharge/outflow. Environmental-process registration remains a later integration gate, after the explicit-input accounting API and its tests are validated. No scheduler defaults, scheduler compatibility assessments or scientific parameters are changed.
