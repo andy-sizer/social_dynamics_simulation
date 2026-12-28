@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.3  
+**Version:** 6.4  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1394,3 +1394,10 @@ This is verification of the implemented accounting contract only. It does not va
 The verified contract composes terrain D8 runoff routing, unique source-cell catchment attribution, explicit directed reach-network routing, reach storage/stage response, successive-interval continuation and tributary confluence accounting. Each reach outflow remains an explicit caller input and is transferred downstream exactly once. The integrated balance includes initial storage, assigned catchment runoff, final storage and terminal export; unassigned runoff is reported separately.
 
 The latest documentation/governance workflow is the remaining pre-PR check. This is engineering verification, not scientific validation. No discharge law, travel-time model, floodplain exchange or flood extent is inferred. No scheduler status/default is changed.
+
+
+## 51. PR #98 submission status — 29 December 2026
+
+**Status: OPEN; NOT MERGED.** The integrated terrain-to-river accounting increment has been submitted as [PR #98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98), targeting `main` from `v3.0.4-river-response-and-water-accounting`. Head at opening: `30ef1fddbb154d7e2796b49b870fce2917833703`. Pre-PR Python CI, Ruff and H0 documentation verification passed. PR-specific checks and review remain pending.
+
+This is an engineering implementation and accounting contract only. No scientific validation is claimed. No scheduler default or compatibility status is changed. Do not merge without explicit user authorisation.
