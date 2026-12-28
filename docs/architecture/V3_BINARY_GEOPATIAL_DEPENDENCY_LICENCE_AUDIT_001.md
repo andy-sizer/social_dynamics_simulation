@@ -396,3 +396,47 @@ The audit workflow has been amended on branch `v3-0-4-pypi-integrity-api-audit` 
 This is an evidence-collection correction, not a verification result. A returned object must still be cryptographically verified against the downloaded wheel and the expected upstream repository/identity using the documented PyPI attestation verification procedure. The presence of a publish attestation alone does not establish that the build process or its dependencies are safe.
 
 **Current status:** the amended workflow has not yet been run. No new claim is made about whether any of the 15 wheels has an attestation. The provenance/attestation exit criterion remains OPEN until the corrected workflow runs and any returned attestations are verified. The overall audit remains **NOT CLEARED FOR PRODUCTION DEPENDENCY FINALISATION**.
+
+### 9.7.6 Per-wheel Integrity API results and preliminary signature checks — 28 December 2026
+
+The corrected Integrity API workflow completed successfully in PR #91:
+
+- Workflow run: [52272206915](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52272206915), run number 13.
+- Audited commit: `10b7d5004a2114a6baf3d895431b681eca67fb90`.
+- Conclusion: success.
+- Artifact: `geospatial-binary-licence-audit-linux-x86_64-py313`, ID `18038948854`.
+- Artifact SHA-256: `3561d313725263d8900de62b480a68d1a857a5ac677dfdccb6faadc2b8275c5b`.
+- Retention expiry: 28 March 2027.
+
+The per-file Integrity API returned publish-attestation material for 12 of the 15 exact wheel files. Three requests returned HTTP 404, recorded as no attestation available at that endpoint:
+
+| Wheel | Integrity API result | Publisher repository | Workflow |
+|---|---|---|---|
+| affine 3.0.1 | No attestation (404) | — | — |
+| attrs 26.1.0 | Attestation present | `python-attrs/attrs` | `pypi-package.yml` |
+| certifi 2026.11.20 | Attestation present | `certifi/python-certifi` | `release.yml` |
+| click 8.5.1 | Attestation present | `pallets/click` | `publish.yaml` |
+| geopandas 1.2.1 | Attestation present | `geopandas/geopandas` | `release.yml` |
+| NumPy 2.5.5 | Attestation present | `numpy/numpy-release` | `wheels.yml` |
+| packaging 26.4 | Attestation present | `pypa/packaging` | `publish.yml` |
+| pandas 3.1.2 | Attestation present | `pandas-dev/pandas` | `wheels.yml` |
+| Pyogrio 0.13.0 | Attestation present | `geopandas/pyogrio` | `release.yml` |
+| pyparsing 3.3.4 | No attestation (404) | — | — |
+| pyproj 3.8.0 | No attestation (404) | — | — |
+| python-dateutil 4.0.0 | Attestation present | `dateutil/dateutil` | `publish.yml` |
+| Rasterio 1.5.2 | Attestation present | `rasterio/rasterio` | `build-wheels.yaml` |
+| Shapely 2.2.0 | Attestation present | `shapely/shapely` | `release.yml` |
+| tzdata 2026.6 | Attestation present | `python/tzdata` | `publish.yml` |
+
+A preliminary local examination of the retained artifact independently confirmed, for all 12 returned attestations:
+
+- the SHA-256 digest in the signed in-toto subject matches the corresponding exact wheel bytes in the artifact;
+- the DSSE signature verifies against the public key in the supplied signing certificate;
+- the certificate URI identity is consistent with the publisher repository and workflow fields in the PyPI response;
+- a transparency entry is present, and its integrated time falls within the signing certificate's validity interval.
+
+These checks are preliminary and do **not** constitute complete Sigstore verification. In particular, the local examination did not independently validate the Fulcio certificate chain against the Sigstore trust root, the certificate-transparency SCT, Rekor inclusion proof and signed checkpoint, inclusion promise, or all verifier consistency rules. The three 404 results mean no attestation was returned; they are not proof of maliciousness or of an invalid package.
+
+A further workflow change is being prepared on branch `v3-0-4-pypi-attestation-verification`. It pins `pypi-attestations==0.0.32` and uses the documented PyPI attestation verification API with Sigstore's production verifier. It checks the exact wheel file, requires a GitHub Actions identity, and cross-checks the signing certificate identity against the publisher repository/workflow fields. It records per-wheel outcomes in `attestation-verification.json` and fails the audit if an advertised attestation cannot be verified or the Integrity API result is indeterminate.
+
+**Status:** preliminary digest/signature/identity-consistency checks passed for all 12 returned attestations. Full trust-chain and transparency verification remains OPEN until the amended workflow completes successfully. The three wheels with 404 responses remain without publish attestations. Overall geospatial dependency/licensing disposition remains **NOT CLEARED FOR PRODUCTION DEPENDENCY FINALISATION**.
