@@ -81,8 +81,8 @@ def test_upstream_outflow_enters_downstream_reach_once():
 
 
 def test_unassigned_surface_runoff_is_reported_not_lost():
-    elevation = RasterLayer("elevation", "elevation", "m", ((2.0, 1.0),))
-    runoff = RasterLayer("runoff", "runoff", "mm", ((1.0, 2.0),))
+    elevation = RasterLayer("elevation", "elevation", "m", ((2.0, 1.0, 2.0),))
+    runoff = RasterLayer("runoff", "runoff", "mm", ((1.0, 2.0, 3.0),))
     result = integrate_river_accounting(
         elevation,
         runoff,
@@ -95,7 +95,7 @@ def test_unassigned_surface_runoff_is_reported_not_lost():
     )
 
     assert result.assigned_runoff_volume_m3 == pytest.approx(0.1)
-    assert result.unassigned_runoff_volume_m3 == pytest.approx(0.2)
+    assert result.unassigned_runoff_volume_m3 == pytest.approx(0.5)
     assert result.final_reach_storage_m3 == pytest.approx(0.1)
     assert result.whole_network_balance_error_m3 == pytest.approx(0.0)
 
