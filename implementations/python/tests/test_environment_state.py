@@ -12,7 +12,9 @@ def _layer(layer_id: str, semantic: str, unit: str, values):
 
 def _state(soil=((10.0, 95.0, 0.0),), surface=((0.0, 2.0, 0.0),)):
     return EnvironmentalState(
-        temperature_c=_layer("temperature", "temperature", "degC", ((18.0, 19.0, 20.0),)),
+        temperature_c=_layer(
+            "temperature", "temperature", "degC", ((18.0, 19.0, 20.0),)
+        ),
         soil_moisture_mm=_layer("soil_moisture", "soil_moisture", "mm", soil),
         surface_water_mm=_layer("surface_water", "surface_water", "mm", surface),
     )
@@ -44,7 +46,9 @@ def test_water_step_accounts_for_rain_infiltration_and_runoff() -> None:
         (99.5, 0.0, 0.5),
     ],
 )
-def test_water_balance_closes_for_boundary_and_overflow_cases(soil, surface, rain) -> None:
+def test_water_balance_closes_for_boundary_and_overflow_cases(
+    soil, surface, rain
+) -> None:
     state = _state(soil=((soil, 0.0, 0.0),), surface=((surface, 0.0, 0.0),))
     rainfall = _layer("rain", "rainfall", "mm", ((rain, 0.0, 0.0),))
 
