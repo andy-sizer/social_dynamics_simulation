@@ -379,3 +379,20 @@ In particular:
 6. The audit is limited to Linux x86_64 / CPython 3.13 on the Ubuntu 24.04 GitHub Actions runner used by this run.
 
 **Updated overall result: NOT CLEARED FOR PRODUCTION DEPENDENCY FINALISATION.** The evidence workflow is now passing and materially more complete, but no production pins, new licence exception, Stage A geography work or implementation are authorised by this result.
+
+### 9.7.5 Provenance-query method correction — 28 December 2026
+
+A review of the workflow's provenance collection method found that it reads the `provenance` field from the PyPI project release JSON endpoint. That field is not the authoritative per-file attestation retrieval operation documented by PyPI's PEP 740 Integrity API.
+
+Accordingly, the earlier observation that the legacy JSON `provenance` field was null for all 15 wheels **must not be interpreted as evidence that all 15 wheel files lack attestations**. The earlier conclusion is withdrawn pending a per-file Integrity API query.
+
+The audit workflow has been amended on branch `v3-0-4-pypi-integrity-api-audit` to:
+
+1. retain the legacy release-JSON field as a separately labelled comparison value;
+2. query `GET https://pypi.org/integrity/{project}/{version}/{filename}/provenance` for each exact wheel matched to the release;
+3. record the exact Integrity API URL and distinguish a returned provenance object, a 404 (no attestation at that endpoint), an HTTP error, and a query/JSON error;
+4. retain the returned provenance object and count attestation bundles and individual attestations when present.
+
+This is an evidence-collection correction, not a verification result. A returned object must still be cryptographically verified against the downloaded wheel and the expected upstream repository/identity using the documented PyPI attestation verification procedure. The presence of a publish attestation alone does not establish that the build process or its dependencies are safe.
+
+**Current status:** the amended workflow has not yet been run. No new claim is made about whether any of the 15 wheels has an attestation. The provenance/attestation exit criterion remains OPEN until the corrected workflow runs and any returned attestations are verified. The overall audit remains **NOT CLEARED FOR PRODUCTION DEPENDENCY FINALISATION**.
