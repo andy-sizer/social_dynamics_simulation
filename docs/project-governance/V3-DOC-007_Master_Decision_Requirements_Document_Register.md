@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.99 (integrated river accounting submitted in open PR 98)  
+**Version:** 1.00 (open PR 98 passed PR-wide CI and quality checks)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -598,6 +598,15 @@ The H0 documentation workflow on the latest documentation commit is the final pr
 ## 51. PR #98 — integrated terrain-to-river water accounting
 
 **Status: OPEN; NOT MERGED.** Review PR [#98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98) targets `main` from `v3.0.4-river-response-and-water-accounting`. PR head at opening: `30ef1fddbb154d7e2796b49b870fce2917833703`. The pre-PR Python CI (1,307 tests, compilation, configured 100% line/branch coverage), Ruff lint/formatting and H0 documentation workflow passed. PR-specific checks and review are pending. Do not treat this as merged or scientifically validated.
+
+## 52. PR #98 — PR-wide verification passed
+
+**Status: OPEN; UNMERGED; REVIEW READY.** Latest branch/PR head `b57c0c8a2e2aad4ff4ddbe2c7eb07740d889648a`. PR-triggered checks passed:
+- Python CI `52380214473`: 1,307 tests; source/test compilation; configured repository line/branch coverage 100.00%.
+- Python Code Quality `52380214565`: Ruff lint and changed-file formatting.
+- V3 Collective Action H0 CI `52380214579`: API/property tests, non-gating scale benchmark and compilation.
+
+The PR is [#98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98), targeting `main`. It has not been merged. No scientific validation is claimed. Do not merge without explicit user authorisation.
 
 ### Change history
 
@@ -1825,4 +1834,4 @@ Python CI run `52374778925` and Code Quality run `52374778995` are running again
 
 | Version | Date | Change |
 |---|---|---|
-| 0.99 | 29 Dec 2026 | Records passed pre-PR verification and open, unmerged PR #98 for integrated river accounting. |
+| 1.00 | 29 Dec 2026 | Records PR #98 open/unmerged with PR-wide Python CI, Ruff and H0 checks passed. |
