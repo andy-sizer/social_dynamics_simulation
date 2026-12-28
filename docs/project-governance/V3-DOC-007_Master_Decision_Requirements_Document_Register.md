@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.04 (open PR 98 passed PR-wide CI and quality checks)  
+**Version:** 1.05 (open PR 98 passed PR-wide CI and quality checks)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1973,3 +1973,11 @@ The merge retained the one-sided work from both branches and manually reconciled
 ## 67. Main-to-V3.0.4 integration verification closed — 29 December 2026
 
 All five workflows triggered by merge commit `ff5f7c92efdade6e19ab5efe6a7a7d2b65ceafbb` passed: Python CI, Ruff/Python Code Quality, fixed-step contract, group registry and H0 contract. The documentation-only merge-record commit also passed its H0 workflow. No scientific validation beyond the stated engineering checks is implied.
+
+## 68. Deterministic scenario timeline replay prototype — 29 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-UI-TIMELINE-001 | `docs/ui/V3_SCENARIO_TIMELINE_REPLAY_001.md` | IMPLEMENTED PROTOTYPE; VERIFICATION PENDING | Self-contained replay of deterministic scenario frames, with recorded-time navigation, event timeline and separate process activity. Live runtime commands remain a later increment. |
+
+Implementation: `implementations/python/src/ui_scenario_timeline.py`; example: `implementations/python/examples/render_scenario_timeline.py`; tests: `implementations/python/tests/test_ui_scenario_timeline.py`. The document is indexed in `docs/README.md`. Verification must pass before the task is marked ready for review.

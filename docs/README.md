@@ -85,3 +85,10 @@ The following records preserve exploratory group and kinship discussions. They a
 - [Kinship and intergenerational transmission](research-direction/discussions/SDS_KINSHIP_INTERGENERATIONAL_TRANSMISSION_DISCUSSION_2026-12-23.md)
 - [Research discussion records index](research-direction/discussions/README.md)
 - [Social group discussion summary](research-direction/discussions/SOCIAL_GROUP_DISCUSSION_SUMMARY_2026-12-21.md)
+
+## Simulator interface and UI
+
+- [Early non-developer simulator interface requirements](ui/V3_NON_DEVELOPER_SIMULATOR_INTERFACE_EARLY_REQUIREMENTS_001.md)
+- [Simulator observation and control contract](ui/V3_SIMULATOR_OBSERVATION_AND_CONTROL_CONTRACT_001.md)
+- [Deterministic multi-step scenario runner](ui/V3_DETERMINISTIC_MULTI_STEP_SCENARIO_RUNNER_001.md)
+- [Scenario timeline replay prototype](ui/V3_SCENARIO_TIMELINE_REPLAY_001.md)

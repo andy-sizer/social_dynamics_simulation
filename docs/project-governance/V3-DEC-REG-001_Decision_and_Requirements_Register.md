@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.9  
+**Version:** 6.10  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1611,3 +1611,11 @@ All five GitHub Actions checks triggered by merge commit `ff5f7c92efdade6e19ab5e
 - H0 contract — passed.
 
 The documentation-only follow-up commit `a66db93b4273bcbf25621dcc6f38734c9e6df442` also passed its H0 documentation/contract workflow. The merge is therefore CI-verified for the workflows triggered on these commits. This does not constitute a new scientific validation claim; existing scientific and engineering status boundaries remain unchanged.
+
+## 71. Deterministic scenario timeline replay prototype — 29 December 2026
+
+**Status: IMPLEMENTED PROTOTYPE; VERIFICATION PENDING.** A self-contained HTML replay renderer has been added at `implementations/python/src/ui_scenario_timeline.py`, with an example entry point at `implementations/python/examples/render_scenario_timeline.py` and focused tests at `implementations/python/tests/test_ui_scenario_timeline.py`.
+
+The renderer consumes the deterministic scenario runner's immutable frames and complete typed history. It provides recorded-frame slider, previous/next and play/pause navigation; layer selection; selected-cell inspection; clickable discrete-event entries; and a separate process-activity list. It validates run/tick identity, consistent world descriptors and complete history, and escapes embedded JSON against script termination.
+
+This is a presentation/replay increment only. It does not issue live runtime commands, change simulation state or introduce a second clock. A local runtime command adapter remains the next UI-control step. No environmental equations, scheduler compatibility/default, scientific parameters, settlements or social exposure are changed. Python CI, Ruff and focused tests remain the verification gate.
