@@ -2,19 +2,27 @@
 
 import pytest
 
-from geography_world import RasterLayer, build_demo_world
+from geography_world import RasterLayer, World, build_demo_world
 from storm_model import StormState, advance_storm, rainfall_field
 
 
 def test_storm_motion_is_deterministic_and_tick_based() -> None:
     storm = StormState(
-        "storm-a", 1.0, 2.0, 3.0, 12.0,
+        "storm-a",
+        1.0,
+        2.0,
+        3.0,
+        12.0,
         velocity_rows_per_tick=0.5,
         velocity_columns_per_tick=1.0,
     )
 
     assert advance_storm(storm, ticks=4) == StormState(
-        "storm-a", 3.0, 6.0, 3.0, 12.0,
+        "storm-a",
+        3.0,
+        6.0,
+        3.0,
+        12.0,
         velocity_rows_per_tick=0.5,
         velocity_columns_per_tick=1.0,
     )
@@ -53,7 +61,6 @@ def test_rainfall_preserves_geographic_no_data_cells() -> None:
             for r, row in enumerate(elevation.values)
         ),
     )
-    from geography_world import World
 
     masked_world = World(world.world_id, world.grid, masked, world.features)
     rainfall = rainfall_field(
