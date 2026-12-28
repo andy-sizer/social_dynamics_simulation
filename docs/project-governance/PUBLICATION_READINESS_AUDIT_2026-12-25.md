@@ -336,3 +336,15 @@ All four relevant workflows then ran on the PR head and completed successfully:
 
 - The audit update recording all four successful PR #59 workflows was committed to `main` as `49a8079b93458177137b96eee4c36a2624b91040` and read back from `main`; the file contains the current PR head, 524 passing Python tests, and 100% line/branch coverage.
 - The Project Library status record was overwritten at its existing path and read back from the exact returned file ID `file_00000000d35c9206a1e9bae6d9ce9972`; the verified file contains 310 lines and records the same CI results and current PR status.
+
+
+## Current GitHub integration status correction — 28 December 2026
+
+This dated correction reconciles the earlier branch/PR inventory snapshots in this audit with subsequent GitHub merges. It does not change the licence scope or imply that the repository is undergoing a new public-visibility change.
+
+- PR #62, the Apache-2.0 licence and public-guidance change, was merged into `main` on 25 December 2026 (merge commit `27373ca5c343b783e64a6df080cf65882054318e`). Current repository metadata confirms public visibility and Apache-2.0 licence metadata.
+- Scheduler prototype/common-harness/runtime PRs #52–57 and #63–64, plus PR #59, were merged into `v3.0.2` on 25 December. The comparative benchmark/stress PR #65 was also merged into `v3.0.2`.
+- PR #66 merged `main` into `v3.0.2`; the reconciled branch was validated on PR #67, and PR #67 merged `v3.0.2` into `main` on 25 December (merge commit `4203fe205a015481a2dbde89ed86df55aa3ba27f`). The final PR #67 head passed all 17 reported workflow runs before merge.
+- Accordingly, earlier statements in this audit that PR #62 or PR #52–57/#59 remained open/unmerged are historical snapshots and are superseded by the merge records above.
+- These scheduler merges did not select a scheduler winner or change the default. Integrated Social Dynamics Simulation stress remains distinct from the scheduler-engine proxy stress evidence.
+- No tag or release was created by PR #62 or PR #67. The Apache-2.0 scope remains limited to project-owned software source and software-related configuration; third-party licences/notices remain applicable, and research documentation, datasets, generated outputs and images are not automatically covered.
