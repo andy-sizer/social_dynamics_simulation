@@ -3,9 +3,9 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.87
+**Version:** 0.89
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
-**Issue date:** 27 December 2026  
+**Issue date:** 28 December 2026  
 **Authority:** Project-level control document for V3  
 **Authoritative format:** Markdown
 
@@ -1369,3 +1369,18 @@ The Sioux Nation / Oceti Sakowin example is used to distinguish peoplehood/ident
 Expanded V3-SCI-GROUP-MATRIX-001 to version 0.3 and V3-SCI-GROUP-TAX-001 to version 0.5. The research compares ancient/early medieval European ethnonyms and political formations; African precolonial identities and institutions alongside colonial classification and codification; and Aboriginal and Torres Strait Islander terminology, self-identification and overlapping connections to Nation, clan, family, community, island, language and Country.
 
 The cross-regional conclusion is that “tribe” is not universally forbidden, but its precision and associations vary; “nation” is not a universal neutral substitute. The project should prefer documented self-designations and distinguish identity, kinship, language, residence, territory, governance, alliances and external labels. SCI-05 remains open; no final taxonomy or implementation is approved. No source code changed.
+
+
+## 10. Geospatial technology policy and decision records — 28 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-TECH-GEO-001 | `docs/architecture/V3_GEOGRAPHICAL_TECHNOLOGY_AND_COMPATIBILITY_POLICY_001.md` | OWNER-APPROVED POLICY; verification pending | Controls licensing, platform, Python support, dependency roles, import formats, spatial accuracy, validation and benchmark requirements. |
+| V3-TECH-GEO-AUDIT-001 | `docs/architecture/V3_BINARY_GEOPATIAL_DEPENDENCY_LICENCE_AUDIT_001.md` | PRELIMINARY EVIDENCE REVIEW — NOT CLEARED | Public licence/release evidence reconciled; exact wheel archives, hashes, native dependency manifests, GDAL driver/build manifests and full transitive resolution remain outstanding. Do not finalise production dependencies until exit criteria are met. |
+| V3-GOV-DOC-STORE-001 | `docs/project-governance/GITHUB_AUTHORITATIVE_DOCUMENTATION_DECISION_2026-12-28.md` | CONFIRMED | GitHub is authoritative for active V3 records; Library updates are not required. |
+
+The geospatial policy records owner-approved decisions from 28 December 2026. The binary licence audit has a preliminary evidence report, but is not cleared pending exact artifact-level verification. The Python matrix, import/accuracy tests, performance baselines and any subsequent implementation authorisation remain outstanding.
+
+## 11. Documentation storage authority — 28 December 2026
+
+GitHub is the authoritative persistent store for active V3 project documentation. ChatGPT Library is optional reference/archive storage and is not a required publication destination. The current Git versions of this register and V3-DEC-REG-001 govern where older Library copies differ.

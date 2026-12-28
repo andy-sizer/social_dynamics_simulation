@@ -1,0 +1,212 @@
+# V3 Binary Geospatial Dependency Licence Audit — Preliminary Evidence Review
+
+**Document ID:** V3-TECH-GEO-AUDIT-001  
+**Version:** 0.1  
+**Review date:** 28 December 2026  
+**Scope:** Initial Linux x86_64; Ubuntu LTS reference environment; CPython 3.13  
+**Status:** PRELIMINARY EVIDENCE REVIEW — NOT CLEARED; artifact-level verification outstanding  
+**Related policy:** `V3_GEOGRAPHICAL_TECHNOLOGY_AND_COMPATIBILITY_POLICY_001.md`
+
+## 1. Executive result
+
+This review reconciles the published package licences, release notes and upstream documentation for the compatibility-spike versions. It identifies the principal bundled native components and records the owner-approved exceptions.
+
+**The production binary dependency set is not yet licence-cleared.** The exact Linux x86_64 wheel archives, SHA-256 hashes, internal shared-library manifests, and complete per-wheel licence-notice inventories were not available for direct inspection during this review. Public package metadata and release notes are useful evidence but are not a substitute for inspecting the exact binary artifacts selected for the resolved installation.
+
+No unapproved GPL-family or proprietary component has been affirmatively identified in the public evidence reviewed. That is not equivalent to proving none is present, particularly in the GDAL wheels and their enabled drivers.
+
+This is a technical compliance inventory, not legal advice.
+
+## 2. Scope and package set
+
+The versions below are the compatibility-spike versions, not approved production pins:
+
+| Package | Version | Role |
+|---|---:|---|
+| NumPy | 2.5.5 | Numerical arrays and raster calculations |
+| Rasterio | 1.5.2 | Raster I/O; wheel bundles GDAL |
+| Shapely | 2.2.0 | Vector geometry; wheel bundles GEOS |
+| pyproj | 3.8.0 | CRS transformations; wheel bundles PROJ |
+| Pyogrio | 0.13.0 | Vector I/O; wheel bundles GDAL |
+| GeoPandas | 1.2.1 | Optional tabular/geospatial integration |
+
+GeoPandas is optional by owner decision. Its optional status does not remove the need to audit it if it is included in a supported installation extra.
+
+## 3. Owner-approved licensing decisions
+
+1. Prefer MIT, BSD and Apache dependencies; audit transitive and bundled native components.
+2. A specific Shapely/GEOS LGPL exception is approved for the source-first Linux installation model.
+3. A specific NumPy Linux-wheel exception is approved for `libgfortran` under GPL-3.0-with-GCC-exception. This is not blanket GPL-family approval.
+4. Linux x86_64 is the initial officially supported architecture.
+5. Any other LGPL, GPL-family or proprietary component requires separate assessment and, where required by policy, explicit owner approval.
+
+## 4. Package and native-component findings
+
+### 4.1 NumPy 2.5.5
+
+- NumPy source/package: BSD-3-Clause.
+- PyPI binary wheels bundle OpenBLAS (`BSD-3-Clause AND BSD-3-Clause-Attribution`) and GNU Fortran runtime material (`GPL-3.0-with-GCC-exception`), with exact contents varying by platform.
+- **Owner decision:** the specific Linux-wheel `libgfortran` component is approved under GEO-LIC-004.
+- NumPy's 2.5.5 OpenBLAS update records removal of the separate `libquadmath` shared-object dependency and static linking of the used `libgfortran` routines. This is strong release-specific evidence that the earlier libquadmath concern was addressed; it does not replace inspection of the exact Linux wheel.
+- Required final evidence: exact CPython 3.13 manylinux x86_64 wheel filename and SHA-256; archive listing; shared-library dependency report; installed licence texts/notices; confirmation of whether `libquadmath` is absent.
+
+Sources:
+- https://github.com/numpy/numpy/blob/v2.5.5/doc/source/license.rst
+- https://github.com/numpy/numpy/pull/33100
+- https://numpy.org/doc/stable/building/redistributable_binaries.html
+
+### 4.2 Shapely 2.2.0 / GEOS
+
+- Shapely: BSD-3-Clause.
+- Shapely 2.2.0 PyPI wheels include GEOS 3.14.
+- GEOS: LGPL-2.1.
+- **Owner decision:** specific LGPL exception approved for this dependency in the source-first Linux model.
+- Required final evidence: exact x86_64 wheel filename/hash, GEOS shared-library identity/version, LGPL text and notices in the wheel, and verification that the installed runtime loads the wheel-provided GEOS rather than an unexpected system copy.
+
+Sources:
+- https://shapely.readthedocs.io/en/stable/
+- https://github.com/shapely/shapely/releases/tag/2.2.0
+
+### 4.3 pyproj 3.8.0 / PROJ
+
+- pyproj Python package: permissive project licence; confirm the exact wheel's bundled notice file during artifact inspection.
+- pyproj 3.8.0 release notes state that wheels contain PROJ 9.8.1.
+- PROJ: MIT.
+- Published pyproj installation documentation says PyPI wheels do not include transformation grids. Grid datasets therefore need a separate provenance/licence review if later distributed with SDS.
+- No GPL/LGPL component is identified in the public PROJ licence statement.
+- Required final evidence: exact x86_64 wheel filename/hash, PROJ shared-library identity, all wheel licence notices, and inventory of any non-PROJ native libraries bundled in that wheel.
+
+Sources:
+- https://pyproj4.github.io/pyproj/3.8.0/history.html
+- https://proj.org/en/stable/about.html
+- https://pyproj4.github.io/pyproj/3.8.0/installation.html
+
+### 4.4 Rasterio 1.5.2 / GDAL 3.12.2
+
+- Rasterio Python package: BSD-3-Clause.
+- Its 1.5.2 release notes state that wheels include GDAL 3.12.2, netCDF 4.10.1, cURL 8.20.0 and PROJ 9.8.1, and update HDF5 and Expat/libexpat.
+- Public upstream licence evidence for these named components:
+  - GDAL: MIT for core GDAL; GDAL explicitly warns that dependencies can carry LGPL, GPL or proprietary terms.
+  - netCDF-C: BSD-3-Clause.
+  - PROJ: MIT.
+  - HDF5: BSD-style.
+  - cURL/libcurl: curl licence, MIT/X-inspired and permissive.
+  - Expat: MIT.
+- The list above is a release-note component list, not a complete wheel bill of materials. GDAL's build configuration, optional drivers, and lower-level libraries (for example compression, image, XML, database and codec libraries) must be enumerated from the actual x86_64 wheel. Each must be matched to its own licence.
+- Rasterio's own installation documentation warns that its PyPI wheels are convenience distributions and are not tested for compatibility with every other binary wheel, Conda package or QGIS installation.
+- Required final evidence: exact wheel filename/hash; archive and ELF shared-object inventory; GDAL build configuration and enabled driver list; all bundled third-party licence notices; SPDX identification for every included native component; scan for LGPL/GPL/proprietary components.
+
+Sources:
+- https://github.com/rasterio/rasterio/releases/tag/1.5.2
+- https://gdal.org/en/stable/license.html
+- https://www.unidata.ucar.edu/software/netcdf/licensing
+- https://proj.org/en/stable/about.html
+- https://www.hdfgroup.org/solutions/hdf5/
+- https://curl.se/docs/copyright.html
+- https://www.rasterio.readthedocs.io/en/stable/installation.html
+
+### 4.5 Pyogrio 0.13.0 / GDAL 3.12.4
+
+- Pyogrio Python package: MIT.
+- Pyogrio 0.13.0 release notes state that its wheels upgrade bundled GDAL to 3.12.4.
+- The PyPI wheels include GDAL and common vector drivers, but not every GDAL driver.
+- GDAL core is MIT; GDAL's own licence guidance warns that dependencies may have LGPL, GPL or proprietary terms.
+- Pyogrio and Rasterio therefore contain different bundled GDAL versions in the compatibility spike (3.12.4 and 3.12.2 respectively). Treat these as separate binary dependency trees. Do not assume a single shared GDAL or compatible native-library namespace.
+- Required final evidence: exact x86_64 wheel filename/hash; archive and ELF shared-object inventory; GDAL 3.12.4 build configuration and enabled driver list; all third-party licence notices; SPDX identification of every bundled native component; scan for LGPL/GPL/proprietary components.
+
+Sources:
+- https://github.com/geopandas/pyogrio/blob/0.13.0/CHANGES.md
+- https://pyogrio.readthedocs.io/en/latest/install.html
+- https://gdal.org/en/stable/license.html
+
+### 4.6 GeoPandas 1.2.1 (optional)
+
+- GeoPandas: BSD-3-Clause; pure Python package.
+- Required dependency graph includes NumPy, pandas, Shapely, Pyogrio, pyproj and packaging. Optional extras can add further packages (including Fiona, database adapters, plotting, SciPy and PyArrow).
+- The core optional GeoPandas set must be audited as a separate resolved environment if supported. Do not install the `all` extra by default: it introduces a materially larger dependency graph requiring its own review.
+- The pandas and packaging wheel licences, exact versions and transitive runtime dependencies were not fully inventoried in this evidence review.
+- Required final evidence: exact lock/resolution, package licence inventory, and separate review of any selected extras.
+
+Sources:
+- https://geopandas.org/en/v1.2.1/getting_started/install.html
+- https://geopandas.org/en/stable/community/ecosystem.html
+- https://pypi.org/project/geopandas/
+
+## 5. Cross-package and distribution risks
+
+1. **Duplicate native stacks:** Rasterio and Pyogrio each bundle their own GDAL and related libraries; versions differ. Runtime symbol collisions, library load order and data/driver differences need technical testing separately from licence compliance.
+2. **GDAL driver licensing:** GDAL's core MIT licence does not settle the licence of every driver or dependency enabled in a particular build. The exact wheel build configuration is essential.
+3. **System libraries:** manylinux wheels may rely on platform-provided libraries. Record external ELF dependencies separately from vendored files and verify their runtime licences/versions in the supported Ubuntu baseline.
+4. **Geospatial data resources:** PROJ transformation grids are not included in pyproj wheels. Any separately distributed grid files, geospatial datasets or sample data need their own source/licence/provenance records.
+5. **Optional dependencies:** GeoPandas extras, Fiona, PyArrow, SciPy, plotting packages, database adapters and other optional integrations are out of scope until selected. They must not enter the supported install extra without an additional audit.
+6. **Source-first does not erase notices:** users install dependencies themselves, but the project should still publish a dependency/licence inventory and instructions for preserving third-party notices. If SDS later redistributes wheels, installers, containers or bundled applications, reassess obligations and approved exceptions.
+
+## 6. Evidence-based disposition
+
+| Component | Published licence evidence | Owner exception | Current disposition |
+|---|---|---|---|
+| NumPy | BSD-3-Clause | libgfortran GPL-3.0-with-GCC-exception approved | CONDITIONALLY ACCEPTABLE; exact wheel/notice check pending |
+| OpenBLAS in NumPy wheel | BSD-3-Clause AND BSD-3-Clause-Attribution | Not required | CONDITIONALLY ACCEPTABLE; exact wheel check pending |
+| libquadmath | 2.5.5 OpenBLAS update says dependency removed | None | EXPECTED ABSENT; exact wheel confirmation pending |
+| Shapely | BSD-3-Clause | — | ACCEPTABLE at package level |
+| GEOS | LGPL-2.1 | Specific exception approved | CONDITIONALLY ACCEPTABLE; exact wheel/notice check pending |
+| pyproj | Project licence to be confirmed from wheel notices | None | PACKAGE/WHEEL INVENTORY INCOMPLETE |
+| PROJ | MIT | None | ACCEPTABLE at upstream component level; exact wheel inventory pending |
+| Rasterio | BSD-3-Clause | None | PACKAGE ACCEPTABLE; bundled GDAL tree NOT CLEARED |
+| GDAL core (Rasterio 3.12.2) | MIT | None | CORE ACCEPTABLE; enabled drivers/dependencies NOT CLEARED |
+| Pyogrio | MIT | None | PACKAGE ACCEPTABLE; bundled GDAL tree NOT CLEARED |
+| GDAL core (Pyogrio 3.12.4) | MIT | None | CORE ACCEPTABLE; enabled drivers/dependencies NOT CLEARED |
+| netCDF-C | BSD-3-Clause | None | ACCEPTABLE as named upstream component |
+| HDF5 | BSD-style | None | ACCEPTABLE as named upstream component |
+| cURL/libcurl | curl permissive licence | None | ACCEPTABLE as named upstream component |
+| Expat | MIT | None | ACCEPTABLE as named upstream component |
+| GeoPandas | BSD-3-Clause | None | OPTIONAL PACKAGE ACCEPTABLE; complete resolved dependency graph NOT CLEARED |
+| pandas / packaging / remaining transitive dependencies | Not fully inventoried in this review | None | NOT CLEARED |
+
+**Overall result: NOT CLEARED FOR PRODUCTION DEPENDENCY FINALISATION.** No new exception is requested in this report. If artifact inspection finds another LGPL component, present its technical benefit, alternatives and licensing implications for a specific owner decision. Any GPL-family component beyond the approved NumPy `libgfortran` case, or any proprietary component, remains excluded pending separate resolution.
+
+## 7. Required artifact-level completion procedure
+
+Run this on a clean Ubuntu LTS x86_64 / CPython 3.13 environment using the exact resolved dependency lock intended for SDS:
+
+1. Resolve and record every direct and transitive package version.
+2. Download the exact wheels only; record filenames, PyPI URLs, SHA-256 hashes and provenance attestations.
+3. Unpack each wheel and collect every `*.dist-info/licenses`, `LICENSE*`, `COPYING*`, `NOTICE*` and bundled third-party notice.
+4. Run `auditwheel show` on each Linux wheel. Enumerate ELF shared objects, SONAMEs, RPATH/RUNPATH, and external system-library dependencies using `readelf`/equivalent tooling.
+5. Scan each wheel's native libraries with a software bill-of-materials tool (CycloneDX or SPDX output), then reconcile automated results against upstream build manifests and embedded notices. Automated licence detection is evidence for review, not a substitute for manual reconciliation.
+6. Enumerate GDAL drivers and build options separately for Rasterio's GDAL 3.12.2 and Pyogrio's GDAL 3.12.4. Match every enabled driver and linked library to a licence.
+7. Verify NumPy's Linux wheel contains the approved libgfortran runtime, the expected OpenBLAS licence notices, and no separate libquadmath shared object.
+8. Verify Shapely's wheel-provided GEOS version and LGPL notices.
+9. Produce a consolidated SPDX/CycloneDX SBOM, a human-readable licence table, and a third-party notices bundle. Retain hashes and raw scan outputs as audit evidence.
+10. Repeat the resolved-environment audit whenever package pins, wheel tags, platform, optional extras, or distribution model changes.
+
+Suggested command skeleton (pin the exact filenames from the resolved lock; do not use unbounded latest versions):
+
+```bash
+python -m pip download --only-binary=:all: --dest wheelhouse -r requirements-lock.txt
+sha256sum wheelhouse/* > wheelhouse/SHA256SUMS
+mkdir -p unpacked
+for f in wheelhouse/*.whl; do
+  d="unpacked/$(basename "$f" .whl)"
+  mkdir -p "$d"
+  python -m zipfile -e "$f" "$d"
+  auditwheel show "$f" || true
+done
+```
+
+The command skeleton is a starting point, not a completed scan. The final record must include outputs and manual review findings; do not mark this audit complete solely because the commands exit successfully.
+
+## 8. Exit criteria
+
+The audit can be marked COMPLETE only when all of the following are attached or referenced in the repository:
+
+- exact resolved lock and target wheel filenames/hashes;
+- full wheel-level native dependency inventory for every selected package;
+- licence texts/notices for every bundled component;
+- GDAL driver/build manifests for both bundled GDAL versions;
+- system-library dependency list for the Ubuntu reference environment;
+- SBOM plus reconciled human-reviewed licence table;
+- explicit resolution of every LGPL/GPL/proprietary component;
+- retained command output and reviewer sign-off.
+
+Until then, do not finalise the production dependency set, publish a binary distribution, or describe the wheel stack as licence-cleared.
