@@ -349,7 +349,7 @@ Added the next UI increment on the active scenario branch:
 - the page is a read-only view of a supplied snapshot. It does not advance time, calculate environmental state, call external services or mutate the runtime;
 - tests and the explicit Ruff allow-list have been extended for the renderer and its contract.
 
-The UI-1 code and tests are in place. CI is being rerun after formatting corrections; do not treat this increment as validated until both Python CI and Python Code Quality pass on the latest PR head.
+The UI-1 code and tests passed on PR head `dbe3faba9c7ff6f6599e2ecb8c5a7927fe9495d4`: Python CI run `52302959277` passed 1,191 tests and compilation; Python Code Quality run `52302959204` passed Ruff lint and formatting. The repository CI's 100% line/branch coverage figure applies only to its configured existing coverage targets, not as a dedicated coverage claim for the new V3 modules.
 
 Next: inspect the prototype against real snapshots, then add hydrological routing with explicit downhill flow, sink/outlet handling, no-data boundaries and volume conservation before river-stage/flood-response mechanisms. Do not start settlements or social exposure work in this sequence.
 
@@ -365,5 +365,5 @@ Added a dependency-free D8 routing function and focused tests:
 - no-data remains null and acts as a routing barrier; non-null runoff over an elevation no-data cell is rejected;
 - the result reports downstream links, accumulated cell volumes, sink/outlet cells and an explicit input = retained + outlet volume balance.
 
-This is a standalone first routing mechanism, not yet connected to the recurring environmental process or the UI snapshot. It is not a calibrated hydrological model: no depression filling/breaching, multiple-flow direction, channel routing, river stage, flood extent, infiltration re-coupling or erosion is claimed. CI is running for this increment; do not mark it validated until the latest Python CI and Python Code Quality both pass.
+This is a standalone first routing mechanism, not yet connected to the recurring environmental process or the UI snapshot. It is not a calibrated hydrological model: no depression filling/breaching, multiple-flow direction, channel routing, river stage, flood extent, infiltration re-coupling or erosion is claimed. Validation passed on PR head `dbe3faba9c7ff6f6599e2ecb8c5a7927fe9495d4`: Python CI run `52302959277` passed 1,191 tests and compilation; Python Code Quality run `52302959204` passed Ruff lint and formatting. The configured 100% line/branch coverage report covers the repository's existing selected targets and is not a claim of dedicated coverage for this new module.
 
