@@ -135,8 +135,10 @@ def test_checkpoint_rejects_nonfinite_runoff_diagnostic():
     with pytest.raises(ValueError, match="finite and non-negative"):
         process.import_state(checkpoint)
 
+
 def test_process_routes_runoff_and_retains_water_at_sinks():
     process = make_process(route_runoff=True)
+    initial_surface = process.environmental_state.surface_water_mm.values
 
     process.step(StepContext(tick=0, step_index=0))
 
@@ -148,21 +150,19 @@ def test_process_routes_runoff_and_retains_water_at_sinks():
     )
     assert process.last_result is not None
     assert process.last_result.state == process.environmental_state
-    assert process.environmental_state.surface_water_mm.values == tuple(
-        tuple(
-            None
-            if before is None
-            else before + (retained or 0.0)
-            for before, retained in zip(
-                state_row, retained_row, strict=True
-            )
-        )
-        for state_row, retained_row in zip(
-            process.last_result.state.surface_water_mm.values,
-            routing.retained_surface_water.values,
-            strict=True,
-        )
-    )
+    for initial_row, retained_row, actual_row in zip(
+        initial_surface,
+        routing.retained_surface_water.values,
+        process.environmental_state.surface_water_mm.values,
+        strict=True,
+    ):
+        for initial, retained, actual in zip(
+            initial_row, retained_row, actual_row, strict=True
+        ):
+            if initial is None:
+                assert actual is None
+            else:
+                assert actual == pytest.approx(initial + (retained or 0.0))
 
 
 def test_process_can_route_to_explicit_domain_boundary_outlets():
