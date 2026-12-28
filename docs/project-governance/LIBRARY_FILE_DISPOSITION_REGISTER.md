@@ -105,7 +105,7 @@
 | `/social dynamics/V2/V2.0.6/V2_0_6_GIT_WORKFLOW_CORRECTION_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
 | `/social dynamics/V2/V2.0.6/V2_0_6_GROUPS_KINSHIP_HOUSEHOLD_EMERGENCE_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
 | `/social dynamics/V2/V2.0.6/V2_0_6_HOUSEHOLD_FAMILY_UNIT_DESIGN_NOTE_2026-12-20.md` | text/markdown | Migrated / consolidated in Git; canonical destination exists (see notes below). |
-| `/social dynamics/V2/V2.0.6/V2_0_6_LONG_HORIZON_PAIRED_CONTRASTS.csv` | text/csv | Materialised and inspected; SHA-256 `4ed21eb8cbb20bfe0fde7b61779c7ee9ecdca4dc386249320fd9688d19d9755f`; 126 rows, 8 columns; supports V2.0.6 scientific review. |
+| `/social dynamics/V2/V2.0.6/V2_0_6_LONG_HORIZON_PAIRED_CONTRASTS.csv` | text/csv | Materialised and inspected; SHA-256 `4ed21eb8cbb20bfe0fde7b61779c7ee9ecdca4dc386249320fd9688d19d9755f`; 126 rows, 9 columns; supports V2.0.6 scientific review. |
 | `/social dynamics/V2/V2.0.6/V2_0_6_LONG_HORIZON_SCIENTIFIC_REVIEW_2026-12-20.md` | text/markdown | Git scientific-model counterpart exists; content/provenance equivalence check still required. |
 | `/social dynamics/V2/V2.0.6/V2_0_6_LONG_HORIZON_STUDY_ANALYSIS_2026-12-20.md` | text/markdown | Git scientific-model counterpart exists; content/provenance equivalence check still required. |
 | `/social dynamics/V2/V2.0.6/V2_0_6_LONG_HORIZON_STUDY_DATA.zip` | application/zip | Inspected: SHA-256 `f6888f34e35d224e1b79958a2ae857f8e0ada25b1476946ba91242a0b094f9dc`; 7 members, 18,806,182 uncompressed bytes. Preserve as study evidence, not normal Git. |
