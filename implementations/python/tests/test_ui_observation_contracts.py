@@ -8,12 +8,16 @@ from environment_state import EnvironmentalState
 from geography_world import RasterLayer, build_demo_world
 from ui_observation_contracts import (
     EnvironmentSnapshot,
+    EventObservation,
     LayerDescriptor,
+    ProcessObservation,
     RasterObservation,
     WorldDescriptor,
     build_environment_snapshot,
     build_selected_cell_inspection,
     environment_snapshot_payload,
+    event_observation_payload,
+    process_observation_payload,
     selected_cell_inspection_payload,
 )
 
@@ -272,3 +276,88 @@ def test_selected_cell_payload_is_json_compatible():
     assert payload["row"] == 1
     assert payload["column"] == 3
     assert payload["readings"][0]["unit"] == "m"
+
+
+
+def test_event_observation_is_versioned_and_json_serializable():
+    observation = EventObservation(
+        schema_version="sds-event-observation-v1",
+        event_id="storm-start-1",
+        run_id="run-events",
+        tick=5,
+        event_type="storm_started",
+        label="Storm begins",
+        source_subsystem="storm_model",
+        data_schema_version="sds-storm-start-v1",
+        data_json='{"storm_id":"storm-1","intensity_mm_per_tick":4.0}',
+        related_feature_ids=("river-main",),
+        related_layer_ids=("rainfall",),
+    )
+
+    payload = json.loads(json.dumps(event_observation_payload(observation)))
+
+    assert payload["schema_version"] == "sds-event-observation-v1"
+    assert payload["tick"] == 5
+    assert payload["related_feature_ids"] == ["river-main"]
+    assert json.loads(payload["data_json"])["storm_id"] == "storm-1"
+
+
+def test_event_observation_rejects_invalid_data_and_duplicate_related_ids():
+    with pytest.raises(ValueError, match="finite JSON object"):
+        EventObservation(
+            "sds-event-observation-v1",
+            "event-1",
+            "run",
+            0,
+            "storm_started",
+            "Storm begins",
+            "storm_model",
+            "storm-start-v1",
+            '{"intensity":NaN}',
+        )
+    with pytest.raises(ValueError, match="must be unique"):
+        EventObservation(
+            "sds-event-observation-v1",
+            "event-2",
+            "run",
+            0,
+            "storm_started",
+            "Storm begins",
+            "storm_model",
+            "storm-start-v1",
+            "{}",
+            ("river-main", "river-main"),
+        )
+
+
+def test_process_observation_is_versioned_and_json_serializable():
+    observation = ProcessObservation(
+        schema_version="sds-process-observation-v1",
+        run_id="run-process",
+        tick=6,
+        process_id="environment-water-step",
+        process_name="Environmental water step",
+        protocol_version="water-step-v1",
+        label="Rainfall and infiltration updated",
+        diagnostics_json='{"rainfall_input_mm":12.0,"water_balance_error_mm":0.0}',
+    )
+
+    payload = json.loads(json.dumps(process_observation_payload(observation)))
+
+    assert payload["schema_version"] == "sds-process-observation-v1"
+    assert payload["tick"] == 6
+    assert json.loads(payload["diagnostics_json"])["water_balance_error_mm"] == 0.0
+
+
+def test_process_observation_rejects_non_object_diagnostics():
+    with pytest.raises(ValueError, match="finite JSON object"):
+        ProcessObservation(
+            "sds-process-observation-v1",
+            "run",
+            0,
+            "water-step",
+            "Water step",
+            "water-step-v1",
+            "Water updated",
+            "[]",
+        )
