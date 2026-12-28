@@ -232,11 +232,26 @@ def test_checkpoint_restore_continuation_matches_uninterrupted_run():
     assert actual.history.records == expected_records
     assert actual.history.snapshot_count == expected.history.snapshot_count
     assert [record.observation.tick for record in actual.history.records] == [
-        0, 1, 2, 3, 3, 4, 5, 6, 7
+        0,
+        1,
+        2,
+        3,
+        3,
+        4,
+        5,
+        6,
+        7,
     ]
     assert [record.kind for record in actual.history.records] == [
-        "process", "process", "process", "event", "process",
-        "process", "process", "process", "process",
+        "process",
+        "process",
+        "process",
+        "event",
+        "process",
+        "process",
+        "process",
+        "process",
+        "process",
     ]
     assert before_checkpoint.history.snapshot_count == 3
 
