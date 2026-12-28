@@ -1,10 +1,10 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 0.1  
-**Date:** 28 December 2026  
+**Version:** 1.3  
+**Date:** 29 December 2026  
 **Status:** Active implementation plan; initial vertical-slice scope  
-**Branch:** `v3-geography-environment-first-scenario`  
+**Active development branch:** `v3.0.4-river-response-and-water-accounting`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
 **Related scheduler records:** `V3_PORTABLE_SCHEDULER_CONTINUATION_STATE_CONTRACT_001.md`; `V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md`; `V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md`
@@ -399,3 +399,127 @@ Implemented on the active scenario branch:
 This makes the first UI prototype directly runnable by a project user without a web framework, GIS installation or live simulation controls. It remains a static snapshot; live run creation, playback, pause/step/reset, dynamic refresh, event timeline and runtime-owned command handling are subsequent increments.
 
 Validation is pending for the latest branch head. The previously validated PR head `d4ab86b1ad6824b2a534d24fede2c9851d69ae2a` passed Python CI, Python Code Quality and V3 Collective Action H0 CI; the new example increment must be validated independently before it is considered complete.
+
+
+## 19. Explicit-input river-reach storage and stage response
+
+Added a dependency-free, reach-local mechanism in `implementations/python/src/river_channel_response.py`, with focused tests in `implementations/python/tests/test_river_channel_response.py`.
+
+- Each reach has an explicit stable ID, length, bottom width, symmetric side-slope ratio and bankfull depth.
+- Continuation state is the reach's stored water volume in cubic metres.
+- A step accepts explicit inflow and outflow volumes. It rejects negative/non-finite values, mismatched reach identity and outflow greater than available water.
+- The resulting water depth is derived by inverting the prismatic trapezoidal cross-section volume relation; rectangular channels are supported as the zero-side-slope case.
+- The result reports bankfull exceedance separately from water depth. Exceedance is a channel diagnostic only; it is not a floodplain extent or inundation claim.
+- The continuity equation is initial storage + inflow = final storage + outflow, with an explicit residual.
+
+**Scope limitation:** this is an explicit-input storage/stage response, not a calibrated hydraulic model. Outflow is supplied by the caller; no discharge rating curve, travel-time model, reach-network propagation, coupling from D8 accumulated runoff, channel erosion, floodplain exchange or spatial flood extent is implemented. The new module is standalone and is not yet registered in `EnvironmentalStepProcess` or exposed in the UI snapshot. The next engineering gate is independent test/quality validation, followed by review of reach-network topology and explicit hydrological coupling before adding inferred flow physics.
+
+The code and tests have been committed to branch `v3.0.4-river-response-and-water-accounting`. A focused isolated execution of the exact module/test contents passed **24 tests**; Python compilation passed. Ruff is not installed in the isolated execution environment, and repository Python CI/Code Quality have not yet run for this branch. This is software-level evidence only, not scientific validation.
+
+
+## 20. Directed river-reach network and unique catchment inputs
+
+Added a dependency-free directed reach-network accounting primitive in `implementations/python/src/river_reach_network.py`, with focused tests in `implementations/python/tests/test_river_reach_network.py`.
+
+- `RiverReachLink` defines a stable reach ID and at most one immediate downstream reach. Multiple upstream reaches may converge at a confluence; disconnected network components are allowed.
+- `CatchmentRunoff` supplies one explicit runoff volume in cubic metres at one named reach outlet, together with the source-cell membership for that catchment.
+- Catchment IDs must be unique, reach references must resolve, and source-cell memberships must be disjoint. This prevents the same source cell being assigned to overlapping catchment inputs.
+- The network must be acyclic. A deterministic topological pass propagates each reach's complete inflow once to its downstream reach.
+- Terminal reach outflows are exported from the model domain. The result reports per-reach inflow/outflow, terminal reaches, total catchment input, total terminal export and the network balance residual.
+- Tests exercise a two-tributary confluence, local catchment contribution at the confluence, disconnected components, empty input, duplicate/overlapping catchments, unknown references, cycles and invalid volumes/cells.
+
+**Important boundary:** this module does not derive catchment volumes from D8 accumulated-cell diagnostics, and it does not yet build catchments from the canonical terrain/drainage graph. Inputs are explicit and uniquely attributed. Routing is instantaneous and zero-storage within an accounting interval; it does not infer discharge, travel time, reach-local storage, stage, floodplain exchange or flood extent. It is not yet integrated into `EnvironmentalStepProcess`.
+
+The new network test file contains 11 test cases including parametrised invalid-volume cases. Python CI and Code Quality were triggered on code head `299f23ce0b7f19c80010c1630381733b2e3651be`; their results must be confirmed before this increment is treated as validated. No scientific validation is claimed.
+
+
+### Increment 20 verification update
+
+- Python CI run `52373928984` on pre-format code head `299f23ce0b7f19c80010c1630381733b2e3651be`: **1,286 tests passed**; Python source/test compilation passed; configured line and branch coverage each reported 100.00%. The coverage figure is the repository's configured suite coverage and is not a dedicated coverage claim for the new module.
+- The first Ruff quality run exposed two formatting differences in `river_reach_network.py`. Those were corrected in `e73693da6a9bccf375b8e2f7ee1c2fcef06642b9`.
+- Ruff allow-list now explicitly includes both river modules and their tests, as well as the earlier reach-response module and tests.
+- Python Code Quality run `52374173262` on commit `8cfbb72f9ebc2d76e020a4ca151554896c2b0e41`: **passed**, including Ruff lint of the four river files and formatting check for the changed Python source.
+- Python CI run `52374076172` on formatted code head `e73693da6a9bccf375b8e2f7ee1c2fcef06642b9` was still in progress at this documentation update. Its final result must be confirmed before review readiness.
+
+No PR has been opened. No scientific validation is claimed.
+
+
+## 21. D8 runoff-to-river catchment delineation
+
+Added `implementations/python/src/river_catchment_delineation.py` and focused tests in `implementations/python/tests/test_river_catchment_delineation.py`.
+
+- The function consumes the **local runoff-depth raster** and the D8 downstream-cell links, plus explicit river-reach cell membership.
+- Each valid source cell follows its downstream links and is assigned to the first declared river-reach cell it encounters. A cell on a reach is assigned to that reach before following its downstream link.
+- Each source cell is assigned at most once. Reach-cell sets must not overlap, downstream links must be in bounds and target valid runoff cells, and traversed D8 paths must be acyclic.
+- Local runoff depth (mm) is converted to volume (m³) using explicit regular-cell area. Per-reach catchment records use the unique source-cell membership contract from `river_reach_network.py`.
+- Cells that reach no declared river cell are retained in an explicit unassigned-cell and unassigned-volume diagnostic; they are not silently discarded or attributed to an arbitrary reach.
+- Tests exercise two tributary catchments and a downstream main reach, local reach-cell assignment, zero runoff, unassigned sinks, no-data barriers, overlapping reach cells, cycles, invalid geometry and negative runoff.
+
+This closes the immediate attribution gap between local D8 runoff and explicit reach inputs without summing accumulated D8 volumes. It does **not** derive the river-reach topology itself, infer channel discharge or travel time, or connect the network router to the environmental process. The reach network remains a caller-supplied directed acyclic graph, and routing remains instantaneous/zero-storage.
+
+Python CI and Ruff validation are running on the latest code head `e824c2e0240cf06b12026220357d52b1998782a3` (Python CI run `52374778925`; Code Quality run `52374778995`). Earlier quality failures identified formatting-only issues in the new source/test files; these were corrected and are being rechecked. No PR has been opened and no scientific validation is claimed.
+
+
+## 22. Integrated terrain-to-river water accounting
+
+Added a first integrated one-interval sequence in `implementations/python/src/river_network_integration.py`:
+
+1. Route the local runoff-depth raster over the terrain using the existing D8 surface-runoff mechanism.
+2. Attribute each valid source cell to the first declared river-reach cell encountered, using local runoff depth only; retain cells that do not reach a declared river as explicitly unassigned.
+3. Validate the explicit directed reach network and process it in topological order.
+4. At each reach, combine its uniquely attributed local catchment input with the actual outflow from upstream reaches, then update reach storage and derive channel stage using the existing reach-response function.
+5. Pass each non-terminal reach's explicit outflow to its downstream reach exactly once; count only terminal reach outflow as domain export.
+6. Report initial/final channel storage, assigned/unassigned runoff, terminal export and whole-network water-balance residual.
+
+The caller must supply an outflow volume for every reach and every interval. This increment does not infer discharge, travel time, a rating curve, floodplain exchange, inundation extent, sediment transport or a hydraulic solution. Unassigned runoff remains separately reported; this pipeline does not silently route it into a river.
+
+The sequence is not yet registered as an `EnvironmentalStepProcess`, does not persist its result as environmental continuation state, and is not yet exposed in the UI. Those are separate integration gates. Tests and repository CI/Code Quality must pass before this increment is treated as engineering-validated. No scientific validation is claimed; no PR has been opened or merged.
+
+
+## 23. Successive-interval continuation
+
+Added explicit restartable continuation records and an interval-advance wrapper to `river_network_integration.py`:
+
+- `RiverNetworkContinuationState` contains a schema version, non-negative interval index and one immutable `RiverReachState` per reach.
+- `RiverNetworkContinuationState.initial(...)` creates interval zero.
+- `advance_river_network_interval(...)` consumes the prior continuation state, runs one complete interval using caller-supplied local runoff and per-reach outflow volumes, and returns both interval diagnostics and the next continuation state.
+- The returned state is the only carry-over for channel storage; replaying the same state and inputs is deterministic.
+- The interval wrapper introduces no independent clock, hidden scheduler, inferred time step or automatic discharge law.
+
+Focused tests exercise two successive intervals, storage carry-over, dry second interval, exact water balance, deterministic replay and invalid continuation-state identity/index. This is still an explicit-input accounting layer, not an `EnvironmentalStepProcess` adapter. It does not yet define how a calibrated outflow law or time-step duration should be supplied. Validation of the latest code head remains the gate before PR preparation.
+
+
+## 24. Tributary confluence verification
+
+The integrated sequence's focused tests now include a two-tributary confluence. Two upstream reaches each pass their explicit outflow once into a shared downstream reach; the downstream inflow equals its local catchment contribution plus both tributary outflows. The test checks the resulting storage, terminal export and whole-network water-balance residual. This exercises confluence accounting in the integrated pipeline, not only in the standalone reach-network router.
+
+The latest Python CI and Code Quality runs are being checked against the current implementation head before PR preparation. No scientific calibration or validation is claimed.
+
+
+## 25. Engineering verification and review readiness
+
+The integrated river-accounting branch passed the repository's Python CI and Python Code Quality workflows on code head `b81e888d5fa7b0b14a5849b214d7a2e6536f9f1f`:
+
+- Python CI run `52379499879`: **1,307 tests passed**; source/test compilation passed; configured repository line and branch coverage each reported **100.00%**.
+- Python Code Quality run `52379499813`: Ruff lint and formatting checks passed.
+- The H0 documentation/governance workflow is being checked against the latest documentation commit before opening the PR.
+
+The coverage percentage is the repository workflow's configured coverage scope; it is not a separate claim that every new river module has 100% individual line/branch coverage. The focused river tests cover storage continuity, directed network validation, unique catchment attribution, integrated whole-network conservation, successive-interval continuation, deterministic replay and tributary confluence.
+
+**Engineering status:** implementation and independent repository checks complete; ready for PR once the latest documentation workflow is green. No PR has yet been opened. No merge or scientific validation is claimed.
+
+
+## 26. Review submission
+
+**PR #98 opened:** [Integrate conservative terrain-to-river water accounting](https://github.com/andy-sizer/social_dynamics_simulation/pull/98). The PR targets `main`, from `v3.0.4-river-response-and-water-accounting`, with head `30ef1fddbb154d7e2796b49b870fce2917833703` at opening. It is open and unmerged. The pre-PR Python CI, Ruff and latest H0 documentation workflow passed as recorded above. PR-specific checks/review remain pending. No merge has been performed.
+
+
+## 27. PR #98 verification update
+
+PR #98 remains open and unmerged. Following PR-wide formatting corrections, the latest code-bearing commit is `b57c0c8a2e2aad4ff4ddbe2c7eb07740d889648a`; subsequent branch commits update only project documentation. PR-triggered checks on the final documentation-bearing head at that verification point all passed:
+
+- Python CI run `52380214473`: 1,307 tests passed; source/test compilation passed; configured repository line and branch coverage each 100.00%.
+- Python Code Quality run `52380214565`: Ruff lint and full changed-file formatting passed.
+- V3 Collective Action H0 CI run `52380214579`: API/property tests, non-gating scale benchmark and compilation passed.
+
+The PR remains ready for review. No merge has been performed; no scientific validation is claimed.

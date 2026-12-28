@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.89 (records PR #97 review handoff and final verification)  
+**Version:** 1.01 (open PR 98 passed PR-wide CI and quality checks)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -565,7 +565,48 @@ The validated code/test head is `9a980728bc9dce55dbf714044db33080e1564595`:
 - V3 Fixed-Step ABM Prototype CI `52366849747`: passed.
 - MASON event scheduler prototype CI from PR #77 `52068734028`: 61 contract tests passed; MASON scheduler source was unchanged in this assessment.
 
-The scheduler-pair assessment register, lifecycle conformance document and decision register have been updated and read back. Documentation H0 CI run `52367338807` passed. The review-ready implementation is submitted in [PR #97](https://github.com/andy-sizer/social_dynamics_simulation/pull/97), open against `main` from `v3.0.4-swd15-mason-fixed-step-assessment`. PR #97 is unmerged and awaits owner review; no merge has been performed or authorised. The ChatGPT Project Library remains untouched.
+The scheduler-pair assessment register, lifecycle conformance document and decision register have been updated and read back. Documentation H0 CI run `52367338807` passed. The review-ready implementation is submitted in [PR #97](https://github.com/andy-sizer/social_dynamics_simulation/pull/97), open against `main` from `v3.0.4-swd15-mason-fixed-step-assessment`. PR #97 was merged to `main` at `d028bcb1278092907d9aa2e4c855df28fca58291`. The ChatGPT Project Library remains untouched.
+
+## 47. Integrated terrain-to-river water accounting
+
+**Status: IMPLEMENTED ON ACTIVE DEVELOPMENT BRANCH; VALIDATION PENDING.** Added `implementations/python/src/river_network_integration.py` and its focused tests. The sequence composes terrain D8 surface-runoff routing, unique D8-to-reach catchment attribution, explicit directed-network validation/topological ordering, reach-local storage/stage response, downstream transfer of actual reach outflow and terminal-export accounting.
+
+Every reach requires explicit geometry, initial storage and caller-supplied outflow volume for the interval. Upstream outflow is transferred to the downstream reach once. Runoff not attributed to a declared reach remains explicitly unassigned. The whole-network balance is initial channel storage + assigned catchment runoff = final channel storage + terminal export, within floating-point tolerance.
+
+This is an accounting integration, not a calibrated hydraulic model. No discharge, travel time, floodplain exchange, flood extent or sediment process is inferred. It is not yet registered with `EnvironmentalStepProcess` or exposed in the UI. The new source and test are added to the explicit Ruff allow-list. Final Python CI and Code Quality evidence must be recorded before review readiness. No PR or merge has occurred; no scientific validation is claimed.
+
+Files: `implementations/python/src/river_network_integration.py`; `implementations/python/tests/test_river_network_integration.py`.
+
+## 48. Successive-interval river continuation
+
+**Status: IMPLEMENTED ON ACTIVE DEVELOPMENT BRANCH; VALIDATION PENDING.** `river_network_integration.py` now defines `RiverNetworkContinuationState` and `advance_river_network_interval`. The immutable continuation record carries an interval index and one reach-storage state per reach. Advancing an interval consumes the previous state and returns the next state together with the integrated terrain/catchment/network/channel accounting result. This supports explicit successive intervals, restart and deterministic replay without creating a second clock or scheduler.
+
+Tests cover two intervals, storage carry-over, zero-runoff continuation, conservation and deterministic replay. This remains an explicit-input accounting API, not an environmental scheduler process; time-step duration and discharge/outflow physics remain caller responsibilities. Final CI/quality evidence is pending.
+
+## 49. Integrated tributary confluence verification
+
+Added a focused integration test in `test_river_network_integration.py` for two tributary reaches converging on one downstream reach. It verifies that each upstream explicit outflow is transferred once, that downstream inflow includes local catchment runoff plus both tributaries, and that final storage plus terminal export closes the whole-network balance. This is engineering test coverage only, not scientific validation. Final latest-head Python CI is pending; Ruff has passed on the preceding code head.
+
+## 50. Integrated river accounting — engineering verification
+
+**Status: IMPLEMENTED; PYTHON CI AND CODE QUALITY PASSED; PR PREPARATION READY.** Latest code head `b81e888d5fa7b0b14a5849b214d7a2e6536f9f1f` passed Python CI run `52379499879` (1,307 tests; source/test compilation passed; configured repository line and branch coverage 100.00%) and Python Code Quality run `52379499813` (Ruff lint and formatting passed). Coverage figures refer to the repository workflow's configured scope, not a per-new-module coverage assertion.
+
+The implementation now covers explicit-input reach storage/stage response, directed network routing, local D8 runoff catchment attribution, the integrated terrain-to-river accounting sequence, restartable interval continuation and tributary confluence accounting. Whole-network conservation tests include internal transfers, final storage and terminal export. Unassigned runoff remains explicit.
+
+The H0 documentation workflow on the latest documentation commit is the final pre-PR check. No PR has yet been opened. No scientific validation, calibrated discharge law, travel-time model, floodplain exchange or flood extent is claimed.
+
+## 51. PR #98 — integrated terrain-to-river water accounting
+
+**Status: OPEN; NOT MERGED.** Review PR [#98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98) targets `main` from `v3.0.4-river-response-and-water-accounting`. PR head at opening: `30ef1fddbb154d7e2796b49b870fce2917833703`. The pre-PR Python CI (1,307 tests, compilation, configured 100% line/branch coverage), Ruff lint/formatting and H0 documentation workflow passed. PR-specific checks and review are pending. Do not treat this as merged or scientifically validated.
+
+## 52. PR #98 — PR-wide verification passed
+
+**Status: OPEN; UNMERGED; REVIEW READY.** Latest code-bearing commit `b57c0c8a2e2aad4ff4ddbe2c7eb07740d889648a`; later branch commits update only persistent project documentation. PR-triggered checks on the documentation-bearing PR head passed:
+- Python CI `52380214473`: 1,307 tests; source/test compilation; configured repository line/branch coverage 100.00%.
+- Python Code Quality `52380214565`: Ruff lint and changed-file formatting.
+- V3 Collective Action H0 CI `52380214579`: API/property tests, non-gating scale benchmark and compilation.
+
+The PR is [#98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98), targeting `main`. It remains open and unmerged. No scientific validation is claimed. Do not merge without explicit user authorisation.
 
 ### Change history
 
@@ -1720,3 +1761,77 @@ Planned scope:
 | 0.87 | 29 Dec 2026 | Records the completed SW-D15 assessment, the fixed-step quiescence parity correction, promotion of both restricted event-only directions to SUPPORTED in the explicit opt-in factory, full verification evidence, and unchanged default matrix. |
 | 0.88 | 29 Dec 2026 | Records PR #97 creation after final documentation readback and H0 verification; confirms the PR is open/unmerged and awaits owner review. |
 | 0.89 | 29 Dec 2026 | Removes a stale PR-head hash from the handoff, records the final documentation H0 run, and confirms the open/unmerged review state. |
+
+
+## 45. River-reach response implementation status — 29 December 2026
+
+PR #97 is merged. Its SW-D15 promotion remains restricted to the two event-only MASON/fixed-step directions in the explicit opt-in factory; the default runtime compatibility matrix is unchanged.
+
+The next V3 environmental increment is being developed on `v3.0.4-river-response-and-water-accounting`. The first code slice adds a standalone explicit-input river-reach storage/stage function and tests:
+
+- immutable reach geometry/state/result records;
+- reach-local water continuity using explicit inflow and outflow volumes;
+- stage derived from a rectangular/trapezoidal prismatic cross-section;
+- bankfull exceedance reported as a channel diagnostic only.
+
+This is not yet coupled to D8 accumulated runoff or the recurring environmental process. It does not infer discharge, propagate flow through a reach network, or calculate flood extent. An isolated focused execution of the exact module/test contents passed 24 tests and Python compilation passed. Ruff was unavailable in that isolated environment; repository Python CI and Code Quality remain pending. This is software-level evidence only, not scientific validation. No PR has been opened; follow the late-PR workflow after implementation, tests and applicable CI are complete.
+
+The authoritative detailed implementation record is in [V3 First Integrated Geography–Environment Scenario — Implementation Plan 001](../geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md), Section 19.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.90 | 29 Dec 2026 | Records PR #97 merge and the initial, standalone river-reach storage/stage engineering increment; explicitly marks validation and hydrological coupling as pending. |
+| 0.91 | 29 Dec 2026 | Records the 24-test focused local execution and compilation result, while keeping repository CI, Code Quality and scientific validation explicitly pending. |
+
+
+## 46. Directed river-network implementation status — 29 December 2026
+
+The active branch `v3.0.4-river-response-and-water-accounting` now contains a second, separately bounded hydrology increment: explicit directed reach-network accounting.
+
+- `RiverReachLink` supports one downstream link per reach and multiple upstream tributaries at confluences.
+- `CatchmentRunoff` provides explicit catchment volume inputs with disjoint source-cell membership, preventing overlapping catchment inputs from counting the same source cell twice.
+- The network is validated as acyclic and routed in deterministic topological order.
+- Every terminal reach exports its accumulated input; the network reports a whole-system input/export balance.
+- Focused tests cover confluences, disconnected components, zero input, overlap/duplicate rejection, invalid references, cycles and invalid values.
+
+This module deliberately does not convert D8 accumulated volumes into catchment inputs. D8 accumulation is a diagnostic at every cell, not a set of independent contributions to sum along the river. Catchment delineation and a defensible mapping from terrain/runoff cells to unique reach-entry volumes remain open engineering work. The new network router is instantaneous and zero-storage; it is not a hydraulic model and is not integrated into the environmental process.
+
+The code/test head is `299f23ce0b7f19c80010c1630381733b2e3651be`. Python CI run `52373928984` and Python Code Quality run `52373929076` were queued for that head; final results remain pending. No PR has been opened and no merge has occurred. The implementation is not scientifically validated.
+
+The detailed implementation record is in [the geography–environment implementation plan](../geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md), Section 20.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.92 | 29 Dec 2026 | Records explicit directed river-network topology, disjoint catchment source-cell attribution, confluence routing and pending CI/quality validation. |
+
+
+### Verification addendum — river network increment
+
+The Python CI run on pre-format code head `299f23ce0b7f19c80010a4ca151554896c2b0e41` completed with **1,286 tests passed**, source/test compilation passed, and configured line/branch coverage each at 100.00%. The Ruff formatting failure identified on that head was corrected in commit `e73693da6a9bccf375b8e2f7ee1c2fcef06642b9`. The explicit Ruff allow-list was extended to include the reach-response and reach-network modules and both test files. Python Code Quality run `52374173262` on commit `8cfbb72f9ebc2d76e020a4ca151554896c2b0e41` passed. Python CI run `52374076172` for the formatted code head was in progress at the time of this update; confirm its completion before review readiness.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.93 | 29 Dec 2026 | Records the 1,286-test Python CI result on pre-format code, formatting correction, explicit Ruff allow-list expansion and successful Code Quality run; final formatted-head Python CI remains to be confirmed. |
+
+
+## 47. D8-to-river catchment delineation — 29 December 2026
+
+The active V3.0.4 hydrology branch now includes a first explicit partition from local D8 runoff to river-reach catchments.
+
+`delineate_river_catchments` follows each source cell's D8 downstream links to the first declared river-reach cell and assigns the local runoff volume to that reach's catchment. Catchment source-cell membership is unique and non-overlapping. Cells that do not reach a declared river cell remain explicitly unassigned with their runoff volume reported. The function consumes local runoff depths, not accumulated D8 volumes.
+
+This provides a defensible input-preparation mechanism for the directed reach network, but it does not infer the reach graph, discharge, travel time or hydraulic response. It is not yet integrated into the environmental process.
+
+Files: `implementations/python/src/river_catchment_delineation.py` and `implementations/python/tests/test_river_catchment_delineation.py`. The explicit Ruff allow-list has been extended to include this module and its tests.
+
+Python CI run `52374778925` and Code Quality run `52374778995` are running against code head `e824c2e0240cf06b12026220357d52b1998782a3`. Prior formatting-only failures have been corrected and final verification is pending. No PR or merge has occurred; no scientific validation is claimed.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 1.01 | 29 Dec 2026 | Clarifies latest validated code commit and records PR #98 open/unmerged with PR-wide checks passed. |
