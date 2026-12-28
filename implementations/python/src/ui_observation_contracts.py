@@ -290,3 +290,110 @@ def build_environment_snapshot(
         world=world_descriptor,
         rasters=rasters,
     )
+
+@dataclass(frozen=True, slots=True)
+class CellLayerReading:
+    """One selected-cell value with the layer's semantic and unit."""
+
+    layer_id: str
+    semantic: str
+    unit: str
+    value: float | None
+
+    def __post_init__(self) -> None:
+        for label, value in (
+            ("layer_id", self.layer_id),
+            ("semantic", self.semantic),
+            ("unit", self.unit),
+        ):
+            _require_identifier(value, label)
+        if self.value is not None and (
+            isinstance(self.value, bool)
+            or not isinstance(self.value, (int, float))
+            or not math.isfinite(self.value)
+        ):
+            raise ValueError("cell reading must be a finite number or null")
+
+
+@dataclass(frozen=True, slots=True)
+class SelectedCellInspection:
+    """Immutable inspection of one cell from a single environment snapshot."""
+
+    schema_version: str
+    run_id: str
+    world_id: str
+    tick: int
+    row: int
+    column: int
+    centre_x_m: float
+    centre_y_m: float
+    readings: tuple[CellLayerReading, ...]
+    feature_ids: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if self.schema_version != "sds-selected-cell-v1":
+            raise ValueError("unsupported selected-cell schema")
+        _require_identifier(self.run_id, "run_id")
+        _require_identifier(self.world_id, "world_id")
+        _require_tick(self.tick)
+        if type(self.row) is not int or self.row < 0:
+            raise ValueError("row must be a non-negative integer")
+        if type(self.column) is not int or self.column < 0:
+            raise ValueError("column must be a non-negative integer")
+        for label, value in (
+            ("centre_x_m", self.centre_x_m),
+            ("centre_y_m", self.centre_y_m),
+        ):
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+            ):
+                raise ValueError(f"{label} must be finite")
+        if not self.readings:
+            raise ValueError("selected-cell inspection must contain readings")
+        ids = [reading.layer_id for reading in self.readings]
+        if len(ids) != len(set(ids)):
+            raise ValueError("selected-cell reading layer IDs must be unique")
+        if any(not isinstance(feature_id, str) or not feature_id.strip()
+               for feature_id in self.feature_ids):
+            raise ValueError("feature IDs must be non-empty strings")
+
+
+def build_selected_cell_inspection(
+    snapshot: EnvironmentSnapshot, row: int, column: int
+) -> SelectedCellInspection:
+    """Inspect a cell using only one immutable, authoritative snapshot."""
+    if type(row) is not int or type(column) is not int:
+        raise ValueError("row and column must be integers")
+    if not (0 <= row < snapshot.world.rows and 0 <= column < snapshot.world.columns):
+        raise IndexError("selected cell lies outside the world grid")
+    x_m = snapshot.world.origin_x_m + (column + 0.5) * snapshot.world.cell_size_m
+    y_m = snapshot.world.origin_y_m + (row + 0.5) * snapshot.world.cell_size_m
+    readings = tuple(
+        CellLayerReading(
+            layer_id=raster.layer_id,
+            semantic=raster.semantic,
+            unit=raster.unit,
+            value=raster.values[row][column],
+        )
+        for raster in snapshot.rasters
+    )
+    feature_ids = tuple(
+        feature.feature_id
+        for feature in snapshot.world.features
+        if (row, column) in feature.cells
+    )
+    return SelectedCellInspection(
+        schema_version="sds-selected-cell-v1",
+        run_id=snapshot.run_id,
+        world_id=snapshot.world.world_id,
+        tick=snapshot.tick,
+        row=row,
+        column=column,
+        centre_x_m=x_m,
+        centre_y_m=y_m,
+        readings=readings,
+        feature_ids=feature_ids,
+    )
+
