@@ -420,9 +420,11 @@ def test_mason_fixed_step_event_pump_preserves_same_tick_recurring_and_history(
     )
     runtime.start_run(created.run_id)
     runtime.advance_run(created.run_id, 3)
-    boundary_queue = runtime._record(created.run_id).context.simulation_state[
-        "event_scheduler"
-    ].export_state()
+    boundary_queue = (
+        runtime._record(created.run_id)
+        .context.simulation_state["event_scheduler"]
+        .export_state()
+    )
     assert boundary_queue["now"] == 3
     assert any(event["time"] == 3 for event in boundary_queue["events"])
 
