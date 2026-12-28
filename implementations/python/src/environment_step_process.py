@@ -63,7 +63,7 @@ class EnvironmentalStepProcess:
         self.config = config
         self.last_tick: int | None = None
         self.last_result: WaterStepResult | None = None
-        self.total_runoff_mm = 0.0
+        self.runoff_cell_depth_sum_mm = 0.0
         self.steps_completed = 0
 
     def step(self, context: StepContext) -> None:
@@ -80,7 +80,7 @@ class EnvironmentalStepProcess:
         )
         self.environmental_state = result.state
         self.last_result = result
-        self.total_runoff_mm += sum(
+        self.runoff_cell_depth_sum_mm += sum(
             value for row in result.runoff_mm for value in row if value is not None
         )
         self.storm = advance_storm(self.storm)
@@ -92,7 +92,7 @@ class EnvironmentalStepProcess:
         return {
             "last_tick": self.last_tick,
             "steps_completed": self.steps_completed,
-            "total_runoff_mm": self.total_runoff_mm,
+            "runoff_cell_depth_sum_mm": self.runoff_cell_depth_sum_mm,
             "storm": {
                 "storm_id": self.storm.storm_id,
                 "centre_row": self.storm.centre_row,
@@ -112,7 +112,7 @@ class EnvironmentalStepProcess:
         expected = {
             "last_tick",
             "steps_completed",
-            "total_runoff_mm",
+            "runoff_cell_depth_sum_mm",
             "storm",
             "soil_moisture_mm",
             "surface_water_mm",
@@ -121,7 +121,7 @@ class EnvironmentalStepProcess:
             raise ValueError("environmental process state fields are invalid")
         last_tick = state["last_tick"]
         steps = state["steps_completed"]
-        runoff = state["total_runoff_mm"]
+        runoff = state["runoff_cell_depth_sum_mm"]
         if last_tick is not None and (type(last_tick) is not int or last_tick < 0):
             raise ValueError("last_tick must be a non-negative integer or None")
         if type(steps) is not int or steps < 0:
@@ -136,7 +136,7 @@ class EnvironmentalStepProcess:
             or not math.isfinite(runoff)
             or runoff < 0
         ):
-            raise ValueError("total_runoff_mm must be finite and non-negative")
+            raise ValueError("runoff_cell_depth_sum_mm must be finite and non-negative")
         raw_storm = state["storm"]
         if not isinstance(raw_storm, Mapping):
             raise ValueError("storm state must be a mapping")
@@ -164,5 +164,5 @@ class EnvironmentalStepProcess:
         )
         self.last_tick = last_tick
         self.steps_completed = steps
-        self.total_runoff_mm = float(runoff)
+        self.runoff_cell_depth_sum_mm = float(runoff)
         self.last_result = None
