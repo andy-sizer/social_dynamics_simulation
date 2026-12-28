@@ -291,6 +291,7 @@ def build_environment_snapshot(
         rasters=rasters,
     )
 
+
 @dataclass(frozen=True, slots=True)
 class CellLayerReading:
     """One selected-cell value with the layer's semantic and unit."""
@@ -398,4 +399,3 @@ def build_selected_cell_inspection(
         readings=readings,
         feature_ids=feature_ids,
     )
-
