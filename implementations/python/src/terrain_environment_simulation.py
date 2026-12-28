@@ -8,7 +8,8 @@ advancement boundaries. It does not add a second simulation clock.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+import math
+from dataclasses import dataclass, replace
 from threading import RLock
 
 from checkpointing import CheckpointEnvelope, StateCodecRegistry
@@ -30,6 +31,7 @@ from scheduler_runtime import (
     SchedulerRuntime,
 )
 from storm_model import StormState
+from storm_scheduler_events import StormLifecycleEvent, StormScenarioState
 from ui_observation_contracts import (
     EnvironmentSnapshot,
     EventObservation,
@@ -44,6 +46,7 @@ class TerrainEnvironmentRunState:
 
     world: World
     process: EnvironmentalStepProcess
+    storm_lifecycle: StormScenarioState
     observations: ObservationHistoryRecorder | None = None
 
 
@@ -79,7 +82,7 @@ class _ObservationRecordingProcess:
 
     name = "environmental_water_step"
     stage = 20
-    state_schema_version = "terrain-observation-wrapper-v1"
+    state_schema_version = "terrain-observation-wrapper-v2"
     process_protocol_version = "sds-recurring-process-v1"
 
     def __init__(
@@ -87,14 +90,94 @@ class _ObservationRecordingProcess:
         delegate: EnvironmentalStepProcess,
         run_id: str,
         recorder: ObservationHistoryRecorder,
+        lifecycle: StormScenarioState,
     ) -> None:
         self._delegate = delegate
         self._run_id = run_id
         self._recorder = recorder
+        self._lifecycle = lifecycle
+        self._initial_intensity_multiplier = lifecycle.storm.intensity_multiplier
+        self._next_event_index = 0
 
     def step(self, context: StepContext) -> None:
+        dispatched_event_ids = []
+        while self._next_event_index < len(self._lifecycle.event_plan):
+            event = self._lifecycle.event_plan[self._next_event_index]
+            if event.tick > context.tick:
+                break
+            if event.tick < context.tick:
+                raise ValueError("storm lifecycle event was missed by the runtime")
+            if event.action == "start":
+                if self._lifecycle.active:
+                    raise RuntimeError("storm is already active")
+                self._lifecycle.active = True
+            elif event.action == "intensity_change":
+                if not self._lifecycle.active:
+                    raise RuntimeError("cannot change intensity of an inactive storm")
+                self._lifecycle.storm = replace(
+                    self._lifecycle.storm,
+                    intensity_multiplier=float(event.intensity_multiplier),
+                )
+            else:
+                if not self._lifecycle.active:
+                    raise RuntimeError("cannot end an inactive storm")
+                self._lifecycle.active = False
+
+            event_type, label = {
+                "start": ("storm_started", "Storm started"),
+                "intensity_change": (
+                    "storm_intensity_changed",
+                    "Storm intensity changed",
+                ),
+                "end": ("storm_ended", "Storm ended"),
+            }[event.action]
+            event_id = f"storm-lifecycle:{self._lifecycle.storm.storm_id}:{event.tick}:{event.action}"
+            event_data = {
+                "storm_id": self._lifecycle.storm.storm_id,
+                "active": self._lifecycle.active,
+                "intensity_multiplier": self._lifecycle.storm.intensity_multiplier,
+            }
+            self._recorder.append(
+                f"event:{event_id}",
+                EventObservation(
+                    schema_version="sds-event-observation-v1",
+                    event_id=event_id,
+                    run_id=self._run_id,
+                    tick=context.tick,
+                    event_type=event_type,
+                    label=label,
+                    source_subsystem="storm_model",
+                    data_schema_version="storm-lifecycle-event-v1",
+                    data_json=json.dumps(
+                        event_data,
+                        sort_keys=True,
+                        separators=(",", ":"),
+                        allow_nan=False,
+                    ),
+                ),
+            )
+            self._lifecycle.event_trace.append(
+                (
+                    context.tick,
+                    event.action,
+                    self._lifecycle.storm.intensity_multiplier,
+                )
+            )
+            dispatched_event_ids.append(event_id)
+            self._next_event_index += 1
+
+        storm_intensity = self._lifecycle.storm.intensity_multiplier
+        effective_intensity = storm_intensity if self._lifecycle.active else 0.0
+        self._delegate.storm = replace(
+            self._delegate.storm,
+            intensity_multiplier=effective_intensity,
+        )
         storm_before = self._delegate.storm
         self._delegate.step(context)
+        self._lifecycle.storm = replace(
+            self._delegate.storm,
+            intensity_multiplier=storm_intensity,
+        )
         result = self._delegate.last_result
         if result is None:
             raise RuntimeError(
@@ -105,6 +188,9 @@ class _ObservationRecordingProcess:
             "steps_completed": self._delegate.steps_completed,
             "runoff_cell_depth_sum_mm": self._delegate.runoff_cell_depth_sum_mm,
             "runoff_routing_enabled": self._delegate.config.route_runoff,
+            "storm_active": self._lifecycle.active,
+            "storm_intensity_multiplier": self._lifecycle.storm.intensity_multiplier,
+            "lifecycle_event_ids": dispatched_event_ids,
             "storm_centre_before": {
                 "row": storm_before.centre_row,
                 "column": storm_before.centre_column,
@@ -136,6 +222,12 @@ class _ObservationRecordingProcess:
             "schema_version": self.state_schema_version,
             "delegate_state": dict(self._delegate.export_state()),
             "observation_history_json": self._recorder.history.to_json(),
+            "lifecycle_state": {
+                "active": self._lifecycle.active,
+                "next_event_index": self._next_event_index,
+                "intensity_multiplier": self._lifecycle.storm.intensity_multiplier,
+                "event_trace": [list(item) for item in self._lifecycle.event_trace],
+            },
         }
 
     def import_state(self, state: object) -> None:
@@ -143,6 +235,7 @@ class _ObservationRecordingProcess:
             "schema_version",
             "delegate_state",
             "observation_history_json",
+            "lifecycle_state",
         }:
             raise ValueError("observation recording process state fields are invalid")
         if state["schema_version"] != self.state_schema_version:
@@ -152,7 +245,66 @@ class _ObservationRecordingProcess:
             raise ValueError("checkpoint observation history belongs to another run")
         if not isinstance(state["delegate_state"], dict):
             raise ValueError("delegate process state must be an object")
+        lifecycle_state = state["lifecycle_state"]
+        if not isinstance(lifecycle_state, dict) or set(lifecycle_state) != {
+            "active",
+            "next_event_index",
+            "intensity_multiplier",
+            "event_trace",
+        }:
+            raise ValueError("storm lifecycle checkpoint fields are invalid")
+        active = lifecycle_state["active"]
+        next_index = lifecycle_state["next_event_index"]
+        multiplier = lifecycle_state["intensity_multiplier"]
+        raw_trace = lifecycle_state["event_trace"]
+        if type(active) is not bool:
+            raise ValueError("storm lifecycle active state must be boolean")
+        if type(next_index) is not int or not 0 <= next_index <= len(
+            self._lifecycle.event_plan
+        ):
+            raise ValueError("storm lifecycle event index is invalid")
+        if (
+            isinstance(multiplier, bool)
+            or not isinstance(multiplier, (int, float))
+            or not math.isfinite(multiplier)
+            or multiplier < 0
+        ):
+            raise ValueError("storm lifecycle intensity must be finite and non-negative")
+        expected_active = False
+        expected_multiplier = self._initial_intensity_multiplier
+        expected_trace = []
+        for event in self._lifecycle.event_plan[:next_index]:
+            if event.action == "start":
+                if expected_active:
+                    raise ValueError("storm lifecycle plan has duplicate start")
+                expected_active = True
+            elif event.action == "intensity_change":
+                if not expected_active:
+                    raise ValueError("storm lifecycle plan changes inactive intensity")
+                expected_multiplier = float(event.intensity_multiplier)
+            else:
+                if not expected_active:
+                    raise ValueError("storm lifecycle plan ends an inactive storm")
+                expected_active = False
+            expected_trace.append(
+                [event.tick, event.action, expected_multiplier]
+            )
+        if active != expected_active or multiplier != expected_multiplier:
+            raise ValueError("storm lifecycle checkpoint state disagrees with event plan")
+        if raw_trace != expected_trace:
+            raise ValueError("storm lifecycle event trace disagrees with event plan")
         self._delegate.import_state(state["delegate_state"])
+        effective_multiplier = multiplier if active else 0.0
+        if self._delegate.storm.intensity_multiplier != effective_multiplier:
+            raise ValueError("storm process state disagrees with lifecycle activity")
+        self._lifecycle.storm = replace(
+            self._delegate.storm, intensity_multiplier=float(multiplier)
+        )
+        self._lifecycle.active = active
+        self._lifecycle.event_trace = [
+            (item[0], item[1], item[2]) for item in expected_trace
+        ]
+        self._next_event_index = next_index
         self._recorder.replace(history)
 
 
@@ -184,7 +336,7 @@ class _TerrainEnvironmentStateCodec:
         if not isinstance(state, TerrainEnvironmentRunState):
             raise TypeError("terrain environment checkpoint requires run state")
         return {
-            "scenario_id": "deterministic-valley-storm-v1",
+            "scenario_id": "deterministic-valley-storm-lifecycle-v1",
             "route_runoff": state.process.config.route_runoff,
             "boundary_cells_are_outlets": (
                 state.process.config.boundary_cells_are_outlets
@@ -198,7 +350,7 @@ class _TerrainEnvironmentStateCodec:
             "boundary_cells_are_outlets",
         }:
             raise ValueError("terrain environment model state fields are invalid")
-        if payload["scenario_id"] != "deterministic-valley-storm-v1":
+        if payload["scenario_id"] != "deterministic-valley-storm-lifecycle-v1":
             raise ValueError("unsupported terrain environment scenario")
         if (
             type(payload["route_runoff"]) is not bool
@@ -233,7 +385,11 @@ class TerrainEnvironmentSimulation:
             raise ValueError("runtime did not supply a run ID")
         recorder = ObservationHistoryRecorder(context.run_id)
         state.observations = recorder
-        return (_ObservationRecordingProcess(state.process, context.run_id, recorder),)
+        return (
+            _ObservationRecordingProcess(
+                state.process, context.run_id, recorder, state.storm_lifecycle
+            ),
+        )
 
     @staticmethod
     def _demo_state(
@@ -278,8 +434,16 @@ class TerrainEnvironmentSimulation:
             route_runoff=route_runoff,
             boundary_cells_are_outlets=boundary_cells_are_outlets,
         )
+        event_plan = (
+            StormLifecycleEvent(0, "start"),
+            StormLifecycleEvent(3, "intensity_change", 1.5),
+            StormLifecycleEvent(7, "end"),
+        )
+        lifecycle = StormScenarioState(storm, event_plan)
         return TerrainEnvironmentRunState(
-            world, EnvironmentalStepProcess(world, environmental, storm, config)
+            world,
+            EnvironmentalStepProcess(world, environmental, storm, config),
+            lifecycle,
         )
 
     def create_demo_run(
