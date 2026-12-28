@@ -206,8 +206,7 @@ class EnvironmentSnapshot:
                 raise ValueError("snapshot raster layer IDs must be unique")
             descriptor = descriptors.get(raster.layer_id)
             if descriptor is None or (
-                descriptor.semantic != raster.semantic
-                or descriptor.unit != raster.unit
+                descriptor.semantic != raster.semantic or descriptor.unit != raster.unit
             ):
                 raise ValueError("snapshot raster metadata does not match world layer")
             layer_ids.add(raster.layer_id)
