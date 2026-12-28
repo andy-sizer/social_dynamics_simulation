@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.7  
+**Version:** 6.8  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1591,3 +1591,11 @@ The NumPy exception does not clear a distinct LGPL component such as `libquadmat
 Added `docs/architecture/V3_BINARY_GEOPATIAL_DEPENDENCY_LICENCE_AUDIT_001.md` (V3-TECH-GEO-AUDIT-001, v0.1) and indexed it in `docs/README.md`. The report reconciles published package licences, release packaging notes and upstream dependency licence statements for the compatibility-spike versions, records the approved Shapely/GEOS and NumPy/libgfortran exceptions, and defines artifact-level exit criteria.
 
 **Status: PRELIMINARY EVIDENCE REVIEW — NOT CLEARED.** Exact Linux x86_64 wheel archives and hashes, full ELF/native dependency manifests, wheel notice inventories, GDAL build/driver manifests and complete transitive package resolution have not yet been inspected and reconciled. Public release documentation does not substitute for that evidence. No unapproved GPL-family or proprietary component was affirmatively identified in the sources reviewed, but absence has not been proven. The report must not be represented as a completed audit or as approval to finalise production dependencies.
+
+## 69. Main-to-V3.0.4 integration synchronisation — 29 December 2026
+
+The `main` integration changes were merged into `v3.0.4` by a genuine two-parent merge commit, `ff5f7c92efdade6e19ab5efe6a7a7d2b65ceafbb`. The first parent is the pre-merge `v3.0.4` head `cb3446d45ef8b3a0ef6de98ad101c0367f01b8c8`; the second parent is the pre-merge `main` head `ea5c82035d3a43d7a26899a524b6e695585fea37`. `main` was not changed.
+
+The merge used the common ancestor `3f9b38dca358a9d6a51a9ef51b155686043b92a2` and a three-way tree reconciliation. All one-sided `main` changes were carried into the `v3.0.4` tree. Four independently modified documents were reconciled manually: `docs/README.md`, `docs/project-governance/DOCUMENTATION_GOVERNANCE.md`, this decision register, and V3-DOC-007. Both branches' substantive records were retained; colliding appended register section numbers were renumbered, and a duplicated identical SCI-05 entry was removed. The resulting tree was read back and checked against the expected union of path, object SHA, mode and type entries.
+
+The merge commit was verified to have the exact original branch heads as ordered parents. `v3.0.4` was advanced using a non-force expected-SHA ref update. GitHub Actions checks were triggered on the merge commit; their final outcomes are to be recorded after completion. This synchronisation was performed directly on the integration branch, without a PR, consistent with the owner's instruction that this branch-to-branch synchronisation did not require a PR.

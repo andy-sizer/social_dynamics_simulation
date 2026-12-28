@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.02 (open PR 98 passed PR-wide CI and quality checks)  
+**Version:** 1.03 (open PR 98 passed PR-wide CI and quality checks)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1963,3 +1963,9 @@ The geospatial policy records owner-approved decisions from 28 December 2026. Th
 ## 65. Documentation storage authority — 28 December 2026
 
 GitHub is the authoritative persistent store for active V3 project documentation. ChatGPT Library is optional reference/archive storage and is not a required publication destination. The current Git versions of this register and V3-DEC-REG-001 govern where older Library copies differ.
+
+## 66. Main-to-V3.0.4 integration synchronisation — 29 December 2026
+
+`main` was integrated into `v3.0.4` at merge commit `ff5f7c92efdade6e19ab5efe6a7a7d2b65ceafbb` with `v3.0.4` as first parent and the pre-merge `main` head as second parent. No change was made to `main`.
+
+The merge retained the one-sided work from both branches and manually reconciled the four overlapping documentation files. The combined tree and two-parent ancestry were verified before the integration branch was advanced with a non-force expected-SHA update. GitHub Actions checks were triggered on the merge commit; final results remain pending this record's initial publication.
