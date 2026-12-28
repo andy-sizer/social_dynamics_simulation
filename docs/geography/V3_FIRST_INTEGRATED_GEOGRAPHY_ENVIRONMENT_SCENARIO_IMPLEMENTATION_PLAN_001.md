@@ -1,7 +1,7 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 1.2  
+**Version:** 1.3  
 **Date:** 29 December 2026  
 **Status:** Active implementation plan; initial vertical-slice scope  
 **Active development branch:** `v3.0.4-river-response-and-water-accounting`  
@@ -516,7 +516,7 @@ The coverage percentage is the repository workflow's configured coverage scope; 
 
 ## 27. PR #98 verification update
 
-PR #98 remains open and unmerged. Following PR-wide formatting corrections, the current reviewed branch head is `b57c0c8a2e2aad4ff4ddbe2c7eb07740d889648a`. PR-triggered checks on this head all passed:
+PR #98 remains open and unmerged. Following PR-wide formatting corrections, the latest code-bearing commit is `b57c0c8a2e2aad4ff4ddbe2c7eb07740d889648a`; subsequent branch commits update only project documentation. PR-triggered checks on the final documentation-bearing head at that verification point all passed:
 
 - Python CI run `52380214473`: 1,307 tests passed; source/test compilation passed; configured repository line and branch coverage each 100.00%.
 - Python Code Quality run `52380214565`: Ruff lint and full changed-file formatting passed.
