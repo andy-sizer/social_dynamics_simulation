@@ -41,9 +41,7 @@ class RuntimeControlService:
         return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
     def _view(self, run_id: str, cursor: str | None = None) -> dict[str, object]:
-        observation = self._simulation.observe(
-            run_id, history_limit=500, cursor=cursor
-        )
+        observation = self._simulation.observe(run_id, history_limit=500, cursor=cursor)
         return {
             "schema_version": "sds-live-run-view-v1",
             "run": asdict(observation.run),
@@ -248,9 +246,7 @@ class RuntimeControlService:
             ]
             return {"schema_version": "sds-run-list-v1", "runs": runs}
 
-    def observe(
-        self, run_id: str, *, cursor: str | None = None
-    ) -> dict[str, object]:
+    def observe(self, run_id: str, *, cursor: str | None = None) -> dict[str, object]:
         with self._lock:
             return self._view(run_id, cursor=cursor)
 
