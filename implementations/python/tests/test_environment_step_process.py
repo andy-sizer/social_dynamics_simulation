@@ -178,4 +178,3 @@ def test_process_can_route_to_explicit_domain_boundary_outlets():
 def test_routing_configuration_requires_boolean_values():
     with pytest.raises(ValueError, match="route_runoff must be a boolean"):
         EnvironmentalProcessConfig(2.0, 5.0, 3.0, route_runoff=1)
-
