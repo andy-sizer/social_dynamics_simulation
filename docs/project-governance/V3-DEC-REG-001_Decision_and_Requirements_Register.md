@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.13  
+**Version:** 6.14  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1625,8 +1625,8 @@ Verification on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a`: P
 
 ## 72. UI-2 live runtime-control adapter prototype — 29 December 2026
 
-**Status: IMPLEMENTED PROTOTYPE; PENDING CI VERIFICATION.** A loopback-only local HTTP command adapter and browser interface have been added in `implementations/python/src/ui_runtime_control.py` and `implementations/python/src/ui_live_scenario.py`. The example entry point is `implementations/python/examples/serve_live_scenario.py`; focused tests are in `implementations/python/tests/test_ui_runtime_control.py`.
+**Status: IMPLEMENTED PROTOTYPE; MERGED AND CI VERIFIED.** A loopback-only local HTTP command adapter and browser interface have been added in `implementations/python/src/ui_runtime_control.py` and `implementations/python/src/ui_live_scenario.py`. The example entry point is `implementations/python/examples/serve_live_scenario.py`; focused tests are in `implementations/python/tests/test_ui_runtime_control.py`.
 
 The interface creates a deterministic demo run and exposes explicit start, pause, resume, advance-to-exclusive-tick and stop commands. It delegates all state transitions and advancement to `TerrainEnvironmentSimulation`. Each command carries an expected tick and runtime revision; stale requests are rejected and the response includes the actual immutable run/environment/history view. Recent request IDs are protected by a bounded process-local idempotency cache. The browser renders runtime responses and does not own a simulation clock.
 
-The local server binds only to loopback, validates Host and Origin, accepts JSON command bodies only, applies a 16 KiB body limit and sends no CORS permission. Runs and retry records are process-memory-only. The UI currently restores the latest run, returns up to 500 history records and offers explicit advancement only; persistent storage, history pagination, continuous play, reset, editable scenario configuration and remote access remain unimplemented. No scientific equations, hazard mechanisms, scheduler compatibility/defaults, settlement model or social exposure are changed. Detailed interface and security boundaries are in `docs/ui/V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md`.
+The local server binds only to loopback, validates Host and Origin, accepts JSON command bodies only, applies a 16 KiB body limit and sends no CORS permission. Runs and retry records are process-memory-only. The UI currently restores the latest run, returns up to 500 history records and offers explicit advancement only; persistent storage, history pagination, continuous play, reset, editable scenario configuration and remote access remain unimplemented. No scientific equations, hazard mechanisms, scheduler compatibility/defaults, settlement model or social exposure are changed. Detailed interface and security boundaries are in `docs/ui/V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md`. Task-branch and integration Python CI each passed 1,326 tests with 100.00% line and branch coverage; Code Quality/Ruff, V3 Python Prototype and H0 passed on both heads. Integration merge commit `0f45ca9f0df277cd525f38f48f5917b36d4e8b7d` has first parent `7c2b47a8226a5bb2b1a7710ec32a96e13baf4f56` and second parent `7737f6e749321e3218b9fa7304a2a90c50649f6c`. GitHub associates PR #100 with this merge because its head is an ancestor; the integration itself was performed directly with a two-parent commit. `main` remains unchanged.

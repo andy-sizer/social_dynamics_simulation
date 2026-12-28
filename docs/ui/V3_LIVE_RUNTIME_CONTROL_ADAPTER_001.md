@@ -1,9 +1,9 @@
 # V3 Live Runtime-Control Adapter 001
 
 **Document ID:** V3-UI-LIVE-CONTROL-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Date:** 29 December 2026  
-**Status:** IMPLEMENTED PROTOTYPE; PENDING CI VERIFICATION  
+**Status:** IMPLEMENTED PROTOTYPE; MERGED AND CI VERIFIED  
 **Project:** Social Dynamics Simulation V3  
 **Related:** V3-UI-CONTRACT-001; V3-UI-REQ-001; V3-UI-TIMELINE-001
 
@@ -56,6 +56,10 @@ The server binds only to `127.0.0.1` or `localhost`; non-loopback bind addresses
 
 ## 7. Verification and acceptance
 
-The focused tests cover run creation and coherent serialization, start/pause/resume/advance/stop, stale revision and tick rejection, idempotent retry, invalid lifecycle transitions, HTTP create/list/read/command paths, loopback binding and Host-header rejection. Full Python CI and Python Code Quality/Ruff must pass before the prototype is marked CI verified.
+The focused tests cover run creation and coherent serialization, start/pause/resume/advance/stop, stale revision and tick rejection, idempotent retry, invalid lifecycle transitions, HTTP create/list/read/command paths, loopback binding and Host-header rejection.
+
+Run from `implementations/python` with `PYTHONPATH=src python examples/serve_live_scenario.py --port 8765`, then open `http://127.0.0.1:8765/` in a browser. The server is local to the machine running Python; it is not a hosted or remotely accessible UI.
+
+Verification on task-branch head `7737f6e749321e3218b9fa7304a2a90c50649f6c`: Python CI run `52391582682` passed (1,326 tests; 100.00% line and branch coverage); Python Code Quality/Ruff `52391582628`, V3 Python Prototype CI `52391582656` and H0 CI `52391582785` passed. The work was integrated into `v3.0.4` by two-parent merge commit `0f45ca9f0df277cd525f38f48f5917b36d4e8b7d` (first parent `7c2b47a8226a5bb2b1a7710ec32a96e13baf4f56`, second parent task head `7737f6e749321e3218b9fa7304a2a90c50649f6c`). All four workflows on the integration commit passed: Python CI `52391875933` (1,326 tests; 100.00% line and branch coverage), Python Code Quality `52391876189`, V3 Python Prototype CI `52391875906` and H0 CI `52391875917`. GitHub reports PR #100 merged at the same merge commit because the task head is an ancestor of the integration branch; the actual integration was made by a direct, non-force two-parent merge. `main` remains unchanged.
 
 No environmental equations, hazard behaviour, scheduler defaults/compatibility, scientific parameters, settlement model or social exposure layer are changed.

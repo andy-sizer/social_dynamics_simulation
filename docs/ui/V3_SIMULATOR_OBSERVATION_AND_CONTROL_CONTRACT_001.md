@@ -3,7 +3,7 @@
 **Document ID:** V3-UI-CONTRACT-001  
 **Version:** 0.2  
 **Date:** 28 December 2026  
-**Status:** UI-0/UI-1 observation and UI-2 control prototype implemented; active contract  
+**Status:** UI-0/UI-1 observation and UI-2 control prototype implemented; merged and CI verified  
 **Project:** Social Dynamics Simulation  
 **Related:** `V3_NON_DEVELOPER_SIMULATOR_INTERFACE_EARLY_REQUIREMENTS_001.md`
 
@@ -225,4 +225,4 @@ These DTOs and their tests are implemented in `implementations/python/src/ui_obs
 
 The initial local browser prototype exposes create, start, pause, resume, explicit advance-to-exclusive-tick and stop through a same-origin loopback HTTP adapter. The adapter delegates every mutation to `TerrainEnvironmentSimulation`, returns a coherent immutable environment/history view, and includes the runtime's typed `AdvanceResult` on advancement. Each command carries `request_id`, `expected_tick` and `expected_revision`; the revision guard covers lifecycle changes that leave the tick unchanged. Rejected commands return the actual runtime view. A bounded process-local idempotency cache handles recent retries but is not durable exactly-once delivery.
 
-The server binds only to loopback and applies Host/Origin checks, JSON-only command bodies, a 16 KiB request limit, no CORS permission and restrictive response headers. Runs are process-memory-only; the first page restores the latest run. Continuous play, reset, persistent storage, history-page retrieval, scenario editing and remote access remain out of scope for this increment. See `V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md` for the detailed endpoint and security contract. CI status is pending until checks run on the task branch.
+The server binds only to loopback and applies Host/Origin checks, JSON-only command bodies, a 16 KiB request limit, no CORS permission and restrictive response headers. Runs are process-memory-only; the first page restores the latest run. Continuous play, reset, persistent storage, history-page retrieval, scenario editing and remote access remain out of scope for this increment. See `V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md` for the detailed endpoint and security contract. Task-branch head `7737f6e749321e3218b9fa7304a2a90c50649f6c` passed Python CI (1,326 tests; 100.00% line/branch coverage), Code Quality/Ruff, V3 Python Prototype and H0. The direct integration merge `0f45ca9f0df277cd525f38f48f5917b36d4e8b7d` also passed all four workflows: Python CI `52391875933`, Code Quality `52391876189`, V3 Python Prototype `52391875906` and H0 `52391875917`.

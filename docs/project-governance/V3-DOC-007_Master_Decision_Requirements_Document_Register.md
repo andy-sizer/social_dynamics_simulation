@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.08 (UI-2 live runtime-control prototype recorded; CI pending)  
+**Version:** 1.09 (UI-2 live runtime-control prototype merged and CI verified)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1986,6 +1986,6 @@ Implementation: `implementations/python/src/ui_scenario_timeline.py`; example: `
 
 | Document ID | Document | Status | Control / next action |
 |---|---|---|---|
-| V3-UI-LIVE-CONTROL-001 | `docs/ui/V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md` | IMPLEMENTED PROTOTYPE; PENDING CI VERIFICATION | Loopback-only browser controls delegate create/start/pause/resume/advance/stop to the existing terrain/environment runtime. Tick plus runtime revision guard stale commands; responses carry immutable runtime views. No second clock or browser-side model mutation. |
+| V3-UI-LIVE-CONTROL-001 | `docs/ui/V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md` | IMPLEMENTED PROTOTYPE; MERGED AND CI VERIFIED | Loopback-only browser controls delegate create/start/pause/resume/advance/stop to the existing terrain/environment runtime. Tick plus runtime revision guard stale commands; responses carry immutable runtime views. No second clock or browser-side model mutation. |
 
-Implementation: `implementations/python/src/ui_runtime_control.py`; browser client: `implementations/python/src/ui_live_scenario.py`; example: `implementations/python/examples/serve_live_scenario.py`; tests: `implementations/python/tests/test_ui_runtime_control.py`. The API is standard-library HTTP on loopback only. Runs are process-memory-only, the first UI restores the latest run, history is limited to 500 records per response, and continuous play, reset, persistent storage, history pagination and remote access are not implemented. Python CI and Code Quality/Ruff results are pending.
+Implementation: `implementations/python/src/ui_runtime_control.py`; browser client: `implementations/python/src/ui_live_scenario.py`; example: `implementations/python/examples/serve_live_scenario.py`; tests: `implementations/python/tests/test_ui_runtime_control.py`. The API is standard-library HTTP on loopback only. Runs are process-memory-only, the first UI restores the latest run, history is limited to 500 records per response, and continuous play, reset, persistent storage, history pagination and remote access are not implemented. Task-branch and integration Python CI each passed 1,326 tests with 100.00% line/branch coverage; Python Code Quality/Ruff, V3 Python Prototype and H0 passed on both heads. Integration merge commit `0f45ca9f0df277cd525f38f48f5917b36d4e8b7d` preserves both parent histories. GitHub associates PR #100 with this merge because its task head is an ancestor; the actual integration was a direct two-parent merge.
