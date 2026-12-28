@@ -1,7 +1,7 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 0.6  
+**Version:** 0.7  
 **Date:** 29 December 2026  
 **Status:** Active implementation plan; initial vertical-slice scope  
 **Active development branch:** `v3.0.4-river-response-and-water-accounting`  
@@ -458,3 +458,19 @@ Added `implementations/python/src/river_catchment_delineation.py` and focused te
 This closes the immediate attribution gap between local D8 runoff and explicit reach inputs without summing accumulated D8 volumes. It does **not** derive the river-reach topology itself, infer channel discharge or travel time, or connect the network router to the environmental process. The reach network remains a caller-supplied directed acyclic graph, and routing remains instantaneous/zero-storage.
 
 Python CI and Ruff validation are running on the latest code head `e824c2e0240cf06b12026220357d52b1998782a3` (Python CI run `52374778925`; Code Quality run `52374778995`). Earlier quality failures identified formatting-only issues in the new source/test files; these were corrected and are being rechecked. No PR has been opened and no scientific validation is claimed.
+
+
+## 22. Integrated terrain-to-river water accounting
+
+Added a first integrated one-interval sequence in `implementations/python/src/river_network_integration.py`:
+
+1. Route the local runoff-depth raster over the terrain using the existing D8 surface-runoff mechanism.
+2. Attribute each valid source cell to the first declared river-reach cell encountered, using local runoff depth only; retain cells that do not reach a declared river as explicitly unassigned.
+3. Validate the explicit directed reach network and process it in topological order.
+4. At each reach, combine its uniquely attributed local catchment input with the actual outflow from upstream reaches, then update reach storage and derive channel stage using the existing reach-response function.
+5. Pass each non-terminal reach's explicit outflow to its downstream reach exactly once; count only terminal reach outflow as domain export.
+6. Report initial/final channel storage, assigned/unassigned runoff, terminal export and whole-network water-balance residual.
+
+The caller must supply an outflow volume for every reach and every interval. This increment does not infer discharge, travel time, a rating curve, floodplain exchange, inundation extent, sediment transport or a hydraulic solution. Unassigned runoff remains separately reported; this pipeline does not silently route it into a river.
+
+The sequence is not yet registered as an `EnvironmentalStepProcess`, does not persist its result as environmental continuation state, and is not yet exposed in the UI. Those are separate integration gates. Tests and repository CI/Code Quality must pass before this increment is treated as engineering-validated. No scientific validation is claimed; no PR has been opened or merged.
