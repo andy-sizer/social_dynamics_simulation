@@ -78,4 +78,4 @@ Git is the canonical working source. V3-DOC-007 v0.19, API-03, the counterexampl
 
 ---
 
-**Migration note (28 December 2026):** Preserved as a dated verification snapshot for the V3 Phase 1 synthetic affiliation counterexample work. The PR and branch state described in the original text are historical; current implementation and scientific status are governed by the current GitHub contracts, tests and decision registers. This report is not empirical validation or approval of an endogenous group-affiliation mechanism.
+**Migration note (28 December 2026):** Preserved as a dated verification snapshot for the V3 Phase 1 synthetic affiliation counterexample work. The PR and branch state described in the original text are historical; PR #41 was subsequently merged into `v3.0.1` at `2026-12-21T05:27:41Z`. Current implementation and scientific status are governed by the current GitHub contracts, tests and decision registers. This report is not empirical validation or approval of an endogenous group-affiliation mechanism.
