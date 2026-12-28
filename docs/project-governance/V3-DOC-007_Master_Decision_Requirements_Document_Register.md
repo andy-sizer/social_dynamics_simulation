@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.79 (records integrated fixed-step storm lifecycle observations and checkpoint recovery)  
+**Version:** 0.80 (records latest PR-head CI confirmation)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1506,3 +1506,18 @@ Settlements and social exposure remain deferred until a broader terrain/environm
 | Version | Date | Change |
 |---|---|---|
 | 0.79 | 28 Dec 2026 | Records fixed-step storm lifecycle event production, typed history integration, lifecycle checkpoint continuation and CI evidence. |
+
+
+## 16.25 Latest PR #95 head verification — 29 December 2026
+
+A fresh pull-request workflow set completed successfully against the current PR head `767b12ca18cb39f3669dce3274abc9baa4664212`. This head contains the already-verified implementation plus subsequent documentation updates.
+
+- Python CI run `52342561783`: **1,229 tests passed** in 37.62 seconds.
+- Python Code Quality run `52342561992`: Ruff lint and changed-file formatting passed.
+- V3 Collective Action H0 CI run `52342561822`: H0 API/property tests, non-gating scale benchmark, formatting/lint and compilation passed. This is adjacent workflow evidence, not terrain/environment scientific validation.
+
+PR #95 remains open, draft, mergeable and unmerged. No merge is authorised. The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`. Settlements/social exposure remain deferred; the GIS binary/licensing audit remains deferred until the end of V3.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.80 | 29 Dec 2026 | Records fresh successful workflow results on current PR #95 head. |
