@@ -1305,3 +1305,12 @@ These are documentation migrations only. No model source, schema, scientific mec
 The refreshed Issue #86 reconciliation confirms that Library copies of the V3.0.2 scheduler semantic review, multi-level/multi-timescale comparative review, scheduler experiment protocol, social-evolution technical synthesis and public explanation already have expanded or consolidated counterparts in the Git-controlled repository. The Library publication-readiness status snapshot is superseded by the consolidated Git audit record. The V3.0.1 scientific conclusion draft points to the canonical full release findings document already in Git. The social-evolution Library-status note is transitional; all canonical Git records it lists are present.
 
 No duplicate copies were imported. These dispositions preserve historical Library provenance and do not imply that the Library items have been deleted or modified. No scientific or scheduler selection decision is created by this migration record.
+
+
+## 48. V1/V2 archive reconciliation — recovered validation evidence (28 December 2026)
+
+The Library's V1 legacy mixed V1/V2 archive contained an 840-byte `VALIDATION_REPORT.txt`. Its existing Git archival counterpart had been created as a failed-read placeholder rather than the source text. The original Library text was recovered and restored, with an explicit archival provenance header and a warning that the results are historical evidence, not current V2 release validation.
+
+The restored Git file was committed on Issue #86 branch as `1cd21acce0820a65c4ef0284aba1384bffc3b876`. This is a documentation recovery only; it does not reopen V1/V2, change the frozen baseline, or assert that the old experiment is a current validated model result.
+
+The three API-06 relationship episode Library documents were also compared with their existing Git counterparts; no duplicate files were created. Large archive datasets, source snapshots, images and ZIP bundles remain subject to a separate provenance and storage decision.
