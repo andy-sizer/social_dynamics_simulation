@@ -7,8 +7,8 @@ water accounting once for each integer interval [tick, tick + 1).
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 from typing import Mapping
 
 from environment_state import EnvironmentalState, WaterStepResult, advance_water_step
