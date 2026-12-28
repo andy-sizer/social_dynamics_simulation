@@ -355,8 +355,10 @@ class SelectedCellInspection:
         ids = [reading.layer_id for reading in self.readings]
         if len(ids) != len(set(ids)):
             raise ValueError("selected-cell reading layer IDs must be unique")
-        if any(not isinstance(feature_id, str) or not feature_id.strip()
-               for feature_id in self.feature_ids):
+        if any(
+            not isinstance(feature_id, str) or not feature_id.strip()
+            for feature_id in self.feature_ids
+        ):
             raise ValueError("feature IDs must be non-empty strings")
 
 
