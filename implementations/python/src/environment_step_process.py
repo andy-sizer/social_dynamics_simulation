@@ -8,11 +8,12 @@ water accounting once for each integer interval [tick, tick + 1).
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Mapping
 
 from environment_state import EnvironmentalState, WaterStepResult, advance_water_step
 from fixed_step_abm import StepContext
-from geography_world import World
+from geography_world import RasterLayer, World
 from storm_model import StormState, advance_storm, rainfall_field
 
 
@@ -32,7 +33,7 @@ class EnvironmentalProcessConfig:
         ):
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 raise ValueError(f"{name} must be a finite non-negative number")
-            if value < 0 or value == float("inf") or value != value:
+            if not math.isfinite(value) or value < 0:
                 raise ValueError(f"{name} must be a finite non-negative number")
 
 
@@ -138,8 +139,6 @@ class EnvironmentalStepProcess:
         surface = state["surface_water_mm"]
         if not isinstance(soil, (list, tuple)) or not isinstance(surface, (list, tuple)):
             raise ValueError("environment raster state must be a sequence of rows")
-        from geography_world import RasterLayer
-
         self.environmental_state = EnvironmentalState(
             temperature_c=self.environmental_state.temperature_c,
             soil_moisture_mm=RasterLayer(
