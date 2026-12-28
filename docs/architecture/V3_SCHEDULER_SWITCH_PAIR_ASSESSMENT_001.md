@@ -1,12 +1,12 @@
 # V3 Scheduler Switch Pair Assessment Register 001
 
-**Status:** Six restricted directed pairs supported by explicit opt-in profiles; default runtime matrix remains NOT_ASSESSED  
-**Date:** 27 December 2026  
-**Branch:** `v3.0.3-mason-fixed-step-event-pump`
+**Status:** Eight restricted directed pairs supported by explicit opt-in profiles; default runtime matrix remains NOT_ASSESSED  
+**Date:** 29 December 2026  
+**Branch:** `v3.0.4-swd15-mason-fixed-step-assessment`
 
 ## Purpose and decision rule
 
-This register enumerates the 20 directed, non-self scheduler pairs. It is an assessment worklist, not a ranking. The default runtime matrix remains NOT_ASSESSED for all 20 pairs. The explicit opt-in factory build_restricted_scheduler_switching() marks exactly six directed pairs SUPPORTED under narrow feature profiles; the other 14 remain NOT_ASSESSED. This is not a ranking and does not change any scheduler default.
+This register enumerates the 20 directed, non-self scheduler pairs. It is an assessment worklist, not a ranking. The default runtime matrix remains NOT_ASSESSED for all 20 pairs. The explicit opt-in factory build_restricted_scheduler_switching() marks exactly eight directed pairs SUPPORTED under narrow feature profiles; the other 12 remain NOT_ASSESSED. This is not a ranking and does not change any scheduler default.
 
 A pair may be marked `SUPPORTED` only after:
 1. a versioned directed transfer profile translates the source adapter state into the target adapter state;
@@ -33,11 +33,11 @@ The schemas are deliberately scheduler-specific. Same-scheduler checkpoint impor
 
 | Source → target | Status | Principal assessment gap |
 |---|---|---|
-| `fixed_step` → `mason_event` | NOT_ASSESSED | Translate staged per-tick process activations into timed/priority callback events while preserving registration ordering and repeat/cancel semantics. |
+| `fixed_step` → `mason_event` | SUPPORTED — opt-in SW-D15 event-pump profile | Only the single stage-0, registration-order-0 MASON event-pump process; no other fixed-step process; portable integer-time queue and callback bindings. |
 | `fixed_step` → `simpy_process` | NOT_ASSESSED | Map stage-based step processes into logical-process continuations without inventing suspension or event-wait state. |
 | `fixed_step` → `mesa_hybrid_abm` | SUPPORTED — opt-in D14 restricted profile | Only unit-step, event-free recurring processes declaring sds-recurring-process-v1; versioned process state and stage/registration order are preserved. |
 | `fixed_step` → `engine_hybrid` | NOT_ASSESSED | Map discrete tick processes to integration-boundary execution without changing time semantics. |
-| `mason_event` → `fixed_step` | NOT_ASSESSED | Convert pending time/priority/sequence/callback records into process state and tick activations; event callbacks may not have a step-process equivalent. |
+| `mason_event` → `fixed_step` | SUPPORTED — opt-in SW-D15 event-pump profile | Portable event-only queue transferred into the sole fixed-step event pump; no arbitrary fixed-step process topology. |
 | `mason_event` → `simpy_process` | NOT_ASSESSED | Convert callback event lifecycle into logical-process resumptions and event waiters while preserving cancellation and same-time ordering. |
 | `mason_event` → `mesa_hybrid_abm` | SUPPORTED — opt-in D13 event-only profile | One-off events only; portable event references required; recurring MASON events and Mesa recurring processes are rejected. |
 | `mason_event` → `engine_hybrid` | SUPPORTED — opt-in D13 event-only profile | One-off events only; portable references, callback bindings, event IDs, insertion sequence, priority and generation transfer; EngineHybrid must have no time-advance processes. |
@@ -67,7 +67,7 @@ The runtime now provides:
 - source-preserving rollback on target preparation/validation failure; and
 - run-manifest v2 plus checkpoint v2 for provenance/history continuity.
 
-Generic fake-adapter tests validate transaction mechanics, and the restricted pair integration tests now exercise actual MASON/Mesa and fixed-step/Mesa backends. The six SUPPORTED statuses apply only when an application explicitly uses the opt-in profile/matrix factory; a default SchedulerRuntime still has no supported pair. The other 14 directed pairs remain NOT_ASSESSED.
+Generic fake-adapter tests validate transaction mechanics, and the restricted pair integration tests now exercise actual MASON/Mesa and fixed-step/Mesa backends. The eight SUPPORTED statuses apply only when an application explicitly uses the opt-in profile/matrix factory; a default SchedulerRuntime still has no supported pair. The other 12 directed pairs remain NOT_ASSESSED.
 
 ## Next assessment work
 
@@ -434,3 +434,35 @@ V3 Collective Action H0 CI run `52068485571` passed on documentation commit `87e
 ## PR #77 owner review handoff — 27 December 2026
 
 The bounded SW-D15 candidate implementation is submitted in [PR #77](https://github.com/andy-sizer/social_dynamics_simulation/pull/77). All PR-head checks passed: Python CI `52068734022` (1,111 tests, 100.00% line/branch coverage, compilation); Python Code Quality `52068734046`; V3 Collective Action H0 CI `52068734032`; and MASON-style event scheduler contract CI `52068734028` (61 tests). Both MASON/fixed-step directions remain NOT_ASSESSED in production. The PR is open and awaits owner review; no merge has occurred.
+
+
+## SW-D15 production compatibility assessment and restricted promotion — 29 December 2026
+
+**Disposition: both directed SW-D15 pairs are now SUPPORTED only through the explicit opt-in restricted factory.** This promotion follows review of the merged PR #77 candidate implementation, its runtime test harness, the additional lifecycle-parity correction, and successful verification on the current development branch.
+
+The two versioned profiles are:
+
+- `mason_event → fixed_step`: `mason-fixed-step-event-pump-v1`
+- `fixed_step → mason_event`: `fixed-step-mason-event-pump-v1`
+
+Both profiles use the existing `mason-event-queue-v2` and `fixed-step-state-v2` portable schemas. The fixed-step side must contain exactly one `mason_event_pump` process at stage 0 and registration order 0. Any additional fixed-step process, malformed pump state, fractional/non-integer event time, non-portable callback reference, or unsupported event state is rejected. This is not a general mapping between arbitrary fixed-step processes and MASON callbacks.
+
+### Proof obligations and evidence
+
+- **Clock and exclusive boundary:** the pump dispatches `run_before(t + 1)` for each fixed-step interval `[t, t+1)`. Events exactly at the exclusive horizon remain pending. The runtime regression test inspects the queue at the boundary before switching.
+- **Ordering and callback lifecycle:** event time, priority, insertion sequence, event ID, generation, recurring interval and queue counters are preserved. Tests cover equal-time priority/sequence ordering, same-tick callback enqueue, recurrence, cancellation and rescheduling.
+- **Repeated transfer:** both directed paths are exercised through repeated switching and compared with uninterrupted reference traces.
+- **Checkpoint and history:** checkpoint/restore after switching preserves the logical run ID, continued event trace and active scheduler history.
+- **RNG and rollback:** transfer preserves the RNG snapshot. Target model/RNG/history side effects and target import/callback restoration failures are injected; the source scheduler remains usable and can continue.
+- **Failure bound:** the per-tick dispatch guard is fail-stop and retains the event that exceeds the limit rather than silently dropping work.
+- **Quiescence parity:** the fixed-step event-pump process now reports `active` while its queue has pending work and `quiescent` when empty. FixedStepABM aggregates optional process lifecycle declarations; ordinary processes without such a declaration remain conservatively active. Queue emptiness never implies model completion.
+
+### Verification
+
+- Python CI run `52366347189` at `e2aadd1f73b03deab2fe6329aed8d7bee0b654ce`: **1,250 tests passed**, source/test compilation passed, line coverage 100.00%, branch coverage 100.00%.
+- Python Code Quality run `52366347139` at the same head: Ruff lint and changed-file formatting passed.
+- V3 Fixed-Step ABM Prototype CI run `52366173339`: passed at `d3c6206b0e86452626e93cce7c15baa88b6543e5`; the fixed-step lifecycle source was unchanged after this tested head.
+- MASON-style event scheduler contract CI from PR #77, run `52068734028`: 61 contract tests passed; MASON scheduler implementation itself was unchanged in this assessment.
+- Earlier candidate-only test wiring has been replaced with the production opt-in factory in the pair runtime tests.
+
+The opt-in factory now exposes eight restricted directed profiles; the remaining 12 directed pairs stay `NOT_ASSESSED`. The default `SchedulerRuntime` matrix remains entirely `NOT_ASSESSED`. No scheduler default, ranking, or automatic selection changed.
