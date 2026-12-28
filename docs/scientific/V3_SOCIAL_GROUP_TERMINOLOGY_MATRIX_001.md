@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-GROUP-MATRIX-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** RESEARCH SYNTHESIS — candidate analytical distinctions; not an approved taxonomy or implementation contract  
 **Date:** 27 December 2026  
 **Supports:** SCI-05 and V3-SCI-GROUP-TAX-001
@@ -177,3 +177,34 @@ The model must not collapse these into one “tribe” or “nation” object wi
 ## 13. Decision boundary
 
 The terminology analysis does not approve a “tribe” or “nation” type for first-release implementation. Whether V3 represents a particular formation as an identity, political community, corporate group, alliance/confederacy, or several linked entities must depend on its documented properties and the scientific scenario. SCI-05 remains open.
+
+
+## 14. Regional and historical terminology: Europe, Africa and Australia
+
+The terms “tribe”, “people”, “nation”, “ethnic group” and related labels have different histories across regions. They must not be treated as universal scientific types.
+
+### Europe: ancient and early medieval formations
+
+“Tribe” remains a conventional term in some historical writing (for example, Celtic, Germanic or Thracian tribes), but it can conceal uncertainty about the underlying entity. Greek and Roman ethnonyms may be outsider labels; ancient terms such as ethnos, gens and natio do not map cleanly onto modern concepts. Some named formations were political communities, alliances or kingdoms rather than bounded ethnic populations. Archaeological material cultures do not independently prove a shared ethnic identity. Group names, membership and political structure could change over time.
+
+**V3 implication:** retain “tribe” when it is a historically sourced label, but record source, period, endonym/exonym status and the evidenced social or political structure. Prefer “people”, “polity”, “confederation”, “community” or a named formation when that is more accurate.
+
+### Africa: colonial classification and precolonial continuity
+
+“Tribe” has a particularly contested history in African studies because colonial administration and scholarship often treated diverse, overlapping affiliations as fixed territorial units with uniform culture, customary law and chiefly authority. Research on the creation and codification of tribal identities shows both colonial restructuring and the persistence/reinterpretation of precolonial institutions. It is inaccurate either to treat all African ethnic identities as timeless and fixed or to claim that colonialism invented them wholesale.
+
+Precolonial African formations include kingdoms and states (for example Asante and Buganda), political communities, language communities, descent affiliations, trading networks and more fluid local identities. The term “ethnic group” is not automatically neutral or timeless either; ethnonyms and boundaries have histories.
+
+**V3 implication:** do not use “tribe” as the default label for African peoples. Record local self-designations, historical ethnonyms, political allegiance, language, descent, territory and colonial administrative classifications separately. Distinguish precolonial institutions from later codified or reconfigured versions.
+
+### Australia: First Nations, Country and local self-identification
+
+Australian terminology guidance stresses the diversity of Aboriginal and Torres Strait Islander peoples and recommends specificity: use a particular Nation, island, community or language-group name when known and appropriate. “First Nations” and “Aboriginal and Torres Strait Islander peoples” are broad collective terms, not evidence of one homogeneous identity. Some communities use “tribe” or related terms; other guidance recommends alternatives such as Nation, people, language group or community. Preferences are not uniform.
+
+Identity may be connected to Nation, clan, family, community, island, language and Country, and these affiliations may overlap. Torres Strait Islander identities and island connections must not be subsumed under Aboriginal identity.
+
+**V3 implication:** allow multiple overlapping identity, kinship, language, community and Country affiliations. Record local terminology and its source; do not infer a universal clan/Nation hierarchy or map identity solely from current residence.
+
+### Comparative caution
+
+The regional differences concern terminology, histories of classification, political institutions and self-identification—not different underlying human capacities or a universal evolutionary sequence. No region should be represented as a default baseline for another.
