@@ -1,0 +1,266 @@
+"""Versioned, immutable observation DTOs for the early V3 simulator UI.
+
+These records are presentation-boundary data, not mutable model state. They
+carry explicit units, authoritative ticks and null no-data values.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+from environment_state import EnvironmentalState
+from geography_world import GeographicFeature, RasterLayer, World
+
+
+def _require_identifier(value: object, label: str) -> None:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{label} must be a non-empty string")
+
+
+def _require_tick(value: object) -> None:
+    if type(value) is not int or value < 0:
+        raise ValueError("tick must be a non-negative integer")
+
+
+@dataclass(frozen=True, slots=True)
+class LayerDescriptor:
+    """Stable metadata needed to label and render one raster layer."""
+
+    layer_id: str
+    semantic: str
+    unit: str
+    rows: int
+    columns: int
+    no_data_representation: str = "null"
+
+    def __post_init__(self) -> None:
+        _require_identifier(self.layer_id, "layer_id")
+        _require_identifier(self.semantic, "semantic")
+        _require_identifier(self.unit, "unit")
+        if type(self.rows) is not int or self.rows < 1:
+            raise ValueError("rows must be a positive integer")
+        if type(self.columns) is not int or self.columns < 1:
+            raise ValueError("columns must be a positive integer")
+        if self.no_data_representation != "null":
+            raise ValueError("no-data must be represented as null")
+
+
+@dataclass(frozen=True, slots=True)
+class FeatureDescriptor:
+    """Stable, display-safe geographic feature metadata."""
+
+    feature_id: str
+    feature_type: str
+    cells: tuple[tuple[int, int], ...]
+
+    def __post_init__(self) -> None:
+        _require_identifier(self.feature_id, "feature_id")
+        _require_identifier(self.feature_type, "feature_type")
+        if not self.cells:
+            raise ValueError("feature cells must not be empty")
+        if any(
+            type(row) is not int or type(column) is not int or row < 0 or column < 0
+            for row, column in self.cells
+        ):
+            raise ValueError("feature cells must contain non-negative integer indices")
+
+
+@dataclass(frozen=True, slots=True)
+class WorldDescriptor:
+    """Versioned, serialisable description of the canonical model grid."""
+
+    schema_version: str
+    world_id: str
+    rows: int
+    columns: int
+    cell_size_m: float
+    origin_x_m: float
+    origin_y_m: float
+    coordinate_units: str
+    layers: tuple[LayerDescriptor, ...]
+    features: tuple[FeatureDescriptor, ...]
+
+    def __post_init__(self) -> None:
+        if self.schema_version != "sds-world-descriptor-v1":
+            raise ValueError("unsupported world descriptor schema")
+        _require_identifier(self.world_id, "world_id")
+        if type(self.rows) is not int or self.rows < 1:
+            raise ValueError("rows must be a positive integer")
+        if type(self.columns) is not int or self.columns < 1:
+            raise ValueError("columns must be a positive integer")
+        if (
+            isinstance(self.cell_size_m, bool)
+            or not isinstance(self.cell_size_m, (int, float))
+            or not math.isfinite(self.cell_size_m)
+            or self.cell_size_m <= 0
+        ):
+            raise ValueError("cell_size_m must be finite and positive")
+        if self.coordinate_units != "m":
+            raise ValueError("initial world descriptor coordinates must use metres")
+        layer_ids = [layer.layer_id for layer in self.layers]
+        if len(layer_ids) != len(set(layer_ids)):
+            raise ValueError("world descriptor layer IDs must be unique")
+        feature_ids = [feature.feature_id for feature in self.features]
+        if len(feature_ids) != len(set(feature_ids)):
+            raise ValueError("world descriptor feature IDs must be unique")
+        for feature in self.features:
+            if any(row >= self.rows or column >= self.columns for row, column in feature.cells):
+                raise ValueError("feature cell lies outside world descriptor bounds")
+
+
+@dataclass(frozen=True, slots=True)
+class RasterObservation:
+    """One typed raster layer observed at one authoritative run tick."""
+
+    schema_version: str
+    run_id: str
+    world_id: str
+    layer_id: str
+    semantic: str
+    unit: str
+    tick: int
+    rows: int
+    columns: int
+    values: tuple[tuple[float | None, ...], ...]
+
+    def __post_init__(self) -> None:
+        if self.schema_version != "sds-raster-observation-v1":
+            raise ValueError("unsupported raster observation schema")
+        for label, value in (
+            ("run_id", self.run_id),
+            ("world_id", self.world_id),
+            ("layer_id", self.layer_id),
+            ("semantic", self.semantic),
+            ("unit", self.unit),
+        ):
+            _require_identifier(value, label)
+        _require_tick(self.tick)
+        if type(self.rows) is not int or self.rows < 1:
+            raise ValueError("rows must be a positive integer")
+        if type(self.columns) is not int or self.columns < 1:
+            raise ValueError("columns must be a positive integer")
+        if not isinstance(self.values, tuple) or len(self.values) != self.rows:
+            raise ValueError("raster observation row count is invalid")
+        for row in self.values:
+            if not isinstance(row, tuple) or len(row) != self.columns:
+                raise ValueError("raster observation column count is invalid")
+            for value in row:
+                if value is not None and (
+                    isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not math.isfinite(value)
+                ):
+                    raise ValueError("raster values must be finite numbers or null")
+
+
+@dataclass(frozen=True, slots=True)
+class EnvironmentSnapshot:
+    """Consistent world descriptor and raster observations for one run tick."""
+
+    schema_version: str
+    run_id: str
+    tick: int
+    world: WorldDescriptor
+    rasters: tuple[RasterObservation, ...]
+
+    def __post_init__(self) -> None:
+        if self.schema_version != "sds-environment-snapshot-v1":
+            raise ValueError("unsupported environment snapshot schema")
+        _require_identifier(self.run_id, "run_id")
+        _require_tick(self.tick)
+        if not self.rasters:
+            raise ValueError("environment snapshot must contain raster observations")
+        layer_ids = set()
+        for raster in self.rasters:
+            if (
+                raster.run_id != self.run_id
+                or raster.world_id != self.world.world_id
+                or raster.tick != self.tick
+                or raster.rows != self.world.rows
+                or raster.columns != self.world.columns
+            ):
+                raise ValueError("snapshot raster identity, dimensions or tick mismatch")
+            if raster.layer_id in layer_ids:
+                raise ValueError("snapshot raster layer IDs must be unique")
+            layer_ids.add(raster.layer_id)
+
+
+def _feature_descriptor(feature: GeographicFeature) -> FeatureDescriptor:
+    return FeatureDescriptor(
+        feature_id=feature.feature_id,
+        feature_type=feature.feature_type,
+        cells=feature.cells,
+    )
+
+
+def _layer_descriptor(layer: RasterLayer) -> LayerDescriptor:
+    rows, columns = layer.shape
+    return LayerDescriptor(
+        layer_id=layer.layer_id,
+        semantic=layer.semantic,
+        unit=layer.unit,
+        rows=rows,
+        columns=columns,
+    )
+
+
+def _raster_observation(
+    run_id: str, world_id: str, tick: int, layer: RasterLayer
+) -> RasterObservation:
+    rows, columns = layer.shape
+    return RasterObservation(
+        schema_version="sds-raster-observation-v1",
+        run_id=run_id,
+        world_id=world_id,
+        layer_id=layer.layer_id,
+        semantic=layer.semantic,
+        unit=layer.unit,
+        tick=tick,
+        rows=rows,
+        columns=columns,
+        values=layer.values,
+    )
+
+
+def build_environment_snapshot(
+    run_id: str,
+    tick: int,
+    world: World,
+    environmental_state: EnvironmentalState,
+) -> EnvironmentSnapshot:
+    """Build a consistent immutable snapshot from one completed model safe point."""
+    _require_identifier(run_id, "run_id")
+    _require_tick(tick)
+    expected_shape = (world.grid.rows, world.grid.columns)
+    layers = (
+        world.elevation,
+        environmental_state.temperature_c,
+        environmental_state.soil_moisture_mm,
+        environmental_state.surface_water_mm,
+    )
+    if any(layer.shape != expected_shape for layer in layers):
+        raise ValueError("snapshot layer shape must match world grid")
+    layer_descriptors = tuple(_layer_descriptor(layer) for layer in layers)
+    world_descriptor = WorldDescriptor(
+        schema_version="sds-world-descriptor-v1",
+        world_id=world.world_id,
+        rows=world.grid.rows,
+        columns=world.grid.columns,
+        cell_size_m=world.grid.cell_size_m,
+        origin_x_m=world.grid.origin_x_m,
+        origin_y_m=world.grid.origin_y_m,
+        coordinate_units="m",
+        layers=layer_descriptors,
+        features=tuple(_feature_descriptor(feature) for feature in world.features),
+    )
+    rasters = tuple(
+        _raster_observation(run_id, world.world_id, tick, layer) for layer in layers
+    )
+    return EnvironmentSnapshot(
+        schema_version="sds-environment-snapshot-v1",
+        run_id=run_id,
+        tick=tick,
+        world=world_descriptor,
+        rasters=rasters,
+    )
