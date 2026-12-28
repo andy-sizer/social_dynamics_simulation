@@ -131,6 +131,8 @@ jobs:
             "implementations/python/tests/test_storm_scheduler_events.py"
             "implementations/python/src/environment_step_process.py"
             "implementations/python/tests/test_environment_step_process.py"
+            "implementations/python/src/ui_observation_contracts.py"
+            "implementations/python/tests/test_ui_observation_contracts.py"
           )
           ruff check "${python_files[@]}"
       - name: Check formatting of changed V3 Python files
