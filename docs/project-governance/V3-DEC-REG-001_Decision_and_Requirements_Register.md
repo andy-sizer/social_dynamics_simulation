@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.5  
+**Version:** 5.6  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1315,7 +1315,7 @@ One lifecycle gap was found and corrected before promotion. MASON reports `quies
 - V3 Fixed-Step ABM Prototype CI run `52366849747`: passed.
 - MASON-style event scheduler contract CI run `52068734028` from PR #77: 61 contract tests passed; the MASON scheduler implementation itself was unchanged in this assessment.
 
-The production opt-in factory now contains eight restricted directed profiles; the remaining 12 directed pairs remain `NOT_ASSESSED`. The default `SchedulerRuntime` matrix remains entirely `NOT_ASSESSED`. No scheduler default, ranking, or automatic selection changed. The completed work is submitted in [PR #97](https://github.com/andy-sizer/social_dynamics_simulation/pull/97), open against `main` from `v3.0.4-swd15-mason-fixed-step-assessment`. PR #97 is unmerged and awaits owner review; no merge has been performed or authorised.
+The production opt-in factory now contains eight restricted directed profiles; the remaining 12 directed pairs remain `NOT_ASSESSED`. The default `SchedulerRuntime` matrix remains entirely `NOT_ASSESSED`. No scheduler default, ranking, or automatic selection changed. The completed work is submitted in [PR #97](https://github.com/andy-sizer/social_dynamics_simulation/pull/97), open against `main` from `v3.0.4-swd15-mason-fixed-step-assessment`. PR #97 was merged to `main` at `d028bcb1278092907d9aa2e4c855df28fca58291`.
 
 
 ## 44. River-reach response engineering increment — 29 December 2026
@@ -1332,4 +1332,4 @@ The initial contract is deliberately bounded:
 
 Implementation: `implementations/python/src/river_channel_response.py` and `implementations/python/tests/test_river_channel_response.py` on branch `v3.0.4-river-response-and-water-accounting`.
 
-This engineering slice does not change the environmental process defaults, scheduler, or UI. It is not yet integrated into `EnvironmentalStepProcess`. Tests and applicable CI must pass before the increment is considered complete. Any later decision to add flow physics, network coupling or floodplain exchange requires explicit scientific specification and verification; it must not be inferred from this storage/stage function.
+This engineering slice does not change the environmental process defaults, scheduler, or UI. It is not yet integrated into `EnvironmentalStepProcess`. A focused isolated execution of the exact module/test contents passed 24 tests and Python compilation passed. Ruff was unavailable in that isolated environment; repository Python CI and Code Quality remain pending. Tests and applicable CI must pass before the increment is considered complete. Any later decision to add flow physics, network coupling or floodplain exchange requires explicit scientific specification and verification; it must not be inferred from this storage/stage function.
