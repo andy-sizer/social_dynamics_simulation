@@ -79,7 +79,6 @@ def test_runner_records_lifecycle_events_and_processes_in_authoritative_order():
 
 
 def _normalised_result(result):
-    run_id = result.run_id
     frames = tuple(
         (
             frame.tick,
