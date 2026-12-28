@@ -249,7 +249,6 @@ function render(view) {
     layerSelect.append(option);
   }
   renderGrid();
-  renderHistory();
   if (view.history.has_more) setMessage("Older history is available; load it explicitly.");
   byId("run-select").value = run.run_id;
   renderHistory();

@@ -256,7 +256,6 @@ def test_http_server_rejects_cross_origin_and_wrong_host_headers():
         thread.join(timeout=3)
 
 
-
 def test_history_pages_are_available_through_service_cursor():
     service = RuntimeControlService()
     _, created = service.create_run(create_payload())

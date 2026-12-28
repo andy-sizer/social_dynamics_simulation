@@ -349,7 +349,9 @@ def create_local_server(
                     cursor_values = params.get("cursor", [])
                     cursor = cursor_values[0] if cursor_values else None
                     if cursor is not None and (not cursor or len(cursor) > 128):
-                        raise ValueError("cursor must be non-empty and at most 128 characters")
+                        raise ValueError(
+                            "cursor must be non-empty and at most 128 characters"
+                        )
                     self._send(200, control.observe(match.group(1), cursor=cursor))
                 except ValueError as exc:
                     self._send(400, {"error": str(exc)})

@@ -3,7 +3,7 @@
 **Document ID:** V3-UI-LIVE-CONTROL-001  
 **Version:** 0.3  
 **Date:** 29 December 2026  
-**Status:** IMPLEMENTED PROTOTYPE; MERGED AND CI VERIFIED  
+**Status:** IMPLEMENTED PROTOTYPE; RUN NAVIGATION IN PROGRESS  
 **Project:** Social Dynamics Simulation V3  
 **Related:** V3-UI-CONTRACT-001; V3-UI-REQ-001; V3-UI-TIMELINE-001
 
