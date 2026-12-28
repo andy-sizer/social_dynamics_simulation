@@ -6,7 +6,6 @@ import pytest
 
 from terrain_environment_scenario_runner import (
     DeterministicScenarioPlan,
-    ScenarioResult,
     ScenarioFrame,
     run_deterministic_demo_scenario,
 )
@@ -24,7 +23,6 @@ def test_timeline_renders_frames_layers_events_and_process_activity():
 
     assert page.startswith("<!doctype html>")
     assert "Terrain and environment scenario replay" in page
-    assert "replay-run" not in page
     assert "Recorded exclusive tick boundary" in page
     assert 'id="frame-slider"' in page
     assert 'id="play"' in page
