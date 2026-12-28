@@ -1,7 +1,7 @@
 # V3 Terrain/Environment Checkpoint and Recovery Equivalence
 
 **Document ID:** V3-UI-CHKPT-001  
-**Status:** Implementation submitted for CI verification; not yet validated  
+**Status:** Implemented and CI-verified on code head `00f8d0d3376c724341aba53a8be2cc3f9f1de41b`  
 **Branch:** `v3-runtime-observation-history-integration`  
 **Related PR:** [#95](https://github.com/andy-sizer/social_dynamics_simulation/pull/95)
 
@@ -28,9 +28,9 @@ At boundary `T`, the environment snapshot and complete typed event/process obser
 
 ## Tests added
 
-- Split-run versus uninterrupted equivalence, with runoff routing enabled.
+- Split-run versus uninterrupted equivalence, with runoff routing enabled and an explicit event recorded at the checkpoint boundary.
 - Portable checkpoint envelope JSON round-trip before restore.
-- Preservation of process observation history and original run identity.
+- Preservation of process and discrete-event observation history and original logical run identity.
 - Preservation of routing configuration, including explicit boundary outlets.
 - Rejection of an unsupported scenario identifier through the registered model-state codec.
 
@@ -44,4 +44,10 @@ At boundary `T`, the environment snapshot and complete typed event/process obser
 
 ## Verification
 
-Pending GitHub Actions results for the current PR head. No passing test or quality claim is made until those workflows complete.
+Verified on code head `00f8d0d3376c724341aba53a8be2cc3f9f1de41b`:
+
+- Python CI run `52341046489`: **1,228 tests passed** in 38.25 seconds; source/test compilation passed.
+- Python Code Quality run `52341046713`: Ruff lint and formatting passed.
+- V3 Collective Action H0 CI run `52341046632`: passed its focused tests, non-gating scale benchmark and compilation. This is adjacent workflow evidence, not terrain/environment model validation.
+
+The configured repository coverage targets are not a dedicated coverage claim for the new V3 terrain/environment modules. The verified test compares an uninterrupted eight-step run with a run checkpointed at boundary 3, restored into a fresh facade, resumed and advanced to boundary 8. It includes runoff routing and a discrete event appended at the checkpoint boundary. Environment/raster values and typed event/process history match after normalising the distinct reference run IDs. Restore returns paused and explicit resume is required.
