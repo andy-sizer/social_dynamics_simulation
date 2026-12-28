@@ -10,6 +10,7 @@ from ui_observation_contracts import (
     RasterObservation,
     WorldDescriptor,
     build_environment_snapshot,
+    build_selected_cell_inspection,
 )
 
 
