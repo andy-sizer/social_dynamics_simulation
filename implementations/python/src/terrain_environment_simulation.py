@@ -269,7 +269,9 @@ class _ObservationRecordingProcess:
             or not math.isfinite(multiplier)
             or multiplier < 0
         ):
-            raise ValueError("storm lifecycle intensity must be finite and non-negative")
+            raise ValueError(
+                "storm lifecycle intensity must be finite and non-negative"
+            )
         expected_active = False
         expected_multiplier = self._initial_intensity_multiplier
         expected_trace = []
@@ -286,11 +288,11 @@ class _ObservationRecordingProcess:
                 if not expected_active:
                     raise ValueError("storm lifecycle plan ends an inactive storm")
                 expected_active = False
-            expected_trace.append(
-                [event.tick, event.action, expected_multiplier]
-            )
+            expected_trace.append([event.tick, event.action, expected_multiplier])
         if active != expected_active or multiplier != expected_multiplier:
-            raise ValueError("storm lifecycle checkpoint state disagrees with event plan")
+            raise ValueError(
+                "storm lifecycle checkpoint state disagrees with event plan"
+            )
         if raw_trace != expected_trace:
             raise ValueError("storm lifecycle event trace disagrees with event plan")
         self._delegate.import_state(state["delegate_state"])
