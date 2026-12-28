@@ -17,7 +17,7 @@
   - `/social dynamics/V2/V2.0.6/V2_0_6_RELEASE_COMPLETION_PROGRESS_2026-12-20.md`
   Their prior dispositions and Git archival records remain in the existing register; no restoration or deletion is implied.
 - Nine of the 91 newly inventoried paths have a same-name GitHub counterpart. These are not copied again; source-content comparison remains a close-out check.
-- Fifteen substantive design/research/evidence documents have been copied to canonical GitHub locations on this branch: six geography/environment records, two group-model research proposals, and five clearly labelled conceptual discussion records.
+- Sixteen substantive design/research/evidence documents have been copied to canonical GitHub locations on this branch: six geography/environment records, two group-model research proposals, and five clearly labelled conceptual discussion records.
 - The current V3 master register and decision register have been updated on this branch to incorporate the geography/environment design direction, compatibility evidence, and approval boundaries.
 
 ## 2. Disposition rules for this addendum
@@ -118,7 +118,7 @@ No Library item has been deleted or modified. No content is declared byte-identi
 | `/social dynamics/V3/doc/00 Document Register/V3_PHASE_1_FINAL_STATUS_2026-12-21.md` | 3679 B | Dated engineering/progress snapshot; use the current GitHub implementation, test, architecture and register records as authority. Retain this Library copy as historical evidence, not an active instruction. |
 | `/social dynamics/V3/doc/00 Document Register/V3_PHASE_1_POST_CI_STATUS_2026-12-21.md` | 1792 B | Dated engineering/progress snapshot; use the current GitHub implementation, test, architecture and register records as authority. Retain this Library copy as historical evidence, not an active instruction. |
 | `/social dynamics/V3/doc/00 Document Register/V3_PHASE_1_STATUS_SNAPSHOT_2026-12-21.md` | 3389 B | Dated engineering/progress snapshot; use the current GitHub implementation, test, architecture and register records as authority. Retain this Library copy as historical evidence, not an active instruction. |
-| `/social dynamics/V3/doc/00 Document Register/V3_PHASE_1_SYNTHETIC_COUNTEREXAMPLES_FINAL_2026-12-21.md` | 4934 B | Dated engineering/progress snapshot; use the current GitHub implementation, test, architecture and register records as authority. Retain this Library copy as historical evidence, not an active instruction. |
+| `/social dynamics/V3/doc/00 Document Register/V3_PHASE_1_SYNTHETIC_COUNTEREXAMPLES_FINAL_2026-12-21.md` | 4934 B | Migrated on `docs/library-migration-completion` to `docs/testing/V3_PHASE_1_SYNTHETIC_COUNTEREXAMPLES_FINAL_2026-12-21.md`; retained as a historical verification snapshot with current-status qualification. PR review pending. |
 | `/social dynamics/V3/doc/00 Document Register/V3_PHASE_2_TYPED_INTERACTION_EVIDENCE_STATUS_2026-12-21.md` | 3254 B | Dated engineering/progress snapshot; use the current GitHub implementation, test, architecture and register records as authority. Retain this Library copy as historical evidence, not an active instruction. |
 | `/social dynamics/V3/doc/00 Document Register/V3_PHASE_2_WORKPLAN_STATUS_2026-12-21.md` | 2986 B | Dated engineering/progress snapshot; use the current GitHub implementation, test, architecture and register records as authority. Retain this Library copy as historical evidence, not an active instruction. |
 | `/social dynamics/V3/doc/00 Document Register/V3_PR51_AND_LIBRARY_RECOVERY_STATUS_2026-12-22.md` | 17122 B | Dated engineering/progress snapshot; use the current GitHub implementation, test, architecture and register records as authority. Retain this Library copy as historical evidence, not an active instruction. |
@@ -138,6 +138,7 @@ No Library item has been deleted or modified. No content is declared byte-identi
 - Migrated the group-model proposal and primate-comparative addendum to `docs/research-direction/`, preserving their proposed/research status.
 - Migrated five group/kinship/cultural-transmission discussion records to `docs/research-direction/discussions/`, with explicit notes that they are historical conceptual discussions, not approved specifications.
 - Migrated the scheduler-results interpretation and final stress-test implementation status update to `docs/architecture/`, preserving their measurement qualifications and evidence without changing scheduler policy.
+- Migrated the Phase 1 synthetic affiliation counterexample verification snapshot to `docs/testing/`, explicitly marking its PR/branch status as historical and separating software verification from empirical validation.
 - Updated `docs/project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md` with the geography design and compatibility evidence.
 - Updated `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md` with the explicitly endorsed geography, dual-authoring and hazard design directions, while preserving the boundary between design direction and implementation approval.
 - Updated `docs/README.md` to index the geography documentation.
@@ -145,7 +146,7 @@ No Library item has been deleted or modified. No content is declared byte-identi
 ## 5. Remaining close-out checks
 
 1. Compare the nine same-name counterparts against their Library sources and record whether each is identical, expanded, consolidated or superseded.
-2. Review the 53 unique non-migrated/non-counterpart records for any unique accepted decision, requirement or evidence that is not represented in GitHub. Consolidate only substantive material; keep obsolete progress snapshots out of active documentation.
+2. Review the 52 unique non-migrated/non-counterpart records for any unique accepted decision, requirement or evidence that is not represented in GitHub. Consolidate only substantive material; keep obsolete progress snapshots out of active documentation.
 3. Reconcile the main Library disposition register with this addendum so that it is a single path-level inventory for all current Library files.
 4. Verify every migrated file by reading it back from the migration branch; validate internal links and register references.
 5. Run the repository's applicable documentation checks and review the complete diff.
