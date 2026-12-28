@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.75 (records opt-in environmental runoff-routing integration and CI evidence)  
+**Version:** 0.80 (records latest PR-head CI confirmation)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1376,3 +1376,148 @@ PR #94 remains open, draft and unmerged. The current PR head after this document
 |---|---|---|
 | 0.75 | 28 Dec 2026 | Records optional D8 routing integration in the recurring environmental process and successful 1,194-test CI / Ruff evidence. PR #94 remains draft and unmerged. |
 
+
+
+## 16.22 PR #94 merge and runtime observation-history integration — 28 December 2026
+
+### PR #94 closure
+
+PR #94, `feat: begin first integrated geography-environment scenario`, was merged by the project owner on 28 December 2026.
+
+- Merge commit: `e3ba260b0d11eb484ebdf1343c38bb97a4ddb20f`.
+- The four workflows associated with the merge commit passed: Python CI, Python Code Quality, V3 Python Prototype CI and V3 Collective Action H0 CI.
+- The merged branch may now be deleted; its code and history are preserved by the merge commit and closed PR.
+- The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`. No compatibility matrix entry/default was changed.
+- Settlements and social exposure remain deferred pending a substantially broader terrain/environment/event/process foundation. The GIS binary/licensing audit remains deferred until the end of V3.
+
+### PR #95 runtime observation-history integration
+
+A new development branch, `v3-runtime-observation-history-integration`, was created from `main`. Draft PR #95 is open and unmerged:
+
+- PR: https://github.com/andy-sizer/social_dynamics_simulation/pull/95
+- Current branch head after this register update: `64246b621d63ef857b857d69cd56c51b7efef7fe` (documentation-only commit after the code head below).
+- Status: open, draft, unmerged. No merge is authorised.
+
+Implemented in this increment:
+
+- Runtime facade composes the existing `SchedulerRuntime`, fixed-step adapter and deterministic valley/storm environmental process.
+- A thin process decorator delegates all model equations to `EnvironmentalStepProcess` and appends typed `ProcessObservation` records at interval-start ticks.
+- A completed advance returns the runtime snapshot, an immutable environment snapshot at the resulting exclusive boundary tick, and a stable page of run-scoped event/process history.
+- Event observations may be recorded at a completed safe point only when run ID and tick exactly match the runtime snapshot.
+- Histories are isolated per run and have canonical JSON serialization/validated restoration.
+- The process wrapper's continuation payload contains both delegated environmental state and observation history.
+- Integration tests cover shared run/tick identity, interval-start process records, safe-point event validation, pause/resume, independent runs and typed history round-trip.
+
+Time semantics are explicit: a process activation at tick `t` represents `[t,t+1)`; advancing to exclusive boundary `T` yields a current-state snapshot at `T`. The process observation history therefore contains activation ticks below the boundary, not a fabricated process activation at the boundary.
+
+Known limits retained:
+
+- Discrete storm lifecycle events are not yet automatically wired into this fixed-step run; safe-point event recording is currently an explicit integration seam.
+- End-to-end `SchedulerRuntime` checkpoint/restore still needs a scenario-specific model-state codec/factory and is not claimed by this increment.
+- The UI remains a read-only client; no HTTP transport, browser command channel or independent simulation clock is added.
+- No scheduler-transfer compatibility claim is made; production compatibility remains unchanged.
+- Settlements/social exposure remain deferred; the GIS audit remains deferred until the end of V3.
+
+### Verification status
+
+- Python Code Quality run `52335278928` on code head `b974203c4ff400571c1e390d4c351c1ba1b29645` passed Ruff lint and formatting.
+- Python CI run `52335279150` on the same code head passed **1,225 tests** in 41.35 seconds; compilation passed; configured repository coverage reported 100.00% line and branch coverage.
+- The 100% coverage summary is for the repository's configured existing coverage targets; it is not a dedicated coverage claim for the new terrain/environment observation module.
+- The current PR head `b02f72deaf1e5792b4e85013da083b0e7d1f3efb` contains documentation-only register updates after the validated code head `b974203c4ff400571c1e390d4c351c1ba1b29645`.
+- No V3 Python Prototype or Collective Action H0 run has been observed for PR #95. The focused Python CI and Code Quality checks are successful; no broader workflow success is implied.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.76 | 28 Dec 2026 | Records owner merge of PR #94, four successful merge-commit workflows, and PR #95 runtime observation-history integration with exact branch/head/CI qualifications. |
+
+
+## 16.23 Terrain/environment checkpoint and recovery integration — 28 December 2026
+
+PR #95 adds scenario-specific checkpoint capture and restore using the existing runtime-owned checkpoint foundation. This extends runtime observation-history integration; it does not introduce a second checkpoint mechanism.
+
+- The facade exposes `checkpoint_run(run_id)` and `restore_checkpoint(checkpoint)`.
+- A versioned model-state codec records the deterministic demo scenario identity and its explicit runoff-routing/boundary-outlet options.
+- The fixed-step scheduler export/import carries recurring-process continuation state, including storm state, soil/surface-water rasters, cumulative diagnostics and typed observation history.
+- The runtime envelope carries scheduler state, RNG snapshot, run manifest/config fingerprint and run-level history.
+- Restore rebuilds a fresh deterministic demo world, imports scheduler/process state, preserves the logical run ID, and returns the run paused. Explicit resume is required.
+- Tests compare uninterrupted and split-run outcomes with runoff routing enabled, exercise portable checkpoint JSON round-trip, preserve routing options, and reject unsupported scenario identifiers.
+
+The codec is specific to the versioned deterministic demo scenario; it is not a general arbitrary-world serialization format. Automatic storm lifecycle event production, UI checkpoint controls and scheduler-transfer compatibility are not included.
+
+Implementation note: [V3 Terrain/Environment Checkpoint and Recovery Equivalence](../ui/V3_TERRAIN_ENVIRONMENT_CHECKPOINT_RECOVERY_EQUIVALENCE_001.md).
+
+Verification completed on code head `00f8d0d3376c724341aba53a8be2cc3f9f1de41b`: Python CI run `52341046489` passed **1,228 tests** in 38.25 seconds and source/test compilation; Python Code Quality run `52341046713` passed Ruff lint and formatting; V3 Collective Action H0 CI run `52341046632` passed its focused tests, non-gating scale benchmark and compilation. The H0 workflow is adjacent verification only, not terrain/environment validation. No merge is authorised. The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`; no compatibility matrix entry/default has changed. Settlements/social exposure remain deferred. The GIS binary/licensing audit remains deferred until the end of V3.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.77 | 28 Dec 2026 | Records runtime observation-history integration and scenario-specific checkpoint/recovery implementation submitted in PR #95; verification pending. |
+
+
+### Verification update — 28 December 2026
+
+The scenario checkpoint/recovery implementation and its expanded event-history equivalence test are verified on code head `00f8d0d3376c724341aba53a8be2cc3f9f1de41b`.
+
+- Python CI `52341046489`: **1,228 tests passed** in 38.25 seconds; Python source and test compilation passed.
+- Python Code Quality `52341046713`: Ruff lint and formatting passed.
+- V3 Collective Action H0 CI `52341046632`: passed its focused tests, non-gating scale benchmark and compilation. This is not a terrain/environment validation result.
+- The repository's configured coverage targets are not a dedicated coverage claim for the new V3 terrain/environment modules.
+
+The checkpoint test compares an uninterrupted eight-step run with a run checkpointed at boundary 3, restored into a fresh facade, resumed and advanced to boundary 8. It includes runoff routing and a discrete event appended at the checkpoint boundary. Environment/raster values and typed event/process history match after normalising the distinct reference run IDs. Restore returns paused and explicit resume is required.
+
+The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`; no compatibility matrix entry/default changed. Settlements/social exposure remain deferred. The GIS binary/licensing audit remains deferred until the end of V3. PR #95 remains open, draft and unmerged; no merge is authorised.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.78 | 28 Dec 2026 | Records CI-verified terrain checkpoint and recovery equivalence, exact test count and workflow IDs. |
+
+
+## 16.24 Fixed-step storm lifecycle observation integration — 28 December 2026
+
+PR #95 now automatically emits discrete storm lifecycle events into the same runtime-owned observation history as the recurring environmental water process.
+
+The deterministic demo plan is versioned and currently contains:
+- Tick 0: storm start, active before rainfall for interval `[0,1)`.
+- Tick 3: intensity multiplier changes to 1.5 before interval `[3,4)`.
+- Tick 7: storm end; rainfall forcing is zero during interval `[7,8)`.
+
+The fixed-step scheduler remains the sole clock owner. The scenario wrapper dispatches due lifecycle transitions at the start of the corresponding fixed-step activation, records an `EventObservation`, updates effective storm forcing, delegates water/rainfall equations to the existing `EnvironmentalStepProcess`, then records a `ProcessObservation`. Inactive storm periods use an effective rainfall multiplier of zero while preserving configured lifecycle intensity for later transitions and diagnostics.
+
+Checkpoint continuation schema is `terrain-observation-wrapper-v2`. It preserves delegated process state, observation history, lifecycle active state, next event index, configured intensity and event trace. Restore validates lifecycle continuation against the versioned scenario plan and verifies consistency with delegated storm process state. The model codec uses scenario identifier `deterministic-valley-storm-lifecycle-v1`.
+
+Implementation note: [V3 Storm Lifecycle Runtime Observation Integration](../ui/V3_STORM_LIFECYCLE_RUNTIME_OBSERVATION_INTEGRATION_001.md). Checkpoint detail: [V3 Terrain/Environment Checkpoint and Recovery Equivalence](../ui/V3_TERRAIN_ENVIRONMENT_CHECKPOINT_RECOVERY_EQUIVALENCE_001.md).
+
+### CI verification
+
+Verified on code head `1caa44c5eb290509544070a01f7b36bf9343b3cf`:
+- Python CI run `52342175032`: **1,229 tests passed** in 42.83 seconds; source/test compilation passed.
+- Python Code Quality run `52342175030`: Ruff lint and formatting passed.
+- V3 Collective Action H0 CI run `52342175040`: passed focused tests, non-gating scale benchmark and compilation. This is adjacent workflow evidence, not terrain/environment scientific validation.
+
+### Limits and governance
+
+The lifecycle plan is a deterministic demo fixture, not yet a general user-configurable event-plan API. Lifecycle dispatch is implemented within the existing fixed-step activation path. The separate portable MASON event queue/callback adapter is not integrated into this run; no cross-scheduler transfer or compatibility claim is made. The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`; no compatibility matrix entry/default has changed.
+
+Settlements and social exposure remain deferred until a broader terrain/environment event range has been implemented and exercised. The GIS binary/licensing audit remains deferred until the end of V3. PR #95 remains open, draft and unmerged; no merge is authorised.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.79 | 28 Dec 2026 | Records fixed-step storm lifecycle event production, typed history integration, lifecycle checkpoint continuation and CI evidence. |
+
+
+## 16.25 Latest PR #95 head verification — 29 December 2026
+
+A fresh pull-request workflow set completed successfully against the current PR head `767b12ca18cb39f3669dce3274abc9baa4664212`. This head contains the already-verified implementation plus subsequent documentation updates.
+
+- Python CI run `52342561783`: **1,229 tests passed** in 37.62 seconds.
+- Python Code Quality run `52342561992`: Ruff lint and changed-file formatting passed.
+- V3 Collective Action H0 CI run `52342561822`: H0 API/property tests, non-gating scale benchmark, formatting/lint and compilation passed. This is adjacent workflow evidence, not terrain/environment scientific validation.
+
+PR #95 remains open, draft, mergeable and unmerged. No merge is authorised. The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`. Settlements/social exposure remain deferred; the GIS binary/licensing audit remains deferred until the end of V3.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.80 | 29 Dec 2026 | Records fresh successful workflow results on current PR #95 head. |
