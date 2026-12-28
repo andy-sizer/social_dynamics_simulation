@@ -1,0 +1,213 @@
+"""Tests for the loopback live runtime-control adapter."""
+from __future__ import annotations
+
+import json
+from threading import Thread
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+import pytest
+
+from scheduler_runtime import RuntimeLifecycleError
+from ui_runtime_control import RuntimeControlService, create_local_server
+
+
+def create_payload(request_id: str = "create-1") -> dict[str, object]:
+    return {"request_id": request_id, "rng_seed": 42}
+
+
+def test_create_run_returns_runtime_owned_initial_observation():
+    service = RuntimeControlService()
+
+    status, result = service.create_run(create_payload())
+
+    assert status == 201
+    assert result["schema_version"] == "sds-command-result-v1"
+    assert result["accepted"] is True
+    assert result["state"] == "created"
+    assert result["tick"] == 0
+    view = result["view"]
+    assert view["schema_version"] == "sds-live-run-view-v1"
+    assert view["run"]["run_id"] == result["run_id"]
+    assert view["environment"]["tick"] == view["run"]["tick"]
+    assert view["environment"]["world"]["layers"]
+    json.dumps(result, allow_nan=False)
+
+
+def test_live_commands_delegate_state_and_time_to_runtime():
+    service = RuntimeControlService()
+    _, created = service.create_run(create_payload())
+    run_id = created["run_id"]
+
+    _, started = service.command(
+        run_id,
+        {"request_id": "start-1", "command": "start", "expected_tick": 0},
+    )
+    assert started["state"] == "running"
+
+    _, advanced = service.command(
+        run_id,
+        {
+            "request_id": "advance-1",
+            "command": "advance_to_tick",
+            "expected_tick": 0,
+            "target_tick": 2,
+        },
+    )
+    assert advanced["tick"] == 2
+    assert advanced["payload"]["resulting_tick"] == 2
+    assert advanced["view"]["environment"]["tick"] == 2
+
+    _, paused = service.command(
+        run_id,
+        {"request_id": "pause-1", "command": "pause", "expected_tick": 2},
+    )
+    assert paused["state"] == "paused"
+    _, resumed = service.command(
+        run_id,
+        {"request_id": "resume-1", "command": "resume", "expected_tick": 2},
+    )
+    assert resumed["state"] == "running"
+    _, stopped = service.command(
+        run_id,
+        {"request_id": "stop-1", "command": "stop", "expected_tick": 2},
+    )
+    assert stopped["state"] == "stopped"
+    assert stopped["tick"] == 2
+
+
+def test_stale_tick_is_rejected_without_mutating_the_run():
+    service = RuntimeControlService()
+    _, created = service.create_run(create_payload())
+    run_id = created["run_id"]
+
+    status, result = service.command(
+        run_id,
+        {"request_id": "stale-1", "command": "start", "expected_tick": 1},
+    )
+
+    assert status == 409
+    assert result["accepted"] is False
+    assert result["result_code"] == "STALE_TICK"
+    assert result["view"]["run"]["state"] == "created"
+    assert result["view"]["run"]["tick"] == 0
+
+
+def test_request_id_makes_retries_idempotent_and_detects_reuse():
+    service = RuntimeControlService()
+    _, first = service.create_run(create_payload())
+    _, retry = service.create_run(create_payload())
+    assert retry["run_id"] == first["run_id"]
+
+    status, conflict = service.create_run(
+        {"request_id": "create-1", "rng_seed": 43}
+    )
+    assert status == 409
+    assert conflict["result_code"] == "REQUEST_ID_REUSED"
+
+
+def test_retried_advance_does_not_advance_twice():
+    service = RuntimeControlService()
+    _, created = service.create_run(create_payload())
+    run_id = created["run_id"]
+    service.command(
+        run_id,
+        {"request_id": "start-1", "command": "start", "expected_tick": 0},
+    )
+    request = {
+        "request_id": "advance-retry",
+        "command": "advance_to_tick",
+        "expected_tick": 0,
+        "target_tick": 2,
+    }
+
+    _, first = service.command(run_id, request)
+    _, retry = service.command(run_id, request)
+
+    assert first == retry
+    assert retry["tick"] == 2
+
+
+def test_invalid_runtime_transition_is_not_reported_as_accepted():
+    service = RuntimeControlService()
+    _, created = service.create_run(create_payload())
+
+    with pytest.raises(RuntimeLifecycleError):
+        service.command(
+            created["run_id"],
+            {"request_id": "pause-created", "command": "pause", "expected_tick": 0},
+        )
+
+
+def test_local_http_server_serves_ui_and_accepts_runtime_commands():
+    service = RuntimeControlService()
+    server = create_local_server(service, port=0)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    root = f"http://127.0.0.1:{server.server_port}"
+    try:
+        with urlopen(root + "/", timeout=3) as response:
+            page = response.read().decode("utf-8")
+            assert response.status == 200
+            assert "Create demo run" in page
+            assert "Advance to exclusive tick boundary" in page
+            assert "/api/runs/" in page
+
+        request = Request(
+            root + "/api/runs",
+            data=json.dumps(create_payload("http-create")).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(request, timeout=3) as response:
+            created = json.loads(response.read())
+            assert response.status == 201
+        run_id = created["run_id"]
+
+        command = Request(
+            root + f"/api/runs/{run_id}/commands",
+            data=json.dumps(
+                {
+                    "request_id": "http-start",
+                    "command": "start",
+                    "expected_tick": 0,
+                }
+            ).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(command, timeout=3) as response:
+            started = json.loads(response.read())
+            assert started["state"] == "running"
+
+        with urlopen(root + f"/api/runs/{run_id}", timeout=3) as response:
+            observed = json.loads(response.read())
+            assert observed["run"]["state"] == "running"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
+
+
+def test_local_server_rejects_non_loopback_bind_address():
+    with pytest.raises(ValueError, match="loopback"):
+        create_local_server(host="0.0.0.0")
+
+
+def test_http_server_rejects_cross_origin_and_wrong_host_headers():
+    server = create_local_server(port=0)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    root = f"http://127.0.0.1:{server.server_port}"
+    try:
+        request = Request(
+            root + "/",
+            headers={"Host": "example.com"},
+        )
+        with pytest.raises(HTTPError) as error:
+            urlopen(request, timeout=3)
+        assert error.value.code == 403
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
