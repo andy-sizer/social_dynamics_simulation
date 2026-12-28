@@ -1,7 +1,7 @@
 # V3 Deterministic Multi-Step Scenario Runner 001
 
 **Document ID:** V3-SCENARIO-RUNNER-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 29 December 2026  
 **Status:** IMPLEMENTED PROTOTYPE; CI VERIFIED  
 **Project:** Social Dynamics Simulation V3
@@ -32,7 +32,7 @@ This is a deterministic demonstration scenario, not a general scenario DSL, arbi
 
 ## Next work
 
-1. Add a local client adapter that issues explicit start/pause/resume/advance/reset commands only through the runtime facade and displays authoritative returned observations; playback controls must not be confused with live run control.
+1. Extend the local UI with history pagination and run selection; keep every advancement explicit and runtime-authoritative. Reset remains unimplemented until the runtime facade exposes a well-defined reset lifecycle.
 2. Extend terrain/environment mechanisms in separate testable increments (including river response, flood evolution and additional hazard/event types) before considering settlement/social layers.
 
 ## Verification

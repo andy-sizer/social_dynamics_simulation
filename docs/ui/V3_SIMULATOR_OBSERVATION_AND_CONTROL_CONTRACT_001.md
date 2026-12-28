@@ -1,9 +1,9 @@
 # V3 Simulator Observation and Control Contract 001
 
 **Document ID:** V3-UI-CONTRACT-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Date:** 28 December 2026  
-**Status:** Initial contract proposal for UI-0/UI-1 implementation  
+**Status:** UI-0/UI-1 observation and UI-2 control prototype implemented; active contract  
 **Project:** Social Dynamics Simulation  
 **Related:** `V3_NON_DEVELOPER_SIMULATOR_INTERFACE_EARLY_REQUIREMENTS_001.md`
 
@@ -218,4 +218,11 @@ The Python observation boundary now includes immutable DTOs for the two distinct
 
 Both JSON payload fields are validated as finite JSON objects; malformed values, non-object JSON and non-finite numeric constants are rejected. Event and process observations have separate JSON-compatible payload builders. Event records represent discrete transitions; process records describe recurring activity and are not executable callbacks.
 
-These DTOs and their tests are implemented in `implementations/python/src/ui_observation_contracts.py` and `implementations/python/tests/test_ui_observation_contracts.py`. On PR code head `701c7dae57e3477def25be7bdaeb7ec1f1d4224b`, Python CI passed 1,201 tests and compilation; Python Code Quality, V3 Python Prototype CI and V3 Collective Action H0 CI also passed. Append-only history pages/cursors, timeline assembly and live runtime integration remain future work.
+These DTOs and their tests are implemented in `implementations/python/src/ui_observation_contracts.py` and `implementations/python/tests/test_ui_observation_contracts.py`. On PR code head `701c7dae57e3477def25be7bdaeb7ec1f1d4224b`, Python CI passed 1,201 tests and compilation; Python Code Quality, V3 Python Prototype CI and V3 Collective Action H0 CI also passed. Append-only typed history and timeline assembly are implemented. The loopback live-control prototype is recorded in `V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md`; it uses tick plus runtime revision for stale-command protection. HTTP history pagination remains an identified UI follow-up.
+
+
+## 13. UI-2 live runtime command boundary
+
+The initial local browser prototype exposes create, start, pause, resume, explicit advance-to-exclusive-tick and stop through a same-origin loopback HTTP adapter. The adapter delegates every mutation to `TerrainEnvironmentSimulation`, returns a coherent immutable environment/history view, and includes the runtime's typed `AdvanceResult` on advancement. Each command carries `request_id`, `expected_tick` and `expected_revision`; the revision guard covers lifecycle changes that leave the tick unchanged. Rejected commands return the actual runtime view. A bounded process-local idempotency cache handles recent retries but is not durable exactly-once delivery.
+
+The server binds only to loopback and applies Host/Origin checks, JSON-only command bodies, a 16 KiB request limit, no CORS permission and restrictive response headers. Runs are process-memory-only; the first page restores the latest run. Continuous play, reset, persistent storage, history-page retrieval, scenario editing and remote access remain out of scope for this increment. See `V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md` for the detailed endpoint and security contract. CI status is pending until checks run on the task branch.

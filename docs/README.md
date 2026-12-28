@@ -92,3 +92,4 @@ The following records preserve exploratory group and kinship discussions. They a
 - [Simulator observation and control contract](ui/V3_SIMULATOR_OBSERVATION_AND_CONTROL_CONTRACT_001.md)
 - [Deterministic multi-step scenario runner](ui/V3_DETERMINISTIC_MULTI_STEP_SCENARIO_RUNNER_001.md)
 - [Scenario timeline replay prototype](ui/V3_SCENARIO_TIMELINE_REPLAY_001.md)
+- [Live runtime-control adapter](ui/V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md)

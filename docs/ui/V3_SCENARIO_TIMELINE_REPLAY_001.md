@@ -1,9 +1,9 @@
 # V3 Scenario Timeline Replay 001
 
 **Document ID:** V3-UI-TIMELINE-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 29 December 2026  
-**Status:** IMPLEMENTED PROTOTYPE; CI VERIFIED  
+**Status:** RECORDED-REPLAY PROTOTYPE; LIVE CONTROL IS A SEPARATE INCREMENT  
 **Project:** Social Dynamics Simulation V3
 
 ## Purpose
@@ -25,7 +25,7 @@ Provide a non-developer-facing event/process timeline and time-navigation protot
 
 This increment is **recorded-scenario replay**, not live run control. Playback controls move through observations already captured by the deterministic scenario runner. They do not issue start, pause, resume, advance or reset commands and do not advance a second simulation clock. The runtime remains the sole authority for execution and time.
 
-The next UI increment should connect explicit controls to the runtime facade through a local, replaceable command adapter. The interface must display the runtime's returned state and must not optimistically change the authoritative tick. The replay's cell-coordinate calculation uses both world origins; `origin_y_m` is included in the serialised world payload.
+The separate UI-2 live-control prototype now connects explicit commands to the runtime facade through a loopback-only local adapter. This replay page remains deliberately read-only: its slider and play/pause controls still navigate recorded frames only. Live commands are available in the separate local simulator page documented in `V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md`. The replay's cell-coordinate calculation uses both world origins; `origin_y_m` is included in the serialised world payload.
 
 ## Verification
 
