@@ -337,3 +337,19 @@ Started the non-developer interface work before the environmental model is compl
 - the new module and tests are included in the explicit Ruff allow-list.
 
 This is the UI observation boundary, not a UI renderer or a second simulation runtime. The next UI increment is selected-cell inspection and a static terrain/layer explorer using these DTOs. Dynamic updates and run controls will be connected only through authoritative runtime snapshots/commands.
+
+## 16. UI-1 implementation progress — selected-cell inspection and static explorer
+
+Added the next UI increment on the active scenario branch:
+
+- a versioned immutable selected-cell observation carries run/world identity, authoritative tick, row/column, cell-centre coordinates in metres, typed layer readings and matching geographic feature IDs;
+- the builder accepts one immutable environment snapshot, rejects invalid/out-of-grid indices and preserves null/no-data readings;
+- a dependency-free Python standard-library renderer produces a self-contained HTML terrain/layer explorer;
+- the prototype supports layer switching, grid-cell selection and display of all layer readings and feature membership for the selected cell;
+- the page is a read-only view of a supplied snapshot. It does not advance time, calculate environmental state, call external services or mutate the runtime;
+- tests and the explicit Ruff allow-list have been extended for the renderer and its contract.
+
+The UI-1 code and tests are in place. CI is being rerun after formatting corrections; do not treat this increment as validated until both Python CI and Python Code Quality pass on the latest PR head.
+
+Next: inspect the prototype against real snapshots, then add hydrological routing with explicit downhill flow, sink/outlet handling, no-data boundaries and volume conservation before river-stage/flood-response mechanisms. Do not start settlements or social exposure work in this sequence.
+
