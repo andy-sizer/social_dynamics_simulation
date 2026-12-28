@@ -94,7 +94,11 @@ class ObservationHistory:
 
     def timeline(self) -> tuple[HistoryRecord, ...]:
         """Return records ordered by tick, then stable append sequence."""
-        return tuple(sorted(self.records, key=lambda item: (item.observation.tick, item.sequence)))
+        return tuple(
+            sorted(
+                self.records, key=lambda item: (item.observation.tick, item.sequence)
+            )
+        )
 
     def page(self, limit: int = 50, cursor: str | None = None) -> HistoryPage:
         """Read a deterministic timeline page with an append-stable cursor."""
@@ -118,9 +122,7 @@ class ObservationHistory:
         selected = ordered[offset : offset + limit]
         next_offset = offset + len(selected)
         has_more = next_offset < snapshot_count
-        next_cursor = (
-            _encode_cursor(snapshot_count, next_offset) if has_more else None
-        )
+        next_cursor = _encode_cursor(snapshot_count, next_offset) if has_more else None
         return HistoryPage(selected, next_cursor, snapshot_count, has_more)
 
 
