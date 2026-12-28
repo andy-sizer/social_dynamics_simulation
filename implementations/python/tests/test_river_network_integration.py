@@ -242,3 +242,57 @@ def test_continuation_state_rejects_invalid_interval_index():
             interval_index=True,
             reach_states=(RiverReachState("main", 0.0),),
         )
+
+
+def test_multiple_tributaries_converge_without_double_counting():
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        ((5.0, 4.0, 3.0, 2.0, 1.0),),
+    )
+    runoff = RasterLayer(
+        "runoff",
+        "runoff",
+        "mm",
+        ((1.0, 1.0, 1.0, 1.0, 1.0),),
+    )
+    result = integrate_river_accounting(
+        elevation,
+        runoff,
+        cell_size_m=10.0,
+        reach_cells=(
+            ("west", ((0, 1),)),
+            ("east", ((0, 3),)),
+            ("main", ((0, 4),)),
+        ),
+        reaches=(
+            RiverReachLink("west", "main"),
+            RiverReachLink("east", "main"),
+            RiverReachLink("main"),
+        ),
+        geometries=(
+            geometry("west"),
+            geometry("east"),
+            geometry("main"),
+        ),
+        states=(
+            RiverReachState("west", 0.0),
+            RiverReachState("east", 0.0),
+            RiverReachState("main", 0.0),
+        ),
+        reach_outflow_volumes_m3=(
+            ("west", 0.2),
+            ("east", 0.2),
+            ("main", 0.1),
+        ),
+    )
+
+    by_id = dict(result.reach_results)
+    assert by_id["west"].inflow_volume_m3 == pytest.approx(0.2)
+    assert by_id["east"].inflow_volume_m3 == pytest.approx(0.2)
+    assert by_id["main"].inflow_volume_m3 == pytest.approx(0.5)
+    assert result.assigned_runoff_volume_m3 == pytest.approx(0.5)
+    assert result.final_reach_storage_m3 == pytest.approx(0.4)
+    assert result.terminal_export_volume_m3 == pytest.approx(0.1)
+    assert result.whole_network_balance_error_m3 == pytest.approx(0.0)
