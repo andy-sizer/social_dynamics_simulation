@@ -57,3 +57,14 @@ Scientific specifications, architecture, API contracts, testing, experiments, an
 - [Geospatial compatibility spike report](geography/V3_GEOGRAPHY_COMPATIBILITY_SPIKE_REPORT_001.md)
 - [Final compatibility spike results](geography/V3_GEOGRAPHY_COMPATIBILITY_SPIKE_RESULTS_ADDENDUM_001.md)
 
+
+
+## Research discussion records
+
+The following records preserve exploratory group and kinship discussions. They are conceptual notes, not approved model specifications.
+
+- [Group identity, boundaries and belonging](research-direction/discussions/SDS_GROUP_IDENTITY_BOUNDARIES_DISCUSSION_2026-12-23.md)
+- [Group formation, splitting, merging and dissolution](research-direction/discussions/SDS_GROUP_TRANSITIONS_DISCUSSION_2026-12-23.md)
+- [Intergroup knowledge and cultural transmission](research-direction/discussions/SDS_INTERGROUP_CULTURAL_TRANSMISSION_DISCUSSION_2026-12-23.md)
+- [Kinship and intergenerational transmission](research-direction/discussions/SDS_KINSHIP_INTERGENERATIONAL_TRANSMISSION_DISCUSSION_2026-12-23.md)
+- [Social group discussion summary](research-direction/discussions/SOCIAL_GROUP_DISCUSSION_SUMMARY_2026-12-21.md)
