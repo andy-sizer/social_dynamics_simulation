@@ -94,11 +94,45 @@ jobs:
                               "url": item.get("url"),
                               "digests": item.get("digests"),
                               "upload_time_iso_8601": item.get("upload_time_iso_8601"),
-                              "provenance": item.get("provenance"),
+                              # This is retained for comparison only. PEP 740
+                              # attestations are checked through the Integrity API below.
+                              "legacy_simple_json_provenance": item.get("provenance"),
                           }
                           for item in matches
                       ]
                       record["matching_file_found"] = bool(matches)
+                      if matches:
+                          integrity_url = (
+                              f"https://pypi.org/integrity/{name}/{version}/"
+                              f"{wheel.name}/provenance"
+                          )
+                          record["integrity_api_url"] = integrity_url
+                          request = urllib.request.Request(
+                              integrity_url,
+                              headers={
+                                  "User-Agent": "SDS-geospatial-audit/1",
+                                  "Accept": "application/vnd.pypi.integrity.v1+json",
+                              },
+                          )
+                          try:
+                              with urllib.request.urlopen(request, timeout=30) as response:
+                                  provenance = json.load(response)
+                              record["integrity_api_status"] = "present"
+                              record["integrity_provenance"] = provenance
+                              bundles = provenance.get("attestation_bundles", [])
+                              record["attestation_bundle_count"] = len(bundles)
+                              record["attestation_count"] = sum(
+                                  len(bundle.get("attestations", [])) for bundle in bundles
+                              )
+                          except urllib.error.HTTPError as exc:
+                              if exc.code == 404:
+                                  record["integrity_api_status"] = "no_attestation_404"
+                              else:
+                                  record["integrity_api_status"] = "http_error"
+                                  record["integrity_api_error"] = f"HTTP {exc.code}: {exc.reason}"
+                          except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+                              record["integrity_api_status"] = "query_error"
+                              record["integrity_api_error"] = str(exc)
                   except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
                       record["metadata_error"] = str(exc)
               records.append(record)
