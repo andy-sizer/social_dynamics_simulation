@@ -1993,4 +1993,10 @@ Implementation: `implementations/python/src/ui_runtime_control.py`; browser clie
 
 ## 70. UI-3 run selection and history pagination — 29 December 2026
 
-V3-UI-LIVE-CONTROL-001 is being extended with run selection and explicit cursor-based history pagination. The implementation branch is `v3.0.4-ui-run-history-navigation`; baseline is `293f851b53929eb3ccf4eb1d4894f3ed22d8a699`. This is an in-progress engineering increment; do not treat it as merged or verified until the final CI and integration record is added.
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-UI-LIVE-CONTROL-001 | docs/ui/V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md | IMPLEMENTED PROTOTYPE; MERGED AND CI VERIFIED | Run selector exposes every run retained by the local process. Explicit history pagination uses the append-stable observation cursor; pages contain up to 500 records. No persistence or remote access. |
+
+Implementation: implementations/python/src/ui_runtime_control.py, implementations/python/src/ui_live_scenario.py; tests: implementations/python/tests/test_ui_runtime_control.py.
+
+Task-branch Python CI 52409982558 passed (1,329 tests; 100.00% line coverage); Code Quality/Ruff 52409982668 and H0 52409982733 passed. Integration commit f4babde7e936efde69a288624b9c96e9fbd7bf5f preserves both parents (prior integration 293f851b53929eb3ccf4eb1d4894f3ed22d8a699; task head 8f542f6410c8c45445563b85ad4a6e2e1d712945). Integration Python CI 52410189807 passed (1,329 tests; 100.00% line coverage), Code Quality 52410189699 and H0 52410189783 passed. PR #101 is closed; GitHub's merged association reflects task-head ancestry, while the actual integration used a direct two-parent merge. No history rewrite; main unchanged.
