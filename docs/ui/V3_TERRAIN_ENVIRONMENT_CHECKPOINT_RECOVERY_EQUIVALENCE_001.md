@@ -1,7 +1,7 @@
 # V3 Terrain/Environment Checkpoint and Recovery Equivalence
 
 **Document ID:** V3-UI-CHKPT-001  
-**Status:** Implemented and CI-verified on code head `00f8d0d3376c724341aba53a8be2cc3f9f1de41b`  
+**Status:** Implemented and CI-verified on code head `1caa44c5eb290509544070a01f7b36bf9343b3cf`  
 **Branch:** `v3-runtime-observation-history-integration`  
 **Related PR:** [#95](https://github.com/andy-sizer/social_dynamics_simulation/pull/95)
 
@@ -13,7 +13,7 @@ Prove that the deterministic terrain/environment scenario can be checkpointed at
 
 The scenario facade now exposes `checkpoint_run(run_id)` and `restore_checkpoint(checkpoint)`, using the existing `CheckpointEnvelope`, `StateCodecRegistry`, `SchedulerRuntime.checkpoint_run()`, and `SchedulerRuntime.restore_checkpoint()` APIs.
 
-The scenario codec records only deterministic construction inputs: the demo scenario identifier and the two explicit runoff-routing options. The fixed-step scheduler checkpoint carries the recurring process continuation payload, including storm position/intensity, environmental water rasters, cumulative diagnostics, and the observation-history JSON. The runtime envelope separately retains scheduler state, run identity/history, RNG snapshot, manifest and configuration fingerprint.
+The scenario codec records deterministic construction inputs: the lifecycle-versioned demo scenario identifier and the two explicit runoff-routing options. The fixed-step scheduler checkpoint carries the recurring process continuation payload, including storm position/intensity, environmental water rasters, cumulative diagnostics, the storm lifecycle active flag/next-event index/configured intensity/event trace, and observation-history JSON containing discrete event and process records. The runtime envelope separately retains scheduler state, run identity/history, RNG snapshot, manifest and configuration fingerprint.
 
 Restore reconstructs the same versioned demo world and process configuration, registers a fresh observation wrapper, imports scheduler/process state, restores typed observation history, and returns the run in `paused` state. The caller must explicitly resume it.
 
@@ -44,10 +44,10 @@ At boundary `T`, the environment snapshot and complete typed event/process obser
 
 ## Verification
 
-Verified on code head `00f8d0d3376c724341aba53a8be2cc3f9f1de41b`:
+Verified on code head `1caa44c5eb290509544070a01f7b36bf9343b3cf`:
 
-- Python CI run `52341046489`: **1,228 tests passed** in 38.25 seconds; source/test compilation passed.
-- Python Code Quality run `52341046713`: Ruff lint and formatting passed.
-- V3 Collective Action H0 CI run `52341046632`: passed its focused tests, non-gating scale benchmark and compilation. This is adjacent workflow evidence, not terrain/environment model validation.
+- Python CI run `52342175032`: **1,229 tests passed** in 42.83 seconds; source/test compilation passed.
+- Python Code Quality run `52342175030`: Ruff lint and formatting passed.
+- V3 Collective Action H0 CI run `52342175040`: passed its focused tests, non-gating scale benchmark and compilation. This is adjacent workflow evidence, not terrain/environment model validation.
 
-The configured repository coverage targets are not a dedicated coverage claim for the new V3 terrain/environment modules. The verified test compares an uninterrupted eight-step run with a run checkpointed at boundary 3, restored into a fresh facade, resumed and advanced to boundary 8. It includes runoff routing and a discrete event appended at the checkpoint boundary. Environment/raster values and typed event/process history match after normalising the distinct reference run IDs. Restore returns paused and explicit resume is required.
+The configured repository coverage targets are not a dedicated coverage claim for the new V3 terrain/environment modules. The verified test compares an uninterrupted eight-step run with a run checkpointed at boundary 3, restored into a fresh facade, resumed and advanced to boundary 8. It includes runoff routing and automatically dispatched storm start, intensity-change and end events. Lifecycle plan position/state and complete typed event/process history are restored and compared. Environment/raster values and typed event/process history match after normalising the distinct reference run IDs. Restore returns paused and explicit resume is required.
