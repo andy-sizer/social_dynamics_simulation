@@ -200,9 +200,10 @@ class _TerrainEnvironmentStateCodec:
             raise ValueError("terrain environment model state fields are invalid")
         if payload["scenario_id"] != "deterministic-valley-storm-v1":
             raise ValueError("unsupported terrain environment scenario")
-        if type(payload["route_runoff"]) is not bool or type(
-            payload["boundary_cells_are_outlets"]
-        ) is not bool:
+        if (
+            type(payload["route_runoff"]) is not bool
+            or type(payload["boundary_cells_are_outlets"]) is not bool
+        ):
             raise ValueError("terrain environment routing options must be booleans")
         if payload["boundary_cells_are_outlets"] and not payload["route_runoff"]:
             raise ValueError("boundary outlets require runoff routing")
@@ -386,9 +387,7 @@ class TerrainEnvironmentSimulation:
             config = RunConfig(
                 scheduler_id="fixed_step",
                 rng_seed=(
-                    int(rng["root_seed"])
-                    if rng["seed_origin"] == "caller"
-                    else None
+                    int(rng["root_seed"]) if rng["seed_origin"] == "caller" else None
                 ),
                 rng_seed_source=rng["seed_origin"],
                 source_config_fingerprint=manifest["source_config_fingerprint"],
