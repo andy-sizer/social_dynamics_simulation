@@ -174,6 +174,44 @@ class TerrainEnvironmentObservation:
             )
 
 
+class _TerrainEnvironmentStateCodec:
+    """Codec for the deterministic demo scenario's immutable construction inputs."""
+
+    component_id = "terrain_environment"
+    schema_version = "terrain-environment-demo-v1"
+
+    def encode(self, state: object) -> dict[str, object]:
+        if not isinstance(state, TerrainEnvironmentRunState):
+            raise TypeError("terrain environment checkpoint requires run state")
+        return {
+            "scenario_id": "deterministic-valley-storm-v1",
+            "route_runoff": state.process.config.route_runoff,
+            "boundary_cells_are_outlets": (
+                state.process.config.boundary_cells_are_outlets
+            ),
+        }
+
+    def decode(self, payload: object) -> dict[str, object]:
+        if not isinstance(payload, dict) or set(payload) != {
+            "scenario_id",
+            "route_runoff",
+            "boundary_cells_are_outlets",
+        }:
+            raise ValueError("terrain environment model state fields are invalid")
+        if payload["scenario_id"] != "deterministic-valley-storm-v1":
+            raise ValueError("unsupported terrain environment scenario")
+        if type(payload["route_runoff"]) is not bool or type(
+            payload["boundary_cells_are_outlets"]
+        ) is not bool:
+            raise ValueError("terrain environment routing options must be booleans")
+        if payload["boundary_cells_are_outlets"] and not payload["route_runoff"]:
+            raise ValueError("boundary outlets require runoff routing")
+        return dict(payload)
+
+
+_TERRAIN_ENVIRONMENT_CODECS = StateCodecRegistry([_TerrainEnvironmentStateCodec()])
+
+
 class TerrainEnvironmentSimulation:
     """Small runtime facade for deterministic terrain/environment experiments."""
 
