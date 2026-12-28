@@ -1,7 +1,7 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 0.9  
+**Version:** 1.0  
 **Date:** 29 December 2026  
 **Status:** Active implementation plan; initial vertical-slice scope  
 **Active development branch:** `v3.0.4-river-response-and-water-accounting`  
@@ -494,3 +494,16 @@ Focused tests exercise two successive intervals, storage carry-over, dry second 
 The integrated sequence's focused tests now include a two-tributary confluence. Two upstream reaches each pass their explicit outflow once into a shared downstream reach; the downstream inflow equals its local catchment contribution plus both tributary outflows. The test checks the resulting storage, terminal export and whole-network water-balance residual. This exercises confluence accounting in the integrated pipeline, not only in the standalone reach-network router.
 
 The latest Python CI and Code Quality runs are being checked against the current implementation head before PR preparation. No scientific calibration or validation is claimed.
+
+
+## 25. Engineering verification and review readiness
+
+The integrated river-accounting branch passed the repository's Python CI and Python Code Quality workflows on code head `b81e888d5fa7b0b14a5849b214d7a2e6536f9f1f`:
+
+- Python CI run `52379499879`: **1,307 tests passed**; source/test compilation passed; configured repository line and branch coverage each reported **100.00%**.
+- Python Code Quality run `52379499813`: Ruff lint and formatting checks passed.
+- The H0 documentation/governance workflow is being checked against the latest documentation commit before opening the PR.
+
+The coverage percentage is the repository workflow's configured coverage scope; it is not a separate claim that every new river module has 100% individual line/branch coverage. The focused river tests cover storage continuity, directed network validation, unique catchment attribution, integrated whole-network conservation, successive-interval continuation, deterministic replay and tributary confluence.
+
+**Engineering status:** implementation and independent repository checks complete; ready for PR once the latest documentation workflow is green. No PR has yet been opened. No merge or scientific validation is claimed.
