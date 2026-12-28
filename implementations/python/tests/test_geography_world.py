@@ -1,4 +1,4 @@
-""""Contract tests for the first V3 canonical in-memory geography."""
+"""Contract tests for the first V3 canonical in-memory geography."""
 
 import pytest
 
