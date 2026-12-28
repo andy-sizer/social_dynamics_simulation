@@ -20,6 +20,7 @@ The Git repository is the authoritative, version-controlled home for current pro
 - [V3 master document register](project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md)
 - [V3 decision and requirements ledger](project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md)
 - [Public publication readiness audit](project-governance/PUBLICATION_READINESS_AUDIT_2026-12-25.md)
+- [Library file disposition register — original inventory](project-governance/LIBRARY_FILE_DISPOSITION_REGISTER.md)
 - [Library migration completion addendum — 28 December 2026](project-governance/LIBRARY_MIGRATION_COMPLETION_ADDENDUM_2026-12-28.md)
 
 Historical migration inventories, asset audits, and archived snapshots are retained for provenance. They describe earlier project-administration work and should not be treated as current operational instructions.
@@ -74,4 +75,5 @@ The following records preserve exploratory group and kinship discussions. They a
 - [Group formation, splitting, merging and dissolution](research-direction/discussions/SDS_GROUP_TRANSITIONS_DISCUSSION_2026-12-23.md)
 - [Intergroup knowledge and cultural transmission](research-direction/discussions/SDS_INTERGROUP_CULTURAL_TRANSMISSION_DISCUSSION_2026-12-23.md)
 - [Kinship and intergenerational transmission](research-direction/discussions/SDS_KINSHIP_INTERGENERATIONAL_TRANSMISSION_DISCUSSION_2026-12-23.md)
+- [Research discussion records index](research-direction/discussions/README.md)
 - [Social group discussion summary](research-direction/discussions/SOCIAL_GROUP_DISCUSSION_SUMMARY_2026-12-21.md)
