@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.98 (integrated river accounting engineering checks passed; documentation workflow pending)  
+**Version:** 0.99 (integrated river accounting submitted in open PR 98)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -594,6 +594,10 @@ Added a focused integration test in `test_river_network_integration.py` for two 
 The implementation now covers explicit-input reach storage/stage response, directed network routing, local D8 runoff catchment attribution, the integrated terrain-to-river accounting sequence, restartable interval continuation and tributary confluence accounting. Whole-network conservation tests include internal transfers, final storage and terminal export. Unassigned runoff remains explicit.
 
 The H0 documentation workflow on the latest documentation commit is the final pre-PR check. No PR has yet been opened. No scientific validation, calibrated discharge law, travel-time model, floodplain exchange or flood extent is claimed.
+
+## 51. PR #98 — integrated terrain-to-river water accounting
+
+**Status: OPEN; NOT MERGED.** Review PR [#98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98) targets `main` from `v3.0.4-river-response-and-water-accounting`. PR head at opening: `30ef1fddbb154d7e2796b49b870fce2917833703`. The pre-PR Python CI (1,307 tests, compilation, configured 100% line/branch coverage), Ruff lint/formatting and H0 documentation workflow passed. PR-specific checks and review are pending. Do not treat this as merged or scientifically validated.
 
 ### Change history
 
@@ -1821,4 +1825,4 @@ Python CI run `52374778925` and Code Quality run `52374778995` are running again
 
 | Version | Date | Change |
 |---|---|---|
-| 0.98 | 29 Dec 2026 | Records integrated river accounting, continuation and confluence tests; Python CI and Ruff passed, final documentation check pending. |
+| 0.99 | 29 Dec 2026 | Records passed pre-PR verification and open, unmerged PR #98 for integrated river accounting. |
