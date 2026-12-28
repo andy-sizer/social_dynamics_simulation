@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.6  
+**Version:** 5.7  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1333,3 +1333,16 @@ The initial contract is deliberately bounded:
 Implementation: `implementations/python/src/river_channel_response.py` and `implementations/python/tests/test_river_channel_response.py` on branch `v3.0.4-river-response-and-water-accounting`.
 
 This engineering slice does not change the environmental process defaults, scheduler, or UI. It is not yet integrated into `EnvironmentalStepProcess`. A focused isolated execution of the exact module/test contents passed 24 tests and Python compilation passed. Ruff was unavailable in that isolated environment; repository Python CI and Code Quality remain pending. Tests and applicable CI must pass before the increment is considered complete. Any later decision to add flow physics, network coupling or floodplain exchange requires explicit scientific specification and verification; it must not be inferred from this storage/stage function.
+
+
+## 45. Explicit river-network topology and catchment attribution — 29 December 2026
+
+**Status: IMPLEMENTED; CI AND QUALITY VALIDATION PENDING.** The active river-response branch adds an explicit directed river-reach network accounting primitive.
+
+The contract supports one downstream reach per reach and any number of upstream tributaries, including confluences. Each catchment contributes one explicitly supplied runoff volume at one named reach outlet. Catchment IDs must be unique and source-cell memberships disjoint; reach references must resolve and the network must be acyclic. A deterministic topological pass propagates each contribution once, and terminal reach exports must balance total catchment input.
+
+This is intentionally not yet coupled to D8 accumulation. D8 accumulated runoff values at successive cells are not independent inputs and must not be summed. Catchment delineation and unique mapping of routed terrain runoff to reach-entry volumes remain unresolved. The current network propagation is instantaneous and zero-storage; no discharge, travel-time, hydraulic stage, floodplain exchange or flood extent is inferred.
+
+Implementation: `implementations/python/src/river_reach_network.py`; tests: `implementations/python/tests/test_river_reach_network.py`. The 11 focused test cases cover confluence accounting, disconnected components, empty input, catchment overlap/identity, invalid references, cycles and invalid volume/cell values.
+
+Python CI run `52373928984` and Python Code Quality run `52373929076` were queued on code head `299f23ce0b7f19c80010c1630381733b2e3651be`; their outcomes must be confirmed before validation is claimed. No PR has been opened and no merge has occurred. This is engineering evidence only, not scientific validation.
