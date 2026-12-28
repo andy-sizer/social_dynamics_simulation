@@ -1298,3 +1298,10 @@ Seven V3 group-related research and discussion records have been migrated on the
 **Status control:** migration preserves each source document's own authority level. The group model proposal and comparative addendum remain proposals, not approved implementation specifications. The 21 December summary records endorsement of the conceptual direction only; it does not freeze schemas, behavioural rules, parameters or implementation. The 23 December records remain conceptual discussion material and do not independently authorise mechanisms.
 
 These are documentation migrations only. No model source, schema, scientific mechanism, release status or V1/V2 baseline was changed. The source Library items remain untouched pending final migration verification and user approval of any archival/removal.
+
+
+## 47. Library reconciliation — scheduler and research record counterparts (28 December 2026)
+
+The refreshed Issue #86 reconciliation confirms that Library copies of the V3.0.2 scheduler semantic review, multi-level/multi-timescale comparative review, scheduler experiment protocol, social-evolution technical synthesis and public explanation already have expanded or consolidated counterparts in the Git-controlled repository. The Library publication-readiness status snapshot is superseded by the consolidated Git audit record. The V3.0.1 scientific conclusion draft points to the canonical full release findings document already in Git. The social-evolution Library-status note is transitional; all canonical Git records it lists are present.
+
+No duplicate copies were imported. These dispositions preserve historical Library provenance and do not imply that the Library items have been deleted or modified. No scientific or scheduler selection decision is created by this migration record.
