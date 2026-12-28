@@ -88,10 +88,11 @@ class FixedStepABM:
             return "quiescent"
         ordered = sorted(self._processes, key=lambda item: (item[0], item[1]))
         statuses = [
-            getattr(process, "completion_status", "active")
-            for _, _, process in ordered
+            getattr(process, "completion_status", "active") for _, _, process in ordered
         ]
-        if any(status not in {"active", "quiescent", "completed"} for status in statuses):
+        if any(
+            status not in {"active", "quiescent", "completed"} for status in statuses
+        ):
             return "active"
         if "active" in statuses:
             return "active"
