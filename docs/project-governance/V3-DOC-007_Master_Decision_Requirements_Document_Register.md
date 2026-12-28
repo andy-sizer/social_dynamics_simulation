@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.77 (records runtime observation history and terrain checkpoint/recovery equivalence work)  
+**Version:** 0.78 (records verified terrain checkpoint/recovery equivalence)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1448,10 +1448,28 @@ The codec is specific to the versioned deterministic demo scenario; it is not a 
 
 Implementation note: [V3 Terrain/Environment Checkpoint and Recovery Equivalence](../ui/V3_TERRAIN_ENVIRONMENT_CHECKPOINT_RECOVERY_EQUIVALENCE_001.md).
 
-Verification for the latest PR #95 head is pending. No merge is authorised. The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`; no compatibility matrix entry/default has changed. Settlements/social exposure remain deferred. The GIS binary/licensing audit remains deferred until the end of V3.
+Verification completed on code head `00f8d0d3376c724341aba53a8be2cc3f9f1de41b`: Python CI run `52341046489` passed **1,228 tests** in 38.25 seconds and source/test compilation; Python Code Quality run `52341046713` passed Ruff lint and formatting; V3 Collective Action H0 CI run `52341046632` passed its focused tests, non-gating scale benchmark and compilation. The H0 workflow is adjacent verification only, not terrain/environment validation. No merge is authorised. The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`; no compatibility matrix entry/default has changed. Settlements/social exposure remain deferred. The GIS binary/licensing audit remains deferred until the end of V3.
 
 ### Change history
 
 | Version | Date | Change |
 |---|---|---|
 | 0.77 | 28 Dec 2026 | Records runtime observation-history integration and scenario-specific checkpoint/recovery implementation submitted in PR #95; verification pending. |
+
+
+### Verification update — 28 December 2026
+
+The scenario checkpoint/recovery implementation and its expanded event-history equivalence test are verified on code head `00f8d0d3376c724341aba53a8be2cc3f9f1de41b`.
+
+- Python CI `52341046489`: **1,228 tests passed** in 38.25 seconds; Python source and test compilation passed.
+- Python Code Quality `52341046713`: Ruff lint and formatting passed.
+- V3 Collective Action H0 CI `52341046632`: passed its focused tests, non-gating scale benchmark and compilation. This is not a terrain/environment validation result.
+- The repository's configured coverage targets are not a dedicated coverage claim for the new V3 terrain/environment modules.
+
+The checkpoint test compares an uninterrupted eight-step run with a run checkpointed at boundary 3, restored into a fresh facade, resumed and advanced to boundary 8. It includes runoff routing and a discrete event appended at the checkpoint boundary. Environment/raster values and typed event/process history match after normalising the distinct reference run IDs. Restore returns paused and explicit resume is required.
+
+The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`; no compatibility matrix entry/default changed. Settlements/social exposure remain deferred. The GIS binary/licensing audit remains deferred until the end of V3. PR #95 remains open, draft and unmerged; no merge is authorised.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.78 | 28 Dec 2026 | Records CI-verified terrain checkpoint and recovery equivalence, exact test count and workflow IDs. |
