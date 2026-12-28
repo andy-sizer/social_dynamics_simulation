@@ -11,6 +11,7 @@ import json
 from dataclasses import dataclass
 from threading import RLock
 
+from checkpointing import CheckpointEnvelope, StateCodecRegistry
 from environment_state import EnvironmentalState
 from environment_step_process import (
     EnvironmentalProcessConfig,
@@ -320,6 +321,67 @@ class TerrainEnvironmentSimulation:
                     "event observation must match current run ID and safe-point tick"
                 )
             state.observations.append(f"event:{observation.event_id}", observation)
+
+    def checkpoint_run(self, run_id: str) -> CheckpointEnvelope:
+        """Capture the complete demo run at a runtime-owned safe point."""
+        with self._lock:
+            state = self._states.get(run_id)
+            if state is None:
+                raise KeyError(f"unknown terrain/environment run: {run_id}")
+            return self._runtime.checkpoint_run(
+                run_id,
+                state_codecs=_TERRAIN_ENVIRONMENT_CODECS,
+                model_components={"terrain_environment": state},
+            )
+
+    def restore_checkpoint(self, checkpoint: CheckpointEnvelope) -> RunSnapshot:
+        """Restore a demo checkpoint into this fresh simulation facade.
+
+        Restoration creates a paused run. The caller must explicitly resume it.
+        A checkpoint's run identity cannot already exist in this facade.
+        """
+        if not isinstance(checkpoint, CheckpointEnvelope):
+            raise TypeError("checkpoint must be a CheckpointEnvelope")
+        try:
+            manifest = json.loads(checkpoint.run_manifest)
+            rng = manifest["rng"]
+            config = RunConfig(
+                scheduler_id="fixed_step",
+                rng_seed=(
+                    int(rng["root_seed"])
+                    if rng["seed_origin"] == "caller"
+                    else None
+                ),
+                rng_seed_source=rng["seed_origin"],
+                source_config_fingerprint=manifest["source_config_fingerprint"],
+            )
+        except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+            raise ValueError("checkpoint run manifest is invalid") from exc
+
+        restored_state: TerrainEnvironmentRunState | None = None
+
+        def build_state(decoded: dict[str, object]) -> TerrainEnvironmentRunState:
+            nonlocal restored_state
+            component = decoded["terrain_environment"]
+            if not isinstance(component, dict):
+                raise ValueError("decoded terrain environment state is invalid")
+            restored_state = self._demo_state(
+                route_runoff=component["route_runoff"],
+                boundary_cells_are_outlets=component["boundary_cells_are_outlets"],
+            )
+            return restored_state
+
+        with self._lock:
+            snapshot = self._runtime.restore_checkpoint(
+                checkpoint,
+                config=config,
+                state_codecs=_TERRAIN_ENVIRONMENT_CODECS,
+                model_state_factory=build_state,
+            )
+            if restored_state is None:
+                raise RuntimeError("checkpoint restore did not construct model state")
+            self._states[snapshot.run_id] = restored_state
+            return snapshot
 
     def stop_run(self, run_id: str) -> RunSnapshot:
         with self._lock:
