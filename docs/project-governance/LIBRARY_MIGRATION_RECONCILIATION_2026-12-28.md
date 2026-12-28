@@ -328,3 +328,10 @@ The older V1/V2 mixed archive's `VALIDATION_REPORT.txt` required a corrective ac
 The V1 archive also contains large CSV datasets (including multi-megabyte annual/seasonal results), Python source snapshots, images and ZIP bundles. These are not to be imported blindly into ordinary Git. They require file-by-file provenance, duplication, version and storage-policy decisions. The current archive paths are preserved pending that review.
 
 No Library source files were modified or deleted.
+
+
+## Reconciliation progress — recovered V2 archive manifest (28 December 2026)
+
+The Library's `README_V2_corrected.txt` (5,762 bytes) also had a failed-read placeholder in the existing Git archive. The original text was recovered and restored at the same archival path. As required by the user's earlier terminology decision, the historical project title and one related phrase were normalised in the archived copy; the header records that this is a terminology-normalised recovery, not a byte-identical copy. The model results, experiment scale and limitations were retained. The file is explicitly historical and not a current V2 release specification.
+
+Commit: `c00dcbe4b5d90fbb0a9b732980bd4ac2a753e96f`. GitHub read-back confirms the recovered content, normalized title and removal of the obsolete terminology. The large data/code/image/ZIP assets remain under separate provenance and storage review.
