@@ -335,3 +335,17 @@ No Library source files were modified or deleted.
 The Library's `README_V2_corrected.txt` (5,762 bytes) also had a failed-read placeholder in the existing Git archive. The original text was recovered and restored at the same archival path. As required by the user's earlier terminology decision, the historical project title and one related phrase were normalised in the archived copy; the header records that this is a terminology-normalised recovery, not a byte-identical copy. The model results, experiment scale and limitations were retained. The file is explicitly historical and not a current V2 release specification.
 
 Commit: `c00dcbe4b5d90fbb0a9b732980bd4ac2a753e96f`. GitHub read-back confirms the recovered content, normalized title and removal of the obsolete terminology. The large data/code/image/ZIP assets remain under separate provenance and storage review.
+
+
+## V1/V2 binary and dataset disposition — preliminary (28 December 2026)
+
+The Library V1 legacy mixed V1/V2 archive contains the following non-Markdown assets, with source sizes from the Library listing:
+
+- CSV/data: `scenario_annual_results.csv` (~6.5 MB), `season_level_results.csv` (~18.5 MB), `annual_results.csv` (~335 KB), plus small scenario summary/comparison tables.
+- Python source snapshots: four named V1/V2 scripts (approximately 9–26 KB each), including two reviewed-source filenames with the same reported size (17,982 bytes) that require hash/content comparison before any equivalence claim.
+- ZIP bundles: `hunter_gatherer_v2_corrected_bundle.zip` (~3.5 MB) and `hunter_gatherer_simulation_v1.zip` (~7.6 MB).
+- PNG outputs: four charts (~37–99 KB).
+
+**Disposition:** retain the Library originals untouched pending a separate asset audit. Do not add ZIP bundles or large raw datasets to ordinary Git. Do not treat plots or generated CSV outputs as authoritative source documentation. Before any asset migration, compare hashes against existing Git releases/archives, establish which source/version generated each output, check whether a reproducible source/configuration is present, and choose an appropriate durable storage mechanism. The V1/V2 code snapshots likewise require provenance and duplicate checks against canonical frozen releases; their presence in this old mixed archive does not authorise replacing active V2 source.
+
+This is a preliminary storage/provenance classification, not a final file-by-file disposition of all assets.
