@@ -146,14 +146,14 @@ No Library item has been deleted or modified. No content is declared byte-identi
 
 ## 5. Remaining close-out checks
 
-1. Compare the nine same-name counterparts against their Library sources and record whether each is identical, expanded, consolidated or superseded.
-2. Review the 52 unique non-migrated/non-counterpart records for any unique accepted decision, requirement or evidence that is not represented in GitHub. Consolidate only substantive material; keep obsolete progress snapshots out of active documentation.
-3. Reconcile the main Library disposition register with this addendum so that it is a single path-level inventory for all current Library files.
-4. Verify every migrated file by reading it back from the migration branch; validate internal links and register references.
-5. Run the repository's applicable documentation checks and review the complete diff.
-6. Open a review-ready PR. Do not merge without the owner's explicit approval.
-7. Do not delete or alter any Library item. The final archival/removal decision remains with the owner after the GitHub migration is verified.
+1. **Same-name counterparts — substantially complete.** Normalized comparison found four exact matches and five expanded/non-identical Git versions. Two expanded Git versions cover the Library source; three earlier source versions have been preserved in `docs/archive/library-snapshots/`. No competing active copies remain. Final reviewer should confirm the five expanded-version dispositions.
+2. **Unique non-counterpart records — dispositioned, final review pending.** The 52 remaining unique records have path-level dispositions in Section 3: historical status/progress snapshots, consolidated register/policy amendments, or source records superseded by current GitHub documents. The final PR review should confirm that none contains an unrecorded accepted requirement or unique scientific/engineering evidence.
+3. **Main inventory and supplement — completed.** The original disposition register now links to this addendum. Together, the 115 original rows and 91 additional paths account for all 203 current Library files; the three paths no longer present are explicitly identified.
+4. **Read-back and link validation — completed for migrated content.** All 16 migrated source documents were read back from the branch and verified to preserve the complete Library source text. Eight include an explicit migration note; eight are exact source copies. The three archived source-version copies were also read back and verified. Relative-link checks covered 23 key documentation files and found zero broken local links.
+5. **Repository checks and full diff review — pending.** No GitHub Actions runs were associated with this documentation branch when checked; no CI pass is claimed. Check applicable documentation workflows and inspect the complete branch diff before opening the PR.
+6. **Pull request — pending.** Open only when the remaining review is complete and the migration validation report is final. Do not merge without the owner's explicit approval.
+7. **Library preservation — unchanged.** No Library item has been deleted or altered. The final archival/removal decision remains with the owner after the GitHub migration is verified.
 
 ## 6. Completion status
 
-**Migration is in progress, not yet complete.** The current inventory gap is now quantified and the first eight substantive design/research documents plus governance-register updates are on the migration branch. The remaining reconciliation, same-name comparisons, final inventory update, link validation and PR review are still required before Issue #86 can be closed.
+**Migration is in progress, not yet complete.** The live inventory has been reconciled against the earlier 115-file register; 16 source documents and three historical source-version snapshots have been verified on the migration branch; governance registers, documentation policy and indexes have been updated; and the key local-link check passed. Remaining work is the final content/disposition review, applicable repository checks, full diff review and a review-ready PR before Issue #86 can be closed.
