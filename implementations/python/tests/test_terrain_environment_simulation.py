@@ -19,7 +19,9 @@ def test_runtime_advance_publishes_same_run_and_boundary_tick_snapshot():
     assert observed.run.run_id == created.run_id
     assert observed.environment.run_id == created.run_id
     assert observed.run.tick == observed.environment.tick == 3
-    assert [record.observation.tick for record in observed.history.records] == [0, 1, 2]
+    assert [record.observation.tick for record in observed.history.records] == [
+        0, 1, 2
+    ]
     assert all(record.kind == "process" for record in observed.history.records)
     assert observed.environment.rasters[0].layer_id == "elevation"
     assert json.loads(observed.history.records[-1].observation.diagnostics_json)[
@@ -77,7 +79,9 @@ def test_pause_resume_and_advance_keep_observation_ticks_contiguous():
     _, observed = simulation.advance_run(created.run_id, 4)
 
     assert observed.run.tick == 4
-    assert [record.observation.tick for record in observed.history.records] == [0, 1, 2, 3]
+    assert [record.observation.tick for record in observed.history.records] == [
+        0, 1, 2, 3
+    ]
 
 
 def test_two_runs_have_separate_histories_and_world_snapshots():
@@ -104,14 +108,33 @@ def test_observation_history_json_round_trip_preserves_typed_records():
     created = simulation.create_demo_run()
     simulation.start_run(created.run_id)
     simulation.advance_run(created.run_id, 2)
+    event = EventObservation(
+        schema_version="sds-event-observation-v1",
+        event_id="event-round-trip",
+        run_id=created.run_id,
+        tick=2,
+        event_type="storm_intensity_changed",
+        label="Storm intensity changed",
+        source_subsystem="storm_model",
+        data_schema_version="storm-event-v1",
+        data_json='{"multiplier": 1.5}',
+        related_feature_ids=("river-main",),
+    )
+    simulation.record_event(created.run_id, event)
     original = simulation.observe(created.run_id).history
     encoded = simulation._states[created.run_id].observations.history.to_json()
 
     restored = ObservationHistory.from_json(encoded)
 
     assert restored == simulation._states[created.run_id].observations.history
-    assert [record.kind for record in restored.records] == ["process", "process"]
-    assert json.loads(restored.to_json())["schema_version"] == "sds-observation-history-v1"
+    assert [record.kind for record in restored.records] == [
+        "process", "process", "event"
+    ]
+    assert restored.records[-1].observation.related_feature_ids == ("river-main",)
+    assert (
+        json.loads(restored.to_json())["schema_version"]
+        == "sds-observation-history-v1"
+    )
     assert original.snapshot_count == len(restored.records)
 
 
