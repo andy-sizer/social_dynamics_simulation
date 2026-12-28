@@ -143,6 +143,8 @@ jobs:
             "implementations/python/tests/test_river_reach_network.py"
             "implementations/python/src/river_catchment_delineation.py"
             "implementations/python/tests/test_river_catchment_delineation.py"
+            "implementations/python/src/river_network_integration.py"
+            "implementations/python/tests/test_river_network_integration.py"
             "implementations/python/examples/render_terrain_explorer.py"
             "implementations/python/tests/test_render_terrain_explorer.py"
             "implementations/python/src/observation_history.py"
