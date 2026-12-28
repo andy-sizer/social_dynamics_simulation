@@ -96,8 +96,23 @@ class WorldDescriptor:
             or self.cell_size_m <= 0
         ):
             raise ValueError("cell_size_m must be finite and positive")
+        for name, value in (
+            ("origin_x_m", self.origin_x_m),
+            ("origin_y_m", self.origin_y_m),
+        ):
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+            ):
+                raise ValueError(f"{name} must be finite")
         if self.coordinate_units != "m":
             raise ValueError("initial world descriptor coordinates must use metres")
+        if any(
+            layer.rows != self.rows or layer.columns != self.columns
+            for layer in self.layers
+        ):
+            raise ValueError("world descriptor layer dimensions must match grid")
         layer_ids = [layer.layer_id for layer in self.layers]
         if len(layer_ids) != len(set(layer_ids)):
             raise ValueError("world descriptor layer IDs must be unique")
@@ -174,6 +189,7 @@ class EnvironmentSnapshot:
         _require_tick(self.tick)
         if not self.rasters:
             raise ValueError("environment snapshot must contain raster observations")
+        descriptors = {layer.layer_id: layer for layer in self.world.layers}
         layer_ids = set()
         for raster in self.rasters:
             if (
@@ -188,6 +204,12 @@ class EnvironmentSnapshot:
                 )
             if raster.layer_id in layer_ids:
                 raise ValueError("snapshot raster layer IDs must be unique")
+            descriptor = descriptors.get(raster.layer_id)
+            if descriptor is None or (
+                descriptor.semantic != raster.semantic
+                or descriptor.unit != raster.unit
+            ):
+                raise ValueError("snapshot raster metadata does not match world layer")
             layer_ids.add(raster.layer_id)
 
 
