@@ -133,6 +133,8 @@ jobs:
             "implementations/python/tests/test_environment_step_process.py"
             "implementations/python/src/ui_observation_contracts.py"
             "implementations/python/tests/test_ui_observation_contracts.py"
+            "implementations/python/src/ui_static_explorer.py"
+            "implementations/python/tests/test_ui_static_explorer.py"
           )
           ruff check "${python_files[@]}"
       - name: Check formatting of changed V3 Python files
