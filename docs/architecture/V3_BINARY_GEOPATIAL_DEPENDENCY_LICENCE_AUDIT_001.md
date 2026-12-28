@@ -440,3 +440,28 @@ These checks are preliminary and do **not** constitute complete Sigstore verific
 A further workflow change is being prepared on branch `v3-0-4-pypi-attestation-verification`. It pins `pypi-attestations==0.0.32` and uses the documented PyPI attestation verification API with Sigstore's production verifier. It checks the exact wheel file, requires a GitHub Actions identity, and cross-checks the signing certificate identity against the publisher repository/workflow fields. It records per-wheel outcomes in `attestation-verification.json` and fails the audit if an advertised attestation cannot be verified or the Integrity API result is indeterminate.
 
 **Status:** preliminary digest/signature/identity-consistency checks passed for all 12 returned attestations. Full trust-chain and transparency verification remains OPEN until the amended workflow completes successfully. The three wheels with 404 responses remain without publish attestations. Overall geospatial dependency/licensing disposition remains **NOT CLEARED FOR PRODUCTION DEPENDENCY FINALISATION**.
+
+### 9.7.7 Full Sigstore verification completed — 28 December 2026
+
+The verification workflow added in PR #92 completed successfully against the exact wheel files and the proposed PR branch:
+
+- Pull request: [#92 — Verify PyPI wheel attestations with Sigstore](https://github.com/andy-sizer/social_dynamics_simulation/pull/92), merged.
+- Audited commit: `bb35db6f2fde43b291def8550621057020632cce`.
+- Workflow run: [52273858401](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52273858401), run number 14.
+- Conclusion: success; the complete geospatial audit workflow, including the cryptographic verification step, finished successfully.
+- Artifact: `geospatial-binary-licence-audit-linux-x86_64-py313`, ID `18039899336`.
+- Artifact SHA-256: `0afc2a231707619d0f5eacc56bcd8f6ac7f853f5418bf94d9b776f06bcaa337b`.
+- Artifact retention expiry: 28 March 2027.
+
+The generated `reports/attestation-verification.json` report was inspected. It records **12 wheels as `verified` and three as `no_attestation`, with zero verification failures**. The 12 verified attestations were accepted by the `pypi-attestations` verification API using the Sigstore production verifier, against their exact downloaded wheel distributions and the expected GitHub Actions publisher identities. The three wheels without attestations are affine 3.0.1, pyparsing 3.3.4 and pyproj 3.8.0.
+
+A missing publish attestation is a provenance-evidence limitation. It is not, by itself, evidence that a package is malicious, compromised or unsafe. Conversely, successful signature, identity, trust-chain and transparency verification establishes the verified publisher provenance and distribution digest under the verifier's policy; it does not prove that the package source, build process, dependencies or resulting software are free of defects or malicious behaviour.
+
+This closes the **cryptographic verification task for the 12 attestations returned by the PyPI Integrity API**. It does not close the broader geospatial dependency/licensing audit. Outstanding items remain:
+1. Obtain and reconcile GDAL build options, enabled-driver dependency closure and statically incorporated third-party components for both GDAL builds.
+2. Manually reconcile licences and notices for every bundled native component; the Python-distribution SBOM is not a complete native-library SBOM.
+3. Resolve the separately bundled GEOS/GEOS C libraries in Rasterio against the explicitly approved exception scope.
+4. Establish durable retention of the raw audit evidence before the GitHub Actions artifact expires.
+5. Decide whether additional operating systems and architectures require validation; this evidence covers Linux x86_64 / CPython 3.13 only.
+
+**Updated disposition:** PyPI attestation verification is **COMPLETE for 12/12 returned attestations**; three of the 15 wheel files have no attestation returned by the Integrity API. The overall geospatial dependency/licensing audit remains **NOT CLEARED FOR PRODUCTION DEPENDENCY FINALISATION**. No production dependency pins, new licence exception, Stage A geography work or implementation are authorised by this evidence result.
