@@ -42,11 +42,14 @@ class RiverCatchmentDelineationResult:
                 or not math.isfinite(value)
             ):
                 raise ValueError(f"{name} must be finite")
-        if min(
-            self.total_runoff_volume_m3,
-            self.assigned_runoff_volume_m3,
-            self.unassigned_runoff_volume_m3,
-        ) < 0:
+        if (
+            min(
+                self.total_runoff_volume_m3,
+                self.assigned_runoff_volume_m3,
+                self.unassigned_runoff_volume_m3,
+            )
+            < 0
+        ):
             raise ValueError("runoff volumes must be non-negative")
         tolerance = max(1e-12, self.total_runoff_volume_m3 * 1e-12)
         if abs(self.balance_error_m3) > tolerance:
@@ -74,7 +77,10 @@ def delineate_river_catchments(
     if (
         not isinstance(downstream_cells, tuple)
         or len(downstream_cells) != rows
-        or any(not isinstance(row, tuple) or len(row) != columns for row in downstream_cells)
+        or any(
+            not isinstance(row, tuple) or len(row) != columns
+            for row in downstream_cells
+        )
     ):
         raise ValueError("downstream_cells dimensions must match runoff")
     if not isinstance(reach_cells, tuple) or not reach_cells:
