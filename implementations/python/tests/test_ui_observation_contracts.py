@@ -7,14 +7,14 @@ import pytest
 from environment_state import EnvironmentalState
 from geography_world import RasterLayer, build_demo_world
 from ui_observation_contracts import (
-    build_environment_snapshot,
-    build_selected_cell_inspection,
-    environment_snapshot_payload,
-    selected_cell_inspection_payload,
     EnvironmentSnapshot,
     LayerDescriptor,
     RasterObservation,
     WorldDescriptor,
+    build_environment_snapshot,
+    build_selected_cell_inspection,
+    environment_snapshot_payload,
+    selected_cell_inspection_payload,
 )
 
 
