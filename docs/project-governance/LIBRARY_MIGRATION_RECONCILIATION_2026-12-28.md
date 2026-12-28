@@ -293,3 +293,23 @@ Seven Library records concerning V3 social-group foundations and related researc
 - `SDS_KINSHIP_INTERGENERATIONAL_TRANSMISSION_DISCUSSION_2026-12-23.md` — discussion record; status remains as stated in the source.
 
 These documents were copied from their Library source contents without elevating proposals or discussion findings into implementation authority. Each creation returned a Git commit SHA; read-back validation is the next check. No Library originals were changed or deleted.
+
+
+## Reconciliation progress — scheduler and research record comparison (28 December 2026)
+
+Content/path comparison has confirmed that the following Library records already have substantially expanded or consolidated counterparts on this migration branch. They are therefore **not copied again**:
+
+| Library record | Existing Git-controlled counterpart | Disposition |
+|---|---|---|
+| `V3_0_2_SCHEDULER_SCENARIO_SEMANTIC_REVIEW_001.md` | `docs/architecture/V3_0_2_SCHEDULER_SCENARIO_SEMANTIC_REVIEW_001.md` (32,193 chars) | Consolidated/expanded counterpart already present; Library version is an earlier 23 Dec review. |
+| `V3_0_2_MULTILEVEL_MULTITIMESCALE_COMPARATIVE_REVIEW_001.md` | `docs/architecture/V3_0_2_MULTILEVEL_MULTITIMESCALE_COMPARATIVE_REVIEW_001.md` (30,269 chars) | Consolidated/expanded counterpart already present; preserve Library copy as historical source. |
+| `V3_0_2_SCHEDULER_PROTOTYPE_EXPERIMENT_PROTOCOL_001.md` | `docs/architecture/V3_0_2_SCHEDULER_PROTOTYPE_EXPERIMENT_PROTOCOL_001.md` (8,533 chars) | Current Git-controlled protocol already present; no duplicate import. |
+| `V3_0_2_SOCIAL_EVOLUTION_RESEARCH_EXAMINATIONS_001.md` | `docs/architecture/V3_0_2_SOCIAL_EVOLUTION_RESEARCH_EXAMINATIONS_001.md` (9,763 chars) | Consolidated technical synthesis already present. |
+| `V3_0_2_SOCIAL_EVOLUTION_RESEARCH_EXAMINATIONS_EXPLAINED.md` | `docs/public/V3_0_2_SOCIAL_EVOLUTION_RESEARCH_EXAMINATIONS_EXPLAINED.md` (3,894 chars) | Public-facing companion already present. |
+| `PUBLICATION_READINESS_STATUS_2026-12-25.md` | `docs/project-governance/PUBLICATION_READINESS_AUDIT_2026-12-25.md` (34,603 chars) | The Library file is a dated operational status snapshot; the Git audit is the controlled audit record with a longer consolidated history. Do not import as a competing audit. |
+| `V3_0_1_SCIENTIFIC_CONCLUSION_DRAFT_2026-12-22.md` | `docs/release/V3_0_1_SCIENTIFIC_FINDINGS_CONCLUSIONS_LIMITATIONS_001.md` (26,362 chars) | The Library draft explicitly points to this canonical full document; treat the draft as a historical review aid, not a missing authoritative file. |
+| `V3_0_2_SOCIAL_EVOLUTION_RESEARCH_EXAMINATIONS_LIBRARY_STATUS_2026-12-23.md` | The technical synthesis, public explanation and their register references listed above | Transitional Library-upload status note; its stated Git records are already present and the status note is superseded. |
+
+The Git counterpart checks were performed against the migration branch. These are disposition decisions based on the actual corresponding Git files, not basename matches alone. Historical Library source records remain untouched.
+
+**Updated status:** eight additional Library records resolved without duplicate copying; five current/consolidated Git counterparts confirmed, plus three Library-only draft/status snapshots classified as superseded or transitional. No claim is made that all scheduler-related records are reconciled; the remaining benchmark status notes and PR chronology still require review.
