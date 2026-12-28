@@ -44,3 +44,10 @@ Edit the canonical Git copy of current controlled documents. Superseded or histo
 ## Publication boundary
 
 Public-facing documentation should describe the project, its scientific and software status, contribution process, and applicable licences. Private working tools, account-specific workflows, credentials, and temporary transfer paths are not part of the project's public interface.
+
+
+## Active documentation storage decision — 28 December 2026
+
+The project owner confirmed that GitHub is the authoritative persistent record for active V3 documentation. The ChatGPT Library is optional reference/archive storage and is not a required publication destination. Routine Library uploads and Library master-register synchronisation are therefore not project completion requirements.
+
+The canonical Git copies of controlled documents and registers govern active work. Apply the change-control rules above: dedicated branch, synchronised base, review-ready pull request, applicable checks, and explicit owner approval before merge. See `GITHUB_AUTHORITATIVE_DOCUMENTATION_DECISION_2026-12-28.md`.
