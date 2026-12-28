@@ -1,6 +1,6 @@
 """Smoke tests for the runnable terrain-explorer example."""
 
-from render_terrain_explorer import build_demo_snapshot
+from examples.render_terrain_explorer import build_demo_snapshot
 
 
 def test_demo_snapshot_is_consistent_and_has_environment_layers():
