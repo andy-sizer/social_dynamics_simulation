@@ -60,15 +60,22 @@ class IntegratedRiverAccountingResult:
             ("unassigned_runoff_volume_m3", self.unassigned_runoff_volume_m3),
             ("whole_network_balance_error_m3", self.whole_network_balance_error_m3),
         ):
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+            ):
                 raise ValueError(f"{name} must be finite")
-        if min(
-            self.terminal_export_volume_m3,
-            self.initial_reach_storage_m3,
-            self.final_reach_storage_m3,
-            self.assigned_runoff_volume_m3,
-            self.unassigned_runoff_volume_m3,
-        ) < 0:
+        if (
+            min(
+                self.terminal_export_volume_m3,
+                self.initial_reach_storage_m3,
+                self.final_reach_storage_m3,
+                self.assigned_runoff_volume_m3,
+                self.unassigned_runoff_volume_m3,
+            )
+            < 0
+        ):
             raise ValueError("integrated water volumes must be non-negative")
         tolerance = max(
             1e-12,
@@ -130,7 +137,9 @@ def _topological_order(reaches: tuple[RiverReachLink, ...]) -> tuple[str, ...]:
     for reach in reaches:
         if reach.downstream_reach_id is not None:
             indegree[reach.downstream_reach_id] += 1
-    ready = deque(sorted(reach_id for reach_id, count in indegree.items() if count == 0))
+    ready = deque(
+        sorted(reach_id for reach_id, count in indegree.items() if count == 0)
+    )
     order: list[str] = []
     while ready:
         reach_id = ready.popleft()
@@ -248,7 +257,9 @@ def integrate_river_accounting(
         schema_version="sds-integrated-river-accounting-v1",
         surface_routing=surface,
         catchment_delineation=delineation,
-        reach_results=tuple((reach_id, results[reach_id]) for reach_id in sorted(results)),
+        reach_results=tuple(
+            (reach_id, results[reach_id]) for reach_id in sorted(results)
+        ),
         terminal_export_volume_m3=terminal_export,
         initial_reach_storage_m3=initial_storage,
         final_reach_storage_m3=final_storage,
