@@ -69,6 +69,10 @@ def render_scenario_timeline(result: ScenarioResult) -> str:
 
     first = result.frames[0].observation
     reference_world = first.environment.world
+    reference_layers = tuple(
+        (raster.layer_id, raster.semantic, raster.unit, raster.rows, raster.columns)
+        for raster in first.environment.rasters
+    )
     for frame in result.frames:
         observation = frame.observation
         if (
@@ -83,6 +87,12 @@ def render_scenario_timeline(result: ScenarioResult) -> str:
             raise ValueError("every frame must match its runtime and environment tick")
         if observation.environment.world != reference_world:
             raise ValueError("scenario frames must use one consistent world descriptor")
+        layer_signature = tuple(
+            (raster.layer_id, raster.semantic, raster.unit, raster.rows, raster.columns)
+            for raster in observation.environment.rasters
+        )
+        if layer_signature != reference_layers:
+            raise ValueError("scenario frames must expose a consistent raster layer set")
         if not observation.environment.rasters:
             raise ValueError("scenario frames must contain raster observations")
 
@@ -283,6 +293,7 @@ function renderGrid() {
   showCell(selectedCell[0], selectedCell[1]);
 }
 function jumpToTick(tick) {
+  stopPlayback();
   let index = data.frames.findIndex(frame => frame.tick >= tick);
   if (index < 0) index = data.frames.length - 1;
   selectFrame(index);

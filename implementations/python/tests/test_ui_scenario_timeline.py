@@ -113,3 +113,18 @@ def test_timeline_escapes_embedded_json_from_script_termination():
 
     assert "</script><script>alert(1)</script>" not in page
     assert r"\u003c/script\u003e" in page
+
+
+def test_timeline_rejects_inconsistent_raster_layer_sets():
+    result = make_result()
+    first = result.frames[0]
+    environment = replace(
+        first.observation.environment,
+        rasters=first.observation.environment.rasters[:-1],
+    )
+    observation = replace(first.observation, environment=environment)
+    invalid_frame = ScenarioFrame(first.tick, observation)
+    invalid = replace(result, frames=(invalid_frame, *result.frames[1:]))
+
+    with pytest.raises(ValueError, match="consistent raster layer set"):
+        render_scenario_timeline(invalid)
