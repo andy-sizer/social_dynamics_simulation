@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.4  
+**Version:** 5.5  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1316,3 +1316,20 @@ One lifecycle gap was found and corrected before promotion. MASON reports `quies
 - MASON-style event scheduler contract CI run `52068734028` from PR #77: 61 contract tests passed; the MASON scheduler implementation itself was unchanged in this assessment.
 
 The production opt-in factory now contains eight restricted directed profiles; the remaining 12 directed pairs remain `NOT_ASSESSED`. The default `SchedulerRuntime` matrix remains entirely `NOT_ASSESSED`. No scheduler default, ranking, or automatic selection changed. The completed work is submitted in [PR #97](https://github.com/andy-sizer/social_dynamics_simulation/pull/97), open against `main` from `v3.0.4-swd15-mason-fixed-step-assessment`. PR #97 is unmerged and awaits owner review; no merge has been performed or authorised.
+
+
+## 44. River-reach response engineering increment — 29 December 2026
+
+**Status: IMPLEMENTATION IN PROGRESS; VALIDATION PENDING.** The current V3.0.4 development branch introduces an explicit-input, reach-local water-storage and stage-response mechanism. This records implementation scope, not approval of a calibrated river model or a scientific claim.
+
+The initial contract is deliberately bounded:
+
+- Reach geometry is explicit: length, bottom width, side-slope ratio and bankfull depth.
+- Reach continuation state is stored water volume.
+- Each update receives explicit inflow and outflow volumes and enforces non-negative finite inputs and water continuity.
+- Water depth is derived from the prismatic cross-section geometry; bankfull exceedance is reported separately.
+- Outflow is not inferred. No rating curve, travel-time model, reach-network propagation, D8 runoff coupling or flood extent is claimed.
+
+Implementation: `implementations/python/src/river_channel_response.py` and `implementations/python/tests/test_river_channel_response.py` on branch `v3.0.4-river-response-and-water-accounting`.
+
+This engineering slice does not change the environmental process defaults, scheduler, or UI. It is not yet integrated into `EnvironmentalStepProcess`. Tests and applicable CI must pass before the increment is considered complete. Any later decision to add flow physics, network coupling or floodplain exchange requires explicit scientific specification and verification; it must not be inferred from this storage/stage function.
