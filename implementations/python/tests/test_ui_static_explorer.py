@@ -11,15 +11,21 @@ def make_snapshot():
     shape = (world.grid.rows, world.grid.columns)
     state = EnvironmentalState(
         temperature_c=RasterLayer(
-            "temperature", "temperature", "degC",
+            "temperature",
+            "temperature",
+            "degC",
             tuple(tuple(18.0 for _ in range(shape[1])) for _ in range(shape[0])),
         ),
         soil_moisture_mm=RasterLayer(
-            "soil_moisture", "soil_moisture", "mm",
+            "soil_moisture",
+            "soil_moisture",
+            "mm",
             tuple(tuple(2.0 for _ in range(shape[1])) for _ in range(shape[0])),
         ),
         surface_water_mm=RasterLayer(
-            "surface_water", "surface_water", "mm",
+            "surface_water",
+            "surface_water",
+            "mm",
             tuple(tuple(0.0 for _ in range(shape[1])) for _ in range(shape[0])),
         ),
     )
