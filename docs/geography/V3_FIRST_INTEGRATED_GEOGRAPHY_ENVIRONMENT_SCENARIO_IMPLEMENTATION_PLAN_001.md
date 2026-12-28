@@ -353,3 +353,17 @@ The UI-1 code and tests are in place. CI is being rerun after formatting correct
 
 Next: inspect the prototype against real snapshots, then add hydrological routing with explicit downhill flow, sink/outlet handling, no-data boundaries and volume conservation before river-stage/flood-response mechanisms. Do not start settlements or social exposure work in this sequence.
 
+## 17. Initial downslope runoff-routing increment
+
+Added a dependency-free D8 routing function and focused tests:
+
+- each valid cell selects the steepest strictly lower valid neighbour using distance-adjusted gradient across the eight adjacent cells;
+- strict downhill routing makes the flow graph acyclic, with deterministic tie handling;
+- runoff depth in millimetres is converted to cubic metres using the explicit regular-cell area;
+- interior local minima retain accumulated water as a surface-water depth;
+- a separately explicit boundary policy can classify boundary cells as domain outlets; the default is to retain at sinks rather than silently discard water;
+- no-data remains null and acts as a routing barrier; non-null runoff over an elevation no-data cell is rejected;
+- the result reports downstream links, accumulated cell volumes, sink/outlet cells and an explicit input = retained + outlet volume balance.
+
+This is a standalone first routing mechanism, not yet connected to the recurring environmental process or the UI snapshot. It is not a calibrated hydrological model: no depression filling/breaching, multiple-flow direction, channel routing, river stage, flood extent, infiltration re-coupling or erosion is claimed. CI is running for this increment; do not mark it validated until the latest Python CI and Python Code Quality both pass.
+
