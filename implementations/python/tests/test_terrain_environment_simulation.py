@@ -20,8 +20,19 @@ def test_runtime_advance_publishes_same_run_and_boundary_tick_snapshot():
     assert observed.run.run_id == created.run_id
     assert observed.environment.run_id == created.run_id
     assert observed.run.tick == observed.environment.tick == 3
-    assert [record.observation.tick for record in observed.history.records] == [0, 1, 2]
-    assert all(record.kind == "process" for record in observed.history.records)
+    assert [record.observation.tick for record in observed.history.records] == [
+        0,
+        0,
+        1,
+        2,
+    ]
+    assert [record.kind for record in observed.history.records] == [
+        "event",
+        "process",
+        "process",
+        "process",
+    ]
+    assert observed.history.records[0].observation.event_type == "storm_started"
     assert observed.environment.rasters[0].layer_id == "elevation"
     assert json.loads(observed.history.records[-1].observation.diagnostics_json)[
         "water_balance_error_mm"
@@ -48,7 +59,12 @@ def test_event_observation_must_be_recorded_at_current_safe_point():
     simulation.record_event(created.run_id, event)
 
     page = simulation.observe(created.run_id).history
-    assert [record.kind for record in page.records] == ["process", "process", "event"]
+    assert [record.kind for record in page.records] == [
+        "event",
+        "process",
+        "process",
+        "event",
+    ]
     assert page.records[-1].observation.tick == 2
 
     stale = EventObservation(
@@ -78,12 +94,11 @@ def test_pause_resume_and_advance_keep_observation_ticks_contiguous():
     _, observed = simulation.advance_run(created.run_id, 4)
 
     assert observed.run.tick == 4
-    assert [record.observation.tick for record in observed.history.records] == [
-        0,
-        1,
-        2,
-        3,
-    ]
+    assert [
+        record.observation.tick
+        for record in observed.history.records
+        if record.kind == "process"
+    ] == [0, 1, 2, 3]
 
 
 def test_two_runs_have_separate_histories_and_world_snapshots():
@@ -101,8 +116,8 @@ def test_two_runs_have_separate_histories_and_world_snapshots():
     assert first_view.environment.run_id != second_view.environment.run_id
     assert first_view.environment.tick == 2
     assert second_view.environment.tick == 1
-    assert len(first_view.history.records) == 2
-    assert len(second_view.history.records) == 1
+    assert len(first_view.history.records) == 3
+    assert len(second_view.history.records) == 2
 
 
 def test_observation_history_json_round_trip_preserves_typed_records():
@@ -130,6 +145,7 @@ def test_observation_history_json_round_trip_preserves_typed_records():
 
     assert restored == simulation._states[created.run_id].observations.history
     assert [record.kind for record in restored.records] == [
+        "event",
         "process",
         "process",
         "event",
@@ -166,41 +182,12 @@ def test_checkpoint_restore_continuation_matches_uninterrupted_run():
     uninterrupted = TerrainEnvironmentSimulation()
     full_run = uninterrupted.create_demo_run(rng_seed=24680, route_runoff=True)
     uninterrupted.start_run(full_run.run_id)
-    uninterrupted.advance_run(full_run.run_id, 3)
-    uninterrupted.record_event(
-        full_run.run_id,
-        EventObservation(
-            schema_version="sds-event-observation-v1",
-            event_id="checkpoint-boundary-event",
-            run_id=full_run.run_id,
-            tick=3,
-            event_type="storm_intensity_changed",
-            label="Storm intensity changed",
-            source_subsystem="storm_model",
-            data_schema_version="storm-event-v1",
-            data_json='{"multiplier": 1.25}',
-        ),
-    )
     _, expected = uninterrupted.advance_run(full_run.run_id, 8)
 
     first_segment = TerrainEnvironmentSimulation()
     split_run = first_segment.create_demo_run(rng_seed=24680, route_runoff=True)
     first_segment.start_run(split_run.run_id)
     _, before_checkpoint = first_segment.advance_run(split_run.run_id, 3)
-    first_segment.record_event(
-        split_run.run_id,
-        EventObservation(
-            schema_version="sds-event-observation-v1",
-            event_id="checkpoint-boundary-event",
-            run_id=split_run.run_id,
-            tick=3,
-            event_type="storm_intensity_changed",
-            label="Storm intensity changed",
-            source_subsystem="storm_model",
-            data_schema_version="storm-event-v1",
-            data_json='{"multiplier": 1.25}',
-        ),
-    )
     checkpoint = first_segment.checkpoint_run(split_run.run_id)
 
     # Exercise the portable envelope boundary rather than passing an in-memory
@@ -238,6 +225,7 @@ def test_checkpoint_restore_continuation_matches_uninterrupted_run():
     assert actual.history.snapshot_count == expected.history.snapshot_count
     assert [record.observation.tick for record in actual.history.records] == [
         0,
+        0,
         1,
         2,
         3,
@@ -246,8 +234,10 @@ def test_checkpoint_restore_continuation_matches_uninterrupted_run():
         5,
         6,
         7,
+        7,
     ]
     assert [record.kind for record in actual.history.records] == [
+        "event",
         "process",
         "process",
         "process",
@@ -256,10 +246,45 @@ def test_checkpoint_restore_continuation_matches_uninterrupted_run():
         "process",
         "process",
         "process",
+        "event",
         "process",
     ]
-    assert before_checkpoint.history.snapshot_count == 3
+    assert [
+        record.observation.event_type
+        for record in actual.history.records
+        if record.kind == "event"
+    ] == ["storm_started", "storm_intensity_changed", "storm_ended"]
+    assert before_checkpoint.history.snapshot_count == 4
 
+
+def test_storm_lifecycle_events_are_emitted_by_the_fixed_step_run():
+    simulation = TerrainEnvironmentSimulation()
+    created = simulation.create_demo_run()
+    simulation.start_run(created.run_id)
+
+    _, observed = simulation.advance_run(created.run_id, 8)
+
+    events = [
+        record.observation
+        for record in observed.history.records
+        if record.kind == "event"
+    ]
+    assert [(event.tick, event.event_type) for event in events] == [
+        (0, "storm_started"),
+        (3, "storm_intensity_changed"),
+        (7, "storm_ended"),
+    ]
+    process_at_end = next(
+        record.observation
+        for record in observed.history.records
+        if record.kind == "process" and record.observation.tick == 7
+    )
+    diagnostics = json.loads(process_at_end.diagnostics_json)
+    assert diagnostics["storm_active"] is False
+    assert diagnostics["storm_intensity_multiplier"] == pytest.approx(1.5)
+    assert diagnostics["lifecycle_event_ids"] == [
+        "storm-lifecycle:demo-storm:7:end"
+    ]
 
 def test_checkpoint_restore_preserves_routed_run_configuration():
     source = TerrainEnvironmentSimulation()
@@ -278,7 +303,7 @@ def test_checkpoint_restore_preserves_routed_run_configuration():
     _, observed = restored.advance_run(restored_snapshot.run_id, 4)
 
     assert observed.run.tick == 4
-    assert observed.history.snapshot_count == 4
+    assert observed.history.snapshot_count == 6
 
 
 def test_checkpoint_restore_rejects_corrupt_or_unsupported_scenario_codec():
