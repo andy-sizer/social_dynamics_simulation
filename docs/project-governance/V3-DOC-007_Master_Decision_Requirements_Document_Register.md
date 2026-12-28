@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.72 (geography/environment design and compatibility records reconciled)  
+**Version:** 0.73 (geography, research and verification records reconciled)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1285,3 +1285,19 @@ The endorsed direction is a hybrid spatial representation combining raster surfa
 These are design directions, not a frozen technical specification or implemented scientific mechanisms. Stage A implementation, exact CRS/serialization choices, permanent dependency pins and platform support require separate decisions. Hazard occurrence must not be treated as an automatic social-collapse or inequality mechanism. Preserve LOC-01 and the distinct Individual, Household and Camp location identities.
 
 V1 and V2 remain unchanged.
+
+
+## 46. Migrated research and verification records — 28 December 2026
+
+The following additional Library materials have been placed in GitHub with their original status qualifications preserved.
+
+| Record | GitHub location | Status / interpretation |
+|---|---|---|
+| Group model design proposal, 21 Dec 2026 | [Research direction](../research-direction/GROUP_MODEL_DESIGN_PROPOSAL_2026-12-21.md) | Proposed conceptual architecture; not an approved implementation specification |
+| Primate comparative sociality addendum, 21 Dec 2026 | [Research direction](../research-direction/PRIMATE_COMPARATIVE_SOCIALITY_ADDENDUM_2026-12-21.md) | Comparative research context; not a model mechanism |
+| Group identity, transitions, intergroup cultural transmission, kinship/intergenerational transmission, and social-group discussion summary | [Research discussion records](../research-direction/discussions/) | Historical conceptual discussion records; no group ontology, causal mechanism or implementation approved by these notes |
+| Scheduler benchmark results interpretation, 25 Dec 2026 | [Scheduler interpretation](../architecture/SDS_SCHEDULER_RESULTS_INTERPRETATION_2026-12-25.md) | Dated interpretation of workload-specific benchmark evidence; no scheduler winner selected |
+| Scheduler stress-test final implementation status, 25 Dec 2026 | [Stress-test status](../architecture/SDS_STRESS_TEST_IMPLEMENTATION_STATUS_2026-12-25_UPDATE_02.md) | Final dated verification snapshot with measurement and scope qualifications |
+| Phase 1 synthetic affiliation counterexamples, 21 Dec 2026 | [Counterexample verification snapshot](../testing/V3_PHASE_1_SYNTHETIC_COUNTEREXAMPLES_FINAL_2026-12-21.md) | Historical software-verification evidence; not empirical validation or approval of endogenous group mechanisms |
+
+The group discussion records are explicitly non-normative. The scheduler reports characterise workload-specific engineering measurements and do not select a winning scheduler or change the requirement to support alternative execution strategies. The Phase 1 report's old PR/branch state is historical; current source, tests and scientific boundaries are controlled by the current GitHub repository.
