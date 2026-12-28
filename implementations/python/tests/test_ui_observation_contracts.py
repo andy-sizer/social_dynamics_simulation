@@ -6,7 +6,9 @@ from environment_state import EnvironmentalState
 from geography_world import RasterLayer, build_demo_world
 from ui_observation_contracts import (
     EnvironmentSnapshot,
+    LayerDescriptor,
     RasterObservation,
+    WorldDescriptor,
     build_environment_snapshot,
 )
 
@@ -150,8 +152,6 @@ def test_snapshot_rejects_empty_run_id_and_negative_tick():
 
 
 def test_world_descriptor_rejects_nonfinite_origin_and_mismatched_layer_shape():
-    from ui_observation_contracts import LayerDescriptor, WorldDescriptor
-
     with pytest.raises(ValueError, match="origin_x_m"):
         WorldDescriptor(
             "sds-world-descriptor-v1",
