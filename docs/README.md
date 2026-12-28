@@ -20,6 +20,7 @@ The Git repository is the authoritative, version-controlled home for current pro
 - [V3 master document register](project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md)
 - [V3 decision and requirements ledger](project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md)
 - [Public publication readiness audit](project-governance/PUBLICATION_READINESS_AUDIT_2026-12-25.md)
+- [Library migration completion addendum — 28 December 2026](project-governance/LIBRARY_MIGRATION_COMPLETION_ADDENDUM_2026-12-28.md)
 
 Historical migration inventories, asset audits, and archived snapshots are retained for provenance. They describe earlier project-administration work and should not be treated as current operational instructions.
 
@@ -33,6 +34,8 @@ Historical migration inventories, asset audits, and archived snapshots are retai
 - [Initial group composition parameters](research-direction/INITIAL_GROUP_COMPOSITION_PARAMETERS.md)
 - [Geography, terrain and water](research-direction/GEOGRAPHY_TERRAIN_AND_WATER_DESIGN_NOTE.md)
 - [V3 design sequence context](research-direction/V3_DESIGN_SEQUENCE_CONTEXT.md)
+- [Group model design proposal — 21 December 2026](research-direction/GROUP_MODEL_DESIGN_PROPOSAL_2026-12-21.md)
+- [Primate comparative sociality addendum — 21 December 2026](research-direction/PRIMATE_COMPARATIVE_SOCIALITY_ADDENDUM_2026-12-21.md)
 
 ## Historical project records
 
