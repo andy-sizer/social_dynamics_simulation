@@ -29,7 +29,7 @@ from terrain_environment_scenario_runner import (
             "boundary_cells_are_outlets": True,
         },
         {"target_ticks": (1,), "history_limit": 0},
-        {"target_ticks": (1,), "history_limit": 10_001},
+        {"target_ticks": (1,), "history_limit": 501},
     ],
 )
 def test_plan_rejects_invalid_configuration(kwargs):
