@@ -1,8 +1,8 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.1  
-**Issue date:** 27 December 2026  
+**Version:** 5.2  
+**Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
 **Format:** Markdown (authoritative)
@@ -1295,3 +1295,24 @@ These entries approve research and architecture direction only. They do not appr
 | V3-ORG-004 | For the V3.0.1 release cycle, use `v3.0.1` as the development/integration branch; create discrete task branches from its current head and integrate completed, verified work back into it; keep `main` as the stable release line; merge the completed V3.0.1 scope into `main` only after release gates pass. Ordinary task PRs must not target `main`; stacked task PRs are exceptional and require a real dependency. | SUPERSEDED FOR THE SPECIFIC V3.0.1 BRANCH NAMES; HISTORICAL DECISION RETAINED | Explicit user instruction, 21 Dec 2026, preserved in the Library amendment V3_ORG_004_REGISTER_AMENDMENT_2026-12-21.md. The specific `v3.0.1` branch arrangement was later superseded by the V3.0.3 engineering closure and V3.0.4 scientific-work branch recorded in Sections 39–40 and V3-DOC-007 Section 44. The general separation of task development, integration and stable release remains reflected in current Git branch synchronisation and documentation-governance policies. Do not apply the obsolete `v3.0.1` branch name to current work. |
 
 This entry preserves the historical user decision and its scope without reviving an obsolete branch topology. Current branch names and release boundaries are governed by the latest repository state and current governance documents.
+
+## 43. SW-D15 evidence assessment and opt-in compatibility promotion — 29 December 2026
+
+**Status: PROMOTED WITHIN RESTRICTED OPT-IN SCOPE.** Following the owner-approved SW-D15 topology and a fresh audit of the merged PR #77 implementation, both directed event-only pairs are now marked `SUPPORTED` in the explicit opt-in `build_restricted_scheduler_switching()` factory:
+
+- `mason_event → fixed_step`: `mason-fixed-step-event-pump-v1`
+- `fixed_step → mason_event`: `fixed-step-mason-event-pump-v1`
+
+The restriction is unchanged: the fixed-step segment must contain exactly one stage-0, registration-order-0 `mason_event_pump` process. Mixed fixed-step model processes, non-portable callback/event state, fractional/non-integer time, failed scheduler state and malformed pump state are rejected. This is not general compatibility between MASON callbacks and arbitrary fixed-step processes.
+
+The evidence audit confirmed both directions at runtime safe points, exclusive half-open tick boundaries, same-time priority/insertion ordering, same-tick callback enqueue, recurring callbacks, cancellation/rescheduling, repeated switching against uninterrupted traces, checkpoint/restore with the same logical run identity, RNG continuity, run-history continuity and source-preserving target-failure rollback. The fail-stop per-tick dispatch guard retains the event that exceeds its limit.
+
+One lifecycle gap was found and corrected before promotion. MASON reports `quiescent` when its event queue is empty; the fixed-step adapter previously reported `active` solely because the event-pump process remained registered. FixedStepABM now aggregates optional process lifecycle declarations: ordinary processes without an explicit declaration remain active; the event pump reports active while events are pending and quiescent when the queue is empty; the scheduler reports completed only when all registered processes explicitly report completed. Queue emptiness alone never implies model completion.
+
+**Verification at code/test head `9a980728bc9dce55dbf714044db33080e1564595`:**
+- Python CI run `52366849729`: **1,251 tests passed**, source/test compilation passed, line coverage 100.00%, branch coverage 100.00%.
+- Python Code Quality run `52366849721`: Ruff lint and formatting passed.
+- V3 Fixed-Step ABM Prototype CI run `52366849747`: passed.
+- MASON-style event scheduler contract CI run `52068734028` from PR #77: 61 contract tests passed; the MASON scheduler implementation itself was unchanged in this assessment.
+
+The production opt-in factory now contains eight restricted directed profiles; the remaining 12 directed pairs remain `NOT_ASSESSED`. The default `SchedulerRuntime` matrix remains entirely `NOT_ASSESSED`. No scheduler default, ranking, or automatic selection changed. The change is being prepared on `v3.0.4-swd15-mason-fixed-step-assessment`; PR creation remains subject to final documentation and workflow verification. No merge has been performed.
