@@ -3,6 +3,7 @@
 These tests validate binary imports, raster/vector round-trips, CRS transforms,
 and the versions of native libraries actually loaded at runtime.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -91,9 +92,5 @@ def test_pyogrio_geopackage_vector_round_trip(tmp_path) -> None:
 
     assert restored["feature_id"].tolist() == ["river-1", "lake-1", "site-1"]
     assert restored.crs.to_epsg() == 32648
-    assert restored.geometry.geom_type.tolist() == [
-        "LineString",
-        "Polygon",
-        "Point",
-    ]
+    assert restored.geometry.geom_type.tolist() == ["LineString", "Polygon", "Point"]
     assert restored.geometry.iloc[0].length > 0
