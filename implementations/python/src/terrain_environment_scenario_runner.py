@@ -30,7 +30,9 @@ class DeterministicScenarioPlan:
         previous = 0
         for tick in self.target_ticks:
             if type(tick) is not int or tick <= previous:
-                raise ValueError("target_ticks must be strictly increasing positive integers")
+                raise ValueError(
+                    "target_ticks must be strictly increasing positive integers"
+                )
             previous = tick
         if type(self.rng_seed) is not int or not 0 <= self.rng_seed < (1 << 128):
             raise ValueError("rng_seed must be an unsigned 128-bit integer")
