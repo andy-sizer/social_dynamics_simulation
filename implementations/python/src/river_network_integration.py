@@ -85,7 +85,6 @@ class IntegratedRiverAccountingResult:
             raise ValueError("integrated river water balance does not close")
 
 
-
 @dataclass(frozen=True, slots=True)
 class RiverNetworkContinuationState:
     """Serializable state needed to continue successive river intervals."""
@@ -130,6 +129,7 @@ class RiverNetworkIntervalResult:
             raise ValueError("interval_index must be a non-negative integer")
         if self.next_state.interval_index != self.interval_index + 1:
             raise ValueError("next continuation state must advance one interval")
+
 
 def _topological_order(reaches: tuple[RiverReachLink, ...]) -> tuple[str, ...]:
     by_id = {reach.reach_id: reach for reach in reaches}
