@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.5  
+**Version:** 6.6  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1405,6 +1405,6 @@ This is an engineering implementation and accounting contract only. No scientifi
 
 ## 52. PR #98 verification status — 29 December 2026
 
-**Status: OPEN; UNMERGED; ALL PR-WIDE CHECKS PASSED.** Current head `b57c0c8a2e2aad4ff4ddbe2c7eb07740d889648a` passed Python CI `52380214473` (1,307 tests, compilation, configured repository line/branch coverage 100.00%), Python Code Quality `52380214565` (Ruff lint and changed-file formatting), and V3 Collective Action H0 CI `52380214579` (API/property tests, scale benchmark and compilation).
+**Status: OPEN; UNMERGED; ALL PR-WIDE CHECKS PASSED.** Latest code-bearing commit `b57c0c8a2e2aad4ff4ddbe2c7eb07740d889648a` passed Python CI `52380214473` (1,307 tests, compilation, configured repository line/branch coverage 100.00%), Python Code Quality `52380214565` (Ruff lint and changed-file formatting), and V3 Collective Action H0 CI `52380214579` (API/property tests, scale benchmark and compilation).
 
-The review PR is [#98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98) targeting `main`. No merge has occurred. Engineering checks do not constitute scientific validation. No scheduler default or compatibility status has changed.
+The review PR is [#98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98) targeting `main`; subsequent branch commits after the code-bearing commit are documentation-only and the final PR head also passed all three workflows. No merge has occurred. Engineering checks do not constitute scientific validation. No scheduler default or compatibility status has changed.
