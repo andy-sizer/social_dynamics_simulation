@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.2  
+**Version:** 6.3  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1385,3 +1385,12 @@ This contract does not introduce a new clock or scheduler. It does not prescribe
 **Status: TEST ADDED; FINAL CI PENDING.** A two-tributary integration test verifies that explicit outflows from both upstream reaches enter their shared downstream reach exactly once, together with that reach's local catchment runoff. It checks downstream inflow, final storage, terminal export and whole-network conservation.
 
 This is verification of the implemented accounting contract only. It does not validate a physical discharge law, travel time, hydraulic response or flood extent.
+
+
+## 50. River accounting engineering verification — 29 December 2026
+
+**Status: ENGINEERING CHECKS PASSED; PR PREPARATION READY.** Code head `b81e888d5fa7b0b14a5849b214d7a2e6536f9f1f` passed Python CI run `52379499879` (1,307 tests; source/test compilation passed; configured repository line and branch coverage 100.00%) and Python Code Quality run `52379499813` (Ruff lint and formatting passed). The coverage figures are the repository workflow's configured scope and are not a per-module coverage assertion.
+
+The verified contract composes terrain D8 runoff routing, unique source-cell catchment attribution, explicit directed reach-network routing, reach storage/stage response, successive-interval continuation and tributary confluence accounting. Each reach outflow remains an explicit caller input and is transferred downstream exactly once. The integrated balance includes initial storage, assigned catchment runoff, final storage and terminal export; unassigned runoff is reported separately.
+
+The latest documentation/governance workflow is the remaining pre-PR check. This is engineering verification, not scientific validation. No discharge law, travel-time model, floodplain exchange or flood extent is inferred. No scheduler status/default is changed.
