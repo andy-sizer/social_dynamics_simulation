@@ -125,8 +125,7 @@ jobs:
             --requirement audit/candidate-requirements.txt
           /tmp/geospatial-audit-venv/bin/python -m pip freeze --all > audit/reports/resolved-environment.txt
           pipdeptree --python /tmp/geospatial-audit-venv/bin/python --json-tree > audit/reports/dependency-tree.json
-          python -m cyclonedx_py requirements audit/reports/resolved-environment.txt \\
-            --output-format JSON --output-file audit/reports/environment-sbom.json
+          python -m cyclonedx_py requirements audit/reports/resolved-environment.txt --output-format JSON --output-file audit/reports/environment-sbom.json
           /tmp/geospatial-audit-venv/bin/python - <<'PY' > audit/reports/geospatial-runtime-versions.txt
           import numpy, rasterio, shapely, pyproj, pyogrio, geopandas
           print("NumPy:", numpy.__version__)
