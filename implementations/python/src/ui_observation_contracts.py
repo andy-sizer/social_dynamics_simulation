@@ -393,6 +393,8 @@ def build_selected_cell_inspection(
         feature_ids=feature_ids,
     )
 
+
+
 def environment_snapshot_payload(snapshot: EnvironmentSnapshot) -> dict[str, object]:
     """Return a JSON-compatible payload for one immutable environment snapshot."""
     if not isinstance(snapshot, EnvironmentSnapshot):
