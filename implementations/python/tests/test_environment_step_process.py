@@ -116,3 +116,19 @@ def test_fixed_step_runtime_dispatches_environment_process_for_each_tick():
 def test_environment_process_config_rejects_nonfinite_values():
     with pytest.raises(ValueError, match="finite non-negative"):
         EnvironmentalProcessConfig(float("nan"), 10.0, 5.0)
+
+
+def test_checkpoint_rejects_inconsistent_tick_and_step_count():
+    process = make_process()
+    checkpoint = dict(process.export_state())
+    checkpoint["steps_completed"] = 2
+    with pytest.raises(ValueError, match="inconsistent"):
+        process.import_state(checkpoint)
+
+
+def test_checkpoint_rejects_nonfinite_runoff_diagnostic():
+    process = make_process()
+    checkpoint = dict(process.export_state())
+    checkpoint["total_runoff_mm"] = float("nan")
+    with pytest.raises(ValueError, match="finite and non-negative"):
+        process.import_state(checkpoint)
