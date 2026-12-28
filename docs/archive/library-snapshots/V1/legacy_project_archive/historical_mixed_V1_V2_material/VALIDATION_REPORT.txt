@@ -1,7 +1,29 @@
 ARCHIVED LIBRARY SNAPSHOT
 Original Library path: /social dynamics/V1/legacy_project_archive/historical_mixed_V1_V2_material/VALIDATION_REPORT.txt
-Status: Historical snapshot; later Git records supersede old status claims. Former project title normalised.
+Status: Historical validation record; preserve as source evidence. It is not a current V2 release validation.
+Migration correction: The previous Git snapshot contained only a failed-read placeholder. The original Library text was recovered and restored below on 28 December 2026.
 
----
+--- ORIGINAL LIBRARY CONTENT ---
 
-The requested file read failed. See warnings for details.
+V2 CORRECTED VALIDATION REPORT
+=============================
+
+Uploaded reviewed source syntax: PASS
+Uploaded reviewed source smoke run (2 runs x 3 years): PASS
+Corrected source syntax: PASS
+Corrected deterministic smoke test: PASS
+Nine full scenarios: PASS
+Runs per scenario: 30
+Years per run: 100
+Target population: 200
+Annual scenario rows: 27000
+Population invariant: True
+Reserve non-negativity: True
+Maximum absolute food mass-balance error: 1.25055521494e-12
+Mobility=0 reassignment count in 4-year test: 1 (initial assignment only)
+Mobility=1 reassignment count in 4-year test: 4 (once per year)
+Extinct-household commons-ledger test: PASS
+
+Unit test suite: 7/7 passed.
+CLI smoke run: passed (2 runs x 3 years x population 40), exit code 0.
+Original uploaded reviewed source remains preserved as hunter_gatherer_v2_reviewed_input.py.
