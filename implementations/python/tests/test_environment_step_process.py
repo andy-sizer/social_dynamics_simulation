@@ -7,7 +7,7 @@ from environment_step_process import (
     EnvironmentalProcessConfig,
     EnvironmentalStepProcess,
 )
-from fixed_step_abm import FixedStepABM, StepContext
+from fixed_step_abm import StepContext
 from fixed_step_scheduler_adapter import build_fixed_step_registration
 from geography_world import RasterLayer, build_demo_world
 from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
