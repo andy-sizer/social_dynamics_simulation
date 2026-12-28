@@ -1,7 +1,7 @@
 # V3 Scenario Timeline Replay 001
 
 **Document ID:** V3-UI-TIMELINE-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 29 December 2026  
 **Status:** IMPLEMENTED PROTOTYPE; CI VERIFIED  
 **Project:** Social Dynamics Simulation V3
@@ -29,4 +29,4 @@ The next UI increment should connect explicit controls to the runtime facade thr
 
 ## Verification
 
-Verified on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a` (28 December 2026): Python CI run `52388195338` passed with 1,317 tests; the workflow reported 100.00% line and branch coverage. Python Code Quality run `52388195154` passed, including Ruff lint and formatting. A prior format-check failure was corrected before this successful run. No environmental equations, scheduler compatibility, scientific parameters, settlement model or social exposure layer were changed.
+Verified on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a`: Python CI run `52388195338` passed with 1,317 tests and 100.00% line and branch coverage reported; Python Code Quality run `52388195154` passed. The PR #99 checks also passed. The work was integrated into `v3.0.4` by two-parent merge commit `22f5d9ee808ba169b64c433de91e2d6bb8431a7c` (first parent `15f6225155ea2806ed8a44cb85d807b365899573`, second parent task-branch head `2945b6f6734499ad44658fe2066420080e8c55d6`). Integration-commit checks all passed: Python CI `52388895875` (1,317 tests; 100.00% line and branch coverage), Python Code Quality `52388895597`, V3 Python Prototype CI `52388895611`, and H0 CI `52388895615`. PR #99 is recorded as merged at that same commit. No environmental equations, scheduler compatibility, scientific parameters, settlement model or social exposure layer were changed.

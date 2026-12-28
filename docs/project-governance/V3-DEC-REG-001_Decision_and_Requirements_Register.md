@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.11  
+**Version:** 6.12  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1614,10 +1614,10 @@ The documentation-only follow-up commit `a66db93b4273bcbf25621dcc6f38734c9e6df44
 
 ## 71. Deterministic scenario timeline replay prototype — 29 December 2026
 
-**Status: IMPLEMENTED PROTOTYPE; CI VERIFIED.** A self-contained HTML replay renderer has been added at `implementations/python/src/ui_scenario_timeline.py`, with an example entry point at `implementations/python/examples/render_scenario_timeline.py` and focused tests at `implementations/python/tests/test_ui_scenario_timeline.py`.
+**Status: IMPLEMENTED PROTOTYPE; MERGED AND CI VERIFIED.** A self-contained HTML replay renderer has been added at `implementations/python/src/ui_scenario_timeline.py`, with an example entry point at `implementations/python/examples/render_scenario_timeline.py` and focused tests at `implementations/python/tests/test_ui_scenario_timeline.py`.
 
 The renderer consumes the deterministic scenario runner's immutable frames and complete typed history. It provides recorded-frame slider, previous/next and play/pause navigation; layer selection; selected-cell inspection; clickable discrete-event entries; and a separate process-activity list. It validates run/tick identity, consistent world descriptors and complete history, and escapes embedded JSON against script termination.
 
 This is a presentation/replay increment only. It does not issue live runtime commands, change simulation state or introduce a second clock. A local runtime command adapter remains the next UI-control step. The replay payload includes the world’s north–south origin so cell coordinates are correctly derived. No environmental equations, scheduler compatibility/default, scientific parameters, settlements or social exposure are changed.
 
-Verification on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a`: Python CI run `52388195338` passed (1,317 tests; 100.00% line and branch coverage reported); Python Code Quality run `52388195154` passed, including Ruff lint and formatting. An earlier formatting failure was corrected before the successful run.
+Verification on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a`: Python CI run `52388195338` passed (1,317 tests; 100.00% line and branch coverage reported); Python Code Quality run `52388195154` passed, including Ruff lint and formatting. The branch was integrated into `v3.0.4` by two-parent merge commit `22f5d9ee808ba169b64c433de91e2d6bb8431a7c`, with original integration head `15f6225155ea2806ed8a44cb85d807b365899573` as first parent and task-branch head `2945b6f6734499ad44658fe2066420080e8c55d6` as second parent. All four workflows on the integration merge commit passed: Python CI run `52388895875` (1,317 tests; 100.00% line and branch coverage), Python Code Quality `52388895597`, V3 Python Prototype CI `52388895611`, and H0 CI `52388895615`. PR #99 was marked merged at the same merge commit. The task-branch and integration histories are preserved; no history was rewritten. An earlier formatting failure was corrected before the successful run.

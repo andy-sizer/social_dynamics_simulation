@@ -1,7 +1,7 @@
 # V3 Deterministic Multi-Step Scenario Runner 001
 
 **Document ID:** V3-SCENARIO-RUNNER-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 29 December 2026  
 **Status:** IMPLEMENTED PROTOTYPE; CI VERIFIED  
 **Project:** Social Dynamics Simulation V3
@@ -37,4 +37,4 @@ This is a deterministic demonstration scenario, not a general scenario DSL, arbi
 
 ## Verification
 
-The full Python CI workflow passed on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a` (run `52388195338`): 1,317 tests passed, with 100.00% line and branch coverage reported. Python Code Quality passed on the same commit (run `52388195154`), including Ruff lint and formatting. A formatting failure from an earlier task-branch commit was corrected before this successful verification.
+The full Python CI workflow passed on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a` (run `52388195338`): 1,317 tests passed, with 100.00% line and branch coverage reported. Python Code Quality passed on the same commit (run `52388195154`), including Ruff lint and formatting. The task was merged into `v3.0.4` at `22f5d9ee808ba169b64c433de91e2d6bb8431a7c`; integration workflows Python CI (`52388895875`), Python Code Quality (`52388895597`), V3 Python Prototype CI (`52388895611`) and H0 CI (`52388895615`) all passed. A formatting failure from an earlier task-branch commit was corrected before successful verification.

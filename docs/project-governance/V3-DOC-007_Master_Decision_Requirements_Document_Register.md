@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.06 (open PR 98 passed PR-wide CI and quality checks)  
+**Version:** 1.07 (open PR 98 passed PR-wide CI and quality checks)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1978,6 +1978,6 @@ All five workflows triggered by merge commit `ff5f7c92efdade6e19ab5efe6a7a7d2b65
 
 | Document ID | Document | Status | Control / next action |
 |---|---|---|---|
-| V3-UI-TIMELINE-001 | `docs/ui/V3_SCENARIO_TIMELINE_REPLAY_001.md` | IMPLEMENTED PROTOTYPE; CI VERIFIED | Self-contained replay of deterministic scenario frames, with recorded-time navigation, event timeline and separate process activity. Python CI (1,317 tests; 100.00% line/branch coverage reported) and Python Code Quality/Ruff passed on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a`. Live runtime commands remain a later increment. |
+| V3-UI-TIMELINE-001 | `docs/ui/V3_SCENARIO_TIMELINE_REPLAY_001.md` | IMPLEMENTED PROTOTYPE; MERGED AND CI VERIFIED | Self-contained replay of deterministic scenario frames, with recorded-time navigation, event timeline and separate process activity. Python CI (1,317 tests; 100.00% line/branch coverage reported) and Python Code Quality/Ruff passed on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a`. The task was merged into `v3.0.4` at two-parent merge commit `22f5d9ee808ba169b64c433de91e2d6bb8431a7c` and PR #99 is merged at that commit. All four integration-commit workflows passed: Python CI `52388895875`, Python Code Quality `52388895597`, V3 Python Prototype CI `52388895611`, and H0 CI `52388895615`; Python CI reported 1,317 tests and 100.00% line/branch coverage. Live runtime commands remain a later increment. |
 
-Implementation: `implementations/python/src/ui_scenario_timeline.py`; example: `implementations/python/examples/render_scenario_timeline.py`; tests: `implementations/python/tests/test_ui_scenario_timeline.py`. The document is indexed in `docs/README.md`. The replay payload includes both world origins, and the previous formatting failure was corrected before the successful CI run.
+Implementation: `implementations/python/src/ui_scenario_timeline.py`; example: `implementations/python/examples/render_scenario_timeline.py`; tests: `implementations/python/tests/test_ui_scenario_timeline.py`. The document is indexed in `docs/README.md`. The replay payload includes both world origins, and the previous formatting failure was corrected before the successful CI run. The task is merged into the integration branch; only the live runtime command adapter remains in the next UI increment.
