@@ -122,9 +122,7 @@ class RuntimeControlService:
             self._remember(request_id, fingerprint, 201, body)
             return 201, body
 
-    def command(
-        self, run_id: str, payload: object
-    ) -> tuple[int, dict[str, object]]:
+    def command(self, run_id: str, payload: object) -> tuple[int, dict[str, object]]:
         request_id, fingerprint = self._request_identity(payload)
         fingerprint = hashlib.sha256(
             (run_id + ":" + fingerprint).encode("utf-8")
@@ -140,7 +138,7 @@ class RuntimeControlService:
                 "command",
                 "expected_tick",
                 "expected_revision",
-                "target_tick"
+                "target_tick",
             }:
                 raise ValueError("command request contains unsupported fields")
             command = payload.get("command")
@@ -149,7 +147,7 @@ class RuntimeControlService:
                 "pause",
                 "resume",
                 "advance_to_tick",
-                "stop"
+                "stop",
             }:
                 raise ValueError(
                     "command must be start, pause, resume, advance_to_tick or stop"
