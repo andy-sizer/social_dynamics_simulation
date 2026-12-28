@@ -60,8 +60,7 @@ def advance_storm(storm: StormState, *, ticks: int = 1) -> StormState:
     return StormState(
         storm_id=storm.storm_id,
         centre_row=storm.centre_row + storm.velocity_rows_per_tick * ticks,
-        centre_column=storm.centre_column
-        + storm.velocity_columns_per_tick * ticks,
+        centre_column=storm.centre_column + storm.velocity_columns_per_tick * ticks,
         radius_cells=storm.radius_cells,
         peak_rainfall_mm_per_tick=storm.peak_rainfall_mm_per_tick,
         velocity_rows_per_tick=storm.velocity_rows_per_tick,
