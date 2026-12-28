@@ -2,8 +2,8 @@
 
 import pytest
 
-from ui_observation_contracts import EventObservation, ProcessObservation
 from observation_history import HistoryRecord, ObservationHistory
+from ui_observation_contracts import EventObservation, ProcessObservation
 
 
 def event(event_id: str, tick: int, run_id: str = "run-history") -> EventObservation:
