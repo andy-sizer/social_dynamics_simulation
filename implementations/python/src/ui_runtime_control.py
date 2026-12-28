@@ -4,6 +4,7 @@ The HTTP adapter is deliberately loopback-only and uses the standard library.
 All model mutations are delegated to TerrainEnvironmentSimulation; this module
 contains no scheduler, environmental equations or simulation clock.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -68,7 +69,9 @@ class RuntimeControlService:
             }
         return status, body
 
-    def _remember(self, request_id: str, fingerprint: str, status: int, body: dict[str, object]):
+    def _remember(
+        self, request_id: str, fingerprint: str, status: int, body: dict[str, object]
+    ):
         self._requests[request_id] = (fingerprint, status, body)
         while len(self._requests) > 256:
             self._requests.pop(next(iter(self._requests)))
@@ -78,8 +81,14 @@ class RuntimeControlService:
         if not isinstance(payload, dict):
             raise ValueError("request body must be a JSON object")
         request_id = payload.get("request_id")
-        if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 128:
-            raise ValueError("request_id must be a non-empty string of at most 128 characters")
+        if (
+            not isinstance(request_id, str)
+            or not request_id.strip()
+            or len(request_id) > 128
+        ):
+            raise ValueError(
+                "request_id must be a non-empty string of at most 128 characters"
+            )
         fingerprint = hashlib.sha256(
             RuntimeControlService._json(payload).encode("utf-8")
         ).hexdigest()
@@ -113,9 +122,13 @@ class RuntimeControlService:
             self._remember(request_id, fingerprint, 201, body)
             return 201, body
 
-    def command(self, run_id: str, payload: object) -> tuple[int, dict[str, object]]:
+    def command(
+        self, run_id: str, payload: object
+    ) -> tuple[int, dict[str, object]]:
         request_id, fingerprint = self._request_identity(payload)
-        fingerprint = hashlib.sha256((run_id + ":" + fingerprint).encode("utf-8")).hexdigest()
+        fingerprint = hashlib.sha256(
+            (run_id + ":" + fingerprint).encode("utf-8")
+        ).hexdigest()
         with self._lock:
             cached = self._cached(request_id, fingerprint)
             if cached is not None:
@@ -123,12 +136,20 @@ class RuntimeControlService:
             if not isinstance(payload, dict):
                 raise ValueError("request body must be a JSON object")
             if set(payload) - {
-                "request_id", "command", "expected_tick", "expected_revision", "target_tick"
+                "request_id",
+                "command",
+                "expected_tick",
+                "expected_revision",
+                "target_tick"
             }:
                 raise ValueError("command request contains unsupported fields")
             command = payload.get("command")
             if not isinstance(command, str) or command not in {
-                "start", "pause", "resume", "advance_to_tick", "stop"
+                "start",
+                "pause",
+                "resume",
+                "advance_to_tick",
+                "stop"
             }:
                 raise ValueError(
                     "command must be start, pause, resume, advance_to_tick or stop"
