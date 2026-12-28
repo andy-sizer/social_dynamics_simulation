@@ -1458,3 +1458,10 @@ The owner confirmed GitHub as the authoritative persistent record for active V3 
 | GEO-LIC-004 | Approve a specific, narrowly scoped exception for the standard NumPy Linux wheel's `libgfortran` component under GPL-3.0-with-GCC-exception. This is not blanket GPL-family approval; verify the exact selected wheel contents and notices, and separately review any other restricted component. | CONFIRMED — SPECIFIC EXCEPTION |
 
 The NumPy exception does not clear a distinct LGPL component such as `libquadmath`, should one be present in the selected wheel. The actual wheel manifest and licence notices remain subject to verification. These decisions do not complete the binary dependency audit or authorise implementation/release. Full policy: `docs/architecture/V3_GEOGRAPHICAL_TECHNOLOGY_AND_COMPATIBILITY_POLICY_001.md`, Section 15.
+
+
+## Binary geospatial dependency licence audit status — 28 December 2026
+
+Added `docs/architecture/V3_BINARY_GEOPATIAL_DEPENDENCY_LICENCE_AUDIT_001.md` (V3-TECH-GEO-AUDIT-001, v0.1) and indexed it in `docs/README.md`. The report reconciles published package licences, release packaging notes and upstream dependency licence statements for the compatibility-spike versions, records the approved Shapely/GEOS and NumPy/libgfortran exceptions, and defines artifact-level exit criteria.
+
+**Status: PRELIMINARY EVIDENCE REVIEW — NOT CLEARED.** Exact Linux x86_64 wheel archives and hashes, full ELF/native dependency manifests, wheel notice inventories, GDAL build/driver manifests and complete transitive package resolution have not yet been inspected and reconciled. Public release documentation does not substitute for that evidence. No unapproved GPL-family or proprietary component was affirmatively identified in the sources reviewed, but absence has not been proven. The report must not be represented as a completed audit or as approval to finalise production dependencies.
