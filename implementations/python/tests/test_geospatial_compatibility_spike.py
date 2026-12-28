@@ -45,16 +45,12 @@ def test_rasterio_geotiff_memory_round_trip() -> None:
 
 
 def test_crs_transform_uses_explicit_xy_axis_order() -> None:
-    transformer = pyproj.Transformer.from_crs(
-        "EPSG:4326", "EPSG:32648", always_xy=True
-    )
+    transformer = pyproj.Transformer.from_crs("EPSG:4326", "EPSG:32648", always_xy=True)
     x, y = transformer.transform(108.2022, 16.0544)
     assert 400_000 < x < 600_000
     assert 1_700_000 < y < 1_900_000
 
-    reverse = pyproj.Transformer.from_crs(
-        "EPSG:32648", "EPSG:4326", always_xy=True
-    )
+    reverse = pyproj.Transformer.from_crs("EPSG:32648", "EPSG:4326", always_xy=True)
     lon, lat = reverse.transform(x, y)
     assert abs(lon - 108.2022) < 1e-7
     assert abs(lat - 16.0544) < 1e-7
