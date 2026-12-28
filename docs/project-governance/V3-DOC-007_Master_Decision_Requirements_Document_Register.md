@@ -1314,3 +1314,10 @@ The Library's V1 legacy mixed V1/V2 archive contained an 840-byte `VALIDATION_RE
 The restored Git file was committed on Issue #86 branch as `1cd21acce0820a65c4ef0284aba1384bffc3b876`. This is a documentation recovery only; it does not reopen V1/V2, change the frozen baseline, or assert that the old experiment is a current validated model result.
 
 The three API-06 relationship episode Library documents were also compared with their existing Git counterparts; no duplicate files were created. Large archive datasets, source snapshots, images and ZIP bundles remain subject to a separate provenance and storage decision.
+
+
+## 49. V2 archive manifest recovery and terminology normalisation (28 December 2026)
+
+The archived Library `README_V2_corrected.txt` was recovered after its existing Git snapshot was found to contain only a failed-read placeholder. The 5,762-byte source text was restored beneath an archival provenance header. Its historical title and one related phrase were normalised to the project's current terminology in accordance with the user's prior direction; this is a documented normalisation, not a byte-identical archival copy. Its experimental results and limitations remain explicitly historical and do not alter the frozen V2 baseline.
+
+The recovery was committed to Issue #86 branch as `c00dcbe4b5d90fbb0a9b732980bd4ac2a753e96f`. Large archive assets remain subject to provenance and storage decisions.
