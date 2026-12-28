@@ -1418,12 +1418,13 @@ Known limits retained:
 - No scheduler-transfer compatibility claim is made; production compatibility remains unchanged.
 - Settlements/social exposure remain deferred; the GIS audit remains deferred until the end of V3.
 
-### Verification status at time of writing
+### Verification status
 
-- Python Code Quality run `52335278928` on code head `b974203c4ff400571c1e390d4c351c1ba1b29645` completed successfully, including Ruff lint and formatting.
-- Python CI run `52335279150` on code head `b974203c4ff400571c1e390d4c351c1ba1b29645` was still in progress at the time of this register update.
-- The code head `b974203c4ff400571c1e390d4c351c1ba1b29645` is unchanged by the subsequent register-only commit. No new code validation result is claimed for the documentation-only head.
-- No V3 Python Prototype or Collective Action H0 run has been observed for PR #95 at this point.
+- Python Code Quality run `52335278928` on code head `b974203c4ff400571c1e390d4c351c1ba1b29645` passed Ruff lint and formatting.
+- Python CI run `52335279150` on the same code head passed **1,225 tests** in 41.35 seconds; compilation passed; configured repository coverage reported 100.00% line and branch coverage.
+- The 100% coverage summary is for the repository's configured existing coverage targets; it is not a dedicated coverage claim for the new terrain/environment observation module.
+- The current PR head `b02f72deaf1e5792b4e85013da083b0e7d1f3efb` contains documentation-only register updates after the validated code head `b974203c4ff400571c1e390d4c351c1ba1b29645`.
+- No V3 Python Prototype or Collective Action H0 run has been observed for PR #95. The focused Python CI and Code Quality checks are successful; no broader workflow success is implied.
 
 ### Change history
 
