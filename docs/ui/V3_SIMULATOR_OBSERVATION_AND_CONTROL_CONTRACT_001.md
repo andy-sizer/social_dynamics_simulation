@@ -207,3 +207,15 @@ The UI-1 selected-cell contract and static explorer are included in draft PR #94
 
 The current Python implementation uses the selected-cell schema identifier `sds-selected-cell-v1` (not the earlier generic `sds-cell-inspection-v1` label). The immutable DTOs are Python dataclasses. `environment_snapshot_payload` and `selected_cell_inspection_payload` now expose plain nested payloads via dataclass conversion, and tests exercise JSON encoding/decoding with `allow_nan=False`, including preservation of null/no-data values. These additions are present in the current PR branch but their CI result has not yet been confirmed. The payload helpers are transport-neutral; no HTTP/API transport has been selected.
 
+
+
+## 12. Implemented event and process observation records
+
+The Python observation boundary now includes immutable DTOs for the two distinct history categories:
+
+- `EventObservation`, schema `sds-event-observation-v1`, records a discrete event with stable event ID, run ID, authoritative tick, event type, plain-language label, source subsystem, event-data schema version and a JSON-object payload string. Optional related feature and layer IDs are tuples of unique non-empty identifiers.
+- `ProcessObservation`, schema `sds-process-observation-v1`, records recurring process activity with run ID, tick, process ID/name, protocol version, plain-language label and optional JSON-object diagnostics.
+
+Both JSON payload fields are validated as finite JSON objects; malformed values, non-object JSON and non-finite numeric constants are rejected. Event and process observations have separate JSON-compatible payload builders. Event records represent discrete transitions; process records describe recurring activity and are not executable callbacks.
+
+These DTOs and their tests are implemented in `implementations/python/src/ui_observation_contracts.py` and `implementations/python/tests/test_ui_observation_contracts.py`. On PR code head `701c7dae57e3477def25be7bdaeb7ec1f1d4224b`, Python CI passed 1,201 tests and compilation; Python Code Quality, V3 Python Prototype CI and V3 Collective Action H0 CI also passed. Append-only history pages/cursors, timeline assembly and live runtime integration remain future work.
