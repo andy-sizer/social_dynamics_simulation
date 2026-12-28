@@ -7,15 +7,16 @@ import pytest
 from environment_state import EnvironmentalState
 from geography_world import RasterLayer, build_demo_world
 from ui_observation_contracts import (
-    EnvironmentSnapshot,
-    LayerDescriptor,
-    RasterObservation,
-    WorldDescriptor,
     build_environment_snapshot,
     build_selected_cell_inspection,
     environment_snapshot_payload,
     selected_cell_inspection_payload,
+    EnvironmentSnapshot,
+    LayerDescriptor,
+    RasterObservation,
+    WorldDescriptor,
 )
+
 
 def make_environment():
     world = build_demo_world()
@@ -42,6 +43,7 @@ def make_environment():
     )
     return world, state
 
+
 def test_snapshot_contains_versioned_layers_and_same_authoritative_tick():
     world, state = make_environment()
 
@@ -59,6 +61,7 @@ def test_snapshot_contains_versioned_layers_and_same_authoritative_tick():
     assert all(raster.tick == 7 for raster in snapshot.rasters)
     assert all(raster.run_id == "run-001" for raster in snapshot.rasters)
     assert snapshot.world.features[0].feature_id == "river-main"
+
 
 def test_snapshot_preserves_explicit_no_data_values():
     world, state = make_environment()
@@ -80,6 +83,7 @@ def test_snapshot_preserves_explicit_no_data_values():
 
     observed = next(r for r in snapshot.rasters if r.layer_id == "temperature")
     assert observed.values[0][0] is None
+
 
 def test_raster_observation_rejects_invalid_values_and_shapes():
     with pytest.raises(ValueError, match="finite numbers or null"):
@@ -108,6 +112,7 @@ def test_raster_observation_rejects_invalid_values_and_shapes():
             2,
             ((1.0,),),
         )
+
 
 def test_snapshot_rejects_mixed_ticks_and_duplicate_layer_ids():
     world, state = make_environment()
@@ -142,12 +147,14 @@ def test_snapshot_rejects_mixed_ticks_and_duplicate_layer_ids():
             (first, first),
         )
 
+
 def test_snapshot_rejects_empty_run_id_and_negative_tick():
     world, state = make_environment()
     with pytest.raises(ValueError, match="run_id"):
         build_environment_snapshot(" ", 0, world, state)
     with pytest.raises(ValueError, match="tick"):
         build_environment_snapshot("run", -1, world, state)
+
 
 def test_world_descriptor_rejects_nonfinite_origin_and_mismatched_layer_shape():
     with pytest.raises(ValueError, match="origin_x_m"):
@@ -176,6 +183,7 @@ def test_world_descriptor_rejects_nonfinite_origin_and_mismatched_layer_shape():
             (LayerDescriptor("elevation", "elevation", "m", 1, 2),),
             (),
         )
+
 
 def test_selected_cell_inspection_reports_coordinates_layers_and_features():
     world, state = make_environment()
@@ -210,6 +218,7 @@ def test_selected_cell_inspection_reports_coordinates_layers_and_features():
     assert readings["soil_moisture"].value == 2.0
     assert inspection.feature_ids == ("lake-north",)
 
+
 def test_selected_cell_inspection_rejects_out_of_bounds_and_non_integer_indices():
     world, state = make_environment()
     snapshot = build_environment_snapshot("run-cell", 0, world, state)
@@ -218,7 +227,6 @@ def test_selected_cell_inspection_rejects_out_of_bounds_and_non_integer_indices(
         build_selected_cell_inspection(snapshot, world.grid.rows, 0)
     with pytest.raises(ValueError, match="integers"):
         build_selected_cell_inspection(snapshot, True, 0)
-
 
 
 def test_environment_snapshot_payload_is_json_compatible_and_preserves_no_data():
@@ -248,6 +256,7 @@ def test_environment_snapshot_payload_is_json_compatible_and_preserves_no_data()
     )
     assert temperature_payload["values"][0][0] is None
     assert temperature_payload["unit"] == "degC"
+
 
 def test_selected_cell_payload_is_json_compatible():
     world, state = make_environment()
