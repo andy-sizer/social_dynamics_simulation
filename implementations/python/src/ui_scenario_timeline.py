@@ -93,7 +93,9 @@ def render_scenario_timeline(result: ScenarioResult) -> str:
             for raster in observation.environment.rasters
         )
         if layer_signature != reference_layers:
-            raise ValueError("scenario frames must expose a consistent raster layer set")
+            raise ValueError(
+                "scenario frames must expose a consistent raster layer set"
+            )
         if not observation.environment.rasters:
             raise ValueError("scenario frames must contain raster observations")
 
@@ -121,9 +123,7 @@ def render_scenario_timeline(result: ScenarioResult) -> str:
     }
     encoded = json.dumps(payload, allow_nan=False, separators=(",", ":"))
     encoded = (
-        encoded.replace("<", "\\u003c")
-        .replace(">", "\\u003e")
-        .replace("&", "\\u0026")
+        encoded.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     )
     world_title = html.escape(reference_world.world_id)
     run_id = html.escape(result.run_id)
