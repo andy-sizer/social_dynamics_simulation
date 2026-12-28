@@ -23,3 +23,17 @@ Optionally choose an output path:
 Open the resulting HTML file in a browser. Select elevation, temperature, soil-moisture or surface-water layers, then select cells to inspect their values, units, coordinates and geographic-feature membership.
 
 This is a read-only snapshot at tick 0. It does not run a simulation, use external services or modify model state. It is the first accessible demonstration of the UI observation boundary, not yet a live run-control interface.
+
+## Deterministic scenario timeline replay (UI-3 prototype)
+
+Generate a self-contained HTML replay of the deterministic valley/storm scenario:
+
+    PYTHONPATH=src python examples/render_scenario_timeline.py
+
+Optionally choose an output path:
+
+    PYTHONPATH=src python examples/render_scenario_timeline.py /path/to/scenario-timeline.html
+
+The replay displays the captured terrain/environment frames, layer values, selected-cell readings, discrete storm events and process observations. Use the slider, previous/next buttons or play/pause to navigate the recorded frames.
+
+This is playback of a completed deterministic scenario. It does not issue live run-control commands or advance the simulator; the runtime remains the sole authority for simulation execution and time.
