@@ -8,15 +8,28 @@ from ui_observation_contracts import EventObservation, ProcessObservation
 
 def event(event_id: str, tick: int, run_id: str = "run-history") -> EventObservation:
     return EventObservation(
-        "sds-event-observation-v1", event_id, run_id, tick,
-        "storm_changed", "Storm changed", "storm_model", "storm-v1", "{}",
+        "sds-event-observation-v1",
+        event_id,
+        run_id,
+        tick,
+        "storm_changed",
+        "Storm changed",
+        "storm_model",
+        "storm-v1",
+        "{}",
     )
 
 
 def process(tick: int, run_id: str = "run-history") -> ProcessObservation:
     return ProcessObservation(
-        "sds-process-observation-v1", run_id, tick, "water-step",
-        "Water step", "water-v1", "Water state updated", "{}",
+        "sds-process-observation-v1",
+        run_id,
+        tick,
+        "water-step",
+        "Water step",
+        "water-v1",
+        "Water state updated",
+        "{}",
     )
 
 
@@ -40,7 +53,10 @@ def test_timeline_uses_tick_then_stable_append_order_for_same_tick():
     history = history.append("middle-tick", process(3))
 
     assert [record.record_id for record in history.timeline()] == [
-        "same-tick-event", "same-tick-process", "middle-tick", "later-tick"
+        "same-tick-event",
+        "same-tick-process",
+        "middle-tick",
+        "later-tick",
     ]
 
 
@@ -57,9 +73,13 @@ def test_duplicate_ids_run_mismatch_and_backwards_ticks_are_rejected():
 def test_history_rejects_sequence_gaps_and_duplicate_record_ids():
     first = HistoryRecord(0, "first", "event", event("e-1", 1))
     with pytest.raises(ValueError, match="contiguous"):
-        ObservationHistory("run-history", (first, HistoryRecord(2, "third", "process", process(1))))
+        ObservationHistory(
+            "run-history", (first, HistoryRecord(2, "third", "process", process(1)))
+        )
     with pytest.raises(ValueError, match="unique"):
-        ObservationHistory("run-history", (first, HistoryRecord(1, "first", "process", process(1))))
+        ObservationHistory(
+            "run-history", (first, HistoryRecord(1, "first", "process", process(1)))
+        )
 
 
 def test_pages_cover_timeline_once_and_cursor_boundary_is_stable():
@@ -112,7 +132,16 @@ def test_invalid_page_limits_are_rejected(limit):
         ObservationHistory("run-history").page(limit=limit)
 
 
-@pytest.mark.parametrize("cursor", ["", "wrong:1:0", "sds-history-v1:x:0", "sds-history-v1:-1:0", "sds-history-v1:0:-1"])
+@pytest.mark.parametrize(
+    "cursor",
+    [
+        "",
+        "wrong:1:0",
+        "sds-history-v1:x:0",
+        "sds-history-v1:-1:0",
+        "sds-history-v1:0:-1",
+    ],
+)
 def test_invalid_cursors_are_rejected(cursor):
     with pytest.raises(ValueError, match="cursor"):
         ObservationHistory("run-history").page(cursor=cursor)
