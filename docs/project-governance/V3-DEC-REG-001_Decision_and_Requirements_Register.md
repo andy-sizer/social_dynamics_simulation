@@ -1448,3 +1448,13 @@ The owner completed an interactive review and explicitly confirmed the following
 ## Documentation authority decision — 28 December 2026
 
 The owner confirmed GitHub as the authoritative persistent record for active V3 documentation. ChatGPT Library copies are optional reference/archive material and are not a required publication destination. See `docs/project-governance/GITHUB_AUTHORITATIVE_DOCUMENTATION_DECISION_2026-12-28.md`.
+
+
+## Initial Linux architecture and NumPy wheel exception — 28 December 2026
+
+| ID | Confirmed decision | Status |
+|---|---|---|
+| GEO-ARCH-001 | Linux x86_64 is the initial officially supported architecture and the target for the first binary wheel licence audit and reference installation validation. ARM64 and other architectures require separate assessment before support is claimed. | CONFIRMED |
+| GEO-LIC-004 | Approve a specific, narrowly scoped exception for the standard NumPy Linux wheel's `libgfortran` component under GPL-3.0-with-GCC-exception. This is not blanket GPL-family approval; verify the exact selected wheel contents and notices, and separately review any other restricted component. | CONFIRMED — SPECIFIC EXCEPTION |
+
+The NumPy exception does not clear a distinct LGPL component such as `libquadmath`, should one be present in the selected wheel. The actual wheel manifest and licence notices remain subject to verification. These decisions do not complete the binary dependency audit or authorise implementation/release. Full policy: `docs/architecture/V3_GEOGRAPHICAL_TECHNOLOGY_AND_COMPATIBILITY_POLICY_001.md`, Section 15.
