@@ -30,7 +30,7 @@ Historical records may describe earlier working archives or migration procedures
 
 ## Single-source rule
 
-Edit the canonical Git copy of current controlled documents. Superseded or historical copies may be retained for provenance, but must be clearly labelled and must not be presented as current instructions.
+Edit the canonical Git copy of current controlled documents. GitHub is the sole authoritative location for active persistent project documentation. Do not maintain routine parallel copies or updates in the ChatGPT Library. The Library may be retained only as a non-authoritative historical archive during and after migration, with no competing active versions. Superseded or historical copies may be retained for provenance, but must be clearly labelled and must not be presented as current instructions.
 
 ## Migration and preservation principles
 
