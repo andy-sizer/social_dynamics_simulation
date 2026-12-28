@@ -1,7 +1,7 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 0.8  
+**Version:** 0.9  
 **Date:** 29 December 2026  
 **Status:** Active implementation plan; initial vertical-slice scope  
 **Active development branch:** `v3.0.4-river-response-and-water-accounting`  
@@ -487,3 +487,10 @@ Added explicit restartable continuation records and an interval-advance wrapper 
 - The interval wrapper introduces no independent clock, hidden scheduler, inferred time step or automatic discharge law.
 
 Focused tests exercise two successive intervals, storage carry-over, dry second interval, exact water balance, deterministic replay and invalid continuation-state identity/index. This is still an explicit-input accounting layer, not an `EnvironmentalStepProcess` adapter. It does not yet define how a calibrated outflow law or time-step duration should be supplied. Validation of the latest code head remains the gate before PR preparation.
+
+
+## 24. Tributary confluence verification
+
+The integrated sequence's focused tests now include a two-tributary confluence. Two upstream reaches each pass their explicit outflow once into a shared downstream reach; the downstream inflow equals its local catchment contribution plus both tributary outflows. The test checks the resulting storage, terminal export and whole-network water-balance residual. This exercises confluence accounting in the integrated pipeline, not only in the standalone reach-network router.
+
+The latest Python CI and Code Quality runs are being checked against the current implementation head before PR preparation. No scientific calibration or validation is claimed.
