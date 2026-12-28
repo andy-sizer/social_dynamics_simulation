@@ -239,3 +239,35 @@ Related work should be bundled into one reviewable vertical-slice PR where pract
 ## 9. Completion definition
 
 The entry target is complete when a user can run one small deterministic scenario and inspect a coherent sequence from terrain and initial environmental state, through storm events and flood evolution, across an explicitly recorded event-to-step scheduler transition, to observable consequences for settlements/individuals. The run must pass the relevant test layers, and any remaining scientific limitations must be clearly reported.
+
+## 10. Implementation progress
+
+### Increment 1 — canonical geography foundation
+
+Implemented on the active scenario branch:
+
+- dependency-free regular-grid geometry in local model metres;
+- typed elevation raster with explicit units and preserved no-data cells;
+- stable-ID river and lake features;
+- deterministic 9 × 12 valley fixture;
+- focused contract tests for grid geometry, raster validity, feature identity and world bounds.
+
+### Increment 2 — environmental state and conservative water accounting
+
+Implemented as an initial, deliberately simplified mechanism:
+
+- temperature, soil-moisture and surface-water rasters with explicit semantics and units;
+- finite/non-negative validation for water stores and water-capacity parameters;
+- pure per-cell update applying rainfall, infiltration limits, soil storage limits and surface overflow;
+- explicit rainfall, infiltration and runoff output layers;
+- per-step water-balance error diagnostic;
+- no-data propagation rather than treating missing cells as dry terrain;
+- unit and parameterised invariant tests covering zero input, saturation, overflow and boundary cases.
+
+The current water mechanism is local to each cell. It does not yet route runoff downslope or calculate river stage/flood extent. Those are subsequent increments and must preserve explicit water accounting when introduced.
+
+### Current validation state
+
+The initial geography-only CI cycle reported Python tests passing and a Ruff formatting failure in one test file. That formatting issue was corrected. A new CI cycle was triggered after adding environmental state and tests; its final result must be confirmed against the latest branch head before the PR is marked ready for review.
+
+The PR remains a draft. No scheduler compatibility status/default has changed, no production scheduler switch is claimed, and no merge has occurred.
