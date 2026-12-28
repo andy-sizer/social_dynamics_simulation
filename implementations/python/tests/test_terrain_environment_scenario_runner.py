@@ -37,6 +37,10 @@ def test_plan_rejects_invalid_configuration(kwargs):
         DeterministicScenarioPlan(**kwargs)
 
 
+def test_plan_defaults_to_supported_history_page_limit():
+    assert DeterministicScenarioPlan(target_ticks=(1,)).history_limit == 500
+
+
 def test_runner_emits_one_frame_per_exclusive_tick_boundary():
     plan = DeterministicScenarioPlan(target_ticks=(1, 3, 5, 8))
     result = run_deterministic_demo_scenario(plan)
