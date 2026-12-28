@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.84 (records PR #96 history-limit default correction and final reruns)  
+**Version:** 0.85 (records corrected-head Code Quality and H0 checks)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1626,3 +1626,20 @@ PR #96 remains open, draft, mergeable and unmerged. The runner is not yet valida
 | Version | Date | Change |
 |---|---|---|
 | 0.84 | 29 Dec 2026 | Records the default-value inconsistency found on read-back, its correction and the fresh exact-head CI workflow IDs. |
+
+
+### Corrected-head workflow update — PR #96, 29 December 2026
+
+On corrected source/test head `0a91dba93182cd8f801ff0984bbad888b9996536`:
+
+- Python Code Quality `52356352175`: **passed** Ruff lint and changed-file formatting.
+- V3 Collective Action H0 CI `52356352465`: **passed** H0 API/property tests, non-gating scale benchmark, formatting/lint and compilation. This is adjacent verification only, not terrain/environment scientific validation.
+- Python CI `52356352206`: **in progress** at the latest check; dependency installation was running and the full Python test step had not yet started.
+
+The corrected runner default and maximum history page size are both 500, matching `ObservationHistory.page`; a regression test asserts the default. The source/test changes are committed; later changes to PR description and governance documentation do not alter those source/test files.
+
+PR #96 remains open, draft, mergeable and unmerged. Full Python CI remains the outstanding validation gate. No merge is authorised.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.85 | 29 Dec 2026 | Records successful corrected-head Code Quality and adjacent H0 checks; full Python CI remains in progress. |
