@@ -16,20 +16,22 @@ def runoff_layer(values):
 
 
 def test_two_tributaries_are_partitioned_to_distinct_reach_catchments():
-    runoff = runoff_layer([[1.0, 2.0, 3.0, 4.0]])
-    downstream = (((0, 1), (0, 2), (0, 3), None),)
-    reaches = (("west", ((0, 1),)), ("east", ((0, 3),)))
+    runoff = runoff_layer([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
+    downstream = (((1, 1), (0, 0), (1, 1)), ((0, 0), None, (0, 2)))
+    reaches = (("west", ((0, 0),)), ("east", ((0, 2),)), ("main", ((1, 1),)))
 
     result = delineate_river_catchments(
         runoff, downstream, reaches, cell_size_m=10.0
     )
 
     catchments = {item.outlet_reach_id: item for item in result.catchments}
-    assert catchments["west"].source_cells == ((0, 0), (0, 1), (0, 2))
-    assert catchments["east"].source_cells == ((0, 3),)
-    assert catchments["west"].runoff_volume_m3 == pytest.approx(0.6)
-    assert catchments["east"].runoff_volume_m3 == pytest.approx(0.4)
-    assert result.assigned_runoff_volume_m3 == pytest.approx(1.0)
+    assert catchments["west"].source_cells == ((0, 0), (0, 1), (1, 0))
+    assert catchments["east"].source_cells == ((0, 2), (1, 2))
+    assert catchments["main"].source_cells == ((1, 1),)
+    assert catchments["west"].runoff_volume_m3 == pytest.approx(0.7)
+    assert catchments["east"].runoff_volume_m3 == pytest.approx(0.9)
+    assert catchments["main"].runoff_volume_m3 == pytest.approx(0.5)
+    assert result.assigned_runoff_volume_m3 == pytest.approx(2.1)
     assert result.unassigned_source_cells == ()
     assert result.balance_error_m3 == pytest.approx(0.0)
 
@@ -91,9 +93,9 @@ def test_overlapping_reach_cells_are_rejected():
 def test_unknown_or_invalid_downstream_cycle_is_rejected():
     with pytest.raises(ValueError, match="acyclic"):
         delineate_river_catchments(
-            runoff_layer([[1.0, 1.0]]),
-            (((0, 1), (0, 0)),),
-            (("river", ((0, 1),)),),
+            runoff_layer([[1.0, 1.0, 1.0]]),
+            (((0, 1), (0, 0), None),),
+            (("river", ((0, 2),)),),
             cell_size_m=10.0,
         )
 
