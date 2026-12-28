@@ -218,7 +218,12 @@ def test_checkpoint_restore_continuation_matches_uninterrupted_run():
     _, actual = restored_simulation.advance_run(restored.run_id, 8)
 
     assert actual.environment == replace(
-        expected.environment, run_id=actual.environment.run_id
+        expected.environment,
+        run_id=actual.environment.run_id,
+        rasters=tuple(
+            replace(raster, run_id=actual.environment.run_id)
+            for raster in expected.environment.rasters
+        ),
     )
     expected_records = tuple(
         replace(
