@@ -24,8 +24,6 @@ def _require_tick(value: object) -> None:
 
 
 @dataclass(frozen=True, slots=True)
-
-
 class LayerDescriptor:
     """Stable metadata needed to label and render one raster layer."""
 
@@ -49,8 +47,6 @@ class LayerDescriptor:
 
 
 @dataclass(frozen=True, slots=True)
-
-
 class FeatureDescriptor:
     """Stable, display-safe geographic feature metadata."""
 
@@ -71,8 +67,6 @@ class FeatureDescriptor:
 
 
 @dataclass(frozen=True, slots=True)
-
-
 class WorldDescriptor:
     """Versioned, serialisable description of the canonical model grid."""
 
@@ -134,8 +128,6 @@ class WorldDescriptor:
 
 
 @dataclass(frozen=True, slots=True)
-
-
 class RasterObservation:
     """One typed raster layer observed at one authoritative run tick."""
 
@@ -181,8 +173,6 @@ class RasterObservation:
 
 
 @dataclass(frozen=True, slots=True)
-
-
 class EnvironmentSnapshot:
     """Consistent world descriptor and raster observations for one run tick."""
 
@@ -303,8 +293,6 @@ def build_environment_snapshot(
 
 
 @dataclass(frozen=True, slots=True)
-
-
 class CellLayerReading:
     """One selected-cell value with the layer's semantic and unit."""
 
@@ -329,8 +317,6 @@ class CellLayerReading:
 
 
 @dataclass(frozen=True, slots=True)
-
-
 class SelectedCellInspection:
     """Immutable inspection of one cell from a single environment snapshot."""
 
