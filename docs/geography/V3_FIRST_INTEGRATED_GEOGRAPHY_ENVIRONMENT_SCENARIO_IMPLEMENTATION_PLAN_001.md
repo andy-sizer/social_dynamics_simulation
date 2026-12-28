@@ -309,4 +309,17 @@ Added a first event-scheduler integration increment:
 - the event layer does not advance the authoritative clock, mutate geography, or perform rainfall/water updates;
 - no scheduler compatibility matrix entry, default, transfer profile or production status is changed.
 
-The next environmental increment is to connect a repeated rainfall/water update to a scheduler-neutral fixed-step process, while preserving a single runtime-owned clock and explicit water accounting. This event integration does not yet establish MASON-to-fixed-step transfer compatibility.
+The next step is to broaden the environmental process suite (downslope routing and river response) while defining the UI observation contract. The event-based storm lifecycle test and fixed-step environmental process test currently exercise their respective runtime adapters separately; they do not yet demonstrate one continuous scenario or MASON-to-fixed-step transfer compatibility.
+
+
+## 14. Implementation progress — recurring fixed-step environmental process
+
+Added a scheduler-neutral recurring process and registered it through the existing fixed-step runtime adapter:
+
+- each process activation consumes the supplied integer tick and represents one half-open interval `[tick, tick + 1)`;
+- the process calculates the current storm rainfall field, applies the existing conservative cell-local infiltration/surface-water update, then advances storm position by one tick;
+- it records step count, last processed tick and a cumulative runoff-depth diagnostic;
+- process-owned continuation state includes storm state and the dynamic soil-moisture/surface-water rasters, with explicit export/import methods for the fixed-step checkpoint contract;
+- tests cover one-step water balance, consecutive-tick enforcement, process-state round-trip and dispatch through `SchedulerRuntime` and the fixed-step adapter.
+
+This is a separate fixed-step runtime exercise from the MASON storm lifecycle event test. The two increments have not yet been joined into one scenario, and this does not establish scheduler-pair transfer compatibility or production support. The current water mechanism remains cell-local: no downslope routing, river stage or flood extent is claimed.
