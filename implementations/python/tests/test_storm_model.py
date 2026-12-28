@@ -63,9 +63,7 @@ def test_rainfall_preserves_geographic_no_data_cells() -> None:
     )
 
     masked_world = World(world.world_id, world.grid, masked, world.features)
-    rainfall = rainfall_field(
-        masked_world, StormState("storm-a", 4.0, 5.0, 2.0, 10.0)
-    )
+    rainfall = rainfall_field(masked_world, StormState("storm-a", 4.0, 5.0, 2.0, 10.0))
 
     assert rainfall.sample((4, 5)) is None
 
