@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.89 (records PR #97 review handoff and final verification)  
+**Version:** 0.90 (records PR #97 merge and initial river-response implementation status)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1720,3 +1720,25 @@ Planned scope:
 | 0.87 | 29 Dec 2026 | Records the completed SW-D15 assessment, the fixed-step quiescence parity correction, promotion of both restricted event-only directions to SUPPORTED in the explicit opt-in factory, full verification evidence, and unchanged default matrix. |
 | 0.88 | 29 Dec 2026 | Records PR #97 creation after final documentation readback and H0 verification; confirms the PR is open/unmerged and awaits owner review. |
 | 0.89 | 29 Dec 2026 | Removes a stale PR-head hash from the handoff, records the final documentation H0 run, and confirms the open/unmerged review state. |
+
+
+## 45. River-reach response implementation status — 29 December 2026
+
+PR #97 is merged. Its SW-D15 promotion remains restricted to the two event-only MASON/fixed-step directions in the explicit opt-in factory; the default runtime compatibility matrix is unchanged.
+
+The next V3 environmental increment is being developed on `v3.0.4-river-response-and-water-accounting`. The first code slice adds a standalone explicit-input river-reach storage/stage function and tests:
+
+- immutable reach geometry/state/result records;
+- reach-local water continuity using explicit inflow and outflow volumes;
+- stage derived from a rectangular/trapezoidal prismatic cross-section;
+- bankfull exceedance reported as a channel diagnostic only.
+
+This is not yet coupled to D8 accumulated runoff or the recurring environmental process. It does not infer discharge, propagate flow through a reach network, or calculate flood extent. Validation is pending, so this increment is not yet considered complete or scientifically validated. No PR has been opened; follow the late-PR workflow after implementation, tests and applicable CI are complete.
+
+The authoritative detailed implementation record is in [V3 First Integrated Geography–Environment Scenario — Implementation Plan 001](../geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md), Section 19.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.90 | 29 Dec 2026 | Records PR #97 merge and the initial, standalone river-reach storage/stage engineering increment; explicitly marks validation and hydrological coupling as pending. |
