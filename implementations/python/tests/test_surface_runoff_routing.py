@@ -37,9 +37,14 @@ def test_explicit_boundary_outlet_exports_accumulated_volume():
         "elevation",
         "elevation",
         "m",
-        [[30.0, 20.0, 10.0], [40.0, 30.0, 20.0]],
+        [[10.0, 10.0, 10.0], [10.0, 30.0, 10.0], [10.0, 10.0, 10.0]],
     )
-    runoff = layer("runoff", "runoff", "mm", [[1.0, 1.0, 1.0], [0.0, 0.0, 0.0]])
+    runoff = layer(
+        "runoff",
+        "runoff",
+        "mm",
+        [[0.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 0.0]],
+    )
 
     result = route_surface_runoff(
         elevation,
@@ -48,7 +53,9 @@ def test_explicit_boundary_outlet_exports_accumulated_volume():
         boundary_cells_are_outlets=True,
     )
 
-    assert result.outlet_cells
+    assert result.outlet_cells == ((0, 0),)
+    assert result.downstream_cells[0][0] is None
+    assert result.downstream_cells[1][1] == (0, 0)
     assert result.retained_volume_m3 == 0.0
     assert result.outlet_volume_m3 == pytest.approx(result.input_volume_m3)
     assert result.balance_error_m3 == pytest.approx(0.0)
