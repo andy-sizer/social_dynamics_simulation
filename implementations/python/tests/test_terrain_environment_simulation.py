@@ -1,6 +1,7 @@
 """Integration tests for runtime-owned terrain/environment observations."""
 
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -165,12 +166,41 @@ def test_checkpoint_restore_continuation_matches_uninterrupted_run():
     uninterrupted = TerrainEnvironmentSimulation()
     full_run = uninterrupted.create_demo_run(rng_seed=24680, route_runoff=True)
     uninterrupted.start_run(full_run.run_id)
+    uninterrupted.advance_run(full_run.run_id, 3)
+    uninterrupted.record_event(
+        full_run.run_id,
+        EventObservation(
+            schema_version="sds-event-observation-v1",
+            event_id="checkpoint-boundary-event",
+            run_id=full_run.run_id,
+            tick=3,
+            event_type="storm_intensity_changed",
+            label="Storm intensity changed",
+            source_subsystem="storm_model",
+            data_schema_version="storm-event-v1",
+            data_json='{"multiplier": 1.25}',
+        ),
+    )
     _, expected = uninterrupted.advance_run(full_run.run_id, 8)
 
     first_segment = TerrainEnvironmentSimulation()
     split_run = first_segment.create_demo_run(rng_seed=24680, route_runoff=True)
     first_segment.start_run(split_run.run_id)
     _, before_checkpoint = first_segment.advance_run(split_run.run_id, 3)
+    first_segment.record_event(
+        split_run.run_id,
+        EventObservation(
+            schema_version="sds-event-observation-v1",
+            event_id="checkpoint-boundary-event",
+            run_id=split_run.run_id,
+            tick=3,
+            event_type="storm_intensity_changed",
+            label="Storm intensity changed",
+            source_subsystem="storm_model",
+            data_schema_version="storm-event-v1",
+            data_json='{"multiplier": 1.25}',
+        ),
+    )
     checkpoint = first_segment.checkpoint_run(split_run.run_id)
 
     # Exercise the portable envelope boundary rather than passing an in-memory
@@ -187,11 +217,27 @@ def test_checkpoint_restore_continuation_matches_uninterrupted_run():
     restored_simulation.resume_run(restored.run_id)
     _, actual = restored_simulation.advance_run(restored.run_id, 8)
 
-    assert actual.environment == expected.environment
-    assert actual.history == expected.history
-    assert [record.observation.tick for record in actual.history.records] == list(
-        range(8)
+    assert actual.environment == replace(
+        expected.environment, run_id=actual.environment.run_id
     )
+    expected_records = tuple(
+        replace(
+            record,
+            observation=replace(
+                record.observation, run_id=actual.history.records[0].observation.run_id
+            ),
+        )
+        for record in expected.history.records
+    )
+    assert actual.history.records == expected_records
+    assert actual.history.snapshot_count == expected.history.snapshot_count
+    assert [record.observation.tick for record in actual.history.records] == [
+        0, 1, 2, 3, 3, 4, 5, 6, 7
+    ]
+    assert [record.kind for record in actual.history.records] == [
+        "process", "process", "process", "event", "process",
+        "process", "process", "process", "process",
+    ]
     assert before_checkpoint.history.snapshot_count == 3
 
 
