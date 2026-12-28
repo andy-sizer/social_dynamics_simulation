@@ -1,4 +1,4 @@
-> **Library source snapshot — 28 December 2026.** Preserved as a historical precursor proposal. It records an earlier household/extended-family-first direction. The later group-first conceptual proposal is recorded in [Groups, Kinship and Household Emergence](../../research-direction/GROUPS_KINSHIP_AND_HOUSEHOLD_EMERGENCE.md). These are design discussions, not approved implementation specifications; the later proposal develops and qualifies the earlier unit hierarchy.
+> **Library source snapshot — 28 December 2026.** Preserved as a historical precursor proposal. It records an earlier household/extended-family-first direction. The later group-first conceptual proposal is recorded in [Groups, Kinship and Household Emergence](../../../research-direction/GROUPS_KINSHIP_AND_HOUSEHOLD_EMERGENCE.md). These are design discussions, not approved implementation specifications; the later proposal develops and qualifies the earlier unit hierarchy.
 
 # V2.0.6 design note: household / extended-family unit
 
