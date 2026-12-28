@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.71 (V3.0.3 engineering closure PR opened; V3.0.4 scientific work branch established)  
+**Version:** 0.73 (geography, research and verification records reconciled)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1255,3 +1255,49 @@ The canonical scientific V3 model/provider remains **BLOCKED** pending an approv
 The V3.0.3 engineering exercise is treated as complete at integration commit `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. Documentation closure PR #79, “Close V3.0.3 engineering baseline and record PR #78 integration”, was opened against `v3.0.3`: https://github.com/andy-sizer/social_dynamics_simulation/pull/79. It records the engineering closure and verified PR #78 merge/CI. PR #79 remains open and must not be merged without owner approval.
 
 A separate branch `v3.0.4` was created from `v3.0.3` at exactly `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. It is the clean starting point for the scientific phase; no scientific model code or assumptions have yet been added. V3.0.4 work begins with a decision-ready scientific specification, followed by implementation only after owner approval. V2.0.4 remains frozen and excluded as a source of invented V3 semantics.
+
+
+## 45. Geography and environment design and compatibility records — 28 December 2026
+
+The geography/environment design package has been migrated from the project Library into `docs/geography/`. These documents are controlled design and evidence records; their individual approval boundaries remain in force.
+
+| Document ID | GitHub location | Controlled status |
+|---|---|---|
+| V3-GEO-ARCH-001 | [Geography and environment architecture](../geography/V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md) | Proposed hybrid architecture; user-endorsed direction, not frozen |
+| V3-GEO-SCHEMA-001 | [Canonical world schema and Stage A design](../geography/V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md) | Proposed schema/vertical slice; not implementation authorisation |
+| V3-GEO-TECH-001 | [Python technology evaluation](../geography/V3_GEOGRAPHY_PYTHON_TECHNOLOGY_EVALUATION_001.md) | Candidate stack only; no permanent dependency pins approved |
+| V3-GEO-REPO-001 | [Repository compatibility review](../geography/V3_GEO_REPOSITORY_COMPATIBILITY_REVIEW_001.md) | Read-only repository inspection record |
+| V3-GEO-COMPAT-001 | [Compatibility spike report](../geography/V3_GEOGRAPHY_COMPATIBILITY_SPIKE_REPORT_001.md) | Linux/Python 3.13 compatibility evidence |
+| V3-GEO-COMPAT-RESULTS-001 | [Compatibility results addendum](../geography/V3_GEOGRAPHY_COMPATIBILITY_SPIKE_RESULTS_ADDENDUM_001.md) | Final CI evidence for the scoped compatibility spike |
+
+### Verified engineering status
+
+- PR #82 (geospatial compatibility spike) merged into `v3.0.4` on 28 December 2026 at merge commit `26e13e4e4c84597868b8083703b8efaed10d454c`.
+- The final spike head passed Python CI and Python Code Quality; 1,138 tests passed, with 100% line and branch coverage for the repository's configured coverage target. This evidence is limited to the tested Ubuntu 26.04 / CPython 3.13.18 environment and the operations in the spike.
+- PR #85 corrected the Pyogrio runtime-reporting workflow and merged into PR #84's branch. PR #84 then merged into `v3.0.4` at `6f693131227b2d0c2cb89226942e48590c88338e`.
+- The geospatial binary licence audit remains **NOT CLEARED** pending manual review of the complete transitive/native inventory, licence texts, GDAL details, approved GEOS/libgfortran exceptions and unresolved GPL-family or proprietary components.
+- Candidate package versions remain compatibility-spike observations, not approved production pins. The compatibility result does not establish Windows, macOS, other Linux or Android support.
+
+### Design and implementation boundary
+
+The endorsed direction is a hybrid spatial representation combining raster surfaces, vector features, explicit networks/connectivity and independently positioned agents. The scenario editor is intended to support both procedural world generation and imported geographical data, with both routes producing the same canonical world representation. Geography and time-varying environmental state remain distinct. The environmental foundation must accommodate infrequent consequential hazards, including floods, typhoons/tropical cyclones, tsunamis and volcanic eruptions.
+
+These are design directions, not a frozen technical specification or implemented scientific mechanisms. Stage A implementation, exact CRS/serialization choices, permanent dependency pins and platform support require separate decisions. Hazard occurrence must not be treated as an automatic social-collapse or inequality mechanism. Preserve LOC-01 and the distinct Individual, Household and Camp location identities.
+
+V1 and V2 remain unchanged.
+
+
+## 46. Migrated research and verification records — 28 December 2026
+
+The following additional Library materials have been placed in GitHub with their original status qualifications preserved.
+
+| Record | GitHub location | Status / interpretation |
+|---|---|---|
+| Group model design proposal, 21 Dec 2026 | [Research direction](../research-direction/GROUP_MODEL_DESIGN_PROPOSAL_2026-12-21.md) | Proposed conceptual architecture; not an approved implementation specification |
+| Primate comparative sociality addendum, 21 Dec 2026 | [Research direction](../research-direction/PRIMATE_COMPARATIVE_SOCIALITY_ADDENDUM_2026-12-21.md) | Comparative research context; not a model mechanism |
+| Group identity, transitions, intergroup cultural transmission, kinship/intergenerational transmission, and social-group discussion summary | [Research discussion records](../research-direction/discussions/README.md) | Historical conceptual discussion records; no group ontology, causal mechanism or implementation approved by these notes |
+| Scheduler benchmark results interpretation, 25 Dec 2026 | [Scheduler interpretation](../architecture/SDS_SCHEDULER_RESULTS_INTERPRETATION_2026-12-25.md) | Dated interpretation of workload-specific benchmark evidence; no scheduler winner selected |
+| Scheduler stress-test final implementation status, 25 Dec 2026 | [Stress-test status](../architecture/SDS_STRESS_TEST_IMPLEMENTATION_STATUS_2026-12-25_UPDATE_02.md) | Final dated verification snapshot with measurement and scope qualifications |
+| Phase 1 synthetic affiliation counterexamples, 21 Dec 2026 | [Counterexample verification snapshot](../testing/V3_PHASE_1_SYNTHETIC_COUNTEREXAMPLES_FINAL_2026-12-21.md) | Historical software-verification evidence; not empirical validation or approval of endogenous group mechanisms |
+
+The group discussion records are explicitly non-normative. The scheduler reports characterise workload-specific engineering measurements and do not select a winning scheduler or change the requirement to support alternative execution strategies. The Phase 1 report's old PR/branch state is historical; current source, tests and scientific boundaries are controlled by the current GitHub repository.

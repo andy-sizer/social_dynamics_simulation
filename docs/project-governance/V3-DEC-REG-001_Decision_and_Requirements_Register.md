@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 4.9  
+**Version:** 5.1  
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1275,3 +1275,23 @@ Post-merge workflows completed successfully: Python Code Quality `52094414251`, 
 V3.0.3 is designated the completed engineering baseline at commit `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. Documentation closure PR #79, “Close V3.0.3 engineering baseline and record PR #78 integration”, is open against `v3.0.3`: https://github.com/andy-sizer/social_dynamics_simulation/pull/79. It is not merged; owner approval is required before merge.
 
 The new `v3.0.4` branch has been created from `v3.0.3` at the same baseline commit `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. It is reserved for scientific specification and model development. No scientific mechanisms or parameters are approved merely by creating the branch. Prepare a decision-ready specification first; implementation follows explicit owner approval. V2.0.4 remains frozen and is not to be reused as a V3 model.
+
+
+## 41. Geography and environment design directions — 28 December 2026
+
+| ID | Decision / requirement | Status | Rationale and boundary | Source / affected records |
+|---|---|---|---|---|
+| V3-GEO-DIRECTION-001 | Develop V3 geography using a hybrid representation: raster surfaces for spatially distributed fields, vector features for identifiable geometries, explicit networks where connectivity matters, and independently positioned agents. Distinguish durable physical geography from time-varying environmental state. | CONFIRMED DESIGN DIRECTION; technical specification remains open | The representation should express spatial heterogeneity and environmental constraints without encoding predetermined social outcomes. It must preserve LOC-01 and keep Individual, Household and Camp location identities distinct. | Explicit user endorsement in the V3 geography design discussion, 28 Dec 2026; V3-GEO-ARCH-001 and V3-GEO-SCHEMA-001. |
+| V3-GEO-SCENARIO-001 | Support both procedurally generated geographical environments and environments created from imported geographical data. Both authoring routes should produce the same canonical hybrid spatial representation so that the resulting worlds can be edited and simulated consistently. | CONFIRMED DESIGN DIRECTION; implementation details open | Avoids incompatible scenario types or separate simulation pathways. Generator algorithms, import formats, CRS, serialization and editor implementation remain open. | Explicit user endorsement in the scenario-editor discussion, 28 Dec 2026; V3-GEO-ARCH-001 and V3-GEO-SCHEMA-001. |
+| V3-GEO-HAZ-001 | The environmental foundation must accommodate infrequent but consequential hazards, including floods, typhoons/tropical cyclones, tsunamis and volcanic eruptions. | CONFIRMED ARCHITECTURAL REQUIREMENT; mechanisms and timing open | Hazard occurrence, exposure, vulnerability and consequences must remain distinct. Do not encode an event as automatic social collapse or inequality. Detailed event models and implementation stages remain open. | Explicit user requirement, 27 Dec 2026; V3-GEO-ARCH-001. |
+
+These entries approve research and architecture direction only. They do not approve a complete scientific environmental model, Stage A implementation, permanent GIS dependencies, package pins, a platform matrix, a CRS, a serialization format or a V3 release. The compatibility spike is engineering evidence for one Linux/Python environment, not scientific or cross-platform validation.
+
+
+## 42. Historical V3.0.1 branch governance decision — 21 December 2026
+
+| ID | Decision / requirement | Status | Provenance and current interpretation |
+|---|---|---|---|
+| V3-ORG-004 | For the V3.0.1 release cycle, use `v3.0.1` as the development/integration branch; create discrete task branches from its current head and integrate completed, verified work back into it; keep `main` as the stable release line; merge the completed V3.0.1 scope into `main` only after release gates pass. Ordinary task PRs must not target `main`; stacked task PRs are exceptional and require a real dependency. | SUPERSEDED FOR THE SPECIFIC V3.0.1 BRANCH NAMES; HISTORICAL DECISION RETAINED | Explicit user instruction, 21 Dec 2026, preserved in the Library amendment V3_ORG_004_REGISTER_AMENDMENT_2026-12-21.md. The specific `v3.0.1` branch arrangement was later superseded by the V3.0.3 engineering closure and V3.0.4 scientific-work branch recorded in Sections 39–40 and V3-DOC-007 Section 44. The general separation of task development, integration and stable release remains reflected in current Git branch synchronisation and documentation-governance policies. Do not apply the obsolete `v3.0.1` branch name to current work. |
+
+This entry preserves the historical user decision and its scope without reviving an obsolete branch topology. Current branch names and release boundaries are governed by the latest repository state and current governance documents.
