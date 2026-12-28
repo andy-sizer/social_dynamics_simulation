@@ -45,9 +45,12 @@ def render_static_terrain_explorer(snapshot: EnvironmentSnapshot) -> str:
     }
     encoded = json.dumps(payload, allow_nan=False, separators=(",", ":"))
     # Prevent embedded data from terminating the script element or forming markup.
-    encoded = encoded.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    encoded = (
+        encoded.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    )
     title = html.escape(snapshot.world.world_id)
-    return """<!doctype html>
+    return (
+        """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -171,4 +174,8 @@ renderGrid();
 </script>
 </body>
 </html>
-""".replace("__WORLD_TITLE__", title).replace("__RUN_ID__", html.escape(snapshot.run_id)).replace("__TICK__", str(snapshot.tick)).replace("__SNAPSHOT_JSON__", encoded)
+""".replace("__WORLD_TITLE__", title)
+        .replace("__RUN_ID__", html.escape(snapshot.run_id))
+        .replace("__TICK__", str(snapshot.tick))
+        .replace("__SNAPSHOT_JSON__", encoded)
+    )
