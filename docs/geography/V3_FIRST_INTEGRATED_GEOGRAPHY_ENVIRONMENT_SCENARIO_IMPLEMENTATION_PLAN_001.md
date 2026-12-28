@@ -1,7 +1,7 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 0.4  
+**Version:** 0.5  
 **Date:** 29 December 2026  
 **Status:** Active implementation plan; initial vertical-slice scope  
 **Active development branch:** `v3.0.4-river-response-and-water-accounting`  
@@ -431,3 +431,14 @@ Added a dependency-free directed reach-network accounting primitive in `implemen
 **Important boundary:** this module does not derive catchment volumes from D8 accumulated-cell diagnostics, and it does not yet build catchments from the canonical terrain/drainage graph. Inputs are explicit and uniquely attributed. Routing is instantaneous and zero-storage within an accounting interval; it does not infer discharge, travel time, reach-local storage, stage, floodplain exchange or flood extent. It is not yet integrated into `EnvironmentalStepProcess`.
 
 The new network test file contains 11 test cases including parametrised invalid-volume cases. Python CI and Code Quality were triggered on code head `299f23ce0b7f19c80010c1630381733b2e3651be`; their results must be confirmed before this increment is treated as validated. No scientific validation is claimed.
+
+
+### Increment 20 verification update
+
+- Python CI run `52373928984` on pre-format code head `299f23ce0b7f19c80010c1630381733b2e3651be`: **1,286 tests passed**; Python source/test compilation passed; configured line and branch coverage each reported 100.00%. The coverage figure is the repository's configured suite coverage and is not a dedicated coverage claim for the new module.
+- The first Ruff quality run exposed two formatting differences in `river_reach_network.py`. Those were corrected in `e73693da6a9bccf375b8e2f7ee1c2fcef06642b9`.
+- Ruff allow-list now explicitly includes both river modules and their tests, as well as the earlier reach-response module and tests.
+- Python Code Quality run `52374173262` on commit `8cfbb72f9ebc2d76e020a4ca151554896c2b0e41`: **passed**, including Ruff lint of the four river files and formatting check for the changed Python source.
+- Python CI run `52374076172` on formatted code head `e73693da6a9bccf375b8e2f7ee1c2fcef06642b9` was still in progress at this documentation update. Its final result must be confirmed before review readiness.
+
+No PR has been opened. No scientific validation is claimed.
