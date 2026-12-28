@@ -19,15 +19,21 @@ def make_process():
     shape = (world.grid.rows, world.grid.columns)
     environmental = EnvironmentalState(
         temperature_c=RasterLayer(
-            "temperature", "temperature", "degC",
+            "temperature",
+            "temperature",
+            "degC",
             tuple(tuple(20.0 for _ in range(shape[1])) for _ in range(shape[0])),
         ),
         soil_moisture_mm=RasterLayer(
-            "soil_moisture", "soil_moisture", "mm",
+            "soil_moisture",
+            "soil_moisture",
+            "mm",
             tuple(tuple(0.0 for _ in range(shape[1])) for _ in range(shape[0])),
         ),
         surface_water_mm=RasterLayer(
-            "surface_water", "surface_water", "mm",
+            "surface_water",
+            "surface_water",
+            "mm",
             tuple(tuple(0.0 for _ in range(shape[1])) for _ in range(shape[0])),
         ),
     )
@@ -91,9 +97,7 @@ def test_process_checkpoint_round_trip_preserves_environment_and_storm():
 def test_fixed_step_runtime_dispatches_environment_process_for_each_tick():
     process = make_process()
     registry = SchedulerRegistry(default_scheduler_id="fixed_step")
-    registry.register(
-        build_fixed_step_registration(lambda _context: [process])
-    )
+    registry.register(build_fixed_step_registration(lambda _context: [process]))
     runtime = SchedulerRuntime(registry)
     created = runtime.create_run(
         RunConfig(scheduler_id="fixed_step", rng_seed=42),
