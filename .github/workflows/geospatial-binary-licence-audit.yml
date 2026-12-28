@@ -134,8 +134,9 @@ jobs:
           print("Shapely:", shapely.__version__, "GEOS:", shapely.geos_version_string)
           print("pyproj:", pyproj.__version__, "PROJ:", pyproj.proj_version_str)
           print("Pyogrio:", pyogrio.__version__)
+          print("Pyogrio GDAL:", pyogrio.__gdal_version_string__)
+          print("Pyogrio GDAL GEOS:", pyogrio.__gdal_geos_version__)
           print("GeoPandas:", geopandas.__version__)
-          pyogrio.show_versions()
           PY
 
       - name: Upload complete audit evidence
