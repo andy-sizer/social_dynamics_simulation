@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+from dataclasses import asdict, dataclass
 from typing import TypeAlias
 
 from ui_observation_contracts import EventObservation, ProcessObservation
@@ -79,6 +80,71 @@ class ObservationHistory:
             if observation.tick < previous_tick:
                 raise ValueError("append ticks must be non-decreasing")
             previous_tick = observation.tick
+
+    def to_json(self) -> str:
+        """Serialize the complete typed history as canonical JSON."""
+        payload = {
+            "schema_version": "sds-observation-history-v1",
+            "run_id": self.run_id,
+            "records": [
+                {
+                    "sequence": record.sequence,
+                    "record_id": record.record_id,
+                    "kind": record.kind,
+                    "observation": asdict(record.observation),
+                }
+                for record in self.records
+            ],
+        }
+        return json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), allow_nan=False
+        )
+
+    @classmethod
+    def from_json(cls, encoded: str) -> ObservationHistory:
+        """Restore and fully validate a typed observation history."""
+        if not isinstance(encoded, str):
+            raise ValueError("history JSON must be a string")
+        try:
+            payload = json.loads(encoded)
+        except json.JSONDecodeError as exc:
+            raise ValueError("history JSON is invalid") from exc
+        if not isinstance(payload, dict) or set(payload) != {
+            "schema_version", "run_id", "records"
+        }:
+            raise ValueError("history JSON fields are invalid")
+        if payload["schema_version"] != "sds-observation-history-v1":
+            raise ValueError("unsupported observation history schema")
+        raw_records = payload["records"]
+        if not isinstance(raw_records, list):
+            raise ValueError("history records must be a list")
+        records = []
+        for raw in raw_records:
+            if not isinstance(raw, dict) or set(raw) != {
+                "sequence", "record_id", "kind", "observation"
+            }:
+                raise ValueError("history record fields are invalid")
+            observation_data = raw["observation"]
+            if not isinstance(observation_data, dict):
+                raise ValueError("history observation must be an object")
+            if raw["kind"] == "event":
+                observation_data["related_feature_ids"] = tuple(
+                    observation_data.get("related_feature_ids", ())
+                )
+                observation_data["related_layer_ids"] = tuple(
+                    observation_data.get("related_layer_ids", ())
+                )
+                observation = EventObservation(**observation_data)
+            elif raw["kind"] == "process":
+                observation = ProcessObservation(**observation_data)
+            else:
+                raise ValueError("history record kind is invalid")
+            records.append(
+                HistoryRecord(
+                    raw["sequence"], raw["record_id"], raw["kind"], observation
+                )
+            )
+        return cls(payload["run_id"], tuple(records))
 
     def append(self, record_id: str, observation: Observation) -> ObservationHistory:
         """Return a new history with one record; leave this history unchanged."""
