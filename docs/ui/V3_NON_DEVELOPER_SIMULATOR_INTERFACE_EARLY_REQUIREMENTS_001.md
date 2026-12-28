@@ -121,3 +121,10 @@ The first prototype should favour low setup burden, portability and accessibilit
 The initial UI boundary is specified in `V3_SIMULATOR_OBSERVATION_AND_CONTROL_CONTRACT_001.md`. Treat that document as the implementation reference for versioned run summaries, world/layer descriptors, raster observations, event/process records, selected-cell inspection and explicit runtime commands.
 
 The first implementation should begin with UI-0/UI-1: immutable snapshot DTOs, contract tests, a consistent snapshot builder and a static terrain/layer explorer. Do not wait for the full environmental model before testing the interaction design. Dynamic water/storm observations and runtime controls can then be added incrementally as the corresponding model interfaces stabilise.
+
+
+## 11. Current UI-1 prototype boundary
+
+The first runnable UI-1 prototype is now available as `implementations/python/examples/render_terrain_explorer.py`. It writes a self-contained, read-only HTML snapshot of the deterministic valley. The current explorer supports elevation, temperature, soil-moisture and surface-water layers, layer selection, selected-cell readings with units/no-data, and geographic feature membership. It does not yet display a storm-footprint or rainfall layer, run a live storm, or provide play/pause/step/reset controls. Those capabilities remain staged work and must be driven by runtime-owned observations and commands; the static demo fixture must not be mistaken for a live simulation.
+
+The next UI increment should close the observation boundary before adding controls: define and test explicit serialization for the immutable snapshot/selected-cell DTOs, then introduce typed event/process observations and history records. After that, a deterministic runtime-backed scenario runner can supply changing snapshots to a dynamic interface. Keep the current static explorer as a usability prototype, not a production UI commitment.
