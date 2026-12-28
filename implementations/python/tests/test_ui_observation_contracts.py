@@ -278,7 +278,6 @@ def test_selected_cell_payload_is_json_compatible():
     assert payload["readings"][0]["unit"] == "m"
 
 
-
 def test_event_observation_is_versioned_and_json_serializable():
     observation = EventObservation(
         schema_version="sds-event-observation-v1",
