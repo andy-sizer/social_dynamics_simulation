@@ -271,7 +271,7 @@ The current water mechanism is local to each cell. It does not yet route runoff 
 
 The initial geography-only CI cycle reported Python tests passing and a Ruff formatting failure in one test file. That formatting issue was corrected. A new CI cycle was triggered after adding environmental state and tests; its final result must be confirmed against the latest branch head before the PR is marked ready for review.
 
-The initial geography/environment and environmental-state code-quality and Python CI checks passed on commit `3e81a07`. The subsequent storm forcing change exposed formatting issues; these were corrected and a new CI cycle is running against the latest storm commit. Do not mark the PR ready until the latest checks pass. The PR remains a draft. No scheduler compatibility status/default has changed, no production scheduler switch is claimed, and no merge has occurred.
+The geography/environment, environmental-state and storm-forcing checks passed on commit `2fa1f0b682cc28ade8c8fb07476692df90edbe64` (Python CI and Ruff both successful). A subsequent increment adds portable storm lifecycle callbacks and runtime integration tests; the latest CI run must be confirmed on the new branch head before review readiness. The PR remains a draft. No scheduler compatibility status/default has changed, no production scheduler switch is claimed, and no merge has occurred.
 
 
 ## 11. Revised delivery direction — terrain, environment and UI first
@@ -296,3 +296,17 @@ Added a deterministic moving-storm state and radial rainfall-field generator:
 - the model is deterministic and independent of global RNG state.
 
 This is a controlled forcing function for scheduler/environment experiments, not a meteorological model. It currently generates rainfall at a given storm state; scheduler-owned storm-arrival/intensity-change/departure events and repeated rainfall/water-process integration remain subsequent work.
+
+
+## 13. Implementation progress — runtime-owned storm lifecycle events
+
+Added a first event-scheduler integration increment:
+
+- a typed storm lifecycle plan represents start, intensity-change and end as discrete events at absolute integer ticks;
+- registered portable callback factories apply those transitions to the run-owned storm scenario state;
+- events are registered through the existing portable MASON event queue and dispatched by the existing runtime adapter;
+- integration tests exercise runtime-owned advancement and verify exclusive-horizon semantics: an event exactly at the requested target tick remains pending until a later advance;
+- the event layer does not advance the authoritative clock, mutate geography, or perform rainfall/water updates;
+- no scheduler compatibility matrix entry, default, transfer profile or production status is changed.
+
+The next environmental increment is to connect a repeated rainfall/water update to a scheduler-neutral fixed-step process, while preserving a single runtime-owned clock and explicit water accounting. This event integration does not yet establish MASON-to-fixed-step transfer compatibility.
