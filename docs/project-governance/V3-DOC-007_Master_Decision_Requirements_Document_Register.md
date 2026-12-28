@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.90 (records PR #97 merge and initial river-response implementation status)  
+**Version:** 0.91 (records PR #97 merge and river-response focused test evidence)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -565,7 +565,7 @@ The validated code/test head is `9a980728bc9dce55dbf714044db33080e1564595`:
 - V3 Fixed-Step ABM Prototype CI `52366849747`: passed.
 - MASON event scheduler prototype CI from PR #77 `52068734028`: 61 contract tests passed; MASON scheduler source was unchanged in this assessment.
 
-The scheduler-pair assessment register, lifecycle conformance document and decision register have been updated and read back. Documentation H0 CI run `52367338807` passed. The review-ready implementation is submitted in [PR #97](https://github.com/andy-sizer/social_dynamics_simulation/pull/97), open against `main` from `v3.0.4-swd15-mason-fixed-step-assessment`. PR #97 is unmerged and awaits owner review; no merge has been performed or authorised. The ChatGPT Project Library remains untouched.
+The scheduler-pair assessment register, lifecycle conformance document and decision register have been updated and read back. Documentation H0 CI run `52367338807` passed. The review-ready implementation is submitted in [PR #97](https://github.com/andy-sizer/social_dynamics_simulation/pull/97), open against `main` from `v3.0.4-swd15-mason-fixed-step-assessment`. PR #97 was merged to `main` at `d028bcb1278092907d9aa2e4c855df28fca58291`. The ChatGPT Project Library remains untouched.
 
 ### Change history
 
@@ -1733,7 +1733,7 @@ The next V3 environmental increment is being developed on `v3.0.4-river-response
 - stage derived from a rectangular/trapezoidal prismatic cross-section;
 - bankfull exceedance reported as a channel diagnostic only.
 
-This is not yet coupled to D8 accumulated runoff or the recurring environmental process. It does not infer discharge, propagate flow through a reach network, or calculate flood extent. Validation is pending, so this increment is not yet considered complete or scientifically validated. No PR has been opened; follow the late-PR workflow after implementation, tests and applicable CI are complete.
+This is not yet coupled to D8 accumulated runoff or the recurring environmental process. It does not infer discharge, propagate flow through a reach network, or calculate flood extent. An isolated focused execution of the exact module/test contents passed 24 tests and Python compilation passed. Ruff was unavailable in that isolated environment; repository Python CI and Code Quality remain pending. This is software-level evidence only, not scientific validation. No PR has been opened; follow the late-PR workflow after implementation, tests and applicable CI are complete.
 
 The authoritative detailed implementation record is in [V3 First Integrated Geography–Environment Scenario — Implementation Plan 001](../geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md), Section 19.
 
@@ -1742,3 +1742,4 @@ The authoritative detailed implementation record is in [V3 First Integrated Geog
 | Version | Date | Change |
 |---|---|---|
 | 0.90 | 29 Dec 2026 | Records PR #97 merge and the initial, standalone river-reach storage/stage engineering increment; explicitly marks validation and hydrological coupling as pending. |
+| 0.91 | 29 Dec 2026 | Records the 24-test focused local execution and compilation result, while keeping repository CI, Code Quality and scientific validation explicitly pending. |
