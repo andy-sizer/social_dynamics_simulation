@@ -101,7 +101,7 @@ A process observation is an audit/display record, not an executable callback.
 
 Required fields:
 
-- `schema_version`: `sds-cell-inspection-v1`;
+- `schema_version`: `sds-selected-cell-v1`;
 - `run_id`, `world_id`, `tick`;
 - row/column cell identity;
 - cell-centre model coordinates and coordinate units;
@@ -203,5 +203,7 @@ The selected-cell builder accepts only an immutable `EnvironmentSnapshot`, so va
 
 A first static explorer is implemented with the Python standard library. It renders a self-contained HTML page from one snapshot, offers layer selection and grid-cell selection, and shows the selected cell's readings and feature membership. It is deliberately read-only and contains no simulation equations, scheduler, external network dependency or model mutation path. It is a prototype for usability learning, not yet a production UI shell.
 
-The UI-1 selected-cell contract and static explorer passed on PR head `dbe3faba9c7ff6f6599e2ecb8c5a7927fe9495d4`: Python CI run `52302959277` passed 1,191 tests and compilation; Python Code Quality run `52302959204` passed Ruff lint and formatting. Run controls, dynamic refresh and editable scenario configuration remain later increments and must be connected through runtime-owned command/snapshot APIs.
+The UI-1 selected-cell contract and static explorer are included in draft PR #94. On PR code head `d4ab86b1ad6824b2a534d24fede2c9851d69ae2a`, Python CI run `52304508164`, Python Code Quality run `52304508260`, and V3 Collective Action H0 run `52304508125` all completed successfully. The Python CI and Code Quality workflows therefore validate the selected-cell implementation and the static explorer on that head. Run controls, dynamic refresh, editable scenario configuration, and an explicit JSON/transport serialization contract remain later increments and must be connected through runtime-owned command/snapshot APIs.
+
+The current Python implementation uses the selected-cell schema identifier `sds-selected-cell-v1` (not the earlier generic `sds-cell-inspection-v1` label). The immutable DTOs are currently Python dataclasses; a dedicated serialization test and a transport-neutral serialized representation are still outstanding.
 
