@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.78 (records verified terrain checkpoint/recovery equivalence)  
+**Version:** 0.79 (records integrated fixed-step storm lifecycle observations and checkpoint recovery)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1473,3 +1473,36 @@ The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`
 | Version | Date | Change |
 |---|---|---|
 | 0.78 | 28 Dec 2026 | Records CI-verified terrain checkpoint and recovery equivalence, exact test count and workflow IDs. |
+
+
+## 16.24 Fixed-step storm lifecycle observation integration — 28 December 2026
+
+PR #95 now automatically emits discrete storm lifecycle events into the same runtime-owned observation history as the recurring environmental water process.
+
+The deterministic demo plan is versioned and currently contains:
+- Tick 0: storm start, active before rainfall for interval `[0,1)`.
+- Tick 3: intensity multiplier changes to 1.5 before interval `[3,4)`.
+- Tick 7: storm end; rainfall forcing is zero during interval `[7,8)`.
+
+The fixed-step scheduler remains the sole clock owner. The scenario wrapper dispatches due lifecycle transitions at the start of the corresponding fixed-step activation, records an `EventObservation`, updates effective storm forcing, delegates water/rainfall equations to the existing `EnvironmentalStepProcess`, then records a `ProcessObservation`. Inactive storm periods use an effective rainfall multiplier of zero while preserving configured lifecycle intensity for later transitions and diagnostics.
+
+Checkpoint continuation schema is `terrain-observation-wrapper-v2`. It preserves delegated process state, observation history, lifecycle active state, next event index, configured intensity and event trace. Restore validates lifecycle continuation against the versioned scenario plan and verifies consistency with delegated storm process state. The model codec uses scenario identifier `deterministic-valley-storm-lifecycle-v1`.
+
+Implementation note: [V3 Storm Lifecycle Runtime Observation Integration](../ui/V3_STORM_LIFECYCLE_RUNTIME_OBSERVATION_INTEGRATION_001.md). Checkpoint detail: [V3 Terrain/Environment Checkpoint and Recovery Equivalence](../ui/V3_TERRAIN_ENVIRONMENT_CHECKPOINT_RECOVERY_EQUIVALENCE_001.md).
+
+### CI verification
+
+Verified on code head `1caa44c5eb290509544070a01f7b36bf9343b3cf`:
+- Python CI run `52342175032`: **1,229 tests passed** in 42.83 seconds; source/test compilation passed.
+- Python Code Quality run `52342175030`: Ruff lint and formatting passed.
+- V3 Collective Action H0 CI run `52342175040`: passed focused tests, non-gating scale benchmark and compilation. This is adjacent workflow evidence, not terrain/environment scientific validation.
+
+### Limits and governance
+
+The lifecycle plan is a deterministic demo fixture, not yet a general user-configurable event-plan API. Lifecycle dispatch is implemented within the existing fixed-step activation path. The separate portable MASON event queue/callback adapter is not integrated into this run; no cross-scheduler transfer or compatibility claim is made. The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`; no compatibility matrix entry/default has changed.
+
+Settlements and social exposure remain deferred until a broader terrain/environment event range has been implemented and exercised. The GIS binary/licensing audit remains deferred until the end of V3. PR #95 remains open, draft and unmerged; no merge is authorised.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.79 | 28 Dec 2026 | Records fixed-step storm lifecycle event production, typed history integration, lifecycle checkpoint continuation and CI evidence. |
