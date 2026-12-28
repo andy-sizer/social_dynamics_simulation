@@ -269,7 +269,6 @@ def integrate_river_accounting(
     )
 
 
-
 def advance_river_network_interval(
     continuation: RiverNetworkContinuationState,
     elevation: RasterLayer,
