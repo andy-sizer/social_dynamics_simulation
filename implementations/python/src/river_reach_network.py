@@ -92,7 +92,11 @@ class RiverNetworkRoutingResult:
             ("total_terminal_export_m3", self.total_terminal_export_m3),
             ("balance_error_m3", self.balance_error_m3),
         ):
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+        ):
                 raise ValueError(f"{name} must be finite")
         if min(self.total_catchment_input_m3, self.total_terminal_export_m3) < 0:
             raise ValueError("network volumes must be non-negative")
@@ -138,29 +142,35 @@ def route_river_network(
             raise ValueError("catchment IDs must be unique")
         catchment_ids.add(catchment.catchment_id)
         if catchment.outlet_reach_id not in reach_by_id:
-            raise ValueError(f"unknown catchment outlet reach: {catchment.outlet_reach_id}")
+            raise ValueError(
+                f"unknown catchment outlet reach: {catchment.outlet_reach_id}"
+            )
         overlap = assigned_cells.intersection(catchment.source_cells)
         if overlap:
             raise ValueError("catchment source cells must not overlap")
         assigned_cells.update(catchment.source_cells)
 
-    downstream_count = {reach_id: 0 for reach_id in reach_by_id}
-    upstream: dict[str, list[str]] = {reach_id: [] for reach_id in reach_by_id}
+    upstream_count = {reach_id: 0 for reach_id in reach_by_id}
     for reach in reaches:
         if reach.downstream_reach_id is not None:
-            downstream_count[reach.downstream_reach_id] += 1
-            upstream[reach.downstream_reach_id].append(reach.reach_id)
+            upstream_count[reach.downstream_reach_id] += 1
 
     # Kahn ordering is deterministic and also rejects cycles.
-    ready = deque(sorted(reach_id for reach_id, count in downstream_count.items() if count == 0))
+    ready = deque(
+        sorted(
+            reach_id
+            for reach_id, count in upstream_count.items()
+            if count == 0
+        )
+    )
     order: list[str] = []
     while ready:
         reach_id = ready.popleft()
         order.append(reach_id)
         target = reach_by_id[reach_id].downstream_reach_id
         if target is not None:
-            downstream_count[target] -= 1
-            if downstream_count[target] == 0:
+            upstream_count[target] -= 1
+            if upstream_count[target] == 0:
                 ready.append(target)
     if len(order) != len(reach_by_id):
         raise ValueError("river reach network must be acyclic")
@@ -175,17 +185,24 @@ def route_river_network(
             inflow[target] += inflow[reach_id]
 
     outflow = dict(inflow)
-    terminals = tuple(sorted(
-        reach_id for reach_id, reach in reach_by_id.items()
-        if reach.downstream_reach_id is None
-    ))
+    terminals = tuple(
+        sorted(
+            reach_id
+            for reach_id, reach in reach_by_id.items()
+            if reach.downstream_reach_id is None
+        )
+    )
     total_input = sum(item.runoff_volume_m3 for item in catchments)
     total_export = sum(outflow[reach_id] for reach_id in terminals)
     balance_error = total_input - total_export
     return RiverNetworkRoutingResult(
         schema_version="sds-river-network-routing-v1",
-        reach_inflow_volumes_m3=tuple((reach_id, inflow[reach_id]) for reach_id in sorted(inflow)),
-        reach_outflow_volumes_m3=tuple((reach_id, outflow[reach_id]) for reach_id in sorted(outflow)),
+        reach_inflow_volumes_m3=tuple(
+            (reach_id, inflow[reach_id]) for reach_id in sorted(inflow)
+        ),
+        reach_outflow_volumes_m3=tuple(
+            (reach_id, outflow[reach_id]) for reach_id in sorted(outflow)
+        ),
         terminal_reach_ids=terminals,
         total_catchment_input_m3=total_input,
         total_terminal_export_m3=total_export,
