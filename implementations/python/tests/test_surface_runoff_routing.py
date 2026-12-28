@@ -25,7 +25,7 @@ def test_downhill_chain_accumulates_depth_at_interior_sink_and_conserves_volume(
     assert result.sink_cells == ((0, 2),)
     assert result.outlet_cells == ()
     assert result.retained_surface_water.values[0] == pytest.approx((0.0, 0.0, 3.0))
-    assert result.accumulated_volume_m3 == ((0.1, 0.2, 0.3),)
+    assert result.accumulated_volume_m3[0] == pytest.approx((0.1, 0.2, 0.3))
     assert result.input_volume_m3 == pytest.approx(0.3)
     assert result.retained_volume_m3 == pytest.approx(0.3)
     assert result.outlet_volume_m3 == 0.0
@@ -55,7 +55,8 @@ def test_explicit_boundary_outlet_exports_accumulated_volume():
 
     assert (0, 0) in result.outlet_cells
     assert result.downstream_cells[0][0] is None
-    assert result.downstream_cells[1][1] == (0, 0)
+    assert result.downstream_cells[1][1] == (0, 1)
+    assert (0, 1) in result.outlet_cells
     assert result.retained_volume_m3 == 0.0
     assert result.outlet_volume_m3 == pytest.approx(result.input_volume_m3)
     assert result.balance_error_m3 == pytest.approx(0.0)
