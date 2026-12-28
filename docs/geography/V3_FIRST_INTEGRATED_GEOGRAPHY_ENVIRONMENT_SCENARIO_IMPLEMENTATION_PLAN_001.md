@@ -11,18 +11,20 @@
 
 ## 1. Delivery objective
 
-Deliver the smallest executable V3 scenario that integrates:
+Deliver an executable V3 experimental system focused initially on the interaction of:
 
 1. a spatially heterogeneous geographical world;
-2. dynamic environmental state;
+2. dynamic environmental state and processes;
 3. discrete environmental events;
-4. continuously evolving environmental processes;
-5. a small settlement/agent population affected by environmental change; and
-6. an observable transition from event-based to step-based scheduling during one logical scenario.
+4. event-based and step-based scheduler infrastructure;
+5. reproducible scenario execution, observation and diagnostics; and
+6. an early non-developer-facing interface for inspecting and controlling runs.
 
-This is an experiment and implementation vertical slice, not a claim that the environmental equations are empirically validated or that the selected scheduler pair is generally production-compatible. The purpose is to expose incorrect, inappropriate, unstable or poorly specified mechanisms early.
+**Settlements, individuals, households, social exposure and social accessibility are explicitly deferred.** They should be introduced only after a substantially broader range of terrain types and environmental events/processes has been implemented and exercised. The first vertical slice is intended to build confidence and experience in the scheduler interacting with geography and environment, without introducing social-system complexity.
 
-The first scenario should be runnable, reproducible, inspectable and understandable without specialist GIS knowledge.
+This is an experiment and implementation vertical slice, not a claim that environmental equations are empirically validated or that the selected scheduler pair is generally production-compatible. The purpose is to expose incorrect, inappropriate, unstable or poorly specified mechanisms early.
+
+The system should be runnable, reproducible, inspectable and understandable without specialist GIS or software-development knowledge.
 
 ## 2. Scope of the first scenario
 
@@ -151,7 +153,7 @@ A run should provide a time-indexed record of:
 - event and process execution trace;
 - RNG/run provenance.
 
-The first presentation may be a compact grid/ASCII or structured diagnostic output if no existing visualisation layer is suitable. The state must nevertheless be exportable in a form that a later map viewer can display without changing model semantics.
+The first presentation may be a compact grid/ASCII or structured diagnostic output if no existing visualisation layer is suitable. In parallel, design and prototype an early non-developer UI: map/grid view, time controls, run/pause/step/reset, scenario and parameter selection, layer toggles, event timeline, key diagnostics, and plain-language explanations of what is happening. The UI must consume canonical model observations and must not become a second source of simulation state. State must remain exportable for later map views without changing model semantics.
 
 ## 6. Acceptance tests
 
@@ -271,3 +273,27 @@ The current water mechanism is local to each cell. It does not yet route runoff 
 The initial geography-only CI cycle reported Python tests passing and a Ruff formatting failure in one test file. That formatting issue was corrected. A new CI cycle was triggered after adding environmental state and tests; its final result must be confirmed against the latest branch head before the PR is marked ready for review.
 
 The PR remains a draft. No scheduler compatibility status/default has changed, no production scheduler switch is claimed, and no merge has occurred.
+
+
+## 11. Revised delivery direction — terrain, environment and UI first
+
+Following project direction confirmed on 28 December 2026:
+
+- Settlements and all social/agent consequences are deferred until a substantially broader terrain and environmental-event/process library exists.
+- The immediate engineering learning objective is the scheduler infrastructure interacting with geography and environmental state, not social-system behaviour.
+- Expand beyond the first valley/storm/water mechanism through distinct terrain forms and environmental events (for example, seasonal temperature/rainfall shifts, wind/storm movement, drought, snow/ice where appropriate, river response and erosion/deposition as separate later mechanisms).
+- Treat the user interface as an early workstream. Non-developer usability is an architectural requirement, not a final presentation phase.
+- Start with a simple inspectable interface and use it to discover the right interaction model. Keep the UI read/write boundary explicit: users edit validated scenario configuration and issue run controls; the simulation runtime remains the sole owner of model state.
+- UI observations should include a map/grid layer view, simulation time, event timeline, active scheduler/segment, run controls, scenario parameters, and clear diagnostics/provenance. Avoid building a complex general-purpose visual editor prematurely.
+
+## 12. Implementation progress — storm forcing
+
+Added a deterministic moving-storm state and radial rainfall-field generator:
+
+- storm position, velocity, radius, peak rainfall and intensity multiplier are explicit state;
+- motion advances by an explicit number of integer model ticks;
+- rainfall is spatially distributed using a transparent linear radial attenuation;
+- no-data geography remains no-data in the rainfall field;
+- the model is deterministic and independent of global RNG state.
+
+This is a controlled forcing function for scheduler/environment experiments, not a meteorological model. It currently generates rainfall at a given storm state; scheduler-owned storm-arrival/intensity-change/departure events and repeated rainfall/water-process integration remain subsequent work.
