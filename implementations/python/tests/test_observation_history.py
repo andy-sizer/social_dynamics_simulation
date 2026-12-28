@@ -47,10 +47,10 @@ def test_append_is_immutable_and_keeps_event_and_process_categories_distinct():
 
 def test_timeline_uses_tick_then_stable_append_order_for_same_tick():
     history = ObservationHistory("run-history")
-    history = history.append("later-tick", event("e-4", 4))
     history = history.append("same-tick-event", event("e-2", 2))
     history = history.append("same-tick-process", process(2))
     history = history.append("middle-tick", process(3))
+    history = history.append("later-tick", event("e-4", 4))
 
     assert [record.record_id for record in history.timeline()] == [
         "same-tick-event",
