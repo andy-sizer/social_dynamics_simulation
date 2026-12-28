@@ -152,3 +152,97 @@ def test_duplicate_or_unknown_outflow_ids_are_rejected():
             **args,
             reach_outflow_volumes_m3=(("other", 0.0),),
         )
+
+
+def test_continuation_state_advances_storage_across_intervals():
+    from river_network_integration import (
+        RiverNetworkContinuationState,
+        advance_river_network_interval,
+    )
+
+    elevation, runoff = layers()
+    initial = RiverNetworkContinuationState.initial(
+        (RiverReachState("main", 0.0),)
+    )
+    first = advance_river_network_interval(
+        initial,
+        elevation,
+        runoff,
+        cell_size_m=10.0,
+        reach_cells=(("main", ((0, 2),)),),
+        reaches=(RiverReachLink("main"),),
+        geometries=(geometry("main"),),
+        reach_outflow_volumes_m3=(("main", 0.0),),
+    )
+    assert first.interval_index == 0
+    assert first.next_state.interval_index == 1
+    assert first.next_state.reach_states[0].stored_volume_m3 == pytest.approx(0.6)
+
+    dry_runoff = RasterLayer(
+        "runoff",
+        "runoff",
+        "mm",
+        ((0.0, 0.0, 0.0),),
+    )
+    second = advance_river_network_interval(
+        first.next_state,
+        elevation,
+        dry_runoff,
+        cell_size_m=10.0,
+        reach_cells=(("main", ((0, 2),)),),
+        reaches=(RiverReachLink("main"),),
+        geometries=(geometry("main"),),
+        reach_outflow_volumes_m3=(("main", 0.1),),
+    )
+    assert second.interval_index == 1
+    assert second.next_state.interval_index == 2
+    assert second.accounting.initial_reach_storage_m3 == pytest.approx(0.6)
+    assert second.accounting.final_reach_storage_m3 == pytest.approx(0.5)
+    assert second.accounting.whole_network_balance_error_m3 == pytest.approx(0.0)
+
+
+def test_continuation_replay_is_deterministic():
+    from river_network_integration import (
+        RiverNetworkContinuationState,
+        advance_river_network_interval,
+    )
+
+    elevation, runoff = layers()
+    initial = RiverNetworkContinuationState.initial(
+        (RiverReachState("main", 2.0),)
+    )
+    kwargs = dict(
+        cell_size_m=10.0,
+        reach_cells=(("main", ((0, 2),)),),
+        reaches=(RiverReachLink("main"),),
+        geometries=(geometry("main"),),
+        reach_outflow_volumes_m3=(("main", 0.2),),
+    )
+    first = advance_river_network_interval(initial, elevation, runoff, **kwargs)
+    replay = advance_river_network_interval(initial, elevation, runoff, **kwargs)
+    assert first == replay
+
+
+def test_continuation_state_rejects_duplicate_reach_ids():
+    from river_network_integration import RiverNetworkContinuationState
+
+    with pytest.raises(ValueError, match="unique"):
+        RiverNetworkContinuationState(
+            schema_version="sds-river-network-continuation-v1",
+            interval_index=0,
+            reach_states=(
+                RiverReachState("main", 0.0),
+                RiverReachState("main", 1.0),
+            ),
+        )
+
+
+def test_continuation_state_rejects_invalid_interval_index():
+    from river_network_integration import RiverNetworkContinuationState
+
+    with pytest.raises(ValueError, match="non-negative integer"):
+        RiverNetworkContinuationState(
+            schema_version="sds-river-network-continuation-v1",
+            interval_index=True,
+            reach_states=(RiverReachState("main", 0.0),),
+        )
