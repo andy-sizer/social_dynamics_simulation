@@ -147,3 +147,34 @@ def test_snapshot_rejects_empty_run_id_and_negative_tick():
         build_environment_snapshot(" ", 0, world, state)
     with pytest.raises(ValueError, match="tick"):
         build_environment_snapshot("run", -1, world, state)
+
+
+def test_world_descriptor_rejects_nonfinite_origin_and_mismatched_layer_shape():
+    from ui_observation_contracts import LayerDescriptor, WorldDescriptor
+
+    with pytest.raises(ValueError, match="origin_x_m"):
+        WorldDescriptor(
+            "sds-world-descriptor-v1",
+            "world",
+            2,
+            2,
+            10.0,
+            float("nan"),
+            0.0,
+            "m",
+            (),
+            (),
+        )
+    with pytest.raises(ValueError, match="layer dimensions"):
+        WorldDescriptor(
+            "sds-world-descriptor-v1",
+            "world",
+            2,
+            2,
+            10.0,
+            0.0,
+            0.0,
+            "m",
+            (LayerDescriptor("elevation", "elevation", "m", 1, 2),),
+            (),
+        )
