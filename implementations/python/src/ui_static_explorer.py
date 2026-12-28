@@ -47,12 +47,12 @@ def render_static_terrain_explorer(snapshot: EnvironmentSnapshot) -> str:
     # Prevent embedded data from terminating the script element or forming markup.
     encoded = encoded.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     title = html.escape(snapshot.world.world_id)
-    return f"""<!doctype html>
+    return """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SDS terrain explorer — {title}</title>
+<title>SDS terrain explorer — __WORLD_TITLE__</title>
 <style>
 :root {{ color-scheme: light dark; font-family: system-ui, sans-serif; }}
 body {{ margin: 0 auto; padding: 1rem; max-width: 1100px; }}
@@ -73,7 +73,7 @@ small {{ opacity: .8; }}
 <body>
 <header>
 <h1>Terrain and environment explorer</h1>
-<p>World: <strong>{title}</strong> · Run: <code>{html.escape(snapshot.run_id)}</code> · Tick: <strong>{snapshot.tick}</strong></p>
+<p>World: <strong>__WORLD_TITLE__</strong> · Run: <code>__RUN_ID__</code> · Tick: <strong>__TICK__</strong></p>
 <small>Read-only snapshot. Values and time are supplied by the simulation runtime.</small>
 </header>
 <div class="toolbar">
@@ -93,7 +93,7 @@ small {{ opacity: .8; }}
 <ul id="features"></ul>
 </aside>
 </main>
-<script id="snapshot-data" type="application/json">{encoded}</script>
+<script id="snapshot-data" type="application/json">__SNAPSHOT_JSON__</script>
 <script>
 "use strict";
 const data = JSON.parse(document.getElementById("snapshot-data").textContent);
@@ -171,4 +171,4 @@ renderGrid();
 </script>
 </body>
 </html>
-"""
+""".replace("__WORLD_TITLE__", title).replace("__RUN_ID__", html.escape(snapshot.run_id)).replace("__TICK__", str(snapshot.tick)).replace("__SNAPSHOT_JSON__", encoded)
