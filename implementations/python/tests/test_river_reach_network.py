@@ -38,8 +38,10 @@ def test_two_upstream_reaches_converge_without_double_counting():
 def test_disconnected_network_components_export_independently():
     result = route_river_network(
         (RiverReachLink("a"), RiverReachLink("b")),
-        (CatchmentRunoff("ca", "a", 2.5, ((0, 0),)),
-         CatchmentRunoff("cb", "b", 4.5, ((1, 0),))),
+        (
+            CatchmentRunoff("ca", "a", 2.5, ((0, 0),)),
+            CatchmentRunoff("cb", "b", 4.5, ((1, 0),)),
+        ),
     )
     assert result.terminal_reach_ids == ("a", "b")
     assert result.total_terminal_export_m3 == pytest.approx(7.0)
@@ -66,8 +68,10 @@ def test_duplicate_catchment_and_reach_ids_are_rejected():
     with pytest.raises(ValueError, match="catchment IDs"):
         route_river_network(
             (RiverReachLink("r"),),
-            (CatchmentRunoff("c", "r", 1.0, ((0, 0),)),
-             CatchmentRunoff("c", "r", 1.0, ((0, 1),))),
+            (
+                CatchmentRunoff("c", "r", 1.0, ((0, 0),)),
+                CatchmentRunoff("c", "r", 1.0, ((0, 1),)),
+            ),
         )
     with pytest.raises(ValueError, match="reach IDs"):
         route_river_network((RiverReachLink("r"), RiverReachLink("r")), ())
