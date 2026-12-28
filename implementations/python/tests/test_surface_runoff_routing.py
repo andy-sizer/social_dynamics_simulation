@@ -34,7 +34,9 @@ def test_downhill_chain_accumulates_depth_at_interior_sink_and_conserves_volume(
 
 def test_explicit_boundary_outlet_exports_accumulated_volume():
     elevation = layer(
-        "elevation", "elevation", "m",
+        "elevation",
+        "elevation",
+        "m",
         [[30.0, 20.0, 10.0], [40.0, 30.0, 20.0]],
     )
     runoff = layer("runoff", "runoff", "mm", [[1.0, 1.0, 1.0], [0.0, 0.0, 0.0]])
@@ -102,4 +104,6 @@ def test_invalid_units_shape_negative_depth_and_unsupported_no_data_are_rejected
             cell_size_m=10.0,
         )
     with pytest.raises(ValueError, match="finite and positive"):
-        route_surface_runoff(elevation, layer("runoff", "runoff", "mm", [[0, 0]]), cell_size_m=0)
+        route_surface_runoff(
+            elevation, layer("runoff", "runoff", "mm", [[0, 0]]), cell_size_m=0
+        )
