@@ -22,11 +22,7 @@ from portable_scheduler_contracts import (
 from scheduler_pair_translators import (
     build_restricted_scheduler_switching,
     build_restricted_scheduler_transfer_profiles,
-    fixed_step_event_pump_to_mason,
-    mason_event_to_fixed_step_event_pump,
 )
-from scheduler_switch_compatibility import SwitchCompatibilityMatrix
-from scheduler_transfer import SchedulerTransferProfile
 from scheduler_runtime import (
     RunConfig,
     SchedulerRegistry,
@@ -237,45 +233,8 @@ def engine_event_provider(context, scheduler):
 
 
 def build_sw_d15_candidate_switching_for_tests():
-    """Test-only activation of SW-D15 candidates; never a product opt-in factory."""
-    profiles = build_restricted_scheduler_transfer_profiles()
-    evidence = (
-        "implementations/python/tests/test_mason_fixed_step_event_pair_semantics.py",
-        "implementations/python/tests/test_scheduler_pair_runtime_contracts.py",
-        "SW-D15 candidate test harness only",
-    )
-    profiles.register(
-        SchedulerTransferProfile(
-            "mason_event",
-            "fixed_step",
-            "mason-fixed-step-event-pump-test-candidate-v1",
-            "mason-event-queue-v2",
-            "fixed-step-state-v2",
-            mason_event_to_fixed_step_event_pump,
-            evidence,
-        )
-    )
-    profiles.register(
-        SchedulerTransferProfile(
-            "fixed_step",
-            "mason_event",
-            "fixed-step-mason-event-pump-test-candidate-v1",
-            "fixed-step-state-v2",
-            "mason-event-queue-v2",
-            fixed_step_event_pump_to_mason,
-            evidence,
-        )
-    )
-    matrix = SwitchCompatibilityMatrix()
-    for profile in profiles.profiles:
-        matrix.assess(
-            profile.source_scheduler_id,
-            profile.target_scheduler_id,
-            "SUPPORTED",
-            feature_profile=profile.profile_id,
-            evidence_refs=profile.evidence_refs,
-        )
-    return profiles, matrix
+    """Use the production opt-in factory for all evidence-backed restricted pairs."""
+    return build_restricted_scheduler_switching()
 
 
 def make_event_runtime(source_id, *, max_events_per_tick=100_000):
