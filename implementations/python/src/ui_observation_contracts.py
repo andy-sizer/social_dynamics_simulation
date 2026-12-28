@@ -105,7 +105,10 @@ class WorldDescriptor:
         if len(feature_ids) != len(set(feature_ids)):
             raise ValueError("world descriptor feature IDs must be unique")
         for feature in self.features:
-            if any(row >= self.rows or column >= self.columns for row, column in feature.cells):
+            if any(
+                row >= self.rows or column >= self.columns
+                for row, column in feature.cells
+            ):
                 raise ValueError("feature cell lies outside world descriptor bounds")
 
 
@@ -180,7 +183,9 @@ class EnvironmentSnapshot:
                 or raster.rows != self.world.rows
                 or raster.columns != self.world.columns
             ):
-                raise ValueError("snapshot raster identity, dimensions or tick mismatch")
+                raise ValueError(
+                    "snapshot raster identity, dimensions or tick mismatch"
+                )
             if raster.layer_id in layer_ids:
                 raise ValueError("snapshot raster layer IDs must be unique")
             layer_ids.add(raster.layer_id)
