@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.4  
+**Version:** 6.5  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1401,3 +1401,10 @@ The latest documentation/governance workflow is the remaining pre-PR check. This
 **Status: OPEN; NOT MERGED.** The integrated terrain-to-river accounting increment has been submitted as [PR #98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98), targeting `main` from `v3.0.4-river-response-and-water-accounting`. Head at opening: `30ef1fddbb154d7e2796b49b870fce2917833703`. Pre-PR Python CI, Ruff and H0 documentation verification passed. PR-specific checks and review remain pending.
 
 This is an engineering implementation and accounting contract only. No scientific validation is claimed. No scheduler default or compatibility status is changed. Do not merge without explicit user authorisation.
+
+
+## 52. PR #98 verification status — 29 December 2026
+
+**Status: OPEN; UNMERGED; ALL PR-WIDE CHECKS PASSED.** Current head `b57c0c8a2e2aad4ff4ddbe2c7eb07740d889648a` passed Python CI `52380214473` (1,307 tests, compilation, configured repository line/branch coverage 100.00%), Python Code Quality `52380214565` (Ruff lint and changed-file formatting), and V3 Collective Action H0 CI `52380214579` (API/property tests, scale benchmark and compilation).
+
+The review PR is [#98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98) targeting `main`. No merge has occurred. Engineering checks do not constitute scientific validation. No scheduler default or compatibility status has changed.
