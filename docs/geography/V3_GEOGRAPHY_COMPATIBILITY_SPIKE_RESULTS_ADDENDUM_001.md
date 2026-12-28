@@ -59,3 +59,14 @@ The PR records the successful checks and the outstanding limitations. No source 
 5. Only then propose permanent pins/constraints and proceed to a separately scoped Stage A geography implementation.
 
 This addendum records test evidence only. It does not freeze the geography architecture or canonical schema, approve GIS dependencies, or authorise the Stage A implementation.
+
+## 6. Subsequent PR integration status — 28 December 2026
+
+The PR and branch status in the original Sections 3–5 is a historical snapshot from before integration. A later GitHub status check confirms:
+
+- PR #82 merged into `v3.0.4` at `2026-12-28T03:48:49Z`.
+- PR #83 merged into `v3.0.4` at `2026-12-28T04:36:53Z`.
+- PR #85 merged into `v3.0.4-geospatial-binary-licence-audit-workflow` at `2026-12-28T04:56:40Z`.
+- PR #84 merged into `v3.0.4` at `2026-12-28T05:02:03Z`.
+
+Accordingly, the earlier statement that PR #82 was open and unmerged is superseded. The merged PRs do not constitute final geospatial licence clearance, do not make candidate package versions production pins, and do not authorise the Stage A geography implementation. The manual native/transitive dependency licence review and remaining platform/runtime decisions retain their separately recorded status.
