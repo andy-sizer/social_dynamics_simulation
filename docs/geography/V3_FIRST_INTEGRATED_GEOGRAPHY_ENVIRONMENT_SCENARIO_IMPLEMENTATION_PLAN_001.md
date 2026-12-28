@@ -1,7 +1,7 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 1.0  
+**Version:** 1.1  
 **Date:** 29 December 2026  
 **Status:** Active implementation plan; initial vertical-slice scope  
 **Active development branch:** `v3.0.4-river-response-and-water-accounting`  
@@ -507,3 +507,8 @@ The integrated river-accounting branch passed the repository's Python CI and Pyt
 The coverage percentage is the repository workflow's configured coverage scope; it is not a separate claim that every new river module has 100% individual line/branch coverage. The focused river tests cover storage continuity, directed network validation, unique catchment attribution, integrated whole-network conservation, successive-interval continuation, deterministic replay and tributary confluence.
 
 **Engineering status:** implementation and independent repository checks complete; ready for PR once the latest documentation workflow is green. No PR has yet been opened. No merge or scientific validation is claimed.
+
+
+## 26. Review submission
+
+**PR #98 opened:** [Integrate conservative terrain-to-river water accounting](https://github.com/andy-sizer/social_dynamics_simulation/pull/98). The PR targets `main`, from `v3.0.4-river-response-and-water-accounting`, with head `30ef1fddbb154d7e2796b49b870fce2917833703` at opening. It is open and unmerged. The pre-PR Python CI, Ruff and latest H0 documentation workflow passed as recorded above. PR-specific checks/review remain pending. No merge has been performed.
