@@ -137,6 +137,8 @@ jobs:
             "implementations/python/tests/test_ui_static_explorer.py"
             "implementations/python/src/surface_runoff_routing.py"
             "implementations/python/tests/test_surface_runoff_routing.py"
+            "implementations/python/examples/render_terrain_explorer.py"
+            "implementations/python/tests/test_render_terrain_explorer.py"
           )
           ruff check "${python_files[@]}"
       - name: Check formatting of changed V3 Python files
