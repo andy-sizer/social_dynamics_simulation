@@ -130,7 +130,9 @@ class RuntimeControlService:
             if not isinstance(command, str) or command not in {
                 "start", "pause", "resume", "advance_to_tick", "stop"
             }:
-                raise ValueError("command must be start, pause, resume, advance_to_tick or stop")
+                raise ValueError(
+                    "command must be start, pause, resume, advance_to_tick or stop"
+                )
             if command != "advance_to_tick" and "target_tick" in payload:
                 raise ValueError("target_tick is valid only for advance_to_tick")
             expected_tick = payload.get("expected_tick")
@@ -175,7 +177,9 @@ class RuntimeControlService:
                         raise ValueError(
                             "target_tick must be an integer at or after the current tick"
                         )
-                    result, observation = self._simulation.advance_run(run_id, target_tick)
+                    result, observation = self._simulation.advance_run(
+                        run_id, target_tick
+                    )
                     snapshot = observation.run
                     advance_payload = asdict(result)
                     code = "RUN_ADVANCED"
@@ -229,7 +233,10 @@ class RuntimeControlService:
 
 
 def create_local_server(
-    service: RuntimeControlService | None = None, *, host: str = "127.0.0.1", port: int = 8765
+    service: RuntimeControlService | None = None,
+    *,
+    host: str = "127.0.0.1",
+    port: int = 8765,
 ) -> ThreadingHTTPServer:
     """Create a loopback-only HTTP server; never expose the model on a LAN."""
     if host not in {"127.0.0.1", "localhost"}:
@@ -245,7 +252,9 @@ def create_local_server(
             # Avoid writing request data or run identifiers to standard output.
             return
 
-        def _send(self, status: int, payload: object, content_type: str = "application/json") -> None:
+        def _send(
+            self, status: int, payload: object, content_type: str = "application/json"
+        ) -> None:
             if content_type == "application/json":
                 body = RuntimeControlService._json(payload).encode("utf-8")
             else:
@@ -266,7 +275,10 @@ def create_local_server(
 
         def _check_local_request(self) -> bool:
             host_header = self.headers.get("Host", "")
-            allowed = {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"}
+            allowed = {
+                f"127.0.0.1:{self.server.server_port}",
+                f"localhost:{self.server.server_port}",
+            }
             if host_header not in allowed:
                 self._send(403, {"error": "local host header required"})
                 return False
@@ -346,7 +358,9 @@ def create_local_server(
                         pass
                 self._send(409, body)
             except Exception:
-                self._send(500, {"error": "runtime command failed; refresh the run state"})
+                self._send(
+                    500, {"error": "runtime command failed; refresh the run state"}
+                )
 
     return ThreadingHTTPServer((host, port), Handler)
 
