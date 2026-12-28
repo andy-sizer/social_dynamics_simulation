@@ -223,4 +223,3 @@ def test_selected_cell_inspection_rejects_out_of_bounds_and_non_integer_indices(
         build_selected_cell_inspection(snapshot, world.grid.rows, 0)
     with pytest.raises(ValueError, match="integers"):
         build_selected_cell_inspection(snapshot, True, 0)
-
