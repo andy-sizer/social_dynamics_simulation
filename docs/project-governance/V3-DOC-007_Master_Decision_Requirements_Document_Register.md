@@ -1255,3 +1255,37 @@ The canonical scientific V3 model/provider remains **BLOCKED** pending an approv
 The V3.0.3 engineering exercise is treated as complete at integration commit `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. Documentation closure PR #79, “Close V3.0.3 engineering baseline and record PR #78 integration”, was opened against `v3.0.3`: https://github.com/andy-sizer/social_dynamics_simulation/pull/79. It records the engineering closure and verified PR #78 merge/CI. PR #79 remains open and must not be merged without owner approval.
 
 A separate branch `v3.0.4` was created from `v3.0.3` at exactly `a97f36efd2f3eae97409b5bbea3195c26bd787d5`. It is the clean starting point for the scientific phase; no scientific model code or assumptions have yet been added. V3.0.4 work begins with a decision-ready scientific specification, followed by implementation only after owner approval. V2.0.4 remains frozen and excluded as a source of invented V3 semantics.
+
+
+
+## 45. Geography compatibility, geospatial audit workflow and documentation migration — 28 December 2026
+
+### Geography design and compatibility evidence
+
+The geography/environment design records dated 28 December are now preserved in the repository on the documentation-migration branch:
+
+- `docs/architecture/V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md` — V3-GEO-ARCH-001, proposed hybrid spatial/environment architecture.
+- `docs/architecture/V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md` — V3-GEO-SCHEMA-001, proposed canonical world model and Stage A vertical slice.
+- `docs/architecture/V3_GEOGRAPHY_PYTHON_TECHNOLOGY_EVALUATION_001.md` — V3-GEO-TECH-001, candidate dependency evaluation only.
+- `docs/architecture/V3_GEO_REPOSITORY_COMPATIBILITY_REVIEW_001.md` — V3-GEO-REPO-001, read-only repository compatibility review.
+- `docs/architecture/V3_GEOGRAPHY_COMPATIBILITY_SPIKE_REPORT_001.md` and `docs/architecture/V3_GEOGRAPHY_COMPATIBILITY_SPIKE_RESULTS_ADDENDUM_001.md` — V3-GEO-COMPAT-001 and final-results addendum.
+
+The corresponding six document-control amendments are preserved under `docs/project-governance/register-amendments/`. Their status is retained as proposed design/evaluation or recorded test evidence; none approves permanent GIS dependencies, freezes the schema, or authorises Stage A implementation.
+
+User-endorsed direction remains: raster surfaces, vector features, explicit networks and independently positioned agents; procedural and imported geography converge on one canonical world representation; preserve LOC-01 distinctions between Individual, Household and Camp location identities; support infrequent consequential hazards in the architecture. Detailed environmental mechanisms and implementation choices remain open.
+
+The compatibility spike final head was `31894f321822d17c2510007fa311a1de9cb0be61`; Python CI run `52218663711` and Python Code Quality run `52218663720` passed, with 1,138 tests passing. Candidate package/runtime versions are evidence from the tested Ubuntu 26.04 / CPython 3.13.18 environment only, not approved pins or cross-platform support.
+
+PR #82 remains the review/approval boundary for the compatibility spike. No Stage A implementation or permanent dependency approval is inferred.
+
+### Geospatial binary licence audit workflow
+
+PR #84, “Add geospatial binary licence audit workflow”, was merged into branch `v3.0.4` at merge commit `6f693131227b2d0c2cb89226942e48590c88338e`. Corrective PR #85 was merged into PR #84's development branch at `f8754482e12391db02d51baf466d9fbea652210e` before PR #84 was merged; the correction replaces the unsupported Pyogrio version-reporting call with documented runtime attributes. The corrective CI run `52227546004` passed all nine substantive steps.
+
+This workflow/evidence integration does **not** clear the geospatial dependency licence audit. Manual licence review remains outstanding; audit status remains **NOT CLEARED** until that review is completed. PR #84 was merged into `v3.0.4`, not into `main`; no release/tag or dependency-pin approval is implied. The owner reports that the PR #84 development branch was deleted; that deletion has not been independently verified here.
+
+### Persistent-document migration work item
+
+GitHub Issue #86, “Migrate persistent project documentation from ChatGPT Library to GitHub”, is the coordinated migration work item. Branch `docs/library-migration-issue-86` contains a refreshed recursive inventory and the geography-document migration described above. The refreshed inventory covers 214 files under the two project-named Library roots; 17 other Library files were excluded as outside project scope. Exact-basename matches are candidates only and require content/provenance verification.
+
+The migration remains in progress. No Library records have been deleted or modified. No migration PR has been opened or merged. The Git repository is the intended sole authoritative home for active persistent project documentation once the full reconciliation is validated and reviewed; the Library remains intact pending that validation and owner approval.
