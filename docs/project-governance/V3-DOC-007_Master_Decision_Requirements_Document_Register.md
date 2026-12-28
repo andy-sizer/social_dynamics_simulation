@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.00 (open PR 98 passed PR-wide CI and quality checks)  
+**Version:** 1.01 (open PR 98 passed PR-wide CI and quality checks)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -601,12 +601,12 @@ The H0 documentation workflow on the latest documentation commit is the final pr
 
 ## 52. PR #98 — PR-wide verification passed
 
-**Status: OPEN; UNMERGED; REVIEW READY.** Latest branch/PR head `b57c0c8a2e2aad4ff4ddbe2c7eb07740d889648a`. PR-triggered checks passed:
+**Status: OPEN; UNMERGED; REVIEW READY.** Latest code-bearing commit `b57c0c8a2e2aad4ff4ddbe2c7eb07740d889648a`; later branch commits update only persistent project documentation. PR-triggered checks on the documentation-bearing PR head passed:
 - Python CI `52380214473`: 1,307 tests; source/test compilation; configured repository line/branch coverage 100.00%.
 - Python Code Quality `52380214565`: Ruff lint and changed-file formatting.
 - V3 Collective Action H0 CI `52380214579`: API/property tests, non-gating scale benchmark and compilation.
 
-The PR is [#98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98), targeting `main`. It has not been merged. No scientific validation is claimed. Do not merge without explicit user authorisation.
+The PR is [#98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98), targeting `main`. It remains open and unmerged. No scientific validation is claimed. Do not merge without explicit user authorisation.
 
 ### Change history
 
@@ -1834,4 +1834,4 @@ Python CI run `52374778925` and Code Quality run `52374778995` are running again
 
 | Version | Date | Change |
 |---|---|---|
-| 1.00 | 29 Dec 2026 | Records PR #98 open/unmerged with PR-wide Python CI, Ruff and H0 checks passed. |
+| 1.01 | 29 Dec 2026 | Clarifies latest validated code commit and records PR #98 open/unmerged with PR-wide checks passed. |
