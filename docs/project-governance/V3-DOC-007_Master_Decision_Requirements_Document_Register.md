@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.80 (records latest PR-head CI confirmation)  
+**Version:** 0.86 (schedules formal SW-D15 production compatibility assessment as next PR)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -111,9 +111,9 @@ For every substantive project decision or document change:
 5. Update every affected document's change history and cross-reference.
 6. Preserve superseded entries; do not erase history.
 7. If provenance is missing, mark `UNVERIFIED` and ask for evidence rather than infer.
-8. Before upload, validate identifiers, links, paths, version numbers, and consistency across records.
-9. After upload, read the exact Library copies back and compare them with the intended content.
-10. Record publication status and verification date here.
+8. Before publication, validate identifiers, links, paths, version numbers, and consistency across records.
+9. Publish authoritative source/document changes to the GitHub repository through a reviewed branch and pull request; verify the exact committed files by reading them back from GitHub.
+10. Record PR, commit, verification status and date here. Do not create duplicate ongoing status or control records in the ChatGPT Project Library.
 
 ## 9. End-of-discussion document-control gate
 
@@ -122,9 +122,9 @@ At the end of each substantive project discussion, perform and report the follow
 - identify every new decision, changed requirement, correction, and unresolved question;
 - update the decision ledger and affected project documents;
 - update this register's document inventory, version, and change history;
-- export Markdown masters;
-- upload to the correct V3 Library folder;
-- read back and verify each uploaded file;
+- update the authoritative Markdown documents in the GitHub repository;
+- publish changes through a branch and pull request, and read back the exact GitHub files to verify the committed content;
+- do not update the ChatGPT Project Library as an ongoing documentation destination; it is migration source material only until migration/reconciliation is verified;
 - report each item as `UPDATED AND VERIFIED`, `NOT UPDATED` with a reason, or `NOT APPLICABLE`;
 - do not state that project documentation is up to date while any required update remains outstanding.
 
@@ -142,7 +142,7 @@ This is a mandatory workflow control, not an optional reminder.
 
 ## 11. Project-wide software architecture cross-reference
 
-The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, recorded in this decision ledger and specified in `docs/architecture/REPOSITORY_ARCHITECTURE.md`. The Git repository is the authoritative home for source code, scientific documentation, decisions, requirements, evidence registers and project records. The ChatGPT Library is a transitional archive during the V2.0.7 migration; it is not an independent writable source of truth.
+The project-wide Git repository architecture is controlled by `PROJ-REPO-001`, recorded in this decision ledger and specified in `docs/architecture/REPOSITORY_ARCHITECTURE.md`. The Git repository is the sole authoritative home for source code, scientific documentation, decisions, requirements, evidence registers, project status and PR records. ChatGPT Project Library material is migration source material only until verified migration/reconciliation; it is not an ongoing documentation destination and must not be maintained as a duplicate status repository.
 
 ## 12. Version history
 
@@ -1521,3 +1521,178 @@ PR #95 remains open, draft, mergeable and unmerged. No merge is authorised. The 
 | Version | Date | Change |
 |---|---|---|
 | 0.80 | 29 Dec 2026 | Records fresh successful workflow results on current PR #95 head. |
+
+
+## 16.26 PR #95 merge and deterministic multi-step scenario runner — 29 December 2026
+
+### PR #95 closure and reconciliation
+
+PR #95, `feat: integrate terrain scenario with runtime observation history`, is **closed and merged**, not merely closed.
+
+- Merge commit: `ca41e067fc2179793f27b97ece6a283e12c9de15`.
+- The repository `main` branch is identical to that merge commit at the time of this update.
+- The merged implementation includes automatic fixed-step storm lifecycle event observations, scenario-specific checkpoint/recovery continuation and run-scoped typed observation history.
+- The prior `V3_RUNTIME_OBSERVATION_HISTORY_INTEGRATION_001.md` note was stale: it described storm lifecycle dispatch and end-to-end scenario checkpoint/recovery as future work. It has been corrected to version 0.2 and now reflects the merged implementation and its actual limits.
+
+### Deterministic scenario runner — PR #96
+
+A new branch `v3-deterministic-scenario-runner` was created from the PR #95 merge commit. Draft PR #96 is open and unmerged:
+
+- PR: https://github.com/andy-sizer/social_dynamics_simulation/pull/96
+- Head at publication: `973f301c358b0c308607c1ffa7fcb002708ba49f`.
+- Status: open, draft, mergeable; CI results not yet returned by the GitHub workflow-run lookup. No merge is authorised.
+
+Implemented on the branch:
+
+- `DeterministicScenarioPlan` validates ordered exclusive tick boundaries, unsigned 128-bit RNG seed, runoff-routing options and bounded history limit.
+- `run_deterministic_demo_scenario` orchestrates the existing `TerrainEnvironmentSimulation` facade, advances the runtime sequentially to each requested boundary and captures an immutable observation frame at each boundary.
+- `ScenarioFrame` and `ScenarioResult` validate boundary/run identity and preserve ordered frames plus final typed history.
+- The runner does not implement a second scheduler, clock, environmental process or model equation.
+- Tests cover invalid plans, boundary sequencing, lifecycle event-before-process ordering, repeated-run observation equivalence after run-ID normalisation, supplied-runtime use, frame consistency and explicit history-truncation rejection.
+- Python Code Quality's explicit V3 allow-list includes the new source and test modules.
+- New design note: `docs/ui/V3_DETERMINISTIC_MULTI_STEP_SCENARIO_RUNNER_001.md`.
+
+### Current validation and limits
+
+- The runner implementation and tests are committed to the PR branch, but **CI is pending/unverified** in this register issue. Do not claim tests passed until workflow evidence is available.
+- The scenario runner currently supports the deterministic valley/storm demo fixture only; it is not a general scenario DSL or arbitrary-world loader.
+- The storm event plan remains a fixed demo fixture.
+- Production scheduler compatibility `mason_event -> fixed_step` remains `NOT_ASSESSED`; no compatibility promotion or default change is made.
+- Settlements/social exposure remain deferred until a substantially broader range of terrain and environmental events/processes has been implemented and exercised.
+- GIS binary/licensing audit remains deferred until the end of V3.
+- V1 and V2 remain unchanged.
+
+### Source-of-truth and publication control
+
+GitHub is the sole authoritative source for project code, status, decision registers, document registers, PR records and persistent project documentation. The ChatGPT Project Library is not updated as part of ongoing project maintenance.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.81 | 29 Dec 2026 | Confirms PR #95 merge, corrects stale runtime integration note, records deterministic scenario runner PR #96 and its pending validation status, and aligns document-control workflow with GitHub-only source of truth. |
+
+
+### Verification update — PR #96, 29 December 2026
+
+The initial PR #96 workflow checks were retrieved:
+
+- Python Code Quality run `52355901035`: **passed**. Ruff lint and changed-file formatting both completed successfully on the PR worktree containing the scenario runner source, tests and allow-list update.
+- Python CI run `52355900996`: still **in progress** at the latest check; dependency installation completed and the full Python test step was running. Compilation and final test result were not yet available.
+- The tested code tree includes the new runner and tests. Subsequent branch-head update `e77b41c87f4c7c2115cd1a7a3266c35ca169da13` changes documentation only; no scenario-runner source or test changes followed the tested tree.
+
+PR #96 remains open, draft, mergeable and unmerged. Do not mark the runner validated until Python CI completes successfully.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.82 | 29 Dec 2026 | Records successful Ruff/formatting validation for PR #96 and the still-running Python CI test job. |
+
+
+### PR #96 test correction and rerun — 29 December 2026
+
+The first full Python CI run `52355900996` completed with **1,242 passed and 5 failed**. All five failures had the same cause: the runner requested a history page size of 10,000, while the existing `ObservationHistory.page` API enforces a maximum of 500. No unrelated test failure was reported in that run.
+
+Correction committed to the PR branch:
+
+- Runner plan validation now limits `history_limit` to 1–500, matching the runtime API.
+- Invalid-input test now checks rejection above the supported maximum (501).
+- Corrected PR head: `d394790f0b7639a8f66832642d37ac2160a1d6bc`.
+
+Fresh workflows on the corrected head were observed as queued/in progress:
+
+- Python CI: `52356191487`.
+- Python Code Quality: `52356191492`.
+- V3 Collective Action H0 CI: `52356191520` (adjacent H0 validation only, not terrain/environment validation).
+
+The earlier Code Quality run `52355901035` passed. The corrected-head workflows must complete before the runner can be described as validated. PR #96 remains open, draft and unmerged.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.83 | 29 Dec 2026 | Records the first-run page-size integration failure, corrective change and fresh workflow IDs on the corrected PR #96 head. |
+
+
+### PR #96 history-limit default correction — 29 December 2026
+
+The first page-size correction lowered the validation maximum but left the dataclass default at 10,000. A subsequent GitHub read-back caught this inconsistency before merge. The default is now explicitly 500, and a regression test asserts that default.
+
+- Corrected source commit: `3f92c6bcd4119ed41ced15e0604b471f13f84882`.
+- Added default-value test commit: `0a91dba93182cd8f801ff0984bbad888b9996536`.
+- Current corrected code/test head: `0a91dba93182cd8f801ff0984bbad888b9996536`.
+- Fresh workflows: Python CI `52356352206` queued; Python Code Quality `52356352175` in progress; V3 Collective Action H0 CI `52356352465` in progress.
+- Earlier code revision CI remains failed because the default was still too high. Do not use those failed runs as validation of the corrected head.
+
+PR #96 remains open, draft, mergeable and unmerged. The runner is not yet validated; wait for the exact corrected-head Python CI and Code Quality results.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.84 | 29 Dec 2026 | Records the default-value inconsistency found on read-back, its correction and the fresh exact-head CI workflow IDs. |
+
+
+### Corrected-head workflow update — PR #96, 29 December 2026
+
+On corrected source/test head `0a91dba93182cd8f801ff0984bbad888b9996536`:
+
+- Python Code Quality `52356352175`: **passed** Ruff lint and changed-file formatting.
+- V3 Collective Action H0 CI `52356352465`: **passed** H0 API/property tests, non-gating scale benchmark, formatting/lint and compilation. This is adjacent verification only, not terrain/environment scientific validation.
+- Python CI `52356352206`: **in progress** at the latest check; dependency installation was running and the full Python test step had not yet started.
+
+The corrected runner default and maximum history page size are both 500, matching `ObservationHistory.page`; a regression test asserts the default. The source/test changes are committed; later changes to PR description and governance documentation do not alter those source/test files.
+
+PR #96 remains open, draft, mergeable and unmerged. Full Python CI remains the outstanding validation gate. No merge is authorised.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.85 | 29 Dec 2026 | Records successful corrected-head Code Quality and adjacent H0 checks; full Python CI remains in progress. |
+
+
+## 16.27 MASON event scheduler ↔ fixed-step assessment — next PR scheduled, 29 December 2026
+
+### Clarification of the outstanding status
+
+The outstanding item is not whether the standalone MASON-style event scheduler exists or whether its adapter has basic contract tests. Those are implemented and tested. The unresolved directed scheduler-switch compatibility is the SW-D15 event-only topology:
+
+- `mason_event -> fixed_step`
+- `fixed_step -> mason_event`
+
+The MASON event scheduler's native exclusive-horizon operation and runtime adapter are already implemented. The V3 common runtime uses integer ticks and exclusive advancement; the legacy inclusive native API remains a standalone compatibility surface.
+
+### Existing candidate implementation and evidence
+
+PR #77, **“Implement SW-D15 MASON–fixed-step event-pump candidate”**, was merged into the V3.0.3 integration branch at merge commit `b98bbe1a1d6860bdaabf7edf26d00d997a48a815`. Its bounded candidate implementation is also present in the current repository source tree:
+
+- A fixed-step event-pump recurring process, stage 0 and sole process in the restricted profile, owns the portable MASON event queue and dispatches events over each half-open tick interval.
+- Bidirectional candidate translators preserve portable event queue records and reject any fixed-step process topology other than the single approved event pump.
+- A fail-stop per-tick dispatch limit leaves over-limit work queued rather than silently dropping it.
+- Candidate semantic/runtime tests cover translation, same-tick enqueue, equal-time priority ordering, recurring callbacks, cancellation/rescheduling, uninterrupted-versus-switched traces, run-history continuity, checkpoint/restore and target-side-effect rollback.
+- PR #77 reported all four PR-head workflows passing on `82aeff1c3ee525146da7c7e853fd7534637be5ef`: Python CI (1,111 tests), Python Code Quality, V3 Collective Action H0 CI and MASON event scheduler prototype CI (61 contract tests).
+
+### Why the status was not upgraded in PR #77
+
+PR #77 deliberately implemented and tested the event-pump topology as a **candidate only**. The candidate translators were excluded from `build_restricted_scheduler_transfer_profiles()` and the opt-in production compatibility matrix. That separation corrected an earlier premature exposure of the candidate as SUPPORTED before its proof/review gate. The merge therefore integrated the implementation but did not promote either directed pair.
+
+This status is distinct from the default runtime matrix: even after a restricted pair is accepted, the default `SchedulerRuntime` matrix remains `NOT_ASSESSED` unless an application explicitly opts into the evidence-backed restricted switching factory. No global scheduler default or general-purpose compatibility claim is intended.
+
+### Decision: separate next PR, not PR #96
+
+Do not add the production scheduler-pair promotion to PR #96. PR #96 is scoped to deterministic scenario orchestration and observation frames. The SW-D15 work changes runtime transfer-profile registration, compatibility evidence and production switch eligibility; combining them would make review and regression attribution unnecessarily difficult.
+
+**Next PR work item (priority: immediately after PR #96): “Promote restricted SW-D15 MASON/fixed-step event-only compatibility, subject to evidence review.”**
+
+Planned scope:
+
+1. Audit the merged PR #77 candidate source, test harness and all recorded workflow evidence against the SW-D15 proof obligations; do not assume PR #77's candidate tests automatically satisfy production promotion.
+2. Verify both directed paths at runtime safe points, including repeated switching, exact exclusive-boundary behaviour, same-time priority/insertion ordering, same-tick callback enqueue, recurrence, cancellation/rescheduling, empty-queue/quiescence, RNG and run-history continuity.
+3. Verify checkpoint/restore after switching and failure injection for target construction, initialisation/import, model/RNG/history mutation and rollback/source preservation.
+4. Confirm the fixed-step event pump is the only process in the restricted topology; reject mixed model processes and non-portable/fractional event state.
+5. If all evidence is complete, add versioned restricted transfer profiles and mark both directed pairs `SUPPORTED` **only in the explicit opt-in compatibility factory**, with evidence references and a clear event-only feature profile. Keep the default runtime matrix unchanged.
+6. If any proof obligation is missing, add the smallest necessary tests/fixes and keep the affected direction `NOT_ASSESSED`; do not infer support from the reverse direction.
+7. Run full Python CI, Code Quality, MASON prototype CI and relevant runtime/scheduler workflows; record exact tested commit and workflow IDs.
+8. Update the scheduler-pair assessment register, decision register and this master document through the next reviewed PR.
+
+**Promotion is conditional, not pre-authorised:** this work item authorises assessment and preparation. The status may be upgraded only when the evidence and review gate is satisfied. No scheduler default, ranking, or general mixed-process compatibility is changed.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.86 | 29 Dec 2026 | Clarifies the distinction between the MASON scheduler implementation and SW-D15 directed transfer compatibility; records PR #77 candidate implementation/evidence, explains why production status remained NOT_ASSESSED, and schedules formal promotion assessment as the next PR after PR #96. |
