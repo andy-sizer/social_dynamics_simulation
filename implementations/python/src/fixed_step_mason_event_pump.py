@@ -63,7 +63,7 @@ class MasonEventPumpProcess:
 
     @property
     def completion_status(self) -> str:
-        """Match MASON's active/quiescent distinction for the owned event queue."""
+        """Expose the queue's active/quiescent lifecycle state."""
         return "active" if self._scheduler.pending_count else "quiescent"
 
     def step(self, context: SchedulerNeutralProcessContext) -> None:
