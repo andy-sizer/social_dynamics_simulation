@@ -43,3 +43,14 @@ Historical migration inventories, asset audits, and archived snapshots are retai
 ## Technical documentation
 
 Scientific specifications, architecture, API contracts, testing, experiments, and technical release notes are organised in their respective subdirectories.
+
+
+## Geography and environment
+
+- [Geography and environment architecture](geography/V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md)
+- [Canonical world schema and Stage A design](geography/V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md)
+- [Python geospatial technology evaluation](geography/V3_GEOGRAPHY_PYTHON_TECHNOLOGY_EVALUATION_001.md)
+- [Repository compatibility review](geography/V3_GEO_REPOSITORY_COMPATIBILITY_REVIEW_001.md)
+- [Geospatial compatibility spike report](geography/V3_GEOGRAPHY_COMPATIBILITY_SPIKE_REPORT_001.md)
+- [Final compatibility spike results](geography/V3_GEOGRAPHY_COMPATIBILITY_SPIKE_RESULTS_ADDENDUM_001.md)
+
