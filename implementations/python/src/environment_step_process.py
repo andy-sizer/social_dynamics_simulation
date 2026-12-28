@@ -115,9 +115,7 @@ class EnvironmentalStepProcess:
                     else surface
                     if retained is None
                     else surface + retained
-                    for surface, retained in zip(
-                        surface_row, retained_row, strict=True
-                    )
+                    for surface, retained in zip(surface_row, retained_row, strict=True)
                 )
                 for surface_row, retained_row in zip(
                     result.state.surface_water_mm.values,
