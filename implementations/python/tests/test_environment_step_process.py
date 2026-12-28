@@ -1,0 +1,114 @@
+"""Tests for recurring storm-forcing and water-accounting processes."""
+
+import pytest
+
+from environment_state import EnvironmentalState
+from environment_step_process import (
+    EnvironmentalProcessConfig,
+    EnvironmentalStepProcess,
+)
+from fixed_step_abm import FixedStepABM, StepContext
+from fixed_step_scheduler_adapter import build_fixed_step_registration
+from geography_world import RasterLayer, build_demo_world
+from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
+from storm_model import StormState
+
+
+def make_process():
+    world = build_demo_world()
+    shape = (world.grid.rows, world.grid.columns)
+    environmental = EnvironmentalState(
+        temperature_c=RasterLayer(
+            "temperature", "temperature", "degC",
+            tuple(tuple(20.0 for _ in range(shape[1])) for _ in range(shape[0])),
+        ),
+        soil_moisture_mm=RasterLayer(
+            "soil_moisture", "soil_moisture", "mm",
+            tuple(tuple(0.0 for _ in range(shape[1])) for _ in range(shape[0])),
+        ),
+        surface_water_mm=RasterLayer(
+            "surface_water", "surface_water", "mm",
+            tuple(tuple(0.0 for _ in range(shape[1])) for _ in range(shape[0])),
+        ),
+    )
+    storm = StormState(
+        storm_id="storm-test",
+        centre_row=4.0,
+        centre_column=5.0,
+        radius_cells=3.0,
+        peak_rainfall_mm_per_tick=8.0,
+        velocity_columns_per_tick=0.5,
+    )
+    config = EnvironmentalProcessConfig(
+        infiltration_capacity_mm=2.0,
+        soil_capacity_mm=5.0,
+        surface_water_capacity_mm=3.0,
+    )
+    return EnvironmentalStepProcess(world, environmental, storm, config)
+
+
+def test_one_step_applies_rainfall_water_accounting_and_storm_motion():
+    process = make_process()
+    original_storm_column = process.storm.centre_column
+
+    process.step(StepContext(tick=0, step_index=0))
+
+    assert process.steps_completed == 1
+    assert process.last_tick == 0
+    assert process.storm.centre_column == original_storm_column + 0.5
+    assert process.last_result is not None
+    assert process.last_result.water_balance_error_mm == pytest.approx(0.0)
+    assert any(
+        value is not None and value > 0
+        for row in process.last_result.rainfall_input_mm
+        for value in row
+    )
+    assert process.total_runoff_mm >= 0
+
+
+def test_process_requires_consecutive_ticks():
+    process = make_process()
+    process.step(StepContext(tick=0, step_index=0))
+    with pytest.raises(ValueError, match="consecutive"):
+        process.step(StepContext(tick=2, step_index=2))
+
+
+def test_process_checkpoint_round_trip_preserves_environment_and_storm():
+    original = make_process()
+    original.step(StepContext(tick=0, step_index=0))
+    original.step(StepContext(tick=1, step_index=1))
+    checkpoint = original.export_state()
+
+    restored = make_process()
+    restored.import_state(checkpoint)
+
+    assert restored.export_state() == checkpoint
+    assert restored.steps_completed == 2
+    assert restored.last_tick == 1
+    assert restored.storm == original.storm
+
+
+def test_fixed_step_runtime_dispatches_environment_process_for_each_tick():
+    process = make_process()
+    registry = SchedulerRegistry(default_scheduler_id="fixed_step")
+    registry.register(
+        build_fixed_step_registration(lambda _context: [process])
+    )
+    runtime = SchedulerRuntime(registry)
+    created = runtime.create_run(
+        RunConfig(scheduler_id="fixed_step", rng_seed=42),
+        initial_state=object(),
+    )
+    runtime.start_run(created.run_id)
+
+    result = runtime.advance_run(created.run_id, 3)
+
+    assert result.resulting_tick == 3
+    assert process.steps_completed == 3
+    assert process.last_tick == 2
+    assert process.storm.centre_column == pytest.approx(6.5)
+
+
+def test_environment_process_config_rejects_nonfinite_values():
+    with pytest.raises(ValueError, match="finite non-negative"):
+        EnvironmentalProcessConfig(float("nan"), 10.0, 5.0)
