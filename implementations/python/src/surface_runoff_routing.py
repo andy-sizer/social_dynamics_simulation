@@ -123,6 +123,11 @@ def route_surface_runoff(
             local_volume[cell] = depth / 1000.0 * area_m2
 
     for row, column in valid_cells:
+        on_boundary = (
+            row == 0 or column == 0 or row == rows - 1 or column == columns - 1
+        )
+        if boundary_cells_are_outlets and on_boundary:
+            continue
         height = elevation.values[row][column]
         best_gradient = 0.0
         best_cell: Cell | None = None
