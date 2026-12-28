@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.7  
+**Version:** 5.8  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1346,3 +1346,8 @@ This is intentionally not yet coupled to D8 accumulation. D8 accumulated runoff 
 Implementation: `implementations/python/src/river_reach_network.py`; tests: `implementations/python/tests/test_river_reach_network.py`. The 11 focused test cases cover confluence accounting, disconnected components, empty input, catchment overlap/identity, invalid references, cycles and invalid volume/cell values.
 
 Python CI run `52373928984` and Python Code Quality run `52373929076` were queued on code head `299f23ce0b7f19c80010c1630381733b2e3651be`; their outcomes must be confirmed before validation is claimed. No PR has been opened and no merge has occurred. This is engineering evidence only, not scientific validation.
+
+
+### Verification addendum — 29 December 2026
+
+The initial Python CI run on code head `299f23ce0b7f19c80010a4ca151554896c2b0e41` passed **1,286 tests** and source/test compilation; configured line and branch coverage were each reported as 100.00%. Ruff initially reported two formatting differences in the new network source. They were corrected in `e73693da6a9bccf375b8e2f7ee1c2fcef06642b9`. The explicit Ruff allow-list was extended to cover `river_channel_response.py`, `river_reach_network.py` and their test files. Code Quality run `52374173262` passed on `8cfbb72f9ebc2d76e020a4ca151554896c2b0e41`. Formatted-head Python CI run `52374076172` remained in progress at this update; final validation status is not yet closed.
