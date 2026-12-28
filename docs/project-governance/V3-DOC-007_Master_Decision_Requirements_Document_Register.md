@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.94 (records D8 river catchment delineation and pending validation)  
+**Version:** 0.95 (records integrated terrain-to-river water accounting; validation pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -566,6 +566,16 @@ The validated code/test head is `9a980728bc9dce55dbf714044db33080e1564595`:
 - MASON event scheduler prototype CI from PR #77 `52068734028`: 61 contract tests passed; MASON scheduler source was unchanged in this assessment.
 
 The scheduler-pair assessment register, lifecycle conformance document and decision register have been updated and read back. Documentation H0 CI run `52367338807` passed. The review-ready implementation is submitted in [PR #97](https://github.com/andy-sizer/social_dynamics_simulation/pull/97), open against `main` from `v3.0.4-swd15-mason-fixed-step-assessment`. PR #97 was merged to `main` at `d028bcb1278092907d9aa2e4c855df28fca58291`. The ChatGPT Project Library remains untouched.
+
+## 47. Integrated terrain-to-river water accounting
+
+**Status: IMPLEMENTED ON ACTIVE DEVELOPMENT BRANCH; VALIDATION PENDING.** Added `implementations/python/src/river_network_integration.py` and its focused tests. The sequence composes terrain D8 surface-runoff routing, unique D8-to-reach catchment attribution, explicit directed-network validation/topological ordering, reach-local storage/stage response, downstream transfer of actual reach outflow and terminal-export accounting.
+
+Every reach requires explicit geometry, initial storage and caller-supplied outflow volume for the interval. Upstream outflow is transferred to the downstream reach once. Runoff not attributed to a declared reach remains explicitly unassigned. The whole-network balance is initial channel storage + assigned catchment runoff = final channel storage + terminal export, within floating-point tolerance.
+
+This is an accounting integration, not a calibrated hydraulic model. No discharge, travel time, floodplain exchange, flood extent or sediment process is inferred. It is not yet registered with `EnvironmentalStepProcess` or exposed in the UI. The new source and test are added to the explicit Ruff allow-list. Final Python CI and Code Quality evidence must be recorded before review readiness. No PR or merge has occurred; no scientific validation is claimed.
+
+Files: `implementations/python/src/river_network_integration.py`; `implementations/python/tests/test_river_network_integration.py`.
 
 ### Change history
 
@@ -1793,4 +1803,4 @@ Python CI run `52374778925` and Code Quality run `52374778995` are running again
 
 | Version | Date | Change |
 |---|---|---|
-| 0.94 | 29 Dec 2026 | Records local D8-to-river catchment partition, unique source-cell assignment, explicit unassigned runoff accounting and pending final CI/quality validation. |
+| 0.95 | 29 Dec 2026 | Records integrated D8-to-river catchment, directed network, reach-storage and terminal-export accounting sequence; validation pending. |
