@@ -178,3 +178,46 @@ def test_world_descriptor_rejects_nonfinite_origin_and_mismatched_layer_shape():
             (LayerDescriptor("elevation", "elevation", "m", 1, 2),),
             (),
         )
+
+
+def test_selected_cell_inspection_reports_coordinates_layers_and_features():
+    world, state = make_environment()
+    temperature = state.temperature_c
+    temperature_rows = [list(values) for values in temperature.values]
+    temperature_rows[1][3] = None
+    state = EnvironmentalState(
+        temperature_c=RasterLayer(
+            temperature.layer_id,
+            temperature.semantic,
+            temperature.unit,
+            tuple(tuple(values) for values in temperature_rows),
+        ),
+        soil_moisture_mm=state.soil_moisture_mm,
+        surface_water_mm=state.surface_water_mm,
+    )
+    snapshot = build_environment_snapshot("run-cell", 9, world, state)
+
+    inspection = build_selected_cell_inspection(snapshot, 1, 3)
+
+    assert inspection.schema_version == "sds-selected-cell-v1"
+    assert (inspection.run_id, inspection.world_id, inspection.tick) == (
+        "run-cell", world.world_id, 9
+    )
+    assert (inspection.row, inspection.column) == (1, 3)
+    assert (inspection.centre_x_m, inspection.centre_y_m) == (350.0, 150.0)
+    readings = {reading.layer_id: reading for reading in inspection.readings}
+    assert readings["elevation"].unit == "m"
+    assert readings["temperature"].value is None
+    assert readings["soil_moisture"].value == 2.0
+    assert inspection.feature_ids == ("lake-north",)
+
+
+def test_selected_cell_inspection_rejects_out_of_bounds_and_non_integer_indices():
+    world, state = make_environment()
+    snapshot = build_environment_snapshot("run-cell", 0, world, state)
+
+    with pytest.raises(IndexError, match="outside"):
+        build_selected_cell_inspection(snapshot, world.grid.rows, 0)
+    with pytest.raises(ValueError, match="integers"):
+        build_selected_cell_inspection(snapshot, True, 0)
+
