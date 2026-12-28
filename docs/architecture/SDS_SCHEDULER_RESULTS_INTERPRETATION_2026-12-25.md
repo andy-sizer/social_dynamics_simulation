@@ -29,3 +29,8 @@ The measurements include workload construction, scheduler setup, execution and c
 ---
 
 **Migration note (28 December 2026):** Preserved as a dated V3.0.2 scheduler interpretation/verification record. It does not select a winning scheduler or alter the supported scheduler policy. Current protocol and results documents remain the canonical technical specifications; this record preserves the specific interpretation and final stress-test evidence from the Library.
+
+
+## Historical PR status qualification — 28 December 2026
+
+The PR #65 status statements above describe the state when this record was drafted. PR #65 was subsequently merged into `v3.0.2` at `2026-12-25T15:18:03Z`; the earlier “open/unmerged” wording is historical and superseded. This merge does not select a scheduler, change the default scheduler, or declare the broader integrated-model stress protocol complete. The benchmark interpretation and workload-specific trade-offs remain the relevant evidence; no global scheduler ranking or winner is implied.
