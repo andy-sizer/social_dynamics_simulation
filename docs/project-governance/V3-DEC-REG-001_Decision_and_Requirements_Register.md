@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.12  
+**Version:** 6.13  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1621,3 +1621,12 @@ The renderer consumes the deterministic scenario runner's immutable frames and c
 This is a presentation/replay increment only. It does not issue live runtime commands, change simulation state or introduce a second clock. A local runtime command adapter remains the next UI-control step. The replay payload includes the world’s north–south origin so cell coordinates are correctly derived. No environmental equations, scheduler compatibility/default, scientific parameters, settlements or social exposure are changed.
 
 Verification on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a`: Python CI run `52388195338` passed (1,317 tests; 100.00% line and branch coverage reported); Python Code Quality run `52388195154` passed, including Ruff lint and formatting. The branch was integrated into `v3.0.4` by two-parent merge commit `22f5d9ee808ba169b64c433de91e2d6bb8431a7c`, with original integration head `15f6225155ea2806ed8a44cb85d807b365899573` as first parent and task-branch head `2945b6f6734499ad44658fe2066420080e8c55d6` as second parent. All four workflows on the integration merge commit passed: Python CI run `52388895875` (1,317 tests; 100.00% line and branch coverage), Python Code Quality `52388895597`, V3 Python Prototype CI `52388895611`, and H0 CI `52388895615`. PR #99 was marked merged at the same merge commit. The task-branch and integration histories are preserved; no history was rewritten. An earlier formatting failure was corrected before the successful run.
+
+
+## 72. UI-2 live runtime-control adapter prototype — 29 December 2026
+
+**Status: IMPLEMENTED PROTOTYPE; PENDING CI VERIFICATION.** A loopback-only local HTTP command adapter and browser interface have been added in `implementations/python/src/ui_runtime_control.py` and `implementations/python/src/ui_live_scenario.py`. The example entry point is `implementations/python/examples/serve_live_scenario.py`; focused tests are in `implementations/python/tests/test_ui_runtime_control.py`.
+
+The interface creates a deterministic demo run and exposes explicit start, pause, resume, advance-to-exclusive-tick and stop commands. It delegates all state transitions and advancement to `TerrainEnvironmentSimulation`. Each command carries an expected tick and runtime revision; stale requests are rejected and the response includes the actual immutable run/environment/history view. Recent request IDs are protected by a bounded process-local idempotency cache. The browser renders runtime responses and does not own a simulation clock.
+
+The local server binds only to loopback, validates Host and Origin, accepts JSON command bodies only, applies a 16 KiB body limit and sends no CORS permission. Runs and retry records are process-memory-only. The UI currently restores the latest run, returns up to 500 history records and offers explicit advancement only; persistent storage, history pagination, continuous play, reset, editable scenario configuration and remote access remain unimplemented. No scientific equations, hazard mechanisms, scheduler compatibility/defaults, settlement model or social exposure are changed. Detailed interface and security boundaries are in `docs/ui/V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md`.

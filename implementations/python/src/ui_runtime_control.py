@@ -127,7 +127,9 @@ class RuntimeControlService:
             }:
                 raise ValueError("command request contains unsupported fields")
             command = payload.get("command")
-            if command not in {"start", "pause", "resume", "advance_to_tick", "stop"}:
+            if not isinstance(command, str) or command not in {
+                "start", "pause", "resume", "advance_to_tick", "stop"
+            }:
                 raise ValueError("command must be start, pause, resume, advance_to_tick or stop")
             if command != "advance_to_tick" and "target_tick" in payload:
                 raise ValueError("target_tick is valid only for advance_to_tick")
@@ -182,16 +184,18 @@ class RuntimeControlService:
                         f"{snapshot.tick}."
                     )
             except RuntimeLifecycleError as exc:
+                view = self._view(run_id)
+                actual_run = view["run"]
                 body = {
                     "schema_version": self.SCHEMA_VERSION,
                     "request_id": request_id,
                     "run_id": run_id,
                     "accepted": False,
-                    "state": current.state,
-                    "tick": current.tick,
+                    "state": actual_run["state"],
+                    "tick": actual_run["tick"],
                     "result_code": exc.code,
                     "message": str(exc),
-                    "view": self._view(run_id),
+                    "view": view,
                 }
                 self._remember(request_id, fingerprint, 409, body)
                 return 409, body

@@ -1,7 +1,7 @@
 # V3 Non-Developer Simulator Interface — Early Requirements 001
 
 **Document ID:** V3-UI-REQ-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 28 December 2026  
 **Status:** Initial requirements; implementation-neutral  
 **Project:** Social Dynamics Simulation  
@@ -135,4 +135,4 @@ A first timeline/replay implementation is available in `implementations/python/s
 
 It renders the scenario runner's captured immutable frames, supports previous/next, slider and play/pause navigation, displays discrete event observations as clickable timeline entries, and presents process observations separately. Layer selection and selected-cell inspection remain available across frames.
 
-This is explicitly recorded-frame playback, not live run control. The controls do not send start/pause/resume/advance/reset commands and do not advance simulation time. The next UI-2 increment remains a local command adapter that submits explicit commands to the runtime facade and displays its returned state. The replay prototype and deterministic runner passed the full Python CI suite (1,317 tests; 100.00% line and branch coverage reported) and Python Code Quality/Ruff on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a`. They were merged into `v3.0.4` by two-parent merge commit `22f5d9ee808ba169b64c433de91e2d6bb8431a7c`; all four integration-commit workflows passed. The timeline payload includes both world origins so selected-cell coordinates remain correct for non-zero origins. Live runtime commands remain unimplemented and are the next UI increment.
+This is explicitly recorded-frame playback, not live run control. The controls do not send start/pause/resume/advance/reset commands and do not advance simulation time. The UI-2 local runtime-control prototype is now implemented in `ui_runtime_control.py` and `ui_live_scenario.py`, with a loopback server example. It exposes create/start/pause/resume/advance-to-exclusive-tick/stop and refresh; every command includes expected tick and runtime revision and the browser renders the returned state. It does not introduce a second clock or mutate model state in the browser. See `V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md`. CI verification is pending. The replay prototype and deterministic runner passed the full Python CI suite (1,317 tests; 100.00% line and branch coverage reported) and Python Code Quality/Ruff on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a`. They were merged into `v3.0.4` by two-parent merge commit `22f5d9ee808ba169b64c433de91e2d6bb8431a7c`; all four integration-commit workflows passed. The timeline payload includes both world origins so selected-cell coordinates remain correct for non-zero origins. Live runtime commands remain unimplemented and are the next UI increment.
