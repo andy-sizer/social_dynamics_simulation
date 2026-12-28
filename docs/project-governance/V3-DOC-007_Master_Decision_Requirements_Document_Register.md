@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.91 (records PR #97 merge and river-response focused test evidence)  
+**Version:** 0.92 (records explicit river-network topology and validation pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1743,3 +1743,26 @@ The authoritative detailed implementation record is in [V3 First Integrated Geog
 |---|---|---|
 | 0.90 | 29 Dec 2026 | Records PR #97 merge and the initial, standalone river-reach storage/stage engineering increment; explicitly marks validation and hydrological coupling as pending. |
 | 0.91 | 29 Dec 2026 | Records the 24-test focused local execution and compilation result, while keeping repository CI, Code Quality and scientific validation explicitly pending. |
+
+
+## 46. Directed river-network implementation status — 29 December 2026
+
+The active branch `v3.0.4-river-response-and-water-accounting` now contains a second, separately bounded hydrology increment: explicit directed reach-network accounting.
+
+- `RiverReachLink` supports one downstream link per reach and multiple upstream tributaries at confluences.
+- `CatchmentRunoff` provides explicit catchment volume inputs with disjoint source-cell membership, preventing overlapping catchment inputs from counting the same source cell twice.
+- The network is validated as acyclic and routed in deterministic topological order.
+- Every terminal reach exports its accumulated input; the network reports a whole-system input/export balance.
+- Focused tests cover confluences, disconnected components, zero input, overlap/duplicate rejection, invalid references, cycles and invalid values.
+
+This module deliberately does not convert D8 accumulated volumes into catchment inputs. D8 accumulation is a diagnostic at every cell, not a set of independent contributions to sum along the river. Catchment delineation and a defensible mapping from terrain/runoff cells to unique reach-entry volumes remain open engineering work. The new network router is instantaneous and zero-storage; it is not a hydraulic model and is not integrated into the environmental process.
+
+The code/test head is `299f23ce0b7f19c80010c1630381733b2e3651be`. Python CI run `52373928984` and Python Code Quality run `52373929076` were queued for that head; final results remain pending. No PR has been opened and no merge has occurred. The implementation is not scientifically validated.
+
+The detailed implementation record is in [the geography–environment implementation plan](../geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md), Section 20.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.92 | 29 Dec 2026 | Records explicit directed river-network topology, disjoint catchment source-cell attribution, confluence routing and pending CI/quality validation. |
