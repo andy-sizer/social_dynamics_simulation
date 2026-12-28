@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.87 (records completed SW-D15 restricted compatibility assessment and promotion)  
+**Version:** 0.88 (records PR #97 review handoff)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -565,7 +565,7 @@ The validated code/test head is `9a980728bc9dce55dbf714044db33080e1564595`:
 - V3 Fixed-Step ABM Prototype CI `52366849747`: passed.
 - MASON event scheduler prototype CI from PR #77 `52068734028`: 61 contract tests passed; MASON scheduler source was unchanged in this assessment.
 
-The scheduler-pair assessment register, lifecycle conformance document and decision register have been updated on this branch. Final document readback and documentation workflow verification remain part of PR readiness. PR creation follows the project's late-PR workflow; no merge has been performed or authorised. The ChatGPT Project Library remains untouched.
+The scheduler-pair assessment register, lifecycle conformance document and decision register have been updated and read back. Documentation H0 CI run `52367155552` passed. The review-ready implementation is submitted in [PR #97](https://github.com/andy-sizer/social_dynamics_simulation/pull/97), open against `main` from `v3.0.4-swd15-mason-fixed-step-assessment` at head `f9d021d83edd99a1f3fd22116e8a528f3801eb61`. PR #97 is unmerged and awaits owner review; no merge has been performed or authorised. The ChatGPT Project Library remains untouched.
 
 ### Change history
 
@@ -1718,3 +1718,4 @@ Planned scope:
 |---|---|---|
 | 0.86 | 29 Dec 2026 | Clarifies the distinction between the MASON scheduler implementation and SW-D15 directed transfer compatibility; records PR #77 candidate implementation/evidence, explains why production status remained NOT_ASSESSED, and schedules formal promotion assessment as the next PR after PR #96. |
 | 0.87 | 29 Dec 2026 | Records the completed SW-D15 assessment, the fixed-step quiescence parity correction, promotion of both restricted event-only directions to SUPPORTED in the explicit opt-in factory, full verification evidence, and unchanged default matrix. |
+| 0.88 | 29 Dec 2026 | Records PR #97 creation after final documentation readback and H0 verification; confirms the PR is open/unmerged and awaits owner review. |
