@@ -110,7 +110,9 @@ class ObservationHistory:
         except json.JSONDecodeError as exc:
             raise ValueError("history JSON is invalid") from exc
         if not isinstance(payload, dict) or set(payload) != {
-            "schema_version", "run_id", "records"
+            "schema_version",
+            "run_id",
+            "records",
         }:
             raise ValueError("history JSON fields are invalid")
         if payload["schema_version"] != "sds-observation-history-v1":
@@ -121,7 +123,10 @@ class ObservationHistory:
         records = []
         for raw in raw_records:
             if not isinstance(raw, dict) or set(raw) != {
-                "sequence", "record_id", "kind", "observation"
+                "sequence",
+                "record_id",
+                "kind",
+                "observation",
             }:
                 raise ValueError("history record fields are invalid")
             observation_data = raw["observation"]
