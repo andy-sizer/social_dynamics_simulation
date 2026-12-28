@@ -14,7 +14,7 @@ from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import RLock
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from scheduler_runtime import RuntimeLifecycleError
 from terrain_environment_simulation import TerrainEnvironmentSimulation
@@ -40,8 +40,8 @@ class RuntimeControlService:
     def _json(value: object) -> str:
         return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
-    def _view(self, run_id: str) -> dict[str, object]:
-        observation = self._simulation.observe(run_id, history_limit=500)
+    def _view(self, run_id: str, cursor: str | None = None) -> dict[str, object]:
+        observation = self._simulation.observe(run_id, history_limit=500, cursor=cursor)
         return {
             "schema_version": "sds-live-run-view-v1",
             "run": asdict(observation.run),
@@ -242,13 +242,13 @@ class RuntimeControlService:
         with self._lock:
             runs = [
                 asdict(self._simulation.observe(run_id, history_limit=1).run)
-                for run_id in self._run_ids[-50:]
+                for run_id in self._run_ids
             ]
             return {"schema_version": "sds-run-list-v1", "runs": runs}
 
-    def observe(self, run_id: str) -> dict[str, object]:
+    def observe(self, run_id: str, *, cursor: str | None = None) -> dict[str, object]:
         with self._lock:
-            return self._view(run_id)
+            return self._view(run_id, cursor=cursor)
 
 
 def create_local_server(
@@ -327,16 +327,30 @@ def create_local_server(
         def do_GET(self) -> None:
             if not self._check_local_request():
                 return
-            if self.path == "/":
+            parsed = urlsplit(self.path)
+            if parsed.path == "/" and not parsed.query:
                 self._send(200, render_live_scenario_app(), "text/html")
                 return
-            if self.path == "/api/runs":
+            if parsed.path == "/api/runs" and not parsed.query:
                 self._send(200, control.list_runs())
                 return
-            match = _RUN_PATH.fullmatch(self.path)
+            match = _RUN_PATH.fullmatch(parsed.path)
             if match:
                 try:
-                    self._send(200, control.observe(match.group(1)))
+                    params = parse_qs(
+                        parsed.query, keep_blank_values=True, strict_parsing=True
+                    )
+                    if set(params) - {"cursor"} or len(params.get("cursor", [])) > 1:
+                        raise ValueError("only one cursor query parameter is supported")
+                    cursor_values = params.get("cursor", [])
+                    cursor = cursor_values[0] if cursor_values else None
+                    if cursor is not None and (not cursor or len(cursor) > 128):
+                        raise ValueError(
+                            "cursor must be non-empty and at most 128 characters"
+                        )
+                    self._send(200, control.observe(match.group(1), cursor=cursor))
+                except ValueError as exc:
+                    self._send(400, {"error": str(exc)})
                 except KeyError:
                     self._send(404, {"error": "run not found"})
                 return
