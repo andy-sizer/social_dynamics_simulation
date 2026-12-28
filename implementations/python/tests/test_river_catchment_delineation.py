@@ -20,9 +20,7 @@ def test_two_tributaries_are_partitioned_to_distinct_reach_catchments():
     downstream = (((1, 1), (0, 0), (1, 1)), ((0, 0), None, (0, 2)))
     reaches = (("west", ((0, 0),)), ("east", ((0, 2),)), ("main", ((1, 1),)))
 
-    result = delineate_river_catchments(
-        runoff, downstream, reaches, cell_size_m=10.0
-    )
+    result = delineate_river_catchments(runoff, downstream, reaches, cell_size_m=10.0)
 
     catchments = {item.outlet_reach_id: item for item in result.catchments}
     assert catchments["west"].source_cells == ((0, 0), (0, 1), (1, 0))
