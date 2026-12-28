@@ -124,9 +124,7 @@ def advance_water_step(
                 continue
             rain_value = _validate_nonnegative(rain, "rainfall")
             available_soil_capacity = max(0.0, soil_limit - soil)
-            infiltration = min(
-                rain_value, infiltration_limit, available_soil_capacity
-            )
+            infiltration = min(rain_value, infiltration_limit, available_soil_capacity)
             water_after_infiltration = surface + rain_value - infiltration
             runoff = max(0.0, water_after_infiltration - surface_limit)
             final_surface = water_after_infiltration - runoff
