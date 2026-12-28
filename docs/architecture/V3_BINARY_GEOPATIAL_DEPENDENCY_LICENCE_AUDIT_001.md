@@ -210,3 +210,85 @@ The audit can be marked COMPLETE only when all of the following are attached or 
 - retained command output and reviewer sign-off.
 
 Until then, do not finalise the production dependency set, publish a binary distribution, or describe the wheel stack as licence-cleared.
+
+
+## 9. First artifact-level inspection — 28 December 2026
+
+### 9.1 Evidence provenance
+
+The first automated binary audit completed successfully in GitHub Actions:
+
+- Workflow run: [52227806869](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52227806869)
+- Triggered from PR #85 head commit: `f8754482e12391db02d51baf466d9fbea652210e`
+- Run conclusion: success; this indicates workflow completion, not licence clearance.
+- Artifact: `geospatial-binary-licence-audit-linux-x86_64-py313` (artifact ID `18023515525`).
+- Artifact size downloaded for inspection: approximately 112.5 MB.
+- The artifact contains 15 wheels, SHA-256 hashes, wheel-content inventory, extracted licence/notice files, ELF dependency output, auditwheel output, a Python dependency tree, runtime versions and a CycloneDX SBOM.
+
+The artifact is retained by GitHub Actions according to the workflow's 90-day retention setting. It is evidence for the exact run and must not be treated as a permanent repository record until a durable evidence-retention method is selected.
+
+### 9.2 Resolved environment observed
+
+The inspected wheel set contains these versions:
+
+| Distribution | Version | Wheel/platform observation |
+|---|---:|---|
+| NumPy | 2.5.5 | CPython 3.13; manylinux x86_64 |
+| Rasterio | 1.5.2 | CPython 3.13; manylinux 2.28 x86_64 |
+| Shapely | 2.2.0 | CPython 3.13; manylinux x86_64 |
+| pyproj | 3.8.0 | CPython 3.13; manylinux 2.28 x86_64 |
+| Pyogrio | 0.13.0 | CPython abi3; manylinux 2.28 x86_64 |
+| GeoPandas | 1.2.1 | Pure Python wheel; installed in the same environment |
+
+The resolved environment also includes affine 3.0.1, attrs 26.1.0, certifi 2026.11.20, click 8.5.1, packaging 26.4, pandas 3.1.2, pyparsing 3.3.4, python-dateutil 4.0.0 and tzdata 2026.6. The audit-runner tool environment is separate and must not be confused with the installed application environment.
+
+Runtime versions reported by the artifact:
+
+- Rasterio loads GDAL 3.12.2.
+- Pyogrio loads GDAL 3.12.4 and reports GEOS 3.14.1.
+- Shapely loads GEOS 3.14.1.
+- pyproj loads PROJ 9.8.1.
+
+### 9.3 Direct observations and audit defects
+
+1. **Versioned ELF shared-library names were omitted from the wheel-content inventory.** The inventory recognises names ending in `.so` or `.so.0`, but misses valid names such as `libgdal-...so.38.3.12.2` and `libproj-...so.25.9.8.1`. The ELF report does contain these objects. The inventory detector must match `.so` followed by either the end of the filename or a version suffix.
+2. **Rasterio bundles a GEOS runtime alongside its own GDAL build.** The artifact identifies `libgeos` 3.14.1 and `libgeos_c` 1.20.5 in Rasterio's wheel. The existing owner exception is worded specifically for Shapely/GEOS. This report does not assume that the exception also authorises the distinct GEOS copy distributed inside Rasterio's GDAL wheel. That scope requires an explicit disposition before clearance.
+3. **The two GDAL builds are distinct.** Rasterio's wheel contains GDAL 3.12.2; Pyogrio's wheel contains GDAL 3.12.4. Their successful co-installation and the earlier compatibility tests do not establish that they share one native runtime or that every driver/build feature is equivalent.
+4. **The Pyogrio GDAL ELF object has a short dynamic dependency list.** This does not prove that the GDAL build has no additional third-party components: components may be statically linked. The build and driver manifest is needed to reconcile this.
+5. **The current workflow does not capture driver lists or build configuration.** Runtime version strings alone do not identify enabled GDAL drivers or their build-time dependencies.
+6. **The current SBOM is a Python-distribution SBOM.** It has no native-library component records and does not attach licence expressions to the distribution components. It must not be described as a complete binary/native SBOM.
+7. **The initial wheel-content inventory finds 20 NumPy native files, 16 Rasterio native files, 5 Pyogrio extension modules, 10 pyproj native files and 3 Shapely native files.** This is not the full count of vendored shared libraries because the current filename detector misses versioned `.so.*` files.
+8. **GeoPandas was installed in the same audit environment as the core packages.** This conflicts with the policy requirement to keep it optional unless the audit clearly separates the optional resolution. The next workflow revision must produce distinct core and optional environment records.
+9. **The wheel archive hashes are recorded, but the workflow does not yet retain the matching PyPI file URLs, upload timestamps or provenance/attestation evidence.** Add release metadata and make any unavailable provenance evidence explicit rather than implying it was verified.
+
+### 9.4 Provisional component dispositions from artifact inspection
+
+| Component / evidence | Observation | Disposition |
+|---|---|---|
+| NumPy 2.5.5 | OpenBLAS shared object present; no separate `libquadmath` shared object appears in the wheel inventory. | The approved `libgfortran` exception still requires exact notice/runtime reconciliation. Absence of a separate shared object is not proof that no related code is statically incorporated. |
+| Shapely 2.2.0 / GEOS 3.14.1 | Wheel contains `LICENSE_GEOS`; GEOS 3.14.1 runtime reported. | Within the specifically approved Shapely/GEOS exception, subject to final notice and distribution-model check. |
+| Rasterio 1.5.2 / GDAL 3.12.2 | Separate bundled GEOS 3.14.1 and GEOS C library observed alongside GDAL. | NOT CLEARED; owner exception scope must be resolved. |
+| Pyogrio 0.13.0 / GDAL 3.12.4 | GDAL shared object observed; runtime reports GEOS 3.14.1; wheel includes GDAL and PROJ data copyright/notice files. | NOT CLEARED; full build/driver and statically incorporated component inventory outstanding. |
+| pyproj 3.8.0 / PROJ 9.8.1 | Bundled PROJ, SQLite, TIFF, curl and nghttp2 libraries observed. | NOT CLEARED until each bundled component and notice is reconciled. |
+| pandas 3.1.2 | Native extensions and bundled fast_float licence notices observed. | Package and included subproject notices require explicit reconciliation. |
+| Remaining transitive distributions | Some metadata has no `License-Expression` field; notices exist for several packages. | Resolve from exact wheel metadata and notices; do not infer a licence from missing metadata. |
+| Ubuntu system libraries | ELF output resolves a number of dependencies to the runner's system paths. | Record the exact Ubuntu image/system package versions and their licences separately. |
+
+No new licence exception is requested or granted by this artifact review.
+
+### 9.5 Workflow completion work
+
+The audit workflow is to be amended to:
+
+- identify every ELF shared object whose basename contains `.so` followed by an optional version suffix;
+- record PyPI release file URLs, upload timestamps and available provenance metadata alongside each wheel hash;
+- separate the core geospatial environment from the optional GeoPandas environment and generate independent dependency records;
+- capture Rasterio and Pyogrio GDAL runtime versions and driver lists independently;
+- label the CycloneDX output accurately as a Python distribution SBOM, not a complete native SBOM;
+- preserve the complete ELF and wheel-content outputs, while flagging statically incorporated components as requiring upstream build-manifest reconciliation.
+
+A driver list is not itself a complete GDAL build configuration. If the selected Python bindings do not expose all build options, the workflow must say so and identify the missing upstream build-manifest evidence rather than fabricate it.
+
+### 9.6 Updated overall disposition
+
+**OVERALL: NOT CLEARED.** The first artifact materially improves the evidence base and identifies a previously unrecorded GEOS runtime inside Rasterio's bundled GDAL stack. It also exposes audit-workflow gaps. The core dependency set, native components, optional dependency set and distribution obligations remain subject to reconciliation. Do not finalise production pins, authorise Stage A, or describe the stack as licence-cleared on the strength of this run.
