@@ -64,3 +64,7 @@ The compatibility spike is the next technical action. This review does not autho
 ---
 
 **Change boundary:** Read-only repository inspection only. No source, branch, workflow, dependency file, release or tag was changed.
+
+## 7. Subsequent status qualification — 28 December 2026
+
+This document records the repository state before the compatibility spike was run. Its statement that the spike was the next technical action is a historical status, not a current instruction. The spike and its final CI results are recorded in `V3_GEOGRAPHY_COMPATIBILITY_SPIKE_REPORT_001.md` and `V3_GEOGRAPHY_COMPATIBILITY_SPIKE_RESULTS_ADDENDUM_001.md`. Subsequent PR integration status and the remaining approval boundaries are recorded in the results addendum. This repository review does not authorise dependency pins or Stage A implementation.
