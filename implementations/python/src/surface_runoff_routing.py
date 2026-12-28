@@ -54,11 +54,14 @@ class SurfaceRunoffRoutingResult:
                 or not math.isfinite(value)
             ):
                 raise ValueError(f"{label} must be finite")
-        if min(
-            self.input_volume_m3,
-            self.retained_volume_m3,
-            self.outlet_volume_m3,
-        ) < 0:
+        if (
+            min(
+                self.input_volume_m3,
+                self.retained_volume_m3,
+                self.outlet_volume_m3,
+            )
+            < 0
+        ):
             raise ValueError("routing volumes must be non-negative")
         tolerance = max(1e-12, self.input_volume_m3 * 1e-12)
         if abs(self.balance_error_m3) > tolerance:
@@ -124,9 +127,7 @@ def route_surface_runoff(
         best_gradient = 0.0
         best_cell: Cell | None = None
         for neighbour_row in range(max(0, row - 1), min(rows, row + 2)):
-            for neighbour_column in range(
-                max(0, column - 1), min(columns, column + 2)
-            ):
+            for neighbour_column in range(max(0, column - 1), min(columns, column + 2)):
                 if (neighbour_row, neighbour_column) == (row, column):
                     continue
                 neighbour_height = elevation.values[neighbour_row][neighbour_column]
@@ -147,8 +148,10 @@ def route_surface_runoff(
         [None for _ in range(columns)] for _ in range(rows)
     ]
     retained_grid: list[list[float | None]] = [
-        [None if runoff.values[row][column] is None else 0.0
-         for column in range(columns)]
+        [
+            None if runoff.values[row][column] is None else 0.0
+            for column in range(columns)
+        ]
         for row in range(rows)
     ]
     sinks: list[Cell] = []
