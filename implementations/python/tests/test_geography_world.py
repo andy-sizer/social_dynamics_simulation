@@ -1,4 +1,4 @@
-"""Contract tests for the first V3 canonical in-memory geography."""
+""""Contract tests for the first V3 canonical in-memory geography."""
 
 import pytest
 
@@ -54,7 +54,9 @@ def test_raster_preserves_no_data_instead_of_treating_it_as_zero() -> None:
         ((True,),),
     ],
 )
-def test_raster_rejects_invalid_shapes_and_values(values: tuple[tuple[object, ...], ...]) -> None:
+def test_raster_rejects_invalid_shapes_and_values(
+    values: tuple[tuple[object, ...], ...],
+) -> None:
     with pytest.raises(ValueError):
         RasterLayer("bad", "elevation", "m", values)  # type: ignore[arg-type]
 
