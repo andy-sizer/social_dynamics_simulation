@@ -385,3 +385,17 @@ Validation on code head `e481fe57751d2df449b60432e7b35a21e9e57ecd`:
 
 The integrated route is still an experimental single-flow approximation. It does not yet feed a river-stage model, flood-extent model or a distinct UI routing layer. The next hydrology increment is a separately tested river response, preceded by review of the route's accumulation and sink behaviour on multiple terrain fixtures.
 
+
+
+### Increment 3 — UI-1 browser demonstration entry point
+
+Implemented on the active scenario branch:
+
+- Added `examples/render_terrain_explorer.py`, a standard-library command-line entry point that constructs the deterministic valley/environment snapshot and writes the self-contained explorer HTML to a user-selected path (default: `terrain-explorer.html`).
+- Added a smoke test for the example snapshot and its four initial raster layers.
+- Documented exact run commands and the read-only/tick-zero limitations in `implementations/python/examples/README.md`.
+- Added the example and its test to the explicit Ruff allow-list.
+
+This makes the first UI prototype directly runnable by a project user without a web framework, GIS installation or live simulation controls. It remains a static snapshot; live run creation, playback, pause/step/reset, dynamic refresh, event timeline and runtime-owned command handling are subsequent increments.
+
+Validation is pending for the latest branch head. The previously validated PR head `d4ab86b1ad6824b2a534d24fede2c9851d69ae2a` passed Python CI, Python Code Quality and V3 Collective Action H0 CI; the new example increment must be validated independently before it is considered complete.
