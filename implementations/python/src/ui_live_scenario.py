@@ -48,6 +48,11 @@ li { margin: .3rem 0; }
 <p id="run-id" class="muted"></p>
 <p id="message" role="status" aria-live="polite">Create a demo run to begin.</p>
 </header>
+<div class="toolbar" aria-label="Retained simulation runs">
+<label for="run-select">Select retained run</label>
+<select id="run-select" disabled><option value="">No runs available</option></select>
+<button id="refresh-runs" type="button">Refresh run list</button>
+</div>
 <section class="panel controls" aria-label="Runtime controls">
 <button id="create" type="button">Create demo run</button>
 <button id="start" type="button" disabled>Start</button>
@@ -83,6 +88,8 @@ li { margin: .3rem 0; }
 <ol id="events"></ol>
 <h3>Process activity</h3>
 <ul id="processes"></ul>
+<p id="history-status" class="muted" aria-live="polite"></p>
+<button id="load-older" type="button" hidden disabled>Load older history</button>
 </section>
 <script>
 "use strict";
@@ -90,6 +97,9 @@ const byId = id => document.getElementById(id);
 let currentView = null;
 let selectedCell = [0, 0];
 let selectedLayer = null;
+let historyRecords = [];
+let historyCursor = null;
+let loadingHistory = false;
 function requestId() {
   if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
   return "req-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
@@ -187,7 +197,7 @@ function renderHistory() {
   const processes = byId("processes");
   events.replaceChildren();
   processes.replaceChildren();
-  for (const record of currentView.history.records) {
+  for (const record of historyRecords) {
     const item = record.observation;
     const label = "Tick " + item.tick + " · " + item.label;
     if (record.kind === "event") addText(events, "li", label);
@@ -195,9 +205,18 @@ function renderHistory() {
   }
   if (!events.childElementCount) addText(events, "li", "No events recorded yet.");
   if (!processes.childElementCount) addText(processes, "li", "No process observations recorded yet.");
+  const loadOlder = byId("load-older");
+  loadOlder.hidden = !historyCursor;
+  loadOlder.disabled = !historyCursor || loadingHistory;
+  byId("history-status").textContent = historyRecords.length +
+    " records shown from a stable history snapshot" +
+    (historyCursor ? " · older records available" : " · beginning reached");
 }
 function render(view) {
   currentView = view;
+  historyRecords = view.history.records.slice();
+  historyCursor = view.history.next_cursor;
+  loadingHistory = false;
   const run = view.run;
   byId("status").textContent = "Run status: " + run.state;
   byId("tick").textContent = "Authoritative exclusive tick boundary: " + run.tick;
@@ -231,7 +250,9 @@ function render(view) {
   }
   renderGrid();
   renderHistory();
-  if (view.history.has_more) setMessage("Showing the first history page; older records are not silently inferred.");
+  if (view.history.has_more) setMessage("Older history is available; load it explicitly.");
+  byId("run-select").value = run.run_id;
+  renderHistory();
   void terminal;
 }
 async function createRun() {
@@ -239,6 +260,7 @@ async function createRun() {
     byId("create").disabled = true;
     const result = await api("/api/runs", "POST", { request_id: requestId(), rng_seed: 42 });
     render(result.view);
+    await refreshRunList(result.run_id);
     setMessage(result.message);
   } catch (error) { setMessage(error.message); }
   finally { byId("create").disabled = false; }
@@ -250,6 +272,7 @@ async function sendCommand(command, extra = {}) {
     const result = await api("/api/runs/" + encodeURIComponent(runId) + "/commands",
       "POST", commandPayload(command, extra));
     render(result.view);
+    await refreshRunList(runId);
     setMessage(result.message);
   } catch (error) { setMessage(error.message); }
 }
@@ -279,18 +302,73 @@ byId("layer").addEventListener("change", event => {
   selectedLayer = event.target.value;
   renderGrid();
 });
+async function refreshRunList(selectedRunId = null) {
+  const result = await api("/api/runs");
+  const select = byId("run-select");
+  select.replaceChildren();
+  for (const run of result.runs) {
+    const option = document.createElement("option");
+    option.value = run.run_id;
+    option.textContent = "Tick " + run.tick + " · " + run.state + " · " + run.run_id;
+    select.append(option);
+  }
+  select.disabled = result.runs.length === 0;
+  if (selectedRunId && result.runs.some(run => run.run_id === selectedRunId)) {
+    select.value = selectedRunId;
+  } else if (currentView && result.runs.some(run => run.run_id === currentView.run.run_id)) {
+    select.value = currentView.run.run_id;
+  } else if (result.runs.length) {
+    select.value = result.runs[result.runs.length - 1].run_id;
+  }
+  return result.runs;
+}
+async function selectRun(runId) {
+  if (!runId) return;
+  try {
+    render(await api("/api/runs/" + encodeURIComponent(runId)));
+    setMessage("Selected retained run " + runId + ".");
+  } catch (error) { setMessage(error.message); }
+}
+async function loadOlderHistory() {
+  if (!currentView || !historyCursor || loadingHistory) return;
+  loadingHistory = true;
+  renderHistory();
+  try {
+    const path = "/api/runs/" + encodeURIComponent(currentView.run.run_id) +
+      "?cursor=" + encodeURIComponent(historyCursor);
+    const page = await api(path);
+    const known = new Set(historyRecords.map(record => record.sequence));
+    for (const record of page.history.records) {
+      if (!known.has(record.sequence)) historyRecords.push(record);
+    }
+    historyCursor = page.history.next_cursor;
+    loadingHistory = false;
+    renderHistory();
+  } catch (error) {
+    loadingHistory = false;
+    renderHistory();
+    setMessage(error.message);
+  }
+}
 async function restoreLatestRun() {
   try {
-    const result = await api("/api/runs");
-    if (result.runs.length) {
-      const latest = result.runs[result.runs.length - 1];
+    const runs = await refreshRunList();
+    if (runs.length) {
+      const latest = runs[runs.length - 1];
       render(await api("/api/runs/" + encodeURIComponent(latest.run_id)));
+      await refreshRunList(latest.run_id);
       setMessage("Restored the latest in-memory run from the runtime.");
     }
   } catch (error) {
     setMessage(error.message);
   }
 }
+byId("run-select").addEventListener("change", event => selectRun(event.target.value));
+byId("refresh-runs").addEventListener("click", async () => {
+  try { await refreshRunList(); setMessage("Run list refreshed."); }
+  catch (error) { setMessage(error.message); }
+});
+byId("load-older").addEventListener("click", loadOlderHistory);
 restoreLatestRun();
 </script>
 </body>

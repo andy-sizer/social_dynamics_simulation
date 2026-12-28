@@ -9,6 +9,7 @@ from urllib.request import Request, urlopen
 
 import pytest
 
+from ui_observation_contracts import EventObservation
 from ui_runtime_control import RuntimeControlService, create_local_server
 
 
@@ -249,6 +250,80 @@ def test_http_server_rejects_cross_origin_and_wrong_host_headers():
         with pytest.raises(HTTPError) as error:
             urlopen(request, timeout=3)
         assert error.value.code == 403
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
+
+
+
+def test_history_pages_are_available_through_service_cursor():
+    service = RuntimeControlService()
+    _, created = service.create_run(create_payload())
+    run_id = created["run_id"]
+    for index in range(501):
+        service._simulation.record_event(
+            run_id,
+            EventObservation(
+                schema_version="sds-event-observation-v1",
+                event_id=f"event-{index}",
+                run_id=run_id,
+                tick=0,
+                event_type="test",
+                label=f"Event {index}",
+                source_subsystem="test",
+                data_schema_version="test-v1",
+                data_json="{}",
+            ),
+        )
+    first = service.observe(run_id)
+    assert len(first["history"]["records"]) == 500
+    assert first["history"]["has_more"] is True
+    second = service.observe(run_id, cursor=first["history"]["next_cursor"])
+    assert len(second["history"]["records"]) == 1
+    assert second["history"]["records"][0]["sequence"] == 500
+    assert second["history"]["has_more"] is False
+    assert second["history"]["next_cursor"] is None
+
+
+def test_run_list_includes_all_runs_retained_by_the_service():
+    service = RuntimeControlService()
+    run_ids = []
+    for index in range(55):
+        _, created = service.create_run(
+            {"request_id": f"create-{index}", "rng_seed": index}
+        )
+        run_ids.append(created["run_id"])
+    listed = service.list_runs()["runs"]
+    assert len(listed) == 55
+    assert [run["run_id"] for run in listed] == run_ids
+
+
+def test_http_history_cursor_and_run_selection_endpoints():
+    service = RuntimeControlService()
+    server = create_local_server(service, port=0)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    root = f"http://127.0.0.1:{server.server_port}"
+    try:
+        created_ids = []
+        for index in range(2):
+            request = Request(
+                root + "/api/runs",
+                data=json.dumps(
+                    {"request_id": f"http-create-{index}", "rng_seed": index}
+                ).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urlopen(request, timeout=3) as response:
+                created_ids.append(json.loads(response.read())["run_id"])
+        with urlopen(root + "/api/runs", timeout=3) as response:
+            listed = json.loads(response.read())
+        assert [run["run_id"] for run in listed["runs"]] == created_ids
+        with pytest.raises(HTTPError) as error:
+            urlopen(root + f"/api/runs/{created_ids[0]}?cursor=invalid", timeout=3)
+        assert error.value.code == 400
     finally:
         server.shutdown()
         server.server_close()
