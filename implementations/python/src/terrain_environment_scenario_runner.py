@@ -22,7 +22,7 @@ class DeterministicScenarioPlan:
     rng_seed: int = 42
     route_runoff: bool = False
     boundary_cells_are_outlets: bool = False
-    history_limit: int = 10_000
+    history_limit: int = 500
 
     def __post_init__(self) -> None:
         if not isinstance(self.target_ticks, tuple) or not self.target_ticks:
