@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.75 (records opt-in environmental runoff-routing integration and CI evidence)  
+**Version:** 0.77 (records runtime observation history and terrain checkpoint/recovery equivalence work)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1431,3 +1431,27 @@ Known limits retained:
 | Version | Date | Change |
 |---|---|---|
 | 0.76 | 28 Dec 2026 | Records owner merge of PR #94, four successful merge-commit workflows, and PR #95 runtime observation-history integration with exact branch/head/CI qualifications. |
+
+
+## 16.23 Terrain/environment checkpoint and recovery integration — 28 December 2026
+
+PR #95 adds scenario-specific checkpoint capture and restore using the existing runtime-owned checkpoint foundation. This extends runtime observation-history integration; it does not introduce a second checkpoint mechanism.
+
+- The facade exposes `checkpoint_run(run_id)` and `restore_checkpoint(checkpoint)`.
+- A versioned model-state codec records the deterministic demo scenario identity and its explicit runoff-routing/boundary-outlet options.
+- The fixed-step scheduler export/import carries recurring-process continuation state, including storm state, soil/surface-water rasters, cumulative diagnostics and typed observation history.
+- The runtime envelope carries scheduler state, RNG snapshot, run manifest/config fingerprint and run-level history.
+- Restore rebuilds a fresh deterministic demo world, imports scheduler/process state, preserves the logical run ID, and returns the run paused. Explicit resume is required.
+- Tests compare uninterrupted and split-run outcomes with runoff routing enabled, exercise portable checkpoint JSON round-trip, preserve routing options, and reject unsupported scenario identifiers.
+
+The codec is specific to the versioned deterministic demo scenario; it is not a general arbitrary-world serialization format. Automatic storm lifecycle event production, UI checkpoint controls and scheduler-transfer compatibility are not included.
+
+Implementation note: [V3 Terrain/Environment Checkpoint and Recovery Equivalence](../ui/V3_TERRAIN_ENVIRONMENT_CHECKPOINT_RECOVERY_EQUIVALENCE_001.md).
+
+Verification for the latest PR #95 head is pending. No merge is authorised. The production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`; no compatibility matrix entry/default has changed. Settlements/social exposure remain deferred. The GIS binary/licensing audit remains deferred until the end of V3.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.77 | 28 Dec 2026 | Records runtime observation-history integration and scenario-specific checkpoint/recovery implementation submitted in PR #95; verification pending. |
