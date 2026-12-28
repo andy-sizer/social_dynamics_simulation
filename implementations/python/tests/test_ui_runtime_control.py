@@ -8,7 +8,6 @@ from urllib.request import Request, urlopen
 
 import pytest
 
-from scheduler_runtime import RuntimeLifecycleError
 from ui_runtime_control import RuntimeControlService, create_local_server
 
 
@@ -132,11 +131,14 @@ def test_invalid_runtime_transition_is_not_reported_as_accepted():
     service = RuntimeControlService()
     _, created = service.create_run(create_payload())
 
-    with pytest.raises(RuntimeLifecycleError):
-        service.command(
-            created["run_id"],
-            {"request_id": "pause-created", "command": "pause", "expected_tick": 0},
-        )
+    status, result = service.command(
+        created["run_id"],
+        {"request_id": "pause-created", "command": "pause", "expected_tick": 0},
+    )
+    assert status == 409
+    assert result["accepted"] is False
+    assert result["result_code"] == "INVALID_TRANSITION"
+    assert result["view"]["run"]["state"] == "created"
 
 
 def test_local_http_server_serves_ui_and_accepts_runtime_commands():

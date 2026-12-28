@@ -145,27 +145,47 @@ class RuntimeControlService:
                 return 409, body
 
             advance_payload: dict[str, object] | None = None
-            if command == "start":
-                snapshot = self._simulation.start_run(run_id)
-                code, message = "RUN_STARTED", "The runtime started the run."
-            elif command == "pause":
-                snapshot = self._simulation.pause_run(run_id)
-                code, message = "RUN_PAUSED", "The runtime paused the run."
-            elif command == "resume":
-                snapshot = self._simulation.resume_run(run_id)
-                code, message = "RUN_RESUMED", "The runtime resumed the run."
-            elif command == "stop":
-                snapshot = self._simulation.stop_run(run_id)
-                code, message = "RUN_STOPPED", "The runtime stopped the run."
-            else:
-                target_tick = payload.get("target_tick")
-                if type(target_tick) is not int or target_tick < expected_tick:
-                    raise ValueError("target_tick must be an integer at or after the current tick")
-                result, observation = self._simulation.advance_run(run_id, target_tick)
-                snapshot = observation.run
-                advance_payload = asdict(result)
-                code = "RUN_ADVANCED"
-                message = f"The runtime advanced to exclusive tick boundary {snapshot.tick}."
+            try:
+                if command == "start":
+                    snapshot = self._simulation.start_run(run_id)
+                    code, message = "RUN_STARTED", "The runtime started the run."
+                elif command == "pause":
+                    snapshot = self._simulation.pause_run(run_id)
+                    code, message = "RUN_PAUSED", "The runtime paused the run."
+                elif command == "resume":
+                    snapshot = self._simulation.resume_run(run_id)
+                    code, message = "RUN_RESUMED", "The runtime resumed the run."
+                elif command == "stop":
+                    snapshot = self._simulation.stop_run(run_id)
+                    code, message = "RUN_STOPPED", "The runtime stopped the run."
+                else:
+                    target_tick = payload.get("target_tick")
+                    if type(target_tick) is not int or target_tick < expected_tick:
+                        raise ValueError(
+                            "target_tick must be an integer at or after the current tick"
+                        )
+                    result, observation = self._simulation.advance_run(run_id, target_tick)
+                    snapshot = observation.run
+                    advance_payload = asdict(result)
+                    code = "RUN_ADVANCED"
+                    message = (
+                        "The runtime advanced to exclusive tick boundary "
+                        f"{snapshot.tick}."
+                    )
+            except RuntimeLifecycleError as exc:
+                body = {
+                    "schema_version": self.SCHEMA_VERSION,
+                    "request_id": request_id,
+                    "run_id": run_id,
+                    "accepted": False,
+                    "state": current.state,
+                    "tick": current.tick,
+                    "result_code": exc.code,
+                    "message": str(exc),
+                    "view": self._view(run_id),
+                }
+                self._remember(request_id, fingerprint, 409, body)
+                return 409, body
             view = self._view(run_id)
             body = {
                 "schema_version": self.SCHEMA_VERSION,
