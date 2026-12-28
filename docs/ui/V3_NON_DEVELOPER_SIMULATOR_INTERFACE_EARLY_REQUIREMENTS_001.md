@@ -5,7 +5,7 @@
 **Date:** 28 December 2026  
 **Status:** Initial requirements; implementation-neutral  
 **Project:** Social Dynamics Simulation  
-**Related work:** V3 first integrated geography-environment scenario
+**Related work:** V3 first integrated geography-environment scenario; `V3_SIMULATOR_OBSERVATION_AND_CONTROL_CONTRACT_001.md`
 
 ## 1. Purpose
 
@@ -115,3 +115,9 @@ Resolve these through a working prototype rather than premature architecture deb
 - the minimum export format for reproducible runs.
 
 The first prototype should favour low setup burden, portability and accessibility for non-developers.
+
+## 10. Observation/control contract
+
+The initial UI boundary is specified in `V3_SIMULATOR_OBSERVATION_AND_CONTROL_CONTRACT_001.md`. Treat that document as the implementation reference for versioned run summaries, world/layer descriptors, raster observations, event/process records, selected-cell inspection and explicit runtime commands.
+
+The first implementation should begin with UI-0/UI-1: immutable snapshot DTOs, contract tests, a consistent snapshot builder and a static terrain/layer explorer. Do not wait for the full environmental model before testing the interaction design. Dynamic water/storm observations and runtime controls can then be added incrementally as the corresponding model interfaces stabilise.
