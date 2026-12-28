@@ -143,6 +143,8 @@ jobs:
             "implementations/python/tests/test_observation_history.py"
             "implementations/python/src/terrain_environment_simulation.py"
             "implementations/python/tests/test_terrain_environment_simulation.py"
+            "implementations/python/src/terrain_environment_scenario_runner.py"
+            "implementations/python/tests/test_terrain_environment_scenario_runner.py"
           )
           ruff check "${python_files[@]}"
       - name: Check formatting of changed V3 Python files
