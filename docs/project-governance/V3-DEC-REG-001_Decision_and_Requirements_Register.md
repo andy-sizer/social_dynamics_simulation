@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.1  
+**Version:** 6.2  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1378,3 +1378,10 @@ The accounting contract is sequential: a reach receives local catchment runoff p
 **Status: IMPLEMENTED; VALIDATION PENDING.** The integrated river accounting module now provides an immutable continuation record containing a schema version, integer interval index and complete reach-storage state. A single interval advance consumes this state and returns the next state plus the interval accounting result. Repeating the same interval from the same state and inputs is deterministic; the caller controls sequencing and persistence.
 
 This contract does not introduce a new clock or scheduler. It does not prescribe interval duration or infer discharge/outflow. Environmental-process registration remains a later integration gate, after the explicit-input accounting API and its tests are validated. No scheduler defaults, scheduler compatibility assessments or scientific parameters are changed.
+
+
+## 49. Integrated tributary confluence verification — 29 December 2026
+
+**Status: TEST ADDED; FINAL CI PENDING.** A two-tributary integration test verifies that explicit outflows from both upstream reaches enter their shared downstream reach exactly once, together with that reach's local catchment runoff. It checks downstream inflow, final storage, terminal export and whole-network conservation.
+
+This is verification of the implemented accounting contract only. It does not validate a physical discharge law, travel time, hydraulic response or flood extent.
