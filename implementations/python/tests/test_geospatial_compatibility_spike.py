@@ -41,7 +41,7 @@ def test_rasterio_geotiff_memory_round_trip() -> None:
             dataset.write(values, 1)
         with memory_file.open() as dataset:
             np.testing.assert_array_equal(dataset.read(1), values)
-            assert dataset.crs.to_epsg() == 32648
+            assert dataset.crs.to_epsg() == 32649
             assert dataset.transform == transform
 
 
@@ -91,6 +91,6 @@ def test_pyogrio_geopackage_vector_round_trip(tmp_path) -> None:
     restored = pyogrio.read_dataframe(path, layer="features")
 
     assert restored["feature_id"].tolist() == ["river-1", "lake-1", "site-1"]
-    assert restored.crs.to_epsg() == 32648
+    assert restored.crs.to_epsg() == 32649
     assert restored.geometry.geom_type.tolist() == ["LineString", "Polygon", "Point"]
     assert restored.geometry.iloc[0].length > 0
