@@ -129,7 +129,11 @@ class EnvironmentalStepProcess:
             raise ValueError("last_tick must be a non-negative integer or None")
         if type(steps) is not int or steps < 0:
             raise ValueError("steps_completed must be a non-negative integer")
-        if isinstance(runoff, bool) or not isinstance(runoff, (int, float)) or runoff < 0:
+        if (
+            isinstance(runoff, bool)
+            or not isinstance(runoff, (int, float))
+            or runoff < 0
+        ):
             raise ValueError("total_runoff_mm must be non-negative")
         raw_storm = state["storm"]
         if not isinstance(raw_storm, Mapping):
@@ -137,16 +141,22 @@ class EnvironmentalStepProcess:
         self.storm = StormState(**raw_storm)
         soil = state["soil_moisture_mm"]
         surface = state["surface_water_mm"]
-        if not isinstance(soil, (list, tuple)) or not isinstance(surface, (list, tuple)):
+        if not isinstance(soil, (list, tuple)) or not isinstance(
+            surface, (list, tuple)
+        ):
             raise ValueError("environment raster state must be a sequence of rows")
         self.environmental_state = EnvironmentalState(
             temperature_c=self.environmental_state.temperature_c,
             soil_moisture_mm=RasterLayer(
-                "soil_moisture", "soil_moisture", "mm",
+                "soil_moisture",
+                "soil_moisture",
+                "mm",
                 tuple(tuple(row) for row in soil),
             ),
             surface_water_mm=RasterLayer(
-                "surface_water", "surface_water", "mm",
+                "surface_water",
+                "surface_water",
+                "mm",
                 tuple(tuple(row) for row in surface),
             ),
         )
