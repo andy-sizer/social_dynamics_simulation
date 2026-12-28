@@ -1,5 +1,7 @@
 """Contract tests for versioned UI observation DTOs."""
 
+import json
+
 import pytest
 
 from environment_state import EnvironmentalState
@@ -11,6 +13,8 @@ from ui_observation_contracts import (
     WorldDescriptor,
     build_environment_snapshot,
     build_selected_cell_inspection,
+    environment_snapshot_payload,
+    selected_cell_inspection_payload,
 )
 
 
@@ -223,3 +227,49 @@ def test_selected_cell_inspection_rejects_out_of_bounds_and_non_integer_indices(
         build_selected_cell_inspection(snapshot, world.grid.rows, 0)
     with pytest.raises(ValueError, match="integers"):
         build_selected_cell_inspection(snapshot, True, 0)
+
+
+
+def test_environment_snapshot_payload_is_json_compatible_and_preserves_no_data():
+    world, state = make_environment()
+    temperature = state.temperature_c
+    rows = [list(values) for values in temperature.values]
+    rows[0][0] = None
+    state = EnvironmentalState(
+        temperature_c=RasterLayer(
+            temperature.layer_id,
+            temperature.semantic,
+            temperature.unit,
+            tuple(tuple(values) for values in rows),
+        ),
+        soil_moisture_mm=state.soil_moisture_mm,
+        surface_water_mm=state.surface_water_mm,
+    )
+    snapshot = build_environment_snapshot("run-json", 3, world, state)
+
+    encoded = json.dumps(environment_snapshot_payload(snapshot), allow_nan=False)
+    payload = json.loads(encoded)
+
+    assert payload["schema_version"] == "sds-environment-snapshot-v1"
+    assert payload["tick"] == 3
+    temperature_payload = next(
+        layer for layer in payload["rasters"] if layer["layer_id"] == "temperature"
+    )
+    assert temperature_payload["values"][0][0] is None
+    assert temperature_payload["unit"] == "degC"
+
+
+def test_selected_cell_payload_is_json_compatible():
+    world, state = make_environment()
+    snapshot = build_environment_snapshot("run-json", 4, world, state)
+    inspection = build_selected_cell_inspection(snapshot, 1, 3)
+
+    payload = json.loads(
+        json.dumps(selected_cell_inspection_payload(inspection), allow_nan=False)
+    )
+
+    assert payload["schema_version"] == "sds-selected-cell-v1"
+    assert payload["run_id"] == "run-json"
+    assert payload["row"] == 1
+    assert payload["column"] == 3
+    assert payload["readings"][0]["unit"] == "m"
