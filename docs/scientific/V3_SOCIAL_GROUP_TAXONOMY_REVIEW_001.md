@@ -2,7 +2,7 @@
 
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-SCI-GROUP-TAX-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Status:** RESEARCH REVIEW — proposed analytical framework; taxonomy and operational rules not approved  
 **Date:** 27 December 2026  
 **Purpose:** Literature-informed review supporting SCI-05; not an implementation specification.
@@ -240,3 +240,24 @@ Added V3-SCI-GROUP-MATRIX-001, version 0.1. The matrix compares genealogical rel
 The matrix makes an explicit ontological distinction between relations, networks, categories/affiliations, spatial or activity aggregations, and organised/corporate groups. It records candidate membership bases, boundedness, relation to place/activity, and evidence relevant to scenario initialisation and emergence recognition. It highlights that overlapping memberships are broadly required, while particular descent systems may impose type-specific exclusivity; this must not be generalised to all affiliations. It also separates social identity from capacity for collective action.
 
 The matrix is a comparative research aid, not a final taxonomy or implementation contract. The next research stage is to test these distinctions against comparative ethnographic case studies and refine type-specific definitions.
+
+
+## 8. Additional research: tribe, nation, people and confederacy
+
+The first terminology matrix omitted several important collective formations and labels. This review now distinguishes “tribe,” “Tribal Nation,” “nation,” “people,” and “confederacy/alliance” rather than adding them as interchangeable rows in a single hierarchy.
+
+The terms have different histories and institutional meanings. “Tribe” remains in use as a formal legal/administrative term in the United States and is also part of some Indigenous communities' chosen official names. At the same time, it carries colonial and sometimes pejorative associations, and some style guidance recommends “people” or “nation” for general reference. There is no universal taboo or universal preference: the Smithsonian National Museum of the American Indian advises following the terminology used by the particular community. “Nation” can foreground sovereignty and political organisation, but it should not be applied indiscriminately where the relevant community does not use it or where the evidence does not support that political meaning.
+
+The Sioux Nation / Oceti Sakowin example demonstrates the analytical problem. “Sioux” remains embedded in treaty, legal and administrative names, while Oceti Sakowin (“Seven Council Fires”) is preferred by many in contemporary contexts. A U.S. Forest Service assessment describes Oceti Sakowin as an alliance of Lakota and Dakota groups but cautions that the historical evidence does not establish a single higher political organisation in the sense sometimes assumed. Present-day constituent Tribal Nations have distinct governments. Therefore a simulation should distinguish shared peoplehood/identity, constituent communities and governments, alliance/confederacy arrangements, and external historical/legal labels.
+
+**Proposed analytical treatment:** represent the underlying attributes separately—identity and self-designation; political citizenship/membership; governance and decision procedures; territorial authority/rights; constituent units; alliance relationships; and source/provenance of external names. A context-specific formation may require several linked entities, not one universal “tribe” or “nation” class.
+
+This is a terminology and ontology research finding, not an approved first-release type or implementation contract. SCI-05 remains open.
+
+### Additional references
+
+- Smithsonian National Museum of the American Indian, [The Impact of Words and Tips for Using Appropriate Terminology](https://americanindian.si.edu/nk360/informational/impact-words-tips).
+- U.S. Forest Service, [Black Hills National Forest Revised Forest Assessment: Areas of Tribal Importance](https://www.fs.usda.gov/sites/nfs/files/legacy-media/blackhills/2023.10%20BKNF%20AreasTribalImportance%20revised.pdf).
+- Native American Rights Fund, [Frequently Asked Questions about Native American People and Tribal Nations](https://narf.org/frequently-asked-questions/).
+- U.S. Geological Survey, [Tribal-Related Guidance for USGS Authors](https://www.usgs.gov/office-of-science-quality-and-integrity/tribal-related-guidance-usgs-authors).
+- American Psychological Association, [Inclusive Language Guidelines](https://www.apa.org/about/apa/equity-diversity-inclusion/language-guidelines).
