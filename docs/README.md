@@ -43,6 +43,8 @@ Historical migration inventories, asset audits, and archived snapshots are retai
 - [Historical version archives](archive/)
 - [Historical source archives](../historical-source/README.md)
 
+- [Phase 1 synthetic affiliation counterexample verification snapshot](testing/V3_PHASE_1_SYNTHETIC_COUNTEREXAMPLES_FINAL_2026-12-21.md)
+
 ## Scheduler evidence and interpretation
 
 - [Scheduler benchmark results interpretation — 25 December 2026](architecture/SDS_SCHEDULER_RESULTS_INTERPRETATION_2026-12-25.md)
