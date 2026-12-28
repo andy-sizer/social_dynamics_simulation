@@ -284,6 +284,7 @@ def test_storm_lifecycle_events_are_emitted_by_the_fixed_step_run():
     assert diagnostics["storm_intensity_multiplier"] == pytest.approx(1.5)
     assert diagnostics["lifecycle_event_ids"] == ["storm-lifecycle:demo-storm:7:end"]
 
+
 def test_checkpoint_restore_preserves_routed_run_configuration():
     source = TerrainEnvironmentSimulation()
     created = source.create_demo_run(
