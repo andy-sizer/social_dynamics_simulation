@@ -188,3 +188,20 @@ The first UI may be a local browser application or lightweight desktop shell; ch
 ## 10. Acceptance
 
 The contract is ready for a first implementation when a test can construct a consistent run/world snapshot from a deterministic scenario, serialize it without Python-specific object leakage, and verify that every raster observation is tied to the same run/world/tick and preserves no-data and units.
+
+## 11. UI-1 selected-cell inspection and static explorer
+
+The first selected-cell observation is identified by schema `sds-selected-cell-v1` and contains:
+
+- run ID, world ID and authoritative tick copied from one environment snapshot;
+- zero-based row and column indices;
+- cell-centre X/Y coordinates in local model metres;
+- one typed reading per observed raster, including semantic, unit and nullable value;
+- stable IDs for geographic features occupying that cell.
+
+The selected-cell builder accepts only an immutable `EnvironmentSnapshot`, so values cannot be assembled from different ticks by the UI. Out-of-grid indices are rejected; no-data remains null.
+
+A first static explorer is implemented with the Python standard library. It renders a self-contained HTML page from one snapshot, offers layer selection and grid-cell selection, and shows the selected cell's readings and feature membership. It is deliberately read-only and contains no simulation equations, scheduler, external network dependency or model mutation path. It is a prototype for usability learning, not yet a production UI shell.
+
+The remaining UI-1 validation is the latest full Python CI and Ruff run. Run controls, dynamic refresh and editable scenario configuration remain later increments and must be connected through runtime-owned command/snapshot APIs.
+
