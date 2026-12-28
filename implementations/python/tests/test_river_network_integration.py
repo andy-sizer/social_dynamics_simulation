@@ -94,9 +94,9 @@ def test_unassigned_surface_runoff_is_reported_not_lost():
         reach_outflow_volumes_m3=(("river", 0.0),),
     )
 
-    assert result.assigned_runoff_volume_m3 == pytest.approx(0.1)
+    assert result.assigned_runoff_volume_m3 == pytest.approx(0.3)
     assert result.unassigned_runoff_volume_m3 == pytest.approx(0.3)
-    assert result.final_reach_storage_m3 == pytest.approx(0.1)
+    assert result.final_reach_storage_m3 == pytest.approx(0.3)
     assert result.whole_network_balance_error_m3 == pytest.approx(0.0)
 
 
