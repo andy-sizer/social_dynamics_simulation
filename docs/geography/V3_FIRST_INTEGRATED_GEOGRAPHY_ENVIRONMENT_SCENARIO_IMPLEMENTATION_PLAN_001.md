@@ -323,3 +323,17 @@ Added a scheduler-neutral recurring process and registered it through the existi
 - tests cover one-step water balance, consecutive-tick enforcement, process-state round-trip and dispatch through `SchedulerRuntime` and the fixed-step adapter.
 
 This is a separate fixed-step runtime exercise from the MASON storm lifecycle event test. The two increments have not yet been joined into one scenario, and this does not establish scheduler-pair transfer compatibility or production support. The current water mechanism remains cell-local: no downslope routing, river stage or flood extent is claimed.
+
+
+## 15. UI-0 implementation progress — immutable environment snapshots
+
+Started the non-developer interface work before the environmental model is complete:
+
+- added versioned immutable DTOs for world descriptors, layer descriptors, raster observations and consistent environment snapshots;
+- snapshots carry run ID, world ID and one authoritative tick across all included layers;
+- units and dimensions are explicit; no-data is preserved as null and invalid/non-finite raster values are rejected;
+- the first snapshot builder exposes elevation, temperature, soil moisture and surface water, plus stable river/lake feature descriptors;
+- contract tests cover schema identity, layer identity, dimensions, tick consistency, no-data preservation and invalid values;
+- the new module and tests are included in the explicit Ruff allow-list.
+
+This is the UI observation boundary, not a UI renderer or a second simulation runtime. The next UI increment is selected-cell inspection and a static terrain/layer explorer using these DTOs. Dynamic updates and run controls will be connected only through authoritative runtime snapshots/commands.
