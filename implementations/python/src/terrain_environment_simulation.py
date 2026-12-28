@@ -12,7 +12,10 @@ from dataclasses import dataclass
 from threading import RLock
 
 from environment_state import EnvironmentalState
-from environment_step_process import EnvironmentalProcessConfig, EnvironmentalStepProcess
+from environment_step_process import (
+    EnvironmentalProcessConfig,
+    EnvironmentalStepProcess,
+)
 from fixed_step_abm import StepContext
 from fixed_step_scheduler_adapter import build_fixed_step_registration
 from geography_world import RasterLayer, World, build_demo_world
@@ -20,8 +23,8 @@ from observation_history import HistoryPage, ObservationHistory
 from scheduler_runtime import (
     AdvanceResult,
     RunConfig,
-    RunSnapshot,
     RunContext,
+    RunSnapshot,
     SchedulerRegistry,
     SchedulerRuntime,
 )
@@ -55,7 +58,9 @@ class ObservationHistoryRecorder:
         with self._lock:
             return self._history
 
-    def append(self, record_id: str, observation: EventObservation | ProcessObservation) -> None:
+    def append(
+        self, record_id: str, observation: EventObservation | ProcessObservation
+    ) -> None:
         with self._lock:
             self._history = self._history.append(record_id, observation)
 
@@ -91,7 +96,9 @@ class _ObservationRecordingProcess:
         self._delegate.step(context)
         result = self._delegate.last_result
         if result is None:
-            raise RuntimeError("environment process did not publish its completed result")
+            raise RuntimeError(
+                "environment process did not publish its completed result"
+            )
         diagnostics = {
             "water_balance_error_mm": result.water_balance_error_mm,
             "steps_completed": self._delegate.steps_completed,
@@ -118,7 +125,9 @@ class _ObservationRecordingProcess:
                 diagnostics, sort_keys=True, separators=(",", ":"), allow_nan=False
             ),
         )
-        self._recorder.append(f"process:environmental-water-step:{context.tick}", observation)
+        self._recorder.append(
+            f"process:environmental-water-step:{context.tick}", observation
+        )
 
     def export_state(self) -> dict[str, object]:
         """Checkpoint delegate continuation and the UI history together."""
@@ -159,7 +168,9 @@ class TerrainEnvironmentObservation:
             self.run.run_id != self.environment.run_id
             or self.run.tick != self.environment.tick
         ):
-            raise ValueError("run and environment observations must share run/tick identity")
+            raise ValueError(
+                "run and environment observations must share run/tick identity"
+            )
 
 
 class TerrainEnvironmentSimulation:
@@ -172,7 +183,9 @@ class TerrainEnvironmentSimulation:
         registry.register(build_fixed_step_registration(self._provide_processes))
         self._runtime = SchedulerRuntime(registry)
 
-    def _provide_processes(self, context: RunContext) -> tuple[_ObservationRecordingProcess, ...]:
+    def _provide_processes(
+        self, context: RunContext
+    ) -> tuple[_ObservationRecordingProcess, ...]:
         state = context.simulation_state
         if not isinstance(state, TerrainEnvironmentRunState):
             raise TypeError("run initial_state must be a TerrainEnvironmentRunState")
@@ -263,15 +276,21 @@ class TerrainEnvironmentSimulation:
         with self._lock:
             return self._runtime.resume_run(run_id)
 
-    def advance_run(self, run_id: str, target_tick: int) -> tuple[AdvanceResult, TerrainEnvironmentObservation]:
+    def advance_run(
+        self, run_id: str, target_tick: int
+    ) -> tuple[AdvanceResult, TerrainEnvironmentObservation]:
         """Advance to an exclusive tick boundary and return its coherent read model."""
         with self._lock:
             result = self._runtime.advance_run(run_id, target_tick)
             return result, self._observe_locked(run_id)
 
-    def observe(self, run_id: str, *, history_limit: int = 100, cursor: str | None = None) -> TerrainEnvironmentObservation:
+    def observe(
+        self, run_id: str, *, history_limit: int = 100, cursor: str | None = None
+    ) -> TerrainEnvironmentObservation:
         with self._lock:
-            return self._observe_locked(run_id, history_limit=history_limit, cursor=cursor)
+            return self._observe_locked(
+                run_id, history_limit=history_limit, cursor=cursor
+            )
 
     def _observe_locked(
         self, run_id: str, *, history_limit: int = 100, cursor: str | None = None
@@ -297,7 +316,9 @@ class TerrainEnvironmentSimulation:
             if not isinstance(observation, EventObservation):
                 raise TypeError("observation must be an EventObservation")
             if observation.run_id != run_id or observation.tick != run.tick:
-                raise ValueError("event observation must match current run ID and safe-point tick")
+                raise ValueError(
+                    "event observation must match current run ID and safe-point tick"
+                )
             state.observations.append(f"event:{observation.event_id}", observation)
 
     def stop_run(self, run_id: str) -> RunSnapshot:
