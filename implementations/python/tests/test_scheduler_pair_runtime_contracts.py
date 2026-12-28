@@ -901,7 +901,7 @@ def test_recurring_process_pair_target_initialization_failure_rolls_back(
     )
 
 
-def test_restricted_profile_factory_registers_only_the_six_reviewed_pairs():
+def test_restricted_profile_factory_registers_only_the_eight_reviewed_pairs():
     profiles = build_restricted_scheduler_transfer_profiles()
     assert {
         (item.source_scheduler_id, item.target_scheduler_id)
@@ -913,14 +913,8 @@ def test_restricted_profile_factory_registers_only_the_six_reviewed_pairs():
         ("mesa_hybrid_abm", "mason_event"),
         ("mason_event", "engine_hybrid"),
         ("engine_hybrid", "mason_event"),
-    }
-    assert ("mason_event", "fixed_step") not in {
-        (item.source_scheduler_id, item.target_scheduler_id)
-        for item in profiles.profiles
-    }
-    assert ("fixed_step", "mason_event") not in {
-        (item.source_scheduler_id, item.target_scheduler_id)
-        for item in profiles.profiles
+        ("mason_event", "fixed_step"),
+        ("fixed_step", "mason_event"),
     }
 
     runtime = SchedulerRuntime(SchedulerRegistry(), transfer_profiles=profiles)
@@ -1073,7 +1067,7 @@ def test_all_restricted_pairs_rollback_target_import_failures(source_id, target_
         assert record.context.simulation_state["value"] == 6
 
 
-def test_opt_in_switching_factory_supports_only_the_six_reviewed_pairs():
+def test_opt_in_switching_factory_supports_only_the_eight_reviewed_pairs():
     _profiles, matrix = build_restricted_scheduler_switching()
     assert {
         (entry.source_scheduler, entry.target_scheduler)
@@ -1085,6 +1079,8 @@ def test_opt_in_switching_factory_supports_only_the_six_reviewed_pairs():
         ("mesa_hybrid_abm", "mason_event"),
         ("mason_event", "engine_hybrid"),
         ("engine_hybrid", "mason_event"),
+        ("mason_event", "fixed_step"),
+        ("fixed_step", "mason_event"),
     }
 
     default_runtime = SchedulerRuntime(SchedulerRegistry())
