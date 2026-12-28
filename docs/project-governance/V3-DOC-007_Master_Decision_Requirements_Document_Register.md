@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.82 (records PR #96 initial Code Quality verification)  
+**Version:** 0.83 (records PR #96 CI correction and rerun)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1586,3 +1586,26 @@ PR #96 remains open, draft, mergeable and unmerged. Do not mark the runner valid
 | Version | Date | Change |
 |---|---|---|
 | 0.82 | 29 Dec 2026 | Records successful Ruff/formatting validation for PR #96 and the still-running Python CI test job. |
+
+
+### PR #96 test correction and rerun — 29 December 2026
+
+The first full Python CI run `52355900996` completed with **1,242 passed and 5 failed**. All five failures had the same cause: the runner requested a history page size of 10,000, while the existing `ObservationHistory.page` API enforces a maximum of 500. No unrelated test failure was reported in that run.
+
+Correction committed to the PR branch:
+
+- Runner plan validation now limits `history_limit` to 1–500, matching the runtime API.
+- Invalid-input test now checks rejection above the supported maximum (501).
+- Corrected PR head: `d394790f0b7639a8f66832642d37ac2160a1d6bc`.
+
+Fresh workflows on the corrected head were observed as queued/in progress:
+
+- Python CI: `52356191487`.
+- Python Code Quality: `52356191492`.
+- V3 Collective Action H0 CI: `52356191520` (adjacent H0 validation only, not terrain/environment validation).
+
+The earlier Code Quality run `52355901035` passed. The corrected-head workflows must complete before the runner can be described as validated. PR #96 remains open, draft and unmerged.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.83 | 29 Dec 2026 | Records the first-run page-size integration failure, corrective change and fresh workflow IDs on the corrected PR #96 head. |
