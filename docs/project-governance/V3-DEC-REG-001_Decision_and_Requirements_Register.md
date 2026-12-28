@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.9  
+**Version:** 6.0  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1362,3 +1362,12 @@ Each valid runoff cell follows its D8 downstream links until the first declared 
 Implementation: `implementations/python/src/river_catchment_delineation.py`; tests: `implementations/python/tests/test_river_catchment_delineation.py`. The explicit Ruff allow-list includes this module and test. Python CI run `52374778925` and Code Quality run `52374778995` are pending on code head `e824c2e0240cf06b12026220357d52b1998782a3`. Earlier formatting-only failures have been corrected; final results remain to be confirmed.
 
 This does not infer reach topology, discharge, travel time, channel stage or flood extent. It is not integrated into the environmental process and is not scientifically validated.
+
+
+## 47. Integrated terrain-to-river accounting boundary — 29 December 2026
+
+**Status: ENGINEERING IMPLEMENTATION ADDED; VALIDATION PENDING.** The active V3.0.4 river branch now contains an orchestration function that composes local terrain runoff routing, unique D8 catchment attribution, directed reach-network processing, reach storage/stage response and terminal export accounting.
+
+The accounting contract is sequential: a reach receives local catchment runoff plus the actual outflow of its upstream reaches; each reach's caller-supplied outflow is applied once and passed downstream once; only terminal outflow leaves the network. Initial and final reach storage are included in the whole-network balance. Runoff that does not reach a declared river remains explicitly unassigned.
+
+**Boundary:** every reach outflow is an explicit caller input. The implementation does not infer discharge, travel time, floodplain exchange, flood extent, sediment transport or a calibrated hydraulic process. It is not yet connected to the recurring environmental process or UI, and it does not establish scientific validity. Python CI and Code Quality results remain the gate before PR preparation. No scheduler status/default, environmental process default or scientific parameter is changed.
