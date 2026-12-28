@@ -1,0 +1,157 @@
+"""Scheduler-neutral recurring process for the first V3 water scenario.
+
+The process is intended for the fixed-step adapter prototype. It owns its
+continuation state and advances storm forcing and conservative cell-local
+water accounting once for each integer interval [tick, tick + 1).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Mapping
+
+from environment_state import EnvironmentalState, WaterStepResult, advance_water_step
+from fixed_step_abm import StepContext
+from geography_world import World
+from storm_model import StormState, advance_storm, rainfall_field
+
+
+@dataclass(frozen=True, slots=True)
+class EnvironmentalProcessConfig:
+    """Explicit capacities for one cell-local environmental update."""
+
+    infiltration_capacity_mm: float
+    soil_capacity_mm: float
+    surface_water_capacity_mm: float
+
+    def __post_init__(self) -> None:
+        for name, value in (
+            ("infiltration_capacity_mm", self.infiltration_capacity_mm),
+            ("soil_capacity_mm", self.soil_capacity_mm),
+            ("surface_water_capacity_mm", self.surface_water_capacity_mm),
+        ):
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"{name} must be a finite non-negative number")
+            if value < 0 or value == float("inf") or value != value:
+                raise ValueError(f"{name} must be a finite non-negative number")
+
+
+class EnvironmentalStepProcess:
+    """Advance storm forcing and water state once per fixed-step activation."""
+
+    name = "environmental_water_step"
+    stage = 20
+    state_schema_version = "environmental-step-state-v1"
+    process_protocol_version = "sds-recurring-process-v1"
+
+    def __init__(
+        self,
+        world: World,
+        environmental_state: EnvironmentalState,
+        storm: StormState,
+        config: EnvironmentalProcessConfig,
+    ) -> None:
+        if environmental_state.temperature_c.shape != (
+            world.grid.rows,
+            world.grid.columns,
+        ):
+            raise ValueError("environmental state shape must match world grid")
+        self.world = world
+        self.environmental_state = environmental_state
+        self.storm = storm
+        self.config = config
+        self.last_tick: int | None = None
+        self.last_result: WaterStepResult | None = None
+        self.total_runoff_mm = 0.0
+        self.steps_completed = 0
+
+    def step(self, context: StepContext) -> None:
+        """Apply one rainfall/water interval and then move the storm."""
+        if self.last_tick is not None and context.tick != self.last_tick + 1:
+            raise ValueError("environmental process ticks must be consecutive")
+        rainfall = rainfall_field(self.world, self.storm)
+        result = advance_water_step(
+            self.environmental_state,
+            rainfall,
+            infiltration_capacity_mm=self.config.infiltration_capacity_mm,
+            soil_capacity_mm=self.config.soil_capacity_mm,
+            surface_water_capacity_mm=self.config.surface_water_capacity_mm,
+        )
+        self.environmental_state = result.state
+        self.last_result = result
+        self.total_runoff_mm += sum(
+            value
+            for row in result.runoff_mm
+            for value in row
+            if value is not None
+        )
+        self.storm = advance_storm(self.storm)
+        self.last_tick = context.tick
+        self.steps_completed += 1
+
+    def export_state(self) -> Mapping[str, object]:
+        """Return JSON-compatible continuation state for checkpointing."""
+        return {
+            "last_tick": self.last_tick,
+            "steps_completed": self.steps_completed,
+            "total_runoff_mm": self.total_runoff_mm,
+            "storm": {
+                "storm_id": self.storm.storm_id,
+                "centre_row": self.storm.centre_row,
+                "centre_column": self.storm.centre_column,
+                "radius_cells": self.storm.radius_cells,
+                "peak_rainfall_mm_per_tick": self.storm.peak_rainfall_mm_per_tick,
+                "velocity_rows_per_tick": self.storm.velocity_rows_per_tick,
+                "velocity_columns_per_tick": self.storm.velocity_columns_per_tick,
+                "intensity_multiplier": self.storm.intensity_multiplier,
+            },
+            "soil_moisture_mm": self.environmental_state.soil_moisture_mm.values,
+            "surface_water_mm": self.environmental_state.surface_water_mm.values,
+        }
+
+    def import_state(self, state: Mapping[str, object]) -> None:
+        """Restore process-owned continuation state into this registered process."""
+        expected = {
+            "last_tick",
+            "steps_completed",
+            "total_runoff_mm",
+            "storm",
+            "soil_moisture_mm",
+            "surface_water_mm",
+        }
+        if not isinstance(state, Mapping) or set(state) != expected:
+            raise ValueError("environmental process state fields are invalid")
+        last_tick = state["last_tick"]
+        steps = state["steps_completed"]
+        runoff = state["total_runoff_mm"]
+        if last_tick is not None and (type(last_tick) is not int or last_tick < 0):
+            raise ValueError("last_tick must be a non-negative integer or None")
+        if type(steps) is not int or steps < 0:
+            raise ValueError("steps_completed must be a non-negative integer")
+        if isinstance(runoff, bool) or not isinstance(runoff, (int, float)) or runoff < 0:
+            raise ValueError("total_runoff_mm must be non-negative")
+        raw_storm = state["storm"]
+        if not isinstance(raw_storm, Mapping):
+            raise ValueError("storm state must be a mapping")
+        self.storm = StormState(**raw_storm)
+        soil = state["soil_moisture_mm"]
+        surface = state["surface_water_mm"]
+        if not isinstance(soil, (list, tuple)) or not isinstance(surface, (list, tuple)):
+            raise ValueError("environment raster state must be a sequence of rows")
+        from geography_world import RasterLayer
+
+        self.environmental_state = EnvironmentalState(
+            temperature_c=self.environmental_state.temperature_c,
+            soil_moisture_mm=RasterLayer(
+                "soil_moisture", "soil_moisture", "mm",
+                tuple(tuple(row) for row in soil),
+            ),
+            surface_water_mm=RasterLayer(
+                "surface_water", "surface_water", "mm",
+                tuple(tuple(row) for row in surface),
+            ),
+        )
+        self.last_tick = last_tick
+        self.steps_completed = steps
+        self.total_runoff_mm = float(runoff)
+        self.last_result = None
