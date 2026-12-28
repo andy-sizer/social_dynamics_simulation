@@ -3,7 +3,8 @@
 This is a conservative reach-local accounting mechanism, not a calibrated
 hydraulic routing model. Inflow and outflow volumes are supplied explicitly;
 the module converts resulting channel storage into water depth for a
-rectangular channel with symmetric side slopes. It does not infer discharge,
+rectangular channel with symmetric side slopes. It is intentionally isolated
+from terrain-derived catchment and network routing. It does not infer discharge,
 route between reaches, or calculate flood extent.
 """
 
