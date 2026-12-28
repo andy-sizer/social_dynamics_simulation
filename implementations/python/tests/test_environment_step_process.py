@@ -14,7 +14,7 @@ from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
 from storm_model import StormState
 
 
-def make_process():
+def make_process(*, route_runoff=False, boundary_cells_are_outlets=False):
     world = build_demo_world()
     shape = (world.grid.rows, world.grid.columns)
     environmental = EnvironmentalState(
@@ -49,6 +49,8 @@ def make_process():
         infiltration_capacity_mm=2.0,
         soil_capacity_mm=5.0,
         surface_water_capacity_mm=3.0,
+        route_runoff=route_runoff,
+        boundary_cells_are_outlets=boundary_cells_are_outlets,
     )
     return EnvironmentalStepProcess(world, environmental, storm, config)
 
@@ -80,12 +82,12 @@ def test_process_requires_consecutive_ticks():
 
 
 def test_process_checkpoint_round_trip_preserves_environment_and_storm():
-    original = make_process()
+    original = make_process(route_runoff=True)
     original.step(StepContext(tick=0, step_index=0))
     original.step(StepContext(tick=1, step_index=1))
     checkpoint = original.export_state()
 
-    restored = make_process()
+    restored = make_process(route_runoff=True)
     restored.import_state(checkpoint)
 
     assert restored.export_state() == checkpoint
@@ -132,3 +134,48 @@ def test_checkpoint_rejects_nonfinite_runoff_diagnostic():
     checkpoint["runoff_cell_depth_sum_mm"] = float("nan")
     with pytest.raises(ValueError, match="finite and non-negative"):
         process.import_state(checkpoint)
+
+def test_process_routes_runoff_and_retains_water_at_sinks():
+    process = make_process(route_runoff=True)
+
+    process.step(StepContext(tick=0, step_index=0))
+
+    routing = process.last_routing_result
+    assert routing is not None
+    assert routing.balance_error_m3 == pytest.approx(0.0)
+    assert routing.input_volume_m3 == pytest.approx(
+        routing.retained_volume_m3 + routing.outlet_volume_m3
+    )
+    assert process.last_result is not None
+    assert process.last_result.state == process.environmental_state
+    assert process.environmental_state.surface_water_mm.values == tuple(
+        tuple(
+            None
+            if before is None
+            else before + (retained or 0.0)
+            for before, retained in zip(
+                state_row, retained_row, strict=True
+            )
+        )
+        for state_row, retained_row in zip(
+            process.last_result.state.surface_water_mm.values,
+            routing.retained_surface_water.values,
+            strict=True,
+        )
+    )
+
+
+def test_process_can_route_to_explicit_domain_boundary_outlets():
+    process = make_process(route_runoff=True, boundary_cells_are_outlets=True)
+
+    process.step(StepContext(tick=0, step_index=0))
+
+    assert process.last_routing_result is not None
+    assert process.last_routing_result.outlet_volume_m3 >= 0.0
+    assert process.last_routing_result.balance_error_m3 == pytest.approx(0.0)
+
+
+def test_routing_configuration_requires_boolean_values():
+    with pytest.raises(ValueError, match="route_runoff must be a boolean"):
+        EnvironmentalProcessConfig(2.0, 5.0, 3.0, route_runoff=1)
+
