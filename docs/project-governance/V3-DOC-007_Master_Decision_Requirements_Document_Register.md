@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.73 (geography, research and verification records reconciled)  
+**Version:** 0.74 (adds PR #94 geography/environment implementation and UI/routing verification)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1301,3 +1301,54 @@ The following additional Library materials have been placed in GitHub with their
 | Phase 1 synthetic affiliation counterexamples, 21 Dec 2026 | [Counterexample verification snapshot](../testing/V3_PHASE_1_SYNTHETIC_COUNTEREXAMPLES_FINAL_2026-12-21.md) | Historical software-verification evidence; not empirical validation or approval of endogenous group mechanisms |
 
 The group discussion records are explicitly non-normative. The scheduler reports characterise workload-specific engineering measurements and do not select a winning scheduler or change the requirement to support alternative execution strategies. The Phase 1 report's old PR/branch state is historical; current source, tests and scientific boundaries are controlled by the current GitHub repository.
+
+## 16.20 Geography/environment implementation and early UI — 28 December 2026
+
+This section records engineering progress on the active geography/environment-first scenario branch. It does not add a new scientific mechanism, approve a production scheduler pairing, or authorise a merge.
+
+### GitHub implementation and review status
+
+- Repository: `andy-sizer/social_dynamics_simulation`.
+- PR #94: https://github.com/andy-sizer/social_dynamics_simulation/pull/94
+- Branch: `v3-geography-environment-first-scenario`.
+- Current PR head: `a132d351a98725174b4334a63c83cbb5670ccca6`.
+- Validated code head: `dbe3faba9c7ff6f6599e2ecb8c5a7927fe9495d4`; the two commits after this code head changed documentation only.
+- State: open, draft, unmerged. No merge is authorised by this status record.
+
+### Implemented engineering increments
+
+- Dependency-free canonical regular-grid world, metric cell geometry, elevation raster, no-data handling and stable river/lake feature IDs.
+- Environmental rasters for temperature, soil moisture and surface water, with cell-local rainfall, infiltration, runoff and explicit water-balance diagnostics.
+- Deterministic moving storm forcing, portable storm lifecycle events through the existing MASON event adapter, and a recurring environmental process through the existing fixed-step adapter with checkpoint export/restore.
+- Versioned immutable UI observation snapshots, selected-cell inspection and a self-contained HTML terrain/layer explorer. The explorer is read-only and does not implement a second simulation engine.
+- Initial standalone D8 surface-runoff routing with distance-adjusted steepest-lower-neighbour selection, explicit cell-area conversion, accumulated volumes, interior sink retention, optional terminal boundary outlets, no-data barriers and water-volume accounting.
+
+The D8 routing function has not yet been coupled to the recurring environmental process or UI snapshot. It is an experimental single-flow approximation, not calibrated hydrology. Depression filling/breaching, channel routing, river stage, flood extent and erosion remain unimplemented.
+
+### Verification
+
+- Python CI run `52302959277`: passed **1,191 tests** in 44.17 seconds; Python source and tests compiled successfully.
+- Python Code Quality run `52302959204`: passed Ruff lint and formatting.
+- The repository CI's 100.00% line/branch coverage report applies to its configured existing coverage targets. It is not a dedicated coverage claim for the new V3 geography, routing or UI modules.
+
+### Scientific, scheduler and scope boundaries
+
+- The directed production scheduler pair `mason_event -> fixed_step` remains `NOT_ASSESSED`. The storm event path and recurring fixed-step process are separately exercised; no continuous cross-scheduler transfer is claimed. No compatibility matrix entry or scheduler default was changed.
+- Settlements, individuals, households, social exposure, movement/accessibility and social consequences remain deferred until a substantially broader terrain and environmental-event/process library has been implemented and exercised.
+- The GIS binary/licensing audit remains deferred until the end of V3 and does not block substantive model development.
+- V1 and V2 remain unchanged.
+
+### Next implementation sequence
+
+1. Integrate the standalone routing mechanism into the recurring environmental process with checkpoint/state and mass-balance tests.
+2. Add river response and then flood evolution as separately testable mechanisms.
+3. Broaden terrain and environmental events/processes, keeping the early UI in parallel and exposing only authoritative runtime observations and commands.
+4. Produce scheduler-transfer evidence through the runtime-owned compatibility path; do not promote production compatibility without evidence and a separate decision.
+5. Consider settlements/social exposure only after the environmental scope has become substantially broader.
+
+### Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.74 | 28 Dec 2026 | Records PR #94 geography/environment, selected-cell UI, static explorer, standalone D8 runoff routing, exact CI evidence and retained scientific/scheduler boundaries. PR remains open, draft and unmerged. |
+
