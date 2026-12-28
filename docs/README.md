@@ -3,6 +3,7 @@
 The Git repository is the authoritative, version-controlled home for current project documentation, scientific decisions, requirements, evidence, release records, and project-control documents.
 
 ## Governance and project control
+- [V3 binary geospatial dependency licence audit — preliminary evidence review](architecture/V3_BINARY_GEOPATIAL_DEPENDENCY_LICENCE_AUDIT_001.md)
 - [V3 API and architecture review programme](project-governance/V3_API_AND_ARCHITECTURE_REVIEW_PROGRAMME_001.md)
 - [V3 API implementation-readiness audit](architecture/V3_API_IMPLEMENTATION_READINESS_AUDIT_001.md)
 - [V3 scheduler, validation and operations API review](architecture/V3_API_AND_ARCHITECTURE_REVIEW_SCHEDULER_VALIDATION_OPERATIONS_002.md)
