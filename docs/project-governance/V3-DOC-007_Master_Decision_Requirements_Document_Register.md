@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 0.83 (records PR #96 CI correction and rerun)  
+**Version:** 0.84 (records PR #96 history-limit default correction and final reruns)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 27 December 2026  
 **Authority:** Project-level control document for V3  
@@ -1609,3 +1609,20 @@ The earlier Code Quality run `52355901035` passed. The corrected-head workflows 
 | Version | Date | Change |
 |---|---|---|
 | 0.83 | 29 Dec 2026 | Records the first-run page-size integration failure, corrective change and fresh workflow IDs on the corrected PR #96 head. |
+
+
+### PR #96 history-limit default correction — 29 December 2026
+
+The first page-size correction lowered the validation maximum but left the dataclass default at 10,000. A subsequent GitHub read-back caught this inconsistency before merge. The default is now explicitly 500, and a regression test asserts that default.
+
+- Corrected source commit: `3f92c6bcd4119ed41ced15e0604b471f13f84882`.
+- Added default-value test commit: `0a91dba93182cd8f801ff0984bbad888b9996536`.
+- Current corrected code/test head: `0a91dba93182cd8f801ff0984bbad888b9996536`.
+- Fresh workflows: Python CI `52356352206` queued; Python Code Quality `52356352175` in progress; V3 Collective Action H0 CI `52356352465` in progress.
+- Earlier code revision CI remains failed because the default was still too high. Do not use those failed runs as validation of the corrected head.
+
+PR #96 remains open, draft, mergeable and unmerged. The runner is not yet validated; wait for the exact corrected-head Python CI and Code Quality results.
+
+| Version | Date | Change |
+|---|---|---|
+| 0.84 | 29 Dec 2026 | Records the default-value inconsistency found on read-back, its correction and the fresh exact-head CI workflow IDs. |
