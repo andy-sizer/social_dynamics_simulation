@@ -309,7 +309,7 @@ Added a first event-scheduler integration increment:
 - the event layer does not advance the authoritative clock, mutate geography, or perform rainfall/water updates;
 - no scheduler compatibility matrix entry, default, transfer profile or production status is changed.
 
-The next step is to broaden the environmental process suite (downslope routing and river response) while defining the UI observation contract. The event-based storm lifecycle test and fixed-step environmental process test currently exercise their respective runtime adapters separately; they do not yet demonstrate one continuous scenario or MASON-to-fixed-step transfer compatibility.
+The next step is to broaden the environmental process suite (downslope routing and river response) while implementing the UI-0/UI-1 observation contract and static explorer. The event-based storm lifecycle test and fixed-step environmental process test currently exercise their respective runtime adapters separately; they do not yet demonstrate one continuous scenario or MASON-to-fixed-step transfer compatibility.
 
 
 ## 14. Implementation progress — recurring fixed-step environmental process
@@ -318,7 +318,7 @@ Added a scheduler-neutral recurring process and registered it through the existi
 
 - each process activation consumes the supplied integer tick and represents one half-open interval `[tick, tick + 1)`;
 - the process calculates the current storm rainfall field, applies the existing conservative cell-local infiltration/surface-water update, then advances storm position by one tick;
-- it records step count, last processed tick and a cumulative runoff-depth diagnostic;
+- it records step count, last processed tick and a cumulative sum of per-cell runoff depths (explicitly not a water volume);
 - process-owned continuation state includes storm state and the dynamic soil-moisture/surface-water rasters, with explicit export/import methods for the fixed-step checkpoint contract;
 - tests cover one-step water balance, consecutive-tick enforcement, process-state round-trip and dispatch through `SchedulerRuntime` and the fixed-step adapter.
 
