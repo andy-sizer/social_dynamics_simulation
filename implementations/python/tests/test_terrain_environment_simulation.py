@@ -19,9 +19,7 @@ def test_runtime_advance_publishes_same_run_and_boundary_tick_snapshot():
     assert observed.run.run_id == created.run_id
     assert observed.environment.run_id == created.run_id
     assert observed.run.tick == observed.environment.tick == 3
-    assert [record.observation.tick for record in observed.history.records] == [
-        0, 1, 2
-    ]
+    assert [record.observation.tick for record in observed.history.records] == [0, 1, 2]
     assert all(record.kind == "process" for record in observed.history.records)
     assert observed.environment.rasters[0].layer_id == "elevation"
     assert json.loads(observed.history.records[-1].observation.diagnostics_json)[
@@ -80,7 +78,10 @@ def test_pause_resume_and_advance_keep_observation_ticks_contiguous():
 
     assert observed.run.tick == 4
     assert [record.observation.tick for record in observed.history.records] == [
-        0, 1, 2, 3
+        0,
+        1,
+        2,
+        3,
     ]
 
 
@@ -128,12 +129,13 @@ def test_observation_history_json_round_trip_preserves_typed_records():
 
     assert restored == simulation._states[created.run_id].observations.history
     assert [record.kind for record in restored.records] == [
-        "process", "process", "event"
+        "process",
+        "process",
+        "event",
     ]
     assert restored.records[-1].observation.related_feature_ids == ("river-main",)
     assert (
-        json.loads(restored.to_json())["schema_version"]
-        == "sds-observation-history-v1"
+        json.loads(restored.to_json())["schema_version"] == "sds-observation-history-v1"
     )
     assert original.snapshot_count == len(restored.records)
 
