@@ -85,6 +85,7 @@ class FixedStepSchedulerBackend:
     def completion_status(self) -> str:
         if self._scheduler is None:
             raise RuntimeError("backend has not been initialized")
+        # FixedStepABM aggregates optional process lifecycle declarations.
         return self._scheduler.completion_status
 
     def close(self) -> None:
