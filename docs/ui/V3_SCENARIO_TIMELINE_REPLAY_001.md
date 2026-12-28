@@ -1,9 +1,9 @@
 # V3 Scenario Timeline Replay 001
 
 **Document ID:** V3-UI-TIMELINE-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Date:** 29 December 2026  
-**Status:** Implemented prototype; verification pending  
+**Status:** IMPLEMENTED PROTOTYPE; CI VERIFIED  
 **Project:** Social Dynamics Simulation V3
 
 ## Purpose
@@ -25,8 +25,8 @@ Provide a non-developer-facing event/process timeline and time-navigation protot
 
 This increment is **recorded-scenario replay**, not live run control. Playback controls move through observations already captured by the deterministic scenario runner. They do not issue start, pause, resume, advance or reset commands and do not advance a second simulation clock. The runtime remains the sole authority for execution and time.
 
-The next UI increment should connect explicit controls to the runtime facade through a local, replaceable command adapter. The interface must display the runtime's returned state and must not optimistically change the authoritative tick.
+The next UI increment should connect explicit controls to the runtime facade through a local, replaceable command adapter. The interface must display the runtime's returned state and must not optimistically change the authoritative tick. The replay's cell-coordinate calculation uses both world origins; `origin_y_m` is included in the serialised world payload.
 
 ## Verification
 
-Pending Python CI, Ruff and focused scenario-timeline tests on the task branch. No environmental equations, scheduler compatibility, scientific parameters, settlement model or social exposure layer are changed.
+Verified on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a` (28 December 2026): Python CI run `52388195338` passed with 1,317 tests; the workflow reported 100.00% line and branch coverage. Python Code Quality run `52388195154` passed, including Ruff lint and formatting. A prior format-check failure was corrected before this successful run. No environmental equations, scheduler compatibility, scientific parameters, settlement model or social exposure layer were changed.
