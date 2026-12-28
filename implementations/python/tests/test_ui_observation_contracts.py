@@ -219,6 +219,8 @@ def test_selected_cell_inspection_rejects_out_of_bounds_and_non_integer_indices(
     with pytest.raises(ValueError, match="integers"):
         build_selected_cell_inspection(snapshot, True, 0)
 
+
+
 def test_environment_snapshot_payload_is_json_compatible_and_preserves_no_data():
     world, state = make_environment()
     temperature = state.temperature_c
