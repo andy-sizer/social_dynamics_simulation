@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 5.14
+**Version:** 5.15
 **Issue date:** 27 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `V3/doc/00 Document Register/`  
@@ -1408,3 +1408,12 @@ The owner identified “tribe” and “nation” as missing from the SCI-05 gro
 Research distinguishes tribe, Tribal Nation, nation, people and confederacy/alliance. There is no universal taboo or universal preference: “tribe” remains a legal/administrative term in some contexts and part of some communities' self-designations, while also carrying colonial and sometimes pejorative associations. “Nation” can indicate sovereignty/political organisation but must not be imposed as a generic replacement. Community self-designation and context take precedence.
 
 The Sioux Nation / Oceti Sakowin example requires separating shared peoplehood, constituent communities/governments, alliance arrangements and external legal/historical labels. This is a research conclusion, not owner approval of final taxonomy or implementation. SCI-05 remains open.
+
+
+## 60. SCI-05 regional terminology research: Europe, Africa and Australia
+
+The owner asked whether terminology sensitivities around “tribe” and “nation” also apply to earlier European peoples and to African and Australian peoples. The research matrix V3-SCI-GROUP-MATRIX-001 advances to version 0.3; V3-SCI-GROUP-TAX-001 advances to version 0.5.
+
+Findings: in ancient/early medieval Europe, “tribe” remains a conventional historical label but may obscure shifting identities, outsider ethnonyms and political formations. In African studies, “tribe” is especially contested as a default because colonial administration sometimes fixed fluid affiliations into territorial/ethnic/administrative units; however, precolonial identities and institutions were not simply invented by colonialism. In Australia, guidance stresses specificity and the diversity of Aboriginal and Torres Strait Islander peoples, with local preferences varying; overlapping affiliations to Nation, clan, family, community, island, language and Country must be representable.
+
+The common methodological rule is to privilege documented self-designation and context, while keeping identity, kinship, language, residence, territory, governance, alliances and external labels distinct. “Tribe” is not universally taboo; “nation” is not a universal neutral replacement. This is research synthesis, not owner approval of a final taxonomy or implementation. SCI-05 remains open.
