@@ -28,7 +28,7 @@ jobs:
       - name: Install audit utilities
         run: |
           python -m pip install --upgrade pip
-          python -m pip install auditwheel cyclonedx-bom pipdeptree
+          python -m pip install auditwheel cyclonedx-bom pipdeptree pypi-attestations==0.0.32
 
       - name: Define core and optional dependency sets
         shell: bash
@@ -139,6 +139,130 @@ jobs:
           pathlib.Path("audit/reports/pypi-release-file-metadata.json").write_text(
               json.dumps(records, indent=2), encoding="utf-8"
           )
+          PY
+
+      - name: Cryptographically verify available PyPI publish attestations
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64
+          import json
+          import pathlib
+          import sys
+          from cryptography import x509
+          from pypi_attestations import Attestation, Distribution
+          from sigstore.verify import policy
+
+          root = pathlib.Path("audit")
+          records = json.loads((root / "reports/pypi-release-file-metadata.json").read_text())
+          results = []
+          failures = []
+
+          for record in records:
+              wheel_path = root / "wheelhouse" / record["wheel"]
+              status = record.get("integrity_api_status")
+              result = {
+                  "wheel": record["wheel"],
+                  "integrity_api_status": status,
+                  "verification_status": None,
+                  "verified_attestations": [],
+              }
+              if status == "no_attestation_404":
+                  result["verification_status"] = "no_attestation"
+                  results.append(result)
+                  continue
+              if status != "present":
+                  result["verification_status"] = "not_verifiable"
+                  result["error"] = f"Unexpected Integrity API status: {status!r}"
+                  failures.append(record["wheel"])
+                  results.append(result)
+                  continue
+              if not wheel_path.is_file():
+                  result["verification_status"] = "failed"
+                  result["error"] = "Exact wheel file missing from audit wheelhouse"
+                  failures.append(record["wheel"])
+                  results.append(result)
+                  continue
+
+              provenance = record.get("integrity_provenance", {})
+              bundles = provenance.get("attestation_bundles", [])
+              if provenance.get("version") != 1 or not bundles:
+                  result["verification_status"] = "failed"
+                  result["error"] = "Missing or unsupported PEP 740 provenance bundle"
+                  failures.append(record["wheel"])
+                  results.append(result)
+                  continue
+
+              try:
+                  distribution = Distribution.from_file(wheel_path)
+                  for bundle_index, bundle in enumerate(bundles):
+                      publisher = bundle.get("publisher", {})
+                      if publisher.get("kind") != "GitHub":
+                          raise ValueError(f"Unsupported publisher kind: {publisher.get('kind')!r}")
+                      repository = publisher.get("repository")
+                      workflow = publisher.get("workflow")
+                      if not repository or not workflow:
+                          raise ValueError("Publisher repository/workflow metadata is incomplete")
+
+                      attestations = bundle.get("attestations", [])
+                      if not attestations:
+                          raise ValueError("Publisher bundle contains no attestations")
+
+                      for attestation_index, raw_attestation in enumerate(attestations):
+                          if raw_attestation.get("version") != 1:
+                              raise ValueError("Unsupported attestation version")
+                          cert_der = base64.b64decode(
+                              raw_attestation["verification_material"]["certificate"],
+                              validate=True,
+                          )
+                          certificate = x509.load_der_x509_certificate(cert_der)
+                          identity_values = certificate.extensions.get_extension_for_class(
+                              x509.SubjectAlternativeName
+                          ).value.get_values_for_type(x509.UniformResourceIdentifier)
+                          if len(identity_values) != 1:
+                              raise ValueError("Expected exactly one URI identity in signing certificate")
+                          identity_uri = identity_values[0]
+                          expected_prefix = (
+                              f"https://github.com/{repository}/.github/workflows/{workflow}@"
+                          )
+                          if not identity_uri.startswith(expected_prefix):
+                              raise ValueError(
+                                  "Publisher metadata does not match certificate identity: "
+                                  f"{identity_uri!r} vs {expected_prefix!r}"
+                              )
+
+                          attestation = Attestation.model_validate(raw_attestation)
+                          identity_policy = policy.Identity(
+                              identity=identity_uri,
+                              issuer="https://token.actions.githubusercontent.com",
+                          )
+                          attestation.verify(identity=identity_policy, dist=distribution)
+                          result["verified_attestations"].append({
+                              "bundle_index": bundle_index,
+                              "attestation_index": attestation_index,
+                              "publisher_repository": repository,
+                              "publisher_workflow": workflow,
+                              "certificate_identity": identity_uri,
+                              "verification": "passed",
+                          })
+                  if not result["verified_attestations"]:
+                      raise ValueError("No attestations were cryptographically verified")
+                  result["verification_status"] = "verified"
+              except Exception as exc:
+                  result["verification_status"] = "failed"
+                  result["error"] = f"{type(exc).__name__}: {exc}"
+                  failures.append(record["wheel"])
+              results.append(result)
+
+          output = root / "reports/attestation-verification.json"
+          output.write_text(json.dumps(results, indent=2), encoding="utf-8")
+          verified = sum(item["verification_status"] == "verified" for item in results)
+          no_attestation = sum(item["verification_status"] == "no_attestation" for item in results)
+          print(f"Verified wheels: {verified}; no attestation: {no_attestation}; failures: {len(failures)}")
+          if failures:
+              print("Attestation verification failures:", ", ".join(failures), file=sys.stderr)
+              raise SystemExit(1)
           PY
 
       - name: Inspect wheel metadata, licence files and native binaries
