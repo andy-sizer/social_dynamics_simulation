@@ -258,6 +258,52 @@ def test_http_server_rejects_cross_origin_and_wrong_host_headers():
         thread.join(timeout=3)
 
 
+
+def test_live_ui_renders_runtime_owned_storm_and_water_diagnostics():
+    service = RuntimeControlService()
+    _, created = service.create_run(create_payload("conditions-create"))
+    run_id = created["run_id"]
+    _, started = service.command(
+        run_id,
+        {
+            "request_id": "conditions-start",
+            "command": "start",
+            "expected_tick": 0,
+            "expected_revision": created["view"]["run"]["revision"],
+        },
+    )
+    _, advanced = service.command(
+        run_id,
+        {
+            "request_id": "conditions-advance",
+            "command": "advance_to_tick",
+            "expected_tick": 0,
+            "expected_revision": started["view"]["run"]["revision"],
+            "target_tick": 2,
+        },
+    )
+
+    records = advanced["view"]["history"]["records"]
+    process = next(
+        record["observation"]
+        for record in reversed(records)
+        if record["kind"] == "process"
+        and record["observation"]["process_id"] == "environmental-water-step"
+    )
+    diagnostics = json.loads(process["diagnostics_json"])
+    assert diagnostics["storm_active"] is True
+    assert diagnostics["storm_centre_before"] != diagnostics["storm_centre_after"]
+    assert "water_balance_error_mm" in diagnostics
+
+    page = render_live_scenario_app()
+    assert "Storm and water conditions" in page
+    assert "Latest completed environmental interval" in page
+    assert "Storm centre after interval" in page
+    assert "Runoff cell-depth sum" in page
+    assert "Reported water-balance error" in page
+    assert "renderConditions();" in page
+
+
 def test_history_pages_are_available_through_service_cursor():
     service = RuntimeControlService()
     _, created = service.create_run(create_payload())
