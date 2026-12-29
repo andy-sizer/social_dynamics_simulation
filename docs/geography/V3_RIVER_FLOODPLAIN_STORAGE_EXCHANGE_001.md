@@ -110,3 +110,6 @@ The multi-reach/recession task branch's final corrected head was 32131a6b4d46563
 The first integration merge commit was e5a5a7f48b32586482f593f32c21e4384c9f4ffd (parents: prior integration 3adcd40be1808562a26dd641d85f0273876596cb and task head c8af0686dd51cb790ea801f597ddf1c764a27958). Integration Python CI 52459882637 passed. Integration Ruff 52459882624 identified two formatting-only lines in the test file; these were corrected forward in task commit 32131a6b4d4656384c0eba11b39553b68a7551af. The correction was integrated by a second genuine two-parent merge, 676004887964226306aa57f56832c00a745a7dc3 (parents: e5a5a7f48b32586482f593f32c21e4384c9f4ffd and 32131a6b4d4656384c0eba11b39553b68a7551af). Final integration Python CI 52460282961 and Ruff 52460282968 both passed.
 
 PR #106 closed and is marked merged because the task head became an ancestor after the first direct merge; the PR merge action was not used. The formatting correction was made and merged forward after PR closure. No history was rewritten. H0 documentation workflow 52459882621 passed for the first integrated documentation tree; this versioned documentation follow-up requires its own H0 verification. Main remains unchanged.
+
+
+H0 documentation/governance verification for the integrated record passed on commit 1bd1202250d00fca47c736bb1bcb7e5c154baec8 (workflow run 52460492587).
