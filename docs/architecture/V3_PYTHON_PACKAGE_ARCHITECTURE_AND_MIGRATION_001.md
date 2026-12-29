@@ -188,3 +188,10 @@ Direct inspection has confirmed two concrete dependency inversions to address as
 - `EventObservation` and `ProcessObservation` are shared versioned runtime observation records currently defined in `ui_observation_contracts.py` alongside UI-specific snapshot and selected-cell contracts. Establish `core/observability` as the canonical owner for shared records; keep UI presentation/snapshot contracts in `ui`.
 
 These moves must preserve dataclass construction, equality, JSON serialization, schema versions and all public import compatibility. They should be completed and tested as small, isolated changes rather than hidden inside bulk file moves.
+
+
+## 14. Package foundation and first bounded extraction
+
+The package root and `core` package now exist under `implementations/python/src/social_dynamics_simulation/`. The first canonical contract is `core/process_contracts.py`, which owns `SchedulerNeutralProcessContext` and `SchedulerNeutralRecurringProcess`. `portable_scheduler_contracts.py` re-exports these exact objects to preserve existing top-level imports; no second implementation is retained. A dedicated test module checks object identity and compatibility semantics.
+
+The Ruff workflow now explicitly includes the nested core module and its test, and its changed-file formatting pathspec includes nested source packages. CI evidence is pending; the change must not be treated as verified until the relevant workflows pass. The next extraction should be shared event/process observation records into `core/observability`, preserving `ui_observation_contracts` compatibility re-exports and history JSON behaviour.
