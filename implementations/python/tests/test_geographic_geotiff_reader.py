@@ -1,15 +1,21 @@
 """Tests for the Rasterio-backed canonical GeoTIFF reader."""
 
+import dataclasses
+import hashlib
 import math
 
 import numpy as np
 import pytest
+import rasterio
 from rasterio.io import MemoryFile
 from rasterio.transform import array_bounds, from_origin
 from rasterio.warp import transform_bounds
 
 from geographic_data_provenance import GeographicSourceMetadata
-from geographic_geotiff_reader import read_geotiff_raster_layer
+from geographic_geotiff_reader import (
+    calculate_file_sha256,
+    read_geotiff_raster_layer,
+)
 from geography_world import GridSpec
 
 
@@ -36,6 +42,11 @@ def _source_metadata(dataset, *, source_crs="EPSG:4326"):
     )
 
 
+def _verified_provenance(source_path, provenance):
+    checksum = calculate_file_sha256(source_path)
+    return dataclasses.replace(provenance, source_checksum_sha256=checksum)
+
+
 def _target_grid(transform, width, height):
     source_bounds = array_bounds(height, width, transform)
     projected = transform_bounds(
@@ -53,7 +64,7 @@ def _target_grid(transform, width, height):
     return GridSpec(rows, columns, cell_size_m, origin_x, origin_y)
 
 
-def test_reader_reprojects_resamples_and_preserves_nodata_and_vertical_datum():
+def test_reader_reprojects_resamples_and_preserves_nodata_and_vertical_datum(tmp_path):
     transform = from_origin(108.0, 17.0, 1 / 3600, 1 / 3600)
     values = np.array(
         [
@@ -78,9 +89,12 @@ def test_reader_reprojects_resamples_and_preserves_nodata_and_vertical_datum():
             dataset.write(values, 1)
             provenance = _source_metadata(dataset)
 
+        source_path = tmp_path / "source.tif"
+        source_path.write_bytes(bytes(memory_file.getbuffer()))
+        provenance = _verified_provenance(source_path, provenance)
         grid = _target_grid(transform, values.shape[1], values.shape[0])
         layer = read_geotiff_raster_layer(
-            memory_file.name,
+            source_path,
             grid,
             target_crs="EPSG:32649",
             layer_id="copdem-elevation-test",
@@ -107,7 +121,7 @@ def test_reader_reprojects_resamples_and_preserves_nodata_and_vertical_datum():
     )
 
 
-def test_reader_rejects_geographic_target_crs():
+def test_reader_rejects_geographic_target_crs(tmp_path):
     transform = from_origin(108.0, 17.0, 1 / 3600, 1 / 3600)
     with MemoryFile() as memory_file:
         with memory_file.open(
@@ -123,9 +137,12 @@ def test_reader_rejects_geographic_target_crs():
             dataset.write(np.ones((2, 2), dtype=np.float32), 1)
             provenance = _source_metadata(dataset)
 
+        source_path = tmp_path / "source.tif"
+        source_path.write_bytes(bytes(memory_file.getbuffer()))
+        provenance = _verified_provenance(source_path, provenance)
         with pytest.raises(ValueError, match="projected CRS"):
             read_geotiff_raster_layer(
-                memory_file.name,
+                source_path,
                 GridSpec(2, 2, 30.0),
                 target_crs="EPSG:4326",
                 layer_id="elevation",
@@ -135,7 +152,7 @@ def test_reader_rejects_geographic_target_crs():
             )
 
 
-def test_reader_rejects_provenance_crs_mismatch():
+def test_reader_rejects_provenance_crs_mismatch(tmp_path):
     transform = from_origin(108.0, 17.0, 1 / 3600, 1 / 3600)
     with MemoryFile() as memory_file:
         with memory_file.open(
@@ -151,9 +168,12 @@ def test_reader_rejects_provenance_crs_mismatch():
             dataset.write(np.ones((2, 2), dtype=np.float32), 1)
             provenance = _source_metadata(dataset, source_crs="EPSG:32649")
 
+        source_path = tmp_path / "source.tif"
+        source_path.write_bytes(bytes(memory_file.getbuffer()))
+        provenance = _verified_provenance(source_path, provenance)
         with pytest.raises(ValueError, match="source_crs"):
             read_geotiff_raster_layer(
-                memory_file.name,
+                source_path,
                 GridSpec(2, 2, 30.0),
                 target_crs="EPSG:32649",
                 layer_id="elevation",
@@ -163,7 +183,7 @@ def test_reader_rejects_provenance_crs_mismatch():
             )
 
 
-def test_reader_rejects_conflicting_nodata_override():
+def test_reader_rejects_conflicting_nodata_override(tmp_path):
     transform = from_origin(108.0, 17.0, 1 / 3600, 1 / 3600)
     with MemoryFile() as memory_file:
         with memory_file.open(
@@ -179,9 +199,12 @@ def test_reader_rejects_conflicting_nodata_override():
             dataset.write(np.ones((2, 2), dtype=np.float32), 1)
             provenance = _source_metadata(dataset)
 
+        source_path = tmp_path / "source.tif"
+        source_path.write_bytes(bytes(memory_file.getbuffer()))
+        provenance = _verified_provenance(source_path, provenance)
         with pytest.raises(ValueError, match="conflicts"):
             read_geotiff_raster_layer(
-                memory_file.name,
+                source_path,
                 GridSpec(2, 2, 30.0),
                 target_crs="EPSG:32649",
                 layer_id="elevation",
@@ -192,7 +215,7 @@ def test_reader_rejects_conflicting_nodata_override():
             )
 
 
-def test_reader_rejects_missing_band():
+def test_reader_rejects_missing_band(tmp_path):
     transform = from_origin(108.0, 17.0, 1 / 3600, 1 / 3600)
     with MemoryFile() as memory_file:
         with memory_file.open(
@@ -208,9 +231,12 @@ def test_reader_rejects_missing_band():
             dataset.write(np.ones((2, 2), dtype=np.float32), 1)
             provenance = _source_metadata(dataset)
 
+        source_path = tmp_path / "source.tif"
+        source_path.write_bytes(bytes(memory_file.getbuffer()))
+        provenance = _verified_provenance(source_path, provenance)
         with pytest.raises(ValueError, match="band"):
             read_geotiff_raster_layer(
-                memory_file.name,
+                source_path,
                 GridSpec(2, 2, 30.0),
                 target_crs="EPSG:32649",
                 layer_id="elevation",
@@ -219,3 +245,42 @@ def test_reader_rejects_missing_band():
                 provenance=provenance,
                 band=2,
             )
+
+
+def test_calculate_file_sha256_streams_file_contents(tmp_path):
+    source = tmp_path / "source.tif"
+    source.write_bytes(b"Copernicus sample bytes")
+    assert (
+        calculate_file_sha256(source)
+        == hashlib.sha256(b"Copernicus sample bytes").hexdigest()
+    )
+
+
+def test_reader_rejects_source_checksum_mismatch(tmp_path):
+    transform = from_origin(108.0, 17.0, 1 / 3600, 1 / 3600)
+    source_path = tmp_path / "source.tif"
+    with rasterio.open(
+        source_path,
+        "w",
+        driver="GTiff",
+        height=2,
+        width=2,
+        count=1,
+        dtype="float32",
+        crs="EPSG:4326",
+        transform=transform,
+        nodata=-9999.0,
+    ) as dataset:
+        dataset.write(np.ones((2, 2), dtype=np.float32), 1)
+        provenance = _source_metadata(dataset)
+
+    with pytest.raises(ValueError, match="SHA-256"):
+        read_geotiff_raster_layer(
+            source_path,
+            GridSpec(2, 2, 30.0),
+            target_crs="EPSG:32649",
+            layer_id="elevation",
+            semantic="elevation",
+            unit="m",
+            provenance=provenance,
+        )

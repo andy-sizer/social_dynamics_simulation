@@ -1,0 +1,336 @@
+name: Copernicus GLO-30 Real-Data Validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - v3.0.5-copernicus-real-data-validation
+      - v3.0.5-real-terrain-hydrology-validation
+      - v3.0.5
+    paths:
+      - .github/workflows/copernicus-real-data-validation.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate-copernicus-tile:
+    name: Download and import a real Copernicus tile
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: implementations/python/requirements.txt
+
+      - name: Install declared Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r implementations/python/requirements.txt
+
+      - name: Check public AWS endpoint DNS and HTTPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "DNS records for copernicus-dem-30m.s3.amazonaws.com:"
+          getent ahosts copernicus-dem-30m.s3.amazonaws.com
+          url="https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N16_00_E108_00_DEM/Copernicus_DSM_COG_10_N16_00_E108_00_DEM.tif"
+          echo "Checking HTTPS response headers:"
+          curl --fail --location --silent --show-error --head "$url"
+
+      - name: Download selected GLO-30 tile
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p validation-output
+          url="https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N16_00_E108_00_DEM/Copernicus_DSM_COG_10_N16_00_E108_00_DEM.tif"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --output validation-output/copernicus-glo30-n16-e108.tif "$url"
+          test -s validation-output/copernicus-glo30-n16-e108.tif
+          sha256sum validation-output/copernicus-glo30-n16-e108.tif
+
+      - name: Validate source metadata, checksum and SDS import
+        env:
+          COPERNICUS_TILE_PATH: validation-output/copernicus-glo30-n16-e108.tif
+          COPERNICUS_TILE_URL: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N16_00_E108_00_DEM/Copernicus_DSM_COG_10_N16_00_E108_00_DEM.tif
+        run: |
+          python - <<'PY'
+          import json
+          import math
+          import os
+          import sys
+          from dataclasses import asdict
+          from datetime import datetime, timezone
+          from email.utils import parsedate_to_datetime
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+
+          import numpy as np
+          import rasterio
+          from rasterio.warp import transform
+
+          sys.path.insert(0, str(Path("implementations/python/src").resolve()))
+          from geographic_data_provenance import GeographicSourceMetadata
+          from geographic_geotiff_reader import (
+              calculate_file_sha256,
+              read_geotiff_raster_layer,
+          )
+          from geography_world import GridSpec
+          from real_terrain_hydrology_validation import (
+              run_real_terrain_hydrology_validation,
+          )
+
+          tile_path = Path(os.environ["COPERNICUS_TILE_PATH"])
+          tile_url = os.environ["COPERNICUS_TILE_URL"]
+          checksum = calculate_file_sha256(tile_path)
+
+          request = Request(tile_url, method="HEAD")
+          with urlopen(request, timeout=30) as response:
+              last_modified = response.headers.get("Last-Modified")
+              content_length = response.headers.get("Content-Length")
+          acquired_at = datetime.now(timezone.utc).isoformat()
+          last_modified_at = (
+              parsedate_to_datetime(last_modified).isoformat()
+              if last_modified
+              else None
+          )
+
+          with rasterio.open(tile_path) as source:
+              if source.crs is None:
+                  raise RuntimeError("Downloaded tile has no declared CRS")
+              if source.crs.to_epsg() != 4326:
+                  raise RuntimeError(f"Expected EPSG:4326 source, found {source.crs}")
+              if source.count < 1:
+                  raise RuntimeError("Downloaded tile contains no raster bands")
+              bounds = source.bounds
+              expected_resolution = 1.0 / 3600.0
+              half_pixel = expected_resolution / 2.0
+              # The tile name identifies pixel centres; the COG omits shared
+              # south/east edge pixels, so its outer bounds are half a pixel out.
+              expected_bounds = (
+                  108.0 - half_pixel,
+                  16.0 + half_pixel,
+                  109.0 - half_pixel,
+                  17.0 + half_pixel,
+              )
+              observed_bounds = (
+                  bounds.left,
+                  bounds.bottom,
+                  bounds.right,
+                  bounds.top,
+              )
+              if any(
+                  not math.isclose(actual, expected, abs_tol=1e-8)
+                  for actual, expected in zip(
+                      observed_bounds, expected_bounds, strict=True
+                  )
+              ):
+                  raise RuntimeError(
+                      f"Tile bounds do not match N16/E108 pixel-centre footprint: {observed_bounds}"
+                  )
+              if any(
+                  not math.isclose(value, expected_resolution, rel_tol=1e-5)
+                  for value in source.res
+              ):
+                  raise RuntimeError(
+                      f"Expected nominal one-arc-second GLO-30 spacing, got {source.res}"
+                  )
+
+              nodata = source.nodata
+              nodata_encoding = (
+                  "none" if nodata is None else f"GeoTIFF nodata={nodata}"
+              )
+              source_extent = (
+                  bounds.left,
+                  bounds.bottom,
+                  bounds.right,
+                  bounds.top,
+              )
+              source_resolution = source.res
+              width = source.width
+              height = source.height
+              band_dtype = source.dtypes[0]
+              source_tags = source.tags()
+              raw_sample = source.read(1, masked=True, out_shape=(256, 256))
+              valid_sample = raw_sample.compressed()
+              if valid_sample.size == 0:
+                  raise RuntimeError("Tile sample contains no valid elevation pixels")
+              if not np.isfinite(valid_sample).all():
+                  raise RuntimeError("Tile sample contains non-finite elevation values")
+              sample_min = float(valid_sample.min())
+              sample_max = float(valid_sample.max())
+              coarse_values = raw_sample.filled(np.nan)
+              sample_row, sample_column = np.unravel_index(
+                  np.nanargmax(coarse_values), coarse_values.shape
+              )
+              sample_pixel_x = (
+                  (sample_column + 0.5) * width / coarse_values.shape[1]
+              )
+              sample_pixel_y = (
+                  (sample_row + 0.5) * height / coarse_values.shape[0]
+              )
+              sample_lon, sample_lat = source.transform * (
+                  sample_pixel_x,
+                  sample_pixel_y,
+              )
+
+          provenance = GeographicSourceMetadata(
+              source_id="copernicus-dem-glo30-public-n16-e108-aws",
+              provider="Copernicus / AWS Open Data",
+              dataset="Copernicus DEM GLO-30 Public Cloud-Optimized GeoTIFF",
+              product_version="2021 release AWS Open Data distribution",
+              source_reference=tile_url,
+              licence_id="Copernicus Licence applicable to GLO-30 Public",
+              attribution=(
+                  "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH "
+                  "2014-2018 provided under COPERNICUS by the European Union "
+                  "and ESA; all rights reserved"
+              ),
+              source_checksum_sha256=checksum,
+              source_crs="EPSG:4326",
+              source_extent=source_extent,
+              source_resolution=source_resolution,
+              source_nodata_encoding=nodata_encoding,
+              source_semantic="elevation",
+              representation_kind="digital_surface_model",
+              acquired_at=acquired_at,
+              vertical_reference_status="known",
+              vertical_datum="EGM2008 (EPSG:3855)",
+          )
+
+          projected_x, projected_y = transform(
+              "EPSG:4326",
+              "EPSG:32649",
+              [sample_lon],
+              [sample_lat],
+          )
+          centre_x = projected_x[0]
+          centre_y = projected_y[0]
+          cell_size_m = 30.0
+          rows = 120
+          columns = 120
+          grid = GridSpec(
+              rows=rows,
+              columns=columns,
+              cell_size_m=cell_size_m,
+              origin_x_m=centre_x - columns * cell_size_m / 2.0,
+              origin_y_m=centre_y - rows * cell_size_m / 2.0,
+          )
+          layer = read_geotiff_raster_layer(
+              tile_path,
+              grid,
+              target_crs="EPSG:32649",
+              layer_id="copernicus-glo30-n16-e108-elevation",
+              semantic="elevation",
+              unit="m",
+              provenance=provenance,
+              resampling="bilinear",
+          )
+          values = np.asarray(
+              [
+                  [np.nan if value is None else value for value in row]
+                  for row in layer.values
+              ],
+              dtype=float,
+          )
+          valid = values[np.isfinite(values)]
+          if valid.size == 0:
+              raise RuntimeError("SDS reader returned no valid cells for target grid")
+          if float(valid.max()) <= 1.0:
+              raise RuntimeError(
+                  "SDS target grid contains no meaningful positive land elevation"
+              )
+
+          hydrology_result = run_real_terrain_hydrology_validation(
+              layer,
+              grid,
+              ticks=4,
+              rainfall_peak_mm_per_tick=0.1,
+          )
+
+          report = {
+              "status": "passed",
+              "source": {
+                  "provider": provenance.provider,
+                  "dataset": provenance.dataset,
+                  "product_version": provenance.product_version,
+                  "url": tile_url,
+                  "sha256": checksum,
+                  "acquired_at_utc": acquired_at,
+                  "object_last_modified": last_modified_at,
+                  "http_content_length": content_length,
+                  "crs": provenance.source_crs,
+                  "bounds": list(source_extent),
+                  "resolution_degrees": list(source_resolution),
+                  "width": width,
+                  "height": height,
+                  "band_1_dtype": band_dtype,
+                  "nodata": nodata,
+                  "vertical_datum": provenance.vertical_datum,
+                  "representation": provenance.representation_kind,
+                  "sample_min": sample_min,
+                  "sample_max": sample_max,
+                  "sample_location_lonlat": [sample_lon, sample_lat],
+                  "source_tags": source_tags,
+              },
+              "sds_import": {
+                  "target_crs": "EPSG:32649",
+                  "grid_rows": rows,
+                  "grid_columns": columns,
+                  "cell_size_m": cell_size_m,
+                  "centre_lonlat": [sample_lon, sample_lat],
+                  "valid_cells": int(valid.size),
+                  "nodata_cells": int(values.size - valid.size),
+                  "elevation_min_m": float(valid.min()),
+                  "elevation_max_m": float(valid.max()),
+                  "transformation": layer.provenance.transformations[-1].operation,
+                  "vertical_datum_conversion": "none",
+              },
+              "real_terrain_hydrology": asdict(hydrology_result),
+          }
+          Path("validation-output/copernicus-validation-report.json").write_text(
+              json.dumps(report, indent=2, sort_keys=True) + "\n",
+              encoding="utf-8",
+          )
+          summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          summary.write_text(
+              "# Copernicus GLO-30 real-data validation\n\n"
+              "- **Result:** passed\n\n"
+              f"- **Source SHA-256:** {checksum}\n"
+              f"- **Source raster:** {width} × {height}, {band_dtype}, EPSG:4326\n"
+              f"- **Source extent:** {source_extent}\n"
+              f"- **SDS import:** {rows} × {columns} at {cell_size_m:g} m in EPSG:32649\n"
+              f"- **Valid SDS cells:** {valid.size}\n"
+              f"- **No-data SDS cells:** {values.size - valid.size}\n"
+              "- **Vertical datum:** EGM2008 retained; no conversion performed\n"
+              "\n## Real-terrain hydrology and floodplain exercise\n\n"
+              f"- **Selected interior D8 channel cell:** {hydrology_result.selected_channel_cell}\n"
+              f"- **D8 downstream cell:** {hydrology_result.channel_downstream_cell}\n"
+              f"- **Reference contributing cells:** {hydrology_result.reference_contributing_cells}\n"
+              f"- **Candidate storage cells:** {len(hydrology_result.candidate_storage_cells)}\n"
+              f"- **Runoff volume:** {hydrology_result.total_runoff_volume_m3:.3f} m³\n"
+              f"- **Assigned to river:** {hydrology_result.assigned_to_river_m3:.3f} m³\n"
+              f"- **Overbank transfer:** {hydrology_result.overbank_to_floodplain_m3:.3f} m³\n"
+              f"- **Final floodplain storage:** {hydrology_result.final_floodplain_storage_m3:.3f} m³\n"
+              f"- **Inundated candidate cells:** {len(hydrology_result.final_inundated_cells)}\n"
+              "- **Scope:** candidate storage patch only; not surveyed floodplain mapping or calibrated hydraulics\n"
+              f"- **Whole-experiment water-balance error:** {hydrology_result.whole_experiment_balance_error_m3:.3e} m³\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(report, indent=2, sort_keys=True))
+          PY
+
+      - name: Retain validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: copernicus-glo30-real-data-validation
+          path: validation-output/copernicus-validation-report.json
+          if-no-files-found: warn
+          retention-days: 14
