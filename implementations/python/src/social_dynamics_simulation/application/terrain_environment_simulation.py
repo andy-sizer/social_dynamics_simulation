@@ -20,7 +20,9 @@ from social_dynamics_simulation.environment.processes.step import (
     EnvironmentalStepProcess,
 )
 from fixed_step_abm import StepContext
-from social_dynamics_simulation.scheduling.adapters.fixed_step_scheduler_adapter import build_fixed_step_registration
+from social_dynamics_simulation.scheduling.adapters.fixed_step_scheduler_adapter import (
+    build_fixed_step_registration,
+)
 from geography_world import (
     RasterLayer,
     World,
