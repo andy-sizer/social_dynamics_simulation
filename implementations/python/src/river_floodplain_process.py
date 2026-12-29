@@ -7,7 +7,11 @@ from collections.abc import Mapping
 
 from fixed_step_abm import StepContext
 from geography_world import RasterLayer
-from river_channel_response import RiverReachGeometry, RiverReachState, advance_river_reach
+from river_channel_response import (
+    RiverReachGeometry,
+    RiverReachState,
+    advance_river_reach,
+)
 from river_floodplain_exchange import (
     FloodplainStepResult,
     advance_floodplain_storage,
