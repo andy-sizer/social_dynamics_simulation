@@ -102,9 +102,8 @@ def test_reader_reprojects_resamples_and_preserves_nodata_and_vertical_datum():
     ]
     assert valid_rows
     assert any(value is None for row in layer.values for value in row)
-    assert (
-        sum(value for value in valid_rows[0] if value is not None)
-        > sum(value for value in valid_rows[-1] if value is not None)
+    assert sum(value for value in valid_rows[0] if value is not None) > sum(
+        value for value in valid_rows[-1] if value is not None
     )
 
 
