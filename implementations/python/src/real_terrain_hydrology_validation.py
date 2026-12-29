@@ -33,6 +33,7 @@ class RealTerrainHydrologyResult:
     valid_terrain_cells: int
     nodata_terrain_cells: int
     selected_channel_cell: tuple[int, int]
+    channel_downstream_cell: tuple[int, int]
     channel_cell_elevation_m: float
     reference_contributing_cells: int
     candidate_storage_cells: tuple[tuple[int, int], ...]
@@ -69,13 +70,18 @@ def _layer_values(
 
 def _select_channel_and_storage_patch(
     elevation: RasterLayer, grid: GridSpec
-) -> tuple[tuple[int, int], int, tuple[tuple[int, int], ...]]:
-    """Select an interior D8 drainage feature and a surrounding storage patch.
+) -> tuple[
+    tuple[int, int],
+    tuple[int, int],
+    int,
+    tuple[tuple[int, int], ...],
+]:
+    """Select the highest-accumulation interior D8 through-flow cell.
 
-    Interior local sinks are preferred. If the clipped terrain window has no
-    interior sink, the highest-accumulation interior through-flow cell is used.
-    Boundary cells are treated as outlets so the clipped raster edge cannot be
-    mistaken for an interior lake or drainage sink.
+    The clipped raster boundary is treated as an outlet. Selecting a cell with
+    a downstream D8 link avoids treating a closed local depression as a river
+    channel. The adjacent 5-by-5 patch is only a candidate low-ground storage
+    area; it is not asserted to be a mapped geomorphic floodplain.
     """
     reference_runoff = _layer_values(elevation, 1.0, "runoff", "mm")
     routing = route_surface_runoff(
@@ -84,23 +90,15 @@ def _select_channel_and_storage_patch(
         cell_size_m=grid.cell_size_m,
         boundary_cells_are_outlets=True,
     )
-    interior_sinks = tuple(
-        cell
-        for cell in routing.sink_cells
-        if 0 < cell[0] < grid.rows - 1 and 0 < cell[1] < grid.columns - 1
+    candidates = tuple(
+        (row, column)
+        for row in range(1, grid.rows - 1)
+        for column in range(1, grid.columns - 1)
+        if elevation.values[row][column] is not None
+        and routing.downstream_cells[row][column] is not None
     )
-    if interior_sinks:
-        candidates = interior_sinks
-    else:
-        candidates = tuple(
-            (row, column)
-            for row in range(1, grid.rows - 1)
-            for column in range(1, grid.columns - 1)
-            if elevation.values[row][column] is not None
-            and routing.downstream_cells[row][column] is not None
-        )
     if not candidates:
-        raise ValueError("real terrain has no interior D8 drainage feature")
+        raise ValueError("real terrain has no interior D8 through-flow cell")
     channel_cell = min(
         candidates,
         key=lambda cell: (
@@ -109,7 +107,12 @@ def _select_channel_and_storage_patch(
             cell[1],
         ),
     )
-    accumulated_volume = routing.accumulated_volume_m3[channel_cell[0]][channel_cell[1]]
+    downstream_cell = routing.downstream_cells[channel_cell[0]][channel_cell[1]]
+    if downstream_cell is None:
+        raise RuntimeError("selected D8 channel cell must have a downstream cell")
+    accumulated_volume = routing.accumulated_volume_m3[channel_cell[0]][
+        channel_cell[1]
+    ]
     cell_area_m2 = grid.cell_size_m * grid.cell_size_m
     reference_cells = round(accumulated_volume / (cell_area_m2 / 1000.0))
 
@@ -135,7 +138,7 @@ def _select_channel_and_storage_patch(
     )
     if len(storage_cells) < 4:
         raise ValueError("selected drainage feature has too few valid storage cells")
-    return channel_cell, reference_cells, storage_cells
+    return channel_cell, downstream_cell, reference_cells, storage_cells
 
 
 def run_real_terrain_hydrology_validation(
@@ -175,9 +178,12 @@ def run_real_terrain_hydrology_validation(
     valid_cells = sum(value is not None for row in elevation.values for value in row)
     if valid_cells < 9:
         raise ValueError("at least nine valid terrain cells are required")
-    channel_cell, reference_cells, storage_cells = _select_channel_and_storage_patch(
-        elevation, grid
-    )
+    (
+        channel_cell,
+        downstream_cell,
+        reference_cells,
+        storage_cells,
+    ) = _select_channel_and_storage_patch(elevation, grid)
     world = World(
         world_id="copernicus-real-terrain-hydrology-validation",
         grid=grid,
@@ -210,10 +216,10 @@ def run_real_terrain_hydrology_validation(
     geometries = (
         RiverReachGeometry(
             reach_id,
-            length_m=grid.cell_size_m,
-            bottom_width_m=max(1.0, grid.cell_size_m * 0.05),
+            length_m=grid.cell_size_m * 2.0,
+            bottom_width_m=2.0,
             side_slope_hv=1.0,
-            bankfull_depth_m=0.2,
+            bankfull_depth_m=0.3,
         ),
     )
     initial_states = (RiverReachState(reach_id, 0.0),)
@@ -303,6 +309,7 @@ def run_real_terrain_hydrology_validation(
         valid_terrain_cells=valid_cells,
         nodata_terrain_cells=grid.rows * grid.columns - valid_cells,
         selected_channel_cell=channel_cell,
+        channel_downstream_cell=downstream_cell,
         channel_cell_elevation_m=float(
             elevation.values[channel_cell[0]][channel_cell[1]]
         ),
