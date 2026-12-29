@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - v3.0.5-copernicus-real-data-validation
+      - v3.0.5-real-terrain-hydrology-validation
     paths:
       - .github/workflows/copernicus-real-data-validation.yml
 
@@ -63,6 +64,7 @@ jobs:
           import math
           import os
           import sys
+          from dataclasses import asdict
           from datetime import datetime, timezone
           from email.utils import parsedate_to_datetime
           from pathlib import Path
@@ -79,6 +81,9 @@ jobs:
               read_geotiff_raster_layer,
           )
           from geography_world import GridSpec
+          from real_terrain_hydrology_validation import (
+              run_real_terrain_hydrology_validation,
+          )
 
           tile_path = Path(os.environ["COPERNICUS_TILE_PATH"])
           tile_url = os.environ["COPERNICUS_TILE_URL"]
@@ -241,6 +246,13 @@ jobs:
                   "SDS target grid contains no meaningful positive land elevation"
               )
 
+          hydrology_result = run_real_terrain_hydrology_validation(
+              layer,
+              grid,
+              ticks=4,
+              rainfall_peak_mm_per_tick=40.0,
+          )
+
           report = {
               "status": "passed",
               "source": {
@@ -279,6 +291,7 @@ jobs:
                   "transformation": layer.provenance.transformations[-1].operation,
                   "vertical_datum_conversion": "none",
               },
+              "real_terrain_hydrology": asdict(hydrology_result),
           }
           Path("validation-output/copernicus-validation-report.json").write_text(
               json.dumps(report, indent=2, sort_keys=True) + "\n",
@@ -294,7 +307,16 @@ jobs:
               f"- **SDS import:** {rows} × {columns} at {cell_size_m:g} m in EPSG:32649\n"
               f"- **Valid SDS cells:** {valid.size}\n"
               f"- **No-data SDS cells:** {values.size - valid.size}\n"
-              "- **Vertical datum:** EGM2008 retained; no conversion performed\n",
+              "- **Vertical datum:** EGM2008 retained; no conversion performed\n"
+              "\n## Real-terrain hydrology and floodplain exercise\n\n"
+              f"- **Selected D8 sink:** {hydrology_result.selected_sink_cell}\n"
+              f"- **Reference contributing cells:** {hydrology_result.sink_reference_contributing_cells}\n"
+              f"- **Runoff volume:** {hydrology_result.total_runoff_volume_m3:.3f} m³\n"
+              f"- **Assigned to river:** {hydrology_result.assigned_to_river_m3:.3f} m³\n"
+              f"- **Overbank transfer:** {hydrology_result.overbank_to_floodplain_m3:.3f} m³\n"
+              f"- **Final floodplain storage:** {hydrology_result.final_floodplain_storage_m3:.3f} m³\n"
+              f"- **Inundated candidate cells:** {len(hydrology_result.final_inundated_cells)}\n"
+              f"- **Whole-experiment water-balance error:** {hydrology_result.whole_experiment_balance_error_m3:.3e} m³\n",
               encoding="utf-8",
           )
           print(json.dumps(report, indent=2, sort_keys=True))
