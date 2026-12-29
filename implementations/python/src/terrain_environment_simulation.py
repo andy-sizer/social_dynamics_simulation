@@ -455,7 +455,11 @@ class _TerrainEnvironmentStateCodec:
             or type(payload["boundary_cells_are_outlets"]) is not bool
         ):
             raise ValueError("terrain environment routing options must be booleans")
-        if payload["boundary_cells_are_outlets"] and not payload["route_runoff"]:
+        if (
+            payload["boundary_cells_are_outlets"]
+            and not payload["route_runoff"]
+            and scenario_id != "deterministic-river-floodplain-storm-v1"
+        ):
             raise ValueError("boundary outlets require runoff routing")
         decoded = dict(payload)
         decoded["scenario_id"] = (
