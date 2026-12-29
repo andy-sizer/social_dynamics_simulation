@@ -30,6 +30,33 @@ from river_network_integration import (
 from river_reach_network import RiverReachLink
 
 
+
+
+def _extent_layer(
+    depth_state: RasterLayer,
+    floodplain_cells: tuple[tuple[int, int], ...],
+    minimum_depth_m: float,
+) -> RasterLayer:
+    """Derive a 0/1 inundation mask while preserving no-data outside the bench."""
+    selected = set(floodplain_cells)
+    values = tuple(
+        tuple(
+            None
+            if (row, column) not in selected
+            else 1.0
+            if depth_state.values[row][column] > minimum_depth_m
+            else 0.0
+            for column in range(depth_state.shape[1])
+        )
+        for row in range(depth_state.shape[0])
+    )
+    return RasterLayer(
+        "floodplain_inundation_extent",
+        "floodplain_inundation_extent",
+        "1",
+        values,
+    )
+
 def _finite_nonnegative(value: object, label: str) -> float:
     if (
         isinstance(value, bool)
@@ -125,6 +152,9 @@ class RainfallRiverFloodplainStepProcess:
         self.environmental_process = environmental_process
         self.elevation = elevation
         self.floodplain_state = floodplain_state
+        self.floodplain_extent_state = _extent_layer(
+            floodplain_state, floodplain_cells, self.minimum_inundation_depth_m
+        )
         if (
             not isinstance(reach_outflow_schedule_m3, tuple)
             or not reach_outflow_schedule_m3
@@ -227,6 +257,9 @@ class RainfallRiverFloodplainStepProcess:
             reach_states=tuple(partitioned_states),
         )
         self.floodplain_state = floodplain_result.state
+        self.floodplain_extent_state = _extent_layer(
+            self.floodplain_state, self.floodplain_cells, self.minimum_inundation_depth_m
+        )
         self.last_accounting_result = accounting
         self.last_floodplain_result = floodplain_result
         self.last_overbank_volume_m3 = overbank_volume
@@ -327,6 +360,9 @@ class RainfallRiverFloodplainStepProcess:
             "floodplain_water_depth",
             "m",
             depths,
+        )
+        self.floodplain_extent_state = _extent_layer(
+            self.floodplain_state, self.floodplain_cells, self.minimum_inundation_depth_m
         )
         self.last_tick = last_tick
         self.steps_completed = steps
