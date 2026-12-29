@@ -13,6 +13,9 @@ on:
       - implementations/python/src/d8_hydrological_conditioning.py
       - implementations/python/src/hydrorivers_d8_validation.py
       - implementations/python/src/hydrorivers_reference.py
+      - implementations/python/src/social_dynamics_simulation/data/hydrorivers/reference.py
+      - implementations/python/src/social_dynamics_simulation/geography/world.py
+      - implementations/python/src/social_dynamics_simulation/geography/provenance.py
       - implementations/python/src/geographic_geotiff_reader.py
       - implementations/python/tests/test_d8_hydrological_conditioning.py
 

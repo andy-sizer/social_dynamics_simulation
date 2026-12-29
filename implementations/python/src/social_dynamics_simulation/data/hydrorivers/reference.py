@@ -10,8 +10,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from geographic_data_provenance import GeographicSourceMetadata
-from geography_world import Cell, GeographicFeature, GridSpec
+from social_dynamics_simulation.geography.provenance import GeographicSourceMetadata
+from social_dynamics_simulation.geography.world import Cell, GeographicFeature, GridSpec
 
 
 @dataclass(frozen=True, slots=True)
