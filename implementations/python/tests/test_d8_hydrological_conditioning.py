@@ -189,6 +189,7 @@ def test_priority_flood_rejects_invalid_explicit_outlet_masks():
             additional_outlet_cells=frozenset({(1, 1)}),
         )
 
+
 def test_priority_flood_depth_limit_retains_deep_pit_as_reported_sink():
     grid = GridSpec(rows=5, columns=5, cell_size_m=100.0)
     elevation = RasterLayer(
