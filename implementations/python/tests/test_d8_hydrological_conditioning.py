@@ -1,0 +1,123 @@
+"""Tests for Priority-Flood depression conditioning and D8 flat routing."""
+
+import pytest
+
+from d8_hydrological_conditioning import priority_flood_condition_d8
+from geography_world import GridSpec, RasterLayer
+from hydrorivers_d8_validation import derive_d8_channel_candidates
+
+
+def test_priority_flood_fills_closed_pit_to_lowest_spill_level():
+    grid = GridSpec(rows=5, columns=5, cell_size_m=100.0)
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        (
+            (20.0, 20.0, 5.0, 20.0, 20.0),
+            (20.0, 10.0, 10.0, 10.0, 20.0),
+            (20.0, 10.0, 0.0, 10.0, 20.0),
+            (20.0, 10.0, 10.0, 10.0, 20.0),
+            (20.0, 20.0, 20.0, 20.0, 20.0),
+        ),
+    )
+
+    result = priority_flood_condition_d8(elevation, grid)
+
+    assert result.conditioned_elevation.values[2][2] == pytest.approx(10.0)
+    assert result.fill_depth_m.values[2][2] == pytest.approx(10.0)
+    assert result.filled_cell_count == 1
+    assert result.maximum_fill_depth_m == pytest.approx(10.0)
+    assert result.closed_component_root_cells == ()
+    assert result.downstream_cells[2][2] is not None
+
+
+def test_priority_flood_resolves_flat_cells_without_elevation_epsilon():
+    grid = GridSpec(rows=5, columns=5, cell_size_m=50.0)
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        (
+            (9.0, 9.0, 0.0, 9.0, 9.0),
+            (9.0, 5.0, 5.0, 5.0, 9.0),
+            (9.0, 5.0, 5.0, 5.0, 9.0),
+            (9.0, 5.0, 5.0, 5.0, 9.0),
+            (9.0, 9.0, 9.0, 9.0, 9.0),
+        ),
+    )
+
+    result = priority_flood_condition_d8(elevation, grid)
+
+    assert result.conditioned_elevation.values == elevation.values
+    assert result.filled_cell_count == 0
+    assert result.maximum_fill_depth_m == 0.0
+    assert result.downstream_cells[2][2] is not None
+    valid = frozenset((row, column) for row in range(5) for column in range(5))
+    graph = derive_d8_channel_candidates(
+        result.downstream_cells,
+        valid,
+        grid,
+        minimum_contributing_area_km2=0.001,
+    )
+    assert graph.valid_cell_count == 25
+
+
+def test_priority_flood_keeps_nodata_and_reports_closed_components():
+    grid = GridSpec(rows=5, columns=5, cell_size_m=100.0)
+    values = [[None for _ in range(5)] for _ in range(5)]
+    values[1][1] = 7.0
+    values[1][2] = 7.0
+    values[2][1] = 7.0
+    values[2][2] = 6.0
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        tuple(tuple(row) for row in values),
+    )
+
+    result = priority_flood_condition_d8(elevation, grid)
+
+    assert result.closed_component_root_cells == ((2, 2),)
+    assert result.downstream_cells[2][2] is None
+    assert result.conditioned_elevation.values[0][0] is None
+    assert result.fill_depth_m.values[0][0] is None
+    assert result.downstream_cells[1][1] == (2, 2)
+    assert result.conditioned_elevation.values[1][1] == pytest.approx(7.0)
+
+
+def test_priority_flood_is_deterministic_and_preserves_source_layer():
+    grid = GridSpec(rows=4, columns=4, cell_size_m=25.0)
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        (
+            (8.0, 8.0, 8.0, 8.0),
+            (8.0, 2.0, 2.0, 8.0),
+            (8.0, 2.0, 1.0, 8.0),
+            (8.0, 8.0, 8.0, 8.0),
+        ),
+    )
+
+    first = priority_flood_condition_d8(elevation, grid)
+    second = priority_flood_condition_d8(elevation, grid)
+
+    assert first == second
+    assert elevation.values[2][2] == 1.0
+    assert first.conditioned_elevation.values[2][2] >= 1.0
+
+
+def test_priority_flood_validates_grid_and_elevation_contract():
+    grid = GridSpec(rows=2, columns=2, cell_size_m=10.0)
+    elevation = RasterLayer(
+        "not-elevation", "temperature", "C", ((1.0, 1.0), (1.0, 1.0))
+    )
+
+    with pytest.raises(ValueError, match="semantic"):
+        priority_flood_condition_d8(elevation, grid)
+    with pytest.raises(ValueError, match="dimensions"):
+        priority_flood_condition_d8(
+            RasterLayer("elevation", "elevation", "m", ((1.0,),)), grid
+        )
