@@ -53,9 +53,7 @@ def reach(reach_id="100", coordinates=((5.0, 5.0), (95.0, 95.0)), **overrides):
 
 def test_reach_line_maps_to_ordered_canonical_grid_cells():
     grid = GridSpec(rows=10, columns=10, cell_size_m=10.0)
-    imported = map_hydrorivers_reaches_to_grid(
-        (reach(),), grid, provenance()
-    )
+    imported = map_hydrorivers_reaches_to_grid((reach(),), grid, provenance())
 
     mapped = imported.reaches[0]
     assert mapped.reach_id == "100"
@@ -116,9 +114,7 @@ def test_downstream_reference_id_and_attributes_are_preserved():
 def test_import_rejects_duplicate_ids_and_wrong_provenance_semantics():
     grid = GridSpec(rows=10, columns=10, cell_size_m=10.0)
     with pytest.raises(ValueError, match="unique"):
-        map_hydrorivers_reaches_to_grid(
-            (reach(), reach()), grid, provenance()
-        )
+        map_hydrorivers_reaches_to_grid((reach(), reach()), grid, provenance())
     with pytest.raises(ValueError, match="river_network"):
         map_hydrorivers_reaches_to_grid(
             (reach(),),
