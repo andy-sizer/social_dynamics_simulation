@@ -328,3 +328,58 @@ def test_checkpoint_restore_rejects_corrupt_or_unsupported_scenario_codec():
 
     with pytest.raises(Exception, match="unsupported terrain environment scenario"):
         TerrainEnvironmentSimulation().restore_checkpoint(altered)
+
+
+def test_rainfall_river_floodplain_scenario_publishes_coupled_raster_and_history():
+    simulation = TerrainEnvironmentSimulation()
+    created = simulation.create_demo_run(scenario_id="river_floodplain")
+    simulation.start_run(created.run_id)
+    _, observed = simulation.advance_run(created.run_id, 12)
+
+    rasters = {item.layer_id: item for item in observed.environment.rasters}
+    assert "floodplain_water_depth" in rasters
+    floodplain = rasters["floodplain_water_depth"]
+    assert floodplain.semantic == "floodplain_water_depth"
+    assert floodplain.unit == "m"
+    assert any(
+        value is not None and value > 0
+        for row in floodplain.values
+        for value in row
+    )
+
+    river_records = [
+        record
+        for record in observed.history.records
+        if record.kind == "process"
+        and record.observation.process_id == "rainfall-river-floodplain"
+    ]
+    assert len(river_records) == 12
+    diagnostics = [json.loads(record.observation.diagnostics_json) for record in river_records]
+    assert any(item["assigned_runoff_volume_m3"] > 0 for item in diagnostics)
+    assert any(item["overbank_volume_m3"] > 0 for item in diagnostics)
+    assert all(item["river_balance_error_m3"] == pytest.approx(0.0) for item in diagnostics)
+    assert all(item["floodplain_balance_error_m3"] == pytest.approx(0.0) for item in diagnostics)
+
+
+def test_rainfall_river_floodplain_checkpoint_continuation_matches_uninterrupted_run():
+    source = TerrainEnvironmentSimulation()
+    created = source.create_demo_run(rng_seed=7123, scenario_id="river_floodplain")
+    source.start_run(created.run_id)
+    source.advance_run(created.run_id, 5)
+    checkpoint = source.checkpoint_run(created.run_id)
+
+    restored = TerrainEnvironmentSimulation()
+    restored_snapshot = restored.restore_checkpoint(checkpoint)
+    restored.resume_run(restored_snapshot.run_id)
+
+    _, uninterrupted = source.advance_run(created.run_id, 10)
+    _, continued = restored.advance_run(restored_snapshot.run_id, 10)
+    assert continued.environment.rasters == uninterrupted.environment.rasters
+    assert continued.history.records == uninterrupted.history.records
+
+
+def test_rainfall_river_floodplain_scenario_rejects_conflicting_routing_options():
+    with pytest.raises(ValueError, match="owns D8 runoff routing"):
+        TerrainEnvironmentSimulation().create_demo_run(
+            scenario_id="river_floodplain", route_runoff=True
+        )
