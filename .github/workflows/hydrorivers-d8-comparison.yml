@@ -133,9 +133,6 @@ jobs:
           transformer = Transformer.from_crs(
               "EPSG:4326", "EPSG:32649", always_xy=True
           )
-          selected_centre_x, selected_centre_y = transformer.transform(
-              centre.x, centre.y
-          )
           # Use a tile-wide, approximately HydroRIVERS-scale target grid.
           # The Copernicus DSM is explicitly resampled from 30 m to 500 m.
           centre_x, centre_y = transformer.transform(108.5, 16.5)
