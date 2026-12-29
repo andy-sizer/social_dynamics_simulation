@@ -1,7 +1,7 @@
 # V3 Python Source Module Inventory and First-Pass Dependency Audit
 
 **Document ID:** V3-PY-PKG-AUDIT-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Date:** 30 December 2026  
 **Status:** Initial source inventory complete; dependency and public-interface audit in progress  
 **Baseline:** Branch `v3.0.7-python-package-architecture`, source baseline commit `31ede18e4de5eda9510b089f5aead705d658efb5`
@@ -167,6 +167,19 @@ The current requirements files are dependency lists, not a complete installable 
 - Decide and implement package metadata and installation strategy.
 - Establish an exact baseline test/CI record for this branch before the first source move.
 
-## 8. Status
+## 8. Dynamic loading and frozen V2 compatibility findings
 
-The 77-module source inventory and first-pass direct-import inspection are complete for the baseline SHA in this document. The destination mapping is provisional. The complete dependency graph, dynamic-import audit, public API audit, packaging decision and source migration remain pending. No production source files or tests were moved or changed by this audit.
+A targeted inspection of dynamic loading and V2 entry points found two explicit path-based loads:
+
+- `sensitivity_runner.py` loads the sibling `social_dynamics.py` using `importlib.util.spec_from_file_location` and `Path(__file__).with_name(...)`.
+- `targeted_interactions.py` loads the sibling V2 model using `importlib.util.spec_from_file_location` and a path derived from its own directory. It also imports `sensitivity_runner` by its current top-level module name.
+
+The V2 public API contract test imports `social_dynamics`, `sensitivity_runner` and `targeted_interactions` by those top-level names and checks public constructor/function signatures. The V2 baseline benchmark also imports `social_dynamics` and resolves its source path for checksum reporting. These are concrete compatibility surfaces, not incidental internal imports.
+
+**Migration implication:** treat `social_dynamics.py`, `sensitivity_runner.py` and `targeted_interactions.py` as one V2 legacy unit. If their canonical implementation is moved under `legacy/v2`, update their internal path/import relationships as a coherent unit and retain tested top-level import facades for the existing V2 public names. The facades should delegate to one canonical implementation; they must not fork or duplicate V2 logic. Keep the V2 model source content and scientific behaviour unchanged, and preserve checksum semantics by hashing the canonical source file. The shared `input_validation.py` module requires separate ownership analysis because both legacy V2 and V3 code use it.
+
+The import scan also identified `importlib` usage in the V2 experiment modules and in `sensitivity_runner`; the latter additionally uses `__import__("datetime")` for timestamp creation. No general plugin entry-point framework was identified in the inspected scheduler registry factory; it explicitly constructs and registers scheduler registrations. This targeted review does not establish that no other dynamic import or import-time side effect exists elsewhere.
+
+## 9. Status
+
+The 77-module source inventory and first-pass direct-import inspection are complete for the baseline SHA in this document. Targeted dynamic-loading and V2 public-import findings have been added. The destination mapping remains provisional; complete dependency graph, broader public API and side-effect audit, packaging decision and source migration remain pending. No production source files or tests were moved or changed by this audit. No production source files or tests were moved or changed by this audit.
