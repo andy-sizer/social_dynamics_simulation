@@ -540,7 +540,6 @@ class TerrainEnvironmentSimulation:
             surface_water_capacity_mm=3.0,
             route_runoff=route_runoff,
             boundary_cells_are_outlets=boundary_cells_are_outlets,
-            scenario_id=scenario_id,
         )
         event_plan = (
             StormLifecycleEvent(0, "start"),
@@ -603,6 +602,7 @@ class TerrainEnvironmentSimulation:
         state = self._demo_state(
             route_runoff=route_runoff,
             boundary_cells_are_outlets=boundary_cells_are_outlets,
+            scenario_id=scenario_id,
         )
         with self._lock:
             created = self._runtime.create_run(
