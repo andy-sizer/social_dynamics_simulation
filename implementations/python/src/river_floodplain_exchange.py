@@ -111,9 +111,7 @@ def advance_floodplain_storage(
         raise ValueError("cell_size_m must be positive")
     incoming = _nonnegative(incoming_volume_m3, "incoming_volume_m3")
     drainage = _nonnegative(drainage_volume_m3, "drainage_volume_m3")
-    threshold = _nonnegative(
-        minimum_inundation_depth_m, "minimum_inundation_depth_m"
-    )
+    threshold = _nonnegative(minimum_inundation_depth_m, "minimum_inundation_depth_m")
     if not isinstance(floodplain_cells, tuple) or not floodplain_cells:
         raise ValueError("floodplain_cells must be a non-empty tuple")
     if len(set(floodplain_cells)) != len(floodplain_cells):
