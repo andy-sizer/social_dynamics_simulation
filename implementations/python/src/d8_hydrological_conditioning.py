@@ -1,0 +1,239 @@
+"""Priority-Flood depression conditioning and deterministic flat routing.
+
+This is an explicit alternative to raw steepest-lower-neighbour D8 routing.
+It fills interior depressions to their lowest spill elevation, then resolves
+equal-elevation flats using the Priority-Flood parent tree. Outer valid grid
+boundary cells are outlets. Valid components disconnected from that boundary
+by no-data are treated as closed basins with a lowest-cell root.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import heapq
+import math
+from dataclasses import dataclass
+
+from geographic_data_provenance import GeographicTransformation
+from geography_world import Cell, GridSpec, RasterLayer
+
+
+@dataclass(frozen=True, slots=True)
+class PriorityFloodConditioningResult:
+    """Conditioned elevation, acyclic D8 graph and depression diagnostics."""
+
+    conditioned_elevation: RasterLayer
+    fill_depth_m: RasterLayer
+    downstream_cells: tuple[tuple[Cell | None, ...], ...]
+    filled_cell_count: int
+    maximum_fill_depth_m: float
+    closed_component_root_cells: tuple[Cell, ...]
+    outlet_cells: tuple[Cell, ...]
+
+    def __post_init__(self) -> None:
+        shape = self.conditioned_elevation.shape
+        if self.conditioned_elevation.semantic != "elevation":
+            raise ValueError("conditioned elevation must have elevation semantic")
+        if self.conditioned_elevation.unit != "m":
+            raise ValueError("conditioned elevation must use metres")
+        if self.fill_depth_m.semantic != "depression_fill_depth":
+            raise ValueError("fill-depth layer has invalid semantic")
+        if self.fill_depth_m.unit != "m":
+            raise ValueError("fill-depth layer must use metres")
+        if self.fill_depth_m.shape != shape:
+            raise ValueError("conditioned elevation and fill depth shapes must match")
+        if len(self.downstream_cells) != shape[0] or any(
+            len(row) != shape[1] for row in self.downstream_cells
+        ):
+            raise ValueError("downstream graph dimensions must match conditioned elevation")
+        if type(self.filled_cell_count) is not int or self.filled_cell_count < 0:
+            raise ValueError("filled_cell_count must be a non-negative integer")
+        if (
+            isinstance(self.maximum_fill_depth_m, bool)
+            or not isinstance(self.maximum_fill_depth_m, (int, float))
+            or not math.isfinite(self.maximum_fill_depth_m)
+            or self.maximum_fill_depth_m < 0
+        ):
+            raise ValueError("maximum_fill_depth_m must be finite and non-negative")
+
+
+def priority_flood_condition_d8(
+    elevation: RasterLayer,
+    grid: GridSpec,
+) -> PriorityFloodConditioningResult:
+    """Fill depressions and resolve flats using a deterministic Priority-Flood.
+
+    The algorithm seeds all valid outer-boundary cells. A valid component that
+    cannot reach the outer boundary because of no-data barriers is seeded at
+    its lowest cell and reported as a closed-component root. Each newly visited
+    cell records the already-visited cell from which it was reached. The
+    resulting parent tree resolves flats without adding an arbitrary epsilon
+    to elevations. Strictly lower conditioned neighbours take precedence;
+    otherwise the parent link provides a deterministic flat route.
+
+    This is a single-flow D8 conditioning method. It is not a breach algorithm,
+    a multiple-flow method, or a claim that every depression should be filled
+    in a real landscape.
+    """
+    if not isinstance(elevation, RasterLayer):
+        raise TypeError("elevation must be a RasterLayer")
+    if elevation.semantic != "elevation" or elevation.unit != "m":
+        raise ValueError("elevation must use semantic='elevation' and unit='m'")
+    if not isinstance(grid, GridSpec):
+        raise TypeError("grid must be a GridSpec")
+    if elevation.shape != (grid.rows, grid.columns):
+        raise ValueError("elevation dimensions must match grid")
+
+    rows, columns = grid.rows, grid.columns
+    conditioned: list[list[float | None]] = [
+        list(row) for row in elevation.values
+    ]
+    parent: dict[Cell, Cell | None] = {}
+    visited: set[Cell] = set()
+    closed_roots: list[Cell] = []
+    queue: list[tuple[float, int, int]] = []
+
+    def seed(cell: Cell, *, closed: bool) -> None:
+        row, column = cell
+        if cell in visited or elevation.values[row][column] is None:
+            return
+        visited.add(cell)
+        parent[cell] = None
+        heapq.heappush(queue, (float(elevation.values[row][column]), row, column))
+        if closed:
+            closed_roots.append(cell)
+
+    for row in range(rows):
+        for column in range(columns):
+            if row in (0, rows - 1) or column in (0, columns - 1):
+                seed((row, column), closed=False)
+
+    while True:
+        while queue:
+            spill_height, row, column = heapq.heappop(queue)
+            current = (row, column)
+            for neighbour_row in range(max(0, row - 1), min(rows, row + 2)):
+                for neighbour_column in range(
+                    max(0, column - 1), min(columns, column + 2)
+                ):
+                    neighbour = (neighbour_row, neighbour_column)
+                    if neighbour == current or neighbour in visited:
+                        continue
+                    source_height = elevation.values[neighbour_row][neighbour_column]
+                    if source_height is None:
+                        continue
+                    visited.add(neighbour)
+                    filled_height = max(float(source_height), spill_height)
+                    conditioned[neighbour_row][neighbour_column] = filled_height
+                    parent[neighbour] = current
+                    heapq.heappush(
+                        queue, (filled_height, neighbour_row, neighbour_column)
+                    )
+        remaining = [
+            (float(elevation.values[row][column]), row, column)
+            for row in range(rows)
+            for column in range(columns)
+            if elevation.values[row][column] is not None
+            and (row, column) not in visited
+        ]
+        if not remaining:
+            break
+        _, root_row, root_column = min(remaining)
+        seed((root_row, root_column), closed=True)
+
+    downstream: list[list[Cell | None]] = [
+        [None for _ in range(columns)] for _ in range(rows)
+    ]
+    for cell in visited:
+        row, column = cell
+        height = conditioned[row][column]
+        if (
+            row == 0
+            or column == 0
+            or row == rows - 1
+            or column == columns - 1
+            or parent[cell] is None
+        ):
+            continue
+        best_gradient = 0.0
+        best_cell: Cell | None = None
+        for neighbour_row in range(max(0, row - 1), min(rows, row + 2)):
+            for neighbour_column in range(
+                max(0, column - 1), min(columns, column + 2)
+            ):
+                neighbour = (neighbour_row, neighbour_column)
+                if neighbour == cell or neighbour not in visited:
+                    continue
+                neighbour_height = conditioned[neighbour_row][neighbour_column]
+                if neighbour_height is None or neighbour_height >= height:
+                    continue
+                distance_m = grid.cell_size_m * math.hypot(
+                    neighbour_row - row, neighbour_column - column
+                )
+                gradient = (height - neighbour_height) / distance_m
+                if gradient > best_gradient:
+                    best_gradient = gradient
+                    best_cell = neighbour
+        downstream[row][column] = best_cell if best_cell is not None else parent[cell]
+
+    fill_depth: list[list[float | None]] = [
+        [
+            None if elevation.values[row][column] is None else
+            float(conditioned[row][column]) - float(elevation.values[row][column])
+            for column in range(columns)
+        ]
+        for row in range(rows)
+    ]
+    positive_depths = [
+        value for row in fill_depth for value in row
+        if value is not None and value > 0.0
+    ]
+    transformations = ()
+    if elevation.provenance is not None:
+        transformation = GeographicTransformation(
+            operation="priority_flood_depression_conditioning",
+            software="Social Dynamics Simulation",
+            software_version="V3.0.5",
+            parameters=(
+                ("neighbourhood", "D8"),
+                ("flat_resolution", "priority-flood-parent-tree"),
+                ("outer_boundary", "valid-cells-are-outlets"),
+                ("nodata_disconnected_components", "lowest-cell-closed-root"),
+            ),
+        )
+        transformations = elevation.provenance.transformations + (transformation,)
+        provenance = dataclasses.replace(
+            elevation.provenance, transformations=transformations
+        )
+    else:
+        provenance = None
+
+    conditioned_layer = RasterLayer(
+        layer_id=f"{elevation.layer_id}-priority-flood-conditioned",
+        semantic="elevation",
+        unit="m",
+        values=tuple(tuple(row) for row in conditioned),
+        provenance=provenance,
+    )
+    fill_layer = RasterLayer(
+        layer_id=f"{elevation.layer_id}-depression-fill-depth",
+        semantic="depression_fill_depth",
+        unit="m",
+        values=tuple(tuple(row) for row in fill_depth),
+        provenance=provenance,
+    )
+    outlets = tuple(
+        sorted(
+            cell for cell in visited
+            if cell[0] in (0, rows - 1) or cell[1] in (0, columns - 1)
+        )
+    )
+    return PriorityFloodConditioningResult(
+        conditioned_elevation=conditioned_layer,
+        fill_depth_m=fill_layer,
+        downstream_cells=tuple(tuple(row) for row in downstream),
+        filled_cell_count=len(positive_depths),
+        maximum_fill_depth_m=max(positive_depths, default=0.0),
+        closed_component_root_cells=tuple(sorted(closed_roots)),
+        outlet_cells=outlets,
+    )
