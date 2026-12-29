@@ -77,6 +77,7 @@ def test_contributing_area_validates_grid_and_threshold():
             minimum_contributing_area_km2=0.0,
         )
 
+
 def test_d8_links_follow_steepest_lower_neighbour_and_respect_boundaries():
     grid = GridSpec(rows=3, columns=3, cell_size_m=10.0)
     elevation = RasterLayer(
@@ -106,5 +107,3 @@ def test_d8_link_derivation_preserves_nodata_barriers():
 
     assert downstream[1][1] == (2, 2)
     assert downstream[0][0] is None
-
-
