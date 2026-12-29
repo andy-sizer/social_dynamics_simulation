@@ -8,6 +8,7 @@ from .records import (
     RunHistoryRecorder,
 )
 from .store import AtomicRunHistoryStore
+from .observations import HistoryPage, HistoryRecord, Observation, ObservationHistory
 
 __all__ = [
     "RUN_HISTORY_SCHEMA_VERSION",
@@ -16,4 +17,8 @@ __all__ = [
     "RunHistoryError",
     "RunHistoryRecord",
     "RunHistoryRecorder",
+    "HistoryPage",
+    "HistoryRecord",
+    "Observation",
+    "ObservationHistory",
 ]
