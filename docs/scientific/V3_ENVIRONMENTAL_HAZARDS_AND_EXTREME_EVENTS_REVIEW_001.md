@@ -281,3 +281,25 @@ The references provide a common risk vocabulary and examples of process-specific
 This review establishes environmental hazards and extreme events as a required scientific capability for V3 investigation. It does not approve a specific hazard priority, event frequency, magnitude distribution, physical solver, vulnerability function, agent attribute, impact rule, recovery mechanism, dataset, parameter or implementation.
 
 The next stage should develop evidence-based process specifications for the priority event families and compare them with the common event framework. All proposed mechanisms and assumptions must remain separately testable.
+
+
+## 8. Multi-scale environmental events and long-horizon social consequences
+
+The hazard catalogue should be designed for events and environmental changes whose causal chains operate across sharply different spatial and temporal scales. The Youngest Toba Tuff (~74 ka) is an illustrative benchmark for this requirement, not a claim that its global climatic or human consequences are settled.
+
+A supereruption scenario should distinguish at least: eruption source dynamics; plume and atmospheric injection; ash and aerosol transport/deposition; radiative and hydrological climate responses; terrestrial and marine ecosystem responses; resource and habitat changes; population exposure and mobility; and demographic/social responses and recovery. These processes have different governing equations, data needs, spatial footprints and characteristic timescales. They must not be collapsed into one global “catastrophe” effect.
+
+The Toba evidence is disputed and regionally heterogeneous. Published modelling has explored strong, uneven cooling scenarios while archaeological and palaeoenvironmental records from some regions indicate more limited disruption; other proxy work identifies regional responses. Accordingly, a Toba benchmark must support competing parameterisations and uncertainty ensembles, not hard-code a universal volcanic winter, human bottleneck, or population-collapse outcome.
+
+The scientific programme should support:
+- nested spatial domains and resolutions, from local terrain and catchments through regional and continental systems to global atmospheric/oceanic forcing;
+- process-specific temporal resolution and clocks, with explicit coupling intervals and aggregation rules;
+- short event pulses, multi-year environmental responses, multi-generational ecological/demographic changes and millennial-scale background variability;
+- asynchronous processes, event-triggered updates and slower background processes without forcing every subsystem to calculate at the finest time step;
+- explicit provenance, uncertainty and confidence for forcing data, parameters, proxy constraints and inferred social consequences;
+- feedbacks and cascades across atmospheric, geological, hydrological, ecological, resource, demographic and social systems; and
+- scenario ensembles that distinguish observed constraints, plausible hypotheses and deliberately exploratory assumptions.
+
+A hazard is not itself a social outcome. Social consequences must arise through exposure, vulnerability, sensitivity, coping capacity, mobility, networks, institutions and resource dependence. The model should allow heterogeneous outcomes across populations and places, including limited impact, displacement, adaptation, local collapse, reorganisation and recovery. It must not assume that an extreme physical event necessarily produces species-wide or civilisation-wide collapse.
+
+A Toba-scale benchmark is therefore a valuable long-horizon integration test for the architecture and causal chain, but it is not a near-term V3 implementation requirement or evidence that the simulator can yet reproduce palaeoclimate or palaeodemographic history.
