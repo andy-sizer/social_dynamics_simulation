@@ -66,6 +66,8 @@ class WaterStepResult:
     rainfall_input_mm: tuple[tuple[float | None, ...], ...]
     infiltration_mm: tuple[tuple[float | None, ...], ...]
     runoff_mm: tuple[tuple[float | None, ...], ...]
+    evapotranspiration_mm: tuple[tuple[float | None, ...], ...]
+    deep_percolation_mm: tuple[tuple[float | None, ...], ...]
     water_balance_error_mm: float
 
 
