@@ -6,6 +6,7 @@ on:
     branches:
       - v3.0.5-copernicus-real-data-validation
       - v3.0.5-real-terrain-hydrology-validation
+      - v3.0.5
     paths:
       - .github/workflows/copernicus-real-data-validation.yml
 
