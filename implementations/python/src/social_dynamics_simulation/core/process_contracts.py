@@ -1,5 +1,7 @@
 """Scheduler-neutral contracts for recurring model processes."""
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 from collections.abc import Mapping

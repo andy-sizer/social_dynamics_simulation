@@ -1,5 +1,7 @@
 """Stable portable event identity contracts shared by scheduler adapters."""
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 from collections.abc import Mapping
