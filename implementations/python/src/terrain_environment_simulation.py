@@ -195,6 +195,18 @@ class _ObservationRecordingProcess:
             )
         diagnostics = {
             "water_balance_error_mm": result.water_balance_error_mm,
+            "actual_evapotranspiration_mm": sum(
+                value
+                for row in result.evapotranspiration_mm
+                for value in row
+                if value is not None
+            ),
+            "deep_percolation_mm": sum(
+                value
+                for row in result.deep_percolation_mm
+                for value in row
+                if value is not None
+            ),
             "steps_completed": self._delegate.steps_completed,
             "runoff_cell_depth_sum_mm": self._delegate.runoff_cell_depth_sum_mm,
             "runoff_routing_enabled": self._delegate.config.route_runoff,

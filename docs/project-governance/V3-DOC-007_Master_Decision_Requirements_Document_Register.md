@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.16 (landscape erosion and coastal-change readiness recorded; not an implementation requirement)  
+**Version:** 1.17 (landscape/coastal readiness recorded; seasonal soil-water extension implemented on task branch; integration pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2074,3 +2074,14 @@ The post-cleanup repository check confirmed that the previously identified safe-
 | V3-SCI-LAND-EROSION-001 | `docs/geography/V3_LANDSCAPE_EROSION_SEDIMENT_AND_COASTAL_CHANGE_READINESS_001.md` | RECORDED FOR FUTURE ARCHITECTURAL READINESS; NOT AN IMPLEMENTATION REQUIREMENT | Distinguishes terrestrial erosion, river sediment transport, coastal geomorphic change, coastal vegetation loss, nearshore ecological exposure and downstream reef/fishery effects. Records modular interfaces and conservation/provenance requirements. Revisit only when a specific future scenario prioritises these processes. |
 
 This record does not change the current V3 implementation scope and does not authorise erosion, sediment, coastal, vegetation, reef or fisheries implementation.
+
+## 79. Soil-water seasonal forcing and continuing soil-water losses — 29 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-RIVER-FLOOD-001 | docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md | IMPLEMENTED ON TASK BRANCH; TASK CI VERIFIED; INTEGRATION PENDING | Existing soil-moisture storage now supports explicit per-tick evapotranspiration-demand and deep-percolation-demand rasters, bounded actual losses, water-balance accounting and checkpoint-preserved forcing schedules. |
+| V3-GEO-ENV-SCENARIO-001 | docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md | ACTIVE IMPLEMENTATION PLAN | Records seasonal antecedent wetting/drying capability and limitations; spatial soil properties, climate-derived ET, groundwater and a UI forcing editor remain future work. |
+
+Implementation: implementations/python/src/environment_state.py, implementations/python/src/environment_step_process.py, implementations/python/src/terrain_environment_simulation.py. Tests: implementations/python/tests/test_environment_state.py.
+
+Task branch v3.0.4-soil-moisture-seasonal-water-balance, code head 2d497a4198ac2d7ed3a0762011a7637c6e7dc982: Python CI 52467363640 passed 1,369 tests; Ruff 52467363584 passed. Earlier task CI failures were corrected in forward commits; no history rewrite. The extension has not yet been integrated into v3.0.4. H0 documentation verification remains pending.

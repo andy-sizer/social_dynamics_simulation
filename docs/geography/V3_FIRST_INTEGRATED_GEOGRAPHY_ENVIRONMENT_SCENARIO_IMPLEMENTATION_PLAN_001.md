@@ -1,9 +1,9 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 2.0  
+**Version:** 2.1  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; multi-reach recession and deterministic sensitivity/reference tests merged into v3.0.4 and integration CI verified  
+**Status:** Active implementation plan; landscape/coastal readiness recorded; seasonal soil-water extension implemented on task branch; integration pending  
 **Current integration branch:** `v3.0.4`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
@@ -610,3 +610,17 @@ Coastal vegetation loss is recorded as a distinct driver and process pathway. Ma
 The architectural direction is additive and modular: shared spatial representation; separate typed water, sediment, soil, vegetation, geomorphic and ecological states; explicit source/destination/time/unit flux contracts; sediment conservation budgets; optional process activation; versioned terrain changes with provenance; and explicit downstream exposure interfaces. River, coastal, reef and fishery processes should not be tightly coupled to the existing rainfall–runoff–river–floodplain water-accounting prototype.
 
 **Scope boundary:** no soil erosion, sediment transport, coastal erosion, shoreline evolution, coastal vegetation dynamics, coral-reef response or fisheries response is being implemented in this increment. The note exists to reduce future architectural disturbance, not to expand the current V3 work scope.
+
+## 34. Soil-water antecedent state and seasonal wetting/drying
+
+The environmental state already contains a cell-wise soil-water storage raster in millimetres and uses its remaining capacity to constrain rainfall infiltration. The identified gap was not absence of a soil-moisture state, but absence of continuing losses that let the store dry between rainfall events.
+
+The soil-water update has been extended with optional per-tick evapotranspiration-demand and deep-percolation-demand rasters. Actual fluxes are bounded by water present in the soil store, applied in a deterministic order after rainfall infiltration and surface runoff, and included in the per-cell conservation equation. The environmental recurring process accepts tick-indexed schedules and preserves them in its checkpoint state. Observation diagnostics expose actual ET and deep-percolation totals.
+
+This supports controlled comparisons of initially dry, wet and near-capacity ground, followed by different rainfall and drying sequences. It does not yet calculate ET from weather/vegetation, infer percolation from soil hydraulic properties, represent groundwater, or distinguish spatial soil textures/capacities. The built-in demo UI does not yet expose a seasonal forcing editor; forcing schedules are currently an explicit process-construction input. The current soil capacity and infiltration limit remain scalar values.
+
+Implementation: implementations/python/src/environment_state.py, implementations/python/src/environment_step_process.py, and implementations/python/src/terrain_environment_simulation.py. Tests: implementations/python/tests/test_environment_state.py.
+
+Task branch v3.0.4-soil-moisture-seasonal-water-balance, final code head 2d497a4198ac2d7ed3a0762011a7637c6e7dc982: Python CI 52467363640 passed 1,369 tests; Ruff 52467363584 passed. The first task CI attempts exposed missing result fields and a backwards-compatibility assertion on the existing observation label; both were corrected in forward commits. No history rewrite. The task has not yet been integrated into v3.0.4.
+
+**Next design gate:** spatial soil capacity/infiltration properties and a defensible ET/percolation forcing generator should be considered separately, with climate inputs, units and timescale explicitly specified. Do not imply that the current explicit forcing schedules are climate-derived.
