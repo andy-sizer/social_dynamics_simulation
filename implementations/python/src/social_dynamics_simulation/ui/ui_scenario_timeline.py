@@ -13,7 +13,9 @@ import html
 import json
 from dataclasses import asdict
 
-from social_dynamics_simulation.experiments.terrain_environment_scenario_runner import ScenarioResult
+from social_dynamics_simulation.experiments.terrain_environment_scenario_runner import (
+    ScenarioResult,
+)
 
 
 def _environment_payload(snapshot: object) -> dict[str, object]:
