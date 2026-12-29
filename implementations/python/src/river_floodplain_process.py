@@ -1,11 +1,15 @@
 """Fixed-step process coupling river bankfull response to floodplain storage."""
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import math
 from collections.abc import Mapping
 
-from fixed_step_abm import StepContext
+from social_dynamics_simulation.core.process_contracts import (
+    SchedulerNeutralProcessContext as StepContext,
+)
 from geography_world import RasterLayer
 from river_channel_response import (
     RiverReachGeometry,

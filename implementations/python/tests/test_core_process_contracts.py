@@ -1,5 +1,6 @@
 import pytest
 
+from fixed_step_abm import StepContext as FixedStepContext
 from portable_scheduler_contracts import SchedulerNeutralProcessContext as LegacyContext
 from social_dynamics_simulation.core.process_contracts import (
     SchedulerNeutralProcessContext,
@@ -9,6 +10,7 @@ from social_dynamics_simulation.core.process_contracts import (
 
 def test_legacy_scheduler_contract_reexports_canonical_context():
     assert LegacyContext is SchedulerNeutralProcessContext
+    assert FixedStepContext is SchedulerNeutralProcessContext
 
 
 def test_context_uses_integer_tick_and_step_index():

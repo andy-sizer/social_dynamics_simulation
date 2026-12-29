@@ -8,13 +8,17 @@ storage. No discharge law, travel time or hydraulic inundation solver is
 inferred.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import math
 from collections.abc import Mapping
 
 from environment_step_process import EnvironmentalStepProcess
-from fixed_step_abm import StepContext
+from social_dynamics_simulation.core.process_contracts import (
+    SchedulerNeutralProcessContext as StepContext,
+)
 from geography_world import RasterLayer
 from river_channel_response import RiverReachGeometry, RiverReachState
 from river_floodplain_exchange import (

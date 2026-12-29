@@ -5,6 +5,8 @@ continuation state and advances storm forcing and conservative cell-local
 water accounting once for each integer interval [tick, tick + 1).
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import math
@@ -12,7 +14,9 @@ from dataclasses import dataclass
 from typing import Mapping
 
 from environment_state import EnvironmentalState, WaterStepResult, advance_water_step
-from fixed_step_abm import StepContext
+from social_dynamics_simulation.core.process_contracts import (
+    SchedulerNeutralProcessContext as StepContext,
+)
 from geography_world import RasterLayer, World
 from storm_model import StormState, advance_storm, rainfall_field
 from surface_runoff_routing import SurfaceRunoffRoutingResult, route_surface_runoff
