@@ -350,24 +350,29 @@ def test_create_run_can_select_spatial_soil_properties_scenario():
     assert status == 201
     assert "cell-wise infiltration and storage capacities" in created["message"]
     rasters = {
-        item["layer_id"]: item
-        for item in created["view"]["environment"]["rasters"]
+        item["layer_id"]: item for item in created["view"]["environment"]["rasters"]
     }
     assert rasters["infiltration_capacity"]["semantic"] == "infiltration_capacity"
     assert rasters["infiltration_capacity"]["unit"] == "mm"
     assert rasters["soil_water_capacity"]["semantic"] == "soil_water_capacity"
     assert rasters["soil_water_capacity"]["unit"] == "mm"
-    assert len(
-        {
-            value
-            for row in rasters["infiltration_capacity"]["values"]
-            for value in row
-        }
-    ) == 2
-    assert len(
-        {
-            value
-            for row in rasters["soil_water_capacity"]["values"]
-            for value in row
-        }
-    ) == 2
+    assert (
+        len(
+            {
+                value
+                for row in rasters["infiltration_capacity"]["values"]
+                for value in row
+            }
+        )
+        == 2
+    )
+    assert (
+        len(
+            {
+                value
+                for row in rasters["soil_water_capacity"]["values"]
+                for value in row
+            }
+        )
+        == 2
+    )

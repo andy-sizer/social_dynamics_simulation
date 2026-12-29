@@ -430,11 +430,7 @@ def test_spatial_soil_scenario_exposes_capacity_layers_and_applies_them():
     assert soil_capacity.values[4][6] == pytest.approx(12.0)
     soil = rasters["soil_moisture"]
     assert soil.values[4][4] < soil.values[4][6]
-    assert all(
-        value is None or value >= 0
-        for row in soil.values
-        for value in row
-    )
+    assert all(value is None or value >= 0 for row in soil.values for value in row)
 
 
 def test_spatial_soil_scenario_checkpoint_reconstructs_spatial_properties():
