@@ -2161,13 +2161,23 @@ The clarification records that tropical cyclones (including typhoons and hurrica
 The clarification was committed on integration branch `v3.0.7` at `f0a6f4269b0c16c3f706c1f84520ca5c0a90beb8`. It does not alter source code, test results, scheduler behaviour, or the current PR/branch state.
 
 
-## 87. Multi-scale environmental scope and Toba benchmark — 30 December 2026
+## 87. Multi-scale environmental scope and Tambora (1815) benchmark — 30 December 2026
 
 | Document ID | Document | Status | Control / next action |
 |---|---|---|---|
-| V3-SCI-HAZ-001 | docs/scientific/V3_ENVIRONMENTAL_HAZARDS_AND_EXTREME_EVENTS_REVIEW_001.md | SCIENTIFIC SCOPE EXTENDED | Section 8 records multi-scale hazards, long-horizon consequences, uncertainty and the Toba benchmark. |
+| V3-SCI-HAZ-001 | docs/scientific/V3_ENVIRONMENTAL_HAZARDS_AND_EXTREME_EVENTS_REVIEW_001.md | SCIENTIFIC SCOPE EXTENDED | Section 8 records multi-scale hazards, long-horizon consequences, uncertainty and the Tambora (1815) benchmark. |
 | V3-GEO-ENV-SCENARIO-001 | docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md | CROSS-VERSION DIRECTION RECORDED | Section 23 records multi-scale and multi-rate simulation, coupled environmental/social causal chains and staged delivery. |
 
-The discussion establishes that the scientific programme should encompass the full range of environmental and geophysical processes and the spatial/temporal scales at which they operate. A Toba-scale supereruption is a candidate architectural benchmark, not a V3 release commitment and not a presupposition of global catastrophe or human bottleneck. The term “V7” was mentioned as a possible longer-horizon programme label; no version boundary was inferred or approved by this documentation update. The current V3 vertical slice remains staged and narrower.
+The discussion establishes that the scientific programme should encompass the full range of environmental and geophysical processes and the spatial/temporal scales at which they operate. A Tambora (1815)-scale supereruption is a candidate architectural benchmark, not a V3 release commitment and not a presupposition of global catastrophe or human bottleneck. The term “V7” was mentioned as a possible longer-horizon programme label; no version boundary was inferred or approved by this documentation update. The current V3 vertical slice remains staged and narrower.
 
 These documentation-only changes were committed on v3.0.7; no source code or tests were changed.
+
+## 88. Tambora 1815 benchmark correction and multi-scale implications — 30 December 2026
+
+The previous section 87 recorded a Lake Toba benchmark because the example was initially misunderstood. The project owner clarified that the intended example was Mount Tambora's 1815 eruption. References in the V3 environmental hazards review and integrated geography/environment implementation plan have been corrected accordingly. Section 87's description of multi-scale scope remains applicable, but its illustrative benchmark is now Tambora 1815.
+
+Tambora is selected as a historically documented, multi-scale volcanic/climate/social benchmark. It offers evidence from documentary records, early instrumental observations, climate reconstructions, proxies and modelling, while retaining important uncertainty and regional heterogeneity. The intended process chain spans local eruption impacts, atmospheric aerosol transport, climate variability, hydrological/ecological responses, agriculture and resources, and differentiated social consequences. This is an architectural/scientific benchmark, not a commitment to implement a comprehensive global climate model in the current V3 vertical slice.
+
+The user's reference to V7 was also corrected: it was a typo for V3. No V7 programme or release target is established by this discussion. The intended scope is V3 scientific consideration of these environmental processes and scales, with implementation staged according to evidence, architecture and validation readiness.
+
+Documentation-only update on v3.0.7; no source code or tests changed. No PR opened, no merge to main, and no branch deleted.
