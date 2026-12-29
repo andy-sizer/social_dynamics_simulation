@@ -1,9 +1,9 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 1.7  
+**Version:** 1.8  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; rainfall-to-river-to-floodplain coupling integrated; multi-reach recession extension task-CI verified, integration pending  
+**Status:** Active implementation plan; multi-reach recession extension merged into v3.0.4 and integration CI verified  
 **Current integration branch:** `v3.0.4`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
@@ -575,3 +575,8 @@ The demonstration now uses a staged, explicit forcing schedule: accumulation wit
 The integration test exercises non-zero outflow and drainage, a decline in floodplain storage during the post-peak interval, volume-balance residuals and checkpoint continuation. Task branch v3.0.4-river-floodplain-recession-network at 9e1a33d3fdb51e5f4c7ed5ce8ff1454cc741cbd3 passed Python CI run 52459498804 and Python Code Quality/Ruff run 52459498800. Integration into v3.0.4 remains pending. The preceding formatting-only Ruff failure was corrected in a forward commit before the final successful run.
 
 The next scientific gate is broader sensitivity and reference-case testing of reach geometry, forcing magnitude, timing, network topology and floodplain storage/drainage. No hydrological calibration or predictive validity is claimed.
+
+
+### Integration verification update
+
+The final corrected task head 32131a6b4d4656384c0eba11b39553b68a7551af passed Python CI 52460036083 and Ruff 52460036059. The first integration merge e5a5a7f48b32586482f593f32c21e4384c9f4ffd passed Python CI 52459882637 but integration Ruff 52459882624 identified two formatting-only lines in the changed test. Those lines were corrected forward and the correction was integrated in second two-parent merge 676004887964226306aa57f56832c00a745a7dc3. Final integration Python CI 52460282961 and Ruff 52460282968 passed. The first merge's H0 run 52459882621 passed; the current documentation follow-up remains subject to its own H0 run. PR #106 was associated with the first direct merge by task-head ancestry; no PR merge action was used. Main remains unchanged.
