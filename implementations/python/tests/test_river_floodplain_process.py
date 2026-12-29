@@ -59,6 +59,7 @@ def test_process_requires_consecutive_ticks_and_declared_forcing():
     with pytest.raises(ValueError, match="consecutive"):
         process.step(StepContext(tick=1, step_index=1))
     process.step(StepContext(tick=0, step_index=0))
+    process.step(StepContext(tick=1, step_index=1))
     with pytest.raises(ValueError, match="configured"):
         process.step(StepContext(tick=2, step_index=2))
 
