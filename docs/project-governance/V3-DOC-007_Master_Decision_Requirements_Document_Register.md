@@ -2131,8 +2131,20 @@ The project owner reports that all V3.0.5 development branches have been deleted
 
 | Document ID | Document | Status | Control / next action |
 |---|---|---|---|
-| V3.0.6-BASELINE-001 | `docs/project-governance/V3.0.6_INTEGRATION_BASELINE_001.md` | ACTIVE INTEGRATION BASELINE | Integration branch `v3.0.6` begins at `406f225cd92a97e2ecd61bb9cbb4effaf55a76c9`. |
+| V3.0.6-BASELINE-001 | `docs/project-governance/V3.0.6_INTEGRATION_BASELINE_001.md` | PROMOTED TO MAIN | PR #112 merged at `5a38bbd485f08730a1f8484c0d86db15e607f40a`. |
 | V3-UI-REQ-001 | `docs/ui/V3_NON_DEVELOPER_SIMULATOR_INTERFACE_EARLY_REQUIREMENTS_001.md` | UI-3 OBSERVABILITY EXTENDED | Runtime-backed storm and water conditions panel added; no new environmental equations or browser-owned state. |
 | V3-UI-LIVE-CONTROL-001 | `docs/ui/V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md` | IMPLEMENTED PROTOTYPE | Panel displays storm lifecycle, movement and available process diagnostics with explicit interval semantics and unavailable handling. |
 
-Task branch `v3.0.6-live-storm-observability` was integrated into `v3.0.6` by genuine two-parent merge `e6cf5f0d37155752235ad03f89fe1a416f426ca1` (first parent `9302613399b393e22f04e2214217a9b7c38d86cb`, second parent `b195d7c45f074c27dcc050290ad4724c3a4afee2`, tree `43c9d027e23ffe45481db876c5f716923db43d1e`). The task branch was independently checked at code commit `11ba3d0027d79ce5f77be18c9a27cd34982d933b`: Python CI run `52578219474` passed 1,482 tests, compileall and 100.00% configured line/branch coverage; Python Code Quality run `52578219559` passed Ruff lint and formatting. Integration checks against the exact merge SHA are recorded in the V3.0.6 baseline once complete. No source history was rewritten. No merge to `main` has been made.
+Task branch `v3.0.6-live-storm-observability` was integrated into `v3.0.6` by genuine two-parent merge `e6cf5f0d37155752235ad03f89fe1a416f426ca1`. PR #112 was subsequently merged into `main` by the project owner at `5a38bbd485f08730a1f8484c0d86db15e607f40a`. The project owner reports that the `v3.0.6` branch has since been deleted. This section supersedes the earlier statement that PR #112 remained open and unmerged. No source history was rewritten.
+
+## 85. V3.0.7 storm spatial and temporal validation — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3.0.7-BASELINE-001 | `docs/project-governance/V3.0.7_INTEGRATION_BASELINE_001.md` | ACTIVE INTEGRATION BASELINE | V3.0.7 starts from main at PR #112 merge commit `5a38bbd485f08730a1f8484c0d86db15e607f40a`. |
+| V3-STORM-VALIDATION-001 | `docs/geography/V3_STORM_SPATIAL_TEMPORAL_VALIDATION_001.md` | IMPLEMENTED TEST INCREMENT | Synthetic invariants cover directional tracks, radial rainfall, intensity scaling, movement, translation and zero-intensity forcing; no meteorological validity claim. |
+| V3-GEO-ENV-SCENARIO-001 | `docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md` | ACTIVE IMPLEMENTATION PLAN UPDATED | Section 21 records the storm validation matrix and the next coupled terrain/environment validation gate. |
+
+Task branch `v3.0.7-storm-spatial-validation` was integrated into `v3.0.7` by genuine two-parent merge `36b3d2339c963183ba2a4e17feb680bf965510d2` (first parent `5a38bbd485f08730a1f8484c0d86db15e607f40a`, second parent `26520d7e327117bb4f7e78dee89480e6d4ed8e8f`). Task code commit `5478c1928b27ebc984364ef22fda0eebe9ed763d` passed Python CI `52592438093` with 1,495 tests, compileall and 100.00% configured line/branch coverage; Python Code Quality `52592438011` passed Ruff lint and formatting. An additional finite/non-negative rainfall invariant was committed on integration as `5f959c9972725c2d84a52b54a8fc75331b8f10ab`; its Python CI `52592764936` and Code Quality `52592764981` were pending when this register update was authored. Record their final status after completion.
+
+No production equation or runtime process changed. The test increment does not establish meteorological realism, calibration, forecast skill, or terrain-dependent rainfall. The task branch remains present. No PR to `main` has been opened and no branch deletion has been performed by this work.
