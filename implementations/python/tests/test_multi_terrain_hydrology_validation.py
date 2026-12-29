@@ -54,7 +54,7 @@ def test_no_data_barrier_separates_two_valid_terrain_components():
 
     assert result.downstream_cells == (((0, 1), None, None, None, (0, 3)),)
     assert result.sink_cells == ((0, 1), (0, 3))
-    assert result.retained_surface_water.values == ((0.0, 5.0, None, 0.0, 18.0),)
+    assert result.retained_surface_water.values == ((0.0, 5.0, None, 18.0, 0.0),)
     assert result.input_volume_m3 == pytest.approx(2.3)
     assert result.retained_volume_m3 == pytest.approx(2.3)
     assert result.balance_error_m3 == pytest.approx(0.0)
