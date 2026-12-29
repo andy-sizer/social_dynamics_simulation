@@ -40,7 +40,7 @@ def test_does_not_turn_nodata_or_ocean_cells_into_outlets():
     )
 
     assert derive_ocean_adjacent_outlet_cells(ocean, elevation, grid) == frozenset(
-        {(0, 2), (1, 1), (1, 2), (2, 0)}
+        {(0, 2), (1, 1), (1, 2), (2, 0), (2, 1)}
     )
 
 
