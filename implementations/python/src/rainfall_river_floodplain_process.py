@@ -167,20 +167,14 @@ class RainfallRiverFloodplainStepProcess:
         values: dict[str, float] = {}
         for reach_id, volume in entries:
             if not isinstance(reach_id, str) or reach_id not in reach_ids:
-                raise ValueError(
-                    f"outflow schedule entry {index} has an unknown reach"
-                )
+                raise ValueError(f"outflow schedule entry {index} has an unknown reach")
             if reach_id in values:
                 raise ValueError(
                     f"outflow schedule entry {index} has duplicate reach IDs"
                 )
-            values[reach_id] = _finite_nonnegative(
-                volume, "reach outflow volume"
-            )
+            values[reach_id] = _finite_nonnegative(volume, "reach outflow volume")
         if set(values) != reach_ids:
-            raise ValueError(
-                f"outflow schedule entry {index} must cover every reach"
-            )
+            raise ValueError(f"outflow schedule entry {index} must cover every reach")
         return tuple(sorted(values.items()))
 
     def step(self, context: StepContext) -> None:
