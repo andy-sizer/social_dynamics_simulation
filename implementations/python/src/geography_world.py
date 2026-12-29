@@ -222,7 +222,7 @@ def build_demo_river_floodplain_world(
     west_cells = ((3, 4), (4, 4), (5, 4))
     east_cells = ((3, 7), (4, 7), (5, 7))
     for row, column in west_cells + east_cells:
-        values[row][column] = 23.5 + 0.5 * abs(row - 4)
+        values[row][column] = 22.75 + 0.25 * abs(row - 4)
     elevation = RasterLayer(
         "elevation", "elevation", "m", tuple(tuple(row) for row in values)
     )

@@ -574,7 +574,7 @@ class TerrainEnvironmentSimulation:
                 reaches=(RiverReachLink("main"),),
                 geometries=(
                     RiverReachGeometry(
-                        "main", 200.0, 2.0, 1.0, 1.5
+                        "main", 200.0, 2.0, 1.0, 0.75
                     ),
                 ),
                 initial_reach_states=(RiverReachState("main", 0.0),),
