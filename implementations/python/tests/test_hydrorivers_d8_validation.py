@@ -13,9 +13,7 @@ def test_contributing_area_accumulates_tributaries_once():
         (None, (2, 1), None),
         (None, None, None),
     )
-    valid = frozenset(
-        {(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 1)}
-    )
+    valid = frozenset({(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 1)})
 
     result = derive_d8_channel_candidates(
         downstream, valid, grid, minimum_contributing_area_km2=3.0
