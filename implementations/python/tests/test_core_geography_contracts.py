@@ -14,7 +14,14 @@ def test_legacy_geography_facades_reexport_canonical_objects():
     for name in ("GeographicSourceMetadata", "GeographicTransformation"):
         assert getattr(legacy_provenance, name) is getattr(canonical_provenance, name)
 
-    assert legacy_import.build_imported_raster_layer is canonical_import.build_imported_raster_layer
+    for name in (
+        "GeographicSourceMetadata",
+        "GridSpec",
+        "RasterLayer",
+        "RasterValues",
+        "build_imported_raster_layer",
+    ):
+        assert getattr(legacy_import, name) is getattr(canonical_import, name)
 
     for name in (
         "Cell",
