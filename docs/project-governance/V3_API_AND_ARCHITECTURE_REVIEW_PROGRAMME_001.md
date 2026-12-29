@@ -519,3 +519,22 @@ The next foundational review item after merged RNG-01 (PR #70) is full simulatio
 The proposal is grounded in the current runtime and scheduler adapters. The runtime has a run-owned model/RNG context, manifest, mutation lock and lifecycle boundary, but the five scheduler registrations currently advertise state export/import as unsupported. A detached `RunSnapshot` is not a resumable checkpoint. Scheduler continuation requires native queue/time/counter state and explicit model-process state. Arbitrary Python generator frames and callback closures must not be serialised.
 
 **Review status:** CR-01 through CR-09 are proposed for owner decision. Implementation is not authorised until the owner approves or amends the contract. Targeted scope is exact same-scheduler restore at safe points; live scheduler switching/cross-scheduler migration remains separate. The packet defines staged all-scheduler support, truthful capability reporting, a verification programme and review-ready PR requirements.
+
+
+## Post-integration validation before pull-request creation — 29 December 2026
+
+**Methodology requirement:** after integrating a task branch into the active development/integration branch, validate the resulting integration-branch source before opening the pull request intended to present that increment for review.
+
+Required sequence:
+
+1. Complete task-branch implementation and run focused tests, the relevant full test suite, lint/format checks and other applicable gates.
+2. Integrate the task branch into the current development/integration branch using the approved, history-preserving merge procedure.
+3. Treat the resulting integration commit as a new candidate source state. Re-run required CI, tests and quality gates against that exact merged commit; task-branch success is necessary but not sufficient.
+4. Inspect the combined result for conflicts, unexpected changes, dependency/lockfile effects, workflow coverage and failures caused by interaction with previously integrated work.
+5. Only after those checks pass, create/open the review PR. Record the tested SHA and workflow/run evidence. The PR must present that validated state or a descendant containing only separately validated and documented changes.
+6. If a check fails, fix forward on the development/integration branch, preserve the failure and correction history, and repeat the gates against the corrected commit. Never infer success from a prior green run at another SHA.
+7. If other contributors integrate changes after preparation or validation, validate the current combined integration head. If the base advances after validation, rerun affected gates before presenting the result for review.
+
+This is a separate gate from task-branch CI. It catches integration-only regressions caused by interactions with earlier contributions, including contributions from other users. It applies in both single- and multi-contributor workflows; concurrency makes it especially important.
+
+A pull request is a review mechanism, not a substitute for testing merged development source. Do not describe an increment as review-ready until the exact relevant integration SHA has passed the required gates. This does not alter the requirements to preserve Git history, follow the approved integration process, obtain owner review/approval, or protect `main` from unapproved integration.
