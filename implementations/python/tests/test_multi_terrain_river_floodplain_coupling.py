@@ -4,8 +4,8 @@ The cases are controlled synthetic surfaces. They exercise conservation and
 checkpoint behaviour; they are not calibrated hydrological reference models.
 """
 
-import json
 from dataclasses import replace
+import json
 
 import pytest
 
