@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
-from run_history import RunHistory, RunHistoryError
+from social_dynamics_simulation.core.history import RunHistory, RunHistoryError
 
 
 CHECKPOINT_SCHEMA_VERSION = "sds-checkpoint-v2"
