@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - v3.0.5-hydrorivers-reference-validation
+      - v3.0.5
     paths:
       - .github/workflows/hydrorivers-reference-validation.yml
       - implementations/python/src/hydrorivers_reference.py
