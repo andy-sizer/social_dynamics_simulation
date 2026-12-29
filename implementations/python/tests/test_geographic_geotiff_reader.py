@@ -5,6 +5,7 @@ import hashlib
 import math
 
 import numpy as np
+import rasterio
 import pytest
 from rasterio.io import MemoryFile
 from rasterio.transform import array_bounds, from_origin
