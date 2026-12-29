@@ -5,6 +5,8 @@ fixed-step segment. It advances the MASON queue over each half-open tick
 interval [t, t+1), retaining the exclusive-horizon boundary.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
