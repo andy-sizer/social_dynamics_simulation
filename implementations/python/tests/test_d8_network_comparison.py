@@ -72,13 +72,9 @@ def test_rejects_invalid_dimensions_and_links():
     with pytest.raises(ValueError, match="dimensions"):
         compare_d8_downstream_graphs(((None,),), graph, valid, grid)
     with pytest.raises(ValueError, match="valid in-grid"):
-        compare_d8_downstream_graphs(
-            (((1, 1), None), (None, None)), graph, valid, grid
-        )
+        compare_d8_downstream_graphs((((1, 1), None), (None, None)), graph, valid, grid)
     with pytest.raises(ValueError, match="no-data source"):
-        compare_d8_downstream_graphs(
-            ((None, None), ((0, 0), None)), graph, valid, grid
-        )
+        compare_d8_downstream_graphs(((None, None), ((0, 0), None)), graph, valid, grid)
     with pytest.raises(ValueError, match="source cell"):
         compare_d8_downstream_graphs(
             (((0, 0), None), (None, None)),
