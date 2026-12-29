@@ -2148,3 +2148,14 @@ Task branch `v3.0.6-live-storm-observability` was integrated into `v3.0.6` by ge
 Task branch `v3.0.7-storm-spatial-validation` was integrated into `v3.0.7` by genuine two-parent merge `36b3d2339c963183ba2a4e17feb680bf965510d2` (first parent `5a38bbd485f08730a1f8484c0d86db15e607f40a`, second parent `26520d7e327117bb4f7e78dee89480e6d4ed8e8f`). Task code commit `5478c1928b27ebc984364ef22fda0eebe9ed763d` passed Python CI `52592438093` with 1,495 tests, compileall and 100.00% configured line/branch coverage; Python Code Quality `52592438011` passed Ruff lint and formatting. An additional finite/non-negative rainfall invariant was committed on integration as `5f959c9972725c2d84a52b54a8fc75331b8f10ab`; its Python CI `52592764936` and Code Quality `52592764981` were pending when this register update was authored. Record their final status after completion.
 
 No production equation or runtime process changed. The test increment does not establish meteorological realism, calibration, forecast skill, or terrain-dependent rainfall. The task branch remains present. No PR to `main` has been opened and no branch deletion has been performed by this work.
+
+
+## 86. V3 environmental hazard-family scope clarification — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-GEO-ENV-SCENARIO-001 | `docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md` | SCOPE CLARIFICATION RECORDED | Section 22 distinguishes V3-wide scientific/architectural scope from implemented and committed hazard-family increments. |
+
+The clarification records that tropical cyclones (including typhoons and hurricanes) fall within the storm family, while the current implementation remains simplified moving-centre/radial-rainfall forcing. It identifies floods/river-floodplain response and drought as V3 implementation-line candidates; volcanic activity and tsunamis as V3 hazard-review families; and earthquakes as a relevant geophysical candidate without a committed implementation increment. It explicitly avoids promising a complete physical model for every hazard family within V3. Implementation priority, fidelity and validation gates remain staged decisions. Settlements/social exposure remain deferred pending broader terrain/environment coverage.
+
+The clarification was committed on integration branch `v3.0.7` at `f0a6f4269b0c16c3f706c1f84520ca5c0a90beb8`. It does not alter source code, test results, scheduler behaviour, or the current PR/branch state.
