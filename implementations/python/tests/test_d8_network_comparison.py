@@ -36,14 +36,14 @@ def test_compares_changed_and_unchanged_directed_edges():
 
 def test_counts_outlet_creation_and_newly_connected_sources():
     grid = GridSpec(rows=2, columns=2, cell_size_m=100.0)
-    valid = frozenset({(0, 0), (0, 1)})
+    valid = frozenset({(0, 0), (0, 1), (1, 0), (1, 1)})
     first = (((0, 1), None), (None, None))
     second = ((None, (0, 0)), (None, None))
 
     result = compare_d8_downstream_graphs(first, second, valid, grid)
 
-    assert result.first_outlet_count == 1
-    assert result.second_outlet_count == 1
+    assert result.first_outlet_count == 3
+    assert result.second_outlet_count == 3
     assert result.newly_created_outlet_count == 1
     assert result.newly_connected_source_count == 1
     assert result.edge_intersection_count == 0
