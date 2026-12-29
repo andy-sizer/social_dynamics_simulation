@@ -434,6 +434,7 @@ jobs:
                   "maximum_fill_depth_m": conditioned.maximum_fill_depth_m,
                   "closed_component_root_count": len(conditioned.closed_component_root_cells),
                   "outlet_cell_count": len(conditioned.outlet_cells),
+                  "explicit_outlet_cell_count": len(conditioned.explicit_outlet_cells),
               },
               "d8_methods": [
                   "raw steepest strictly lower valid D8 neighbour",
