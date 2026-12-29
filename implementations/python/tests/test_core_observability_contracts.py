@@ -1,5 +1,7 @@
 # ruff: noqa: I001
 
+"""Compatibility checks for canonical and legacy observation imports."""
+
 from observation_history import ObservationHistory
 from social_dynamics_simulation.core.observability import (
     EventObservation,
