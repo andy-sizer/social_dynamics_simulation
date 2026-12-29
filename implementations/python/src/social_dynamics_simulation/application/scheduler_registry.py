@@ -3,26 +3,26 @@
 # ruff: noqa: I001
 from __future__ import annotations
 
-from engine_hybrid_scheduler_adapter import (
+from social_dynamics_simulation.scheduling.adapters.engine_hybrid_scheduler_adapter import (
     ProcessProvider as EngineHybridProcessProvider,
     build_engine_hybrid_registration,
 )
-from fixed_step_scheduler_adapter import (
+from social_dynamics_simulation.scheduling.adapters.fixed_step_scheduler_adapter import (
     ProcessProvider as FixedStepProcessProvider,
     build_fixed_step_registration,
 )
-from mason_event_scheduler_adapter import (
+from social_dynamics_simulation.scheduling.adapters.mason_event_scheduler_adapter import (
     EventProvider as MasonEventProvider,
     build_mason_event_registration,
 )
-from mesa_hybrid_scheduler_adapter import (
+from social_dynamics_simulation.scheduling.adapters.mesa_hybrid_scheduler_adapter import (
     CallbackRegistryFactory as MesaCallbackRegistryFactory,
     ProcessProvider as MesaProcessProvider,
     build_mesa_hybrid_registration,
 )
-from scheduler_runtime import SchedulerRegistry
+from social_dynamics_simulation.scheduling.runtime import SchedulerRegistry
 from v3_model_history import history_aware_v3_provider
-from simpy_process_scheduler_adapter import (
+from social_dynamics_simulation.scheduling.adapters.simpy_process_scheduler_adapter import (
     ProcessProvider as SimPyProcessProvider,
     build_simpy_process_registration,
 )
