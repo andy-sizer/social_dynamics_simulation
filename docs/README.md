@@ -61,6 +61,10 @@ Historical migration inventories, asset audits, and archived snapshots are retai
 - [Scheduler benchmark results interpretation — 25 December 2026](architecture/SDS_SCHEDULER_RESULTS_INTERPRETATION_2026-12-25.md)
 - [Scheduler stress-test final implementation status — 25 December 2026](architecture/SDS_STRESS_TEST_IMPLEMENTATION_STATUS_2026-12-25_UPDATE_02.md)
 
+## Python implementation architecture
+
+- [V3 Python package architecture and migration plan](architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md)
+
 ## Technical documentation
 
 Scientific specifications, architecture, API contracts, testing, experiments, and technical release notes are organised in their respective subdirectories.
