@@ -40,6 +40,8 @@ jobs:
       # Formatting and lint use pinned Ruff 0.14.10 for reproducible CI.
       # Explicit allow-list: current V3 modules and their V3 tests only.
       # Add every new V3 Python module/test here when it is introduced.
+      - name: Diagnose coupled terrain test import ordering
+        run: ruff check --diff implementations/python/tests/test_multi_terrain_river_floodplain_coupling.py || true
       - name: Lint V3 Python source and tests
         run: |
           python_files=(
