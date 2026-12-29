@@ -112,6 +112,7 @@ jobs:
             "implementations/python/src/social_dynamics_simulation/core/history/__init__.py"
             "implementations/python/src/social_dynamics_simulation/core/history/records.py"
             "implementations/python/src/social_dynamics_simulation/core/history/store.py"
+            "implementations/python/src/social_dynamics_simulation/core/history/observations.py"
             "implementations/python/src/social_dynamics_simulation/core/time/__init__.py"
             "implementations/python/src/social_dynamics_simulation/core/randomness/__init__.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/contracts.py"

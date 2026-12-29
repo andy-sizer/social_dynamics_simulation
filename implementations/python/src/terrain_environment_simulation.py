@@ -38,6 +38,7 @@ from scheduler_runtime import (
     SchedulerRegistry,
     SchedulerRuntime,
 )
+from social_dynamics_simulation.core.history import HistoryPage, ObservationHistory
 from storm_model import StormState
 from storm_scheduler_events import StormLifecycleEvent, StormScenarioState
 from ui_observation_contracts import (

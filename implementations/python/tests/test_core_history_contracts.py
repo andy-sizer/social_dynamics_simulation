@@ -9,8 +9,16 @@ from run_history import (
     RunHistoryRecorder as LegacyRunHistoryRecorder,
 )
 from run_history_store import AtomicRunHistoryStore as LegacyAtomicRunHistoryStore
+from observation_history import (
+    HistoryPage as LegacyHistoryPage,
+    HistoryRecord as LegacyHistoryRecord,
+    ObservationHistory as LegacyObservationHistory,
+)
 from social_dynamics_simulation.core.history import (
     AtomicRunHistoryStore,
+    HistoryPage,
+    HistoryRecord,
+    ObservationHistory,
     RunHistory,
     RunHistoryError,
     RunHistoryRecord,
@@ -24,3 +32,6 @@ def test_legacy_history_modules_reexport_canonical_objects():
     assert LegacyRunHistoryRecord is RunHistoryRecord
     assert LegacyRunHistoryRecorder is RunHistoryRecorder
     assert LegacyAtomicRunHistoryStore is AtomicRunHistoryStore
+    assert LegacyHistoryPage is HistoryPage
+    assert LegacyHistoryRecord is HistoryRecord
+    assert LegacyObservationHistory is ObservationHistory
