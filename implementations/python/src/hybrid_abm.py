@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TypeAlias
 
-from portable_scheduler_contracts import (
+from social_dynamics_simulation.core.process_contracts import (
     SchedulerNeutralProcessContext,
     SchedulerNeutralRecurringProcess,
 )

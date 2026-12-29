@@ -13,8 +13,8 @@ from typing import Literal
 
 from callback_registry import CallbackRegistry
 from portable_mason_scheduler import PortableMasonEventScheduler
-from portable_scheduler_contracts import PortableEventRef
 from scheduler_runtime import RunContext
+from social_dynamics_simulation.scheduling.contracts import PortableEventRef
 from storm_model import StormState
 
 StormAction = Literal["start", "intensity_change", "end"]

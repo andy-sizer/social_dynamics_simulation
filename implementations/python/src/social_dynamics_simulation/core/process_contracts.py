@@ -7,6 +7,9 @@ from dataclasses import dataclass
 from typing import Protocol
 
 
+RECURRING_PROCESS_PROTOCOL_VERSION = "sds-recurring-process-v1"
+
+
 @dataclass(frozen=True, slots=True, init=False)
 class SchedulerNeutralProcessContext:
     """Canonical integer-tick context shared by all scheduler adapters."""
@@ -57,4 +60,8 @@ class SchedulerNeutralRecurringProcess(Protocol):
         """Restore process-owned continuation state."""
 
 
-__all__ = ["SchedulerNeutralProcessContext", "SchedulerNeutralRecurringProcess"]
+__all__ = [
+    "RECURRING_PROCESS_PROTOCOL_VERSION",
+    "SchedulerNeutralProcessContext",
+    "SchedulerNeutralRecurringProcess",
+]

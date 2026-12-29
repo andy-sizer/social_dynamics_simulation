@@ -12,11 +12,11 @@ from dataclasses import dataclass, field
 
 from callback_registry import CallbackRegistry
 from portable_mason_scheduler import PortableMasonEventScheduler
-from portable_scheduler_contracts import (
+from scheduler_runtime import RunContext, SchedulerRegistration
+from social_dynamics_simulation.core.process_contracts import (
     RECURRING_PROCESS_PROTOCOL_VERSION,
     SchedulerNeutralProcessContext,
 )
-from scheduler_runtime import RunContext, SchedulerRegistration
 
 
 EVENT_PUMP_NAME = "mason_event_pump"

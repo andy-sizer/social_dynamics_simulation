@@ -19,14 +19,16 @@ from fixed_step_mason_event_pump import (
 )
 from portable_hybrid_abm import PortableHybridABM
 from portable_mason_scheduler import PortableMasonEventScheduler
-from portable_scheduler_contracts import (
-    PORTABLE_EVENT_REF_SCHEMA_VERSION,
-    RECURRING_PROCESS_PROTOCOL_VERSION,
-)
 from scheduler_switch_compatibility import SwitchCompatibilityMatrix
 from scheduler_transfer import (
     SchedulerTransferProfile,
     SchedulerTransferProfileRegistry,
+)
+from social_dynamics_simulation.core.process_contracts import (
+    RECURRING_PROCESS_PROTOCOL_VERSION,
+)
+from social_dynamics_simulation.scheduling.contracts import (
+    PORTABLE_EVENT_REF_SCHEMA_VERSION,
 )
 
 

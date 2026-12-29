@@ -9,7 +9,7 @@ from typing import Any
 
 from callback_registry import CallbackBinding, CallbackRegistry
 from engine_hybrid import EngineHybrid, EventHandle, _Event
-from portable_scheduler_contracts import (
+from social_dynamics_simulation.scheduling.contracts import (
     PORTABLE_EVENT_REF_SCHEMA_VERSION,
     PortableEventRef,
 )
