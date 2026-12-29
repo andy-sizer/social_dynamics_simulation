@@ -1,7 +1,7 @@
 # V3 Python Source Module Inventory and First-Pass Dependency Audit
 
 **Document ID:** V3-PY-PKG-AUDIT-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 30 December 2026  
 **Status:** Initial source inventory complete; dependency and public-interface audit in progress  
 **Baseline:** Branch `v3.0.7-python-package-architecture`, source baseline commit `31ede18e4de5eda9510b089f5aead705d658efb5`
@@ -134,7 +134,7 @@ No claim of zero import cycles is made by this first pass. Dynamic imports, loca
 
 ## 5. Tests, examples, benchmarks and compatibility surface
 
-The test tree has 91 Python test modules and is currently predominantly flat. Tests import source modules by their existing top-level names (for example `from model_time import ...`, `from terrain_environment_simulation import ...`, and direct V2 imports). Test migration therefore requires a deliberate import-path transition, not only directory moves.
+The test tree has 91 Python test modules and is currently predominantly flat. A direct-import scan of all 91 test files confirms they import source modules by existing top-level names. The test set spans V2 public API/frozen-baseline tests, scheduler/runtime/adapter contracts, geography/hydrology, environment/storm/river coupling, social models/evidence, configuration/history/state codecs and UI contracts. Representative high-coupling tests include `test_time_contract.py`, `test_scheduler_pair_runtime_contracts.py`, `test_terrain_environment_simulation.py`, `test_v3_model_history.py` and `test_v3_model_state_continuity.py`. Tests also cross package boundaries directly, so moving a source file requires updating all affected tests in the same migration increment. Test relocation must preserve the test's meaning and coverage; it must not be used to hide or weaken failures.
 
 Examples and benchmarks also import flat module names. Examples include the live UI launcher and terrain explorer; benchmarks include V2 and V3 workloads. Their entry points and invocation instructions must be migrated and verified.
 
@@ -144,7 +144,7 @@ The Python Code Quality workflow maintains a long explicit Ruff allow-list of so
 
 Dedicated workflows use explicit source/test paths. The H0 workflow, for example, names `collective_action_h0.py` and its test/benchmark paths. All such workflow path filters, commands and coverage targets must be audited as part of migration. A moved module must not silently stop triggering its required CI.
 
-The current requirements files are dependency lists, not a complete installable package definition. Packaging metadata, package discovery, supported Python versions, optional geospatial dependencies and source distribution behaviour need an explicit decision before relying on `pip install -e .`.
+The current requirements files are dependency lists, not a complete installable package definition. Packaging metadata, package discovery, supported Python versions, optional geospatial dependencies and source distribution behaviour need an explicit decision before relying on `pip install -e .`. The implementation directory has no `pyproject.toml` or `setup.py` at the audited baseline. The root Python Code Quality workflow references a root `pyproject.toml` path, but that does not itself define an installable implementation package.
 
 ## 6. Architecture refinements recommended by the audit
 
@@ -180,6 +180,16 @@ The V2 public API contract test imports `social_dynamics`, `sensitivity_runner` 
 
 The import scan also identified `importlib` usage in the V2 experiment modules and in `sensitivity_runner`; the latter additionally uses `__import__("datetime")` for timestamp creation. No general plugin entry-point framework was identified in the inspected scheduler registry factory; it explicitly constructs and registers scheduler registrations. This targeted review does not establish that no other dynamic import or import-time side effect exists elsewhere.
 
-## 9. Status
+## 9. Baseline verification evidence
 
-The 77-module source inventory and first-pass direct-import inspection are complete for the baseline SHA in this document. Targeted dynamic-loading and V2 public-import findings have been added. The destination mapping remains provisional; complete dependency graph, broader public API and side-effect audit, packaging decision and source migration remain pending. No production source files or tests were moved or changed by this audit. No production source files or tests were moved or changed by this audit.
+The source baseline was exercised by GitHub Actions after the Python implementation guidance files were updated (the source tree itself was unchanged):
+
+- Python CI run `52610561098`, commit `42716aeac2f91eb401b527aff3933b3858540c98`: 1,496 tests passed, one non-failing warning; configured line coverage 100.00% and branch coverage 100.00%; compile step passed.
+- Python Code Quality run `52610561116`, same commit: Ruff lint and formatting checks passed.
+- V3 Collective Action H0 run `52611876159`, commit `ad6dffa467d1812075d2145b83a0b4101281104c`: H0 API/property tests, Ruff checks, benchmark step and compile step passed (75 tests in the H0 test step).
+
+These runs validate the pre-migration source state and the H0 workflow at the recorded commits. They do not validate any source relocation, because none has occurred.
+
+## 10. Status
+
+The 77-module source inventory, 91-test direct-import inventory, first-pass source dependency scan, targeted dynamic-loading/V2 public-import findings and baseline CI evidence are recorded. The destination mapping remains provisional; complete dynamic dependency and side-effect audit, broader public API audit, packaging decision and source migration remain pending. No production source files or tests were moved or changed by this audit. No production source files or tests were moved or changed by this audit.
