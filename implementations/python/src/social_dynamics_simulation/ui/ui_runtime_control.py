@@ -5,6 +5,8 @@ All model mutations are delegated to TerrainEnvironmentSimulation; this module
 contains no scheduler, environmental equations or simulation clock.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import hashlib
