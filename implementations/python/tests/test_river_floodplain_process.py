@@ -14,12 +14,19 @@ def make_process():
         "floodplain_water_depth", "floodplain_water_depth", "m", ((0.0, 0.0),)
     )
     geometry = RiverReachGeometry(
-        "main", length_m=100.0, bottom_width_m=4.0,
-        side_slope_hv=1.0, bankfull_depth_m=2.0,
+        "main",
+        length_m=100.0,
+        bottom_width_m=4.0,
+        side_slope_hv=1.0,
+        bankfull_depth_m=2.0,
     )
     return RiverFloodplainStepProcess(
-        elevation, geometry, RiverReachState("main", 1100.0), floodplain,
-        ((0, 0), (0, 1)), cell_size_m=10.0,
+        elevation,
+        geometry,
+        RiverReachState("main", 1100.0),
+        floodplain,
+        ((0, 0), (0, 1)),
+        cell_size_m=10.0,
         channel_inflow_schedule_m3=(200.0, 0.0),
         channel_outflow_schedule_m3=(0.0, 0.0),
         floodplain_drainage_schedule_m3=(0.0, 10.0),
@@ -71,7 +78,7 @@ def test_checkpoint_round_trip_preserves_channel_and_floodplain_state():
 def test_fixed_step_scheduler_invokes_river_floodplain_process():
     process = make_process()
     scheduler = FixedStepABM()
-    scheduler.register_process(process)
+    scheduler.register(process)
     scheduler.run(1)
     assert scheduler.tick == 1
     assert process.last_tick == 0
@@ -92,8 +99,11 @@ def test_invalid_forcing_schedule_is_rejected():
             RasterLayer("elevation", "elevation", "m", ((0.0,),)),
             RiverReachGeometry("r", 10.0, 2.0, 0.0, 1.0),
             RiverReachState("r", 0.0),
-            RasterLayer("floodplain_water_depth", "floodplain_water_depth", "m", ((0.0,),)),
-            ((0, 0),), cell_size_m=10.0,
+            RasterLayer(
+                "floodplain_water_depth", "floodplain_water_depth", "m", ((0.0,),)
+            ),
+            ((0, 0),),
+            cell_size_m=10.0,
             channel_inflow_schedule_m3=(1.0,),
             channel_outflow_schedule_m3=(0.0, 0.0),
             floodplain_drainage_schedule_m3=(0.0,),
