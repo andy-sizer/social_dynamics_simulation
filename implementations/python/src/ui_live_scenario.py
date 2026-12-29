@@ -90,6 +90,12 @@ li { margin: .3rem 0; }
 <ul id="features"></ul>
 </aside>
 </main>
+<section class="panel" aria-live="polite">
+<h2>Storm and water conditions</h2>
+<p id="conditions-tick" class="muted">No completed environmental interval observed yet.</p>
+<dl id="conditions"></dl>
+<p class="muted">Values are reported by the runtime. Cell-depth sums are not water volumes; the interval tick is distinct from the current exclusive run boundary.</p>
+</section>
 <section class="panel">
 <h2>Runtime event timeline</h2>
 <p class="muted">Discrete events are separate from recurring process observations. All entries carry runtime ticks.</p>
@@ -221,6 +227,69 @@ function renderHistory() {
     " records shown from a stable history snapshot" +
     (historyCursor ? " · older records available" : " · beginning reached");
 }
+function renderConditions() {
+  const panel = byId("conditions");
+  panel.replaceChildren();
+  const latest = historyRecords.slice().reverse().find(record =>
+    record.kind === "process" &&
+    record.observation.process_id === "environmental-water-step"
+  );
+  if (!latest) {
+    byId("conditions-tick").textContent =
+      "No completed environmental interval has been observed yet.";
+    addText(panel, "dt", "Storm and water diagnostics");
+    addText(panel, "dd", "Unavailable");
+    return;
+  }
+
+  const observation = latest.observation;
+  let diagnostics;
+  try {
+    diagnostics = JSON.parse(observation.diagnostics_json);
+    if (!diagnostics || typeof diagnostics !== "object" || Array.isArray(diagnostics)) {
+      throw new Error("diagnostics must be an object");
+    }
+  } catch {
+    byId("conditions-tick").textContent =
+      "The latest environmental diagnostics could not be read.";
+    addText(panel, "dt", "Diagnostics");
+    addText(panel, "dd", "Unavailable or malformed");
+    return;
+  }
+
+  byId("conditions-tick").textContent =
+    "Latest completed environmental interval: [" + observation.tick + ", " +
+    (observation.tick + 1) + ") · current exclusive run boundary: " +
+    currentView.run.tick;
+
+  const centre = value => value && Number.isFinite(value.row) &&
+    Number.isFinite(value.column)
+    ? "row " + value.row + ", column " + value.column
+    : "Unavailable";
+  const number = (value, unit = "") => typeof value === "number" &&
+    Number.isFinite(value)
+    ? String(Number(value.toFixed(4))) + (unit ? " " + unit : "")
+    : "Unavailable";
+  const rows = [
+    ["Storm status", diagnostics.storm_active === true ? "Active" :
+      diagnostics.storm_active === false ? "Inactive" : "Unavailable"],
+    ["Storm intensity multiplier", number(diagnostics.storm_intensity_multiplier)],
+    ["Storm centre before interval", centre(diagnostics.storm_centre_before)],
+    ["Storm centre after interval", centre(diagnostics.storm_centre_after)],
+    ["Runoff cell-depth sum", number(diagnostics.runoff_cell_depth_sum_mm, "mm")],
+    ["Actual evapotranspiration (cell-depth sum)",
+      number(diagnostics.actual_evapotranspiration_mm, "mm")],
+    ["Deep percolation (cell-depth sum)",
+      number(diagnostics.deep_percolation_mm, "mm")],
+    ["Reported water-balance error", number(diagnostics.water_balance_error_mm, "mm")],
+    ["D8 runoff routing", diagnostics.runoff_routing_enabled === true ? "Enabled" :
+      diagnostics.runoff_routing_enabled === false ? "Disabled" : "Unavailable"]
+  ];
+  for (const [label, value] of rows) {
+    addText(panel, "dt", label);
+    addText(panel, "dd", value);
+  }
+}
 function render(view) {
   currentView = view;
   historyRecords = view.history.records.slice();
@@ -261,6 +330,7 @@ function render(view) {
   if (view.history.has_more) setMessage("Older history is available; load it explicitly.");
   byId("run-select").value = run.run_id;
   renderHistory();
+  renderConditions();
   void terminal;
 }
 async function createRun() {
