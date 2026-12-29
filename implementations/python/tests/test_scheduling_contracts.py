@@ -7,6 +7,12 @@ The imports intentionally exercise both the canonical package and legacy facade.
 
 import pytest
 
+from scheduler_switch_compatibility import (
+    SwitchCompatibilityMatrix as LegacySwitchCompatibilityMatrix,
+)
+from scheduler_transfer import (
+    SchedulerTransferProfile as LegacySchedulerTransferProfile,
+)
 from portable_scheduler_contracts import (
     PORTABLE_EVENT_REF_SCHEMA_VERSION as LegacySchema,
     PortableEventRef as LegacyPortableEventRef,
@@ -15,16 +21,22 @@ from portable_scheduler_contracts import (
 from social_dynamics_simulation.core.process_contracts import (
     RECURRING_PROCESS_PROTOCOL_VERSION,
 )
+from social_dynamics_simulation.scheduling.compatibility import (
+    SwitchCompatibilityMatrix,
+)
 from social_dynamics_simulation.scheduling.contracts import (
     PORTABLE_EVENT_REF_SCHEMA_VERSION,
     PortableEventRef,
 )
+from social_dynamics_simulation.scheduling.transfer import SchedulerTransferProfile
 
 
 def test_legacy_scheduler_facade_reexports_canonical_contracts():
     assert LegacyPortableEventRef is PortableEventRef
     assert LegacySchema == PORTABLE_EVENT_REF_SCHEMA_VERSION
     assert LegacyProcessProtocolVersion == RECURRING_PROCESS_PROTOCOL_VERSION
+    assert LegacySchedulerTransferProfile is SchedulerTransferProfile
+    assert LegacySwitchCompatibilityMatrix is SwitchCompatibilityMatrix
 
 
 def test_portable_event_reference_roundtrips_its_stable_record():

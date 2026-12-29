@@ -118,6 +118,8 @@ jobs:
             "implementations/python/src/social_dynamics_simulation/core/time/__init__.py"
             "implementations/python/src/social_dynamics_simulation/core/randomness/__init__.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/contracts.py"
+            "implementations/python/src/social_dynamics_simulation/scheduling/transfer.py"
+            "implementations/python/src/social_dynamics_simulation/scheduling/compatibility.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/runtime.py"
             "implementations/python/tests/test_core_observability_contracts.py"
             "implementations/python/tests/test_core_process_contracts.py"
