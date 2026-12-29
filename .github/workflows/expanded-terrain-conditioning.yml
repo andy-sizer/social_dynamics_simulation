@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - v3.0.5-expanded-terrain-conditioning
+      - v3.0.5-copernicus-mosaic-report-correction
       - v3.0.5
     paths:
       - .github/workflows/expanded-terrain-conditioning.yml
