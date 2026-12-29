@@ -2221,3 +2221,8 @@ V3-PY-PKG-AUDIT-001 version 0.3 now records direct imports from all 91 Python te
 ## 93. Confirmed Python core contract extraction targets — 30 December 2026
 
 V3-PY-PKG-AUDIT-001 version 0.4 records two dependency inversions confirmed by direct type inspection: the scheduler-neutral process context currently aliased by `fixed_step_abm.StepContext` should be canonically owned by `core/process_contracts`; shared `EventObservation` and `ProcessObservation` records currently housed in `ui_observation_contracts` should be canonically owned by `core/observability`. Preserve compatibility re-exports and test dataclass, JSON and schema behaviour during migration.
+
+
+## 94. First Python package source migration increment — 30 December 2026
+
+V3-PY-PKG-AUDIT-001 and V3-PY-PKG-001 now record the first source migration increment on `v3.0.7-python-package-architecture`: package root/core foundations; canonical scheduler-neutral process contracts in `core/process_contracts`; compatibility re-exports from `portable_scheduler_contracts`; dedicated contract tests; and Ruff workflow coverage for nested package files. Automated verification is pending and is not represented as passed. The broader dependency, dynamic import, side-effect, packaging and API audit continues.
