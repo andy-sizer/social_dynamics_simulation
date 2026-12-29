@@ -37,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           url="https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_as_shp.zip"
-          curl --fail --location --silent --show-error --head "$url"
+          curl --fail --location --silent --show-error --user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36" --head "$url"
 
       - name: Download official HydroRIVERS Central and South-East Asia Shapefile
         shell: bash
