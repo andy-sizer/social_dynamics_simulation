@@ -106,7 +106,9 @@ class RiverFloodplainStepProcess:
     def step(self, context: StepContext) -> None:
         if type(context.tick) is not int or context.tick < 0:
             raise ValueError("process tick must be a non-negative integer")
-        if self.last_tick is not None and context.tick != self.last_tick + 1:
+        if (self.last_tick is None and context.tick != 0) or (
+            self.last_tick is not None and context.tick != self.last_tick + 1
+        ):
             raise ValueError("river-floodplain process ticks must be consecutive")
         if context.tick >= len(self.inflow_schedule):
             raise ValueError("no river-floodplain forcing is configured for this tick")
