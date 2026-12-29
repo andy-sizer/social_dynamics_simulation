@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.28 (V3.0.7 integration active)  
+**Version:** 1.29 (V3.0.7 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2201,3 +2201,13 @@ The project owner approved reorganising the growing Python source from a flat mo
 | V3-PY-PKG-001 | `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md` | APPROVED DIRECTION; REFINED BY AUDIT | Refine package map with legacy V2, observability/process contracts and application composition boundaries. |
 
 The audit examined the 77 source modules, 91 Python test modules, examples, benchmarks, dependency declarations and relevant CI workflows at baseline SHA `31ede18e4de5eda9510b089f5aead705d658efb5`. It identifies direct import dependencies and workflow path/coverage/allow-list coupling. It is explicitly a first-pass static audit and does not claim dynamic-import completeness or absence of runtime cycles. No source files were moved.
+
+
+## 91. Dynamic loading and frozen V2 compatibility findings — 30 December 2026
+
+V3-PY-PKG-AUDIT-001 was extended to record path-based V2 model loading and existing top-level public import names used by V2 API tests and benchmarks. V3-PY-PKG-001 now requires treating the V2 model and experiment runners as a coherent migration unit, preserving the V2 model implementation/behaviour and maintaining thin tested top-level compatibility facades if the canonical implementations move into `legacy/v2`. This is an explicit frozen-V2 compatibility exception, not permission for duplicate implementations.
+
+| Document ID | Document | Status |
+|---|---|---|
+| V3-PY-PKG-AUDIT-001 | `docs/architecture/V3_PYTHON_SOURCE_MODULE_INVENTORY_AND_DEPENDENCY_AUDIT_001.md` | Version 0.2 — dynamic loading and V2 import findings added |
+| V3-PY-PKG-001 | `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md` | Updated compatibility rule and acceptance criteria |
