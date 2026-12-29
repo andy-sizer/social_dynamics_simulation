@@ -285,11 +285,11 @@ The next stage should develop evidence-based process specifications for the prio
 
 ## 8. Multi-scale environmental events and long-horizon social consequences
 
-The hazard catalogue should be designed for events and environmental changes whose causal chains operate across sharply different spatial and temporal scales. The Youngest Tambora (1815) Tuff (~74 ka) is an illustrative benchmark for this requirement, not a claim that its global climatic or human consequences are settled.
+The hazard catalogue should be designed for events and environmental changes whose causal chains operate across sharply different spatial and temporal scales. The Youngest Toba Tuff (~74 ka) is an illustrative benchmark for this requirement, not a claim that its global climatic or human consequences are settled.
 
 A supereruption scenario should distinguish at least: eruption source dynamics; plume and atmospheric injection; ash and aerosol transport/deposition; radiative and hydrological climate responses; terrestrial and marine ecosystem responses; resource and habitat changes; population exposure and mobility; and demographic/social responses and recovery. These processes have different governing equations, data needs, spatial footprints and characteristic timescales. They must not be collapsed into one global “catastrophe” effect.
 
-The Tambora (1815) evidence is disputed and regionally heterogeneous. Published modelling has explored strong, uneven cooling scenarios while archaeological and palaeoenvironmental records from some regions indicate more limited disruption; other proxy work identifies regional responses. Accordingly, a Tambora (1815) benchmark must support competing parameterisations and uncertainty ensembles, not hard-code a universal volcanic winter, human bottleneck, or population-collapse outcome.
+The Toba evidence is disputed and regionally heterogeneous. Published modelling has explored strong, uneven cooling scenarios while archaeological and palaeoenvironmental records from some regions indicate more limited disruption; other proxy work identifies regional responses. Accordingly, a Toba benchmark must support competing parameterisations and uncertainty ensembles, not hard-code a universal volcanic winter, human bottleneck, or population-collapse outcome.
 
 The scientific programme should support:
 - nested spatial domains and resolutions, from local terrain and catchments through regional and continental systems to global atmospheric/oceanic forcing;
@@ -302,7 +302,7 @@ The scientific programme should support:
 
 A hazard is not itself a social outcome. Social consequences must arise through exposure, vulnerability, sensitivity, coping capacity, mobility, networks, institutions and resource dependence. The model should allow heterogeneous outcomes across populations and places, including limited impact, displacement, adaptation, local collapse, reorganisation and recovery. It must not assume that an extreme physical event necessarily produces species-wide or civilisation-wide collapse.
 
-A Tambora (1815)-scale benchmark is therefore a valuable long-horizon integration test for the architecture and causal chain, but it is not a near-term V3 implementation requirement or evidence that the simulator can yet reproduce palaeoclimate or palaeodemographic history.
+A Toba-scale benchmark is therefore a valuable long-horizon integration test for the architecture and causal chain, but it is not a near-term V3 implementation requirement or evidence that the simulator can yet reproduce palaeoclimate or palaeodemographic history.
 
 ## 15. Tambora 1815 as a historical multi-scale benchmark — 30 December 2026
 
