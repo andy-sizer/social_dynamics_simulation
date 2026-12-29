@@ -2,6 +2,7 @@
 
 import pytest
 
+from geographic_data_provenance import GeographicSourceMetadata
 from geography_world import (
     GeographicFeature,
     GridSpec,
@@ -81,3 +82,48 @@ def test_world_rejects_features_outside_grid_and_duplicate_ids() -> None:
     second = GeographicFeature("same", "lake", ((0, 0),))
     with pytest.raises(ValueError, match="unique"):
         World("bad-world", grid, raster, (first, second))
+
+
+def _source_metadata():
+    return GeographicSourceMetadata(
+        source_id="elevation-tile-001",
+        provider="Example provider",
+        dataset="Example elevation",
+        product_version="1.0",
+        source_reference="https://example.invalid/elevation",
+        licence_id="CC-BY-4.0",
+        attribution="Example attribution",
+        source_checksum_sha256="b" * 64,
+        source_crs="EPSG:4326",
+        source_extent=(100.0, 10.0, 101.0, 11.0),
+        source_resolution=(0.001, 0.001),
+        source_nodata_encoding="-9999",
+        source_semantic="elevation",
+        representation_kind="dsm",
+        acquired_at="2026-12-29T08:00:00+07:00",
+        vertical_reference_status="unknown",
+    )
+
+
+def test_raster_layer_can_carry_explicit_import_provenance():
+    provenance = _source_metadata()
+    raster = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        ((10.0, 11.0),),
+        provenance=provenance,
+    )
+
+    assert raster.provenance == provenance
+
+
+def test_raster_layer_rejects_untyped_provenance():
+    with pytest.raises(TypeError, match="GeographicSourceMetadata"):
+        RasterLayer(
+            "elevation",
+            "elevation",
+            "m",
+            ((10.0,),),
+            provenance="provider record",  # type: ignore[arg-type]
+        )

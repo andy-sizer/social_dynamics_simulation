@@ -1,10 +1,10 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 2.7  
+**Version:** 3.2  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; seasonal soil-water and spatial soil-property extensions integrated and post-merge verified  
-**Current integration branch:** `v3.0.4`  
+**Status:** Active implementation plan; multi-terrain tests, provenance records and decoded-raster import boundary implemented and task-branch Python CI/Ruff verified  
+**Current integration branch:** `v3.0.5`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
 **Related scheduler records:** `V3_PORTABLE_SCHEDULER_CONTINUATION_STATE_CONTRACT_001.md`; `V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md`; `V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md`
@@ -633,3 +633,98 @@ The existing cell-wise soil-water capacity and infiltration-capacity properties 
 The two property rasters are included in the same runtime-owned environment snapshot as elevation, temperature, actual soil moisture and surface water. The existing layer selector and selected-cell inspection expose their spatial values and units; the model process consumes the same rasters to constrain infiltration and soil storage. A test checks that symmetric rainfall locations with contrasting capacities produce different soil-water accumulation. Checkpoint restoration reconstructs the deterministic property rasters from the versioned scenario identifier and tests continuation against an uninterrupted run.
 
 This increment makes the spatial soil properties inspectable and exercisable by non-developers without adding an independent model, clock or UI-side calculation. It does not yet permit arbitrary editing/import of soil-property rasters, and the two-zone values are not empirically calibrated. No soil taxonomy, pedotransfer functions, hydraulic conductivity, groundwater, climate-derived ET/percolation, erosion, sediment, coastal or social-exposure processes are added. Task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52477731508 and H0 52477880122 passed. The implementation was integrated into v3.0.4 at two-parent merge 7b9a22a0135dd8afa044123404c54d745bd5e7a5 (first parent a4318f4991f5fc8a7990005b502f168e2eadf82d; second parent ff18191e27135ad741cf0f59b3b053605abf4dd2). Post-integration Python CI 52478162138 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52478162083 and H0 52478162299 passed. main remains unchanged.
+
+
+## 15. V3.0.5 continuation — geographic data and multi-terrain validation
+
+V3.0.5 begins with two linked but separable engineering concerns:
+
+1. Broaden the existing deterministic synthetic terrain/hydrology validation across contrasting upland, valley/floodplain and low-gradient terrain, including tributary connectivity, no-data boundaries and water-balance diagnostics.
+2. Establish a provider-neutral geographic-data import and provenance contract before selecting or bundling any real-world dataset.
+
+The initial source assessment and proposed sequence are recorded in `V3.0.5_GEOGRAPHIC_DATA_SOURCES_AND_IMPORT_PROVENANCE_001.md`. The candidate evaluation set is Copernicus DEM GLO-30, HydroSHEDS, SoilGrids, GEBCO where marine context is needed, and USGS 3DEP for a regional high-detail comparison. These are not yet production approvals. Dataset rights, product version, vertical reference, resolution, no-data and uncertainty must be assessed at exact product level.
+
+Synthetic worlds remain necessary as reproducible controlled experiments. Imported and procedural inputs must converge on the same canonical world representation. Hydrology reference layers must not replace SDS's own simulated water processes. No settlements, social exposure or accessibility are introduced in this increment.
+
+**Current implementation status:** first multi-terrain runoff validation test module added and verified. Python CI and Python Code Quality passed at task-branch commit `38a68df87042c1a187f29fbdf9022e5e71cdae2f` (workflow runs `52484176142` and `52484176416`). No hydrology source implementation, provider adapter, dataset download or dependency addition has yet been made.
+
+
+## 16. First V3.0.5 validation increment — verified
+
+A new deterministic test module, `implementations/python/tests/test_multi_terrain_hydrology_validation.py`, covers convergent valley drainage, no-data-separated terrain components, low-gradient local-minimum retention, explicit boundary outlets and repeat-run determinism. It exercises the existing conservative D8 router without introducing new hydrological assumptions.
+
+The first test run found an incorrect expected sink-cell position in the new no-data case; the test expectation was corrected. Ruff then identified one formatting difference, also corrected. Both failures were fixed forward without rewriting history.
+
+At task-branch commit `38a68df87042c1a187f29fbdf9022e5e71cdae2f`:
+- Python CI run `52484176142`: passed, including full Python tests and compileall.
+- Python Code Quality run `52484176416`: passed, including Ruff lint and changed-file format check.
+
+**Next step:** exercise the coupled rainfall → runoff → river → floodplain process on contrasting terrain and verify whole-system water accounting and checkpoint determinism. Then implement the provider-neutral source/provenance record and validation contract. No real-data importer or dataset dependency should be introduced until those contracts are explicit.
+
+
+## 17. Provider-neutral provenance contract — implemented and verified
+
+The initial source metadata contract is now implemented as immutable, provider-neutral records:
+
+- `GeographicSourceMetadata`: source/product identity, reference, licence identifier and attribution, SHA-256 checksum, CRS, extent, source resolution, no-data encoding, semantic and representation kind, acquisition timestamp, vertical-reference status and ordered transformation history.
+- `GeographicTransformation`: named operation, software/version and unique explicit parameters.
+- `RasterLayer.provenance`: optional typed provenance attachment, preserving the existing lightweight canonical raster model and allowing procedural layers to omit imported-source metadata.
+
+The contract deliberately records source metadata without claiming that it verifies the legal compatibility of a licence, parses CRS definitions, performs reprojection or resolves vertical datums. These remain separate future responsibilities.
+
+Task-branch verification at `5c660eb5b8104ce20f168eb9c23e5b1e8bc57cbd`:
+- Python CI run `52484642092`: passed, 1,420 tests, compileall passed.
+- Python Code Quality run `52484642070`: passed, Ruff lint and changed-file formatting passed.
+
+**Next technical increment:** add a small canonical import-boundary adapter that accepts already-decoded raster values plus explicit source metadata, validates their grid/shape/semantic alignment, and constructs a provenance-bearing `RasterLayer`. Keep format-specific file readers and external GIS dependencies out of this first boundary. After that, exercise the coupled rainfall/runoff/river/floodplain process across terrain fixtures and verify continuation behaviour.
+
+
+## 18. Canonical raster import boundary — initial spike
+
+The first format-neutral import boundary is implemented in `geographic_layer_import.py`. It accepts decoded values plus a canonical `GridSpec` and typed source metadata, checks semantic and shape alignment, and returns a provenance-bearing `RasterLayer`. The boundary is intentionally independent of external GIS libraries and file formats.
+
+Verification:
+- Python CI run `52484940718` passed at commit `67ca11984d890703bce274ed585ec00f55ff3042`: 1,425 tests passed and compileall passed.
+- Python Code Quality run `52485047041` passed at commit `61eae67aeefc948f0ea869e4c82eac21b70c7ab2`, including Ruff lint and formatting.
+- Python CI run `52485047075` subsequently passed at that exact code commit.
+
+The boundary does not yet read files, transform coordinate systems, resample, map source no-data sentinels or convert vertical datums. Those operations remain explicit responsibilities for later format-specific adapters.
+
+**Next:** after the exact-commit Python CI result is confirmed, expand the test matrix to cover the full rainfall/runoff/river/floodplain process on more than one terrain form. Only then select a small real elevation sample and a concrete reader/dependency strategy.
+
+
+## 19. Coupled multi-terrain rainfall/runoff/river/floodplain validation — verified
+
+A focused test module, `implementations/python/tests/test_multi_terrain_river_floodplain_coupling.py`, now exercises the existing stage-20 environmental water process and stage-30 river/floodplain coupling together on three controlled synthetic terrain profiles: the existing valley, a steeper upland variant and a compressed low-gradient variant.
+
+The tests check:
+- D8 routing input volume is partitioned into assigned and explicitly unassigned runoff;
+- river-network accounting closes;
+- overbank volume transferred from channel storage is exactly the floodplain incoming volume;
+- channel storage, overbank transfer and terminal export reconcile, including the channel and floodplain storage already present at the start of the interval;
+- floodplain storage accounting closes and depths remain non-negative;
+- the end-to-end water budget reconciles across unassigned runoff, channel storage/export and floodplain storage; and
+- JSON-compatible export/import continuation produces the same environmental and river/floodplain state as uninterrupted execution for each terrain profile.
+
+The tests use synthetic terrain and explicit process forcing. They do not calibrate hydrological behaviour or validate flood predictions. No new hydrological equation or runtime process was introduced.
+
+The Python Code Quality workflow allow-list includes the new test module. Ruff lint and changed-file formatting passed at task code commit `e26ecbc3b8846a778491cf26283452a9b52dece4` (workflow run `52503101424`). Python CI passed at the same exact code commit (workflow run `52503101416`): 1,431 tests passed, compileall passed, and the workflow's configured coverage targets reported 100.00% line and branch coverage. One existing warning was emitted by the geospatial runtime-version test; it did not fail the run. The initial test assertion incorrectly compared one interval's runoff against cumulative storage without including pre-interval channel/floodplain stores; that test-only accounting error was corrected forward. Ruff import and formatting findings were also corrected forward. No source hydrology implementation was changed.
+
+The temporary Ruff diagnostic step used to identify the formatting issue was removed from the quality workflow in a subsequent forward commit. The task branch is ready for the next implementation increment, subject to the normal independent review and integration checks.
+
+
+## 20. Concrete GeoTIFF import adapter and Copernicus source selection — integrated and verified; real tile pending
+
+The first format-specific reader is implemented in `implementations/python/src/geographic_geotiff_reader.py`. It uses the existing Rasterio/GDAL dependencies and adapts a single GeoTIFF band to a caller-defined metric `GridSpec`. It validates source CRS, extent and resolution against provenance; requires a projected metre-based target CRS; performs explicit horizontal reprojection/resampling; maps no-data to `None`; converts raster north-up row order to the SDS south-to-north grid convention; and appends a transformation record. It deliberately does not convert vertical datums. The source checksum is supplied by the caller and is not computed or verified by this reader.
+
+The selected first source candidate is Copernicus DEM GLO-30 Public. The public AWS tile index contains `Copernicus_DSM_COG_10_N16_00_E108_00_DEM`, corresponding to the existing project geospatial compatibility-test area. The AWS Open Data copy is identified as the 2021 release and has limited global coverage; it is not the latest Copernicus Data Space release. Copernicus GLO-30 is a DSM, not bare-earth terrain. Its horizontal source CRS is WGS84/EPSG:4326 and its vertical datum is EGM2008/EPSG:3855. The reader preserves the vertical datum and does not silently interpret the DSM as DTM.
+
+The source's attribution and adaptation notices are recorded in the geographic data sources document. No source raster has been added to the repository. The real tile bytes have not been downloaded in this execution environment; therefore the current tests use an in-memory synthetic GeoTIFF fixture with matching format characteristics. A real-data import, checksum and metadata verification remain outstanding.
+
+The first integration merge commit, `49018fbe55ad731eb489961c0a22d52594a58264`, passed Python CI but exposed formatting in two earlier files during the full-branch formatting gate. The corrections were made forward on the task branch, without rewriting history. The final integration commit is `7c48dbd1c80ef8423424b792195454dd88ed3b95`, a genuine two-parent merge with parents `49018fbe55ad731eb489961c0a22d52594a58264` and `b94624fbca73829409221facfeb33ba5620267d7`.
+
+**Exact final integration verification:**
+- Python CI run `52505427265`: 1,436 tests passed, compileall passed, configured coverage targets 100.00% line and branch coverage.
+- Python Code Quality run `52505427258`: Ruff lint and full-branch changed-file formatting passed.
+
+The integrated V3.0.5 increment is verified and ready for continued work on the integration branch. No PR has been opened and `main` remains unchanged. The real Copernicus tile is still pending. The reader is an initial concrete adapter, not a complete source ingestion workflow: tile discovery, automated download, multi-tile mosaicking, quality-mask handling, checksum calculation/verification, vertical datum conversion and source-specific licence automation remain out of scope.

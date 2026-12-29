@@ -1,0 +1,524 @@
+name: Expanded Terrain and Priority-Flood Conditioning Validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - v3.0.5-expanded-terrain-conditioning
+      - v3.0.5-copernicus-mosaic-report-correction
+      - v3.0.5-bounded-priority-flood
+      - v3.0.5
+    paths:
+      - .github/workflows/expanded-terrain-conditioning.yml
+      - implementations/python/src/d8_hydrological_conditioning.py
+      - implementations/python/src/hydrorivers_d8_validation.py
+      - implementations/python/src/hydrorivers_reference.py
+      - implementations/python/src/geographic_geotiff_reader.py
+      - implementations/python/tests/test_d8_hydrological_conditioning.py
+
+permissions:
+  contents: read
+
+jobs:
+  expanded-terrain-validation:
+    name: Compare raw and conditioned D8 across adjacent Copernicus tiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: implementations/python/requirements.txt
+
+      - name: Install declared Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r implementations/python/requirements.txt
+
+      - name: Download nine adjacent Copernicus GLO-30 tiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p validation-output/copernicus-tiles
+          missing="validation-output/copernicus-tiles/missing-tiles.txt"
+          : > "$missing"
+          for lat in 15 16 17; do
+            for lon in 107 108 109; do
+              tile="Copernicus_DSM_COG_10_N"$lat"_00_E"$lon"_00_DEM"
+              url="https://copernicus-dem-30m.s3.amazonaws.com/$tile/$tile.tif"
+              output="validation-output/copernicus-tiles/$tile.tif"
+              status=$(curl --silent --show-error --location --retry 3 --retry-delay 2 \
+                --output "$output" --write-out "%{http_code}" "$url" || true)
+              if [ "$status" = "200" ] && [ -s "$output" ]; then
+                sha256sum "$output"
+              elif [ "$status" = "404" ]; then
+                rm -f "$output"
+                echo "$tile" >> "$missing"
+                echo "No published tile: $tile"
+              else
+                echo "Unexpected response $status for $tile" >&2
+                exit 1
+              fi
+            done
+          done
+          test -s "validation-output/copernicus-tiles/Copernicus_DSM_COG_10_N16_00_E108_00_DEM.tif"
+          test "$(find validation-output/copernicus-tiles -maxdepth 1 -name '*.tif' | wc -l)" -ge 5
+
+      - name: Download official HydroRIVERS Asia archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p validation-output/hydrorivers
+          url="https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_as_shp.zip"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36" \
+            --referer "https://www.hydrosheds.org/products/hydrorivers" \
+            --output validation-output/hydrorivers/hydrorivers-v10-asia.zip "$url"
+          sha256sum validation-output/hydrorivers/hydrorivers-v10-asia.zip
+          unzip -q validation-output/hydrorivers/hydrorivers-v10-asia.zip \
+            -d validation-output/hydrorivers/extracted
+
+      - name: Mosaic terrain, condition depressions and compare reference network
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import sys
+          from contextlib import ExitStack
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import geopandas as gpd
+          import pandas as pd
+          import rasterio
+          from pyproj import Transformer
+          from rasterio.merge import merge
+          from shapely.geometry import box
+
+          sys.path.insert(0, str(Path("implementations/python/src").resolve()))
+          from d8_hydrological_conditioning import priority_flood_condition_d8
+          from geographic_data_provenance import (
+              GeographicSourceMetadata,
+              GeographicTransformation,
+          )
+          from geographic_geotiff_reader import (
+              calculate_file_sha256,
+              read_geotiff_raster_layer,
+          )
+          from geography_world import GridSpec
+          from hydrorivers_d8_validation import (
+              derive_d8_channel_candidates,
+              derive_d8_downstream_cells,
+          )
+          from hydrorivers_reference import (
+              HydroRiversReach,
+              compare_hydrorivers_with_d8_candidates,
+              map_hydrorivers_reaches_to_grid,
+          )
+
+          tile_paths = sorted(Path("validation-output/copernicus-tiles").glob("*.tif"))
+          if len(tile_paths) < 5:
+              raise RuntimeError(f"Expected at least five Copernicus tiles, found {len(tile_paths)}")
+          missing_tiles_path = Path(
+              "validation-output/copernicus-tiles/missing-tiles.txt"
+          )
+          missing_tiles = (
+              missing_tiles_path.read_text(encoding="utf-8").splitlines()
+              if missing_tiles_path.exists() else []
+          )
+          tile_checksums = {
+              path.name: calculate_file_sha256(path) for path in tile_paths
+          }
+          mosaic_path = Path("validation-output/copernicus-glo30-3x3-mosaic.tif")
+          with ExitStack() as stack:
+              datasets = [stack.enter_context(rasterio.open(path)) for path in tile_paths]
+              if any(dataset.crs != datasets[0].crs for dataset in datasets):
+                  raise RuntimeError("Copernicus source tile CRSs do not match")
+              mosaic_array, mosaic_transform = merge(
+                  datasets, nodata=-9999.0, dtype="float32"
+              )
+              profile = datasets[0].profile.copy()
+              profile.update(
+                  driver="GTiff",
+                  height=mosaic_array.shape[1],
+                  width=mosaic_array.shape[2],
+                  transform=mosaic_transform,
+                  count=1,
+                  dtype="float32",
+                  nodata=-9999.0,
+                  compress="deflate",
+              )
+          with rasterio.open(mosaic_path, "w", **profile) as mosaic:
+              mosaic.write(mosaic_array[0], 1)
+
+          river_url = (
+              "https://data.hydrosheds.org/file/HydroRIVERS/"
+              "HydroRIVERS_v10_as_shp.zip"
+          )
+          river_archive = Path(
+              "validation-output/hydrorivers/hydrorivers-v10-asia.zip"
+          )
+          river_checksum = calculate_file_sha256(river_archive)
+          mosaic_checksum = calculate_file_sha256(mosaic_path)
+          acquired_at = datetime.now(timezone.utc).isoformat()
+
+          shapefile = next(
+              Path("validation-output/hydrorivers/extracted").rglob(
+                  "HydroRIVERS_v10_as.shp"
+              )
+          )
+          fields = [
+              "HYRIV_ID", "NEXT_DOWN", "MAIN_RIV", "LENGTH_KM",
+              "CATCH_SKM", "UPLAND_SKM", "DIS_AV_CMS", "ORD_STRA", "ENDORHEIC",
+          ]
+          source = gpd.read_file(
+              shapefile, bbox=(108.0, 16.0, 109.0, 17.0), columns=fields
+          )
+          if source.empty or source.crs is None or source.crs.to_epsg() != 4326:
+              raise RuntimeError("HydroRIVERS source window is empty or not EPSG:4326")
+          source = source.dropna(subset=["geometry"])
+          source = source[source.geometry.geom_type.isin(["LineString", "MultiLineString"])]
+          ranked = source.assign(
+              _rank=source["UPLAND_SKM"].fillna(0.0)
+          ).sort_values("_rank", ascending=False)
+          selected = ranked.iloc[0]
+          selected_line = selected.geometry
+          if selected_line.geom_type == "MultiLineString":
+              selected_line = max(selected_line.geoms, key=lambda line: line.length)
+          transformer = Transformer.from_crs(
+              "EPSG:4326", "EPSG:32649", always_xy=True
+          )
+          centre_x, centre_y = transformer.transform(108.5, 16.5)
+          rows = 660
+          columns = 660
+          cell_size_m = 500.0
+          grid = GridSpec(
+              rows=rows,
+              columns=columns,
+              cell_size_m=cell_size_m,
+              origin_x_m=centre_x - columns * cell_size_m / 2.0,
+              origin_y_m=centre_y - rows * cell_size_m / 2.0,
+          )
+          grid_bounds = box(
+              grid.origin_x_m,
+              grid.origin_y_m,
+              grid.origin_x_m + columns * cell_size_m,
+              grid.origin_y_m + rows * cell_size_m,
+          )
+
+          with rasterio.open(mosaic_path) as dem:
+              bounds = dem.bounds
+              source_extent = (
+                  bounds.left, bounds.bottom, bounds.right, bounds.top
+              )
+              source_resolution = dem.res
+              if dem.crs is None or dem.crs.to_epsg() != 4326:
+                  raise RuntimeError("Copernicus mosaic is not EPSG:4326")
+          tile_sources = GeographicTransformation(
+              operation="mosaic_adjacent_copernicus_tiles",
+              software="Rasterio/GDAL",
+              software_version=f"{rasterio.__version__}/{rasterio.__gdal_version__}",
+              parameters=(
+                  *tuple(
+                      (f"tile_{index + 1}", f"{name};sha256={checksum}")
+                      for index, (name, checksum) in enumerate(
+                          sorted(tile_checksums.items())
+                      )
+                  ),
+                  ("missing_tile_names", ",".join(missing_tiles) or "none"),
+              ),
+          )
+          elevation_provenance = GeographicSourceMetadata(
+              source_id="copernicus-dem-glo30-public-3x3-mosaic",
+              provider="Copernicus / AWS Open Data",
+              dataset="Copernicus DEM GLO-30 adjacent-tile mosaic (3x3 requested window)",
+              product_version="2021 release AWS Open Data distribution",
+              source_reference=(
+                  "https://copernicus-dem-30m.s3.amazonaws.com/ "
+                  "(nine adjacent one-degree tile URLs; see transformation metadata)"
+              ),
+              licence_id="Copernicus Licence applicable to GLO-30 Public",
+              attribution=(
+                  "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH "
+                  "2014-2018 provided under COPERNICUS by the European Union "
+                  "and ESA; all rights reserved"
+              ),
+              source_checksum_sha256=mosaic_checksum,
+              source_crs="EPSG:4326",
+              source_extent=source_extent,
+              source_resolution=source_resolution,
+              source_nodata_encoding="GeoTIFF nodata=-9999.0",
+              source_semantic="elevation",
+              representation_kind="digital_surface_model_mosaic",
+              acquired_at=acquired_at,
+              vertical_reference_status="known",
+              vertical_datum="EGM2008 (EPSG:3855)",
+              transformations=(tile_sources,),
+          )
+          elevation = read_geotiff_raster_layer(
+              mosaic_path,
+              grid,
+              target_crs="EPSG:32649",
+              layer_id="copernicus-glo30-3x3-expanded-d8",
+              semantic="elevation",
+              unit="m",
+              provenance=elevation_provenance,
+              resampling="bilinear",
+          )
+          valid_cells = frozenset(
+              (row, column)
+              for row in range(rows)
+              for column in range(columns)
+              if elevation.values[row][column] is not None
+          )
+          if len(valid_cells) < 100000:
+              raise RuntimeError("Expanded Copernicus mosaic has insufficient valid terrain")
+
+          raw_downstream = derive_d8_downstream_cells(elevation, grid)
+          conditioned = priority_flood_condition_d8(elevation, grid)
+
+          projected = source.to_crs("EPSG:32649")
+          decoded = []
+          for _, record in projected.iterrows():
+              clipped = record.geometry.intersection(grid_bounds)
+              if clipped.is_empty:
+                  continue
+              parts = (
+                  (clipped,) if clipped.geom_type == "LineString"
+                  else tuple(
+                      part for part in getattr(clipped, "geoms", ())
+                      if part.geom_type == "LineString"
+                  )
+              )
+              for part_index, part in enumerate(parts):
+                  coordinates = tuple(
+                      (float(x - grid.origin_x_m), float(y - grid.origin_y_m))
+                      for x, y in part.coords
+                  )
+                  if len(coordinates) < 2:
+                      continue
+                  def numeric(name):
+                      value = record[name]
+                      return 0.0 if pd.isna(value) else float(value)
+                  downstream_id = int(record["NEXT_DOWN"])
+                  decoded.append(
+                      HydroRiversReach(
+                          reach_id=f"{int(record['HYRIV_ID'])}:{part_index}",
+                          downstream_reach_id=(
+                              None if downstream_id == 0 else str(downstream_id)
+                          ),
+                          main_river_id=str(int(record["MAIN_RIV"])),
+                          coordinates_m=coordinates,
+                          length_km=numeric("LENGTH_KM"),
+                          catchment_area_km2=numeric("CATCH_SKM"),
+                          upstream_area_km2=numeric("UPLAND_SKM"),
+                          average_discharge_m3_s=numeric("DIS_AV_CMS"),
+                          strahler_order=int(numeric("ORD_STRA")),
+                          endorheic=bool(int(numeric("ENDORHEIC"))),
+                      )
+                  )
+          river_provenance = GeographicSourceMetadata(
+              source_id="hydrorivers-v10-as-reference",
+              provider="HydroSHEDS / WWF",
+              dataset="HydroRIVERS regional vector river network",
+              product_version="1.0",
+              source_reference=river_url,
+              licence_id=(
+                  "HydroSHEDS product-specific licence agreement; "
+                  "review before redistribution"
+              ),
+              attribution=(
+                  "Lehner and Grill (2013), HydroRIVERS, Hydrological Processes "
+                  "27(15), 2171–2186."
+              ),
+              source_checksum_sha256=river_checksum,
+              source_crs="EPSG:4326",
+              source_extent=(108.0, 16.0, 109.0, 17.0),
+              source_resolution=(15.0 / 3600.0, 15.0 / 3600.0),
+              source_nodata_encoding="not_applicable",
+              source_semantic="river_network",
+              representation_kind="vector_line_network",
+              acquired_at=acquired_at,
+              vertical_reference_status="not_applicable",
+          )
+          imported = map_hydrorivers_reaches_to_grid(
+              tuple(decoded), grid, river_provenance
+          )
+          if not imported.reference_cells:
+              raise RuntimeError("No HydroRIVERS reaches mapped into expanded grid")
+
+          bounded_limits_m = (25.0, 50.0, 100.0, 250.0)
+          bounded_conditioning = {
+              limit: priority_flood_condition_d8(
+                  elevation, grid, maximum_fill_depth_m=limit
+              )
+              for limit in bounded_limits_m
+          }
+          methods = {
+              "raw_steepest_lower": raw_downstream,
+              "priority_flood_conditioned": conditioned.downstream_cells,
+              **{
+                  f"priority_flood_max_fill_{int(limit)}m": result.downstream_cells
+                  for limit, result in bounded_conditioning.items()
+              },
+          }
+          comparisons = []
+          for threshold_km2 in (1.0, 5.0, 9.0, 10.0, 25.0, 50.0, 100.0):
+              method_results = {}
+              for method_name, downstream in methods.items():
+                  candidates = derive_d8_channel_candidates(
+                      downstream,
+                      valid_cells,
+                      grid,
+                      minimum_contributing_area_km2=threshold_km2,
+                  )
+                  maximum_area = max(
+                      value for row in candidates.contributing_area_km2
+                      for value in row if value is not None
+                  )
+                  tolerance_results = []
+                  for tolerance_m in (250.0, 500.0, 750.0):
+                      comparison = compare_hydrorivers_with_d8_candidates(
+                          imported.reference_cells,
+                          candidates.channel_candidate_cells,
+                          grid,
+                          tolerance_m=tolerance_m,
+                      )
+                      tolerance_results.append({
+                          "tolerance_m": tolerance_m,
+                          "matched_reference_cells": comparison.matched_reference_cell_count,
+                          "matched_d8_cells": comparison.matched_d8_candidate_cell_count,
+                          "reference_coverage_fraction": comparison.reference_coverage_fraction,
+                          "d8_candidate_coverage_fraction": comparison.d8_candidate_coverage_fraction,
+                      })
+                  method_results[method_name] = {
+                      "candidate_cell_count": len(candidates.channel_candidate_cells),
+                      "maximum_contributing_area_km2": maximum_area,
+                      "spatial_comparisons": tolerance_results,
+                  }
+              comparisons.append({
+                  "minimum_contributing_area_km2": threshold_km2,
+                  "methods": method_results,
+              })
+
+          report = {
+              "status": "passed",
+              "source": {
+                  "hydrorivers_url": river_url,
+                  "hydrorivers_archive_sha256": river_checksum,
+                  "copernicus_mosaic_sha256": mosaic_checksum,
+                  "copernicus_tile_sha256": tile_checksums,
+                  "copernicus_tile_count": len(tile_paths),
+                  "copernicus_missing_tiles": missing_tiles,
+                  "copernicus_product": (
+                      f"GLO-30 DSM, {len(tile_paths)} available nominal 30 m tiles from a "
+                      "3x3 requested window; mosaicked then resampled to 500 m"
+                  ),
+                  "hydrorivers_product_resolution_arc_seconds": 15,
+                  "hydrorivers_source_features_in_bbox": int(len(source)),
+                  "selected_hydrorivers_reach_id": str(int(selected["HYRIV_ID"])),
+                  "selected_hydrorivers_catchment_area_km2": float(selected["CATCH_SKM"]),
+                  "selected_hydrorivers_upstream_area_km2": float(selected["UPLAND_SKM"]),
+                  "selected_hydrorivers_average_discharge_m3_s": float(selected["DIS_AV_CMS"]),
+                  "selected_hydrorivers_strahler_order": int(selected["ORD_STRA"]),
+                  "mapped_hydrorivers_reach_parts": len(imported.reaches),
+                  "hydrorivers_unique_grid_cells": len(imported.reference_cells),
+              },
+              "comparison_grid": {
+                  "crs": "EPSG:32649",
+                  "rows": rows,
+                  "columns": columns,
+                  "cell_size_m": cell_size_m,
+                  "width_km": rows * cell_size_m / 1000.0,
+                  "height_km": columns * cell_size_m / 1000.0,
+                  "centre_lonlat": [108.5, 16.5],
+                  "valid_dem_cells": len(valid_cells),
+                  "nodata_dem_cells": rows * columns - len(valid_cells),
+              },
+              "conditioning": {
+                  "method": "Priority-Flood depression filling and parent-tree flat routing",
+                  "filled_cell_count": conditioned.filled_cell_count,
+                  "maximum_fill_depth_m": conditioned.maximum_fill_depth_m,
+                  "closed_component_root_count": len(conditioned.closed_component_root_cells),
+                  "outlet_cell_count": len(conditioned.outlet_cells),
+                  "explicit_outlet_cell_count": len(conditioned.explicit_outlet_cells),
+              },
+              "bounded_conditioning_variants": {
+                  str(int(limit)): {
+                      "maximum_fill_depth_limit_m": limit,
+                      "filled_cell_count": result.filled_cell_count,
+                      "maximum_fill_depth_m": result.maximum_fill_depth_m,
+                      "depth_limited_root_count": len(result.depth_limited_root_cells),
+                      "closed_component_root_count": len(result.closed_component_root_cells),
+                      "positive_fill_depth_percentiles_m": {
+                          "p50": sorted(
+                              value for row in result.fill_depth_m.values
+                              for value in row if value is not None and value > 0.0
+                          )[round((max(1, result.filled_cell_count) - 1) * 0.50)]
+                          if result.filled_cell_count else 0.0,
+                          "p95": sorted(
+                              value for row in result.fill_depth_m.values
+                              for value in row if value is not None and value > 0.0
+                          )[round((max(1, result.filled_cell_count) - 1) * 0.95)]
+                          if result.filled_cell_count else 0.0,
+                          "p99": sorted(
+                              value for row in result.fill_depth_m.values
+                              for value in row if value is not None and value > 0.0
+                          )[round((max(1, result.filled_cell_count) - 1) * 0.99)]
+                          if result.filled_cell_count else 0.0,
+                      },
+                  }
+                  for limit, result in bounded_conditioning.items()
+              },
+              "d8_methods": [
+                  "raw steepest strictly lower valid D8 neighbour",
+                  "unbounded Priority-Flood filled elevations with deterministic parent-tree flat routing",
+                  "bounded Priority-Flood variants with explicit maximum fill-depth limits of 25, 50, 100 and 250 m",
+              ],
+              "thresholds_km2": [1.0, 5.0, 9.0, 10.0, 25.0, 50.0, 100.0],
+              "tolerances_m": [250.0, 500.0, 750.0],
+              "comparisons": comparisons,
+              "interpretation_limits": [
+                  "HydroRIVERS is an independent reference product, not ground truth; it is derived from HydroSHEDS.",
+                  "HydroRIVERS inclusion uses catchment area >=10 km2 or long-term average discharge >=0.1 m3/s, or both; this is not identical to a D8 contributing-area threshold.",
+                  "HydroRIVERS source spacing is 15 arc-seconds, roughly 500 m at the equator; the 500 m comparison grid does not create finer reference precision.",
+                  "The 3x3 Copernicus mosaic is a larger finite domain, but upstream catchments may still extend beyond its edges or no-data boundaries.",
+                  "Priority-Flood fills depressions and resolves flats; it does not breach barriers or represent multiple-flow divergence. Components disconnected from the outer boundary by no-data are retained as closed basins.",
+                  "Copernicus GLO-30 is a digital surface model, not a hydrologically conditioned bare-earth terrain model.",
+                  "All reported fractions are symmetric nearest-cell proximity coverage only, not precision, recall, flow-direction agreement or hydrological accuracy.",
+                  "No river corridor, geomorphic floodplain or hydraulic inundation calibration is inferred from these comparisons.",
+              ],
+          }
+          output = Path("validation-output/expanded-terrain-conditioning-report.json")
+          output.write_text(
+              json.dumps(report, indent=2, sort_keys=True) + "\n",
+              encoding="utf-8",
+          )
+          summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          summary.write_text(
+              "# Expanded Copernicus terrain and Priority-Flood validation\n\n"
+              f"- **Copernicus tiles mosaicked:** {len(tile_paths)}\n"
+              f"- **Grid:** {rows} × {columns} at {cell_size_m:.0f} m\n"
+              f"- **Valid terrain cells:** {len(valid_cells)}\n"
+              f"- **HydroRIVERS reference cells:** {len(imported.reference_cells)}\n"
+              f"- **Priority-Flood filled cells:** {conditioned.filled_cell_count}\n"
+              f"- **Maximum fill depth:** {conditioned.maximum_fill_depth_m:.3f} m\n"
+              "- **Interpretation:** proximity sensitivity only; not hydrological accuracy\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(report, indent=2, sort_keys=True))
+          PY
+
+      - name: Retain expanded terrain comparison report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: expanded-terrain-conditioning-report
+          path: validation-output/expanded-terrain-conditioning-report.json
+          if-no-files-found: warn
+          retention-days: 14
