@@ -240,15 +240,35 @@ def compare_hydrorivers_with_d8_candidates(
     def count_matched(source: frozenset[Cell], target: frozenset[Cell]) -> int:
         if not source or not target:
             return 0
-        return sum(
-            1
-            for row, column in source
-            if any(
-                math.hypot(row - other_row, column - other_column) * grid.cell_size_m
-                <= tolerance_m
-                for other_row, other_column in target
-            )
-        )
+        bucket_size = max(1, math.ceil(tolerance_m / grid.cell_size_m))
+        buckets: dict[tuple[int, int], list[Cell]] = {}
+        for target_row, target_column in target:
+            key = (target_row // bucket_size, target_column // bucket_size)
+            buckets.setdefault(key, []).append((target_row, target_column))
+        matched = 0
+        for row, column in source:
+            bucket_row = row // bucket_size
+            bucket_column = column // bucket_size
+            found = False
+            for nearby_row in range(bucket_row - 1, bucket_row + 2):
+                for nearby_column in range(bucket_column - 1, bucket_column + 2):
+                    for other_row, other_column in buckets.get(
+                        (nearby_row, nearby_column), ()
+                    ):
+                        if (
+                            math.hypot(row - other_row, column - other_column)
+                            * grid.cell_size_m
+                            <= tolerance_m
+                        ):
+                            found = True
+                            break
+                    if found:
+                        break
+                if found:
+                    break
+            if found:
+                matched += 1
+        return matched
 
     reference_matches = count_matched(reference_cells, d8_candidate_cells)
     d8_matches = count_matched(d8_candidate_cells, reference_cells)
