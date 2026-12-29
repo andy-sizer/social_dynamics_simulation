@@ -13,25 +13,22 @@ import math
 from collections import deque
 from dataclasses import dataclass
 
-from geography_world import RasterLayer
-from river_catchment_delineation import (
+from ..hydrology.surface_runoff import (
+    SurfaceRunoffRoutingResult,
+    route_surface_runoff,
+)
+from ..world import RasterLayer
+from .catchment_delineation import (
     RiverCatchmentDelineationResult,
     delineate_river_catchments,
 )
-from river_channel_response import (
+from .channel_response import (
     RiverReachGeometry,
     RiverReachState,
     RiverReachStepResult,
     advance_river_reach,
 )
-from river_reach_network import (
-    RiverReachLink,
-    route_river_network,
-)
-from surface_runoff_routing import (
-    SurfaceRunoffRoutingResult,
-    route_surface_runoff,
-)
+from .reach_network import RiverReachLink, route_river_network
 
 
 @dataclass(frozen=True, slots=True)

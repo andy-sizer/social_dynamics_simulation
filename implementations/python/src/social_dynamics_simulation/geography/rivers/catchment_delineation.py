@@ -11,8 +11,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from geography_world import Cell, RasterLayer
-from river_reach_network import CatchmentRunoff
+from ..world import Cell, RasterLayer
+from .reach_network import CatchmentRunoff
 
 
 @dataclass(frozen=True, slots=True)
