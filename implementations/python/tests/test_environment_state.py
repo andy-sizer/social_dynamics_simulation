@@ -263,3 +263,142 @@ def test_environmental_process_seasonal_forcing_survives_checkpoint_state_round_
     legacy_restored.import_state(legacy_state)
     assert legacy_restored.evapotranspiration_schedule_mm == ()
     assert legacy_restored.deep_percolation_schedule_mm == ()
+
+
+
+def test_spatial_soil_properties_vary_infiltration_and_storage_by_cell() -> None:
+    result = advance_water_step(
+        _state(soil=((0.0, 0.0, 0.0),), surface=((0.0, 0.0, 0.0),)),
+        _layer("rain", "rainfall", "mm", ((20.0, 20.0, 20.0),)),
+        infiltration_capacity_mm=100.0,
+        soil_capacity_mm=100.0,
+        surface_water_capacity_mm=5.0,
+        infiltration_capacity_by_cell_mm=_layer(
+            "infiltration_capacity",
+            "infiltration_capacity",
+            "mm",
+            ((2.0, 10.0, 20.0),),
+        ),
+        soil_capacity_by_cell_mm=_layer(
+            "soil_water_capacity",
+            "soil_water_capacity",
+            "mm",
+            ((100.0, 5.0, 10.0),),
+        ),
+    )
+
+    assert result.infiltration_mm == ((2.0, 5.0, 10.0),)
+    assert result.runoff_mm == ((13.0, 10.0, 5.0),)
+    assert result.state.soil_moisture_mm.values == ((2.0, 5.0, 10.0),)
+    assert result.water_balance_error_mm == pytest.approx(0.0)
+
+
+def test_no_data_in_spatial_soil_property_preserves_no_data_cell() -> None:
+    result = advance_water_step(
+        _state(soil=((0.0, 0.0, 0.0),), surface=((0.0, 0.0, 0.0),)),
+        _layer("rain", "rainfall", "mm", ((10.0, 10.0, 10.0),)),
+        infiltration_capacity_mm=10.0,
+        soil_capacity_mm=20.0,
+        surface_water_capacity_mm=5.0,
+        soil_capacity_by_cell_mm=_layer(
+            "soil_water_capacity",
+            "soil_water_capacity",
+            "mm",
+            ((20.0, None, 20.0),),
+        ),
+    )
+
+    assert result.state.soil_moisture_mm.values == ((10.0, None, 10.0),)
+    assert result.infiltration_mm == ((10.0, None, 10.0),)
+    assert result.runoff_mm == ((0.0, None, 0.0),)
+
+
+@pytest.mark.parametrize(
+    ("layer", "message"),
+    [
+        (
+            _layer("wrong", "soil_water_capacity", "m", ((10.0, 10.0, 10.0),)),
+            "semantic",
+        ),
+        (
+            _layer("wrong", "wrong_semantic", "mm", ((10.0, 10.0, 10.0),)),
+            "semantic",
+        ),
+        (
+            _layer("wrong_shape", "soil_water_capacity", "mm", ((10.0,),)),
+            "shape",
+        ),
+    ],
+)
+def test_spatial_soil_property_contract_is_validated(layer, message) -> None:
+    with pytest.raises(ValueError, match=message):
+        advance_water_step(
+            _state(),
+            _layer("rain", "rainfall", "mm", ((0.0, 0.0, 0.0),)),
+            infiltration_capacity_mm=10.0,
+            soil_capacity_mm=20.0,
+            surface_water_capacity_mm=5.0,
+            soil_capacity_by_cell_mm=layer,
+        )
+
+
+def test_environmental_process_applies_spatial_soil_properties() -> None:
+    from environment_step_process import (
+        EnvironmentalProcessConfig,
+        EnvironmentalStepProcess,
+    )
+    from fixed_step_abm import StepContext
+    from geography_world import build_demo_world
+    from storm_model import StormState
+
+    world = build_demo_world()
+    rows, columns = world.grid.rows, world.grid.columns
+
+    def raster(layer_id, semantic, unit, value):
+        return _layer(
+            layer_id,
+            semantic,
+            unit,
+            tuple(tuple(value for _ in range(columns)) for _ in range(rows)),
+        )
+
+    initial = EnvironmentalState(
+        temperature_c=raster("temperature", "temperature", "degC", 20.0),
+        soil_moisture_mm=raster("soil", "soil_moisture", "mm", 0.0),
+        surface_water_mm=raster("surface", "surface_water", "mm", 0.0),
+    )
+    config = EnvironmentalProcessConfig(
+        infiltration_capacity_mm=100.0,
+        soil_capacity_mm=100.0,
+        surface_water_capacity_mm=100.0,
+        infiltration_capacity_by_cell_mm=raster(
+            "infiltration_capacity", "infiltration_capacity", "mm", 1.0
+        ),
+        soil_capacity_by_cell_mm=raster(
+            "soil_water_capacity", "soil_water_capacity", "mm", 100.0
+        ),
+    )
+    process = EnvironmentalStepProcess(
+        world,
+        initial,
+        StormState(
+            storm_id="spatial-soil-property-test",
+            centre_row=(rows - 1) / 2,
+            centre_column=(columns - 1) / 2,
+            radius_cells=100.0,
+            peak_rainfall_mm_per_tick=10.0,
+        ),
+        config,
+    )
+
+    process.step(StepContext(0))
+
+    assert process.last_result is not None
+    valid_infiltration = [
+        value
+        for row in process.last_result.infiltration_mm
+        for value in row
+        if value is not None
+    ]
+    assert valid_infiltration
+    assert max(valid_infiltration) <= 1.0
