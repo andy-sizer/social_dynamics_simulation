@@ -12,10 +12,6 @@ import math
 from dataclasses import dataclass, replace
 from threading import RLock
 
-from social_dynamics_simulation.core.persistence import (
-    CheckpointEnvelope,
-    StateCodecRegistry,
-)
 from environment_state import EnvironmentalState
 from environment_step_process import (
     EnvironmentalProcessConfig,
@@ -41,6 +37,10 @@ from scheduler_runtime import (
     SchedulerRuntime,
 )
 from social_dynamics_simulation.core.history import HistoryPage, ObservationHistory
+from social_dynamics_simulation.core.persistence import (
+    CheckpointEnvelope,
+    StateCodecRegistry,
+)
 from storm_model import StormState
 from storm_scheduler_events import StormLifecycleEvent, StormScenarioState
 from ui_observation_contracts import (
