@@ -6,6 +6,7 @@ on:
     branches:
       - v3.0.5-expanded-terrain-conditioning
       - v3.0.5-copernicus-mosaic-report-correction
+      - v3.0.5-bounded-priority-flood
       - v3.0.5
     paths:
       - .github/workflows/expanded-terrain-conditioning.yml
@@ -351,9 +352,20 @@ jobs:
           if not imported.reference_cells:
               raise RuntimeError("No HydroRIVERS reaches mapped into expanded grid")
 
+          bounded_limits_m = (25.0, 50.0, 100.0, 250.0)
+          bounded_conditioning = {
+              limit: priority_flood_condition_d8(
+                  elevation, grid, maximum_fill_depth_m=limit
+              )
+              for limit in bounded_limits_m
+          }
           methods = {
               "raw_steepest_lower": raw_downstream,
               "priority_flood_conditioned": conditioned.downstream_cells,
+              **{
+                  f"priority_flood_max_fill_{int(limit)}m": result.downstream_cells
+                  for limit, result in bounded_conditioning.items()
+              },
           }
           comparisons = []
           for threshold_km2 in (1.0, 5.0, 9.0, 10.0, 25.0, 50.0, 100.0):
@@ -436,9 +448,37 @@ jobs:
                   "outlet_cell_count": len(conditioned.outlet_cells),
                   "explicit_outlet_cell_count": len(conditioned.explicit_outlet_cells),
               },
+              "bounded_conditioning_variants": {
+                  str(int(limit)): {
+                      "maximum_fill_depth_limit_m": limit,
+                      "filled_cell_count": result.filled_cell_count,
+                      "maximum_fill_depth_m": result.maximum_fill_depth_m,
+                      "depth_limited_root_count": len(result.depth_limited_root_cells),
+                      "closed_component_root_count": len(result.closed_component_root_cells),
+                      "positive_fill_depth_percentiles_m": {
+                          "p50": sorted(
+                              value for row in result.fill_depth_m.values
+                              for value in row if value is not None and value > 0.0
+                          )[round((max(1, result.filled_cell_count) - 1) * 0.50)]
+                          if result.filled_cell_count else 0.0,
+                          "p95": sorted(
+                              value for row in result.fill_depth_m.values
+                              for value in row if value is not None and value > 0.0
+                          )[round((max(1, result.filled_cell_count) - 1) * 0.95)]
+                          if result.filled_cell_count else 0.0,
+                          "p99": sorted(
+                              value for row in result.fill_depth_m.values
+                              for value in row if value is not None and value > 0.0
+                          )[round((max(1, result.filled_cell_count) - 1) * 0.99)]
+                          if result.filled_cell_count else 0.0,
+                      },
+                  }
+                  for limit, result in bounded_conditioning.items()
+              },
               "d8_methods": [
                   "raw steepest strictly lower valid D8 neighbour",
-                  "Priority-Flood filled elevations with deterministic parent-tree flat routing",
+                  "unbounded Priority-Flood filled elevations with deterministic parent-tree flat routing",
+                  "bounded Priority-Flood variants with explicit maximum fill-depth limits of 25, 50, 100 and 250 m",
               ],
               "thresholds_km2": [1.0, 5.0, 9.0, 10.0, 25.0, 50.0, 100.0],
               "tolerances_m": [250.0, 500.0, 750.0],

@@ -188,3 +188,83 @@ def test_priority_flood_rejects_invalid_explicit_outlet_masks():
             grid,
             additional_outlet_cells=frozenset({(1, 1)}),
         )
+
+
+def test_priority_flood_depth_limit_retains_deep_pit_as_reported_sink():
+    grid = GridSpec(rows=5, columns=5, cell_size_m=100.0)
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        (
+            (20.0, 20.0, 5.0, 20.0, 20.0),
+            (20.0, 10.0, 10.0, 10.0, 20.0),
+            (20.0, 10.0, 0.0, 10.0, 20.0),
+            (20.0, 10.0, 10.0, 10.0, 20.0),
+            (20.0, 20.0, 20.0, 20.0, 20.0),
+        ),
+    )
+
+    result = priority_flood_condition_d8(elevation, grid, maximum_fill_depth_m=5.0)
+
+    assert result.conditioned_elevation.values[2][2] == 0.0
+    assert result.fill_depth_m.values[2][2] == 0.0
+    assert result.filled_cell_count == 0
+    assert result.maximum_fill_depth_m == 0.0
+    assert result.depth_limited_root_cells == ((2, 2),)
+    assert result.closed_component_root_cells == ()
+    assert result.downstream_cells[2][2] is None
+    assert result.downstream_cells[1][1] == (2, 2)
+
+
+def test_priority_flood_classifies_unreached_floor_behind_blocked_cells():
+    grid = GridSpec(rows=5, columns=5, cell_size_m=100.0)
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        (
+            (20.0, 20.0, 20.0, 20.0, 20.0),
+            (20.0, 10.0, 10.0, 10.0, 20.0),
+            (20.0, 10.0, 0.0, 10.0, 20.0),
+            (20.0, 10.0, 10.0, 10.0, 20.0),
+            (20.0, 20.0, 20.0, 20.0, 20.0),
+        ),
+    )
+
+    result = priority_flood_condition_d8(elevation, grid, maximum_fill_depth_m=5.0)
+
+    assert result.depth_limited_root_cells == ((2, 2),)
+    assert result.closed_component_root_cells == ()
+    assert result.downstream_cells[2][2] is None
+    assert result.downstream_cells[1][1] == (2, 2)
+
+
+def test_priority_flood_zero_depth_limit_disables_depression_filling():
+    grid = GridSpec(rows=5, columns=5, cell_size_m=100.0)
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        (
+            (20.0, 20.0, 5.0, 20.0, 20.0),
+            (20.0, 10.0, 10.0, 10.0, 20.0),
+            (20.0, 10.0, 0.0, 10.0, 20.0),
+            (20.0, 10.0, 10.0, 10.0, 20.0),
+            (20.0, 20.0, 20.0, 20.0, 20.0),
+        ),
+    )
+
+    result = priority_flood_condition_d8(elevation, grid, maximum_fill_depth_m=0.0)
+
+    assert result.filled_cell_count == 0
+    assert result.depth_limited_root_cells == ((2, 2),)
+
+
+def test_priority_flood_rejects_invalid_depth_limit():
+    grid = GridSpec(rows=2, columns=2, cell_size_m=10.0)
+    elevation = RasterLayer("elevation", "elevation", "m", ((1.0, 1.0), (1.0, 1.0)))
+
+    for invalid in (True, -1.0, float("inf"), float("nan"), "5"):
+        with pytest.raises(ValueError, match="maximum_fill_depth_m"):
+            priority_flood_condition_d8(elevation, grid, maximum_fill_depth_m=invalid)
