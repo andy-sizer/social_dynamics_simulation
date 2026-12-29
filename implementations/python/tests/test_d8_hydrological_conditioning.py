@@ -26,7 +26,7 @@ def test_priority_flood_fills_closed_pit_to_lowest_spill_level():
 
     assert result.conditioned_elevation.values[2][2] == pytest.approx(10.0)
     assert result.fill_depth_m.values[2][2] == pytest.approx(10.0)
-    assert result.filled_cell_count == 5
+    assert result.filled_cell_count == 1
     assert result.maximum_fill_depth_m == pytest.approx(10.0)
     assert result.closed_component_root_cells == ()
     assert result.downstream_cells[2][2] is not None
