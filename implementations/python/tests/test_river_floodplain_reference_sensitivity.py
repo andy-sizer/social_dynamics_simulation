@@ -9,7 +9,10 @@ import pytest
 
 from geography_world import RasterLayer
 from river_channel_response import RiverReachGeometry, RiverReachState
-from river_floodplain_exchange import advance_floodplain_storage, partition_channel_overbank
+from river_floodplain_exchange import (
+    advance_floodplain_storage,
+    partition_channel_overbank,
+)
 from river_network_integration import integrate_river_accounting
 from river_reach_network import RiverReachLink
 
@@ -73,9 +76,7 @@ def test_equal_total_rainfall_with_different_spatial_patterns_has_equal_total_in
 
 
 def test_two_tributary_reference_case_routes_distinct_rainfall_inputs_once():
-    elevation = RasterLayer(
-        "elevation", "elevation", "m", ((5.0, 4.0, 3.0, 2.0, 1.0),)
-    )
+    elevation = RasterLayer("elevation", "elevation", "m", ((5.0, 4.0, 3.0, 2.0, 1.0),))
     runoff = RasterLayer("runoff", "runoff", "mm", ((2.0, 0.0, 5.0, 0.0, 3.0),))
     result = integrate_river_accounting(
         elevation,
