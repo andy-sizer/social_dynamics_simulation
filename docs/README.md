@@ -18,6 +18,7 @@ The Git repository is the authoritative, version-controlled home for current pro
 - [Documentation governance](project-governance/DOCUMENTATION_GOVERNANCE.md)
 - [Project structure and document control](project-governance/PROJECT_STRUCTURE_AND_DOCUMENT_CONTROL.md)
 - [Mandatory Git branch synchronisation policy](project-governance/GIT_BRANCH_SYNCHRONISATION_POLICY.md)
+- [V3.0.6 integration baseline](project-governance/V3.0.6_INTEGRATION_BASELINE_001.md)
 - [V3 master document register](project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md)
 - [V3 decision and requirements ledger](project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md)
 - [Public publication readiness audit](project-governance/PUBLICATION_READINESS_AUDIT_2026-12-25.md)
