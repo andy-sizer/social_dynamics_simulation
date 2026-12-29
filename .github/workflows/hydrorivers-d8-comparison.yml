@@ -263,7 +263,7 @@ jobs:
               raise RuntimeError("No HydroRIVERS cells mapped into the comparison grid")
 
           comparisons = []
-          for threshold_km2 in (1.0, 5.0, 10.0):
+          for threshold_km2 in (1.0, 5.0, 9.0, 10.0):
               candidates = derive_d8_channel_candidates(
                   downstream_cells,
                   valid_cells,
@@ -305,6 +305,11 @@ jobs:
                   "hydrorivers_product_resolution_arc_seconds": 15,
                   "copernicus_product": "GLO-30 DSM, nominal 30 m",
                   "hydrorivers_source_features_in_initial_bbox": int(len(source)),
+                  "selected_hydrorivers_reach_id": str(int(selected["HYRIV_ID"])),
+                  "selected_hydrorivers_catchment_area_km2": float(selected["CATCH_SKM"]) if not pd.isna(selected["CATCH_SKM"]) else None,
+                  "selected_hydrorivers_upstream_area_km2": float(selected["UPLAND_SKM"]) if not pd.isna(selected["UPLAND_SKM"]) else None,
+                  "selected_hydrorivers_average_discharge_m3_s": float(selected["DIS_AV_CMS"]) if not pd.isna(selected["DIS_AV_CMS"]) else None,
+                  "selected_hydrorivers_strahler_order": int(selected["ORD_STRA"]) if not pd.isna(selected["ORD_STRA"]) else None,
                   "mapped_hydrorivers_reach_parts": len(imported.reaches),
                   "hydrorivers_unique_grid_cells": len(imported.reference_cells),
               },
@@ -323,7 +328,7 @@ jobs:
                   "runoff_input": "none; D8 links are derived directly from elevation",
                   "boundary_policy": "boundary cells are outlets",
                   "contributing_area": "upstream valid-cell count × 30 m × 30 m",
-                  "thresholds_km2": [1.0, 5.0, 10.0],
+                  "thresholds_km2": [1.0, 5.0, 9.0, 10.0],
               },
               "tolerances_m": [250.0, 500.0, 750.0],
               "comparisons": comparisons,
@@ -344,7 +349,7 @@ jobs:
               f"- **HydroRIVERS mapped cells:** {len(imported.reference_cells)}\n"
               f"- **D8 comparison grid:** {rows} × {columns} at {cell_size_m:.0f} m\n"
               f"- **Valid DEM cells:** {len(valid_cells)}\n"
-              "- **Contributing-area thresholds:** 1, 5 and 10 km²\n"
+              "- **Contributing-area thresholds:** 1, 5, 9 and 10 km²\n"
               "- **Spatial tolerances:** 250, 500 and 750 m\n"
               "- **Interpretation:** proximity diagnostics only; not hydrological validation or floodplain calibration\n",
               encoding="utf-8",
