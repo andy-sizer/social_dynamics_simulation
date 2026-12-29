@@ -18,8 +18,12 @@ from typing import Protocol, runtime_checkable
 from uuid import uuid4
 
 from checkpointing import CheckpointEnvelope, StateCodecRegistry
-from run_history import RunHistory, RunHistoryError, RunHistoryRecorder
-from run_history_store import AtomicRunHistoryStore
+from social_dynamics_simulation.core.history import (
+    AtomicRunHistoryStore,
+    RunHistory,
+    RunHistoryError,
+    RunHistoryRecorder,
+)
 from social_dynamics_simulation.core.randomness import (
     RNGDescriptor,
     RunRandomStreams,
