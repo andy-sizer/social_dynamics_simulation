@@ -85,14 +85,16 @@ jobs:
               calculate_file_sha256,
               read_geotiff_raster_layer,
           )
-          from geography_world import GridSpec, RasterLayer
-          from hydrorivers_d8_validation import derive_d8_channel_candidates
+          from geography_world import GridSpec
+          from hydrorivers_d8_validation import (
+              derive_d8_channel_candidates,
+              derive_d8_downstream_cells,
+          )
           from hydrorivers_reference import (
               HydroRiversReach,
               compare_hydrorivers_with_d8_candidates,
               map_hydrorivers_reaches_to_grid,
           )
-          from surface_runoff_routing import route_surface_runoff
 
           tile_path = Path(os.environ["COPERNICUS_TILE_PATH"])
           shapefile = next(Path("validation-output/hydrorivers/extracted").rglob("HydroRIVERS_v10_as.shp"))
@@ -198,26 +200,7 @@ jobs:
           if len(valid_cells) < 10000:
               raise RuntimeError("Copernicus comparison grid has insufficient valid terrain")
 
-          runoff = RasterLayer(
-              "comparison-unit-runoff",
-              "runoff",
-              "mm",
-              tuple(
-                  tuple(
-                      1.0 if elevation.values[row][column] is not None else None
-                      for column in range(columns)
-                  )
-                  for row in range(rows)
-              ),
-          )
-          routing = route_surface_runoff(
-              elevation,
-              runoff,
-              cell_size_m=cell_size_m,
-              boundary_cells_are_outlets=True,
-          )
-          if abs(routing.balance_error_m3) > 1e-9:
-              raise RuntimeError("Unit-runoff D8 diagnostic failed its water balance")
+          downstream_cells = derive_d8_downstream_cells(elevation, grid)
 
           projected = source.to_crs("EPSG:32649")
           decoded = []
@@ -282,7 +265,7 @@ jobs:
           comparisons = []
           for threshold_km2 in (1.0, 5.0, 10.0):
               candidates = derive_d8_channel_candidates(
-                  routing.downstream_cells,
+                  downstream_cells,
                   valid_cells,
                   grid,
                   minimum_contributing_area_km2=threshold_km2,
@@ -337,7 +320,7 @@ jobs:
               },
               "d8_method": {
                   "routing": "steepest strictly lower valid D8 neighbour",
-                  "runoff_input": "uniform 1 mm per valid cell, used only to activate graph routing",
+                  "runoff_input": "none; D8 links are derived directly from elevation",
                   "boundary_policy": "boundary cells are outlets",
                   "contributing_area": "upstream valid-cell count × 30 m × 30 m",
                   "thresholds_km2": [1.0, 5.0, 10.0],
