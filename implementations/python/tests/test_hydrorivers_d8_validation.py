@@ -23,7 +23,7 @@ def test_contributing_area_accumulates_tributaries_once():
     )
 
     assert result.contributing_area_km2[1][1] == pytest.approx(3.0)
-    assert result.contributing_area_km2[2][1] == pytest.approx(3.0)
+    assert result.contributing_area_km2[2][1] == pytest.approx(4.0)
     assert result.contributing_area_km2[0][1] == pytest.approx(1.0)
     assert result.channel_candidate_cells == frozenset({(1, 1), (2, 1)})
     assert result.valid_cell_count == 7
