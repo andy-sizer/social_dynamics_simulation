@@ -8,16 +8,16 @@ assembly state and must survive model-state export/reconstruction on a switch.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import TypeVar
 
-from social_dynamics_simulation.scheduling.runtime import RunContext
 from social_affiliation_experiments import AffiliationExperiment
 from social_groups import GroupRegistry
 from social_interaction_evidence import SocialInteractionEvidence
 from social_observation_evidence import ObservationEvidenceLedger
 from social_relationship_episodes import RelationshipEpisodeLedger
+from social_dynamics_simulation.scheduling.runtime import RunContext
 
 
 @dataclass(frozen=True, slots=True)
