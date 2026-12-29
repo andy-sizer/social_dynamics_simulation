@@ -61,7 +61,11 @@ def test_known_vertical_datum_is_explicit_and_not_inferred_from_horizontal_crs()
         ("provider", "", "provider must be a non-empty string"),
         ("licence_id", " ", "licence_id must be a non-empty string"),
         ("source_crs", "", "source_crs must be a non-empty string"),
-        ("source_nodata_encoding", "", "source_nodata_encoding must be a non-empty string"),
+        (
+            "source_nodata_encoding",
+            "",
+            "source_nodata_encoding must be a non-empty string",
+        ),
         ("source_semantic", "", "source_semantic must be a non-empty string"),
         ("representation_kind", "", "representation_kind must be a non-empty string"),
     ],
@@ -159,9 +163,7 @@ def test_transformation_rejects_invalid_operation_and_parameter_shapes():
     with pytest.raises(ValueError, match="parameters must be a tuple"):
         GeographicTransformation("clip", "GDAL", "3.12.2", [])  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="non-empty string pairs"):
-        GeographicTransformation(
-            "clip", "GDAL", "3.12.2", (("bounds", ""),)
-        )
+        GeographicTransformation("clip", "GDAL", "3.12.2", (("bounds", ""),))
 
 
 def test_source_metadata_rejects_non_transformation_values():
