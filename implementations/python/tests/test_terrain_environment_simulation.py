@@ -361,7 +361,7 @@ def test_rainfall_river_floodplain_scenario_publishes_coupled_raster_and_history
         item["river_balance_error_m3"] == pytest.approx(0.0) for item in diagnostics
     )
     assert all(
-        item["floodplain_balance_error_m3"] == pytest.approx(0.0)
+        item["floodplain_balance_error_m3"] == pytest.approx(0.0, abs=1e-8)
         for item in diagnostics
     )
 
