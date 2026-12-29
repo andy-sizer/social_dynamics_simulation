@@ -737,3 +737,34 @@ A focused test module, `implementations/python/tests/test_storm_spatial_temporal
 At task code commit `5478c1928b27ebc984364ef22fda0eebe9ed763d`, Python CI run `52592438093` passed 1,495 tests, compileall and 100.00% configured line/branch coverage; Python Code Quality run `52592438011` passed Ruff lint and formatting. The one warning in Python CI was non-failing.
 
 **Next validation gate:** exercise storm timing and spatial forcing in coupled rainfall/runoff/river/floodplain scenarios over additional controlled terrain and drainage geometries, with externally documented reference cases clearly distinguished from synthetic invariant tests.
+
+
+
+## 22. Environmental hazard-family scope clarification — 30 December 2026
+
+This section clarifies the relationship between the broad V3 environmental ambition, the scientific hazard review and the current implementation sequence. It does not promote every candidate hazard to an immediate V3 implementation commitment.
+
+### 22.1 Storms and tropical cyclones
+
+“Storm” is a broad category. Tropical cyclones are included within it, with regional names including typhoon and hurricane. The intended hazard family includes the possibility of distinct wind, rainfall, storm-surge and wave effects, with track, intensity, duration and spatial footprint represented as appropriate to the chosen modelling level.
+
+The current SDS storm implementation is materially narrower: a deterministic moving storm centre and simplified radial rainfall forcing. It does not currently model a complete tropical cyclone, wind fields, storm surge, waves, or calibrated/orographic rainfall. Those capabilities must not be implied by the generic storm label.
+
+### 22.2 V3 hazard-family coverage and staging
+
+The V3 environmental workstream is intended to broaden beyond the initial storm-and-water vertical slice. The following scope distinctions apply:
+
+- **Storms and tropical cyclones:** in the current implementation/validation line, but only simplified rainfall forcing exists today. A fuller tropical-cyclone representation is a later staged capability, not already implemented.
+- **Floods and river/floodplain response:** part of the current V3 terrain/environment implementation line. Current mechanisms remain simplified and are not calibrated hydraulic flood prediction.
+- **Drought:** explicitly identified as a candidate in the V3 broader environmental-event/process expansion. It requires persistent rainfall/soil-moisture deficits, duration and recovery semantics, rather than simply reversing a storm parameter.
+- **Volcanic activity:** included in the V3 environmental-hazards scientific review as a priority hazard family for process specification. Eruption products must remain distinct (for example ash fall, lava, pyroclastic flows and lahars) because their footprints and terrain interactions differ. This review status is not evidence that these processes are implemented.
+- **Earthquakes:** recognised here as a relevant geophysical hazard candidate for the wider V3 environmental event catalogue. The current implementation plan and hazard review do not establish an earthquake simulation implementation or a committed delivery increment.
+- **Tsunamis:** included in the V3 hazard review as a distinct coastal hazard family. It requires source, propagation and coastal inundation treatment and must not be represented as an ordinary storm or flood parameter.
+
+Accordingly, V3 schedules a broadening and scientific investigation of environmental processes and hazards, but it does **not** promise that every hazard family above will receive a complete physical model before V3 is complete. The implementation order, minimum process fidelity, validation evidence and release gates remain to be decided incrementally as the terrain/environment vertical slice is exercised.
+
+### 22.3 Delivery principle
+
+Prioritise reusable environmental foundations and coupled, testable process chains over a superficial checklist of hazard labels. Each hazard family should have an explicit description of its trigger/occurrence, spatial footprint, duration, intensity, physical pathway, terrain dependencies, cascading effects, uncertainty and validation evidence. Simplified or externally supplied footprints are acceptable candidates where their assumptions and provenance are explicit.
+
+Settlements, social exposure and social response remain deferred until a substantially broader range of terrain and environmental events/processes has been implemented and exercised. The early non-developer UI should expose the distinction between implemented mechanisms, experimental mechanisms and planned/review-only hazard families.
