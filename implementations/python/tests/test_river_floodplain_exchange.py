@@ -43,14 +43,14 @@ def floodplain(ground, depths=None):
 
 
 def test_bankfull_storage_uses_trapezoidal_channel_geometry():
-    assert bankfull_storage_volume_m3(channel()) == pytest.approx(800.0)
+    assert bankfull_storage_volume_m3(channel()) == pytest.approx(1200.0)
 
 
 def test_channel_storage_is_partitioned_at_bankfull():
     geometry = channel()
-    result = partition_channel_overbank(geometry, RiverReachState("main", 950.0))
-    assert result.bankfull_storage_m3 == pytest.approx(800.0)
-    assert result.channel_state.stored_volume_m3 == pytest.approx(800.0)
+    result = partition_channel_overbank(geometry, RiverReachState("main", 1350.0))
+    assert result.bankfull_storage_m3 == pytest.approx(1200.0)
+    assert result.channel_state.stored_volume_m3 == pytest.approx(1200.0)
     assert result.overbank_volume_m3 == pytest.approx(150.0)
 
 
