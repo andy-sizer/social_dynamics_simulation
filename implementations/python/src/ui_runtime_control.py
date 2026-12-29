@@ -105,7 +105,10 @@ class RuntimeControlService:
                 raise ValueError("create-run request contains unsupported fields")
             seed = payload.get("rng_seed", 42)
             scenario_id = payload.get("scenario_id", "valley_storm")
-            if scenario_id not in {"valley_storm", "river_floodplain"}:
+            if not isinstance(scenario_id, str) or scenario_id not in {
+                "valley_storm",
+                "river_floodplain",
+            }:
                 raise ValueError("scenario_id must be valley_storm or river_floodplain")
             if type(seed) is not int or not 0 <= seed < (1 << 128):
                 raise ValueError("rng_seed must be an unsigned 128-bit integer")

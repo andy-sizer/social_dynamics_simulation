@@ -445,7 +445,7 @@ class _TerrainEnvironmentStateCodec:
         }:
             raise ValueError("terrain environment model state fields are invalid")
         scenario_id = payload["scenario_id"]
-        if scenario_id not in {
+        if not isinstance(scenario_id, str) or scenario_id not in {
             "deterministic-valley-storm-lifecycle-v1",
             "deterministic-river-floodplain-storm-v1",
         }:
@@ -507,7 +507,10 @@ class TerrainEnvironmentSimulation:
         boundary_cells_are_outlets: bool = False,
         scenario_id: str = "valley_storm",
     ) -> TerrainEnvironmentRunState:
-        if scenario_id not in {"valley_storm", "river_floodplain"}:
+        if not isinstance(scenario_id, str) or scenario_id not in {
+            "valley_storm",
+            "river_floodplain",
+        }:
             raise ValueError("scenario_id must be valley_storm or river_floodplain")
         if scenario_id == "river_floodplain" and route_runoff:
             raise ValueError(
