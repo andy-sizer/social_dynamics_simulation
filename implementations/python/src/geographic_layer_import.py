@@ -6,8 +6,8 @@ module. Inputs must already be decoded and aligned to the supplied SDS grid.
 
 from __future__ import annotations
 
-from geography_world import GridSpec, RasterLayer, RasterValues
 from geographic_data_provenance import GeographicSourceMetadata
+from geography_world import GridSpec, RasterLayer, RasterValues
 
 
 def build_imported_raster_layer(
