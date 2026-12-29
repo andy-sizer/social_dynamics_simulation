@@ -202,3 +202,22 @@ These are the first concrete dependency-inversion targets for the migration. The
 ## 11. Status
 
 The 77-module source inventory, 91-test direct-import inventory, first-pass source dependency scan, targeted dynamic-loading/V2 public-import findings, two confirmed dependency-boundary refinements and baseline CI evidence are recorded. The destination mapping remains provisional; complete dynamic dependency and side-effect audit, broader public API audit, packaging decision and source migration remain pending. No production source files or tests were moved or changed by this audit.
+
+
+## 12. First source migration increment — 30 December 2026
+
+The first bounded source migration has now been implemented on `v3.0.7-python-package-architecture`:
+
+- Added the package root `social_dynamics_simulation` and `core` package foundations.
+- Added `social_dynamics_simulation.core.process_contracts` as the canonical owner of `SchedulerNeutralProcessContext` and `SchedulerNeutralRecurringProcess`.
+- Changed `portable_scheduler_contracts` to re-export those exact canonical types, preserving existing imports and identity. `fixed_step_abm.StepContext` continues to resolve through its existing import path.
+- Added `test_core_process_contracts.py` for canonical/legacy type identity, integer tick semantics, legacy `time` compatibility, conflicting values and invalid values.
+- Added the new source and test files to the explicit Ruff allow-list and expanded the formatting pathspec to include nested source packages.
+
+Commits in this increment include `53ad1f5465a0b5e35ee4dd044583ef88c6c1c8a3`, `12225c5af5f07559edbebaaf4918e91d97269de6`, `9ea9d39842f65c852dbeda25dbdbec79e86ed7da`, `f859c610349837bd495944ffd0c4c14dcd391a92`, `0cfc03e3a76235723b60b56cd8fd55eaabab5ad7`, `099ca17391344b0e3514331d95849c7780263e31`, `00040b2e7ae8e15481d465eedb1e5d72a97e48e9` and `e84d08a6b2d650eec5edb082f4b7bfc8b539f3e8`.
+
+This is a source change, unlike the earlier documentation-only audit. Automated workflow results for this increment have not yet been returned by GitHub Actions; no passing result is claimed. The next verification step is to obtain CI and Code Quality evidence, correct any failures, then proceed to the shared observation-contract extraction.
+
+## 13. Audit status
+
+The initial dependency inversion has been implemented with a compatibility re-export. The broader dynamic-import, import-time side-effect, full dependency graph, public API, workflow/path, packaging metadata and remaining module-destination audit is still in progress. The package foundation is not yet a completed distributable installation: no implementation-local packaging metadata or editable-install workflow has been introduced.
