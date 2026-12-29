@@ -110,9 +110,7 @@ def _select_channel_and_storage_patch(
     downstream_cell = routing.downstream_cells[channel_cell[0]][channel_cell[1]]
     if downstream_cell is None:
         raise RuntimeError("selected D8 channel cell must have a downstream cell")
-    accumulated_volume = routing.accumulated_volume_m3[channel_cell[0]][
-        channel_cell[1]
-    ]
+    accumulated_volume = routing.accumulated_volume_m3[channel_cell[0]][channel_cell[1]]
     cell_area_m2 = grid.cell_size_m * grid.cell_size_m
     reference_cells = round(accumulated_volume / (cell_area_m2 / 1000.0))
 
