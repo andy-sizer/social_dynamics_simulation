@@ -2,8 +2,11 @@
 
 import pytest
 
-from geography_world import GridSpec
-from hydrorivers_d8_validation import derive_d8_channel_candidates
+from geography_world import GridSpec, RasterLayer
+from hydrorivers_d8_validation import (
+    derive_d8_channel_candidates,
+    derive_d8_downstream_cells,
+)
 
 
 def test_contributing_area_accumulates_tributaries_once():
@@ -73,3 +76,35 @@ def test_contributing_area_validates_grid_and_threshold():
             grid,
             minimum_contributing_area_km2=0.0,
         )
+
+def test_d8_links_follow_steepest_lower_neighbour_and_respect_boundaries():
+    grid = GridSpec(rows=3, columns=3, cell_size_m=10.0)
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        ((10.0, 9.0, 8.0), (9.0, 20.0, 7.0), (8.0, 7.0, 6.0)),
+    )
+
+    downstream = derive_d8_downstream_cells(elevation, grid)
+
+    assert downstream[1][1] == (2, 2)
+    assert downstream[0][0] is None
+    assert downstream[2][2] is None
+
+
+def test_d8_link_derivation_preserves_nodata_barriers():
+    grid = GridSpec(rows=3, columns=3, cell_size_m=10.0)
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        ((None, 8.0, 7.0), (9.0, 10.0, 6.0), (8.0, 7.0, 5.0)),
+    )
+
+    downstream = derive_d8_downstream_cells(elevation, grid)
+
+    assert downstream[1][1] == (2, 2)
+    assert downstream[0][0] is None
+
+
