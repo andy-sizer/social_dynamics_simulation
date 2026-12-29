@@ -1,0 +1,316 @@
+name: HydroRIVERS Asia Reference Import Validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - v3.0.5-hydrorivers-reference-validation
+    paths:
+      - .github/workflows/hydrorivers-reference-validation.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate-hydrorivers-reference:
+    name: Download and map HydroRIVERS Asia reference network
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: implementations/python/requirements.txt
+
+      - name: Install declared Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r implementations/python/requirements.txt
+
+      - name: Check official HydroRIVERS download endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_as_shp.zip"
+          curl --fail --location --silent --show-error --head "$url"
+
+      - name: Download official HydroRIVERS Central and South-East Asia Shapefile
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p validation-output
+          url="https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_as_shp.zip"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --output validation-output/hydrorivers-v10-asia.zip "$url"
+          test -s validation-output/hydrorivers-v10-asia.zip
+          sha256sum validation-output/hydrorivers-v10-asia.zip
+
+      - name: Decode, project, clip and map reference reaches to canonical grid
+        env:
+          HYDRORIVERS_ARCHIVE: validation-output/hydrorivers-v10-asia.zip
+          HYDRORIVERS_URL: https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_as_shp.zip
+        run: |
+          python - <<'PY'
+          import json
+          import math
+          import os
+          import sys
+          from dataclasses import asdict
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import geopandas as gpd
+          import pandas as pd
+          from pyproj import Transformer
+          from shapely.geometry import LineString, MultiLineString, box
+
+          sys.path.insert(0, str(Path("implementations/python/src").resolve()))
+          from geographic_data_provenance import (
+              GeographicSourceMetadata,
+              GeographicTransformation,
+          )
+          from geography_world import GridSpec
+          from geographic_geotiff_reader import calculate_file_sha256
+          from hydrorivers_reference import (
+              HydroRiversReach,
+              map_hydrorivers_reaches_to_grid,
+          )
+
+          archive = Path(os.environ["HYDRORIVERS_ARCHIVE"])
+          source_url = os.environ["HYDRORIVERS_URL"]
+          checksum = calculate_file_sha256(archive)
+          acquired_at = datetime.now(timezone.utc).isoformat()
+          geographic_bbox = (108.0, 16.0, 109.0, 17.0)
+          fields = [
+              "HYRIV_ID",
+              "NEXT_DOWN",
+              "MAIN_RIV",
+              "LENGTH_KM",
+              "CATCH_SKM",
+              "UPLAND_SKM",
+              "DIS_AV_CMS",
+              "ORD_STRA",
+              "ENDORHEIC",
+          ]
+          source = gpd.read_file(
+              f"zip://{archive.resolve()}",
+              bbox=geographic_bbox,
+              columns=fields,
+          )
+          if source.empty:
+              raise RuntimeError("HydroRIVERS has no reaches in the Copernicus N16/E108 tile")
+          if source.crs is None or source.crs.to_epsg() != 4326:
+              raise RuntimeError(f"Expected HydroRIVERS WGS84 coordinates, found {source.crs}")
+          source = source.dropna(subset=["geometry"])
+          source = source[source.geometry.geom_type.isin(["LineString", "MultiLineString"])]
+          if source.empty:
+              raise RuntimeError("HydroRIVERS subset contains no line geometries")
+
+          # Centre the small validation grid on the largest mapped upstream
+          # catchment in the tile so the sample is anchored to a real river.
+          ranked = source.assign(
+              _rank=source["UPLAND_SKM"].fillna(0.0)
+          ).sort_values("_rank", ascending=False)
+          selected = ranked.iloc[0]
+          selected_line = selected.geometry
+          if selected_line.geom_type == "MultiLineString":
+              selected_line = max(selected_line.geoms, key=lambda line: line.length)
+          centre = selected_line.interpolate(0.5, normalized=True)
+          to_projected = Transformer.from_crs(
+              "EPSG:4326", "EPSG:32649", always_xy=True
+          )
+          centre_x, centre_y = to_projected.transform(centre.x, centre.y)
+
+          cell_size_m = 30.0
+          rows = 120
+          columns = 120
+          grid = GridSpec(
+              rows=rows,
+              columns=columns,
+              cell_size_m=cell_size_m,
+              origin_x_m=centre_x - columns * cell_size_m / 2.0,
+              origin_y_m=centre_y - rows * cell_size_m / 2.0,
+          )
+          grid_bounds = box(
+              grid.origin_x_m,
+              grid.origin_y_m,
+              grid.origin_x_m + columns * cell_size_m,
+              grid.origin_y_m + rows * cell_size_m,
+          )
+          to_local = Transformer.from_crs(
+              "EPSG:4326", "EPSG:32649", always_xy=True
+          )
+
+          def numeric(row, name):
+              value = row[name]
+              return 0.0 if pd.isna(value) else float(value)
+
+          def line_parts(geometry):
+              if geometry.geom_type == "LineString":
+                  return (geometry,)
+              return tuple(
+                  part for part in geometry.geoms if part.geom_type == "LineString"
+              )
+
+          decoded = []
+          for _, row in source.iterrows():
+              projected = gpd.GeoSeries([row.geometry], crs="EPSG:4326").to_crs(
+                  "EPSG:32649"
+              ).iloc[0]
+              clipped = projected.intersection(grid_bounds)
+              parts = line_parts(clipped) if not clipped.is_empty else ()
+              for part_index, part in enumerate(parts):
+                  coordinates = tuple(
+                      (
+                          float(x - grid.origin_x_m),
+                          float(y - grid.origin_y_m),
+                      )
+                      for x, y in part.coords
+                  )
+                  if len(coordinates) < 2:
+                      continue
+                  reach_id = str(int(row["HYRIV_ID"]))
+                  downstream_value = int(row["NEXT_DOWN"])
+                  decoded.append(
+                      HydroRiversReach(
+                          reach_id=f"{reach_id}:{part_index}",
+                          downstream_reach_id=(
+                              None if downstream_value == 0 else str(downstream_value)
+                          ),
+                          main_river_id=str(int(row["MAIN_RIV"])),
+                          coordinates_m=coordinates,
+                          length_km=numeric(row, "LENGTH_KM"),
+                          catchment_area_km2=numeric(row, "CATCH_SKM"),
+                          upstream_area_km2=numeric(row, "UPLAND_SKM"),
+                          average_discharge_m3_s=numeric(row, "DIS_AV_CMS"),
+                          strahler_order=int(numeric(row, "ORD_STRA")),
+                          endorheic=bool(int(numeric(row, "ENDORHEIC"))),
+                      )
+                  )
+
+          provenance = GeographicSourceMetadata(
+              source_id="hydrorivers-v10-central-south-east-asia",
+              provider="HydroSHEDS / WWF",
+              dataset="HydroRIVERS regional vector river network",
+              product_version="1.0",
+              source_reference=source_url,
+              licence_id="HydroSHEDS product-specific licence agreement; review before redistribution",
+              attribution=(
+                  "Lehner, B. and Grill, G. (2013), Global river hydrography and "
+                  "network routing: baseline data and new approaches to study "
+                  "the world's large river systems, Hydrological Processes 27(15), 2171–2186."
+              ),
+              source_checksum_sha256=checksum,
+              source_crs="EPSG:4326",
+              source_extent=geographic_bbox,
+              source_resolution=(15.0 / 3600.0, 15.0 / 3600.0),
+              source_nodata_encoding="not_applicable",
+              source_semantic="river_network",
+              representation_kind="vector_line_network",
+              acquired_at=acquired_at,
+              vertical_reference_status="not_applicable",
+              transformations=(
+                  GeographicTransformation(
+                      operation="clip HydroRIVERS lines to local grid and transform WGS84 to EPSG:32649; map line paths to SDS grid cells",
+                      software="GeoPandas, PyProj, Shapely and SDS HydroRIVERS adapter",
+                      software_version="runtime versions recorded by workflow environment",
+                      parameters=(
+                          ("target_crs", "EPSG:32649"),
+                          ("grid_cell_size_m", str(cell_size_m)),
+                          ("grid_shape", f"{rows}x{columns}"),
+                          ("coordinate_convention", "local metric metres from grid origin"),
+                      ),
+                  ),
+              ),
+          )
+          imported = map_hydrorivers_reaches_to_grid(
+              tuple(decoded), grid, provenance
+          )
+          if not imported.reaches or not imported.reference_cells:
+              raise RuntimeError("No HydroRIVERS reach cells mapped to the canonical grid")
+
+          report = {
+              "status": "passed",
+              "source": {
+                  "provider": provenance.provider,
+                  "dataset": provenance.dataset,
+                  "version": provenance.product_version,
+                  "url": source_url,
+                  "archive_sha256": checksum,
+                  "acquired_at_utc": acquired_at,
+                  "regional_tile": "as (Central and South-East Asia)",
+                  "source_crs": provenance.source_crs,
+                  "source_bbox_wgs84": list(geographic_bbox),
+                  "source_resolution_arc_seconds": 15,
+                  "source_features_in_bbox": int(len(source)),
+                  "selected_centre_reach_id": str(int(selected["HYRIV_ID"])),
+                  "selected_centre_lon_lat": [float(centre.x), float(centre.y)],
+                  "license_status": "recorded; no redistribution or compatibility approval inferred",
+              },
+              "canonical_import": {
+                  "target_crs": "EPSG:32649",
+                  "grid_rows": rows,
+                  "grid_columns": columns,
+                  "cell_size_m": cell_size_m,
+                  "mapped_reach_parts": len(imported.reaches),
+                  "omitted_reach_parts": len(imported.omitted_reach_ids),
+                  "unique_reference_cells": len(imported.reference_cells),
+                  "mapped_source_reach_ids": sorted(
+                      {reach.reach_id.split(":")[0] for reach in imported.reaches}
+                  ),
+                  "downstream_ids_preserved": True,
+                  "attributes_preserved": [
+                      "LENGTH_KM",
+                      "CATCH_SKM",
+                      "UPLAND_SKM",
+                      "DIS_AV_CMS",
+                      "ORD_STRA",
+                      "ENDORHEIC",
+                      "NEXT_DOWN",
+                      "MAIN_RIV",
+                  ],
+              },
+              "scope": {
+                  "terrain_comparison": "not performed in this ingestion increment",
+                  "floodplain_classification": "not performed",
+                  "hydraulic_calibration": "not performed",
+                  "note": (
+                      "HydroRIVERS is a 15-arc-second reference network derived "
+                      "from HydroSHEDS; its mapped river thresholds and spatial "
+                      "uncertainty differ from 30 m Copernicus DSM and SDS D8."
+                  ),
+              },
+          }
+          Path("validation-output/hydrorivers-reference-report.json").write_text(
+              json.dumps(report, indent=2, sort_keys=True) + "\n",
+              encoding="utf-8",
+          )
+          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(
+              "# HydroRIVERS Asia reference import validation\n\n"
+              "- **Result:** passed\n"
+              f"- **Archive SHA-256:** {checksum}\n"
+              f"- **Features in 1° source window:** {len(source)}\n"
+              f"- **Mapped reach parts:** {len(imported.reaches)}\n"
+              f"- **Unique canonical river cells:** {len(imported.reference_cells)}\n"
+              "- **Source:** HydroRIVERS v1.0, 15 arc-second network, WGS84\n"
+              "- **Target:** 120 × 120 grid, 30 m cells, EPSG:32649\n"
+              "- **Licence:** recorded for review; no redistribution approval inferred\n"
+              "- **Scientific scope:** ingestion and grid-mapping validation only; no terrain agreement or floodplain classification claim\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(report, indent=2, sort_keys=True))
+          PY
+
+      - name: Retain HydroRIVERS validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hydrorivers-asia-reference-validation
+          path: validation-output/hydrorivers-reference-report.json
+          if-no-files-found: warn
+          retention-days: 14
