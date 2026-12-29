@@ -1,10 +1,10 @@
 # V3 River–Floodplain Storage Exchange — Implementation Note 001
 
 **Document ID:** V3-RIVER-FLOOD-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Date:** 29 December 2026  
-**Status:** Initial implementation increment; scientific simplification explicitly bounded  
-**Branch:** `v3.0.4-river-flood-evolution`
+**Status:** IMPLEMENTED PROTOTYPE; MERGED AND TASK-BRANCH CI VERIFIED  
+**Integration branch:** `v3.0.4`
 
 ## 1. Purpose
 
@@ -44,7 +44,9 @@ Incoming water and drainage are explicit interval inputs. The state is retained 
 
 ## 3. Scheduler use
 
-The mechanism is a pure interval update with explicit inputs and returned continuation state. A scheduler-owned recurring process can call it once per declared integer interval; this module does not create a clock, scheduler, wall-time timer or hidden event loop. The next integration increment must connect its overbank volume and drainage inputs to the existing environmental step process and observation history without bypassing scheduler ownership.
+The `RiverFloodplainStepProcess` adapter in `implementations/python/src/river_floodplain_process.py` runs as a fixed-step recurring process at stage 30. It consumes explicit per-tick channel inflow, channel outflow and floodplain drainage volumes, and advances exactly once for each consecutive integer tick beginning at zero. It creates no second clock or scheduler. Process checkpoint export/import preserves the channel storage, floodplain depth raster, last tick, step count and last overbank volume.
+
+The adapter is scheduler-integrated and tested, but its inflow schedule is still an explicit scenario input. It does not yet derive per-reach inflow directly from the existing rainfall/D8 catchment pipeline, nor does it publish floodplain state through the common observation/history/UI layer. Those are the next integration gaps.
 
 ## 4. Scientific limits
 
@@ -60,4 +62,4 @@ The floodplain cell set and cell size are explicit scenario inputs. The mechanis
 
 ## 5. Tests and acceptance
 
-Unit tests cover bankfull storage, channel/floodplain volume partition, equal-level inundation, elevation-controlled wetting, storage persistence, explicit drainage, minimum-depth extent thresholds, no-data preservation and invalid inputs. Whole-system acceptance still requires integration with the scheduler-owned environmental process and observation/UI layers.
+Tests cover bankfull storage, channel/floodplain volume partition, equal-level inundation, elevation-controlled wetting, storage persistence, explicit drainage, minimum-depth extent thresholds, no-data preservation, invalid inputs, fixed-step dispatch, consecutive-tick enforcement and checkpoint round trips. The task-branch Python CI passed 1,351 tests; Ruff lint and formatting passed. These are engineering checks, not empirical hydrological validation.

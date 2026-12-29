@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.14  
+**Version:** 6.15  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1639,3 +1639,14 @@ The local server binds only to loopback, validates Host and Origin, accepts JSON
 Implementation: implementations/python/src/ui_runtime_control.py and implementations/python/src/ui_live_scenario.py; tests: implementations/python/tests/test_ui_runtime_control.py; specification: docs/ui/V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md version 0.4.
 
 Task head 8f542f6410c8c45445563b85ad4a6e2e1d712945: Python CI 52409982558 passed (1,329 tests; 100.00% line coverage); Python Code Quality/Ruff 52409982668 and H0 CI 52409982733 passed. Integration merge commit f4babde7e936efde69a288624b9c96e9fbd7bf5f has first parent 293f851b53929eb3ccf4eb1d4894f3ed22d8a699 and second parent task head 8f542f6410c8c45445563b85ad4a6e2e1d712945. All three integration workflows passed: Python CI 52410189807 (1,329 tests; 100.00% line coverage), Python Code Quality 52410189699, and H0 CI 52410189783. PR #101 is closed and GitHub associates it with this merge because the task head is an ancestor; integration was a direct two-parent merge, not the PR merge action. No history was rewritten. main remains unchanged.
+
+
+## 74. River-channel and floodplain storage evolution — 29 December 2026
+
+**Status: IMPLEMENTED PROTOTYPE; MERGED INTO V3.0.4; TASK-BRANCH CI VERIFIED.** The new `river_floodplain_exchange.py` mechanism calculates trapezoidal channel bankfull storage, partitions channel storage into in-channel and overbank volumes, and distributes explicit overbank volume across a declared connected floodplain cell set using an elevation-based equal-water-level storage approximation. The `river_floodplain_process.py` adapter runs at fixed-step stage 30, consumes explicit per-tick channel inflow/outflow and floodplain drainage schedules, requires consecutive ticks beginning at zero, and supports process checkpoint export/import.
+
+The mechanism is conservative in water volume and preserves no-data outside the declared floodplain cells. It is a bathtub-style storage approximation, not a hydraulic inundation solver. It does not infer discharge, flood-wave travel time, velocity, barriers, infiltration, sediment transport or channel migration. The per-tick forcing remains explicit input; deriving channel inflows from the rainfall/D8 catchment pipeline and publishing floodplain state through observation/history/UI remain outstanding integration work. Settlement, individual, household, social exposure and accessibility models remain deferred.
+
+Implementation: `implementations/python/src/river_floodplain_exchange.py`, `implementations/python/src/river_floodplain_process.py`. Tests: `implementations/python/tests/test_river_floodplain_exchange.py`, `implementations/python/tests/test_river_floodplain_process.py`. Specification: `docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md`; implementation plan: `docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md`.
+
+Task head `62e68869e73f4a348ff5aa40a49d3ff28537a09c): Python CI run `52415881854` passed 1,351 tests; Python Code Quality/Ruff run `52415881858` passed. Integration merge commit `30bdfab17ff16e8d397678e947a3dc59b5662061` has first parent `c13c5fb905de822c46beae0bdaed30d52bcfa473` and second parent `62e68869e73f4a348ff5aa40a49d3ff28537a09c`. PR #103 was associated with the direct merge because the task head is an ancestor; the PR merge action was not used. PR #102 was closed unmerged as a superseded validation harness. No history was rewritten.

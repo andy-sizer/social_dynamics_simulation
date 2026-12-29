@@ -67,6 +67,8 @@ Scientific specifications, architecture, API contracts, testing, experiments, an
 ## Geography and environment
 
 - [Geography and environment architecture](geography/V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md)
+- [River–floodplain storage exchange implementation](geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md)
+- [First integrated geography–environment scenario implementation plan](geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md)
 - [Canonical world schema and Stage A design](geography/V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md)
 - [Python geospatial technology evaluation](geography/V3_GEOGRAPHY_PYTHON_TECHNOLOGY_EVALUATION_001.md)
 - [Repository compatibility review](geography/V3_GEO_REPOSITORY_COMPATIBILITY_REVIEW_001.md)

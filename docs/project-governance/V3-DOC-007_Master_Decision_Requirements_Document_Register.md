@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.09 (UI-2 live runtime-control prototype merged and CI verified)  
+**Version:** 1.10 (river-channel and floodplain storage prototype merged and CI verified)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2000,3 +2000,14 @@ Implementation: `implementations/python/src/ui_runtime_control.py`; browser clie
 Implementation: implementations/python/src/ui_runtime_control.py, implementations/python/src/ui_live_scenario.py; tests: implementations/python/tests/test_ui_runtime_control.py.
 
 Task-branch Python CI 52409982558 passed (1,329 tests; 100.00% line coverage); Code Quality/Ruff 52409982668 and H0 52409982733 passed. Integration commit f4babde7e936efde69a288624b9c96e9fbd7bf5f preserves both parents (prior integration 293f851b53929eb3ccf4eb1d4894f3ed22d8a699; task head 8f542f6410c8c45445563b85ad4a6e2e1d712945). Integration Python CI 52410189807 passed (1,329 tests; 100.00% line coverage), Code Quality 52410189699 and H0 52410189783 passed. PR #101 is closed; GitHub's merged association reflects task-head ancestry, while the actual integration used a direct two-parent merge. No history rewrite; main unchanged.
+
+
+## 71. River-channel and floodplain storage evolution — 29 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-RIVER-FLOOD-001 | `docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md` | IMPLEMENTED PROTOTYPE; MERGED AND TASK-BRANCH CI VERIFIED | Bankfull channel storage is partitioned into in-channel and overbank volume; overbank water is stored across an explicit connected floodplain cell set using elevation-based equal-level inundation. Fixed-step stage-30 process preserves state through checkpoint export/import. |
+
+Implementation: `implementations/python/src/river_floodplain_exchange.py`, `implementations/python/src/river_floodplain_process.py`; tests: `implementations/python/tests/test_river_floodplain_exchange.py`, `implementations/python/tests/test_river_floodplain_process.py`.
+
+Task head `62e68869e73f4a348ff5aa40a49d3ff28537a09c): Python CI `52415881854` passed 1,351 tests; Python Code Quality/Ruff `52415881858` passed. Integration commit `30bdfab17ff16e8d397678e947a3dc59b5662061` preserves both parents (prior integration `c13c5fb905de822c46beae0bdaed30d52bcfa473`; task head `62e68869e73f4a348ff5aa40a49d3ff28537a09c`). PR #103 is associated with the direct merge because its head is an ancestor; PR merge action was not used. PR #102 was closed unmerged. No history rewrite. Remaining: derive forcing from rainfall/D8 catchments and expose floodplain state through observations/UI; scientific calibration is not claimed.

@@ -1,10 +1,10 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 1.3  
+**Version:** 1.4  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; initial vertical-slice scope  
-**Active development branch:** `v3.0.4-river-response-and-water-accounting`  
+**Status:** Active implementation plan; river-to-floodplain storage prototype implemented and integrated  
+**Current integration branch:** `v3.0.4`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
 **Related scheduler records:** `V3_PORTABLE_SCHEDULER_CONTINUATION_STATE_CONTRACT_001.md`; `V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md`; `V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md`
@@ -523,3 +523,22 @@ PR #98 remains open and unmerged. Following PR-wide formatting corrections, the 
 - V3 Collective Action H0 CI run `52380214579`: API/property tests, non-gating scale benchmark and compilation passed.
 
 The PR remains ready for review. No merge has been performed; no scientific validation is claimed.
+
+
+## 28. River-channel and floodplain storage evolution
+
+The next environmental increment adds a conservative bridge from channel bankfull response to floodplain water storage. The implementation is in:
+
+- `implementations/python/src/river_floodplain_exchange.py` — bankfull storage calculation, channel/overbank volume partition and elevation-based floodplain equal-level storage;
+- `implementations/python/src/river_floodplain_process.py` — fixed-step recurring process at stage 30, with explicit per-tick inflow/outflow/drainage schedules and checkpoint export/import;
+- `implementations/python/tests/test_river_floodplain_exchange.py`;
+- `implementations/python/tests/test_river_floodplain_process.py`;
+- `docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md`.
+
+The floodplain approximation treats a declared cell set as one connected storage area and solves a common horizontal water-surface elevation from total water volume and cell elevations. It preserves no-data outside the mapped cells and reports explicit volume-balance residuals. Channel storage above the trapezoidal bankfull volume is transferred to floodplain storage; drainage is an explicit interval input.
+
+The process is scheduler-owned and uses the supplied integer tick. It requires consecutive ticks beginning at zero and preserves channel/floodplain state through export/import. No independent clock, automatic discharge law or inferred travel time is introduced.
+
+**Engineering verification:** task head `62e68869e73f4a348ff5aa40a49d3ff28537a09c`; Python CI run `52415881854` passed **1,351 tests**; Python Code Quality/Ruff run `52415881858` passed. Integration merge commit `30bdfab17ff16e8d397678e947a3dc59b5662061` has first parent `c13c5fb905de822c46beae0bdaed30d52bcfa473` and second parent `62e68869e73f4a348ff5aa40a49d3ff28537a09c`. PR #103 was associated with the merge because the task head became an ancestor; the integration itself was a direct two-parent merge, not the PR merge action. PR #102 was a superseded validation harness and was closed unmerged. No history was rewritten.
+
+**Remaining work:** connect channel inflow schedules to the existing rainfall/runoff/catchment pipeline; expose floodplain depth and extent through the common observation/history/UI contracts; add broader terrain and multi-reach scenario exercises; and review scientific parameterisation against suitable hydrological evidence. This prototype is not a calibrated or predictive flood model. Settlements, individuals, households, social exposure and social accessibility remain deferred.
