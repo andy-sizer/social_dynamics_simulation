@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.23  
+**Version:** 6.24  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1774,3 +1774,6 @@ The required evidence is tied to the exact integration commit SHA. If the integr
 This requirement applies to both single-contributor and multi-contributor operation. Concurrent contributions increase the likelihood of integration-only regressions and make this gate essential. The PR is a review mechanism, not a substitute for post-integration validation.
 
 Operational sequence and checks are recorded in `docs/project-governance/V3_API_AND_ARCHITECTURE_REVIEW_PROGRAMME_001.md`, section “Post-integration validation before pull-request creation”.
+
+
+**Integration record:** methodology documentation merged to `v3.0.4` by two-parent commit `af5ac7ed7894805446d1a41f4bf3f8b1afdbfdd9`. This was a documentation-only change; the H0 documentation/governance workflow is the applicable verification gate. No source-code or full Python-suite result is implied by this record.
