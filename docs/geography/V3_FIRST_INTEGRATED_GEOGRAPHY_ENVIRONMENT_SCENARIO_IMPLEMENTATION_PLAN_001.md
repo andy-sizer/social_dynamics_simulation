@@ -1,9 +1,9 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 3.0  
+**Version:** 3.1  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; multi-terrain runoff tests and provider-neutral provenance record implemented and passed task-branch Python CI and Ruff/format gates  
+**Status:** Active implementation plan; multi-terrain tests, provenance records and decoded-raster import boundary implemented; Ruff passed and latest Python CI pending  
 **Current integration branch:** `v3.0.5`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
@@ -677,3 +677,17 @@ Task-branch verification at `5c660eb5b8104ce20f168eb9c23e5b1e8bc57cbd`:
 - Python Code Quality run `52484642070`: passed, Ruff lint and changed-file formatting passed.
 
 **Next technical increment:** add a small canonical import-boundary adapter that accepts already-decoded raster values plus explicit source metadata, validates their grid/shape/semantic alignment, and constructs a provenance-bearing `RasterLayer`. Keep format-specific file readers and external GIS dependencies out of this first boundary. After that, exercise the coupled rainfall/runoff/river/floodplain process across terrain fixtures and verify continuation behaviour.
+
+
+## 18. Canonical raster import boundary — initial spike
+
+The first format-neutral import boundary is implemented in `geographic_layer_import.py`. It accepts decoded values plus a canonical `GridSpec` and typed source metadata, checks semantic and shape alignment, and returns a provenance-bearing `RasterLayer`. The boundary is intentionally independent of external GIS libraries and file formats.
+
+Verification:
+- Python CI run `52484940718` passed at commit `67ca11984d890703bce274ed585ec00f55ff3042`: 1,425 tests passed and compileall passed.
+- Python Code Quality run `52485047041` passed at commit `61eae67aeefc948f0ea869e4c82eac21b70c7ab2`, including Ruff lint and formatting.
+- Python CI for commit `61eae67aeefc948f0ea869e4c82eac21b70c7ab2` was still running at the time of this update.
+
+The boundary does not yet read files, transform coordinate systems, resample, map source no-data sentinels or convert vertical datums. Those operations remain explicit responsibilities for later format-specific adapters.
+
+**Next:** after the exact-commit Python CI result is confirmed, expand the test matrix to cover the full rainfall/runoff/river/floodplain process on more than one terrain form. Only then select a small real elevation sample and a concrete reader/dependency strategy.
