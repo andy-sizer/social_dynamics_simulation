@@ -123,6 +123,7 @@ jobs:
             "implementations/python/src/social_dynamics_simulation/scheduling/runtime.py"
             "implementations/python/src/social_dynamics_simulation/application/__init__.py"
             "implementations/python/src/social_dynamics_simulation/application/scheduler_registry.py"
+            "implementations/python/src/social_dynamics_simulation/application/model_history.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/adapters/__init__.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/adapters/fixed_step_scheduler_adapter.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/adapters/mason_event_scheduler_adapter.py"

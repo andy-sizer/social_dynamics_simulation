@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from collections.abc import Callable
 from typing import TypeVar
 
-from scheduler_runtime import RunContext
+from social_dynamics_simulation.scheduling.runtime import RunContext
 from social_affiliation_experiments import AffiliationExperiment
 from social_groups import GroupRegistry
 from social_interaction_evidence import SocialInteractionEvidence
