@@ -158,9 +158,7 @@ def priority_flood_condition_d8(
         best_gradient = 0.0
         best_cell: Cell | None = None
         for neighbour_row in range(max(0, row - 1), min(rows, row + 2)):
-            for neighbour_column in range(
-                max(0, column - 1), min(columns, column + 2)
-            ):
+            for neighbour_column in range(max(0, column - 1), min(columns, column + 2)):
                 neighbour = (neighbour_row, neighbour_column)
                 if neighbour == cell or neighbour not in visited:
                     continue
@@ -178,14 +176,17 @@ def priority_flood_condition_d8(
 
     fill_depth: list[list[float | None]] = [
         [
-            None if elevation.values[row][column] is None else
-            float(conditioned[row][column]) - float(elevation.values[row][column])
+            None
+            if elevation.values[row][column] is None
+            else float(conditioned[row][column]) - float(elevation.values[row][column])
             for column in range(columns)
         ]
         for row in range(rows)
     ]
     positive_depths = [
-        value for row in fill_depth for value in row
+        value
+        for row in fill_depth
+        for value in row
         if value is not None and value > 0.0
     ]
     if elevation.provenance is not None:
@@ -223,7 +224,8 @@ def priority_flood_condition_d8(
     )
     outlets = tuple(
         sorted(
-            cell for cell in visited
+            cell
+            for cell in visited
             if cell[0] in (0, rows - 1) or cell[1] in (0, columns - 1)
         )
     )
