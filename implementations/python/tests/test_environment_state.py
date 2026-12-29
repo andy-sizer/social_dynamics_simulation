@@ -253,7 +253,8 @@ def test_environmental_process_seasonal_forcing_survives_checkpoint_state_round_
     legacy_state = {
         key: value
         for key, value in checkpoint_state.items()
-        if key not in {
+        if key
+        not in {
             "evapotranspiration_schedule_mm",
             "deep_percolation_schedule_mm",
         }
