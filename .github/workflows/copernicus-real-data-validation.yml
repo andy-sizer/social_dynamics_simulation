@@ -111,7 +111,7 @@ jobs:
                   108.0 - half_pixel,
                   16.0 + half_pixel,
                   109.0 - half_pixel,
-                  17.0 - half_pixel,
+                  17.0 + half_pixel,
               )
               observed_bounds = (
                   bounds.left,
