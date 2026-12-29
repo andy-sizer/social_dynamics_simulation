@@ -37,8 +37,8 @@ def test_contributing_area_preserves_no_data_and_separate_components():
         downstream, valid, grid, minimum_contributing_area_km2=2.0
     )
 
-    assert result.contributing_area_km2 == ((2.0, None, 1.0, 2.0),)
-    assert result.channel_candidate_cells == frozenset({(0, 0), (0, 3)})
+    assert result.contributing_area_km2 == ((1.0, None, 1.0, 2.0),)
+    assert result.channel_candidate_cells == frozenset({(0, 3)})
 
 
 def test_contributing_area_rejects_cycles_and_links_into_no_data():
