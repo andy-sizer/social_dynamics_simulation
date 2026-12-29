@@ -1,9 +1,9 @@
 # V3 Simulator Observation and Control Contract 001
 
 **Document ID:** V3-UI-CONTRACT-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 28 December 2026  
-**Status:** UI-0/UI-1 observation and UI-2 control prototype implemented; scenario selection and floodplain observations integrated; merged and CI verified  
+**Status:** UI-0/UI-1 observation and UI-2 control prototype implemented; spatial soil capacity rasters added to observation contract; task validation pending  
 **Project:** Social Dynamics Simulation  
 **Related:** `V3_NON_DEVELOPER_SIMULATOR_INTERFACE_EARLY_REQUIREMENTS_001.md`
 
@@ -235,3 +235,15 @@ The built-in `river_floodplain` scenario uses the same runtime and scheduler as 
 The environment snapshot may include the additional `floodplain_water_depth` raster (metres) and `floodplain_inundation_extent` mask (0/1, no-data outside mapped floodplain cells). The common process-history contract records per-tick assigned/unassigned runoff, channel/floodplain balance residuals, overbank volume, storage, maximum depth and inundated cell coordinates. Checkpoint continuation preserves river reach storage and floodplain depth; extent is derived from the restored depth layer.
 
 The built-in demo uses synthetic floodplain benches and explicit outflow/drainage schedules. These are scenario inputs, not measured geography or a calibrated flood model. Hydraulic water-surface profiles, velocity, travel time and predictive flood claims are not part of this contract.
+
+
+## 15. Spatial soil-property observations
+
+The built-in spatial_soil scenario publishes two additional typed raster observations in the same immutable environment snapshot:
+
+- infiltration_capacity, semantic infiltration_capacity, unit mm per model tick interval [tick, tick + 1);
+- soil_water_capacity, semantic soil_water_capacity, unit mm of cell-local soil-water storage depth.
+
+These are static scenario properties for the run, but they carry the same run/world/tick identity as the dynamic state layers in each snapshot. They must not be confused with soil_moisture, which is the actual evolving water stored in the soil. The selected-cell panel displays all three independently and preserves null/no-data values.
+
+The current demonstration uses two synthetic zones and deterministic capacities. It is an inspection and process-interaction example, not a user-authored spatial raster editor, soil classification, empirical soil map or hydraulic calibration. The UI continues to render only values supplied by the runtime; it does not derive infiltration or soil storage itself.

@@ -1,7 +1,7 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 2.4  
+**Version:** 2.5  
 **Date:** 29 December 2026  
 **Status:** Active implementation plan; seasonal soil-water and spatial soil-property extensions integrated and post-merge verified  
 **Current integration branch:** `v3.0.4`  
@@ -617,10 +617,19 @@ The environmental state already contains a cell-wise soil-water storage raster i
 
 The soil-water update has been extended with optional per-tick evapotranspiration-demand and deep-percolation-demand rasters. Actual fluxes are bounded by water present in the soil store, applied in a deterministic order after rainfall infiltration and surface runoff, and included in the per-cell conservation equation. The environmental recurring process accepts tick-indexed schedules and preserves them in its checkpoint state. Observation diagnostics expose actual ET and deep-percolation totals.
 
-This supports controlled comparisons of initially dry, wet and near-capacity ground, followed by different rainfall and drying sequences. It does not yet calculate ET from weather/vegetation, infer percolation from soil hydraulic properties, represent groundwater, or distinguish spatial soil textures/capacities. The built-in demo UI does not yet expose a seasonal forcing editor; forcing schedules are currently an explicit process-construction input. The current soil capacity and infiltration limit remain scalar values.
+This supports controlled comparisons of initially dry, wet and near-capacity ground, followed by different rainfall and drying sequences. It does not yet calculate ET from weather/vegetation, infer percolation from soil hydraulic properties, represent groundwater, or distinguish spatial soil textures/capacities. The built-in demo UI does not expose a seasonal forcing editor; forcing schedules are currently an explicit process-construction input. Spatial soil capacity and infiltration-capacity rasters have since been added as optional process configuration, with scalar defaults retained.
 
 Implementation: implementations/python/src/environment_state.py, implementations/python/src/environment_step_process.py, and implementations/python/src/terrain_environment_simulation.py. Tests: implementations/python/tests/test_environment_state.py.
 
 Task branch v3.0.4-soil-moisture-seasonal-water-balance was integrated into v3.0.4 by PR #108's merge commit 137aad1dc0b24bf9f7d40c49ad41df1bbe766713. Task Python CI 52467363640 passed 1,369 tests and Ruff 52467363584 passed. Post-integration Python CI 52473432817, Python Code Quality 52473432785 and H0 52473432788 all completed successfully on the integration candidate. The earlier task failures and forward corrections remain in history; no history rewrite.
 
 **Current extension:** optional spatial soil-water capacity and per-tick infiltration-capacity rasters have been added, retaining scalar defaults. The corrected source is merged into v3.0.4 and post-merge Python CI, Ruff and H0 verification have passed. This does not yet derive ET or percolation from climate or soil hydraulic properties. Keep climate inputs, units and interval interpretation explicit; do not imply that the current demand schedules are climate-derived.
+
+
+## 35. Spatial soil-property scenario and non-developer inspection
+
+The existing cell-wise soil-water capacity and infiltration-capacity properties are now exercised by a third built-in UI scenario, spatial_soil. It uses the existing valley/storm world and environmental process, supplying two illustrative zones through optional property rasters: infiltration capacity 0.5 versus 4.0 mm per model tick interval, and soil-water storage capacity 3.0 versus 12.0 mm. The split is a deliberately simple demonstration input, not a measured or inferred soil distribution.
+
+The two property rasters are included in the same runtime-owned environment snapshot as elevation, temperature, actual soil moisture and surface water. The existing layer selector and selected-cell inspection expose their spatial values and units; the model process consumes the same rasters to constrain infiltration and soil storage. A test checks that symmetric rainfall locations with contrasting capacities produce different soil-water accumulation. Checkpoint restoration reconstructs the deterministic property rasters from the versioned scenario identifier and tests continuation against an uninterrupted run.
+
+This increment makes the spatial soil properties inspectable and exercisable by non-developers without adding an independent model, clock or UI-side calculation. It does not yet permit arbitrary editing/import of soil-property rasters, and the two-zone values are not empirically calibrated. No soil taxonomy, pedotransfer functions, hydraulic conductivity, groundwater, climate-derived ET/percolation, erosion, sediment, coastal or social-exposure processes are added. Task and integration validation are pending at this document revision.

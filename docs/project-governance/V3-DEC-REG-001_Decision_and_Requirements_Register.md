@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.27  
+**Version:** 6.28  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1786,3 +1786,14 @@ Operational sequence and checks are recorded in `docs/project-governance/V3_API_
 The accepted next increment adds optional spatial rasters for soil-water storage capacity and infiltration capacity per model interval. These are cell-wise properties, not additional water stores. Existing scalar capacities remain backward-compatible fallbacks. The soil-water update applies the cell-specific limits to infiltration and remaining storage capacity, retains the existing conservative water balance, and preserves no-data semantics. This does not introduce soil taxonomy, pedotransfer functions, hydraulic conductivity, groundwater, climate-derived evapotranspiration or a calibrated soil model.
 
 Implementation branch: `v3.0.4-spatial-soil-properties`. Current implementation includes validation and application in `environment_state.py` and `environment_step_process.py`, with unit and process-level tests in `test_environment_state.py`. The latest corrected task commit is `b04ab477629cbc4535c5478a05fea2e80f9cdabd`; Ruff run 52474994262 passed. Python CI run 52474994249 was still in progress at the time of this record. Do not integrate or open a review PR until task checks pass, then validate the exact merged integration SHA before opening the PR.
+
+
+## 84. Spatial soil-property scenario and UI inspection — 29 December 2026
+
+**Status: IMPLEMENTED ON TASK BRANCH; TASK VALIDATION PENDING.**
+
+The built-in simulator UI now offers a spatial_soil scenario that exercises the existing optional cell-wise soil-water capacity and infiltration-capacity rasters. It uses the existing runtime and environmental process, publishes the property rasters through the immutable environment observation contract, and exposes them through the existing layer selector and selected-cell panel. The two-zone values are illustrative: infiltration capacity 0.5/4.0 mm per model tick interval and soil-water storage capacity 3.0/12.0 mm. They are not measured or inferred soil properties.
+
+The scenario identifier is checkpointed so restore reconstructs the same deterministic configuration. Tests cover API scenario selection, visible property layers, differing soil-water accumulation under symmetric rainfall and checkpoint continuation. No new model clock, scheduler, soil ontology, groundwater, soil hydraulic inference, climate-derived forcing, erosion, sediment, coastal processes or social exposure are introduced. Arbitrary raster editing/import remains future work.
+
+Implementation branch: v3.0.4-ui-spatial-soil-properties. Source commits: 59d6037155b9067cfb8fef2f607212eee70b010e (implementation), 89ff914470a9420ec2696eacb2aa7007735d53d2 (formatting correction), 65a83d2c8ac57faead049cc456a5cc31ca8ca4b6 (Ruff correction) and a892f8cd5b02b3f822d6706d6573d62c74520ef8 (unit explanation and HTTP UI assertion). The first full Python CI passed 1,378 tests on the initial implementation commit; final corrected task-branch CI and quality checks remain in progress. No PR has been opened.
