@@ -327,3 +327,15 @@ def test_http_history_cursor_and_run_selection_endpoints():
         server.shutdown()
         server.server_close()
         thread.join(timeout=3)
+
+
+def test_create_run_can_select_rainfall_river_floodplain_scenario():
+    service = RuntimeControlService()
+    status, created = service.create_run(
+        {"request_id": "create-river-floodplain", "scenario_id": "river_floodplain"}
+    )
+    assert status == 201
+    assert "rainfall-to-river-to-floodplain" in created["message"]
+    layer_ids = [item["layer_id"] for item in created["view"]["environment"]["rasters"]]
+    assert "floodplain_water_depth" in layer_ids
+    assert "floodplain_inundation_extent" in layer_ids

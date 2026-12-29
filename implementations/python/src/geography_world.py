@@ -206,3 +206,28 @@ def build_demo_world(*, world_id: str = "demo-valley-v1") -> World:
         elevation=elevation,
         features=(river, lake),
     )
+
+
+def build_demo_river_floodplain_world(
+    *, world_id: str = "demo-river-floodplain-v1"
+) -> World:
+    """Build a synthetic valley fixture with low floodplain benches.
+
+    The benches are deliberately lowered relative to the generic demo valley so
+    that the channel bankfull stage can meet adjacent floodplain ground. This is
+    a deterministic integration fixture, not a measured or calibrated terrain.
+    """
+    base = build_demo_world(world_id=world_id)
+    values = [list(row) for row in base.elevation.values]
+    west_cells = ((3, 4), (4, 4), (5, 4))
+    east_cells = ((3, 7), (4, 7), (5, 7))
+    for row, column in west_cells + east_cells:
+        values[row][column] = 22.75 + 0.25 * abs(row - 4)
+    elevation = RasterLayer(
+        "elevation", "elevation", "m", tuple(tuple(row) for row in values)
+    )
+    features = base.features + (
+        GeographicFeature("floodplain-west", "floodplain", west_cells),
+        GeographicFeature("floodplain-east", "floodplain", east_cells),
+    )
+    return World(world_id, base.grid, elevation, features)

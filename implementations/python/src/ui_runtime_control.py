@@ -101,12 +101,20 @@ class RuntimeControlService:
             if cached is not None:
                 return cached
             assert isinstance(payload, dict)
-            if set(payload) - {"request_id", "rng_seed"}:
+            if set(payload) - {"request_id", "rng_seed", "scenario_id"}:
                 raise ValueError("create-run request contains unsupported fields")
             seed = payload.get("rng_seed", 42)
+            scenario_id = payload.get("scenario_id", "valley_storm")
+            if not isinstance(scenario_id, str) or scenario_id not in {
+                "valley_storm",
+                "river_floodplain",
+            }:
+                raise ValueError("scenario_id must be valley_storm or river_floodplain")
             if type(seed) is not int or not 0 <= seed < (1 << 128):
                 raise ValueError("rng_seed must be an unsigned 128-bit integer")
-            snapshot = self._simulation.create_demo_run(rng_seed=seed)
+            snapshot = self._simulation.create_demo_run(
+                rng_seed=seed, scenario_id=scenario_id
+            )
             self._run_ids.append(snapshot.run_id)
             body = {
                 "schema_version": self.SCHEMA_VERSION,
@@ -116,7 +124,11 @@ class RuntimeControlService:
                 "state": snapshot.state,
                 "tick": snapshot.tick,
                 "result_code": "RUN_CREATED",
-                "message": "A new deterministic valley/storm run was created.",
+                "message": (
+                    "A rainfall-to-river-to-floodplain run was created."
+                    if scenario_id == "river_floodplain"
+                    else "A new deterministic valley/storm run was created."
+                ),
                 "view": self._view(snapshot.run_id),
             }
             self._remember(request_id, fingerprint, 201, body)

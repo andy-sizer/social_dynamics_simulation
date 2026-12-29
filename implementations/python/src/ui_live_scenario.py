@@ -48,6 +48,13 @@ li { margin: .3rem 0; }
 <p id="run-id" class="muted"></p>
 <p id="message" role="status" aria-live="polite">Create a demo run to begin.</p>
 </header>
+<div class="toolbar" aria-label="Scenario selection">
+<label for="scenario">Scenario</label>
+<select id="scenario">
+<option value="valley_storm">Valley and storm</option>
+<option value="river_floodplain">Rainfall → river → floodplain</option>
+</select>
+</div>
 <div class="toolbar" aria-label="Retained simulation runs">
 <label for="run-select">Select retained run</label>
 <select id="run-select" disabled><option value="">No runs available</option></select>
@@ -257,7 +264,11 @@ function render(view) {
 async function createRun() {
   try {
     byId("create").disabled = true;
-    const result = await api("/api/runs", "POST", { request_id: requestId(), rng_seed: 42 });
+    const result = await api("/api/runs", "POST", {
+      request_id: requestId(),
+      rng_seed: 42,
+      scenario_id: byId("scenario").value
+    });
     render(result.view);
     await refreshRunList(result.run_id);
     setMessage(result.message);
