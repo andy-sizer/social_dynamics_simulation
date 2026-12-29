@@ -248,3 +248,17 @@ def test_environmental_process_seasonal_forcing_survives_checkpoint_state_round_
     assert restored.environmental_state == process.environmental_state
     assert restored.last_result == process.last_result
     assert restored.export_state() == process.export_state()
+
+    # Checkpoints written before seasonal forcing fields were added remain valid.
+    legacy_state = {
+        key: value
+        for key, value in checkpoint_state.items()
+        if key not in {
+            "evapotranspiration_schedule_mm",
+            "deep_percolation_schedule_mm",
+        }
+    }
+    legacy_restored = EnvironmentalStepProcess(world, initial, storm, config)
+    legacy_restored.import_state(legacy_state)
+    assert legacy_restored.evapotranspiration_schedule_mm == ()
+    assert legacy_restored.deep_percolation_schedule_mm == ()

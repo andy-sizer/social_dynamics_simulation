@@ -274,7 +274,14 @@ class EnvironmentalStepProcess:
             "evapotranspiration_schedule_mm",
             "deep_percolation_schedule_mm",
         }
-        if not isinstance(state, Mapping) or set(state) != expected:
+        legacy_expected = expected - {
+            "evapotranspiration_schedule_mm",
+            "deep_percolation_schedule_mm",
+        }
+        if not isinstance(state, Mapping) or set(state) not in {
+            frozenset(expected),
+            frozenset(legacy_expected),
+        }:
             raise ValueError("environmental process state fields are invalid")
         last_tick = state["last_tick"]
         steps = state["steps_completed"]
@@ -305,13 +312,13 @@ class EnvironmentalStepProcess:
         ):
             raise ValueError("environment raster state must be a sequence of rows")
         self.evapotranspiration_schedule_mm = self._restore_schedule(
-            state["evapotranspiration_schedule_mm"],
+            state.get("evapotranspiration_schedule_mm", ()),
             "evapotranspiration",
             "evapotranspiration_demand",
             (self.world.grid.rows, self.world.grid.columns),
         )
         self.deep_percolation_schedule_mm = self._restore_schedule(
-            state["deep_percolation_schedule_mm"],
+            state.get("deep_percolation_schedule_mm", ()),
             "deep_percolation",
             "deep_percolation_demand",
             (self.world.grid.rows, self.world.grid.columns),
