@@ -20,6 +20,23 @@ from social_dynamics_simulation.core.observability import (
     process_observation_payload,
 )
 
+__all__ = [
+    "CellLayerReading",
+    "EnvironmentSnapshot",
+    "EventObservation",
+    "FeatureDescriptor",
+    "LayerDescriptor",
+    "ProcessObservation",
+    "RasterObservation",
+    "SelectedCellInspection",
+    "WorldDescriptor",
+    "build_environment_snapshot",
+    "build_selected_cell_inspection",
+    "environment_snapshot_payload",
+    "event_observation_payload",
+    "process_observation_payload",
+    "selected_cell_inspection_payload",
+]
 
 
 def _require_identifier(value: object, label: str) -> None:
