@@ -346,6 +346,16 @@ class _RiverFloodplainObservationRecordingProcess:
             "unassigned_runoff_volume_m3": accounting.unassigned_runoff_volume_m3,
             "river_balance_error_m3": accounting.whole_network_balance_error_m3,
             "overbank_volume_m3": self._delegate.last_overbank_volume_m3,
+            "channel_storage_m3": sum(
+                item.stored_volume_m3
+                for item in self._delegate.continuation.reach_states
+            ),
+            "channel_outflow_volume_m3": sum(
+                result.outflow_volume_m3 for _, result in accounting.reach_results
+            ),
+            "floodplain_drainage_volume_m3": (
+                self._delegate.floodplain_drainage_schedule_m3[context.tick]
+            ),
             "floodplain_storage_m3": floodplain.final_storage_m3,
             "floodplain_balance_error_m3": floodplain.balance_error_m3,
             "inundated_cell_count": len(floodplain.inundated_cells),
