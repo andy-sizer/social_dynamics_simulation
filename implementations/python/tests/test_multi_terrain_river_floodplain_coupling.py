@@ -65,8 +65,7 @@ def _terrain_world(profile):
         )
     elif profile == "low_gradient":
         values = tuple(
-            tuple(22.75 + (value - 22.75) * 0.15 for value in line)
-            for line in rows
+            tuple(22.75 + (value - 22.75) * 0.15 for value in line) for line in rows
         )
     else:
         raise ValueError("unknown test terrain profile")
@@ -122,8 +121,7 @@ def _build_processes(profile):
         "m",
         tuple(
             tuple(
-                0.0 if (row, column) in selected else None
-                for column in range(columns)
+                0.0 if (row, column) in selected else None for column in range(columns)
             )
             for row in range(rows)
         ),
@@ -139,8 +137,7 @@ def _build_processes(profile):
         floodplain_state=floodplain,
         floodplain_cells=FLOODPLAIN_CELLS,
         reach_outflow_schedule_m3=tuple(
-            (("north", 0.0), ("south", 0.0), ("main", 0.0))
-            for _ in range(16)
+            (("north", 0.0), ("south", 0.0), ("main", 0.0)) for _ in range(16)
         ),
         floodplain_drainage_schedule_m3=tuple(0.0 for _ in range(16)),
     )
@@ -166,15 +163,10 @@ def test_coupled_water_accounting_closes_across_terrain_profiles(profile):
     assert floodplain is not None
     assert accounting.surface_routing.balance_error_m3 == pytest.approx(0.0)
     assert (
-        accounting.assigned_runoff_volume_m3
-        + accounting.unassigned_runoff_volume_m3
-    ) == pytest.approx(
-        accounting.surface_routing.input_volume_m3
-    )
+        accounting.assigned_runoff_volume_m3 + accounting.unassigned_runoff_volume_m3
+    ) == pytest.approx(accounting.surface_routing.input_volume_m3)
     assert accounting.whole_network_balance_error_m3 == pytest.approx(0.0)
-    assert floodplain.incoming_volume_m3 == pytest.approx(
-        river.last_overbank_volume_m3
-    )
+    assert floodplain.incoming_volume_m3 == pytest.approx(river.last_overbank_volume_m3)
     assert floodplain.balance_error_m3 == pytest.approx(0.0, abs=1e-8)
     assert all(
         value is None or value >= 0.0
@@ -186,8 +178,7 @@ def test_coupled_water_accounting_closes_across_terrain_profiles(profile):
         state.stored_volume_m3 for state in river.continuation.reach_states
     )
     assert (
-        accounting.initial_reach_storage_m3
-        + accounting.assigned_runoff_volume_m3
+        accounting.initial_reach_storage_m3 + accounting.assigned_runoff_volume_m3
     ) == pytest.approx(
         post_partition_channel_storage
         + accounting.terminal_export_volume_m3
