@@ -53,9 +53,7 @@ def test_priority_flood_resolves_flat_cells_without_elevation_epsilon():
     assert result.filled_cell_count == 0
     assert result.maximum_fill_depth_m == 0.0
     assert result.downstream_cells[2][2] is not None
-    valid = frozenset(
-        (row, column) for row in range(5) for column in range(5)
-    )
+    valid = frozenset((row, column) for row in range(5) for column in range(5))
     graph = derive_d8_channel_candidates(
         result.downstream_cells,
         valid,
