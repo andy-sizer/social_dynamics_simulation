@@ -43,17 +43,29 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p validation-output/copernicus-tiles
+          missing="validation-output/copernicus-tiles/missing-tiles.txt"
+          : > "$missing"
           for lat in 15 16 17; do
             for lon in 107 108 109; do
               tile="Copernicus_DSM_COG_10_N"$lat"_00_E"$lon"_00_DEM"
               url="https://copernicus-dem-30m.s3.amazonaws.com/$tile/$tile.tif"
               output="validation-output/copernicus-tiles/$tile.tif"
-              curl --fail --location --retry 3 --retry-delay 2 \
-                --output "$output" "$url"
-              test -s "$output"
-              sha256sum "$output"
+              status=$(curl --silent --show-error --location --retry 3 --retry-delay 2 \
+                --output "$output" --write-out "%{http_code}" "$url" || true)
+              if [ "$status" = "200" ] && [ -s "$output" ]; then
+                sha256sum "$output"
+              elif [ "$status" = "404" ]; then
+                rm -f "$output"
+                echo "$tile" >> "$missing"
+                echo "No published tile: $tile"
+              else
+                echo "Unexpected response $status for $tile" >&2
+                exit 1
+              fi
             done
           done
+          test -s "validation-output/copernicus-tiles/Copernicus_DSM_COG_10_N16_00_E108_00_DEM.tif"
+          test "$(find validation-output/copernicus-tiles -maxdepth 1 -name '*.tif' | wc -l)" -ge 5
 
       - name: Download official HydroRIVERS Asia archive
         shell: bash
@@ -108,8 +120,15 @@ jobs:
           )
 
           tile_paths = sorted(Path("validation-output/copernicus-tiles").glob("*.tif"))
-          if len(tile_paths) != 9:
-              raise RuntimeError(f"Expected nine Copernicus tiles, found {len(tile_paths)}")
+          if len(tile_paths) < 5:
+              raise RuntimeError(f"Expected at least five Copernicus tiles, found {len(tile_paths)}")
+          missing_tiles_path = Path(
+              "validation-output/copernicus-tiles/missing-tiles.txt"
+          )
+          missing_tiles = (
+              missing_tiles_path.read_text(encoding="utf-8").splitlines()
+              if missing_tiles_path.exists() else []
+          )
           tile_checksums = {
               path.name: calculate_file_sha256(path) for path in tile_paths
           }
@@ -169,8 +188,6 @@ jobs:
           selected_line = selected.geometry
           if selected_line.geom_type == "MultiLineString":
               selected_line = max(selected_line.geoms, key=lambda line: line.length)
-          selected_centre = selected_line.interpolate(0.5, normalized=True)
-
           transformer = Transformer.from_crs(
               "EPSG:4326", "EPSG:32649", always_xy=True
           )
@@ -204,11 +221,14 @@ jobs:
               operation="mosaic_adjacent_copernicus_tiles",
               software="Rasterio/GDAL",
               software_version=f"{rasterio.__version__}/{rasterio.__gdal_version__}",
-              parameters=tuple(
-                  (f"tile_{index + 1}", f"{name};sha256={checksum}")
-                  for index, (name, checksum) in enumerate(
-                      sorted(tile_checksums.items())
-                  )
+              parameters=(
+                  *tuple(
+                      (f"tile_{index + 1}", f"{name};sha256={checksum}")
+                      for index, (name, checksum) in enumerate(
+                          sorted(tile_checksums.items())
+                      )
+                  ),
+                  ("missing_tile_names", ",".join(missing_tiles) or "none"),
               ),
           )
           elevation_provenance = GeographicSourceMetadata(
@@ -381,6 +401,7 @@ jobs:
                   "copernicus_mosaic_sha256": mosaic_checksum,
                   "copernicus_tile_sha256": tile_checksums,
                   "copernicus_tile_count": len(tile_paths),
+                  "copernicus_missing_tiles": missing_tiles,
                   "copernicus_product": (
                       "GLO-30 DSM, nine adjacent nominal 30 m tiles, "
                       "mosaicked then resampled to 500 m"
