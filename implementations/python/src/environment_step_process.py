@@ -74,7 +74,9 @@ class EnvironmentalProcessConfig:
                         or not math.isfinite(value)
                         or value < 0
                     ):
-                        raise ValueError(f"{label} values must be finite and non-negative")
+                        raise ValueError(
+                            f"{label} values must be finite and non-negative"
+                        )
 
 
 class EnvironmentalStepProcess:
@@ -227,7 +229,9 @@ class EnvironmentalStepProcess:
             surface_water_capacity_mm=self.config.surface_water_capacity_mm,
             evapotranspiration_demand_mm=evapotranspiration,
             deep_percolation_demand_mm=deep_percolation,
-            infiltration_capacity_by_cell_mm=self.config.infiltration_capacity_by_cell_mm,
+            infiltration_capacity_by_cell_mm=(
+                self.config.infiltration_capacity_by_cell_mm
+            ),
             soil_capacity_by_cell_mm=self.config.soil_capacity_by_cell_mm,
         )
         if self.config.route_runoff:
