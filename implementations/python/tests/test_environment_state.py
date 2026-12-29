@@ -121,7 +121,6 @@ def test_rainfall_contract_and_grid_shape_are_enforced() -> None:
         )
 
 
-
 def test_evapotranspiration_and_deep_percolation_are_bounded_by_soil_water():
     result = advance_water_step(
         _state(soil=((20.0, 5.0, 0.0),), surface=((0.0, 0.0, 0.0),)),

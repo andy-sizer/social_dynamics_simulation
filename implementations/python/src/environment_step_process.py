@@ -126,7 +126,9 @@ class EnvironmentalStepProcess:
                         or not math.isfinite(value)
                         or value < 0
                     ):
-                        raise ValueError(f"{label} schedule values must be non-negative")
+                        raise ValueError(
+                            f"{label} schedule values must be non-negative"
+                        )
         return schedule
 
     @staticmethod
@@ -157,7 +159,9 @@ class EnvironmentalStepProcess:
         if self.evapotranspiration_schedule_mm and context.tick >= len(
             self.evapotranspiration_schedule_mm
         ):
-            raise ValueError("no evapotranspiration forcing is configured for this tick")
+            raise ValueError(
+                "no evapotranspiration forcing is configured for this tick"
+            )
         if self.deep_percolation_schedule_mm and context.tick >= len(
             self.deep_percolation_schedule_mm
         ):
