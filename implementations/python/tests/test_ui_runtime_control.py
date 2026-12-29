@@ -368,11 +368,7 @@ def test_create_run_can_select_spatial_soil_properties_scenario():
     )
     assert (
         len(
-            {
-                value
-                for row in rasters["soil_water_capacity"]["values"]
-                for value in row
-            }
+            {value for row in rasters["soil_water_capacity"]["values"] for value in row}
         )
         == 2
     )
