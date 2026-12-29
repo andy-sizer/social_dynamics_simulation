@@ -239,7 +239,7 @@ def test_counter_exhaustion_fails_instead_of_wrapping():
 
 
 def test_explicit_entropy_mode_records_seed_before_first_draw(monkeypatch):
-    monkeypatch.setattr("run_rng.secrets.token_bytes", lambda count: b"\x01" * count)
+    monkeypatch.setattr("social_dynamics_simulation.core.randomness.secrets.token_bytes", lambda count: b"\x01" * count)
     rng = RunRandomStreams.from_entropy()
 
     assert rng.descriptor.root_seed == int.from_bytes(b"\x01" * 16, "big")
