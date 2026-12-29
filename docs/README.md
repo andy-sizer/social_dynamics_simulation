@@ -19,6 +19,7 @@ The Git repository is the authoritative, version-controlled home for current pro
 - [Project structure and document control](project-governance/PROJECT_STRUCTURE_AND_DOCUMENT_CONTROL.md)
 - [Mandatory Git branch synchronisation policy](project-governance/GIT_BRANCH_SYNCHRONISATION_POLICY.md)
 - [V3.0.6 integration baseline](project-governance/V3.0.6_INTEGRATION_BASELINE_001.md)
+- [V3.0.7 integration baseline](project-governance/V3.0.7_INTEGRATION_BASELINE_001.md)
 - [V3 master document register](project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md)
 - [V3 decision and requirements ledger](project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md)
 - [Public publication readiness audit](project-governance/PUBLICATION_READINESS_AUDIT_2026-12-25.md)
@@ -67,6 +68,7 @@ Scientific specifications, architecture, API contracts, testing, experiments, an
 
 ## Geography and environment
 - [V3.0.5 geographic data sources and import provenance](geography/V3.0.5_GEOGRAPHIC_DATA_SOURCES_AND_IMPORT_PROVENANCE_001.md)
+- [V3 storm spatial and temporal validation](geography/V3_STORM_SPATIAL_TEMPORAL_VALIDATION_001.md)
 
 - [Geography and environment architecture](geography/V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md)
 - [River–floodplain storage exchange implementation](geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md)
