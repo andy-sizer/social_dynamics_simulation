@@ -1,9 +1,9 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 2.8  
+**Version:** 2.9  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; V3.0.4 hydrology and spatial-soil work post-merge verified; V3.0.5 multi-terrain validation and geographic-data provenance work initiated  
+**Status:** Active implementation plan; first V3.0.5 multi-terrain runoff validation increment passed task-branch Python CI and Ruff/format gates  
 **Current integration branch:** `v3.0.5`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
@@ -646,4 +646,17 @@ The initial source assessment and proposed sequence are recorded in `V3.0.5_GEOG
 
 Synthetic worlds remain necessary as reproducible controlled experiments. Imported and procedural inputs must converge on the same canonical world representation. Hydrology reference layers must not replace SDS's own simulated water processes. No settlements, social exposure or accessibility are introduced in this increment.
 
-**Current implementation status:** planning and documentation only. No new source code, provider adapter, dataset download, dependency addition or V3.0.5 test run is claimed yet.
+**Current implementation status:** first multi-terrain runoff validation test module added and verified. Python CI and Python Code Quality passed at task-branch commit `38a68df87042c1a187f29fbdf9022e5e71cdae2f` (workflow runs `52484176142` and `52484176416`). No hydrology source implementation, provider adapter, dataset download or dependency addition has yet been made.
+
+
+## 16. First V3.0.5 validation increment — verified
+
+A new deterministic test module, `implementations/python/tests/test_multi_terrain_hydrology_validation.py`, covers convergent valley drainage, no-data-separated terrain components, low-gradient local-minimum retention, explicit boundary outlets and repeat-run determinism. It exercises the existing conservative D8 router without introducing new hydrological assumptions.
+
+The first test run found an incorrect expected sink-cell position in the new no-data case; the test expectation was corrected. Ruff then identified one formatting difference, also corrected. Both failures were fixed forward without rewriting history.
+
+At task-branch commit `38a68df87042c1a187f29fbdf9022e5e71cdae2f`:
+- Python CI run `52484176142`: passed, including full Python tests and compileall.
+- Python Code Quality run `52484176416`: passed, including Ruff lint and changed-file format check.
+
+**Next step:** exercise the coupled rainfall → runoff → river → floodplain process on contrasting terrain and verify whole-system water accounting and checkpoint determinism. Then implement the provider-neutral source/provenance record and validation contract. No real-data importer or dataset dependency should be introduced until those contracts are explicit.
