@@ -1,9 +1,9 @@
 # V3 River–Floodplain Storage Exchange — Implementation Note 001
 
 **Document ID:** V3-RIVER-FLOOD-001  
-**Version:** 0.5  
+**Version:** 0.6  
 **Date:** 29 December 2026  
-**Status:** IMPLEMENTED PROTOTYPE; MULTI-REACH RECESSION EXTENSION TASK-CI VERIFIED; INTEGRATION PENDING  
+**Status:** IMPLEMENTED PROTOTYPE; MULTI-REACH RECESSION EXTENSION MERGED AND INTEGRATION CI VERIFIED  
 **Integration branch:** `v3.0.4`
 
 ## 1. Purpose
@@ -101,3 +101,12 @@ Per-tick process diagnostics now also include total channel storage, total reach
 **Engineering verification:** task branch v3.0.4-river-floodplain-recession-network, head 9e1a33d3fdb51e5f4c7ed5ce8ff1454cc741cbd3. Python CI run 52459498804 passed; Python Code Quality/Ruff run 52459498800 passed. An earlier formatting check on the preceding task commit failed; the formatting was corrected forward and the final Ruff check passed. Integration into v3.0.4 remains pending. No PR merge or integration merge is claimed.
 
 The scenario remains a software-level accounting/storage experiment. Its synthetic terrain, reach geometry and short forcing schedule are illustrative inputs, not empirical calibration or a predictive flood forecast.
+
+
+### Integration verification update
+
+The multi-reach/recession task branch's final corrected head was 32131a6b4d4656384c0eba11b39553b68a7551af. Task Python CI run 52460036083 and Python Code Quality/Ruff run 52460036059 both passed.
+
+The first integration merge commit was e5a5a7f48b32586482f593f32c21e4384c9f4ffd (parents: prior integration 3adcd40be1808562a26dd641d85f0273876596cb and task head c8af0686dd51cb790ea801f597ddf1c764a27958). Integration Python CI 52459882637 passed. Integration Ruff 52459882624 identified two formatting-only lines in the test file; these were corrected forward in task commit 32131a6b4d4656384c0eba11b39553b68a7551af. The correction was integrated by a second genuine two-parent merge, 676004887964226306aa57f56832c00a745a7dc3 (parents: e5a5a7f48b32586482f593f32c21e4384c9f4ffd and 32131a6b4d4656384c0eba11b39553b68a7551af). Final integration Python CI 52460282961 and Ruff 52460282968 both passed.
+
+PR #106 closed and is marked merged because the task head became an ancestor after the first direct merge; the PR merge action was not used. The formatting correction was made and merged forward after PR closure. No history was rewritten. H0 documentation workflow 52459882621 passed for the first integrated documentation tree; this versioned documentation follow-up requires its own H0 verification. Main remains unchanged.
