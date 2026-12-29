@@ -258,6 +258,7 @@ def test_http_server_rejects_cross_origin_and_wrong_host_headers():
         server.server_close()
         thread.join(timeout=3)
 
+
 def test_live_ui_renders_runtime_owned_storm_and_water_diagnostics():
     service = RuntimeControlService()
     _, created = service.create_run(create_payload("conditions-create"))
