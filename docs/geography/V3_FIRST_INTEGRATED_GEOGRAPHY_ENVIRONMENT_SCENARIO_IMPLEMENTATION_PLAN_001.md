@@ -1,9 +1,9 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 2.9  
+**Version:** 3.0  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; first V3.0.5 multi-terrain runoff validation increment passed task-branch Python CI and Ruff/format gates  
+**Status:** Active implementation plan; multi-terrain runoff tests and provider-neutral provenance record implemented and passed task-branch Python CI and Ruff/format gates  
 **Current integration branch:** `v3.0.5`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
@@ -660,3 +660,20 @@ At task-branch commit `38a68df87042c1a187f29fbdf9022e5e71cdae2f`:
 - Python Code Quality run `52484176416`: passed, including Ruff lint and changed-file format check.
 
 **Next step:** exercise the coupled rainfall → runoff → river → floodplain process on contrasting terrain and verify whole-system water accounting and checkpoint determinism. Then implement the provider-neutral source/provenance record and validation contract. No real-data importer or dataset dependency should be introduced until those contracts are explicit.
+
+
+## 17. Provider-neutral provenance contract — implemented and verified
+
+The initial source metadata contract is now implemented as immutable, provider-neutral records:
+
+- `GeographicSourceMetadata`: source/product identity, reference, licence identifier and attribution, SHA-256 checksum, CRS, extent, source resolution, no-data encoding, semantic and representation kind, acquisition timestamp, vertical-reference status and ordered transformation history.
+- `GeographicTransformation`: named operation, software/version and unique explicit parameters.
+- `RasterLayer.provenance`: optional typed provenance attachment, preserving the existing lightweight canonical raster model and allowing procedural layers to omit imported-source metadata.
+
+The contract deliberately records source metadata without claiming that it verifies the legal compatibility of a licence, parses CRS definitions, performs reprojection or resolves vertical datums. These remain separate future responsibilities.
+
+Task-branch verification at `5c660eb5b8104ce20f168eb9c23e5b1e8bc57cbd`:
+- Python CI run `52484642092`: passed, 1,420 tests, compileall passed.
+- Python Code Quality run `52484642070`: passed, Ruff lint and changed-file formatting passed.
+
+**Next technical increment:** add a small canonical import-boundary adapter that accepts already-decoded raster values plus explicit source metadata, validates their grid/shape/semantic alignment, and constructs a provenance-bearing `RasterLayer`. Keep format-specific file readers and external GIS dependencies out of this first boundary. After that, exercise the coupled rainfall/runoff/river/floodplain process across terrain fixtures and verify continuation behaviour.
