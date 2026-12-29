@@ -1,7 +1,7 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 1.9  
+**Version:** 2.0  
 **Date:** 29 December 2026  
 **Status:** Active implementation plan; multi-reach recession and deterministic sensitivity/reference tests merged into v3.0.4 and integration CI verified  
 **Current integration branch:** `v3.0.4`  
