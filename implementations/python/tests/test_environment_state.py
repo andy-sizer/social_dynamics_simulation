@@ -265,7 +265,6 @@ def test_environmental_process_seasonal_forcing_survives_checkpoint_state_round_
     assert legacy_restored.deep_percolation_schedule_mm == ()
 
 
-
 def test_spatial_soil_properties_vary_infiltration_and_storage_by_cell() -> None:
     result = advance_water_step(
         _state(soil=((0.0, 0.0, 0.0),), surface=((0.0, 0.0, 0.0),)),
