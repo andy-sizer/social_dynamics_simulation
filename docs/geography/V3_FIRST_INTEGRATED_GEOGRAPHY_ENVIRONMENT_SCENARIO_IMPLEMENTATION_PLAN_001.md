@@ -788,9 +788,9 @@ Investigate a multi-rate architecture in which fast processes can run at finer r
 
 The longer-term capability should represent interactions among geological/geophysical, atmospheric, hydrological/oceanographic, ecological, resource and social-demographic processes. Environmental hazards and background variability can alter habitat, water, food and other resources; those changes can affect exposure, mobility, health, mortality, fertility, exchange, cooperation, conflict, group membership and institutional organisation. These effects must be modelled through explicit mechanisms and differentiated by population and place, not imposed as a direct disaster-to-collapse multiplier.
 
-### 23.4 Tambora (1815)-scale benchmark
+### 23.4 Toba-scale benchmark
 
-A Mount Tambora (1815) / Youngest Tambora (1815) Tuff scenario is adopted as a candidate architectural benchmark, not a current V3 delivery commitment. It should eventually test an eruption source and plume, ash/aerosol dispersal and deposition, climate forcing and regional heterogeneity, water/vegetation/ecological response, resource changes, human exposure and mobility, and multi-generational demographic/social consequences. The benchmark must support alternative forcing estimates and uncertainty ensembles. It must not assume a universal volcanic winter, a human population bottleneck, or inevitable collapse: published climate modelling and proxy/archaeological evidence remain contested and regionally uneven.
+A Lake Toba / Youngest Toba Tuff scenario is adopted as a candidate architectural benchmark, not a current V3 delivery commitment. It should eventually test an eruption source and plume, ash/aerosol dispersal and deposition, climate forcing and regional heterogeneity, water/vegetation/ecological response, resource changes, human exposure and mobility, and multi-generational demographic/social consequences. The benchmark must support alternative forcing estimates and uncertainty ensembles. It must not assume a universal volcanic winter, a human population bottleneck, or inevitable collapse: published climate modelling and proxy/archaeological evidence remain contested and regionally uneven.
 
 ### 23.5 Staged delivery principle
 
