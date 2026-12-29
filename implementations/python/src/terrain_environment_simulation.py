@@ -229,7 +229,7 @@ class _ObservationRecordingProcess:
             process_id="environmental-water-step",
             process_name=self.name,
             protocol_version=self._delegate.process_protocol_version,
-            label="Rainfall, soil-water losses and surface-water state updated",
+            label="Rainfall, infiltration and surface-water state updated",
             diagnostics_json=json.dumps(
                 diagnostics, sort_keys=True, separators=(",", ":"), allow_nan=False
             ),
