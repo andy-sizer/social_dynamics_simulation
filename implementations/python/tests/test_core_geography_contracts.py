@@ -37,8 +37,21 @@ def test_legacy_geography_facades_reexport_canonical_objects():
     ):
         assert getattr(legacy_world, name) is getattr(canonical_world, name)
 
-    assert legacy_world.GeographicSourceMetadata is canonical_provenance.GeographicSourceMetadata
-    assert legacy_world.GeographicTransformation is canonical_provenance.GeographicTransformation
+    assert (
+        legacy_world.GeographicSourceMetadata
+        is canonical_provenance.GeographicSourceMetadata
+    )
+    assert (
+        legacy_world.GeographicTransformation
+        is canonical_provenance.GeographicTransformation
+    )
 
-    for name in ("Cell", "RasterLayer", "SurfaceRunoffRoutingResult", "route_surface_runoff"):
-        assert getattr(legacy_surface_runoff, name) is getattr(canonical_surface_runoff, name)
+    for name in (
+        "Cell",
+        "RasterLayer",
+        "SurfaceRunoffRoutingResult",
+        "route_surface_runoff",
+    ):
+        assert getattr(legacy_surface_runoff, name) is getattr(
+            canonical_surface_runoff, name
+        )
