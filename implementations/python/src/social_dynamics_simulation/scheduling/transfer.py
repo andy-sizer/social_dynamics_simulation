@@ -10,7 +10,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from run_history import RunHistory, RunHistoryError
+from social_dynamics_simulation.core.history import RunHistory, RunHistoryError
 
 
 TRANSFER_SCHEMA_VERSION = "sds-scheduler-transfer-v1"

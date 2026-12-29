@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from scheduler_transfer import SCHEDULER_IDS
+from .transfer import SCHEDULER_IDS
 
 
 STATUSES = frozenset({"SUPPORTED", "UNSUPPORTED", "NOT_ASSESSED"})
