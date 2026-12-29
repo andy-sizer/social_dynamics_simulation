@@ -144,3 +144,27 @@ def test_zero_intensity_is_a_zero_forcing_field_without_changing_footprint():
         for row in rainfall.values
         for value in row
     )
+
+
+def test_rainfall_field_is_finite_and_non_negative_for_valid_storm():
+    import math
+
+    world = build_demo_world()
+    storm = StormState(
+        "finite-field-case",
+        4.0,
+        5.0,
+        3.5,
+        18.0,
+        velocity_rows_per_tick=0.25,
+        velocity_columns_per_tick=-0.5,
+        intensity_multiplier=1.4,
+    )
+
+    rainfall = rainfall_field(world, storm)
+
+    assert all(
+        value is None or (math.isfinite(value) and value >= 0.0)
+        for row in rainfall.values
+        for value in row
+    )
