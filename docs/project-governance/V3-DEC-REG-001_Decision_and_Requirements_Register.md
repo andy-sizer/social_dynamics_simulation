@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.18  
+**Version:** 6.19  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1696,3 +1696,8 @@ The scenario includes a short explicit post-accumulation interval with non-zero 
 Task branch v3.0.4-river-floodplain-recession-network, head 9e1a33d3fdb51e5f4c7ed5ce8ff1454cc741cbd3: Python CI run 52459498804 passed; Python Code Quality/Ruff run 52459498800 passed. An earlier formatting-only failure was corrected forward before the final successful Ruff run. The task branch has not yet been integrated into v3.0.4; no mainline change is claimed.
 
 This remains a simplified catchment/channel/floodplain storage prototype. Geometry and forcing are illustrative scenario inputs, not measured hydrological data. No calibrated or predictive flood model is claimed.
+
+
+### Integration and verification update
+
+The final corrected task head 32131a6b4d4656384c0eba11b39553b68a7551af passed Python CI 52460036083 and Ruff 52460036059. First integration merge e5a5a7f48b32586482f593f32c21e4384c9f4ffd passed Python CI 52459882637; integration Ruff 52459882624 found two formatting-only lines in the changed test. The correction was made forward and integrated at second two-parent merge 676004887964226306aa57f56832c00a745a7dc3. Final integration Python CI 52460282961 and Ruff 52460282968 passed. H0 run 52459882621 passed on the first integrated documentation tree; this documentation follow-up still requires H0 verification. PR #106 is closed/marked merged through ancestry; the direct merge, not the PR merge action, performed integration. No history rewrite; main unchanged.
