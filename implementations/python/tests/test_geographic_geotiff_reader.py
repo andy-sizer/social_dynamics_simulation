@@ -19,7 +19,6 @@ from geographic_geotiff_reader import (
 from geography_world import GridSpec
 
 
-
 def _source_metadata(dataset, *, source_crs="EPSG:4326"):
     bounds = array_bounds(dataset.height, dataset.width, dataset.transform)
     return GeographicSourceMetadata(
