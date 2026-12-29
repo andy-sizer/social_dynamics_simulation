@@ -1,5 +1,7 @@
 """Generate a browser-viewable HTML snapshot of the deterministic V3 valley."""
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import argparse
