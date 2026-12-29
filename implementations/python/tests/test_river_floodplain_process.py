@@ -95,6 +95,6 @@ def test_invalid_forcing_schedule_is_rejected():
             RasterLayer("floodplain_water_depth", "floodplain_water_depth", "m", ((0.0,),)),
             ((0, 0),), cell_size_m=10.0,
             channel_inflow_schedule_m3=(1.0,),
-            channel_outflow_schedule_m3=(),
+            channel_outflow_schedule_m3=(0.0, 0.0),
             floodplain_drainage_schedule_m3=(0.0,),
         )
