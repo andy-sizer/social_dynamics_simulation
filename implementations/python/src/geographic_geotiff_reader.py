@@ -8,6 +8,7 @@ performed; it remains recorded in source provenance.
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import math
 import os
 
@@ -24,6 +25,15 @@ from geographic_data_provenance import (
 )
 from geographic_layer_import import build_imported_raster_layer
 from geography_world import GridSpec, RasterLayer
+
+def calculate_file_sha256(path: str | os.PathLike[str]) -> str:
+    """Return the SHA-256 digest of a file without loading it all into memory."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as source_file:
+        for chunk in iter(lambda: source_file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
 
 _RESAMPLING_METHODS = {
     "nearest": Resampling.nearest,
@@ -69,6 +79,12 @@ def read_geotiff_raster_layer(
         or not math.isfinite(source_nodata_value)
     ):
         raise ValueError("source_nodata_value must be finite or None")
+
+    observed_checksum = calculate_file_sha256(path)
+    if observed_checksum.lower() != provenance.source_checksum_sha256.lower():
+        raise ValueError(
+            "source file SHA-256 does not match provenance source_checksum_sha256"
+        )
 
     destination_crs = CRS.from_user_input(target_crs)
     if not destination_crs.is_projected or destination_crs.linear_units.lower() not in {
