@@ -4,16 +4,16 @@ The cases are controlled synthetic surfaces. They exercise conservation and
 checkpoint behaviour; they are not calibrated hydrological reference models.
 """
 
-from dataclasses import replace
 import json
+from dataclasses import replace
 
 import pytest
 
-from environment_state import EnvironmentalState
 from environment_step_process import (
     EnvironmentalProcessConfig,
     EnvironmentalStepProcess,
 )
+from environment_state import EnvironmentalState
 from fixed_step_abm import StepContext
 from geography_world import RasterLayer, build_demo_river_floodplain_world
 from rainfall_river_floodplain_process import RainfallRiverFloodplainStepProcess
@@ -198,11 +198,16 @@ def test_coupled_water_accounting_closes_across_terrain_profiles(profile):
 
     # The end-to-end balance treats unassigned catchment runoff as an explicit
     # terminal sink, and counts channel overbank only in floodplain storage.
-    assert accounting.surface_routing.input_volume_m3 == pytest.approx(
+    assert (
+        accounting.surface_routing.input_volume_m3
+        + accounting.initial_reach_storage_m3
+        + floodplain.initial_storage_m3
+    ) == pytest.approx(
         accounting.unassigned_runoff_volume_m3
         + post_partition_channel_storage
         + accounting.terminal_export_volume_m3
         + floodplain.final_storage_m3
+        + floodplain.drainage_volume_m3
     )
 
 
