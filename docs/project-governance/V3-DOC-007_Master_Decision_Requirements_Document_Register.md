@@ -2065,3 +2065,12 @@ Test file: `implementations/python/tests/test_river_floodplain_reference_sensiti
 ## 77. Phase 3.0.4 branch cleanup completion — 29 December 2026
 
 The post-cleanup repository check confirmed that the previously identified safe-to-delete branches had been removed. The retained long-lived references were `main`, `v3.0.4`, and `docs/library-migration-issue-86`; the latter remains preserved pending reconciliation of its unique commits. The sensitivity-test task branch was subsequently created and integrated by direct two-parent merge `7119af75123db41255df376fcad587f9ae46c9b8`; its reference remains present pending later cleanup. No change to `main`.
+
+
+## 78. Landscape erosion, sediment connectivity and coastal-change readiness — 29 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-SCI-LAND-EROSION-001 | `docs/geography/V3_LANDSCAPE_EROSION_SEDIMENT_AND_COASTAL_CHANGE_READINESS_001.md` | RECORDED FOR FUTURE ARCHITECTURAL READINESS; NOT AN IMPLEMENTATION REQUIREMENT | Distinguishes terrestrial erosion, river sediment transport, coastal geomorphic change, coastal vegetation loss, nearshore ecological exposure and downstream reef/fishery effects. Records modular interfaces and conservation/provenance requirements. Revisit only when a specific future scenario prioritises these processes. |
+
+This record does not change the current V3 implementation scope and does not authorise erosion, sediment, coastal, vegetation, reef or fisheries implementation.
