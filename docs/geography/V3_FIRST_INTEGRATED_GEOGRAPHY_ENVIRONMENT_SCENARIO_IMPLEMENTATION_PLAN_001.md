@@ -768,3 +768,30 @@ Accordingly, V3 schedules a broadening and scientific investigation of environme
 Prioritise reusable environmental foundations and coupled, testable process chains over a superficial checklist of hazard labels. Each hazard family should have an explicit description of its trigger/occurrence, spatial footprint, duration, intensity, physical pathway, terrain dependencies, cascading effects, uncertainty and validation evidence. Simplified or externally supplied footprints are acceptable candidates where their assumptions and provenance are explicit.
 
 Settlements, social exposure and social response remain deferred until a substantially broader range of terrain and environmental events/processes has been implemented and exercised. The early non-developer UI should expose the distinction between implemented mechanisms, experimental mechanisms and planned/review-only hazard families.
+
+
+## 23. Multi-scale environmental and social simulation capability — scientific direction
+
+The environmental programme is not limited to a list of hazard labels. It must ultimately support the temporal and spatial scales on which environmental processes occur and the coupled consequences those processes can produce. This is a cross-version scientific direction; this section does not assert that every capability is scheduled for the current V3 release. The phrase “V7” in the discussion is retained as a possible longer-horizon programme label, not treated here as an approved release boundary.
+
+### 23.1 Scale is a first-class modelling concern
+
+The architecture should not impose one universal spatial cell size or one universal simulation time step. It should support explicit, process-appropriate resolutions and coupling between nested or overlapping domains. Candidate spatial scales include local terrain/catchments, regional landscapes and coastlines, continental atmospheric/ecological regions, and global climate/ocean forcing. Candidate temporal scales range from event dynamics over seconds/minutes/hours through weather and hydrological intervals, seasonal and annual variability, multi-year ecological recovery, generational demographic/social change, and millennial or longer environmental change.
+
+These are scientific requirements to investigate, not a decision to implement a full global climate or tectonic solver. Each process must declare its state variables, units, spatial support, time basis, update cadence, coupling interval, aggregation/disaggregation method, boundary conditions and uncertainty.
+
+### 23.2 Multi-rate and event-driven execution
+
+Investigate a multi-rate architecture in which fast processes can run at finer resolution while slow processes advance on appropriate intervals or in response to events. The scheduler must preserve causal ordering and reproducibility across process boundaries. Coupling must define how sub-interval effects are accumulated, how slower processes receive them, and how discontinuities or threshold crossings trigger updates. A single coarse tick must not erase short-lived but consequential events; a single fine tick must not make millennial simulations computationally infeasible.
+
+### 23.3 Coupled environmental and social causal chains
+
+The longer-term capability should represent interactions among geological/geophysical, atmospheric, hydrological/oceanographic, ecological, resource and social-demographic processes. Environmental hazards and background variability can alter habitat, water, food and other resources; those changes can affect exposure, mobility, health, mortality, fertility, exchange, cooperation, conflict, group membership and institutional organisation. These effects must be modelled through explicit mechanisms and differentiated by population and place, not imposed as a direct disaster-to-collapse multiplier.
+
+### 23.4 Toba-scale benchmark
+
+A Lake Toba / Youngest Toba Tuff scenario is adopted as a candidate architectural benchmark, not a current V3 delivery commitment. It should eventually test an eruption source and plume, ash/aerosol dispersal and deposition, climate forcing and regional heterogeneity, water/vegetation/ecological response, resource changes, human exposure and mobility, and multi-generational demographic/social consequences. The benchmark must support alternative forcing estimates and uncertainty ensembles. It must not assume a universal volcanic winter, a human population bottleneck, or inevitable collapse: published climate modelling and proxy/archaeological evidence remain contested and regionally uneven.
+
+### 23.5 Staged delivery principle
+
+Near-term V3 remains focused on a credible, testable terrain/environment vertical slice and a broader range of environmental processes and hazards. Multi-scale design constraints should inform its interfaces now, but full global-scale process models and palaeodemographic scenarios belong to later staged work. Settlements and social exposure remain deferred until broader terrain and environmental processes have been implemented and exercised; their eventual introduction should preserve the causal separation between hazard, physical impact, exposure, vulnerability, response and recovery.
