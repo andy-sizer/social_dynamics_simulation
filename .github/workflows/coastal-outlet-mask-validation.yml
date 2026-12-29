@@ -5,13 +5,16 @@ on:
   push:
     branches:
       - v3.0.5-coastline-outlet-mask
+      - v3.0.5-coastal-d8-topology-diagnostics
       - v3.0.5
     paths:
       - .github/workflows/coastal-outlet-mask-validation.yml
       - implementations/python/src/coastal_outlet_mask.py
+      - implementations/python/src/d8_network_comparison.py
       - implementations/python/src/d8_hydrological_conditioning.py
       - implementations/python/src/geographic_geotiff_reader.py
       - implementations/python/tests/test_coastal_outlet_mask.py
+      - implementations/python/tests/test_d8_network_comparison.py
 
 permissions:
   contents: read
@@ -85,6 +88,7 @@ jobs:
           sys.path.insert(0, str(Path("implementations/python/src").resolve()))
           from coastal_outlet_mask import derive_ocean_adjacent_outlet_cells
           from d8_hydrological_conditioning import priority_flood_condition_d8
+          from d8_network_comparison import compare_d8_downstream_graphs
           from geographic_data_provenance import GeographicSourceMetadata
           from geographic_geotiff_reader import calculate_file_sha256, read_geotiff_raster_layer
           from geography_world import GridSpec
@@ -188,6 +192,9 @@ jobs:
           coastal = priority_flood_condition_d8(
               elevation, grid, additional_outlet_cells=outlets
           )
+          network_comparison = compare_d8_downstream_graphs(
+              baseline.downstream_cells, coastal.downstream_cells, valid, grid
+          )
 
           def fill_summary(result):
               positive = sorted(
@@ -214,6 +221,30 @@ jobs:
                   "positive_fill_depth_p99_m": percentile(0.99),
                   "maximum_contributing_area_km2": maximum_area,
               }
+
+          channel_network_comparisons = []
+          for threshold_km2 in (1.0, 10.0, 50.0, 100.0):
+              baseline_candidates = derive_d8_channel_candidates(
+                  baseline.downstream_cells, valid, grid,
+                  minimum_contributing_area_km2=threshold_km2,
+              ).channel_candidate_cells
+              coastal_candidates = derive_d8_channel_candidates(
+                  coastal.downstream_cells, valid, grid,
+                  minimum_contributing_area_km2=threshold_km2,
+              ).channel_candidate_cells
+              candidate_union = baseline_candidates | coastal_candidates
+              candidate_intersection = baseline_candidates & coastal_candidates
+              channel_network_comparisons.append({
+                  "minimum_contributing_area_km2": threshold_km2,
+                  "baseline_candidate_count": len(baseline_candidates),
+                  "coastal_candidate_count": len(coastal_candidates),
+                  "intersection_count": len(candidate_intersection),
+                  "union_count": len(candidate_union),
+                  "jaccard_fraction": (
+                      len(candidate_intersection) / len(candidate_union)
+                      if candidate_union else 1.0
+                  ),
+              })
 
           report = {
               "status": "passed",
@@ -245,12 +276,29 @@ jobs:
                   "closed_component_roots_without_mask": len(baseline.closed_component_root_cells),
                   "closed_component_roots_with_mask": len(coastal.closed_component_root_cells),
               },
+              "network_topology": {
+                  "valid_cell_count": network_comparison.valid_cell_count,
+                  "baseline_edge_count": network_comparison.first_edge_count,
+                  "coastal_edge_count": network_comparison.second_edge_count,
+                  "shared_link_source_count": network_comparison.shared_link_source_count,
+                  "same_downstream_link_count": network_comparison.same_downstream_link_count,
+                  "changed_downstream_link_count": network_comparison.changed_downstream_link_count,
+                  "baseline_outlet_count": network_comparison.first_outlet_count,
+                  "coastal_outlet_count": network_comparison.second_outlet_count,
+                  "newly_created_outlet_count": network_comparison.newly_created_outlet_count,
+                  "newly_connected_source_count": network_comparison.newly_connected_source_count,
+                  "edge_jaccard_fraction": network_comparison.edge_jaccard_fraction,
+                  "exact_link_agreement_fraction": network_comparison.exact_link_agreement_fraction,
+                  "channel_candidate_comparisons": channel_network_comparisons,
+              },
               "interpretation_limits": [
                   "Natural Earth 1:10m ocean polygons are cartographically generalised, not a local shoreline survey.",
                   "Ocean-adjacent valid land cells are seeded as explicit outlets; DEM no-data cells are never interpreted as ocean.",
                   "The mask does not infer inland lake outlets, tidal connectivity, estuaries, channels, or coastal hydraulic boundary conditions.",
                   "Copernicus GLO-30 is a digital surface model, not bare-earth terrain.",
                   "Priority-Flood remains an experimental conditioning alternative, not the V3 default.",
+                  "Exact-link agreement compares immediate downstream cell identities, not angular flow-direction agreement or hydrological accuracy.",
+                  "Channel-candidate Jaccard values compare thresholded D8 candidate sets, not observed channel precision or recall.",
                   "This is a sensitivity experiment, not calibrated hydrology or coastal inundation modelling.",
               ],
           }

@@ -131,6 +131,8 @@ jobs:
             "implementations/python/tests/test_d8_hydrological_conditioning.py"
             "implementations/python/src/coastal_outlet_mask.py"
             "implementations/python/tests/test_coastal_outlet_mask.py"
+            "implementations/python/src/d8_network_comparison.py"
+            "implementations/python/tests/test_d8_network_comparison.py"
             "implementations/python/tests/test_geography_world.py"
             "implementations/python/tests/test_geographic_data_provenance.py"
             "implementations/python/tests/test_geographic_layer_import.py"
