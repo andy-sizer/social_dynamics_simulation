@@ -7,6 +7,8 @@ on:
       - v3.0.5-hydrorivers-reference-validation
     paths:
       - .github/workflows/hydrorivers-reference-validation.yml
+      - implementations/python/src/hydrorivers_reference.py
+      - implementations/python/tests/test_hydrorivers_reference.py
 
 permissions:
   contents: read
@@ -64,12 +66,13 @@ jobs:
           import json
           import os
           import sys
-          from dataclasses import asdict
           from datetime import datetime, timezone
           from pathlib import Path
 
           import geopandas as gpd
           import pandas as pd
+          import pyproj
+          import shapely
           from pyproj import Transformer
           from shapely.geometry import box
 
@@ -219,7 +222,10 @@ jobs:
                   GeographicTransformation(
                       operation="clip HydroRIVERS lines to local grid and transform WGS84 to EPSG:32649; map line paths to SDS grid cells",
                       software="GeoPandas, PyProj, Shapely and SDS HydroRIVERS adapter",
-                      software_version="runtime versions recorded by workflow environment",
+                      software_version=(
+                      f"GeoPandas {gpd.__version__}; PyProj {pyproj.__version__}; "
+                      f"Shapely {shapely.__version__}"
+                  ),
                       parameters=(
                           ("target_crs", "EPSG:32649"),
                           ("grid_cell_size_m", str(cell_size_m)),
