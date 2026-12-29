@@ -171,3 +171,10 @@ The baseline contains 77 flat source modules and 91 Python test modules, plus ex
 The main CI and quality workflows rely on explicit import paths, coverage targets and file allow-lists; dedicated workflows also name individual source/test paths. Targeted dynamic-loading review found that the V2 sensitivity and targeted-interaction runners load the sibling V2 model by file path, while V2 public API tests and benchmarks import legacy module names directly. Preserve these as one coherent V2 migration unit with canonical package implementations and stable top-level facades if moved. These are migration dependencies and must be updated alongside each source move. The audit is static first-pass evidence, not a claim that dynamic imports or all runtime dependency cycles have been resolved.
 
 The next step is to complete dynamic/public-import/side-effect review and finalise the module map and packaging strategy before the first source relocation.
+
+
+## 12. Test and baseline verification evidence
+
+The first-pass audit inspected direct imports in all 91 Python test modules. Tests currently use flat top-level module names and cross package boundaries directly. The migration must update test imports with each coherent source move and preserve the test's semantics.
+
+Baseline GitHub Actions verification is recorded in V3-PY-PKG-AUDIT-001: Python CI run 52610561098 passed 1,496 tests with one non-failing warning and 100.00% configured line and branch coverage; Python Code Quality run 52610561116 passed Ruff lint and formatting; V3 Collective Action H0 run 52611876159 passed its test, lint, benchmark and compile steps. These runs apply to the pre-migration source state. No source relocation has yet occurred.
