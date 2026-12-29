@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.27 (V3.0.7 integration active)  
+**Version:** 1.28 (V3.0.7 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2191,3 +2191,13 @@ Documentation-only update on v3.0.7; no source code or tests changed. No PR open
 | V3.0.7-BASELINE-001 | `docs/project-governance/V3.0.7_INTEGRATION_BASELINE_001.md` | BASELINE UPDATED | Records the package decision and confirms that no source files were moved by the decision record. |
 
 The project owner approved reorganising the growing Python source from a flat module layout into a logically structured `social_dynamics_simulation` package, sooner rather than later. The initial target structure is deliberately provisional until the current modules, dependencies, import surfaces, packaging configuration and test discovery are audited. Migration is to proceed in coherent, behaviour-preserving stages with full verification against exact integration commits. No history rewrite, source relocation, or production-code change is authorised or claimed by this documentation-only increment.
+
+
+## 90. Python source inventory and dependency audit — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-PY-PKG-AUDIT-001 | `docs/architecture/V3_PYTHON_SOURCE_MODULE_INVENTORY_AND_DEPENDENCY_AUDIT_001.md` | INITIAL INVENTORY COMPLETE; DEEPER AUDIT IN PROGRESS | Complete dynamic-import, public API, side-effect, dependency-boundary and packaging review before source relocation. |
+| V3-PY-PKG-001 | `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md` | APPROVED DIRECTION; REFINED BY AUDIT | Refine package map with legacy V2, observability/process contracts and application composition boundaries. |
+
+The audit examined the 77 source modules, 91 Python test modules, examples, benchmarks, dependency declarations and relevant CI workflows at baseline SHA `31ede18e4de5eda9510b089f5aead705d658efb5`. It identifies direct import dependencies and workflow path/coverage/allow-list coupling. It is explicitly a first-pass static audit and does not claim dynamic-import completeness or absence of runtime cycles. No source files were moved.
