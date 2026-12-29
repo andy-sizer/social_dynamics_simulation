@@ -26,6 +26,7 @@ from geographic_data_provenance import (
 from geographic_layer_import import build_imported_raster_layer
 from geography_world import GridSpec, RasterLayer
 
+
 def calculate_file_sha256(path: str | os.PathLike[str]) -> str:
     """Return the SHA-256 digest of a file without loading it all into memory."""
     digest = hashlib.sha256()
