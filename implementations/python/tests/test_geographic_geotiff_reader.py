@@ -5,8 +5,8 @@ import hashlib
 import math
 
 import numpy as np
-import rasterio
 import pytest
+import rasterio
 from rasterio.io import MemoryFile
 from rasterio.transform import array_bounds, from_origin
 from rasterio.warp import transform_bounds
@@ -17,6 +17,7 @@ from geographic_geotiff_reader import (
     read_geotiff_raster_layer,
 )
 from geography_world import GridSpec
+
 
 
 def _source_metadata(dataset, *, source_crs="EPSG:4326"):
@@ -42,8 +43,8 @@ def _source_metadata(dataset, *, source_crs="EPSG:4326"):
     )
 
 
-def _verified_provenance(memory_file, provenance):
-    checksum = hashlib.sha256(bytes(memory_file.getbuffer())).hexdigest()
+def _verified_provenance(source_path, provenance):
+    checksum = calculate_file_sha256(source_path)
     return dataclasses.replace(provenance, source_checksum_sha256=checksum)
 
 
@@ -64,7 +65,7 @@ def _target_grid(transform, width, height):
     return GridSpec(rows, columns, cell_size_m, origin_x, origin_y)
 
 
-def test_reader_reprojects_resamples_and_preserves_nodata_and_vertical_datum():
+def test_reader_reprojects_resamples_and_preserves_nodata_and_vertical_datum(tmp_path):
     transform = from_origin(108.0, 17.0, 1 / 3600, 1 / 3600)
     values = np.array(
         [
@@ -89,10 +90,12 @@ def test_reader_reprojects_resamples_and_preserves_nodata_and_vertical_datum():
             dataset.write(values, 1)
             provenance = _source_metadata(dataset)
 
-        provenance = _verified_provenance(memory_file, provenance)
+        source_path = tmp_path / "source.tif"
+        source_path.write_bytes(bytes(memory_file.getbuffer()))
+        provenance = _verified_provenance(source_path, provenance)
         grid = _target_grid(transform, values.shape[1], values.shape[0])
         layer = read_geotiff_raster_layer(
-            memory_file.name,
+            source_path,
             grid,
             target_crs="EPSG:32649",
             layer_id="copdem-elevation-test",
@@ -119,7 +122,7 @@ def test_reader_reprojects_resamples_and_preserves_nodata_and_vertical_datum():
     )
 
 
-def test_reader_rejects_geographic_target_crs():
+def test_reader_rejects_geographic_target_crs(tmp_path):
     transform = from_origin(108.0, 17.0, 1 / 3600, 1 / 3600)
     with MemoryFile() as memory_file:
         with memory_file.open(
@@ -135,10 +138,12 @@ def test_reader_rejects_geographic_target_crs():
             dataset.write(np.ones((2, 2), dtype=np.float32), 1)
             provenance = _source_metadata(dataset)
 
-        provenance = _verified_provenance(memory_file, provenance)
+        source_path = tmp_path / "source.tif"
+        source_path.write_bytes(bytes(memory_file.getbuffer()))
+        provenance = _verified_provenance(source_path, provenance)
         with pytest.raises(ValueError, match="projected CRS"):
             read_geotiff_raster_layer(
-                memory_file.name,
+                source_path,
                 GridSpec(2, 2, 30.0),
                 target_crs="EPSG:4326",
                 layer_id="elevation",
@@ -148,7 +153,7 @@ def test_reader_rejects_geographic_target_crs():
             )
 
 
-def test_reader_rejects_provenance_crs_mismatch():
+def test_reader_rejects_provenance_crs_mismatch(tmp_path):
     transform = from_origin(108.0, 17.0, 1 / 3600, 1 / 3600)
     with MemoryFile() as memory_file:
         with memory_file.open(
@@ -164,10 +169,12 @@ def test_reader_rejects_provenance_crs_mismatch():
             dataset.write(np.ones((2, 2), dtype=np.float32), 1)
             provenance = _source_metadata(dataset, source_crs="EPSG:32649")
 
-        provenance = _verified_provenance(memory_file, provenance)
+        source_path = tmp_path / "source.tif"
+        source_path.write_bytes(bytes(memory_file.getbuffer()))
+        provenance = _verified_provenance(source_path, provenance)
         with pytest.raises(ValueError, match="source_crs"):
             read_geotiff_raster_layer(
-                memory_file.name,
+                source_path,
                 GridSpec(2, 2, 30.0),
                 target_crs="EPSG:32649",
                 layer_id="elevation",
@@ -177,7 +184,7 @@ def test_reader_rejects_provenance_crs_mismatch():
             )
 
 
-def test_reader_rejects_conflicting_nodata_override():
+def test_reader_rejects_conflicting_nodata_override(tmp_path):
     transform = from_origin(108.0, 17.0, 1 / 3600, 1 / 3600)
     with MemoryFile() as memory_file:
         with memory_file.open(
@@ -193,10 +200,12 @@ def test_reader_rejects_conflicting_nodata_override():
             dataset.write(np.ones((2, 2), dtype=np.float32), 1)
             provenance = _source_metadata(dataset)
 
-        provenance = _verified_provenance(memory_file, provenance)
+        source_path = tmp_path / "source.tif"
+        source_path.write_bytes(bytes(memory_file.getbuffer()))
+        provenance = _verified_provenance(source_path, provenance)
         with pytest.raises(ValueError, match="conflicts"):
             read_geotiff_raster_layer(
-                memory_file.name,
+                source_path,
                 GridSpec(2, 2, 30.0),
                 target_crs="EPSG:32649",
                 layer_id="elevation",
@@ -207,7 +216,7 @@ def test_reader_rejects_conflicting_nodata_override():
             )
 
 
-def test_reader_rejects_missing_band():
+def test_reader_rejects_missing_band(tmp_path):
     transform = from_origin(108.0, 17.0, 1 / 3600, 1 / 3600)
     with MemoryFile() as memory_file:
         with memory_file.open(
@@ -223,10 +232,12 @@ def test_reader_rejects_missing_band():
             dataset.write(np.ones((2, 2), dtype=np.float32), 1)
             provenance = _source_metadata(dataset)
 
-        provenance = _verified_provenance(memory_file, provenance)
+        source_path = tmp_path / "source.tif"
+        source_path.write_bytes(bytes(memory_file.getbuffer()))
+        provenance = _verified_provenance(source_path, provenance)
         with pytest.raises(ValueError, match="band"):
             read_geotiff_raster_layer(
-                memory_file.name,
+                source_path,
                 GridSpec(2, 2, 30.0),
                 target_crs="EPSG:32649",
                 layer_id="elevation",
