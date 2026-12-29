@@ -139,6 +139,7 @@ jobs:
             "implementations/python/src/social_dynamics_simulation/geography/importers/raster.py"
             "implementations/python/src/social_dynamics_simulation/geography/hydrology/__init__.py"
             "implementations/python/src/social_dynamics_simulation/geography/hydrology/surface_runoff.py"
+            "implementations/python/src/social_dynamics_simulation/geography/hydrology/d8_validation.py"
             "implementations/python/src/social_dynamics_simulation/geography/rivers/__init__.py"
             "implementations/python/src/social_dynamics_simulation/geography/rivers/channel_response.py"
             "implementations/python/src/social_dynamics_simulation/geography/rivers/reach_network.py"

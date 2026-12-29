@@ -12,6 +12,7 @@ on:
       - .github/workflows/expanded-terrain-conditioning.yml
       - implementations/python/src/d8_hydrological_conditioning.py
       - implementations/python/src/hydrorivers_d8_validation.py
+      - implementations/python/src/social_dynamics_simulation/geography/hydrology/d8_validation.py
       - implementations/python/src/hydrorivers_reference.py
       - implementations/python/src/social_dynamics_simulation/data/hydrorivers/reference.py
       - implementations/python/src/social_dynamics_simulation/geography/world.py

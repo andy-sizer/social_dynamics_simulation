@@ -10,7 +10,7 @@ import math
 from collections import deque
 from dataclasses import dataclass
 
-from geography_world import Cell, GridSpec, RasterLayer
+from ..world import Cell, GridSpec, RasterLayer
 
 
 def derive_d8_downstream_cells(

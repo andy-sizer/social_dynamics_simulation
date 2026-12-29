@@ -13,6 +13,7 @@ on:
       - implementations/python/src/social_dynamics_simulation/geography/world.py
       - implementations/python/src/social_dynamics_simulation/geography/provenance.py
       - implementations/python/src/hydrorivers_d8_validation.py
+      - implementations/python/src/social_dynamics_simulation/geography/hydrology/d8_validation.py
       - implementations/python/tests/test_hydrorivers_reference.py
       - implementations/python/tests/test_hydrorivers_d8_validation.py
 

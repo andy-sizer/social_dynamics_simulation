@@ -10,8 +10,10 @@ import social_dynamics_simulation.geography.importers.raster as canonical_import
 import social_dynamics_simulation.geography.world as canonical_world
 import surface_runoff_routing as legacy_surface_runoff
 from social_dynamics_simulation.geography.hydrology import (
+    d8_validation as canonical_d8_validation,
     surface_runoff as canonical_surface_runoff,
 )
+import hydrorivers_d8_validation as legacy_d8_validation
 
 
 def test_legacy_geography_facades_reexport_canonical_objects():
@@ -56,4 +58,16 @@ def test_legacy_geography_facades_reexport_canonical_objects():
     ):
         assert getattr(legacy_surface_runoff, name) is getattr(
             canonical_surface_runoff, name
+        )
+
+    for name in (
+        "Cell",
+        "D8ContributingAreaResult",
+        "GridSpec",
+        "RasterLayer",
+        "derive_d8_channel_candidates",
+        "derive_d8_downstream_cells",
+    ):
+        assert getattr(legacy_d8_validation, name) is getattr(
+            canonical_d8_validation, name
         )
