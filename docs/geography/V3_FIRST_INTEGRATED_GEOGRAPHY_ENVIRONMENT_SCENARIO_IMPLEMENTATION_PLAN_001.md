@@ -1,10 +1,10 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 2.7  
+**Version:** 2.8  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; seasonal soil-water and spatial soil-property extensions integrated and post-merge verified  
-**Current integration branch:** `v3.0.4`  
+**Status:** Active implementation plan; V3.0.4 hydrology and spatial-soil work post-merge verified; V3.0.5 multi-terrain validation and geographic-data provenance work initiated  
+**Current integration branch:** `v3.0.5`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
 **Related scheduler records:** `V3_PORTABLE_SCHEDULER_CONTINUATION_STATE_CONTRACT_001.md`; `V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md`; `V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md`
@@ -633,3 +633,17 @@ The existing cell-wise soil-water capacity and infiltration-capacity properties 
 The two property rasters are included in the same runtime-owned environment snapshot as elevation, temperature, actual soil moisture and surface water. The existing layer selector and selected-cell inspection expose their spatial values and units; the model process consumes the same rasters to constrain infiltration and soil storage. A test checks that symmetric rainfall locations with contrasting capacities produce different soil-water accumulation. Checkpoint restoration reconstructs the deterministic property rasters from the versioned scenario identifier and tests continuation against an uninterrupted run.
 
 This increment makes the spatial soil properties inspectable and exercisable by non-developers without adding an independent model, clock or UI-side calculation. It does not yet permit arbitrary editing/import of soil-property rasters, and the two-zone values are not empirically calibrated. No soil taxonomy, pedotransfer functions, hydraulic conductivity, groundwater, climate-derived ET/percolation, erosion, sediment, coastal or social-exposure processes are added. Task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52477731508 and H0 52477880122 passed. The implementation was integrated into v3.0.4 at two-parent merge 7b9a22a0135dd8afa044123404c54d745bd5e7a5 (first parent a4318f4991f5fc8a7990005b502f168e2eadf82d; second parent ff18191e27135ad741cf0f59b3b053605abf4dd2). Post-integration Python CI 52478162138 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52478162083 and H0 52478162299 passed. main remains unchanged.
+
+
+## 15. V3.0.5 continuation — geographic data and multi-terrain validation
+
+V3.0.5 begins with two linked but separable engineering concerns:
+
+1. Broaden the existing deterministic synthetic terrain/hydrology validation across contrasting upland, valley/floodplain and low-gradient terrain, including tributary connectivity, no-data boundaries and water-balance diagnostics.
+2. Establish a provider-neutral geographic-data import and provenance contract before selecting or bundling any real-world dataset.
+
+The initial source assessment and proposed sequence are recorded in `V3.0.5_GEOGRAPHIC_DATA_SOURCES_AND_IMPORT_PROVENANCE_001.md`. The candidate evaluation set is Copernicus DEM GLO-30, HydroSHEDS, SoilGrids, GEBCO where marine context is needed, and USGS 3DEP for a regional high-detail comparison. These are not yet production approvals. Dataset rights, product version, vertical reference, resolution, no-data and uncertainty must be assessed at exact product level.
+
+Synthetic worlds remain necessary as reproducible controlled experiments. Imported and procedural inputs must converge on the same canonical world representation. Hydrology reference layers must not replace SDS's own simulated water processes. No settlements, social exposure or accessibility are introduced in this increment.
+
+**Current implementation status:** planning and documentation only. No new source code, provider adapter, dataset download, dependency addition or V3.0.5 test run is claimed yet.
