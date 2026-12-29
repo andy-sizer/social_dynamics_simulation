@@ -1,4 +1,7 @@
-"""Portable scheduler contract canonical-owner and compatibility tests."""
+"""Portable scheduler contract canonical-owner and compatibility tests.
+
+The imports intentionally exercise both the canonical package and legacy facade.
+"""
 
 # ruff: noqa: I001
 
