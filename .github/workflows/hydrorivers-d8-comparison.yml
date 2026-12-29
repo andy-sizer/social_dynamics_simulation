@@ -133,14 +133,15 @@ jobs:
           transformer = Transformer.from_crs(
               "EPSG:4326", "EPSG:32649", always_xy=True
           )
-          centre_x, centre_y = transformer.transform(centre.x, centre.y)
-
-          # 500 × 500 at 30 m spans 15 km per side (225 km²).
-          # This is deliberately wider than the earlier 120 × 120 import
-          # window so 10 km² contributing-area thresholds can be examined.
-          rows = 500
-          columns = 500
-          cell_size_m = 30.0
+          selected_centre_x, selected_centre_y = transformer.transform(
+              centre.x, centre.y
+          )
+          # Use a tile-wide, approximately HydroRIVERS-scale target grid.
+          # The Copernicus DSM is explicitly resampled from 30 m to 500 m.
+          centre_x, centre_y = transformer.transform(108.5, 16.5)
+          rows = 220
+          columns = 220
+          cell_size_m = 500.0
           grid = GridSpec(
               rows=rows,
               columns=columns,
@@ -303,7 +304,7 @@ jobs:
                   "copernicus_url": tile_url,
                   "copernicus_sha256": tile_checksum,
                   "hydrorivers_product_resolution_arc_seconds": 15,
-                  "copernicus_product": "GLO-30 DSM, nominal 30 m",
+                  "copernicus_product": "GLO-30 DSM, nominal 30 m; resampled to 500 m comparison cells",
                   "hydrorivers_source_features_in_initial_bbox": int(len(source)),
                   "selected_hydrorivers_reach_id": str(int(selected["HYRIV_ID"])),
                   "selected_hydrorivers_catchment_area_km2": float(selected["CATCH_SKM"]) if not pd.isna(selected["CATCH_SKM"]) else None,
@@ -318,6 +319,8 @@ jobs:
                   "rows": rows,
                   "columns": columns,
                   "cell_size_m": cell_size_m,
+                  "grid_centre_lonlat": [108.5, 16.5],
+                  "selected_reach_centre_lonlat": [float(centre.x), float(centre.y)],
                   "width_km": rows * cell_size_m / 1000.0,
                   "height_km": columns * cell_size_m / 1000.0,
                   "valid_dem_cells": len(valid_cells),
@@ -327,7 +330,7 @@ jobs:
                   "routing": "steepest strictly lower valid D8 neighbour",
                   "runoff_input": "none; D8 links are derived directly from elevation",
                   "boundary_policy": "boundary cells are outlets",
-                  "contributing_area": "upstream valid-cell count × 30 m × 30 m",
+                  "contributing_area": "upstream valid-cell count × 500 m × 500 m",
                   "thresholds_km2": [1.0, 5.0, 9.0, 10.0],
               },
               "tolerances_m": [250.0, 500.0, 750.0],
