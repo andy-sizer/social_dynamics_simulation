@@ -1,9 +1,9 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 3.1  
+**Version:** 3.2  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; multi-terrain tests, provenance records and decoded-raster import boundary implemented; Ruff passed and latest Python CI pending  
+**Status:** Active implementation plan; multi-terrain tests, provenance records and decoded-raster import boundary implemented and task-branch Python CI/Ruff verified  
 **Current integration branch:** `v3.0.5`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
@@ -686,7 +686,7 @@ The first format-neutral import boundary is implemented in `geographic_layer_imp
 Verification:
 - Python CI run `52484940718` passed at commit `67ca11984d890703bce274ed585ec00f55ff3042`: 1,425 tests passed and compileall passed.
 - Python Code Quality run `52485047041` passed at commit `61eae67aeefc948f0ea869e4c82eac21b70c7ab2`, including Ruff lint and formatting.
-- Python CI for commit `61eae67aeefc948f0ea869e4c82eac21b70c7ab2` was still running at the time of this update.
+- Python CI run `52485047075` subsequently passed at that exact code commit.
 
 The boundary does not yet read files, transform coordinate systems, resample, map source no-data sentinels or convert vertical datums. Those operations remain explicit responsibilities for later format-specific adapters.
 
