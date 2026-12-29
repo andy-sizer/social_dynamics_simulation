@@ -1,7 +1,7 @@
 # V3 Simulator Observation and Control Contract 001
 
 **Document ID:** V3-UI-CONTRACT-001  
-**Version:** 0.5  
+**Version:** 0.6  
 **Date:** 28 December 2026  
 **Status:** UI-0/UI-1 observation and UI-2 control prototype implemented; spatial soil capacity rasters added to observation contract; task CI verified  
 **Project:** Social Dynamics Simulation  
@@ -246,4 +246,4 @@ The built-in spatial_soil scenario publishes two additional typed raster observa
 
 These are static scenario properties for the run, but they carry the same run/world/tick identity as the dynamic state layers in each snapshot. They must not be confused with soil_moisture, which is the actual evolving water stored in the soil. The selected-cell panel displays all three independently and preserves null/no-data values.
 
-The current demonstration uses two synthetic zones and deterministic capacities. It is an inspection and process-interaction example, not a user-authored spatial raster editor, soil classification, empirical soil map or hydraulic calibration. The UI continues to render only values supplied by the runtime; it does not derive infiltration or soil storage itself. Task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage, and Ruff 52477731508 passed. Integration validation remains pending.
+The current demonstration uses two synthetic zones and deterministic capacities. It is an inspection and process-interaction example, not a user-authored spatial raster editor, soil classification, empirical soil map or hydraulic calibration. The UI continues to render only values supplied by the runtime; it does not derive infiltration or soil storage itself. Task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage, and Ruff 52477731508 passed. The feature was integrated at merge commit 7b9a22a0135dd8afa044123404c54d745bd5e7a5. Post-integration Python CI 52478162138 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52478162083 and H0 52478162299 passed.
