@@ -153,3 +153,21 @@ The initial package outline must be refined against the actual dependency graph 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 30 Dec 2026 | Initial approved direction and staged migration plan. |
+
+
+## 11. First-pass source audit findings
+
+The initial inventory and direct-import inspection are recorded in [V3 Python source module inventory and dependency audit](V3_PYTHON_SOURCE_MODULE_INVENTORY_AND_DEPENDENCY_AUDIT_001.md) (V3-PY-PKG-AUDIT-001).
+
+The baseline contains 77 flat source modules and 91 Python test modules, plus examples, benchmarks and workflow path dependencies. The audit confirms that the proposed direction is appropriate but identifies refinements to the initial outline:
+
+- include a distinct `legacy/v2` area for the V2 model and experiment entry points rather than blending them into V3 social modelling;
+- assess a shared `core/observability` contract boundary because `observation_history` currently imports UI observation contracts;
+- assess a minimal stable process protocol boundary because environmental and river processes currently import `fixed_step_abm`;
+- keep terrain/environment runtime composition distinct from domain packages;
+- make cross-domain rainfall/river/floodplain coupling explicit;
+- preserve the distinction between external reference-data adapters and simulation physics.
+
+The main CI and quality workflows rely on explicit import paths, coverage targets and file allow-lists; dedicated workflows also name individual source/test paths. These are migration dependencies and must be updated alongside each source move. The audit is static first-pass evidence, not a claim that dynamic imports or all runtime dependency cycles have been resolved.
+
+The next step is to complete dynamic/public-import/side-effect review and finalise the module map and packaging strategy before the first source relocation.
