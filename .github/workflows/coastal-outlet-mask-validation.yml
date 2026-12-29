@@ -61,7 +61,7 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 2 \
             --output validation-output/ne_10m_ocean.zip \
             https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_ocean.zip
-          sha256sum validation-output/ne_10m_ocean.zip
+          echo "db626fcd5d50b096b156c78a2cc95011b39f32a61b4e47d147e3f7a77b8b2719  validation-output/ne_10m_ocean.zip" | sha256sum --check -
           mkdir -p validation-output/natural-earth
           unzip -q validation-output/ne_10m_ocean.zip -d validation-output/natural-earth
       - name: Rasterise ocean mask and compare conditioning
@@ -84,6 +84,7 @@ jobs:
           sys.path.insert(0, str(Path("implementations/python/src").resolve()))
           from coastal_outlet_mask import derive_ocean_adjacent_outlet_cells
           from d8_hydrological_conditioning import priority_flood_condition_d8
+          from geographic_data_provenance import GeographicSourceMetadata
           from geographic_geotiff_reader import calculate_file_sha256, read_geotiff_raster_layer
           from geography_world import GridSpec
           from hydrorivers_d8_validation import derive_d8_channel_candidates
@@ -149,10 +150,30 @@ jobs:
               bounds = dem.bounds
               source_extent = (bounds.left, bounds.bottom, bounds.right, bounds.top)
               source_resolution = dem.res
+          elevation_provenance = GeographicSourceMetadata(
+              source_id="copernicus-dem-glo30-coastal-validation-mosaic",
+              provider="Copernicus / AWS Open Data",
+              dataset="Copernicus DEM GLO-30 adjacent-tile mosaic",
+              product_version="2021 release AWS Open Data distribution",
+              source_reference="https://copernicus-dem-30m.s3.amazonaws.com/",
+              licence_id="Copernicus Licence applicable to GLO-30 Public",
+              attribution="Copernicus DEM; attribution as required by the applicable Copernicus licence",
+              source_checksum_sha256=mosaic_checksum,
+              source_crs="EPSG:4326",
+              source_extent=source_extent,
+              source_resolution=source_resolution,
+              source_nodata_encoding="GeoTIFF nodata=-9999.0",
+              source_semantic="elevation",
+              representation_kind="digital_surface_model_mosaic",
+              acquired_at=datetime.now(timezone.utc).isoformat(),
+              vertical_reference_status="known",
+              vertical_datum="EGM2008 (EPSG:3855)",
+          )
           elevation = read_geotiff_raster_layer(
               mosaic_path, grid, target_crs="EPSG:32649",
               layer_id="copernicus-glo30-coastal-outlet-test",
-              semantic="elevation", unit="m", resampling="bilinear",
+              semantic="elevation", unit="m", provenance=elevation_provenance,
+              resampling="bilinear",
           )
           valid = frozenset(
               (row, column) for row in range(grid.rows)
