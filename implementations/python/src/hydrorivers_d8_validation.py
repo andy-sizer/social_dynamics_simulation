@@ -10,7 +10,59 @@ import math
 from collections import deque
 from dataclasses import dataclass
 
-from geography_world import Cell, GridSpec
+from geography_world import Cell, GridSpec, RasterLayer
+
+
+def derive_d8_downstream_cells(
+    elevation: RasterLayer, grid: GridSpec
+) -> tuple[tuple[Cell | None, ...], ...]:
+    """Derive steepest-lower-neighbour D8 links without artificial runoff.
+
+    Boundary cells are treated as domain outlets, matching the explicit
+    boundary-outlet policy used by the current surface-runoff router.
+    """
+    if not isinstance(elevation, RasterLayer):
+        raise TypeError("elevation must be a RasterLayer")
+    if elevation.semantic != "elevation" or elevation.unit != "m":
+        raise ValueError("elevation must use semantic='elevation' and unit='m'")
+    if not isinstance(grid, GridSpec):
+        raise TypeError("grid must be a GridSpec")
+    if elevation.shape != (grid.rows, grid.columns):
+        raise ValueError("elevation dimensions must match grid")
+
+    downstream: list[list[Cell | None]] = [
+        [None for _ in range(grid.columns)] for _ in range(grid.rows)
+    ]
+    for row in range(grid.rows):
+        for column in range(grid.columns):
+            height = elevation.values[row][column]
+            if height is None or (
+                row == 0
+                or column == 0
+                or row == grid.rows - 1
+                or column == grid.columns - 1
+            ):
+                continue
+            best_gradient = 0.0
+            best_cell: Cell | None = None
+            for neighbour_row in range(max(0, row - 1), min(grid.rows, row + 2)):
+                for neighbour_column in range(
+                    max(0, column - 1), min(grid.columns, column + 2)
+                ):
+                    if (neighbour_row, neighbour_column) == (row, column):
+                        continue
+                    neighbour_height = elevation.values[neighbour_row][neighbour_column]
+                    if neighbour_height is None:
+                        continue
+                    distance_m = grid.cell_size_m * math.hypot(
+                        neighbour_row - row, neighbour_column - column
+                    )
+                    gradient = (height - neighbour_height) / distance_m
+                    if gradient > best_gradient:
+                        best_gradient = gradient
+                        best_cell = (neighbour_row, neighbour_column)
+            downstream[row][column] = best_cell
+    return tuple(tuple(row) for row in downstream)
 
 
 @dataclass(frozen=True, slots=True)
