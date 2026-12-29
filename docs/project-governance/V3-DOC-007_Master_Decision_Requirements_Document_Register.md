@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.15 (river/floodplain sensitivity tests merged and integration CI verified; branch cleanup recorded)  
+**Version:** 1.16 (landscape erosion and coastal-change readiness recorded; not an implementation requirement)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
