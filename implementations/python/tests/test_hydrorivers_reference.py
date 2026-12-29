@@ -90,6 +90,7 @@ def test_local_line_coordinates_respect_nonzero_grid_origin():
     assert imported.reaches[0].feature.cells[0] == (0, 0)
     assert imported.reaches[0].feature.cells[-1] == (9, 9)
 
+
 def test_outside_reaches_are_reported_without_fabricating_cells():
     imported = map_hydrorivers_reaches_to_grid(
         (reach(coordinates=((200.0, 200.0), (300.0, 300.0))),),
