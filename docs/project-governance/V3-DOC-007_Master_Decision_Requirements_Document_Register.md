@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.17 (landscape/coastal readiness recorded; seasonal soil-water extension implemented on task branch; integration pending)  
+**Version:** 1.18 (post-integration validation before PR requirement recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2085,3 +2085,13 @@ This record does not change the current V3 implementation scope and does not aut
 Implementation: implementations/python/src/environment_state.py, implementations/python/src/environment_step_process.py, implementations/python/src/terrain_environment_simulation.py. Tests: implementations/python/tests/test_environment_state.py.
 
 Task branch v3.0.4-soil-moisture-seasonal-water-balance, code head 2d497a4198ac2d7ed3a0762011a7637c6e7dc982: Python CI 52467363640 passed 1,369 tests; Ruff 52467363584 passed. Earlier task CI failures were corrected in forward commits; no history rewrite. The extension has not yet been integrated into v3.0.4. H0 documentation verification remains pending.
+
+
+## 80. Post-integration validation before pull-request creation — 29 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-DEC-REG-001 | `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md` | ACCEPTED METHODOLOGY REQUIREMENT (section 82) | The exact merged development/integration source must pass required tests, CI and quality gates before the review PR is opened. Re-run affected gates after integration-branch movement or fixes; retain failure/correction history. |
+| V3-API-ARCH-REVIEW-001 | `docs/project-governance/V3_API_AND_ARCHITECTURE_REVIEW_PROGRAMME_001.md` | UPDATED OPERATIONAL PROCEDURE | Defines task-branch validation, integration, post-merge validation, failure correction, SHA evidence and revalidation when concurrent contributions change the combined source. |
+
+This requirement applies to single- and multi-contributor workflows. Task-branch checks alone do not establish that the combined development source is ready for review. A PR must not be opened/presented as review-ready until the applicable gates pass on the exact integration candidate SHA.

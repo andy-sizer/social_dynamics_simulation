@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.22  
+**Version:** 6.23  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1761,3 +1761,16 @@ Implementation files:
 Tests: implementations/python/tests/test_environment_state.py, including bounded soil-water losses, four-interval wetting/drying and checkpoint restoration of forcing schedules.
 
 Task branch v3.0.4-soil-moisture-seasonal-water-balance, final code head 2d497a4198ac2d7ed3a0762011a7637c6e7dc982: Python CI 52467363640 passed 1,369 tests; Ruff 52467363584 passed. The initial task CI attempts found a missing pair of result fields and a pre-existing UI timeline label assertion; both were corrected forward. A formatting-only Ruff failure was also corrected forward. No history was rewritten. Integration and integration CI remain pending.
+
+
+## 82. Validate the integrated development source before opening a pull request — 29 December 2026
+
+**Status: ACCEPTED METHODOLOGY REQUIREMENT.**
+
+Following integration of a task branch into the active development/integration branch, the resulting merged source must pass the applicable required test, CI and code-quality gates before the review pull request is opened. Task-branch success is necessary but not sufficient: the merged tree is a distinct candidate source state and can expose conflicts or interactions with previously integrated contributions.
+
+The required evidence is tied to the exact integration commit SHA. If the integration branch advances, or a fix is made after a failure, affected gates must be rerun against the resulting combined/corrected SHA. Failures and corrections remain visible in Git history. Only after the merged development source has passed may the increment be presented as review-ready in a PR.
+
+This requirement applies to both single-contributor and multi-contributor operation. Concurrent contributions increase the likelihood of integration-only regressions and make this gate essential. The PR is a review mechanism, not a substitute for post-integration validation.
+
+Operational sequence and checks are recorded in `docs/project-governance/V3_API_AND_ARCHITECTURE_REVIEW_PROGRAMME_001.md`, section “Post-integration validation before pull-request creation”.
