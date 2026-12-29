@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Protocol
-from collections.abc import Mapping
 
 
 @dataclass(frozen=True, slots=True, init=False)
