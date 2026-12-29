@@ -240,7 +240,6 @@ def compare_hydrorivers_with_d8_candidates(
     def count_matched(source: frozenset[Cell], target: frozenset[Cell]) -> int:
         if not source or not target:
             return 0
-        tolerance_cells = tolerance_m / grid.cell_size_m
         return sum(
             1
             for row, column in source
