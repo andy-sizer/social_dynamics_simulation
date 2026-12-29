@@ -6,7 +6,10 @@ import json
 from dataclasses import asdict, dataclass
 from typing import TypeAlias
 
-from ui_observation_contracts import EventObservation, ProcessObservation
+from social_dynamics_simulation.core.observability import (
+    EventObservation,
+    ProcessObservation,
+)
 
 Observation: TypeAlias = EventObservation | ProcessObservation
 _CURSOR_PREFIX = "sds-history-v1"
