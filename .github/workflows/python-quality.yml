@@ -108,6 +108,8 @@ jobs:
             "implementations/python/src/callback_registry.py"
             "implementations/python/src/portable_scheduler_contracts.py"
             "implementations/python/src/social_dynamics_simulation/core/process_contracts.py"
+            "implementations/python/src/social_dynamics_simulation/core/observability.py"
+            "implementations/python/tests/test_core_observability_contracts.py"
             "implementations/python/tests/test_core_process_contracts.py"
             "implementations/python/src/portable_mason_scheduler.py"
             "implementations/python/src/portable_hybrid_abm.py"
