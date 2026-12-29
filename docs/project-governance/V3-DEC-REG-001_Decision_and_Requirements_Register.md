@@ -1743,4 +1743,4 @@ Implementation files:
 
 Tests: implementations/python/tests/test_environment_state.py, including bounded soil-water losses, four-interval wetting/drying and checkpoint restoration of forcing schedules.
 
-Task branch v3.0.4-soil-moisture-seasonal-water-balance, final code head 5f1c6f340c9ed4308efa194f253149aa00948a37: Python CI 52467363640 passed 1,369 tests; Ruff 52467363584 passed. The initial task CI attempts found a missing pair of result fields and a pre-existing UI timeline label assertion; both were corrected forward. A formatting-only Ruff failure was also corrected forward. No history was rewritten. Integration and integration CI remain pending.
+Task branch v3.0.4-soil-moisture-seasonal-water-balance, final code head 2d497a4198ac2d7ed3a0762011a7637c6e7dc982: Python CI 52467363640 passed 1,369 tests; Ruff 52467363584 passed. The initial task CI attempts found a missing pair of result fields and a pre-existing UI timeline label assertion; both were corrected forward. A formatting-only Ruff failure was also corrected forward. No history was rewritten. Integration and integration CI remain pending.

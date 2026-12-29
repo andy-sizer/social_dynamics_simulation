@@ -609,6 +609,6 @@ This supports controlled comparisons of initially dry, wet and near-capacity gro
 
 Implementation: implementations/python/src/environment_state.py, implementations/python/src/environment_step_process.py, and implementations/python/src/terrain_environment_simulation.py. Tests: implementations/python/tests/test_environment_state.py.
 
-Task branch v3.0.4-soil-moisture-seasonal-water-balance, final code head 5f1c6f340c9ed4308efa194f253149aa00948a37: Python CI 52467363640 passed 1,369 tests; Ruff 52467363584 passed. The first task CI attempts exposed missing result fields and a backwards-compatibility assertion on the existing observation label; both were corrected in forward commits. No history rewrite. The task has not yet been integrated into v3.0.4.
+Task branch v3.0.4-soil-moisture-seasonal-water-balance, final code head 2d497a4198ac2d7ed3a0762011a7637c6e7dc982: Python CI 52467363640 passed 1,369 tests; Ruff 52467363584 passed. The first task CI attempts exposed missing result fields and a backwards-compatibility assertion on the existing observation label; both were corrected in forward commits. No history rewrite. The task has not yet been integrated into v3.0.4.
 
 **Next design gate:** spatial soil capacity/infiltration properties and a defensible ET/percolation forcing generator should be considered separately, with climate inputs, units and timescale explicitly specified. Do not imply that the current explicit forcing schedules are climate-derived.

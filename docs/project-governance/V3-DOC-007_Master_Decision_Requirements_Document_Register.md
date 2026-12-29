@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.15 (river/floodplain sensitivity tests merged and integration CI verified; branch cleanup recorded)  
+**Version:** 1.16 (river/floodplain sensitivity tests and branch cleanup recorded; seasonal soil-water forcing implemented on task branch; task CI verified)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2076,4 +2076,4 @@ The post-cleanup repository check confirmed that the previously identified safe-
 
 Implementation: implementations/python/src/environment_state.py, implementations/python/src/environment_step_process.py, implementations/python/src/terrain_environment_simulation.py. Tests: implementations/python/tests/test_environment_state.py.
 
-Task branch v3.0.4-soil-moisture-seasonal-water-balance, code head 5f1c6f340c9ed4308efa194f253149aa00948a37: Python CI 52467363640 passed 1,369 tests; Ruff 52467363584 passed. Earlier task CI failures were corrected in forward commits; no history rewrite. The extension has not yet been integrated into v3.0.4. H0 documentation verification remains pending.
+Task branch v3.0.4-soil-moisture-seasonal-water-balance, code head 2d497a4198ac2d7ed3a0762011a7637c6e7dc982: Python CI 52467363640 passed 1,369 tests; Ruff 52467363584 passed. Earlier task CI failures were corrected in forward commits; no history rewrite. The extension has not yet been integrated into v3.0.4. H0 documentation verification remains pending.
