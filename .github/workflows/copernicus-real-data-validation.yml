@@ -318,6 +318,7 @@ jobs:
               f"- **Overbank transfer:** {hydrology_result.overbank_to_floodplain_m3:.3f} m³\n"
               f"- **Final floodplain storage:** {hydrology_result.final_floodplain_storage_m3:.3f} m³\n"
               f"- **Inundated candidate cells:** {len(hydrology_result.final_inundated_cells)}\n"
+              "- **Scope:** candidate storage patch only; not surveyed floodplain mapping or calibrated hydraulics\n"
               f"- **Whole-experiment water-balance error:** {hydrology_result.whole_experiment_balance_error_m3:.3e} m³\n",
               encoding="utf-8",
           )
