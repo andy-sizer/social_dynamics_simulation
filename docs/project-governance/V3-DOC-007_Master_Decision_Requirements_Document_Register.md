@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.12 (rainfall–river–floodplain coupling integrated; branch cleanup reviewed)  
+**Version:** 1.13 (multi-reach river/floodplain recession extension task-CI verified; integration pending)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2037,3 +2037,12 @@ Task head `8a7e7967c58df3f8312fa6bb69feee0931f9def2`: Python CI `52438859093` pa
 A comparison of all repository branches against `v3.0.4` found ten non-main branches with zero commits ahead of integration. Their branch references can be deleted without losing commit history: `docs/library-to-github-migration`, `v3-swd15-mason-fixed-step-compatibility-assessment`, `v3.0.4-fix-pyogrio-runtime-audit`, `v3.0.4-rainfall-river-floodplain-coupling`, `v3.0.4-river-flood-evolution`, `v3.0.4-river-floodplain-format-fix`, `v3.0.4-swd15-mason-fixed-step-compatibility-assessment`, `v3.0.4-ui-live-runtime-controls`, `v3.0.4-ui-run-history-navigation`, and `v3.0.4-ui-timeline-controls`.
 
 Retain `docs/library-migration-issue-86` pending reconciliation: it contains 35 commits not reachable from `v3.0.4`. Retain `main` and `v3.0.4`. No branches were deleted; cleanup awaits explicit user direction.
+
+
+## 75. Multi-reach river/floodplain recession exercise — 29 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-RIVER-FLOOD-001 | docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md | TASK-BRANCH IMPLEMENTATION; PYTHON CI AND RUFF VERIFIED; INTEGRATION PENDING | Built-in scenario now exercises two tributary reaches converging on a main reach, explicit non-zero reach outflow and floodplain drainage during a bounded post-accumulation interval, and per-tick channel/floodplain diagnostics. |
+
+Implementation: implementations/python/src/terrain_environment_simulation.py; tests: implementations/python/tests/test_terrain_environment_simulation.py. Task branch v3.0.4-river-floodplain-recession-network, head 9e1a33d3fdb51e5f4c7ed5ce8ff1454cc741cbd3, passed Python CI 52459498804 and Python Code Quality/Ruff 52459498800. The prior formatting-only Ruff failure was corrected forward. This task branch has not yet been merged into v3.0.4; H0 documentation verification for this register update remains pending. No scientific calibration or predictive claim is made.
