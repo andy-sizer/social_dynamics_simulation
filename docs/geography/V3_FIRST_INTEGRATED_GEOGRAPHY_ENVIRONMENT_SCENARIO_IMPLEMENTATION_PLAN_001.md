@@ -713,7 +713,7 @@ The Python Code Quality workflow allow-list includes the new test module. Ruff l
 The temporary Ruff diagnostic step used to identify the formatting issue was removed from the quality workflow in a subsequent forward commit. The task branch is ready for the next implementation increment, subject to the normal independent review and integration checks.
 
 
-## 20. Concrete GeoTIFF import adapter and Copernicus source selection — verified, real tile pending
+## 20. Concrete GeoTIFF import adapter and Copernicus source selection — integrated and verified; real tile pending
 
 The first format-specific reader is implemented in `implementations/python/src/geographic_geotiff_reader.py`. It uses the existing Rasterio/GDAL dependencies and adapts a single GeoTIFF band to a caller-defined metric `GridSpec`. It validates source CRS, extent and resolution against provenance; requires a projected metre-based target CRS; performs explicit horizontal reprojection/resampling; maps no-data to `None`; converts raster north-up row order to the SDS south-to-north grid convention; and appends a transformation record. It deliberately does not convert vertical datums. The source checksum is supplied by the caller and is not computed or verified by this reader.
 
@@ -721,10 +721,10 @@ The selected first source candidate is Copernicus DEM GLO-30 Public. The public 
 
 The source's attribution and adaptation notices are recorded in the geographic data sources document. No source raster has been added to the repository. The real tile bytes have not been downloaded in this execution environment; therefore the current tests use an in-memory synthetic GeoTIFF fixture with matching format characteristics. A real-data import, checksum and metadata verification remain outstanding.
 
-Verification at source/test commit `c144d653f465823b5c991f9714d6dbe88c7511c7`:
-- Python CI run `52504258865`: 1,436 tests passed, compileall passed, configured coverage targets 100.00% line and branch.
-- Python Code Quality run `52504258890`: Ruff lint and changed-file formatting passed.
+The first integration merge commit, `49018fbe55ad731eb489961c0a22d52594a58264`, passed Python CI but exposed formatting in two earlier files during the full-branch formatting gate. The corrections were made forward on the task branch, without rewriting history. The final integration commit is `7c48dbd1c80ef8423424b792195454dd88ed3b95`, a genuine two-parent merge with parents `49018fbe55ad731eb489961c0a22d52594a58264` and `b94624fbca73829409221facfeb33ba5620267d7`.
 
-**Integration-gate correction:** the first genuine integration merge commit, `49018fbe55ad731eb489961c0a22d52594a58264`, passed Python CI run `52504882090` (1,436 tests) but its full-branch formatting check identified previously introduced formatting in `geographic_data_provenance.py` and `test_geography_world.py`. Ruff lint itself passed. These two formatting-only corrections were applied forward on the task branch in commits `cbebb2e3a6f6a0dd1492422ce8a015b2d13eac45` and `82d8671bbaabd152e0eede7022e8c10b37cf8d41`. The corrected task head `82d8671bbaabd152e0eede7022e8c10b37cf8d41` passed Python CI run `52505074377` (1,436 tests, compileall, 100.00% configured line and branch coverage) and Python Code Quality run `52505074663` (Ruff lint and changed-file formatting). No hydrological or reader behaviour changed in these formatting corrections.
+**Exact final integration verification:**
+- Python CI run `52505427265`: 1,436 tests passed, compileall passed, configured coverage targets 100.00% line and branch coverage.
+- Python Code Quality run `52505427258`: Ruff lint and full-branch changed-file formatting passed.
 
-The task branch now contains two forward formatting commits beyond the first integration merge's task-branch parent. A follow-up genuine two-parent merge into `v3.0.5` is required, followed by checks against that exact new integration SHA. The real Copernicus tile is still pending. The reader is an initial concrete adapter, not a complete source ingestion workflow: tile discovery, automated download, multi-tile mosaicking, quality-mask handling, checksum calculation/verification, vertical datum conversion and source-specific licence automation remain out of scope.
+The integrated V3.0.5 increment is verified and ready for continued work on the integration branch. No PR has been opened and `main` remains unchanged. The real Copernicus tile is still pending. The reader is an initial concrete adapter, not a complete source ingestion workflow: tile discovery, automated download, multi-tile mosaicking, quality-mask handling, checksum calculation/verification, vertical datum conversion and source-specific licence automation remain out of scope.
