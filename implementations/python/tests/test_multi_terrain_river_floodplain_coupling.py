@@ -20,7 +20,6 @@ from river_channel_response import RiverReachGeometry, RiverReachState
 from river_reach_network import RiverReachLink
 from storm_model import StormState
 
-
 FLOODPLAIN_CELLS = (
     (3, 4),
     (4, 4),
