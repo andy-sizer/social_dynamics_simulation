@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - v3.0.5-hydrorivers-d8-comparison
+      - v3.0.5
     paths:
       - .github/workflows/hydrorivers-d8-comparison.yml
       - implementations/python/src/hydrorivers_reference.py
