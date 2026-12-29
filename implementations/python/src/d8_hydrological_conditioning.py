@@ -182,7 +182,31 @@ def priority_flood_condition_d8(
             break
         _, root_row, root_column = min(remaining)
         root = (root_row, root_column)
-        depth_limited = root in depth_limited_cells
+        component = [root]
+        component_seen = {root}
+        depth_limited = False
+        while component:
+            component_cell = component.pop()
+            if component_cell in depth_limited_cells:
+                depth_limited = True
+            component_row, component_column = component_cell
+            for neighbour_row in range(
+                max(0, component_row - 1), min(rows, component_row + 2)
+            ):
+                for neighbour_column in range(
+                    max(0, component_column - 1),
+                    min(columns, component_column + 2),
+                ):
+                    neighbour = (neighbour_row, neighbour_column)
+                    if (
+                        neighbour == component_cell
+                        or neighbour in visited
+                        or neighbour in component_seen
+                        or elevation.values[neighbour_row][neighbour_column] is None
+                    ):
+                        continue
+                    component_seen.add(neighbour)
+                    component.append(neighbour)
         seed(root, closed=not depth_limited, depth_limited=depth_limited)
 
     downstream: list[list[Cell | None]] = [
