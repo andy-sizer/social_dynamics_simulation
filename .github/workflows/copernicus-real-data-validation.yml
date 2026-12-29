@@ -70,7 +70,7 @@ jobs:
 
           import numpy as np
           import rasterio
-          from rasterio.warp import transform_bounds
+          from rasterio.warp import transform
 
           sys.path.insert(0, str(Path("implementations/python/src").resolve()))
           from geographic_data_provenance import GeographicSourceMetadata
@@ -159,6 +159,20 @@ jobs:
                   raise RuntimeError("Tile sample contains non-finite elevation values")
               sample_min = float(valid_sample.min())
               sample_max = float(valid_sample.max())
+              coarse_values = raw_sample.filled(np.nan)
+              sample_row, sample_column = np.unravel_index(
+                  np.nanargmax(coarse_values), coarse_values.shape
+              )
+              sample_pixel_x = (
+                  (sample_column + 0.5) * width / coarse_values.shape[1]
+              )
+              sample_pixel_y = (
+                  (sample_row + 0.5) * height / coarse_values.shape[0]
+              )
+              sample_lon, sample_lat = source.transform * (
+                  sample_pixel_x,
+                  sample_pixel_y,
+              )
 
           provenance = GeographicSourceMetadata(
               source_id="copernicus-dem-glo30-public-n16-e108-aws",
@@ -184,15 +198,14 @@ jobs:
               vertical_datum="EGM2008 (EPSG:3855)",
           )
 
-          projected_bounds = transform_bounds(
+          projected_x, projected_y = transform(
               "EPSG:4326",
               "EPSG:32649",
-              *source_extent,
-              densify_pts=21,
+              [sample_lon],
+              [sample_lat],
           )
-          left, bottom, right, top = projected_bounds
-          centre_x = (left + right) / 2.0
-          centre_y = (bottom + top) / 2.0
+          centre_x = projected_x[0]
+          centre_y = projected_y[0]
           cell_size_m = 30.0
           rows = 120
           columns = 120
@@ -223,6 +236,10 @@ jobs:
           valid = values[np.isfinite(values)]
           if valid.size == 0:
               raise RuntimeError("SDS reader returned no valid cells for target grid")
+          if float(valid.max()) <= 1.0:
+              raise RuntimeError(
+                  "SDS target grid contains no meaningful positive land elevation"
+              )
 
           report = {
               "status": "passed",
@@ -246,6 +263,7 @@ jobs:
                   "representation": provenance.representation_kind,
                   "sample_min": sample_min,
                   "sample_max": sample_max,
+                  "sample_location_lonlat": [sample_lon, sample_lat],
                   "source_tags": source_tags,
               },
               "sds_import": {
@@ -253,6 +271,7 @@ jobs:
                   "grid_rows": rows,
                   "grid_columns": columns,
                   "cell_size_m": cell_size_m,
+                  "centre_lonlat": [sample_lon, sample_lat],
                   "valid_cells": int(valid.size),
                   "nodata_cells": int(values.size - valid.size),
                   "elevation_min_m": float(valid.min()),
