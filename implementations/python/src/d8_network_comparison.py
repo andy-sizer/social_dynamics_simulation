@@ -58,10 +58,7 @@ def compare_d8_downstream_graphs(
     ) -> dict[Cell, Cell | None]:
         if not isinstance(graph, tuple) or len(graph) != grid.rows:
             raise ValueError("D8 graph dimensions must match grid")
-        if any(
-            not isinstance(row, tuple) or len(row) != grid.columns
-            for row in graph
-        ):
+        if any(not isinstance(row, tuple) or len(row) != grid.columns for row in graph):
             raise ValueError("D8 graph dimensions must match grid")
         links: dict[Cell, Cell | None] = {}
         for row in range(grid.rows):
@@ -91,9 +88,7 @@ def compare_d8_downstream_graphs(
     first_links = validate_graph(first_graph)
     second_links = validate_graph(second_graph)
     first_edges = {
-        (source, target)
-        for source, target in first_links.items()
-        if target is not None
+        (source, target) for source, target in first_links.items() if target is not None
     }
     second_edges = {
         (source, target)
