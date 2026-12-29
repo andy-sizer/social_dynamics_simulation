@@ -728,3 +728,12 @@ The first integration merge commit, `49018fbe55ad731eb489961c0a22d52594a58264`, 
 - Python Code Quality run `52505427258`: Ruff lint and full-branch changed-file formatting passed.
 
 The integrated V3.0.5 increment is verified and ready for continued work on the integration branch. No PR has been opened and `main` remains unchanged. The real Copernicus tile is still pending. The reader is an initial concrete adapter, not a complete source ingestion workflow: tile discovery, automated download, multi-tile mosaicking, quality-mask handling, checksum calculation/verification, vertical datum conversion and source-specific licence automation remain out of scope.
+
+
+## 21. Storm spatial and temporal validation matrix — task-branch verified
+
+A focused test module, `implementations/python/tests/test_storm_spatial_temporal_validation.py`, exercises directional storm tracks, radial rainfall reference points, intensity scaling, moving rainfall maxima, translated local profiles and zero-intensity forcing. The test increment checks deterministic software invariants only; it does not claim meteorological realism, terrain-dependent/orographic rainfall, calibration or forecast skill. No environmental equation or runtime process was changed.
+
+At task code commit `5478c1928b27ebc984364ef22fda0eebe9ed763d`, Python CI run `52592438093` passed 1,495 tests, compileall and 100.00% configured line/branch coverage; Python Code Quality run `52592438011` passed Ruff lint and formatting. The one warning in Python CI was non-failing.
+
+**Next validation gate:** exercise storm timing and spatial forcing in coupled rainfall/runoff/river/floodplain scenarios over additional controlled terrain and drainage geometries, with externally documented reference cases clearly distinguished from synthetic invariant tests.
