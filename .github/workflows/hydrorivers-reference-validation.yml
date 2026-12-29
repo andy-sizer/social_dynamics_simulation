@@ -51,6 +51,9 @@ jobs:
             --output validation-output/hydrorivers-v10-asia.zip "$url"
           test -s validation-output/hydrorivers-v10-asia.zip
           sha256sum validation-output/hydrorivers-v10-asia.zip
+          mkdir -p validation-output/hydrorivers-extracted
+          unzip -q validation-output/hydrorivers-v10-asia.zip -d validation-output/hydrorivers-extracted
+          find validation-output/hydrorivers-extracted -name '*.shp' -print
 
       - name: Decode, project, clip and map reference reaches to canonical grid
         env:
@@ -83,6 +86,7 @@ jobs:
           )
 
           archive = Path(os.environ["HYDRORIVERS_ARCHIVE"])
+          shapefile = next(Path("validation-output/hydrorivers-extracted").rglob("HydroRIVERS_v10_as.shp"))
           source_url = os.environ["HYDRORIVERS_URL"]
           checksum = calculate_file_sha256(archive)
           acquired_at = datetime.now(timezone.utc).isoformat()
@@ -99,7 +103,7 @@ jobs:
               "ENDORHEIC",
           ]
           source = gpd.read_file(
-              f"zip://{archive.resolve()}",
+              shapefile,
               bbox=geographic_bbox,
               columns=fields,
           )
