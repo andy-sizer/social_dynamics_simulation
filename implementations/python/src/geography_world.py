@@ -12,6 +12,8 @@ import math
 from dataclasses import dataclass
 from typing import TypeAlias
 
+from geographic_data_provenance import GeographicSourceMetadata
+
 Cell: TypeAlias = tuple[int, int]
 RasterValues: TypeAlias = tuple[tuple[float | None, ...], ...]
 
@@ -73,6 +75,7 @@ class RasterLayer:
     semantic: str
     unit: str
     values: RasterValues
+    provenance: GeographicSourceMetadata | None = None
 
     def __post_init__(self) -> None:
         for name, value in (
@@ -82,6 +85,10 @@ class RasterLayer:
         ):
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} must be a non-empty string")
+        if self.provenance is not None and not isinstance(
+            self.provenance, GeographicSourceMetadata
+        ):
+            raise TypeError("provenance must be GeographicSourceMetadata or None")
         if not isinstance(self.values, tuple) or not self.values:
             raise ValueError("values must be a non-empty tuple of rows")
         width: int | None = None
