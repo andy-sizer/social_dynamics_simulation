@@ -376,7 +376,11 @@ def test_rainfall_river_floodplain_scenario_publishes_coupled_raster_and_history
 
 def test_rainfall_river_floodplain_checkpoint_continuation_matches_uninterrupted_run():
     source = TerrainEnvironmentSimulation()
-    created = source.create_demo_run(rng_seed=7123, scenario_id="river_floodplain")
+    created = source.create_demo_run(
+        rng_seed=7123,
+        scenario_id="river_floodplain",
+        boundary_cells_are_outlets=True,
+    )
     source.start_run(created.run_id)
     source.advance_run(created.run_id, 5)
     checkpoint = source.checkpoint_run(created.run_id)
