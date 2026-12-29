@@ -1,9 +1,9 @@
 # V3 River–Floodplain Storage Exchange — Implementation Note 001
 
 **Document ID:** V3-RIVER-FLOOD-001  
-**Version:** 0.6  
+**Version:** 0.7  
 **Date:** 29 December 2026  
-**Status:** IMPLEMENTED PROTOTYPE; MULTI-REACH RECESSION EXTENSION MERGED AND INTEGRATION CI VERIFIED  
+**Status:** IMPLEMENTED PROTOTYPE; REFERENCE/SENSITIVITY TESTS ADDED; INTEGRATION CI VERIFIED  
 **Integration branch:** `v3.0.4`
 
 ## 1. Purpose
@@ -113,3 +113,21 @@ PR #106 closed and is marked merged because the task head became an ancestor aft
 
 
 H0 documentation/governance verification for the integrated record passed on commit 1bd1202250d00fca47c736bb1bcb7e5c154baec8 (workflow run 52460492587).
+
+## 10. Deterministic reference cases and sensitivity coverage
+
+A dedicated test module now exercises the current explicit-input river/floodplain accounting mechanisms across bounded reference cases:
+
+- rainfall magnitude and spatial pattern on a simple monotonic terrain profile, checking runoff-volume attribution and whole-network balance;
+- a two-tributary network converging on a main reach, checking separate tributary inputs, single-pass downstream transfer, explicit outflow and whole-network balance;
+- channel-width sensitivity, checking the effect of bankfull storage capacity on overbank partitioning;
+- explicit channel-outflow sensitivity, checking the corresponding change in reach storage and terminal export;
+- floodplain-drainage sensitivity, checking monotonic reduction in retained storage while the floodplain volume balance closes.
+
+The tests are in `implementations/python/tests/test_river_floodplain_reference_sensitivity.py`. They add reference and mechanism-sensitivity checks without changing the model equations, scenario forcing, runtime, or UI.
+
+**Verification:** task branch `v3.0.4-river-floodplain-sensitivity-reference-tests`, final head `029b78ec21a19ed7b272669dc2a595899133655b`: Python CI run `52462441197` passed **1,366 tests**, with **100.00% line and branch coverage**; Ruff run `52462441260` passed. The integration merge is `7119af75123db41255df376fcad587f9ae46c9b8`, with first parent `b9d5c3fb6643f661ddfba570f758f8b57d11bf2b` and second parent task head `029b78ec21a19ed7b272669dc2a595899133655b`. Integration Python CI run `52462734406` passed **1,366 tests**, with **100.00% line and branch coverage**; integration Ruff run `52462734409` passed. The test run emitted one non-failing coverage warning that the pre-existing `social_dynamics` module had been imported but was not measured.
+
+The first Ruff check on the initial task commit found formatting-only differences. These were corrected in a separate forward commit; the final task and integration Ruff checks passed. No history was rewritten. PR #107 was closed/marked merged after the task head became an ancestor through the direct merge; the PR merge action was not used. Main remains unchanged.
+
+These are analytical/software reference cases, not observed catchment datasets or external hydrological validation. They do not establish calibration, predictive accuracy, hydraulic water-surface profiles, velocity, travel time, or a physically inferred discharge law. Further work should expand terrain and network shapes, rainfall timing/distribution, and reference datasets before quantitative claims are considered.

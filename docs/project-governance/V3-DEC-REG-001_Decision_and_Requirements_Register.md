@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.19  
+**Version:** 6.20  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1701,3 +1701,28 @@ This remains a simplified catchment/channel/floodplain storage prototype. Geomet
 ### Integration and verification update
 
 The final corrected task head 32131a6b4d4656384c0eba11b39553b68a7551af passed Python CI 52460036083 and Ruff 52460036059. First integration merge e5a5a7f48b32586482f593f32c21e4384c9f4ffd passed Python CI 52459882637; integration Ruff 52459882624 found two formatting-only lines in the changed test. The correction was made forward and integrated at second two-parent merge 676004887964226306aa57f56832c00a745a7dc3. Final integration Python CI 52460282961 and Ruff 52460282968 passed. H0 run 52459882621 passed on the first integrated documentation tree; final documentation/governance H0 run 52460492587 passed on commit 1bd1202250d00fca47c736bb1bcb7e5c154baec8. PR #106 is closed/marked merged through ancestry; the direct merge, not the PR merge action, performed integration. No history rewrite; main unchanged.
+
+
+## 79. River/floodplain deterministic reference and sensitivity tests — 29 December 2026
+
+**Status: IMPLEMENTED; MERGED INTO v3.0.4; TASK AND INTEGRATION CI VERIFIED.**
+
+The new test module `implementations/python/tests/test_river_floodplain_reference_sensitivity.py` exercises:
+- rainfall magnitude and spatial patterns against a monotonic terrain reference case;
+- separate runoff attribution from two tributaries converging on a main reach;
+- channel-width/bankfull storage sensitivity;
+- explicit channel outflow sensitivity;
+- floodplain drainage sensitivity;
+- river-network and floodplain water-balance closure.
+
+Task branch `v3.0.4-river-floodplain-sensitivity-reference-tests`, final head `029b78ec21a19ed7b272669dc2a595899133655b`, passed Python CI `52462441197` with 1,366 tests and 100.00% line/branch coverage; Ruff `52462441260` passed. Direct two-parent integration merge `7119af75123db41255df376fcad587f9ae46c9b8` has first parent `b9d5c3fb6643f661ddfba570f758f8b57d11bf2b` and second parent `029b78ec21a19ed7b272669dc2a595899133655b`. Integration Python CI `52462734406` passed 1,366 tests with 100.00% line/branch coverage; Ruff `52462734409` passed. One non-failing coverage warning reported that the pre-existing `social_dynamics` module was imported but not measured.
+
+The first task Ruff check failed only on formatting. The formatting was corrected in forward commit `029b78ec21a19ed7b272669dc2a595899133655b`; no history was rewritten. PR #107 closed/marked merged because the task head became an ancestor after the direct merge; the PR merge action was not used. Main remains unchanged.
+
+These tests establish internal accounting/reference behavior only. They are not external hydrological validation, empirical calibration, or evidence of predictive flood accuracy.
+
+## 80. Phase 3.0.4 branch cleanup completion — 29 December 2026
+
+Following the user's confirmation that branch cleanup was complete, the repository branch list was checked. At the post-cleanup check, the retained long-lived references were `main`, `v3.0.4`, and `docs/library-migration-issue-86`. The latter remains a hold because its 35 commits were not reachable from `v3.0.4` and require reconciliation before deletion.
+
+The current task subsequently created `v3.0.4-river-floodplain-sensitivity-reference-tests`; it has now been integrated into `v3.0.4` by merge commit `7119af75123db41255df376fcad587f9ae46c9b8`. Its branch reference remains present pending any later branch cleanup decision. No further branch was deleted as part of this work.

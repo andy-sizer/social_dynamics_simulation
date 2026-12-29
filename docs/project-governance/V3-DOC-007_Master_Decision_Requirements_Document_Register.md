@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.14 (multi-reach river/floodplain recession extension merged and integration CI verified)  
+**Version:** 1.15 (river/floodplain sensitivity tests merged and integration CI verified; branch cleanup recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2051,3 +2051,17 @@ Implementation: implementations/python/src/terrain_environment_simulation.py; te
 ### Integration verification update
 
 Final corrected task head 32131a6b4d4656384c0eba11b39553b68a7551af passed Python CI 52460036083 and Ruff 52460036059. The first integration merge e5a5a7f48b32586482f593f32c21e4384c9f4ffd passed Python CI 52459882637 but its integration-wide Ruff check 52459882624 found two formatting-only test lines. The forward correction was integrated by second two-parent merge 676004887964226306aa57f56832c00a745a7dc3; final integration Python CI 52460282961 and Ruff 52460282968 passed. H0 run 52459882621 passed on the first integrated documentation tree; final documentation/governance H0 run 52460492587 passed on commit 1bd1202250d00fca47c736bb1bcb7e5c154baec8. PR #106 is closed/marked merged due task-head ancestry, not by the PR merge action. No history rewrite. Main unchanged.
+
+
+## 76. River/floodplain reference and sensitivity test extension — 29 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-RIVER-FLOOD-001 | `docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md` | IMPLEMENTED; MERGED; INTEGRATION CI VERIFIED | Deterministic reference/sensitivity cases cover rainfall magnitude and spatial pattern, two-tributary convergence, channel width/bankfull partition, explicit channel outflow and floodplain drainage. Internal accounting balances close; no empirical calibration or predictive validity is claimed. |
+| V3-GEO-ENV-SCENARIO-001 | `docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md` | ACTIVE IMPLEMENTATION PLAN | Records the next validation gate: broader terrain/network geometries, storm timing/spatial patterns and suitable externally documented reference cases. |
+
+Test file: `implementations/python/tests/test_river_floodplain_reference_sensitivity.py`. Task head `029b78ec21a19ed7b272669dc2a595899133655b`: Python CI `52462441197` passed 1,366 tests with 100.00% line/branch coverage; Ruff `52462441260` passed. Direct two-parent integration merge `7119af75123db41255df376fcad587f9ae46c9b8`; integration Python CI `52462734406` passed 1,366 tests with 100.00% line/branch coverage; Ruff `52462734409` passed. A non-failing coverage warning was recorded. PR #107 closed by task-head ancestry; no PR merge action or history rewrite. Main unchanged.
+
+## 77. Phase 3.0.4 branch cleanup completion — 29 December 2026
+
+The post-cleanup repository check confirmed that the previously identified safe-to-delete branches had been removed. The retained long-lived references were `main`, `v3.0.4`, and `docs/library-migration-issue-86`; the latter remains preserved pending reconciliation of its unique commits. The sensitivity-test task branch was subsequently created and integrated by direct two-parent merge `7119af75123db41255df376fcad587f9ae46c9b8`; its reference remains present pending later cleanup. No change to `main`.

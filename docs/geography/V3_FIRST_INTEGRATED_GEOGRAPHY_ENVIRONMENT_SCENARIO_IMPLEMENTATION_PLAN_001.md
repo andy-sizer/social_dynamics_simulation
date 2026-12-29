@@ -1,9 +1,9 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 1.8  
+**Version:** 1.9  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; multi-reach recession extension merged into v3.0.4 and integration CI verified  
+**Status:** Active implementation plan; multi-reach recession and deterministic sensitivity/reference tests merged into v3.0.4 and integration CI verified  
 **Current integration branch:** `v3.0.4`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
@@ -580,3 +580,20 @@ The next scientific gate is broader sensitivity and reference-case testing of re
 ### Integration verification update
 
 The final corrected task head 32131a6b4d4656384c0eba11b39553b68a7551af passed Python CI 52460036083 and Ruff 52460036059. The first integration merge e5a5a7f48b32586482f593f32c21e4384c9f4ffd passed Python CI 52459882637 but integration Ruff 52459882624 identified two formatting-only lines in the changed test. Those lines were corrected forward and the correction was integrated in second two-parent merge 676004887964226306aa57f56832c00a745a7dc3. Final integration Python CI 52460282961 and Ruff 52460282968 passed. The first merge's H0 run 52459882621 passed; the final documentation update passed H0 run 52460492587 on commit 1bd1202250d00fca47c736bb1bcb7e5c154baec8. PR #106 was associated with the first direct merge by task-head ancestry; no PR merge action was used. Main remains unchanged.
+
+
+## 32. Deterministic river/floodplain reference and sensitivity gate
+
+A focused reference/sensitivity test module has been integrated into `v3.0.4`:
+
+- vary rainfall magnitude and spatial allocation on a simple sloping reference terrain and check catchment inflow and water balance;
+- exercise two tributaries converging on a main reach with explicit reach outflow and check that downstream transfer is counted once;
+- vary channel bottom width while holding stored channel volume fixed and check bankfull/overbank partitioning;
+- vary explicit reach outflow and check reach storage and terminal export;
+- vary floodplain drainage and check retained floodplain storage and balance closure.
+
+The tests live in `implementations/python/tests/test_river_floodplain_reference_sensitivity.py`. They exercise analytical accounting invariants and monotonic responses of the existing simplified mechanisms. They do not add a discharge law, change the built-in forcing, or calibrate against empirical hydrology.
+
+Task head `029b78ec21a19ed7b272669dc2a595899133655b` passed Python CI `52462441197` (1,366 tests; 100.00% line and branch coverage) and Ruff `52462441260`. Direct two-parent integration merge `7119af75123db41255df376fcad587f9ae46c9b8` preserves the prior integration head as first parent and the task head as second parent. Integration Python CI `52462734406` passed 1,366 tests with 100.00% line and branch coverage; Ruff `52462734409` passed. One non-failing coverage warning was emitted for the pre-existing `social_dynamics` module. PR #107 is closed through task-head ancestry; its merge action was not used. No history was rewritten; `main` remains unchanged.
+
+**Next scientific step:** expand the reference matrix to additional terrain and network geometries, storm timing and spatial patterns, and compare against suitable externally documented hydrological reference cases where input data and units are defensible. Keep empirical calibration and predictive claims out of scope until that evidence exists.
