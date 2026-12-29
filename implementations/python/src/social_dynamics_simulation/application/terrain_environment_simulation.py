@@ -5,6 +5,8 @@ activations, and publishes immutable environment snapshots at completed
 advancement boundaries. It does not add a second simulation clock.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import json
