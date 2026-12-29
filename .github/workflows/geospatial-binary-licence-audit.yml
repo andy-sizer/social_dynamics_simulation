@@ -1,0 +1,397 @@
+name: Geospatial binary dependency licence audit
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/geospatial-binary-licence-audit.yml"
+      - "docs/architecture/V3_BINARY_GEOPATIAL_DEPENDENCY_LICENCE_AUDIT_001.md"
+
+permissions:
+  contents: read
+
+jobs:
+  linux-x86_64-wheel-audit:
+    name: Linux x86_64 / CPython 3.13 wheel evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up CPython 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install audit utilities
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install auditwheel cyclonedx-bom pipdeptree pypi-attestations==0.0.32
+
+      - name: Define core and optional dependency sets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/wheelhouse audit/reports audit/unpacked
+          cat > audit/core-requirements.txt <<'EOF'
+          numpy==2.5.5
+          rasterio==1.5.2
+          shapely==2.2.0
+          pyproj==3.8.0
+          pyogrio==0.13.0
+          EOF
+          cat > audit/optional-geopandas-requirements.txt <<'EOF'
+          geopandas==1.2.1
+          EOF
+          cp audit/core-requirements.txt audit/reports/
+          cp audit/optional-geopandas-requirements.txt audit/reports/
+
+      - name: Download exact candidate wheels and transitive dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip download --only-binary=:all: --dest audit/wheelhouse \
+            --requirement audit/core-requirements.txt \
+            --requirement audit/optional-geopandas-requirements.txt
+          sha256sum audit/wheelhouse/* | tee audit/reports/wheel-sha256.txt
+          python -m pip freeze --all > audit/reports/audit-runner-freeze.txt
+
+      - name: Record PyPI release file provenance metadata
+        shell: bash
+        run: |
+          python - <<'PY'
+          import email
+          import json
+          import pathlib
+          import urllib.error
+          import urllib.request
+          import zipfile
+
+          records = []
+          for wheel in sorted(pathlib.Path("audit/wheelhouse").glob("*.whl")):
+              with zipfile.ZipFile(wheel) as archive:
+                  metadata_name = next(
+                      (name for name in archive.namelist() if name.endswith(".dist-info/METADATA")),
+                      None,
+                  )
+                  metadata = email.message_from_bytes(archive.read(metadata_name)) if metadata_name else {}
+              name = metadata.get("Name")
+              version = metadata.get("Version")
+              record = {"wheel": wheel.name, "distribution": name, "version": version}
+              if name and version:
+                  url = f"https://pypi.org/pypi/{name}/{version}/json"
+                  try:
+                      request = urllib.request.Request(url, headers={"User-Agent": "SDS-geospatial-audit/1"})
+                      with urllib.request.urlopen(request, timeout=30) as response:
+                          release = json.load(response)
+                      matches = [item for item in release.get("urls", []) if item.get("filename") == wheel.name]
+                      record["pypi_release_url"] = url
+                      record["files"] = [
+                          {
+                              "filename": item.get("filename"),
+                              "url": item.get("url"),
+                              "digests": item.get("digests"),
+                              "upload_time_iso_8601": item.get("upload_time_iso_8601"),
+                              # This is retained for comparison only. PEP 740
+                              # attestations are checked through the Integrity API below.
+                              "legacy_simple_json_provenance": item.get("provenance"),
+                          }
+                          for item in matches
+                      ]
+                      record["matching_file_found"] = bool(matches)
+                      if matches:
+                          integrity_url = (
+                              f"https://pypi.org/integrity/{name}/{version}/"
+                              f"{wheel.name}/provenance"
+                          )
+                          record["integrity_api_url"] = integrity_url
+                          request = urllib.request.Request(
+                              integrity_url,
+                              headers={
+                                  "User-Agent": "SDS-geospatial-audit/1",
+                                  "Accept": "application/vnd.pypi.integrity.v1+json",
+                              },
+                          )
+                          try:
+                              with urllib.request.urlopen(request, timeout=30) as response:
+                                  provenance = json.load(response)
+                              record["integrity_api_status"] = "present"
+                              record["integrity_provenance"] = provenance
+                              bundles = provenance.get("attestation_bundles", [])
+                              record["attestation_bundle_count"] = len(bundles)
+                              record["attestation_count"] = sum(
+                                  len(bundle.get("attestations", [])) for bundle in bundles
+                              )
+                          except urllib.error.HTTPError as exc:
+                              if exc.code == 404:
+                                  record["integrity_api_status"] = "no_attestation_404"
+                              else:
+                                  record["integrity_api_status"] = "http_error"
+                                  record["integrity_api_error"] = f"HTTP {exc.code}: {exc.reason}"
+                          except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+                              record["integrity_api_status"] = "query_error"
+                              record["integrity_api_error"] = str(exc)
+                  except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+                      record["metadata_error"] = str(exc)
+              records.append(record)
+          pathlib.Path("audit/reports/pypi-release-file-metadata.json").write_text(
+              json.dumps(records, indent=2), encoding="utf-8"
+          )
+          PY
+
+      - name: Cryptographically verify available PyPI publish attestations
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64
+          import json
+          import pathlib
+          import sys
+          from cryptography import x509
+          from pypi_attestations import Attestation, Distribution
+          from sigstore.verify import policy
+
+          root = pathlib.Path("audit")
+          records = json.loads((root / "reports/pypi-release-file-metadata.json").read_text())
+          results = []
+          failures = []
+
+          for record in records:
+              wheel_path = root / "wheelhouse" / record["wheel"]
+              status = record.get("integrity_api_status")
+              result = {
+                  "wheel": record["wheel"],
+                  "integrity_api_status": status,
+                  "verification_status": None,
+                  "verified_attestations": [],
+              }
+              if status == "no_attestation_404":
+                  result["verification_status"] = "no_attestation"
+                  results.append(result)
+                  continue
+              if status != "present":
+                  result["verification_status"] = "not_verifiable"
+                  result["error"] = f"Unexpected Integrity API status: {status!r}"
+                  failures.append(record["wheel"])
+                  results.append(result)
+                  continue
+              if not wheel_path.is_file():
+                  result["verification_status"] = "failed"
+                  result["error"] = "Exact wheel file missing from audit wheelhouse"
+                  failures.append(record["wheel"])
+                  results.append(result)
+                  continue
+
+              provenance = record.get("integrity_provenance", {})
+              bundles = provenance.get("attestation_bundles", [])
+              if provenance.get("version") != 1 or not bundles:
+                  result["verification_status"] = "failed"
+                  result["error"] = "Missing or unsupported PEP 740 provenance bundle"
+                  failures.append(record["wheel"])
+                  results.append(result)
+                  continue
+
+              try:
+                  distribution = Distribution.from_file(wheel_path)
+                  for bundle_index, bundle in enumerate(bundles):
+                      publisher = bundle.get("publisher", {})
+                      if publisher.get("kind") != "GitHub":
+                          raise ValueError(f"Unsupported publisher kind: {publisher.get('kind')!r}")
+                      repository = publisher.get("repository")
+                      workflow = publisher.get("workflow")
+                      if not repository or not workflow:
+                          raise ValueError("Publisher repository/workflow metadata is incomplete")
+
+                      attestations = bundle.get("attestations", [])
+                      if not attestations:
+                          raise ValueError("Publisher bundle contains no attestations")
+
+                      for attestation_index, raw_attestation in enumerate(attestations):
+                          if raw_attestation.get("version") != 1:
+                              raise ValueError("Unsupported attestation version")
+                          cert_der = base64.b64decode(
+                              raw_attestation["verification_material"]["certificate"],
+                              validate=True,
+                          )
+                          certificate = x509.load_der_x509_certificate(cert_der)
+                          identity_values = certificate.extensions.get_extension_for_class(
+                              x509.SubjectAlternativeName
+                          ).value.get_values_for_type(x509.UniformResourceIdentifier)
+                          if len(identity_values) != 1:
+                              raise ValueError("Expected exactly one URI identity in signing certificate")
+                          identity_uri = identity_values[0]
+                          expected_prefix = (
+                              f"https://github.com/{repository}/.github/workflows/{workflow}@"
+                          )
+                          if not identity_uri.startswith(expected_prefix):
+                              raise ValueError(
+                                  "Publisher metadata does not match certificate identity: "
+                                  f"{identity_uri!r} vs {expected_prefix!r}"
+                              )
+
+                          attestation = Attestation.model_validate(raw_attestation)
+                          identity_policy = policy.Identity(
+                              identity=identity_uri,
+                              issuer="https://token.actions.githubusercontent.com",
+                          )
+                          attestation.verify(identity=identity_policy, dist=distribution)
+                          result["verified_attestations"].append({
+                              "bundle_index": bundle_index,
+                              "attestation_index": attestation_index,
+                              "publisher_repository": repository,
+                              "publisher_workflow": workflow,
+                              "certificate_identity": identity_uri,
+                              "verification": "passed",
+                          })
+                  if not result["verified_attestations"]:
+                      raise ValueError("No attestations were cryptographically verified")
+                  result["verification_status"] = "verified"
+              except Exception as exc:
+                  result["verification_status"] = "failed"
+                  result["error"] = f"{type(exc).__name__}: {exc}"
+                  failures.append(record["wheel"])
+              results.append(result)
+
+          output = root / "reports/attestation-verification.json"
+          output.write_text(json.dumps(results, indent=2), encoding="utf-8")
+          verified = sum(item["verification_status"] == "verified" for item in results)
+          no_attestation = sum(item["verification_status"] == "no_attestation" for item in results)
+          print(f"Verified wheels: {verified}; no attestation: {no_attestation}; failures: {len(failures)}")
+          if failures:
+              print("Attestation verification failures:", ", ".join(failures), file=sys.stderr)
+              raise SystemExit(1)
+          PY
+
+      - name: Inspect wheel metadata, licence files and native binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import email
+          import hashlib
+          import json
+          import pathlib
+          import re
+          import zipfile
+
+          root = pathlib.Path("audit")
+          report = []
+          for wheel in sorted((root / "wheelhouse").glob("*.whl")):
+              target = root / "unpacked" / wheel.stem
+              target.mkdir(parents=True, exist_ok=True)
+              with zipfile.ZipFile(wheel) as archive:
+                  names = archive.namelist()
+                  archive.extractall(target)
+                  metadata_name = next((n for n in names if n.endswith(".dist-info/METADATA")), None)
+                  metadata = email.message_from_bytes(archive.read(metadata_name)) if metadata_name else {}
+                  license_files = [
+                      n for n in names
+                      if ".dist-info/licenses/" in n.lower()
+                      or pathlib.PurePosixPath(n).name.lower().startswith(
+                          ("license", "licence", "copying", "notice", "copyright")
+                      )
+                  ]
+                  # Match ELF shared objects named libfoo.so, libfoo.so.1, or libfoo.so.1.2.3.
+                  native_files = [
+                      n for n in names
+                      if re.search(r"\.so(?:\.|$)", pathlib.PurePosixPath(n).name, re.IGNORECASE)
+                      or n.lower().endswith((".dylib", ".dll"))
+                  ]
+                  report.append({
+                      "wheel": wheel.name,
+                      "sha256": hashlib.sha256(wheel.read_bytes()).hexdigest(),
+                      "distribution": metadata.get("Name"),
+                      "version": metadata.get("Version"),
+                      "license_expression": metadata.get("License-Expression"),
+                      "license_metadata": metadata.get("License"),
+                      "project_urls": metadata.get_all("Project-URL", []),
+                      "license_files": license_files,
+                      "native_binary_files": native_files,
+                      "native_binary_count": len(native_files),
+                  })
+          (root / "reports" / "wheel-content-inventory.json").write_text(
+              json.dumps(report, indent=2), encoding="utf-8"
+          )
+          PY
+          find audit/unpacked -type f \( -iname 'LICENSE*' -o -iname 'LICENCE*' -o -iname 'COPYING*' -o -iname 'NOTICE*' -o -iname 'COPYRIGHT*' \) -print > audit/reports/licence-notice-file-list.txt
+          while IFS= read -r file; do
+            rel="${file#audit/unpacked/}"
+            mkdir -p "audit/reports/licence-notices/$(dirname "$rel")"
+            cp "$file" "audit/reports/licence-notices/$rel"
+          done < audit/reports/licence-notice-file-list.txt
+          find audit/unpacked -type f \( -name '*.so*' -o -name '*.dylib' -o -name '*.dll' \) -print0 |
+            while IFS= read -r -d '' sofile; do
+              printf '\n===== %s =====\n' "$sofile"
+              readelf -d "$sofile" 2>&1 || true
+              ldd "$sofile" 2>&1 || true
+            done > audit/reports/elf-dependencies.txt
+
+      - name: Run auditwheel on every downloaded wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          for wheel in audit/wheelhouse/*.whl; do
+            printf '\n===== %s =====\n' "$wheel"
+            auditwheel show "$wheel" || true
+          done | tee audit/reports/auditwheel-show.txt
+
+      - name: Install and inspect the core environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv /tmp/geospatial-core-venv
+          /tmp/geospatial-core-venv/bin/python -m pip install --no-index --find-links audit/wheelhouse \
+            --requirement audit/core-requirements.txt
+          /tmp/geospatial-core-venv/bin/python -m pip freeze --all > audit/reports/core-resolved-environment.txt
+          pipdeptree --python /tmp/geospatial-core-venv/bin/python --json-tree > audit/reports/core-dependency-tree.json
+          python -m cyclonedx_py requirements audit/reports/core-resolved-environment.txt \
+            --output-format JSON --output-file audit/reports/core-python-distribution-sbom.json
+          /tmp/geospatial-core-venv/bin/python - <<'PY' > audit/reports/core-geospatial-runtime-and-drivers.txt
+          import json
+          import numpy
+          import rasterio
+          import shapely
+          import pyproj
+          import pyogrio
+
+          print("NumPy:", numpy.__version__)
+          print("Rasterio:", rasterio.__version__, "GDAL:", rasterio.__gdal_version__)
+          print("Shapely:", shapely.__version__, "GEOS:", shapely.geos_version_string)
+          print("pyproj:", pyproj.__version__, "PROJ:", pyproj.proj_version_str)
+          print("Pyogrio:", pyogrio.__version__)
+          print("Pyogrio GDAL:", pyogrio.__gdal_version_string__)
+          print("Pyogrio GDAL GEOS:", pyogrio.__gdal_geos_version__)
+          with rasterio.Env() as env:
+              rasterio_drivers = env.drivers()
+          print("Rasterio GDAL drivers:", json.dumps(rasterio_drivers, sort_keys=True))
+          print("Pyogrio GDAL drivers:", json.dumps(pyogrio.list_drivers(), sort_keys=True))
+          print("Build configuration note: Python bindings expose runtime versions and driver lists here; "
+                "this output is not a complete GDAL build-options manifest.")
+          PY
+
+      - name: Install and inspect the optional GeoPandas environment separately
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv /tmp/geospatial-optional-venv
+          /tmp/geospatial-optional-venv/bin/python -m pip install --no-index --find-links audit/wheelhouse \
+            --requirement audit/core-requirements.txt \
+            --requirement audit/optional-geopandas-requirements.txt
+          /tmp/geospatial-optional-venv/bin/python -m pip freeze --all > audit/reports/optional-geopandas-resolved-environment.txt
+          pipdeptree --python /tmp/geospatial-optional-venv/bin/python --json-tree > audit/reports/optional-geopandas-dependency-tree.json
+          python -m cyclonedx_py requirements audit/reports/optional-geopandas-resolved-environment.txt \
+            --output-format JSON --output-file audit/reports/optional-geopandas-python-distribution-sbom.json
+          /tmp/geospatial-optional-venv/bin/python -c "import geopandas; print('GeoPandas:', geopandas.__version__)" \
+            > audit/reports/optional-geopandas-runtime.txt
+
+      - name: Upload complete audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: geospatial-binary-licence-audit-linux-x86_64-py313
+          path: audit/
+          if-no-files-found: warn
+          retention-days: 90

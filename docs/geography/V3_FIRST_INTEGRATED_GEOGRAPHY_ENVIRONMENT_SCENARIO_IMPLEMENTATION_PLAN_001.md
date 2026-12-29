@@ -1,10 +1,10 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 1.3  
+**Version:** 2.7  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; initial vertical-slice scope  
-**Active development branch:** `v3.0.4-river-response-and-water-accounting`  
+**Status:** Active implementation plan; seasonal soil-water and spatial soil-property extensions integrated and post-merge verified  
+**Current integration branch:** `v3.0.4`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
 **Related scheduler records:** `V3_PORTABLE_SCHEDULER_CONTINUATION_STATE_CONTRACT_001.md`; `V3_SCHEDULER_SWITCH_PAIR_ASSESSMENT_001.md`; `V3_SCHEDULER_PAIR_COMPATIBILITY_OWNER_DECISION_PACKET_001.md`
@@ -523,3 +523,113 @@ PR #98 remains open and unmerged. Following PR-wide formatting corrections, the 
 - V3 Collective Action H0 CI run `52380214579`: API/property tests, non-gating scale benchmark and compilation passed.
 
 The PR remains ready for review. No merge has been performed; no scientific validation is claimed.
+
+
+## 28. River-channel and floodplain storage evolution
+
+The next environmental increment adds a conservative bridge from channel bankfull response to floodplain water storage. The implementation is in:
+
+- `implementations/python/src/river_floodplain_exchange.py` — bankfull storage calculation, channel/overbank volume partition and elevation-based floodplain equal-level storage;
+- `implementations/python/src/river_floodplain_process.py` — fixed-step recurring process at stage 30, with explicit per-tick inflow/outflow/drainage schedules and checkpoint export/import;
+- `implementations/python/tests/test_river_floodplain_exchange.py`;
+- `implementations/python/tests/test_river_floodplain_process.py`;
+- `docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md`.
+
+The floodplain approximation treats a declared cell set as one connected storage area and solves a common horizontal water-surface elevation from total water volume and cell elevations. It preserves no-data outside the mapped cells and reports explicit volume-balance residuals. Channel storage above the trapezoidal bankfull volume is transferred to floodplain storage; drainage is an explicit interval input.
+
+The process is scheduler-owned and uses the supplied integer tick. It requires consecutive ticks beginning at zero and preserves channel/floodplain state through export/import. No independent clock, automatic discharge law or inferred travel time is introduced.
+
+**Engineering verification:** task head `62e68869e73f4a348ff5aa40a49d3ff28537a09c`; Python CI run `52415881854` passed **1,351 tests**; Python Code Quality/Ruff run `52415881858` passed. Integration merge commit `30bdfab17ff16e8d397678e947a3dc59b5662061` has first parent `c13c5fb905de822c46beae0bdaed30d52bcfa473` and second parent `62e68869e73f4a348ff5aa40a49d3ff28537a09c`. PR #103 was associated with the merge because the task head became an ancestor; the integration itself was a direct two-parent merge, not the PR merge action. PR #102 was a superseded validation harness and was closed unmerged. No history was rewritten.
+
+**Remaining work:** connect channel inflow schedules to the existing rainfall/runoff/catchment pipeline; expose floodplain depth and extent through the common observation/history/UI contracts; add broader terrain and multi-reach scenario exercises; and review scientific parameterisation against suitable hydrological evidence. This prototype is not a calibrated or predictive flood model. Settlements, individuals, households, social exposure and social accessibility remain deferred.
+
+
+## 29. Integration-wide formatting correction and final verification
+
+The first direct integration merge `30bdfab17ff16e8d397678e947a3dc59b5662061` preserved the task branch tree and passed Python CI (run `52416100199`: 1,351 tests). Its integration-wide Python Code Quality run `52416100227` correctly identified one Ruff formatting difference in `river_floodplain_exchange.py` that had not been included in the task branch's final push-diff formatting check.
+
+The issue was corrected forward in `v3.0.4-river-floodplain-format-fix` at task head `cdc782023405c7a45aa5229d36bdfbdea2ee9ba7`. On that correction head, Python CI `52416300599` passed 1,351 tests and Python Code Quality/Ruff `52416300624` passed. It was integrated with a second genuine two-parent merge commit `d6bfcc03afb6e3c4d270270faf6c967c6600e903`, whose first parent is `a9d979302939802304c157654f28ed54a554e040` and second parent is `cdc782023405c7a45aa5229d36bdfbdea2ee9ba7`. Final integration-wide Ruff run `52416534389` passed. PR #104 is associated with that direct merge because its head is an ancestor; the PR merge action was not used. No history was rewritten.
+
+The implementation remains a simplified storage experiment. The outstanding next step is to derive channel inflow from the rainfall/D8 catchment pipeline and expose floodplain state through observation/history/UI. No calibrated hydrological or predictive claim is made.
+
+
+## 30. Rainfall-to-river-to-floodplain coupling and observation integration
+
+The initial channel-to-floodplain storage increment is now connected to the existing environmental runoff pipeline. The stage-20 environmental process owns rainfall, infiltration, soil moisture and local runoff. A stage-30 `RainfallRiverFloodplainStepProcess` consumes that same-tick runoff raster, applies D8 routing and catchment attribution through `integrate_river_accounting`, updates the configured river network with explicit per-reach outflow volumes, partitions bankfull exceedance, and advances floodplain storage with explicit drainage volumes.
+
+The common environment observation contract accepts additional scenario rasters. The river/floodplain scenario publishes both floodplain depth and an inundation-extent mask. Process history records per-tick runoff attribution, volume-balance residuals, overbank volume, floodplain storage, maximum depth and inundated cell coordinates. The UI has a built-in scenario selector. Checkpoint continuation includes the channel continuation state and floodplain depth; extent is reconstructed from the depth raster.
+
+The demo terrain builder adds synthetic low benches next to the river so the storage process can be exercised against an explicit terrain surface. It is a deterministic integration fixture and not a measured terrain source. The built-in scenario currently uses one configured reach and zero outflow/drainage schedules to isolate accumulation; the process API accepts multiple reaches and explicit per-tick outflow/drainage forcing.
+
+**Verification:** task head `8a7e7967c58df3f8312fa6bb69feee0931f9def2`, Python CI `52438859093` (1,355 tests, 100.00% line and branch coverage), Ruff `52438853979`; direct two-parent integration merge `240bb3cecac4df08534195c60c50587b6870dd5c`; integration Python CI `52439121662` (1,355 tests, 100.00% line and branch coverage) and Ruff `52439121466` passed. PR #105 was closed/associated with the direct merge by task-head ancestry, not merged using the PR action. No history rewrite.
+
+**Next environmental work:** broaden multi-reach and terrain scenarios; exercise explicit outflow and drainage schedules, including recession; compare the simplified storage response against suitable hydrological reference cases; and continue to keep model limitations and units explicit. The immediate rainfall/D8-to-floodplain data path and common observation/history/UI exposure are implemented. Settlement and social exposure remain deferred.
+
+
+## 31. Multi-reach and recession exercise
+
+The built-in rainfall–river–floodplain scenario has been extended from one reach to a three-reach directed network. North and south tributaries converge on a main reach. The existing D8 catchment attribution and network integration remain responsible for local runoff assignment and single-pass downstream transfer.
+
+The demonstration now uses a staged, explicit forcing schedule: accumulation with zero outflow/drainage, a short interval with non-zero outflow at each reach and non-zero floodplain drainage, then zero scheduled outflow/drainage. This is a controlled software exercise of channel/floodplain recession, not an inferred hydrograph or calibrated forcing. Process-history diagnostics include total channel storage, total reach outflow and configured floodplain drainage volume.
+
+The integration test exercises non-zero outflow and drainage, a decline in floodplain storage during the post-peak interval, volume-balance residuals and checkpoint continuation. Task branch v3.0.4-river-floodplain-recession-network at 9e1a33d3fdb51e5f4c7ed5ce8ff1454cc741cbd3 passed Python CI run 52459498804 and Python Code Quality/Ruff run 52459498800. Integration into v3.0.4 remains pending. The preceding formatting-only Ruff failure was corrected in a forward commit before the final successful run.
+
+The next scientific gate is broader sensitivity and reference-case testing of reach geometry, forcing magnitude, timing, network topology and floodplain storage/drainage. No hydrological calibration or predictive validity is claimed.
+
+
+### Integration verification update
+
+The final corrected task head 32131a6b4d4656384c0eba11b39553b68a7551af passed Python CI 52460036083 and Ruff 52460036059. The first integration merge e5a5a7f48b32586482f593f32c21e4384c9f4ffd passed Python CI 52459882637 but integration Ruff 52459882624 identified two formatting-only lines in the changed test. Those lines were corrected forward and the correction was integrated in second two-parent merge 676004887964226306aa57f56832c00a745a7dc3. Final integration Python CI 52460282961 and Ruff 52460282968 passed. The first merge's H0 run 52459882621 passed; the final documentation update passed H0 run 52460492587 on commit 1bd1202250d00fca47c736bb1bcb7e5c154baec8. PR #106 was associated with the first direct merge by task-head ancestry; no PR merge action was used. Main remains unchanged.
+
+
+## 32. Deterministic river/floodplain reference and sensitivity gate
+
+A focused reference/sensitivity test module has been integrated into `v3.0.4`:
+
+- vary rainfall magnitude and spatial allocation on a simple sloping reference terrain and check catchment inflow and water balance;
+- exercise two tributaries converging on a main reach with explicit reach outflow and check that downstream transfer is counted once;
+- vary channel bottom width while holding stored channel volume fixed and check bankfull/overbank partitioning;
+- vary explicit reach outflow and check reach storage and terminal export;
+- vary floodplain drainage and check retained floodplain storage and balance closure.
+
+The tests live in `implementations/python/tests/test_river_floodplain_reference_sensitivity.py`. They exercise analytical accounting invariants and monotonic responses of the existing simplified mechanisms. They do not add a discharge law, change the built-in forcing, or calibrate against empirical hydrology.
+
+Task head `029b78ec21a19ed7b272669dc2a595899133655b` passed Python CI `52462441197` (1,366 tests; 100.00% line and branch coverage) and Ruff `52462441260`. Direct two-parent integration merge `7119af75123db41255df376fcad587f9ae46c9b8` preserves the prior integration head as first parent and the task head as second parent. Integration Python CI `52462734406` passed 1,366 tests with 100.00% line and branch coverage; Ruff `52462734409` passed. One non-failing coverage warning was emitted for the pre-existing `social_dynamics` module. PR #107 is closed through task-head ancestry; its merge action was not used. No history was rewritten; `main` remains unchanged.
+
+**Next scientific step:** expand the reference matrix to additional terrain and network geometries, storm timing and spatial patterns, and compare against suitable externally documented hydrological reference cases where input data and units are defensible. Keep empirical calibration and predictive claims out of scope until that evidence exists.
+
+
+## 33. Landscape erosion, sediment connectivity and coastal-change readiness
+
+A separate readiness note has been added: `docs/geography/V3_LANDSCAPE_EROSION_SEDIMENT_AND_COASTAL_CHANGE_READINESS_001.md` (V3-SCI-LAND-EROSION-001, v0.1).
+
+This records, without authorising current implementation, the potential chain from terrestrial soil detachment and sediment delivery through river/floodplain storage and transport, coastal sediment budgets and shoreline change, nearshore turbidity/sedimentation, habitat response (including coral reefs), and possible fisheries/livelihood consequences.
+
+Coastal vegetation loss is recorded as a distinct driver and process pathway. Mangroves, saltmarsh, seagrass and dune vegetation can have different context-dependent roles in sediment retention, substrate stability, wave/current attenuation and habitat; they must not be collapsed into a generic soil-erosion parameter.
+
+The architectural direction is additive and modular: shared spatial representation; separate typed water, sediment, soil, vegetation, geomorphic and ecological states; explicit source/destination/time/unit flux contracts; sediment conservation budgets; optional process activation; versioned terrain changes with provenance; and explicit downstream exposure interfaces. River, coastal, reef and fishery processes should not be tightly coupled to the existing rainfall–runoff–river–floodplain water-accounting prototype.
+
+**Scope boundary:** no soil erosion, sediment transport, coastal erosion, shoreline evolution, coastal vegetation dynamics, coral-reef response or fisheries response is being implemented in this increment. The note exists to reduce future architectural disturbance, not to expand the current V3 work scope.
+
+## 34. Soil-water antecedent state and seasonal wetting/drying
+
+The environmental state already contains a cell-wise soil-water storage raster in millimetres and uses its remaining capacity to constrain rainfall infiltration. The identified gap was not absence of a soil-moisture state, but absence of continuing losses that let the store dry between rainfall events.
+
+The soil-water update has been extended with optional per-tick evapotranspiration-demand and deep-percolation-demand rasters. Actual fluxes are bounded by water present in the soil store, applied in a deterministic order after rainfall infiltration and surface runoff, and included in the per-cell conservation equation. The environmental recurring process accepts tick-indexed schedules and preserves them in its checkpoint state. Observation diagnostics expose actual ET and deep-percolation totals.
+
+This supports controlled comparisons of initially dry, wet and near-capacity ground, followed by different rainfall and drying sequences. It does not yet calculate ET from weather/vegetation, infer percolation from soil hydraulic properties, represent groundwater, or distinguish spatial soil textures/capacities. The built-in demo UI does not expose a seasonal forcing editor; forcing schedules are currently an explicit process-construction input. Spatial soil capacity and infiltration-capacity rasters have since been added as optional process configuration, with scalar defaults retained.
+
+Implementation: implementations/python/src/environment_state.py, implementations/python/src/environment_step_process.py, and implementations/python/src/terrain_environment_simulation.py. Tests: implementations/python/tests/test_environment_state.py.
+
+Task branch v3.0.4-soil-moisture-seasonal-water-balance was integrated into v3.0.4 by PR #108's merge commit 137aad1dc0b24bf9f7d40c49ad41df1bbe766713. Task Python CI 52467363640 passed 1,369 tests and Ruff 52467363584 passed. Post-integration Python CI 52473432817, Python Code Quality 52473432785 and H0 52473432788 all completed successfully on the integration candidate. The earlier task failures and forward corrections remain in history; no history rewrite.
+
+**Current extension:** optional spatial soil-water capacity and per-tick infiltration-capacity rasters have been added, retaining scalar defaults. The corrected source is merged into v3.0.4 and post-merge Python CI, Ruff and H0 verification have passed. This does not yet derive ET or percolation from climate or soil hydraulic properties. Keep climate inputs, units and interval interpretation explicit; do not imply that the current demand schedules are climate-derived.
+
+
+## 35. Spatial soil-property scenario and non-developer inspection
+
+The existing cell-wise soil-water capacity and infiltration-capacity properties are now exercised by a third built-in UI scenario, spatial_soil. It uses the existing valley/storm world and environmental process, supplying two illustrative zones through optional property rasters: infiltration capacity 0.5 versus 4.0 mm per model tick interval, and soil-water storage capacity 3.0 versus 12.0 mm. The split is a deliberately simple demonstration input, not a measured or inferred soil distribution.
+
+The two property rasters are included in the same runtime-owned environment snapshot as elevation, temperature, actual soil moisture and surface water. The existing layer selector and selected-cell inspection expose their spatial values and units; the model process consumes the same rasters to constrain infiltration and soil storage. A test checks that symmetric rainfall locations with contrasting capacities produce different soil-water accumulation. Checkpoint restoration reconstructs the deterministic property rasters from the versioned scenario identifier and tests continuation against an uninterrupted run.
+
+This increment makes the spatial soil properties inspectable and exercisable by non-developers without adding an independent model, clock or UI-side calculation. It does not yet permit arbitrary editing/import of soil-property rasters, and the two-zone values are not empirically calibrated. No soil taxonomy, pedotransfer functions, hydraulic conductivity, groundwater, climate-derived ET/percolation, erosion, sediment, coastal or social-exposure processes are added. Task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52477731508 and H0 52477880122 passed. The implementation was integrated into v3.0.4 at two-parent merge 7b9a22a0135dd8afa044123404c54d745bd5e7a5 (first parent a4318f4991f5fc8a7990005b502f168e2eadf82d; second parent ff18191e27135ad741cf0f59b3b053605abf4dd2). Post-integration Python CI 52478162138 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52478162083 and H0 52478162299 passed. main remains unchanged.

@@ -27,6 +27,8 @@ class EnvironmentalProcessConfig:
     surface_water_capacity_mm: float
     route_runoff: bool = False
     boundary_cells_are_outlets: bool = False
+    infiltration_capacity_by_cell_mm: RasterLayer | None = None
+    soil_capacity_by_cell_mm: RasterLayer | None = None
 
     def __post_init__(self) -> None:
         for name, value in (
@@ -42,6 +44,39 @@ class EnvironmentalProcessConfig:
             raise ValueError("route_runoff must be a boolean")
         if type(self.boundary_cells_are_outlets) is not bool:
             raise ValueError("boundary_cells_are_outlets must be a boolean")
+        for layer, semantic, label in (
+            (
+                self.infiltration_capacity_by_cell_mm,
+                "infiltration_capacity",
+                "infiltration capacity",
+            ),
+            (
+                self.soil_capacity_by_cell_mm,
+                "soil_water_capacity",
+                "soil-water capacity",
+            ),
+        ):
+            if layer is None:
+                continue
+            if (
+                not isinstance(layer, RasterLayer)
+                or layer.semantic != semantic
+                or layer.unit != "mm"
+            ):
+                raise ValueError(
+                    f"{label} layer must use semantic={semantic!r} and unit='mm'"
+                )
+            for row in layer.values:
+                for value in row:
+                    if value is not None and (
+                        isinstance(value, bool)
+                        or not isinstance(value, (int, float))
+                        or not math.isfinite(value)
+                        or value < 0
+                    ):
+                        raise ValueError(
+                            f"{label} values must be finite and non-negative"
+                        )
 
 
 class EnvironmentalStepProcess:
@@ -58,16 +93,40 @@ class EnvironmentalStepProcess:
         environmental_state: EnvironmentalState,
         storm: StormState,
         config: EnvironmentalProcessConfig,
+        *,
+        evapotranspiration_schedule_mm: tuple[RasterLayer, ...] = (),
+        deep_percolation_schedule_mm: tuple[RasterLayer, ...] = (),
     ) -> None:
         if environmental_state.temperature_c.shape != (
             world.grid.rows,
             world.grid.columns,
         ):
             raise ValueError("environmental state shape must match world grid")
+        for layer, label in (
+            (config.infiltration_capacity_by_cell_mm, "infiltration capacity"),
+            (config.soil_capacity_by_cell_mm, "soil-water capacity"),
+        ):
+            if layer is not None and layer.shape != (
+                world.grid.rows,
+                world.grid.columns,
+            ):
+                raise ValueError(f"{label} raster shape must match world grid")
         self.world = world
         self.environmental_state = environmental_state
         self.storm = storm
         self.config = config
+        self.evapotranspiration_schedule_mm = self._validate_schedule(
+            evapotranspiration_schedule_mm,
+            "evapotranspiration",
+            "evapotranspiration_demand",
+            (world.grid.rows, world.grid.columns),
+        )
+        self.deep_percolation_schedule_mm = self._validate_schedule(
+            deep_percolation_schedule_mm,
+            "deep percolation",
+            "deep_percolation_demand",
+            (world.grid.rows, world.grid.columns),
+        )
         self.last_tick: int | None = None
         self.last_result: WaterStepResult | None = None
         self.last_routing_result: SurfaceRunoffRoutingResult | None = None
@@ -89,10 +148,78 @@ class EnvironmentalStepProcess:
         self.runoff_cell_depth_sum_mm = 0.0
         self.steps_completed = 0
 
+    @staticmethod
+    def _validate_schedule(
+        schedule: tuple[RasterLayer, ...],
+        label: str,
+        semantic: str,
+        shape: tuple[int, int],
+    ) -> tuple[RasterLayer, ...]:
+        if not isinstance(schedule, tuple):
+            raise ValueError(f"{label} schedule must be a tuple")
+        for layer in schedule:
+            if not isinstance(layer, RasterLayer):
+                raise ValueError(f"{label} schedule entries must be raster layers")
+            if layer.semantic != semantic or layer.unit != "mm" or layer.shape != shape:
+                raise ValueError(f"{label} schedule layer metadata or shape is invalid")
+            for row in layer.values:
+                for value in row:
+                    if value is not None and (
+                        isinstance(value, bool)
+                        or not isinstance(value, (int, float))
+                        or not math.isfinite(value)
+                        or value < 0
+                    ):
+                        raise ValueError(
+                            f"{label} schedule values must be non-negative"
+                        )
+        return schedule
+
+    @staticmethod
+    def _restore_schedule(
+        raw: object, label: str, semantic: str, shape: tuple[int, int]
+    ) -> tuple[RasterLayer, ...]:
+        if not isinstance(raw, (list, tuple)):
+            raise ValueError(f"{label} schedule state must be a sequence")
+        layers = []
+        for index, rows in enumerate(raw):
+            if not isinstance(rows, (list, tuple)):
+                raise ValueError(f"{label} schedule entry must contain raster rows")
+            layer = RasterLayer(
+                f"{label}_{index}",
+                semantic,
+                "mm",
+                tuple(tuple(row) for row in rows),
+            )
+            layers.append(layer)
+        return EnvironmentalStepProcess._validate_schedule(
+            tuple(layers), label, semantic, shape
+        )
+
     def step(self, context: StepContext) -> None:
         """Apply one rainfall/water interval and then move the storm."""
         if self.last_tick is not None and context.tick != self.last_tick + 1:
             raise ValueError("environmental process ticks must be consecutive")
+        if self.evapotranspiration_schedule_mm and context.tick >= len(
+            self.evapotranspiration_schedule_mm
+        ):
+            raise ValueError(
+                "no evapotranspiration forcing is configured for this tick"
+            )
+        if self.deep_percolation_schedule_mm and context.tick >= len(
+            self.deep_percolation_schedule_mm
+        ):
+            raise ValueError("no deep percolation forcing is configured for this tick")
+        evapotranspiration = (
+            self.evapotranspiration_schedule_mm[context.tick]
+            if self.evapotranspiration_schedule_mm
+            else None
+        )
+        deep_percolation = (
+            self.deep_percolation_schedule_mm[context.tick]
+            if self.deep_percolation_schedule_mm
+            else None
+        )
         rainfall = rainfall_field(self.world, self.storm)
         result = advance_water_step(
             self.environmental_state,
@@ -100,6 +227,12 @@ class EnvironmentalStepProcess:
             infiltration_capacity_mm=self.config.infiltration_capacity_mm,
             soil_capacity_mm=self.config.soil_capacity_mm,
             surface_water_capacity_mm=self.config.surface_water_capacity_mm,
+            evapotranspiration_demand_mm=evapotranspiration,
+            deep_percolation_demand_mm=deep_percolation,
+            infiltration_capacity_by_cell_mm=(
+                self.config.infiltration_capacity_by_cell_mm
+            ),
+            soil_capacity_by_cell_mm=self.config.soil_capacity_by_cell_mm,
         )
         if self.config.route_runoff:
             routing_result = route_surface_runoff(
@@ -135,6 +268,8 @@ class EnvironmentalStepProcess:
                 rainfall_input_mm=result.rainfall_input_mm,
                 infiltration_mm=result.infiltration_mm,
                 runoff_mm=result.runoff_mm,
+                evapotranspiration_mm=result.evapotranspiration_mm,
+                deep_percolation_mm=result.deep_percolation_mm,
                 water_balance_error_mm=result.water_balance_error_mm,
             )
             self.last_routing_result = routing_result
@@ -167,6 +302,12 @@ class EnvironmentalStepProcess:
             },
             "soil_moisture_mm": self.environmental_state.soil_moisture_mm.values,
             "surface_water_mm": self.environmental_state.surface_water_mm.values,
+            "evapotranspiration_schedule_mm": [
+                layer.values for layer in self.evapotranspiration_schedule_mm
+            ],
+            "deep_percolation_schedule_mm": [
+                layer.values for layer in self.deep_percolation_schedule_mm
+            ],
         }
 
     def import_state(self, state: Mapping[str, object]) -> None:
@@ -178,8 +319,17 @@ class EnvironmentalStepProcess:
             "storm",
             "soil_moisture_mm",
             "surface_water_mm",
+            "evapotranspiration_schedule_mm",
+            "deep_percolation_schedule_mm",
         }
-        if not isinstance(state, Mapping) or set(state) != expected:
+        legacy_expected = expected - {
+            "evapotranspiration_schedule_mm",
+            "deep_percolation_schedule_mm",
+        }
+        if not isinstance(state, Mapping) or frozenset(state) not in {
+            frozenset(expected),
+            frozenset(legacy_expected),
+        }:
             raise ValueError("environmental process state fields are invalid")
         last_tick = state["last_tick"]
         steps = state["steps_completed"]
@@ -209,6 +359,18 @@ class EnvironmentalStepProcess:
             surface, (list, tuple)
         ):
             raise ValueError("environment raster state must be a sequence of rows")
+        self.evapotranspiration_schedule_mm = self._restore_schedule(
+            state.get("evapotranspiration_schedule_mm", ()),
+            "evapotranspiration",
+            "evapotranspiration_demand",
+            (self.world.grid.rows, self.world.grid.columns),
+        )
+        self.deep_percolation_schedule_mm = self._restore_schedule(
+            state.get("deep_percolation_schedule_mm", ()),
+            "deep_percolation",
+            "deep_percolation_demand",
+            (self.world.grid.rows, self.world.grid.columns),
+        )
         self.environmental_state = EnvironmentalState(
             temperature_c=self.environmental_state.temperature_c,
             soil_moisture_mm=RasterLayer(

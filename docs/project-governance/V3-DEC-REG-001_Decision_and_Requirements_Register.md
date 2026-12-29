@@ -1,10 +1,10 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.6  
+**Version:** 6.31  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
-**Location:** `V3/doc/00 Document Register/`  
+**Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
 **Format:** Markdown (authoritative)
 
 ## 1. Purpose and rules
@@ -1408,3 +1408,392 @@ This is an engineering implementation and accounting contract only. No scientifi
 **Status: OPEN; UNMERGED; ALL PR-WIDE CHECKS PASSED.** Latest code-bearing commit `b57c0c8a2e2aad4ff4ddbe2c7eb07740d889648a` passed Python CI `52380214473` (1,307 tests, compilation, configured repository line/branch coverage 100.00%), Python Code Quality `52380214565` (Ruff lint and changed-file formatting), and V3 Collective Action H0 CI `52380214579` (API/property tests, scale benchmark and compilation).
 
 The review PR is [#98](https://github.com/andy-sizer/social_dynamics_simulation/pull/98) targeting `main`; subsequent branch commits after the code-bearing commit are documentation-only and the final PR head also passed all three workflows. No merge has occurred. Engineering checks do not constitute scientific validation. No scheduler default or compatibility status has changed.
+
+## 53. Scientific specification proposal 001 — 27 December 2026
+
+Added `docs/scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md` on `v3.0.4`, status PROPOSED. SCI-01 through SCI-14 are awaiting owner decision. The proposal carries forward accepted V3 direction: general social-evolution rather than fixed historical replay; multi-level/multi-timescale architecture; 2D geography; distinct household/camp/party/group/network concepts; distinct transfer types; API-01 contracts; multidimensional inequality measures; and B9 multifactorial/fractional-factorial analysis with interactions. It makes no scientific mechanism or numerical parameter an approved implementation requirement. Disease and warfare are explicitly optional experimental mechanisms, not presumed causes of inequality. The canonical provider remains blocked pending owner approval of the scientific ontology, initial mechanism set and parameter catalogue. No code implementation has been authorised by the proposal itself.
+
+
+## 54. V3 scientific scoping review 001 — 27 December 2026
+
+Added `docs/scientific/V3_SCIENTIFIC_SCOPING_REVIEW_001.md` on branch `v3.0.4`. The review reconciles the V3 scientific specification proposal with the established research direction: the primary research subject is the emergence, persistence, transformation and breakdown of social organisation; inequality is a major outcome domain, not the sole explanatory target.
+
+The review develops candidate distinctions among individuals, kinship networks, social groups, households, camps, parties, relationships and regions; separates group identity from membership continuity; and identifies demographic/reproductive processes, group formation/reorganisation, social networks, ecology/resources, cooperation, institutions, culture and multidimensional inequality as interacting research domains. It includes an initial, non-exhaustive literature synthesis and recommends revising V3-SCI-SPEC-001 before requesting owner decisions SCI-01–SCI-14.
+
+This is a **PROPOSED scoping synthesis**, not a new owner decision. It does not approve any scientific mechanism, demographic category, reproductive strategy, group identity rule, parameter or implementation. In particular, reproductive strategy and any associated sex/gender modelling remain research questions only. The canonical scientific provider remains blocked pending explicit owner decisions and a sourced parameter catalogue.
+
+
+## 55. V3 scientific specification proposal 001 revision 0.2 — 27 December 2026
+
+Revised `docs/scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md` to version 0.2 following V3-SCI-SCOPE-001. The explanatory purpose now centres social organisation and its emergence, persistence, transformation and breakdown; inequality is retained as a major, multidimensional outcome domain. The proposal adds group identity versus membership continuity, candidate social-organisation outcome measures, and explicit research-only status for reproductive-strategy questions.
+
+The proposal also records the earlier candidate hypothesis that initial groups may be predominantly kin-based with a smaller proportion of mixed groups. If approved for experimentation, two factors must be kept separate: prevalence of mixed groups and non-relative share within mixed groups. This is not an approved initial condition or parameter.
+
+SCI-01 through SCI-14 remain **UNRESOLVED / awaiting owner decision**. The revision does not authorise mechanisms, numerical values, reproductive strategies, sex/gender categories, group identity rules or implementation. Canonical scientific provider assembly remains blocked.
+
+
+## 56. V3 social-organisation outcome and initial group-composition refinement — 27 December 2026
+
+Further refined V3-SCI-SPEC-001 version 0.2 and V3-SCI-SCOPE-001 version 0.1. The scientific specification now defines candidate social-organisation/stability measures alongside inequality measures: group formation, fission, merger and dissolution; group size/composition; membership turnover; structural continuity; network persistence; residential mobility; and recovery/adaptation/reorganisation after disturbance. Population stability is explicitly not a proxy for social or group stability.
+
+The scoping sequence now includes a distinct minimal group-and-kinship foundation before broader group/network mechanisms. The initial composition hypothesis remains experimental only, with prevalence of mixed groups and non-relative share within mixed groups treated as separate factors. No new owner decision or implementation approval is implied.
+
+
+## 57. V3 candidate hypotheses and B9 factor structure — 27 December 2026
+
+V3-SCI-SCOPE-001 is revised to version 0.2 with a proposed hypothesis set covering kin composition, non-kin integration, group identity/membership turnover, demography/reproduction, ecology/resource interactions, cooperation/organisation and institutions/power. The review also identifies candidate B9 factor families and primary outcome families. Hypotheses have no assumed directional effects; competing explanations, conditional effects and null results remain admissible.
+
+V3-SCI-SPEC-001 version 0.2 now includes independent candidate factors for prevalence of mixed groups and non-relative share within mixed groups, and identifies social-organisation outcomes for B9 alongside demographic and multidimensional inequality outcomes. All factors and mechanisms remain proposed pending owner decisions. No numeric ranges or parameter values are approved; no scientific implementation is authorised.
+
+
+## 58. V3 foundational environmental and geographical systems — 27 December 2026
+
+Added V3-SCI-ENV-001, “V3 Foundational Environmental and Geographical Systems — Scientific Scoping Paper 001”, version 0.1, and indexed it in `docs/README.md`. The paper establishes the physical and biological environment as a foundational context for population, demographic, social, economic and cultural processes, with reciprocal human–environment feedback.
+
+The proposed environmental ontology explicitly distinguishes geography/geology and spatial structure; hydrology; meteorology and weather; climate and palaeoclimate; ecology and biological systems; and spatially and temporally distributed resource fields. It sets out multi-scale spatial and temporal requirements, environmental variability and disturbance, human niche construction, candidate B9 factor families and interactions, diagnostics, evidence provenance and uncertainty requirements, and open scientific questions.
+
+V3-SCI-SCOPE-001 and V3-SCI-SPEC-001 are updated to incorporate this foundational environmental domain. All changes are **PROPOSED** scoping/specification material. No environmental mechanism, dataset, spatial or temporal resolution, parameter value, model state, implementation or scientific provider is approved. The environmental foundation is recorded as a core V3.0.4 scientific priority. No source code, configuration schema, scheduler behaviour, compatibility/default/status, or release tag was changed.
+
+
+## 59. V3 geography, geology, terrain and hydrology scientific review — 27 December 2026
+
+Added V3-SCI-GEO-001, “V3 Geography, Geology, Terrain and Hydrology — Scientific Review 001”, version 0.1, and indexed it in `docs/README.md`. The review develops the physical landscape and water-system foundations, distinguishing relatively persistent spatial structure from slowly changing and episodic processes. It covers landforms and terrain, geological substrate and soils, surface water, groundwater, hydrology, landscape connectivity and movement, palaeogeographic reconstruction, candidate hypotheses and diagnostics, representation alternatives, and evidence uncertainty.
+
+V3-SCI-ENV-001 is updated to link the detailed review (version 0.2); V3-SCI-SCOPE-001 is updated to version 0.4; and V3-SCI-SPEC-001 is updated to version 0.4. All changes remain proposed scientific scoping/review material. No region, historical period, spatial topology, resolution, data source, terrain-cost function, hydrological solver, parameter or implementation is approved. No source code or runtime behaviour changed.
+
+
+## 60. V3 environmental hazards and extreme events scientific review — 27 December 2026
+
+Added V3-SCI-HAZ-001, “V3 Environmental Hazards and Extreme Events — Scientific Review 001”, version 0.1, and indexed it in `docs/README.md`. The review establishes infrequent but consequential environmental hazards as a required scientific capability. It covers geological/geophysical, hydrological/oceanographic, meteorological/climatological and ecological/environmental hazards, including tsunamis, tropical cyclones/typhoons, floods, volcanic eruptions, earthquakes, landslides, droughts and wildfires.
+
+The review separates hazard source and occurrence, physical propagation and footprint, exposure, vulnerability, coping/response capacity, impacts and recovery. It considers event frequency and clustering, compound/cascading hazards, long-term landscape and ecological transformation, social and demographic consequences, experimental design and validation. V3-SCI-ENV-001 is updated to version 0.3; V3-SCI-GEO-001 to version 0.2; V3-SCI-SCOPE-001 to version 0.5; V3-SCI-SPEC-001 to version 0.5.
+
+All changes remain proposed scientific scope/review material. No event rate, magnitude distribution, hazard solver, vulnerability or impact function, recovery mechanism, dataset, parameter or implementation is approved. No source code or runtime behaviour changed.
+
+
+## 61. Owner endorsement of scientific specification framework and paired gifting — 27 December 2026
+
+The owner endorsed the overall analytical breakdown and structure of V3-SCI-SPEC-001 as a reasonable reflection of prior discussions, subject to amendment for paired gifting. This endorsement accepts the specification as a working scientific framework; it does not constitute blanket approval of all candidate mechanisms, parameter values, first-release scope or implementation. The specific decisions SCI-01–SCI-14 remain individually open unless separately confirmed.
+
+The owner identified paired gifting as a distinct transfer phenomenon omitted from the exchange section. V3-SCI-SPEC-001 is updated to version 0.6. Paired gifting is distinguished from unilateral gifting, generalized reciprocity, balanced reciprocity and negotiated trade. A possible pathway from paired gifting toward more formalised trading is recorded as a research hypothesis, not a universal sequence or assumed causal progression. Whether paired gifting enters the first implementation remains a specific SCI-07 / SCI-14 decision. No code or runtime behaviour is authorised by this endorsement.
+
+
+## 62. SCI-06 approved — 27 December 2026
+
+The owner approved SCI-06: maintain a clear distinction between model state, events, observations and derived measures, and require all five V3 model-history producer ledgers to bind to the active run-history recorder before model activity begins. This ratifies the existing producer-binding and run-history architecture as a requirement for the scientific model. It does not approve further scientific mechanisms, numerical parameters or first-release scope. SCI-01, SCI-02 and SCI-04 were also confirmed approved in the same decision discussion; SCI-03 and SCI-05 remain deferred.
+
+
+## 63. SCI-05 social-group principles and literature review — 27 December 2026
+
+The owner clarified that formally defined social-group types must support both initial scenario instantiation and recognition of groups emerging during a run. Individuals may hold multiple simultaneous group memberships. The complete taxonomy is deferred pending scientific research; SCI-05 remains under discussion and is not blanket-approved.
+
+Added V3-SCI-GROUP-TAX-001, a first-pass literature review. Its preliminary conclusion is to use a multi-axis analytical ontology, not a single flat or exclusive hierarchy. Kinship relations, kindreds, descent groups, family/domestic alliances, households, residential aggregations, activity groups, cooperative groups, corporate/institutional groups and wider identity formations have distinct organising principles and should not be conflated. Family is not synonymous with household; residence is not synonymous with social membership; residential groups and activity groups may have different compositions. Group recognition during a run should be type-specific and evidence-based, not inferred solely from proximity, common attributes or a network cluster.
+
+The review recommends common type definitions for initialisation and emergence, dynamic membership, explicit lifecycle/provenance for formation, persistence, fission, merger and dissolution, and a distinction between recognised groups and mere categories or candidate clusters. It is a research proposal only: no complete taxonomy, first-release inclusion, formation algorithm, numerical threshold or implementation is approved. SCI-03 remains under discussion with disease/warfare occurrence separated from social response; SCI-06 and SCI-07 are recorded as agreed.
+
+
+## 64. Owner decision status SCI-01–SCI-07 — 27 December 2026
+
+Record the owner's explicit positions:
+- SCI-01 — APPROVED.
+- SCI-02 — APPROVED.
+- SCI-03 — DEFERRED. The owner separates occurrence of disease and warfare as event mechanisms from social responses to disease and warfare as distinct mechanisms. First-release inclusion and detailed mechanisms remain unresolved.
+- SCI-04 — APPROVED.
+- SCI-05 — DEFERRED / UNDER DISCUSSION. The owner requires formally defined group types to support both scenario initialisation and in-run emergence recognition, and confirms simultaneous membership in multiple groups. Final taxonomy follows scientific research; see V3-SCI-GROUP-TAX-001.
+- SCI-06 — AGREED: distinguish model state, events, observations and derived measures; bind all five producer ledgers to the run-history recorder before model activity.
+- SCI-07 — AGREED: keep sharing, unilateral gifting, paired gifting, reciprocity, barter, negotiated trade, credit/debt, accounting and money analytically distinct. Whether paired gifting is included in the first implementation remains open.
+
+SCI-05 agreement is limited to the stated principles; it does not approve the final taxonomy, type-specific emergence algorithms, thresholds or first-release group types. SCI-06/07 agreement does not authorise unrelated mechanisms or numerical parameters.
+
+
+## 65. SCI-05 literature review expanded — second research tranche
+
+V3-SCI-GROUP-TAX-001 advanced to version 0.2. The second research tranche adds comparative kinship/descent, household archaeology, residential versus activity-group evidence, social identity and group-formation research.
+
+Key findings: kin relations and descent-group membership require separate representations; family, household, house and residence are not interchangeable; residential and foraging/activity groups may have distinct and fluid membership; social identity, relational ties and corporate organisation are separate dimensions; and proposed group-formation mechanisms should be treated as competing hypotheses rather than universal rules. The review recommends a comparative terminology matrix before the taxonomy is finalised.
+
+SCI-05 remains under research and discussion. No final taxonomy, first-release type set, emergence criteria, threshold or implementation has been approved.
+
+
+
+
+
+## 66. SCI-05 comparative terminology matrix completed
+
+Added V3-SCI-GROUP-MATRIX-001, version 0.1, and advanced V3-SCI-GROUP-TAX-001 to version 0.3. The matrix compares relations, networks, categories/affiliations, spatial/activity aggregations and corporate/institutional groups, including candidate terms for kinship, descent, family, household, residence, activity, cooperation, institutions and wider identity.
+
+The principal research recommendation is a layered ontology with type-specific definitions, rather than one flat taxonomy. The matrix distinguishes broad overlapping memberships from possible type-specific exclusivity under particular descent rules. It also separates social identity from coordinated collective action, and residence from household/domestic functions.
+
+This is research synthesis only. SCI-05 remains open; no final taxonomy, API schema, first-release type set, emergence algorithm, numeric threshold or implementation is approved.
+
+
+## 67. SCI-05 terminology research: tribe, nation and confederacy
+
+The owner identified “tribe” and “nation” as missing from the SCI-05 group terminology analysis, including the Sioux Nation example. The research matrix V3-SCI-GROUP-MATRIX-001 advances to version 0.2 and the supporting review V3-SCI-GROUP-TAX-001 to version 0.4.
+
+Research distinguishes tribe, Tribal Nation, nation, people and confederacy/alliance. There is no universal taboo or universal preference: “tribe” remains a legal/administrative term in some contexts and part of some communities' self-designations, while also carrying colonial and sometimes pejorative associations. “Nation” can indicate sovereignty/political organisation but must not be imposed as a generic replacement. Community self-designation and context take precedence.
+
+The Sioux Nation / Oceti Sakowin example requires separating shared peoplehood, constituent communities/governments, alliance arrangements and external legal/historical labels. This is a research conclusion, not owner approval of final taxonomy or implementation. SCI-05 remains open.
+
+
+## 68. SCI-05 regional terminology research: Europe, Africa and Australia
+
+The owner asked whether terminology sensitivities around “tribe” and “nation” also apply to earlier European peoples and to African and Australian peoples. The research matrix V3-SCI-GROUP-MATRIX-001 advances to version 0.3; V3-SCI-GROUP-TAX-001 advances to version 0.5.
+
+Findings: in ancient/early medieval Europe, “tribe” remains a conventional historical label but may obscure shifting identities, outsider ethnonyms and political formations. In African studies, “tribe” is especially contested as a default because colonial administration sometimes fixed fluid affiliations into territorial/ethnic/administrative units; however, precolonial identities and institutions were not simply invented by colonialism. In Australia, guidance stresses specificity and the diversity of Aboriginal and Torres Strait Islander peoples, with local preferences varying; overlapping affiliations to Nation, clan, family, community, island, language and Country must be representable.
+
+The common methodological rule is to privilege documented self-designation and context, while keeping identity, kinship, language, residence, territory, governance, alliances and external labels distinct. “Tribe” is not universally taboo; “nation” is not a universal neutral replacement. This is research synthesis, not owner approval of a final taxonomy or implementation. SCI-05 remains open.
+
+
+## Geospatial technology and compatibility decisions — 28 December 2026
+
+The owner completed an interactive review and explicitly confirmed the following policy decisions. Full rationale, scope, verification gates and outstanding work are recorded in `docs/architecture/V3_GEOGRAPHICAL_TECHNOLOGY_AND_COMPATIBILITY_POLICY_001.md` (V3-TECH-GEO-001).
+
+| ID | Confirmed decision | Status |
+|---|---|---|
+| GEO-LIC-001 | Prefer MIT, BSD and Apache dependencies. Audit transitive and bundled native components. LGPL requires a specific owner-approved exception; GPL-family dependencies are excluded wherever practicable and require separate consideration. | CONFIRMED |
+| GEO-LIC-002 | Approve the specific Shapely/GEOS LGPL exception for the source-first Linux installation model, with licence inventory and reassessment if distribution changes. No blanket LGPL approval. | CONFIRMED — SPECIFIC EXCEPTION |
+| GEO-LIC-003 | Require a binary dependency licence audit of selected Linux wheels and bundled native components before finalising the production dependency stack. | CONFIRMED |
+| GEO-PLAT-001 | Linux only is officially supported initially; Ubuntu LTS is the reference CI/development environment. Windows and macOS are outside the initial support guarantee. | CONFIRMED |
+| GEO-INST-001 | Use pip and standard Python virtual environments as the primary installation route; Conda/Mamba are optional alternatives. | CONFIRMED |
+| GEO-NATIVE-001 | Prefer published Python wheels; document system-managed GDAL/GEOS/PROJ as a specialist fallback. Test actual combinations for interoperability. | CONFIRMED |
+| GEO-PY-001 | Official CPython support is 3.12–3.14; 3.13 is primary CI; 3.15 is experimental. | CONFIRMED |
+| GEO-CI-001 | Run full geospatial integration/regression tests on 3.12 and 3.14; complete applicable suite and benchmarks on 3.13; non-blocking experimental checks on 3.15. | CONFIRMED |
+| GEO-DEP-001 | Use compatible version ranges for project installation and a fully resolved pinned environment for CI/release validation; schedule compatibility checks. | CONFIRMED |
+| GEO-DEP-002 | GeoPandas is optional; core simulation execution must not require it without a demonstrated architectural need. | CONFIRMED |
+| GEO-IMP-001 | Minimum import target: GeoTIFF, GeoPackage, CRS identification/transformation and validated import with useful errors; Shapefile and GeoJSON where practical. | CONFIRMED |
+| GEO-DATA-001 | Use synthetic data for routine tests; track source, licence, attribution, version/date and modifications for real geographical test datasets in a separate provenance/licence register. | CONFIRMED |
+| GEO-CRS-001 | Require explicit CRS; never guess silently; handle axis order, units, vertical metadata and transformation provenance; use suitable projected coordinates for local distance/area. | CONFIRMED |
+| GEO-VEC-001 | Validate vector geometries; never silently repair; preserve originals and record explicit repair method/outcome. | CONFIRMED |
+| GEO-RAST-001 | Preserve raster data/metadata; require explicit grid-combination rules; use and record data-appropriate resampling; never silently replace NoData. | CONFIRMED |
+| GEO-SPAT-001 | Preserve source precision; use double precision for continuous agent positions; keep individual, household and camp locations distinct; do not snap agents to raster centres; test tolerances. | CONFIRMED |
+| GEO-BENCH-001 | Benchmark small, medium and large datasets across import/validation, memory, raster/vector queries, CRS transforms, spatial operations and scaling; measure before setting thresholds. | CONFIRMED |
+
+**Implementation boundary:** These decisions establish policy and compatibility targets. They do not establish that the selected wheel contents have passed the licence audit, that the full Python matrix has passed, that performance targets have been achieved, or that Stage A implementation is authorised.
+
+## Documentation authority decision — 28 December 2026
+
+The owner confirmed GitHub as the authoritative persistent record for active V3 documentation. ChatGPT Library copies are optional reference/archive material and are not a required publication destination. See `docs/project-governance/GITHUB_AUTHORITATIVE_DOCUMENTATION_DECISION_2026-12-28.md`.
+
+
+## Initial Linux architecture and NumPy wheel exception — 28 December 2026
+
+| ID | Confirmed decision | Status |
+|---|---|---|
+| GEO-ARCH-001 | Linux x86_64 is the initial officially supported architecture and the target for the first binary wheel licence audit and reference installation validation. ARM64 and other architectures require separate assessment before support is claimed. | CONFIRMED |
+| GEO-LIC-004 | Approve a specific, narrowly scoped exception for the standard NumPy Linux wheel's `libgfortran` component under GPL-3.0-with-GCC-exception. This is not blanket GPL-family approval; verify the exact selected wheel contents and notices, and separately review any other restricted component. | CONFIRMED — SPECIFIC EXCEPTION |
+
+The NumPy exception does not clear a distinct LGPL component such as `libquadmath`, should one be present in the selected wheel. The actual wheel manifest and licence notices remain subject to verification. These decisions do not complete the binary dependency audit or authorise implementation/release. Full policy: `docs/architecture/V3_GEOGRAPHICAL_TECHNOLOGY_AND_COMPATIBILITY_POLICY_001.md`, Section 15.
+
+
+## Binary geospatial dependency licence audit status — 28 December 2026
+
+Added `docs/architecture/V3_BINARY_GEOPATIAL_DEPENDENCY_LICENCE_AUDIT_001.md` (V3-TECH-GEO-AUDIT-001, v0.1) and indexed it in `docs/README.md`. The report reconciles published package licences, release packaging notes and upstream dependency licence statements for the compatibility-spike versions, records the approved Shapely/GEOS and NumPy/libgfortran exceptions, and defines artifact-level exit criteria.
+
+**Status: PRELIMINARY EVIDENCE REVIEW — NOT CLEARED.** Exact Linux x86_64 wheel archives and hashes, full ELF/native dependency manifests, wheel notice inventories, GDAL build/driver manifests and complete transitive package resolution have not yet been inspected and reconciled. Public release documentation does not substitute for that evidence. No unapproved GPL-family or proprietary component was affirmatively identified in the sources reviewed, but absence has not been proven. The report must not be represented as a completed audit or as approval to finalise production dependencies.
+
+## 69. Main-to-V3.0.4 integration synchronisation — 29 December 2026
+
+The `main` integration changes were merged into `v3.0.4` by a genuine two-parent merge commit, `ff5f7c92efdade6e19ab5efe6a7a7d2b65ceafbb`. The first parent is the pre-merge `v3.0.4` head `cb3446d45ef8b3a0ef6de98ad101c0367f01b8c8`; the second parent is the pre-merge `main` head `ea5c82035d3a43d7a26899a524b6e695585fea37`. `main` was not changed.
+
+The merge used the common ancestor `3f9b38dca358a9d6a51a9ef51b155686043b92a2` and a three-way tree reconciliation. All one-sided `main` changes were carried into the `v3.0.4` tree. Four independently modified documents were reconciled manually: `docs/README.md`, `docs/project-governance/DOCUMENTATION_GOVERNANCE.md`, this decision register, and V3-DOC-007. Both branches' substantive records were retained; colliding appended register section numbers were renumbered, and a duplicated identical SCI-05 entry was removed. The resulting tree was read back and checked against the expected union of path, object SHA, mode and type entries.
+
+The merge commit was verified to have the exact original branch heads as ordered parents. `v3.0.4` was advanced using a non-force expected-SHA ref update. GitHub Actions checks were triggered on the merge commit; their final outcomes are to be recorded after completion. This synchronisation was performed directly on the integration branch, without a PR, consistent with the owner's instruction that this branch-to-branch synchronisation did not require a PR.
+
+## 70. Main-to-V3.0.4 integration verification closed — 29 December 2026
+
+All five GitHub Actions checks triggered by merge commit `ff5f7c92efdade6e19ab5efe6a7a7d2b65ceafbb` completed successfully:
+
+- Python CI — passed.
+- Ruff / Python Code Quality — passed.
+- Fixed-step contract — passed.
+- Group registry — passed.
+- H0 contract — passed.
+
+The documentation-only follow-up commit `a66db93b4273bcbf25621dcc6f38734c9e6df442` also passed its H0 documentation/contract workflow. The merge is therefore CI-verified for the workflows triggered on these commits. This does not constitute a new scientific validation claim; existing scientific and engineering status boundaries remain unchanged.
+
+## 71. Deterministic scenario timeline replay prototype — 29 December 2026
+
+**Status: IMPLEMENTED PROTOTYPE; MERGED AND CI VERIFIED.** A self-contained HTML replay renderer has been added at `implementations/python/src/ui_scenario_timeline.py`, with an example entry point at `implementations/python/examples/render_scenario_timeline.py` and focused tests at `implementations/python/tests/test_ui_scenario_timeline.py`.
+
+The renderer consumes the deterministic scenario runner's immutable frames and complete typed history. It provides recorded-frame slider, previous/next and play/pause navigation; layer selection; selected-cell inspection; clickable discrete-event entries; and a separate process-activity list. It validates run/tick identity, consistent world descriptors and complete history, and escapes embedded JSON against script termination.
+
+This is a presentation/replay increment only. It does not issue live runtime commands, change simulation state or introduce a second clock. A local runtime command adapter remains the next UI-control step. The replay payload includes the world’s north–south origin so cell coordinates are correctly derived. No environmental equations, scheduler compatibility/default, scientific parameters, settlements or social exposure are changed.
+
+Verification on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a`: Python CI run `52388195338` passed (1,317 tests; 100.00% line and branch coverage reported); Python Code Quality run `52388195154` passed, including Ruff lint and formatting. The branch was integrated into `v3.0.4` by two-parent merge commit `22f5d9ee808ba169b64c433de91e2d6bb8431a7c`, with original integration head `15f6225155ea2806ed8a44cb85d807b365899573` as first parent and task-branch head `2945b6f6734499ad44658fe2066420080e8c55d6` as second parent. All four workflows on the integration merge commit passed: Python CI run `52388895875` (1,317 tests; 100.00% line and branch coverage), Python Code Quality `52388895597`, V3 Python Prototype CI `52388895611`, and H0 CI `52388895615`. PR #99 was marked merged at the same merge commit. The task-branch and integration histories are preserved; no history was rewritten. An earlier formatting failure was corrected before the successful run.
+
+
+## 72. UI-2 live runtime-control adapter prototype — 29 December 2026
+
+**Status: IMPLEMENTED PROTOTYPE; MERGED AND CI VERIFIED.** A loopback-only local HTTP command adapter and browser interface have been added in `implementations/python/src/ui_runtime_control.py` and `implementations/python/src/ui_live_scenario.py`. The example entry point is `implementations/python/examples/serve_live_scenario.py`; focused tests are in `implementations/python/tests/test_ui_runtime_control.py`.
+
+The interface creates a deterministic demo run and exposes explicit start, pause, resume, advance-to-exclusive-tick and stop commands. It delegates all state transitions and advancement to `TerrainEnvironmentSimulation`. Each command carries an expected tick and runtime revision; stale requests are rejected and the response includes the actual immutable run/environment/history view. Recent request IDs are protected by a bounded process-local idempotency cache. The browser renders runtime responses and does not own a simulation clock.
+
+The local server binds only to loopback, validates Host and Origin, accepts JSON command bodies only, applies a 16 KiB body limit and sends no CORS permission. Runs and retry records are process-memory-only. The UI currently restores the latest run, returns up to 500 history records and offers explicit advancement only; persistent storage, history pagination, continuous play, reset, editable scenario configuration and remote access remain unimplemented. No scientific equations, hazard mechanisms, scheduler compatibility/defaults, settlement model or social exposure are changed. Detailed interface and security boundaries are in `docs/ui/V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md`. Task-branch and integration Python CI each passed 1,326 tests with 100.00% line and branch coverage; Code Quality/Ruff, V3 Python Prototype and H0 passed on both heads. Integration merge commit `0f45ca9f0df277cd525f38f48f5917b36d4e8b7d` has first parent `7c2b47a8226a5bb2b1a7710ec32a96e13baf4f56` and second parent `7737f6e749321e3218b9fa7304a2a90c50649f6c`. GitHub associates PR #100 with this merge because its head is an ancestor; the integration itself was performed directly with a two-parent commit. `main` remains unchanged.
+
+
+## 73. UI-3 run selection and history pagination — 29 December 2026
+
+**Status: IMPLEMENTED PROTOTYPE; MERGED AND CI VERIFIED.** The local UI now exposes all runs retained by the server process through an explicit run selector. It supports loading older event/process history through the existing append-stable ObservationHistory cursor, preserving the cursor's pinned snapshot while records are appended later. The server accepts a single validated cursor query parameter on GET /api/runs/{run_id}; each page remains capped at 500 records. The browser merges pages by stable sequence and refreshes from the latest page after runtime commands. No durable persistence, remote access, new clock, or scientific/environmental model change was introduced.
+
+Implementation: implementations/python/src/ui_runtime_control.py and implementations/python/src/ui_live_scenario.py; tests: implementations/python/tests/test_ui_runtime_control.py; specification: docs/ui/V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md version 0.4.
+
+Task head 8f542f6410c8c45445563b85ad4a6e2e1d712945: Python CI 52409982558 passed (1,329 tests; 100.00% line coverage); Python Code Quality/Ruff 52409982668 and H0 CI 52409982733 passed. Integration merge commit f4babde7e936efde69a288624b9c96e9fbd7bf5f has first parent 293f851b53929eb3ccf4eb1d4894f3ed22d8a699 and second parent task head 8f542f6410c8c45445563b85ad4a6e2e1d712945. All three integration workflows passed: Python CI 52410189807 (1,329 tests; 100.00% line coverage), Python Code Quality 52410189699, and H0 CI 52410189783. PR #101 is closed and GitHub associates it with this merge because the task head is an ancestor; integration was a direct two-parent merge, not the PR merge action. No history was rewritten. main remains unchanged.
+
+
+## 74. River-channel and floodplain storage evolution — 29 December 2026
+
+**Status: IMPLEMENTED PROTOTYPE; MERGED INTO V3.0.4; TASK-BRANCH CI VERIFIED.** The new `river_floodplain_exchange.py` mechanism calculates trapezoidal channel bankfull storage, partitions channel storage into in-channel and overbank volumes, and distributes explicit overbank volume across a declared connected floodplain cell set using an elevation-based equal-water-level storage approximation. The `river_floodplain_process.py` adapter runs at fixed-step stage 30, consumes explicit per-tick channel inflow/outflow and floodplain drainage schedules, requires consecutive ticks beginning at zero, and supports process checkpoint export/import.
+
+The mechanism is conservative in water volume and preserves no-data outside the declared floodplain cells. It is a bathtub-style storage approximation, not a hydraulic inundation solver. It does not infer discharge, flood-wave travel time, velocity, barriers, infiltration, sediment transport or channel migration. The per-tick forcing remains explicit input; deriving channel inflows from the rainfall/D8 catchment pipeline and publishing floodplain state through observation/history/UI remain outstanding integration work. Settlement, individual, household, social exposure and accessibility models remain deferred.
+
+Implementation: `implementations/python/src/river_floodplain_exchange.py`, `implementations/python/src/river_floodplain_process.py`. Tests: `implementations/python/tests/test_river_floodplain_exchange.py`, `implementations/python/tests/test_river_floodplain_process.py`. Specification: `docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md`; implementation plan: `docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md`.
+
+Task head `62e68869e73f4a348ff5aa40a49d3ff28537a09c): Python CI run `52415881854` passed 1,351 tests; Python Code Quality/Ruff run `52415881858` passed. Integration merge commit `30bdfab17ff16e8d397678e947a3dc59b5662061` has first parent `c13c5fb905de822c46beae0bdaed30d52bcfa473` and second parent `62e68869e73f4a348ff5aa40a49d3ff28537a09c`. PR #103 was associated with the direct merge because the task head is an ancestor; the PR merge action was not used. PR #102 was closed unmerged as a superseded validation harness. No history was rewritten.
+
+
+## 75. River/floodplain integration-wide verification correction — 29 December 2026
+
+**Status: CORRECTED FORWARD; FINAL INTEGRATION CODE QUALITY VERIFIED.** The river/floodplain prototype was integrated at `30bdfab17ff16e8d397678e947a3dc59b5662061`. Python CI on that integration commit passed 1,351 tests (run `52416100199`), but integration-wide Code Quality run `52416100227` found a Ruff formatting difference in `river_floodplain_exchange.py` that was outside the final task-branch push-diff formatting check. The source was corrected in a separate forward-only commit on `v3.0.4-river-floodplain-format-fix`; its Python CI run `52416300599` passed 1,351 tests and Ruff run `52416300624` passed. The correction was merged directly into `v3.0.4` at two-parent merge commit `d6bfcc03afb6e3c4d270270faf6c967c6600e903` (parents `a9d979302939802304c157654f28ed54a554e040` and `cdc782023405c7a45aa5229d36bdfbdea2ee9ba7`). Final integration Ruff run `52416534389` passed. PR #104 was associated with the direct merge because its head is an ancestor; the PR merge action was not used. No history was rewritten. This correction does not change the scientific mechanism or its stated limitations.
+
+
+## 76. Rainfall-to-river-to-floodplain coupling and UI observation extension — 29 December 2026
+
+**Status: IMPLEMENTED; MERGED INTO V3.0.4; TASK AND INTEGRATION CI VERIFIED.** The stage-20 environmental rainfall/runoff process now feeds a stage-30 `RainfallRiverFloodplainStepProcess`. The coupling uses the existing D8 runoff and river catchment accounting path to derive assigned reach inflows from same-tick local runoff. Explicit per-reach outflow and floodplain drainage schedules remain scenario inputs. Bankfull exceedance is partitioned into overbank volume and transferred into the existing elevation-based floodplain storage approximation.
+
+The common environment snapshot publishes `floodplain_water_depth` and `floodplain_inundation_extent` rasters. Per-tick process history includes assigned/unassigned runoff, river/floodplain volume residuals, overbank volume, floodplain storage, maximum depth and inundated cell coordinates. Checkpoints preserve reach storage and floodplain depth. The local UI offers a built-in rainfall–river–floodplain scenario.
+
+The built-in terrain is a deterministic synthetic valley with deliberately lowered floodplain benches. The built-in forcing uses zero channel outflow and zero floodplain drainage to isolate accumulation. These are explicit demonstration assumptions, not calibrated hydrology. No hydraulic solver, dynamic discharge law, velocity, travel time, floodplain infiltration, sediment transport or channel migration is claimed.
+
+Implementation: `implementations/python/src/rainfall_river_floodplain_process.py`, `geography_world.py`, `terrain_environment_simulation.py`, `ui_observation_contracts.py`, `ui_runtime_control.py`, `ui_live_scenario.py`; tests in `test_terrain_environment_simulation.py` and `test_ui_runtime_control.py`.
+
+Task head `8a7e7967c58df3f8312fa6bb69feee0931f9def2`: Python CI `52438859093` passed 1,355 tests with 100.00% line and branch coverage; Ruff `52438853979` passed. Integration merge `240bb3cecac4df08534195c60c50587b6870dd5c`: Python CI `52439121662` passed 1,355 tests with 100.00% line and branch coverage; Ruff `52439121466` passed. PR #105 was closed/associated with the direct two-parent merge because its task head became an ancestor; the PR merge action was not used. No history was rewritten.
+
+## 77. Task-branch cleanup readiness review — 29 December 2026
+
+The branch comparison against `v3.0.4` after merge commit `240bb3cecac4df08534195c60c50587b6870dd5c` found ten non-main task/documentation branches with zero commits ahead of integration. Their tips are ancestors of `v3.0.4` and their branch references can be deleted without losing commits:
+
+- `docs/library-to-github-migration`
+- `v3-swd15-mason-fixed-step-compatibility-assessment`
+- `v3.0.4-fix-pyogrio-runtime-audit`
+- `v3.0.4-rainfall-river-floodplain-coupling`
+- `v3.0.4-river-flood-evolution`
+- `v3.0.4-river-floodplain-format-fix`
+- `v3.0.4-swd15-mason-fixed-step-compatibility-assessment`
+- `v3.0.4-ui-live-runtime-controls`
+- `v3.0.4-ui-run-history-navigation`
+- `v3.0.4-ui-timeline-controls`
+
+Do **not** delete `docs/library-migration-issue-86` yet: it has 35 commits ahead of `v3.0.4` not reachable from integration and requires content/history reconciliation before deletion. Keep `main` and `v3.0.4`. No branch was deleted as part of this review; cleanup awaits explicit user direction.
+
+
+## 78. Multi-reach river/floodplain recession exercise — 29 December 2026
+
+**Status: IMPLEMENTED ON TASK BRANCH; PYTHON CI AND RUFF VERIFIED; INTEGRATION PENDING.** The built-in rainfall–river–floodplain scenario now contains north and south tributary reaches converging on a main reach. Existing D8 catchment attribution assigns local runoff to the first declared reach encountered, and the existing directed-network accounting transfers upstream outflow to the downstream reach once.
+
+The scenario includes a short explicit post-accumulation interval with non-zero outflow at all three reaches and non-zero floodplain drainage, followed by zero scheduled forcing. Per-tick history diagnostics now include total channel storage, total channel outflow and configured floodplain drainage volume. Tests exercise non-zero outflow/drainage, a decrease in floodplain storage during the post-peak interval, volume balance and checkpoint continuation.
+
+Task branch v3.0.4-river-floodplain-recession-network, head 9e1a33d3fdb51e5f4c7ed5ce8ff1454cc741cbd3: Python CI run 52459498804 passed; Python Code Quality/Ruff run 52459498800 passed. An earlier formatting-only failure was corrected forward before the final successful Ruff run. The task branch has not yet been integrated into v3.0.4; no mainline change is claimed.
+
+This remains a simplified catchment/channel/floodplain storage prototype. Geometry and forcing are illustrative scenario inputs, not measured hydrological data. No calibrated or predictive flood model is claimed.
+
+
+### Integration and verification update
+
+The final corrected task head 32131a6b4d4656384c0eba11b39553b68a7551af passed Python CI 52460036083 and Ruff 52460036059. First integration merge e5a5a7f48b32586482f593f32c21e4384c9f4ffd passed Python CI 52459882637; integration Ruff 52459882624 found two formatting-only lines in the changed test. The correction was made forward and integrated at second two-parent merge 676004887964226306aa57f56832c00a745a7dc3. Final integration Python CI 52460282961 and Ruff 52460282968 passed. H0 run 52459882621 passed on the first integrated documentation tree; final documentation/governance H0 run 52460492587 passed on commit 1bd1202250d00fca47c736bb1bcb7e5c154baec8. PR #106 is closed/marked merged through ancestry; the direct merge, not the PR merge action, performed integration. No history rewrite; main unchanged.
+
+
+## 79. River/floodplain deterministic reference and sensitivity tests — 29 December 2026
+
+**Status: IMPLEMENTED; MERGED INTO v3.0.4; TASK AND INTEGRATION CI VERIFIED.**
+
+The new test module `implementations/python/tests/test_river_floodplain_reference_sensitivity.py` exercises:
+- rainfall magnitude and spatial patterns against a monotonic terrain reference case;
+- separate runoff attribution from two tributaries converging on a main reach;
+- channel-width/bankfull storage sensitivity;
+- explicit channel outflow sensitivity;
+- floodplain drainage sensitivity;
+- river-network and floodplain water-balance closure.
+
+Task branch `v3.0.4-river-floodplain-sensitivity-reference-tests`, final head `029b78ec21a19ed7b272669dc2a595899133655b`, passed Python CI `52462441197` with 1,366 tests and 100.00% line/branch coverage; Ruff `52462441260` passed. Direct two-parent integration merge `7119af75123db41255df376fcad587f9ae46c9b8` has first parent `b9d5c3fb6643f661ddfba570f758f8b57d11bf2b` and second parent `029b78ec21a19ed7b272669dc2a595899133655b`. Integration Python CI `52462734406` passed 1,366 tests with 100.00% line/branch coverage; Ruff `52462734409` passed. One non-failing coverage warning reported that the pre-existing `social_dynamics` module was imported but not measured.
+
+The first task Ruff check failed only on formatting. The formatting was corrected in forward commit `029b78ec21a19ed7b272669dc2a595899133655b`; no history was rewritten. PR #107 closed/marked merged because the task head became an ancestor after the direct merge; the PR merge action was not used. Main remains unchanged.
+
+These tests establish internal accounting/reference behavior only. They are not external hydrological validation, empirical calibration, or evidence of predictive flood accuracy.
+
+## 80. Phase 3.0.4 branch cleanup completion — 29 December 2026
+
+Following the user's confirmation that branch cleanup was complete, the repository branch list was checked. At the post-cleanup check, the retained long-lived references were `main`, `v3.0.4`, and `docs/library-migration-issue-86`. The latter remains a hold because its 35 commits were not reachable from `v3.0.4` and require reconciliation before deletion.
+
+The current task subsequently created `v3.0.4-river-floodplain-sensitivity-reference-tests`; it has now been integrated into `v3.0.4` by merge commit `7119af75123db41255df376fcad587f9ae46c9b8`. Its branch reference remains present pending any later branch cleanup decision. No further branch was deleted as part of this work.
+
+
+## 81. Landscape erosion, sediment connectivity and coastal-change readiness — 29 December 2026
+
+**Status: RECORDED FOR FUTURE ARCHITECTURAL READINESS; NOT APPROVED FOR CURRENT IMPLEMENTATION.**
+
+Added `docs/geography/V3_LANDSCAPE_EROSION_SEDIMENT_AND_COASTAL_CHANGE_READINESS_001.md` (V3-SCI-LAND-EROSION-001, v0.1).
+
+The note distinguishes:
+- terrestrial soil erosion and hillslope sediment mobilisation;
+- river sediment transport, deposition and remobilisation;
+- coastal geomorphic change and shoreline erosion;
+- coastal vegetation loss/degradation as a distinct driver affecting sediment retention, substrate stability, hydrodynamic attenuation and habitat;
+- downstream nearshore exposure, coral-reef/ecosystem response, fisheries and human livelihood effects.
+
+It records a modular future architecture based on shared spatial representation, separate typed stores/states, explicit sediment flux contracts and budgets, optional process modules, versioned terrain changes and downstream exposure interfaces. Ecological and fishery outcomes must not be hard-wired as direct universal functions of erosion volume.
+
+No erosion, sediment, coastal, vegetation, reef or fisheries process is authorised or implemented by this record. Current V3 rainfall–runoff–river–floodplain work remains a water-storage/accounting prototype. This is an architectural foresight record only.
+
+## 82. Soil-water losses and seasonal antecedent-moisture forcing — 29 December 2026
+
+**Status: INTEGRATED INTO v3.0.4; POST-INTEGRATION PYTHON CI, RUFF AND H0 VERIFIED.**
+
+The existing environmental state already represents soil-water storage as a raster in millimetres and constrains infiltration by remaining storage capacity. The accepted implementation extension adds optional per-interval evapotranspiration-demand and deep-percolation-demand rasters. Actual losses cannot exceed available soil water. The deterministic update order is rainfall infiltration, surface overflow/runoff, actual evapotranspiration, then actual deep percolation. The water-balance equation explicitly accounts for both losses. The recurring process accepts tick-indexed forcing schedules and preserves them in checkpoint state.
+
+This enables antecedent wetting/drying and seasonal forcing experiments without introducing an independent soil store. The demand rasters are explicit scenario inputs; they are not generated by a climate/vegetation model. Deep percolation leaves the modelled soil store but is not yet received by a groundwater state. Soil capacity and infiltration capacity remain scalar parameters; spatial soil properties and volumetric water content are not implemented.
+
+Implementation files:
+- implementations/python/src/environment_state.py
+- implementations/python/src/environment_step_process.py
+- implementations/python/src/terrain_environment_simulation.py
+
+Tests: implementations/python/tests/test_environment_state.py, including bounded soil-water losses, four-interval wetting/drying and checkpoint restoration of forcing schedules.
+
+Task branch v3.0.4-soil-moisture-seasonal-water-balance, final code head 2d497a4198ac2d7ed3a0762011a7637c6e7dc982: Python CI 52467363640 passed 1,369 tests; Ruff 52467363584 passed. The initial task CI attempts found a missing pair of result fields and a pre-existing UI timeline label assertion; both were corrected forward. A formatting-only Ruff failure was also corrected forward. No history was rewritten. Integration and integration CI remain pending.
+
+
+## 82. Validate the integrated development source before opening a pull request — 29 December 2026
+
+**Status: ACCEPTED METHODOLOGY REQUIREMENT.**
+
+Following integration of a task branch into the active development/integration branch, the resulting merged source must pass the applicable required test, CI and code-quality gates before the review pull request is opened. Task-branch success is necessary but not sufficient: the merged tree is a distinct candidate source state and can expose conflicts or interactions with previously integrated contributions.
+
+The required evidence is tied to the exact integration commit SHA. If the integration branch advances, or a fix is made after a failure, affected gates must be rerun against the resulting combined/corrected SHA. Failures and corrections remain visible in Git history. Only after the merged development source has passed may the increment be presented as review-ready in a PR.
+
+This requirement applies to both single-contributor and multi-contributor operation. Concurrent contributions increase the likelihood of integration-only regressions and make this gate essential. The PR is a review mechanism, not a substitute for post-integration validation.
+
+Operational sequence and checks are recorded in `docs/project-governance/V3_API_AND_ARCHITECTURE_REVIEW_PROGRAMME_001.md`, section “Post-integration validation before pull-request creation”.
+
+
+**Integration record:** methodology documentation merged to `v3.0.4` by two-parent commit `af5ac7ed7894805446d1a41f4bf3f8b1afdbfdd9`. This was a documentation-only change; the H0 documentation/governance workflow is the applicable verification gate. No source-code or full Python-suite result is implied by this record.
+
+
+## 83. Spatial soil capacity and infiltration properties — 29 December 2026
+
+**Status: IMPLEMENTED, MERGED INTO v3.0.4 AND POST-MERGE VERIFIED.**
+
+The accepted next increment adds optional spatial rasters for soil-water storage capacity and infiltration capacity per model interval. These are cell-wise properties, not additional water stores. Existing scalar capacities remain backward-compatible fallbacks. The soil-water update applies the cell-specific limits to infiltration and remaining storage capacity, retains the existing conservative water balance, and preserves no-data semantics. This does not introduce soil taxonomy, pedotransfer functions, hydraulic conductivity, groundwater, climate-derived evapotranspiration or a calibrated soil model.
+
+Implementation branch: `v3.0.4-spatial-soil-properties`. Current implementation includes validation and application in `environment_state.py` and `environment_step_process.py`, with unit and process-level tests in `test_environment_state.py`. The latest corrected task commit is `b04ab477629cbc4535c5478a05fea2e80f9cdabd`; Ruff run 52474994262 passed. Python CI run 52474994249 was still in progress at the time of this record. Do not integrate or open a review PR until task checks pass, then validate the exact merged integration SHA before opening the PR.
+
+
+## 84. Spatial soil-property scenario and UI inspection — 29 December 2026
+
+**Status: IMPLEMENTED, INTEGRATED INTO v3.0.4 AND POST-MERGE VERIFIED.**
+
+The built-in simulator UI now offers a spatial_soil scenario that exercises the existing optional cell-wise soil-water capacity and infiltration-capacity rasters. It uses the existing runtime and environmental process, publishes the property rasters through the immutable environment observation contract, and exposes them through the existing layer selector and selected-cell panel. The two-zone values are illustrative: infiltration capacity 0.5/4.0 mm per model tick interval and soil-water storage capacity 3.0/12.0 mm. They are not measured or inferred soil properties.
+
+The scenario identifier is checkpointed so restore reconstructs the same deterministic configuration. Tests cover API scenario selection, visible property layers, differing soil-water accumulation under symmetric rainfall and checkpoint continuation. No new model clock, scheduler, soil ontology, groundwater, soil hydraulic inference, climate-derived forcing, erosion, sediment, coastal processes or social exposure are introduced. Arbitrary raster editing/import remains future work.
+
+Implementation branch: v3.0.4-ui-spatial-soil-properties. Source commits: 59d6037155b9067cfb8fef2f607212eee70b010e (implementation), 89ff914470a9420ec2696eacb2aa7007735d53d2 (formatting correction), 65a83d2c8ac57faead049cc456a5cc31ca8ca4b6 (Ruff correction) and a892f8cd5b02b3f822d6706d6573d62c74520ef8 (unit explanation and HTTP UI assertion). Final task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52477731508 passed; H0 52477880122 passed on the documentation update. The earlier Ruff formatting failures were corrected in forward commits 89ff914470a9420ec2696eacb2aa7007735d53d2 and 65a83d2c8ac57faead049cc456a5cc31ca8ca4b6; no history was rewritten. Integrated into v3.0.4 by two-parent merge 7b9a22a0135dd8afa044123404c54d745bd5e7a5 (first parent a4318f4991f5fc8a7990005b502f168e2eadf82d; second parent ff18191e27135ad741cf0f59b3b053605abf4dd2). Post-integration Python CI 52478162138 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52478162083 and H0 52478162299 passed. The task-branch formatting failures and forward corrections remain in Git history. main remains unchanged. Integration-to-main review PR #109 was opened on 29 December 2026: https://github.com/andy-sizer/social_dynamics_simulation/pull/109. The PR is open, targets main from v3.0.4, and GitHub reports mergeable_state=clean. It has not been merged.

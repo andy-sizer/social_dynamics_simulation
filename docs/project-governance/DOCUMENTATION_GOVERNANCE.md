@@ -57,3 +57,9 @@ For the current single-maintainer workflow, use a dedicated issue branch and mer
 Before widening project participation, review and upgrade issue triage, severity, ownership, review responsibilities and contribution controls in proportion to the actual contributor base.
 
 This policy reflects the confirmed V3 lightweight issue-handling and single-developer workflow clarifications from 21 December 2026. It supplements, and does not replace, the mandatory branch synchronisation and release-approval controls.
+
+## Active documentation storage decision — 28 December 2026
+
+The project owner confirmed that GitHub is the authoritative persistent record for active V3 documentation. The ChatGPT Library is optional reference/archive storage and is not a required publication destination. Routine Library uploads and Library master-register synchronisation are therefore not project completion requirements.
+
+The canonical Git copies of controlled documents and registers govern active work. Apply the change-control rules above: dedicated branch, synchronised base, review-ready pull request, applicable checks, and explicit owner approval before merge. See `GITHUB_AUTHORITATIVE_DOCUMENTATION_DECISION_2026-12-28.md`.

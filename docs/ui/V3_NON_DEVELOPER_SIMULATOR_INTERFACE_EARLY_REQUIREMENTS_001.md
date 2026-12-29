@@ -1,7 +1,7 @@
 # V3 Non-Developer Simulator Interface — Early Requirements 001
 
 **Document ID:** V3-UI-REQ-001  
-**Version:** 0.1  
+**Version:** 0.5  
 **Date:** 28 December 2026  
 **Status:** Initial requirements; implementation-neutral  
 **Project:** Social Dynamics Simulation  
@@ -128,3 +128,11 @@ The first implementation should begin with UI-0/UI-1: immutable snapshot DTOs, c
 The first runnable UI-1 prototype is now available as `implementations/python/examples/render_terrain_explorer.py`. It writes a self-contained, read-only HTML snapshot of the deterministic valley. The current explorer supports elevation, temperature, soil-moisture and surface-water layers, layer selection, selected-cell readings with units/no-data, and geographic feature membership. It does not yet display a storm-footprint or rainfall layer, run a live storm, or provide play/pause/step/reset controls. Those capabilities remain staged work and must be driven by runtime-owned observations and commands; the static demo fixture must not be mistaken for a live simulation.
 
 JSON-compatible payload builders and round-trip tests for environment snapshots and selected-cell DTOs are implemented. Typed event/process observation DTOs are also implemented and validated: discrete events and recurring process activity are represented separately, with finite JSON-object payload validation. The next UI increment should add append-only history/timeline records, then connect a deterministic runtime-backed scenario runner to supply changing snapshots. After that, a deterministic runtime-backed scenario runner can supply changing snapshots to a dynamic interface. Keep the current static explorer as a usability prototype, not a production UI commitment.
+
+## 12. Deterministic scenario timeline replay prototype — 29 December 2026
+
+A first timeline/replay implementation is available in `implementations/python/src/ui_scenario_timeline.py` with the example `implementations/python/examples/render_scenario_timeline.py`.
+
+It renders the scenario runner's captured immutable frames, supports previous/next, slider and play/pause navigation, displays discrete event observations as clickable timeline entries, and presents process observations separately. Layer selection and selected-cell inspection remain available across frames.
+
+This is explicitly recorded-frame playback, not live run control. The controls do not send start/pause/resume/advance/reset commands and do not advance simulation time. The UI-2 local runtime-control prototype is now implemented in `ui_runtime_control.py` and `ui_live_scenario.py`, with a loopback server example. It exposes create/start/pause/resume/advance-to-exclusive-tick/stop and refresh; every command includes expected tick and runtime revision and the browser renders the returned state. It does not introduce a second clock or mutate model state in the browser. See `V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md`. The task branch and integration commit both passed Python CI (1,326 tests; 100.00% line and branch coverage), Python Code Quality/Ruff, V3 Python Prototype CI and H0 CI. Integration merge commit: `0f45ca9f0df277cd525f38f48f5917b36d4e8b7d`. The replay prototype and deterministic runner passed the full Python CI suite (1,317 tests; 100.00% line and branch coverage reported) and Python Code Quality/Ruff on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a`. They were merged into `v3.0.4` by two-parent merge commit `22f5d9ee808ba169b64c433de91e2d6bb8431a7c`; all four integration-commit workflows passed. The timeline payload includes both world origins so selected-cell coordinates remain correct for non-zero origins. The live runtime-control prototype is implemented and CI verified; its run/transport/security boundaries are documented in `V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md`.

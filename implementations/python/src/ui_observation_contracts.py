@@ -255,16 +255,23 @@ def build_environment_snapshot(
     tick: int,
     world: World,
     environmental_state: EnvironmentalState,
+    *,
+    additional_layers: tuple[RasterLayer, ...] = (),
 ) -> EnvironmentSnapshot:
     """Build a consistent immutable snapshot from one completed model safe point."""
     _require_identifier(run_id, "run_id")
     _require_tick(tick)
     expected_shape = (world.grid.rows, world.grid.columns)
+    if not isinstance(additional_layers, tuple) or any(
+        not isinstance(layer, RasterLayer) for layer in additional_layers
+    ):
+        raise ValueError("additional_layers must be a tuple of RasterLayer values")
     layers = (
         world.elevation,
         environmental_state.temperature_c,
         environmental_state.soil_moisture_mm,
         environmental_state.surface_water_mm,
+        *additional_layers,
     )
     if any(layer.shape != expected_shape for layer in layers):
         raise ValueError("snapshot layer shape must match world grid")

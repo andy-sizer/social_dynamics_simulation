@@ -1,9 +1,9 @@
 # V3 Deterministic Multi-Step Scenario Runner 001
 
 **Document ID:** V3-SCENARIO-RUNNER-001  
-**Version:** 0.1  
+**Version:** 0.4  
 **Date:** 29 December 2026  
-**Status:** Implemented prototype; CI verification pending  
+**Status:** IMPLEMENTED PROTOTYPE; CI VERIFIED  
 **Project:** Social Dynamics Simulation V3
 
 ## Purpose
@@ -32,6 +32,9 @@ This is a deterministic demonstration scenario, not a general scenario DSL, arbi
 
 ## Next work
 
-1. Use the ordered snapshots and typed history as the source for a non-developer event timeline and play/pause/single-step controls.
-2. Add a client adapter that issues commands only through the runtime facade and displays authoritative returned observations.
-3. Extend terrain/environment mechanisms in separate testable increments (including river response and flood evolution) before considering settlement/social layers.
+1. Extend the local UI with history pagination and run selection; keep every advancement explicit and runtime-authoritative. Reset remains unimplemented until the runtime facade exposes a well-defined reset lifecycle.
+2. Extend terrain/environment mechanisms in separate testable increments (including river response, flood evolution and additional hazard/event types) before considering settlement/social layers.
+
+## Verification
+
+The full Python CI workflow passed on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a` (run `52388195338`): 1,317 tests passed, with 100.00% line and branch coverage reported. Python Code Quality passed on the same commit (run `52388195154`), including Ruff lint and formatting. The task was merged into `v3.0.4` at `22f5d9ee808ba169b64c433de91e2d6bb8431a7c`; integration workflows Python CI (`52388895875`), Python Code Quality (`52388895597`), V3 Python Prototype CI (`52388895611`) and H0 CI (`52388895615`) all passed. A formatting failure from an earlier task-branch commit was corrected before successful verification.

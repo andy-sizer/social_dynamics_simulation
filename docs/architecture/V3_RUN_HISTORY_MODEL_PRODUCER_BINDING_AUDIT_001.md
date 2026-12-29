@@ -227,3 +227,8 @@ The codec, provider binding, all-five producer continuity across the two support
 Post-merge CI on the merge commit: Python Code Quality `52094414251`, V3 Python Prototype `52094414258`, V3 Registry Event Adapter `52094414279`, V3 Engine-Level Hybrid Prototype `52094414276`, and V3 Collective Action H0 `52094414290` passed. Python CI `52094414319` passed: 1,133 tests passed in 49.16s; source/test compilation passed; configured line and branch coverage were both 100%.
 
 The canonical scientific V3 model/provider is still not implemented. It remains blocked pending an approved scientific specification for model state, transition mechanisms and parameters. No scheduler compatibility/default/ranking changes were made by PR #78.
+
+
+## 14. V3.0.4 scientific specification dependency — 27 December 2026
+
+V3-SCI-SPEC-001 proposal 0.1 has been added on branch `v3.0.4`. It defines the proposed separation between authoritative model state, events, observations and derived measures, and requires the five producer ledgers to bind before model activity. It specifies that all five producer states participate in portable checkpoint/restore and scheduler switching, retaining one logical run identity and append-only history. The proposal does not define executable scientific transitions or parameter values; owner decisions SCI-01–SCI-14 remain pending. Therefore the existing codec/provider infrastructure remains an engineering seam, not a completed scientific provider. Implementation must wait for approval of the scientific ontology, initial mechanism set and parameter catalogue.
