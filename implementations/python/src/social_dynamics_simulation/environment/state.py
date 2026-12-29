@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from geography_world import RasterLayer
+from social_dynamics_simulation.geography.world import RasterLayer
 
 
 def _validate_nonnegative(value: object, label: str) -> float:

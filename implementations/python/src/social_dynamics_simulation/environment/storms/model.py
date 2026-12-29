@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from geography_world import RasterLayer, World
+from social_dynamics_simulation.geography.world import RasterLayer, World
 
 
 @dataclass(frozen=True, slots=True)
