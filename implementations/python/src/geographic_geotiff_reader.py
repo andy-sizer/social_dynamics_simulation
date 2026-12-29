@@ -7,9 +7,9 @@ performed; it remains recorded in source provenance.
 
 from __future__ import annotations
 
+import dataclasses
 import math
-from dataclasses import replace
-from os import PathLike
+import os
 
 import numpy as np
 import rasterio
@@ -34,7 +34,7 @@ _RESAMPLING_METHODS = {
 
 
 def read_geotiff_raster_layer(
-    path: str | PathLike[str],
+    path: str | os.PathLike[str],
     grid: GridSpec,
     *,
     target_crs: str,
@@ -176,7 +176,7 @@ def read_geotiff_raster_layer(
             ("vertical_datum_conversion", "none"),
         ),
     )
-    imported_provenance = replace(
+    imported_provenance = dataclasses.replace(
         provenance,
         transformations=provenance.transformations + (transformation,),
     )
