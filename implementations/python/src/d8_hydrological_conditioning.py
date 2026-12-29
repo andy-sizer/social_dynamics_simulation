@@ -29,6 +29,7 @@ class PriorityFloodConditioningResult:
     maximum_fill_depth_m: float
     closed_component_root_cells: tuple[Cell, ...]
     outlet_cells: tuple[Cell, ...]
+    explicit_outlet_cells: tuple[Cell, ...]
 
     def __post_init__(self) -> None:
         shape = self.conditioned_elevation.shape
@@ -62,6 +63,8 @@ class PriorityFloodConditioningResult:
 def priority_flood_condition_d8(
     elevation: RasterLayer,
     grid: GridSpec,
+    *,
+    additional_outlet_cells: frozenset[Cell] = frozenset(),
 ) -> PriorityFloodConditioningResult:
     """Fill depressions and resolve flats using a deterministic Priority-Flood.
 
@@ -85,6 +88,18 @@ def priority_flood_condition_d8(
         raise TypeError("grid must be a GridSpec")
     if elevation.shape != (grid.rows, grid.columns):
         raise ValueError("elevation dimensions must match grid")
+    if not isinstance(additional_outlet_cells, frozenset):
+        raise TypeError("additional_outlet_cells must be a frozenset")
+    for cell in additional_outlet_cells:
+        if (
+            not isinstance(cell, tuple)
+            or len(cell) != 2
+            or any(type(index) is not int for index in cell)
+            or not grid.contains(cell)
+        ):
+            raise ValueError("additional outlet cells must be in-grid integer cells")
+        if elevation.values[cell[0]][cell[1]] is None:
+            raise ValueError("additional outlet cells must reference valid elevation")
 
     rows, columns = grid.rows, grid.columns
     conditioned: list[list[float | None]] = [list(row) for row in elevation.values]
@@ -107,6 +122,8 @@ def priority_flood_condition_d8(
         for column in range(columns):
             if row in (0, rows - 1) or column in (0, columns - 1):
                 seed((row, column), closed=False)
+    for cell in sorted(additional_outlet_cells):
+        seed(cell, closed=False)
 
     while True:
         while queue:
@@ -152,6 +169,7 @@ def priority_flood_condition_d8(
             or column == 0
             or row == rows - 1
             or column == columns - 1
+            or cell in additional_outlet_cells
             or parent[cell] is None
         ):
             continue
@@ -199,6 +217,10 @@ def priority_flood_condition_d8(
                 ("flat_resolution", "priority-flood-parent-tree"),
                 ("outer_boundary", "valid-cells-are-outlets"),
                 ("nodata_disconnected_components", "lowest-cell-closed-root"),
+                (
+                    "additional_outlet_cells_count",
+                    str(len(additional_outlet_cells)),
+                ),
             ),
         )
         provenance = dataclasses.replace(
@@ -222,13 +244,13 @@ def priority_flood_condition_d8(
         values=tuple(tuple(row) for row in fill_depth),
         provenance=provenance,
     )
-    outlets = tuple(
-        sorted(
-            cell
-            for cell in visited
-            if cell[0] in (0, rows - 1) or cell[1] in (0, columns - 1)
-        )
-    )
+    boundary_outlets = {
+        cell
+        for cell in visited
+        if cell[0] in (0, rows - 1) or cell[1] in (0, columns - 1)
+    }
+    explicit_outlets = tuple(sorted(additional_outlet_cells))
+    outlets = tuple(sorted(boundary_outlets | set(explicit_outlets)))
     return PriorityFloodConditioningResult(
         conditioned_elevation=conditioned_layer,
         fill_depth_m=fill_layer,
@@ -237,4 +259,5 @@ def priority_flood_condition_d8(
         maximum_fill_depth_m=max(positive_depths, default=0.0),
         closed_component_root_cells=tuple(sorted(closed_roots)),
         outlet_cells=outlets,
+        explicit_outlet_cells=explicit_outlets,
     )
