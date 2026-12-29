@@ -1797,3 +1797,18 @@ The built-in simulator UI now offers a spatial_soil scenario that exercises the 
 The scenario identifier is checkpointed so restore reconstructs the same deterministic configuration. Tests cover API scenario selection, visible property layers, differing soil-water accumulation under symmetric rainfall and checkpoint continuation. No new model clock, scheduler, soil ontology, groundwater, soil hydraulic inference, climate-derived forcing, erosion, sediment, coastal processes or social exposure are introduced. Arbitrary raster editing/import remains future work.
 
 Implementation branch: v3.0.4-ui-spatial-soil-properties. Source commits: 59d6037155b9067cfb8fef2f607212eee70b010e (implementation), 89ff914470a9420ec2696eacb2aa7007735d53d2 (formatting correction), 65a83d2c8ac57faead049cc456a5cc31ca8ca4b6 (Ruff correction) and a892f8cd5b02b3f822d6706d6573d62c74520ef8 (unit explanation and HTTP UI assertion). Final task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52477731508 passed; H0 52477880122 passed on the documentation update. The earlier Ruff formatting failures were corrected in forward commits 89ff914470a9420ec2696eacb2aa7007735d53d2 and 65a83d2c8ac57faead049cc456a5cc31ca8ca4b6; no history was rewritten. Integrated into v3.0.4 by two-parent merge 7b9a22a0135dd8afa044123404c54d745bd5e7a5 (first parent a4318f4991f5fc8a7990005b502f168e2eadf82d; second parent ff18191e27135ad741cf0f59b3b053605abf4dd2). Post-integration Python CI 52478162138 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52478162083 and H0 52478162299 passed. The task-branch formatting failures and forward corrections remain in Git history. main remains unchanged. Integration-to-main review PR #109 was opened on 29 December 2026: https://github.com/andy-sizer/social_dynamics_simulation/pull/109. The PR is open, targets main from v3.0.4, and GitHub reports mergeable_state=clean. It has not been merged.
+
+
+## V3-PY-PKG-001 — Python package architecture and early reorganisation
+
+**Date:** 30 December 2026  
+**Status:** CONFIRMED  
+**Decision:** Reorganise the growing Python implementation into a logically structured `social_dynamics_simulation` package under `implementations/python/src/`. Do not continue expanding the flat source-module layout. Perform the migration incrementally, preserving behaviour, tests, deterministic results, checkpoint semantics and Git history.
+
+**Rationale:** The existing source directory contains more than 70 modules across several distinct responsibilities. Continuing to add modules at one flat level will make navigation, dependency control, maintenance and developer onboarding increasingly difficult. The cost of restructuring is worth paying early, before further growth increases migration complexity.
+
+**Constraints:** The initial package layout is a target for refinement, not a rigid taxonomy. Complete a module-responsibility/dependency/public-import audit before moving files. Keep foundational contracts independent of domain packages; separate data ingestion from simulation physics; keep UI interaction behind runtime contracts; avoid circular imports and permanent compatibility shims. Move coherent groups and verify each integration increment. Do not rewrite history.
+
+**Affected document:** `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md`.  
+**Implementation status:** Documentation decision recorded; module audit, package foundation, file moves and import changes remain pending.  
+**Provenance:** Explicit owner approval in the Social Dynamics Simulation discussion, 30 December 2026.
