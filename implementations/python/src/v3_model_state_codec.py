@@ -14,7 +14,7 @@ from dataclasses import asdict
 from math import isfinite
 from typing import Any
 
-from checkpointing import CheckpointError
+from social_dynamics_simulation.core.persistence import CheckpointError
 from social_affiliation_experiments import AffiliationExperiment
 from social_groups import GroupRegistry
 from social_interaction_evidence import SocialInteractionEvidence

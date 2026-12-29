@@ -17,7 +17,10 @@ from types import MappingProxyType
 from typing import Protocol, runtime_checkable
 from uuid import uuid4
 
-from checkpointing import CheckpointEnvelope, StateCodecRegistry
+from social_dynamics_simulation.core.persistence import (
+    CheckpointEnvelope,
+    StateCodecRegistry,
+)
 from social_dynamics_simulation.core.history import (
     AtomicRunHistoryStore,
     RunHistory,

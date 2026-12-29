@@ -12,7 +12,10 @@ import math
 from dataclasses import dataclass, replace
 from threading import RLock
 
-from checkpointing import CheckpointEnvelope, StateCodecRegistry
+from social_dynamics_simulation.core.persistence import (
+    CheckpointEnvelope,
+    StateCodecRegistry,
+)
 from environment_state import EnvironmentalState
 from environment_step_process import (
     EnvironmentalProcessConfig,
