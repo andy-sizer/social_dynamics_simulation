@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.17  
+**Version:** 6.18  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1685,3 +1685,14 @@ The branch comparison against `v3.0.4` after merge commit `240bb3cecac4df0853419
 - `v3.0.4-ui-timeline-controls`
 
 Do **not** delete `docs/library-migration-issue-86` yet: it has 35 commits ahead of `v3.0.4` not reachable from integration and requires content/history reconciliation before deletion. Keep `main` and `v3.0.4`. No branch was deleted as part of this review; cleanup awaits explicit user direction.
+
+
+## 78. Multi-reach river/floodplain recession exercise — 29 December 2026
+
+**Status: IMPLEMENTED ON TASK BRANCH; PYTHON CI AND RUFF VERIFIED; INTEGRATION PENDING.** The built-in rainfall–river–floodplain scenario now contains north and south tributary reaches converging on a main reach. Existing D8 catchment attribution assigns local runoff to the first declared reach encountered, and the existing directed-network accounting transfers upstream outflow to the downstream reach once.
+
+The scenario includes a short explicit post-accumulation interval with non-zero outflow at all three reaches and non-zero floodplain drainage, followed by zero scheduled forcing. Per-tick history diagnostics now include total channel storage, total channel outflow and configured floodplain drainage volume. Tests exercise non-zero outflow/drainage, a decrease in floodplain storage during the post-peak interval, volume balance and checkpoint continuation.
+
+Task branch v3.0.4-river-floodplain-recession-network, head 9e1a33d3fdb51e5f4c7ed5ce8ff1454cc741cbd3: Python CI run 52459498804 passed; Python Code Quality/Ruff run 52459498800 passed. An earlier formatting-only failure was corrected forward before the final successful Ruff run. The task branch has not yet been integrated into v3.0.4; no mainline change is claimed.
+
+This remains a simplified catchment/channel/floodplain storage prototype. Geometry and forcing are illustrative scenario inputs, not measured hydrological data. No calibrated or predictive flood model is claimed.

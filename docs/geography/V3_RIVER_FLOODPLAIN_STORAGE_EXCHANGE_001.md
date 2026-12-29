@@ -1,9 +1,9 @@
 # V3 River–Floodplain Storage Exchange — Implementation Note 001
 
 **Document ID:** V3-RIVER-FLOOD-001  
-**Version:** 0.4  
+**Version:** 0.5  
 **Date:** 29 December 2026  
-**Status:** IMPLEMENTED; MERGED AND INTEGRATION CI VERIFIED  
+**Status:** IMPLEMENTED PROTOTYPE; MULTI-REACH RECESSION EXTENSION TASK-CI VERIFIED; INTEGRATION PENDING  
 **Integration branch:** `v3.0.4`
 
 ## 1. Purpose
@@ -88,3 +88,16 @@ Tests:
 Engineering verification: task head `8a7e7967c58df3f8312fa6bb69feee0931f9def2`; Python CI `52438859093` passed **1,355 tests**, with 100.00% line and branch coverage; Ruff `52438853979` passed. Direct integration merge `240bb3cecac4df08534195c60c50587b6870dd5c` preserves first parent `8e240ba89d17ade8ad2ada8a62b68b2f550a5f3a` and second parent task head `8a7e7967c58df3f8312fa6bb69feee0931f9def2`. Integration Python CI `52439121662` passed 1,355 tests with 100.00% line and branch coverage; integration Ruff `52439121466` passed. PR #105 was associated with the direct merge because its head became an ancestor; the PR merge action was not used. No history was rewritten.
 
 Scientific limits remain explicit: the model is a catchment-to-storage prototype, not a calibrated or predictive flood model. It does not calculate hydraulic water-surface profiles, velocity, wave travel time, dynamic channel discharge, infiltration into floodplain soils, barriers, sediment transport or channel migration. The demo's synthetic terrain and explicit zero outflow/drainage schedules are scenario assumptions, not empirical claims.
+
+
+## 9. Multi-reach network and explicit recession forcing
+
+The built-in river_floodplain scenario now exercises a three-reach directed network: north and south tributary reaches converge on a main reach. The same-tick local runoff raster is attributed through D8 catchments to the first declared reach encountered; upstream reach outflows enter the main reach once through the existing network accounting path.
+
+The scenario's forcing schedule remains explicit rather than inferred. During the initial accumulation interval, reach outflows and floodplain drainage are zero. A short subsequent interval applies non-zero outflow at each reach and non-zero floodplain drainage; the schedule then returns to zero. This gives the demonstration a bounded recession exercise without introducing a discharge law or assuming that the schedule represents measured hydrology.
+
+Per-tick process diagnostics now also include total channel storage, total reach outflow and the configured floodplain drainage volume. Integration tests check that the scenario exercises non-zero outflow and drainage, that floodplain storage declines during at least one post-peak interval, and that river and floodplain volume residuals remain within tolerance. Checkpoint continuation continues to compare uninterrupted and restored runs.
+
+**Engineering verification:** task branch v3.0.4-river-floodplain-recession-network, head 9e1a33d3fdb51e5f4c7ed5ce8ff1454cc741cbd3. Python CI run 52459498804 passed; Python Code Quality/Ruff run 52459498800 passed. An earlier formatting check on the preceding task commit failed; the formatting was corrected forward and the final Ruff check passed. Integration into v3.0.4 remains pending. No PR merge or integration merge is claimed.
+
+The scenario remains a software-level accounting/storage experiment. Its synthetic terrain, reach geometry and short forcing schedule are illustrative inputs, not empirical calibration or a predictive flood forecast.

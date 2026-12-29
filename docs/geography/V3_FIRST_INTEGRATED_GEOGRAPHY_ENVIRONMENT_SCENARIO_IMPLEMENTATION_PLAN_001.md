@@ -1,9 +1,9 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 1.6  
+**Version:** 1.7  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; rainfall-to-river-to-floodplain coupling implemented, integrated and engineering-verified  
+**Status:** Active implementation plan; rainfall-to-river-to-floodplain coupling integrated; multi-reach recession extension task-CI verified, integration pending  
 **Current integration branch:** `v3.0.4`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
@@ -564,3 +564,14 @@ The demo terrain builder adds synthetic low benches next to the river so the sto
 **Verification:** task head `8a7e7967c58df3f8312fa6bb69feee0931f9def2`, Python CI `52438859093` (1,355 tests, 100.00% line and branch coverage), Ruff `52438853979`; direct two-parent integration merge `240bb3cecac4df08534195c60c50587b6870dd5c`; integration Python CI `52439121662` (1,355 tests, 100.00% line and branch coverage) and Ruff `52439121466` passed. PR #105 was closed/associated with the direct merge by task-head ancestry, not merged using the PR action. No history rewrite.
 
 **Next environmental work:** broaden multi-reach and terrain scenarios; exercise explicit outflow and drainage schedules, including recession; compare the simplified storage response against suitable hydrological reference cases; and continue to keep model limitations and units explicit. The immediate rainfall/D8-to-floodplain data path and common observation/history/UI exposure are implemented. Settlement and social exposure remain deferred.
+
+
+## 31. Multi-reach and recession exercise
+
+The built-in rainfall–river–floodplain scenario has been extended from one reach to a three-reach directed network. North and south tributaries converge on a main reach. The existing D8 catchment attribution and network integration remain responsible for local runoff assignment and single-pass downstream transfer.
+
+The demonstration now uses a staged, explicit forcing schedule: accumulation with zero outflow/drainage, a short interval with non-zero outflow at each reach and non-zero floodplain drainage, then zero scheduled outflow/drainage. This is a controlled software exercise of channel/floodplain recession, not an inferred hydrograph or calibrated forcing. Process-history diagnostics include total channel storage, total reach outflow and configured floodplain drainage volume.
+
+The integration test exercises non-zero outflow and drainage, a decline in floodplain storage during the post-peak interval, volume-balance residuals and checkpoint continuation. Task branch v3.0.4-river-floodplain-recession-network at 9e1a33d3fdb51e5f4c7ed5ce8ff1454cc741cbd3 passed Python CI run 52459498804 and Python Code Quality/Ruff run 52459498800. Integration into v3.0.4 remains pending. The preceding formatting-only Ruff failure was corrected in a forward commit before the final successful run.
+
+The next scientific gate is broader sensitivity and reference-case testing of reach geometry, forcing magnitude, timing, network topology and floodplain storage/drainage. No hydrological calibration or predictive validity is claimed.

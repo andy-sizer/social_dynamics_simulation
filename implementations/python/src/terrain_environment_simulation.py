@@ -346,6 +346,16 @@ class _RiverFloodplainObservationRecordingProcess:
             "unassigned_runoff_volume_m3": accounting.unassigned_runoff_volume_m3,
             "river_balance_error_m3": accounting.whole_network_balance_error_m3,
             "overbank_volume_m3": self._delegate.last_overbank_volume_m3,
+            "channel_storage_m3": sum(
+                item.stored_volume_m3
+                for item in self._delegate.continuation.reach_states
+            ),
+            "channel_outflow_volume_m3": sum(
+                result.outflow_volume_m3 for _, result in accounting.reach_results
+            ),
+            "floodplain_drainage_volume_m3": (
+                self._delegate.floodplain_drainage_schedule_m3[context.tick]
+            ),
             "floodplain_storage_m3": floodplain.final_storage_m3,
             "floodplain_balance_error_m3": floodplain.balance_error_m3,
             "inundated_cell_count": len(floodplain.inundated_cells),
@@ -590,14 +600,37 @@ class TerrainEnvironmentSimulation:
                 environmental_process,
                 world.elevation,
                 cell_size_m=world.grid.cell_size_m,
-                reach_cells=(("main", ((4, 5), (4, 6))),),
-                reaches=(RiverReachLink("main"),),
-                geometries=(RiverReachGeometry("main", 200.0, 2.0, 1.0, 0.75),),
-                initial_reach_states=(RiverReachState("main", 0.0),),
+                reach_cells=(
+                    ("north", ((2, 5),)),
+                    ("south", ((6, 5),)),
+                    ("main", ((4, 5),)),
+                ),
+                reaches=(
+                    RiverReachLink("north", "main"),
+                    RiverReachLink("south", "main"),
+                    RiverReachLink("main"),
+                ),
+                geometries=(
+                    RiverReachGeometry("north", 200.0, 2.0, 1.0, 0.75),
+                    RiverReachGeometry("south", 200.0, 2.0, 1.0, 0.75),
+                    RiverReachGeometry("main", 200.0, 2.0, 1.0, 0.75),
+                ),
+                initial_reach_states=(
+                    RiverReachState("north", 0.0),
+                    RiverReachState("south", 0.0),
+                    RiverReachState("main", 0.0),
+                ),
                 floodplain_state=floodplain_state,
                 floodplain_cells=floodplain_cells,
-                reach_outflow_schedule_m3=tuple((("main", 0.0),) for _ in range(500)),
-                floodplain_drainage_schedule_m3=tuple(0.0 for _ in range(500)),
+                reach_outflow_schedule_m3=tuple(
+                    (("north", 0.001), ("south", 0.001), ("main", 0.002))
+                    if 8 <= tick < 12
+                    else (("north", 0.0), ("south", 0.0), ("main", 0.0))
+                    for tick in range(500)
+                ),
+                floodplain_drainage_schedule_m3=tuple(
+                    0.001 if 8 <= tick < 12 else 0.0 for tick in range(500)
+                ),
                 boundary_cells_are_outlets=boundary_cells_are_outlets,
             )
         return TerrainEnvironmentRunState(
