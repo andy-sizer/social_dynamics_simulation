@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from geography_world import Cell, RasterLayer
+from ..world import Cell, RasterLayer
 
 
 @dataclass(frozen=True, slots=True)

@@ -8,6 +8,8 @@ import geography_world as legacy_world
 import social_dynamics_simulation.geography.provenance as canonical_provenance
 import social_dynamics_simulation.geography.importers.raster as canonical_import
 import social_dynamics_simulation.geography.world as canonical_world
+import surface_runoff_routing as legacy_surface_runoff
+import social_dynamics_simulation.geography.hydrology.surface_runoff as canonical_surface_runoff
 
 
 def test_legacy_geography_facades_reexport_canonical_objects():
@@ -37,3 +39,6 @@ def test_legacy_geography_facades_reexport_canonical_objects():
 
     assert legacy_world.GeographicSourceMetadata is canonical_provenance.GeographicSourceMetadata
     assert legacy_world.GeographicTransformation is canonical_provenance.GeographicTransformation
+
+    for name in ("Cell", "RasterLayer", "SurfaceRunoffRoutingResult", "route_surface_runoff"):
+        assert getattr(legacy_surface_runoff, name) is getattr(canonical_surface_runoff, name)
