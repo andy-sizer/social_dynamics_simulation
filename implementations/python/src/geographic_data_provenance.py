@@ -36,9 +36,13 @@ class GeographicTransformation:
             if (
                 not isinstance(item, tuple)
                 or len(item) != 2
-                or any(not isinstance(value, str) or not value.strip() for value in item)
+                or any(
+                    not isinstance(value, str) or not value.strip() for value in item
+                )
             ):
-                raise ValueError("transformation parameters must be non-empty string pairs")
+                raise ValueError(
+                    "transformation parameters must be non-empty string pairs"
+                )
             key, _ = item
             if key in keys:
                 raise ValueError("transformation parameter keys must be unique")
@@ -86,10 +90,13 @@ class GeographicSourceMetadata:
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} must be a non-empty string")
 
-        if not isinstance(self.source_checksum_sha256, str) or re.fullmatch(
-            r"[0-9a-fA-F]{64}", self.source_checksum_sha256
-        ) is None:
-            raise ValueError("source_checksum_sha256 must contain 64 hexadecimal characters")
+        if (
+            not isinstance(self.source_checksum_sha256, str)
+            or re.fullmatch(r"[0-9a-fA-F]{64}", self.source_checksum_sha256) is None
+        ):
+            raise ValueError(
+                "source_checksum_sha256 must contain 64 hexadecimal characters"
+            )
 
         if (
             not isinstance(self.source_extent, tuple)
@@ -117,7 +124,9 @@ class GeographicSourceMetadata:
                 for value in self.source_resolution
             )
         ):
-            raise ValueError("source_resolution must contain two finite positive values")
+            raise ValueError(
+                "source_resolution must contain two finite positive values"
+            )
 
         try:
             acquired = datetime.fromisoformat(self.acquired_at)
@@ -135,7 +144,10 @@ class GeographicSourceMetadata:
                 "vertical_reference_status must be known, unknown or not_applicable"
             )
         if self.vertical_reference_status == "known":
-            if not isinstance(self.vertical_datum, str) or not self.vertical_datum.strip():
+            if (
+                not isinstance(self.vertical_datum, str)
+                or not self.vertical_datum.strip()
+            ):
                 raise ValueError("known vertical reference requires a vertical_datum")
         elif self.vertical_datum is not None:
             raise ValueError(
