@@ -6,17 +6,31 @@ import river_catchment_delineation as legacy_catchments
 import river_channel_response as legacy_channel
 import river_network_integration as legacy_integration
 import river_reach_network as legacy_network
-import social_dynamics_simulation.geography.rivers.catchment_delineation as canonical_catchments
+from social_dynamics_simulation.geography.rivers import (
+    catchment_delineation as canonical_catchments,
+)
 import social_dynamics_simulation.geography.rivers.channel_response as canonical_channel
-import social_dynamics_simulation.geography.rivers.network_integration as canonical_integration
+from social_dynamics_simulation.geography.rivers import (
+    network_integration as canonical_integration,
+)
 import social_dynamics_simulation.geography.rivers.reach_network as canonical_network
 
 
 def test_legacy_river_facades_reexport_canonical_objects():
-    for name in ("RiverReachGeometry", "RiverReachState", "RiverReachStepResult", "advance_river_reach"):
+    for name in (
+        "RiverReachGeometry",
+        "RiverReachState",
+        "RiverReachStepResult",
+        "advance_river_reach",
+    ):
         assert getattr(legacy_channel, name) is getattr(canonical_channel, name)
 
-    for name in ("CatchmentRunoff", "RiverNetworkRoutingResult", "RiverReachLink", "route_river_network"):
+    for name in (
+        "CatchmentRunoff",
+        "RiverNetworkRoutingResult",
+        "RiverReachLink",
+        "route_river_network",
+    ):
         assert getattr(legacy_network, name) is getattr(canonical_network, name)
 
     for name in (
