@@ -9,7 +9,9 @@ import social_dynamics_simulation.geography.provenance as canonical_provenance
 import social_dynamics_simulation.geography.importers.raster as canonical_import
 import social_dynamics_simulation.geography.world as canonical_world
 import surface_runoff_routing as legacy_surface_runoff
-import social_dynamics_simulation.geography.hydrology.surface_runoff as canonical_surface_runoff
+from social_dynamics_simulation.geography.hydrology import (
+    surface_runoff as canonical_surface_runoff,
+)
 
 
 def test_legacy_geography_facades_reexport_canonical_objects():
