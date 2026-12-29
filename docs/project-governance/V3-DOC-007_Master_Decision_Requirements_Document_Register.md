@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.26 (V3.0.6 integration active)  
+**Version:** 1.27 (V3.0.7 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2181,3 +2181,13 @@ Tambora is selected as a historically documented, multi-scale volcanic/climate/s
 The user's reference to V7 was also corrected: it was a typo for V3. No V7 programme or release target is established by this discussion. The intended scope is V3 scientific consideration of these environmental processes and scales, with implementation staged according to evidence, architecture and validation readiness.
 
 Documentation-only update on v3.0.7; no source code or tests changed. No PR opened, no merge to main, and no branch deleted.
+
+
+## 89. Python package architecture decision — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-PY-PKG-001 | `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md` | APPROVED DIRECTION; MIGRATION NOT STARTED | Establish a responsibility/dependency inventory and refine the package map before moving source modules. |
+| V3.0.7-BASELINE-001 | `docs/project-governance/V3.0.7_INTEGRATION_BASELINE_001.md` | BASELINE UPDATED | Records the package decision and confirms that no source files were moved by the decision record. |
+
+The project owner approved reorganising the growing Python source from a flat module layout into a logically structured `social_dynamics_simulation` package, sooner rather than later. The initial target structure is deliberately provisional until the current modules, dependencies, import surfaces, packaging configuration and test discovery are audited. Migration is to proceed in coherent, behaviour-preserving stages with full verification against exact integration commits. No history rewrite, source relocation, or production-code change is authorised or claimed by this documentation-only increment.
