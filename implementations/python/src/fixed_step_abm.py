@@ -11,7 +11,9 @@ import json
 from collections.abc import Mapping
 from typing import Protocol
 
-from social_dynamics_simulation.core.process_contracts import SchedulerNeutralProcessContext
+from social_dynamics_simulation.core.process_contracts import (
+    SchedulerNeutralProcessContext,
+)
 
 
 def _require_string_object_keys(value: object, path: str = "$") -> None:
