@@ -278,7 +278,7 @@ class EnvironmentalStepProcess:
             "evapotranspiration_schedule_mm",
             "deep_percolation_schedule_mm",
         }
-        if not isinstance(state, Mapping) or set(state) not in {
+        if not isinstance(state, Mapping) or frozenset(state) not in {
             frozenset(expected),
             frozenset(legacy_expected),
         }:
