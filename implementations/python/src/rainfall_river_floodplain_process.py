@@ -363,7 +363,9 @@ class RainfallRiverFloodplainStepProcess:
             depths,
         )
         self.floodplain_extent_state = _extent_layer(
-            self.floodplain_state, self.floodplain_cells, self.minimum_inundation_depth_m
+            self.floodplain_state,
+            self.floodplain_cells,
+            self.minimum_inundation_depth_m,
         )
         self.last_tick = last_tick
         self.steps_completed = steps
