@@ -5,6 +5,8 @@ MASON event queue. It deliberately does not advance the simulation clock or
 perform rainfall/water updates; those remain scheduler/runtime responsibilities.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 from collections.abc import Mapping
