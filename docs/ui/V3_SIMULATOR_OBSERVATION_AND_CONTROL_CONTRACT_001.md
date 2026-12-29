@@ -1,9 +1,9 @@
 # V3 Simulator Observation and Control Contract 001
 
 **Document ID:** V3-UI-CONTRACT-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 28 December 2026  
-**Status:** UI-0/UI-1 observation and UI-2 control prototype implemented; merged and CI verified  
+**Status:** UI-0/UI-1 observation and UI-2 control prototype implemented; scenario selection and floodplain observations integrated; merged and CI verified  
 **Project:** Social Dynamics Simulation  
 **Related:** `V3_NON_DEVELOPER_SIMULATOR_INTERFACE_EARLY_REQUIREMENTS_001.md`
 
@@ -218,11 +218,20 @@ The Python observation boundary now includes immutable DTOs for the two distinct
 
 Both JSON payload fields are validated as finite JSON objects; malformed values, non-object JSON and non-finite numeric constants are rejected. Event and process observations have separate JSON-compatible payload builders. Event records represent discrete transitions; process records describe recurring activity and are not executable callbacks.
 
-These DTOs and their tests are implemented in `implementations/python/src/ui_observation_contracts.py` and `implementations/python/tests/test_ui_observation_contracts.py`. On PR code head `701c7dae57e3477def25be7bdaeb7ec1f1d4224b`, Python CI passed 1,201 tests and compilation; Python Code Quality, V3 Python Prototype CI and V3 Collective Action H0 CI also passed. Append-only typed history and timeline assembly are implemented. The loopback live-control prototype is recorded in `V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md`; it uses tick plus runtime revision for stale-command protection. HTTP history pagination remains an identified UI follow-up.
+These DTOs and their tests are implemented in `implementations/python/src/ui_observation_contracts.py` and `implementations/python/tests/test_ui_observation_contracts.py`. On PR code head `701c7dae57e3477def25be7bdaeb7ec1f1d4224b`, Python CI passed 1,201 tests and compilation; Python Code Quality, V3 Python Prototype CI and V3 Collective Action H0 CI also passed. Append-only typed history and timeline assembly are implemented. The loopback live-control prototype is recorded in `V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md`; it uses tick plus runtime revision for stale-command protection. The run selector and cursor-based history pagination are implemented; the built-in scenario selector now also offers the rainfall-to-river-to-floodplain demonstration.
 
 
 ## 13. UI-2 live runtime command boundary
 
 The initial local browser prototype exposes create, start, pause, resume, explicit advance-to-exclusive-tick and stop through a same-origin loopback HTTP adapter. The adapter delegates every mutation to `TerrainEnvironmentSimulation`, returns a coherent immutable environment/history view, and includes the runtime's typed `AdvanceResult` on advancement. Each command carries `request_id`, `expected_tick` and `expected_revision`; the revision guard covers lifecycle changes that leave the tick unchanged. Rejected commands return the actual runtime view. A bounded process-local idempotency cache handles recent retries but is not durable exactly-once delivery.
 
-The server binds only to loopback and applies Host/Origin checks, JSON-only command bodies, a 16 KiB request limit, no CORS permission and restrictive response headers. Runs are process-memory-only; the first page restores the latest run. Continuous play, reset, persistent storage, history-page retrieval, scenario editing and remote access remain out of scope for this increment. See `V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md` for the detailed endpoint and security contract. Task-branch head `7737f6e749321e3218b9fa7304a2a90c50649f6c` passed Python CI (1,326 tests; 100.00% line/branch coverage), Code Quality/Ruff, V3 Python Prototype and H0. The direct integration merge `0f45ca9f0df277cd525f38f48f5917b36d4e8b7d` also passed all four workflows: Python CI `52391875933`, Code Quality `52391876189`, V3 Python Prototype `52391875906` and H0 `52391875917`.
+The server binds only to loopback and applies Host/Origin checks, JSON-only command bodies, a 16 KiB request limit, no CORS permission and restrictive response headers. Runs are process-memory-only; the first page restores the latest run. Continuous play, reset, persistent storage, arbitrary scenario editing and remote access remain out of scope; the UI offers two built-in scenarios. See `V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md` for the detailed endpoint and security contract. Task-branch head `7737f6e749321e3218b9fa7304a2a90c50649f6c` passed Python CI (1,326 tests; 100.00% line/branch coverage), Code Quality/Ruff, V3 Python Prototype and H0. The direct integration merge `0f45ca9f0df277cd525f38f48f5917b36d4e8b7d` also passed all four workflows: Python CI `52391875933`, Code Quality `52391876189`, V3 Python Prototype `52391875906` and H0 `52391875917`.
+
+
+## 14. Rainfall–river–floodplain observation extension
+
+The built-in `river_floodplain` scenario uses the same runtime and scheduler as the valley/storm scenario. The environmental process publishes local runoff at stage 20; a stage-30 process routes that runoff through D8 catchment attribution and the configured river network, then updates floodplain storage. The UI does not calculate any of these values.
+
+The environment snapshot may include the additional `floodplain_water_depth` raster (metres) and `floodplain_inundation_extent` mask (0/1, no-data outside mapped floodplain cells). The common process-history contract records per-tick assigned/unassigned runoff, channel/floodplain balance residuals, overbank volume, storage, maximum depth and inundated cell coordinates. Checkpoint continuation preserves river reach storage and floodplain depth; extent is derived from the restored depth layer.
+
+The built-in demo uses synthetic floodplain benches and explicit outflow/drainage schedules. These are scenario inputs, not measured geography or a calibrated flood model. Hydraulic water-surface profiles, velocity, travel time and predictive flood claims are not part of this contract.

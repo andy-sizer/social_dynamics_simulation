@@ -1,9 +1,9 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 1.5  
+**Version:** 1.6  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; river-to-floodplain storage prototype implemented, integrated and engineering-verified  
+**Status:** Active implementation plan; rainfall-to-river-to-floodplain coupling implemented, integrated and engineering-verified  
 **Current integration branch:** `v3.0.4`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
@@ -551,3 +551,16 @@ The first direct integration merge `30bdfab17ff16e8d397678e947a3dc59b5662061` pr
 The issue was corrected forward in `v3.0.4-river-floodplain-format-fix` at task head `cdc782023405c7a45aa5229d36bdfbdea2ee9ba7`. On that correction head, Python CI `52416300599` passed 1,351 tests and Python Code Quality/Ruff `52416300624` passed. It was integrated with a second genuine two-parent merge commit `d6bfcc03afb6e3c4d270270faf6c967c6600e903`, whose first parent is `a9d979302939802304c157654f28ed54a554e040` and second parent is `cdc782023405c7a45aa5229d36bdfbdea2ee9ba7`. Final integration-wide Ruff run `52416534389` passed. PR #104 is associated with that direct merge because its head is an ancestor; the PR merge action was not used. No history was rewritten.
 
 The implementation remains a simplified storage experiment. The outstanding next step is to derive channel inflow from the rainfall/D8 catchment pipeline and expose floodplain state through observation/history/UI. No calibrated hydrological or predictive claim is made.
+
+
+## 30. Rainfall-to-river-to-floodplain coupling and observation integration
+
+The initial channel-to-floodplain storage increment is now connected to the existing environmental runoff pipeline. The stage-20 environmental process owns rainfall, infiltration, soil moisture and local runoff. A stage-30 `RainfallRiverFloodplainStepProcess` consumes that same-tick runoff raster, applies D8 routing and catchment attribution through `integrate_river_accounting`, updates the configured river network with explicit per-reach outflow volumes, partitions bankfull exceedance, and advances floodplain storage with explicit drainage volumes.
+
+The common environment observation contract accepts additional scenario rasters. The river/floodplain scenario publishes both floodplain depth and an inundation-extent mask. Process history records per-tick runoff attribution, volume-balance residuals, overbank volume, floodplain storage, maximum depth and inundated cell coordinates. The UI has a built-in scenario selector. Checkpoint continuation includes the channel continuation state and floodplain depth; extent is reconstructed from the depth raster.
+
+The demo terrain builder adds synthetic low benches next to the river so the storage process can be exercised against an explicit terrain surface. It is a deterministic integration fixture and not a measured terrain source. The built-in scenario currently uses one configured reach and zero outflow/drainage schedules to isolate accumulation; the process API accepts multiple reaches and explicit per-tick outflow/drainage forcing.
+
+**Verification:** task head `8a7e7967c58df3f8312fa6bb69feee0931f9def2`, Python CI `52438859093` (1,355 tests, 100.00% line and branch coverage), Ruff `52438853979`; direct two-parent integration merge `240bb3cecac4df08534195c60c50587b6870dd5c`; integration Python CI `52439121662` (1,355 tests, 100.00% line and branch coverage) and Ruff `52439121466` passed. PR #105 was closed/associated with the direct merge by task-head ancestry, not merged using the PR action. No history rewrite.
+
+**Next environmental work:** broaden multi-reach and terrain scenarios; exercise explicit outflow and drainage schedules, including recession; compare the simplified storage response against suitable hydrological reference cases; and continue to keep model limitations and units explicit. The immediate rainfall/D8-to-floodplain data path and common observation/history/UI exposure are implemented. Settlement and social exposure remain deferred.

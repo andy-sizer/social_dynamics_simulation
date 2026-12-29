@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.11 (river-channel and floodplain storage prototype merged; integration formatting correction verified)  
+**Version:** 1.12 (rainfall–river–floodplain coupling integrated; branch cleanup reviewed)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2020,3 +2020,20 @@ Task head `62e68869e73f4a348ff5aa40a49d3ff28537a09c): Python CI `52415881854` pa
 | V3-RIVER-FLOOD-001 | `docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md` | IMPLEMENTED PROTOTYPE; MERGED; INTEGRATION CI VERIFIED | One Ruff formatting difference found on the first full integration diff was corrected in a forward-only follow-up branch. The final integration Ruff check passed. |
 
 Integration Python CI on `30bdfab17ff16e8d397678e947a3dc59b5662061` passed 1,351 tests (`52416100199`). Initial integration Ruff `52416100227` failed on one formatting difference. Correction branch head `cdc782023405c7a45aa5229d36bdfbdea2ee9ba7` passed Python CI `52416300599` (1,351 tests) and Ruff `52416300624`. Direct two-parent correction merge `d6bfcc03afb6e3c4d270270faf6c967c6600e903` preserves first parent `a9d979302939802304c157654f28ed54a554e040` and second parent `cdc782023405c7a45aa5229d36bdfbdea2ee9ba7`; final integration Ruff `52416534389` passed. PR #104 is closed/associated with this merge by task-head ancestry; PR merge action was not used. No history rewrite. H0 verification of the prior documentation commit `a9d979302939802304c157654f28ed54a554e040` passed (`52416223884`); this register update is subject to its own H0 run.
+
+
+## 73. Rainfall-to-river-to-floodplain coupling and UI observation extension — 29 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-RIVER-FLOOD-001 | `docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md` | IMPLEMENTED; MERGED; INTEGRATION CI VERIFIED | Stage-20 rainfall runoff feeds stage-30 D8 catchment/river/floodplain coupling. Depth and extent are available in the common environment snapshot; per-tick floodplain cell locations and volume diagnostics are in process history. |
+
+Implementation: `implementations/python/src/rainfall_river_floodplain_process.py`, `geography_world.py`, `terrain_environment_simulation.py`, `ui_observation_contracts.py`, `ui_runtime_control.py`, `ui_live_scenario.py`; tests in `test_terrain_environment_simulation.py` and `test_ui_runtime_control.py`.
+
+Task head `8a7e7967c58df3f8312fa6bb69feee0931f9def2`: Python CI `52438859093` passed 1,355 tests, 100.00% line and branch coverage; Ruff `52438853979` passed. Direct two-parent integration merge `240bb3cecac4df08534195c60c50587b6870dd5c`; integration Python CI `52439121662` passed 1,355 tests, 100.00% line and branch coverage; Ruff `52439121466` passed. PR #105 was closed/associated with the direct merge by ancestry, not the PR merge action. No history rewrite.
+
+## 74. Task-branch cleanup readiness review — 29 December 2026
+
+A comparison of all repository branches against `v3.0.4` found ten non-main branches with zero commits ahead of integration. Their branch references can be deleted without losing commit history: `docs/library-to-github-migration`, `v3-swd15-mason-fixed-step-compatibility-assessment`, `v3.0.4-fix-pyogrio-runtime-audit`, `v3.0.4-rainfall-river-floodplain-coupling`, `v3.0.4-river-flood-evolution`, `v3.0.4-river-floodplain-format-fix`, `v3.0.4-swd15-mason-fixed-step-compatibility-assessment`, `v3.0.4-ui-live-runtime-controls`, `v3.0.4-ui-run-history-navigation`, and `v3.0.4-ui-timeline-controls`.
+
+Retain `docs/library-migration-issue-86` pending reconciliation: it contains 35 commits not reachable from `v3.0.4`. Retain `main` and `v3.0.4`. No branches were deleted; cleanup awaits explicit user direction.

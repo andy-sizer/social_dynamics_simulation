@@ -1,9 +1,9 @@
 # V3 River–Floodplain Storage Exchange — Implementation Note 001
 
 **Document ID:** V3-RIVER-FLOOD-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 29 December 2026  
-**Status:** IMPLEMENTED PROTOTYPE; MERGED AND INTEGRATION CI VERIFIED  
+**Status:** IMPLEMENTED; MERGED AND INTEGRATION CI VERIFIED  
 **Integration branch:** `v3.0.4`
 
 ## 1. Purpose
@@ -63,3 +63,28 @@ The floodplain cell set and cell size are explicit scenario inputs. The mechanis
 ## 5. Tests and acceptance
 
 Tests cover bankfull storage, channel/floodplain volume partition, equal-level inundation, elevation-controlled wetting, storage persistence, explicit drainage, minimum-depth extent thresholds, no-data preservation, invalid inputs, fixed-step dispatch, consecutive-tick enforcement and checkpoint round trips. The task-branch Python CI passed 1,351 tests (run `52415881854`), and task-branch Ruff passed (run `52415881858`). Integration Python CI passed 1,351 tests (run `52416100199`). The first integration-wide Ruff run exposed a formatting difference in this module; the correction was committed forward on branch `v3.0.4-river-floodplain-format-fix`, whose Python CI (run `52416300599`) and Ruff (run `52416300624`) passed. The final integration Ruff run `52416534389` passed on merge commit `d6bfcc03afb6e3c4d270270faf6c967c6600e903`. These are engineering checks, not empirical hydrological validation.
+
+
+## 8. Rainfall-to-river-to-floodplain scheduler coupling
+
+The next increment connects the existing stage-20 environmental rainfall/runoff process to a stage-30 river/floodplain process. `RainfallRiverFloodplainStepProcess` consumes the environmental process's local runoff raster for the same integer tick and calls the existing D8 surface-runoff and river catchment accounting pipeline. Catchment inflow is therefore derived from the rainfall/runoff state and terrain routing rather than supplied as a precomputed per-reach inflow schedule.
+
+The process supports multiple configured reaches and requires explicit per-reach outflow volumes and floodplain drainage volumes for each tick. It partitions each reach's bankfull exceedance into overbank volume, transfers that volume to the connected mapped floodplain cell set, and advances the existing elevation-based floodplain storage approximation. The built-in demonstration configures one short reach with zero outflow and zero drainage to isolate rainfall-driven accumulation; it does not claim to demonstrate a calibrated recession hydrograph.
+
+The `river_floodplain` demo uses a synthetic valley fixture with deliberately lowered floodplain benches adjacent to the channel. Those elevations are deterministic integration-test inputs, not measured geography. The browser scenario selector exposes this built-in scenario. The common environment snapshot now includes `floodplain_water_depth` (metres) and `floodplain_inundation_extent` (0/1 dimensionless mask) rasters. Each tick's process-history observation records assigned and unassigned runoff volume, river and floodplain balance residuals, overbank volume, floodplain storage, maximum depth, inundated cell count and cell coordinates. Checkpoint export/import preserves river reach storage and floodplain depth; extent is deterministically derived from depth.
+
+Implementation:
+- `implementations/python/src/rainfall_river_floodplain_process.py`
+- `implementations/python/src/geography_world.py` (`build_demo_river_floodplain_world`)
+- `implementations/python/src/terrain_environment_simulation.py`
+- `implementations/python/src/ui_observation_contracts.py`
+- `implementations/python/src/ui_runtime_control.py`
+- `implementations/python/src/ui_live_scenario.py`
+
+Tests:
+- `implementations/python/tests/test_terrain_environment_simulation.py`
+- `implementations/python/tests/test_ui_runtime_control.py`
+
+Engineering verification: task head `8a7e7967c58df3f8312fa6bb69feee0931f9def2`; Python CI `52438859093` passed **1,355 tests**, with 100.00% line and branch coverage; Ruff `52438853979` passed. Direct integration merge `240bb3cecac4df08534195c60c50587b6870dd5c` preserves first parent `8e240ba89d17ade8ad2ada8a62b68b2f550a5f3a` and second parent task head `8a7e7967c58df3f8312fa6bb69feee0931f9def2`. Integration Python CI `52439121662` passed 1,355 tests with 100.00% line and branch coverage; integration Ruff `52439121466` passed. PR #105 was associated with the direct merge because its head became an ancestor; the PR merge action was not used. No history was rewritten.
+
+Scientific limits remain explicit: the model is a catchment-to-storage prototype, not a calibrated or predictive flood model. It does not calculate hydraulic water-surface profiles, velocity, wave travel time, dynamic channel discharge, infiltration into floodplain soils, barriers, sediment transport or channel migration. The demo's synthetic terrain and explicit zero outflow/drainage schedules are scenario assumptions, not empirical claims.

@@ -1,9 +1,9 @@
 # V3 Live Runtime-Control Adapter 001
 
 **Document ID:** V3-UI-LIVE-CONTROL-001  
-**Version:** 0.4  
+**Version:** 0.5  
 **Date:** 29 December 2026  
-**Status:** IMPLEMENTED PROTOTYPE; MERGED AND CI VERIFIED  
+**Status:** IMPLEMENTED PROTOTYPE; SCENARIO SELECTION AND FLOODPLAIN OBSERVATION INTEGRATED; CI VERIFIED  
 **Project:** Social Dynamics Simulation V3  
 **Related:** V3-UI-CONTRACT-001; V3-UI-REQ-001; V3-UI-TIMELINE-001
 
@@ -74,3 +74,12 @@ No environmental equations, hazard behaviour, scheduler defaults/compatibility, 
 ## 9. Run-selection and history-navigation increment — 29 December 2026
 
 The browser now lists and selects every run retained in the server process. History pages are fetched through the existing append-stable cursor (`GET /api/runs/{run_id}?cursor=...`) and older records are appended by sequence without altering the current runtime snapshot. The first page remains capped at 500 records. This increment adds no persistence or remote access. Task-head validation: Python CI run 52409982558 passed (1,329 tests; 100.00% line coverage); Python Code Quality/Ruff 52409982668 and H0 CI 52409982733 passed. The task was integrated into v3.0.4 at two-parent merge commit f4babde7e936efde69a288624b9c96e9fbd7bf5f, with prior integration head 293f851b53929eb3ccf4eb1d4894f3ed22d8a699 as first parent and task head 8f542f6410c8c45445563b85ad4a6e2e1d712945 as second parent. All integration workflows passed: Python CI 52410189807 (1,329 tests; 100.00% line coverage), Python Code Quality 52410189699, and H0 CI 52410189783. GitHub reports PR #101 merged at the same merge commit because the task head is an ancestor; the actual integration was performed directly with a verified two-parent commit, not the PR merge action. main remains unchanged.
+
+
+## 8. Built-in rainfall–river–floodplain scenario
+
+The local UI's scenario selector now offers the original valley/storm demonstration and a rainfall-to-river-to-floodplain demonstration. The latter is created through the same `TerrainEnvironmentSimulation` runtime facade; it does not introduce a second clock, scheduler or browser-owned model state.
+
+The environment view includes `floodplain_water_depth` and `floodplain_inundation_extent` raster layers. The process-history view records the per-tick catchment runoff attribution, overbank volume, floodplain storage and inundated-cell locations. The scenario's synthetic floodplain benches are deterministic demonstration terrain, not measured geography. Outflow and drainage are explicit scenario inputs; the built-in demonstration holds both at zero to isolate accumulation.
+
+The implementation is in `rainfall_river_floodplain_process.py`, `terrain_environment_simulation.py`, `ui_observation_contracts.py`, `ui_runtime_control.py` and `ui_live_scenario.py`. Task CI passed 1,355 tests (100.00% line and branch coverage) and Ruff; integration Python CI and Ruff also passed on merge commit `240bb3cecac4df08534195c60c50587b6870dd5c`. See `docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md` for scientific scope and limitations.

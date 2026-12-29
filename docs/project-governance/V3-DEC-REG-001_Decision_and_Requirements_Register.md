@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.16  
+**Version:** 6.17  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1655,3 +1655,33 @@ Task head `62e68869e73f4a348ff5aa40a49d3ff28537a09c): Python CI run `52415881854
 ## 75. River/floodplain integration-wide verification correction — 29 December 2026
 
 **Status: CORRECTED FORWARD; FINAL INTEGRATION CODE QUALITY VERIFIED.** The river/floodplain prototype was integrated at `30bdfab17ff16e8d397678e947a3dc59b5662061`. Python CI on that integration commit passed 1,351 tests (run `52416100199`), but integration-wide Code Quality run `52416100227` found a Ruff formatting difference in `river_floodplain_exchange.py` that was outside the final task-branch push-diff formatting check. The source was corrected in a separate forward-only commit on `v3.0.4-river-floodplain-format-fix`; its Python CI run `52416300599` passed 1,351 tests and Ruff run `52416300624` passed. The correction was merged directly into `v3.0.4` at two-parent merge commit `d6bfcc03afb6e3c4d270270faf6c967c6600e903` (parents `a9d979302939802304c157654f28ed54a554e040` and `cdc782023405c7a45aa5229d36bdfbdea2ee9ba7`). Final integration Ruff run `52416534389` passed. PR #104 was associated with the direct merge because its head is an ancestor; the PR merge action was not used. No history was rewritten. This correction does not change the scientific mechanism or its stated limitations.
+
+
+## 76. Rainfall-to-river-to-floodplain coupling and UI observation extension — 29 December 2026
+
+**Status: IMPLEMENTED; MERGED INTO V3.0.4; TASK AND INTEGRATION CI VERIFIED.** The stage-20 environmental rainfall/runoff process now feeds a stage-30 `RainfallRiverFloodplainStepProcess`. The coupling uses the existing D8 runoff and river catchment accounting path to derive assigned reach inflows from same-tick local runoff. Explicit per-reach outflow and floodplain drainage schedules remain scenario inputs. Bankfull exceedance is partitioned into overbank volume and transferred into the existing elevation-based floodplain storage approximation.
+
+The common environment snapshot publishes `floodplain_water_depth` and `floodplain_inundation_extent` rasters. Per-tick process history includes assigned/unassigned runoff, river/floodplain volume residuals, overbank volume, floodplain storage, maximum depth and inundated cell coordinates. Checkpoints preserve reach storage and floodplain depth. The local UI offers a built-in rainfall–river–floodplain scenario.
+
+The built-in terrain is a deterministic synthetic valley with deliberately lowered floodplain benches. The built-in forcing uses zero channel outflow and zero floodplain drainage to isolate accumulation. These are explicit demonstration assumptions, not calibrated hydrology. No hydraulic solver, dynamic discharge law, velocity, travel time, floodplain infiltration, sediment transport or channel migration is claimed.
+
+Implementation: `implementations/python/src/rainfall_river_floodplain_process.py`, `geography_world.py`, `terrain_environment_simulation.py`, `ui_observation_contracts.py`, `ui_runtime_control.py`, `ui_live_scenario.py`; tests in `test_terrain_environment_simulation.py` and `test_ui_runtime_control.py`.
+
+Task head `8a7e7967c58df3f8312fa6bb69feee0931f9def2`: Python CI `52438859093` passed 1,355 tests with 100.00% line and branch coverage; Ruff `52438853979` passed. Integration merge `240bb3cecac4df08534195c60c50587b6870dd5c`: Python CI `52439121662` passed 1,355 tests with 100.00% line and branch coverage; Ruff `52439121466` passed. PR #105 was closed/associated with the direct two-parent merge because its task head became an ancestor; the PR merge action was not used. No history was rewritten.
+
+## 77. Task-branch cleanup readiness review — 29 December 2026
+
+The branch comparison against `v3.0.4` after merge commit `240bb3cecac4df08534195c60c50587b6870dd5c` found ten non-main task/documentation branches with zero commits ahead of integration. Their tips are ancestors of `v3.0.4` and their branch references can be deleted without losing commits:
+
+- `docs/library-to-github-migration`
+- `v3-swd15-mason-fixed-step-compatibility-assessment`
+- `v3.0.4-fix-pyogrio-runtime-audit`
+- `v3.0.4-rainfall-river-floodplain-coupling`
+- `v3.0.4-river-flood-evolution`
+- `v3.0.4-river-floodplain-format-fix`
+- `v3.0.4-swd15-mason-fixed-step-compatibility-assessment`
+- `v3.0.4-ui-live-runtime-controls`
+- `v3.0.4-ui-run-history-navigation`
+- `v3.0.4-ui-timeline-controls`
+
+Do **not** delete `docs/library-migration-issue-86` yet: it has 35 commits ahead of `v3.0.4` not reachable from integration and requires content/history reconciliation before deletion. Keep `main` and `v3.0.4`. No branch was deleted as part of this review; cleanup awaits explicit user direction.
