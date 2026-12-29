@@ -103,7 +103,16 @@ jobs:
               if source.count < 1:
                   raise RuntimeError("Downloaded tile contains no raster bands")
               bounds = source.bounds
-              expected_bounds = (108.0, 16.0, 109.0, 17.0)
+              expected_resolution = 1.0 / 3600.0
+              half_pixel = expected_resolution / 2.0
+              # The tile name identifies pixel centres; the COG omits shared
+              # south/east edge pixels, so its outer bounds are half a pixel out.
+              expected_bounds = (
+                  108.0 - half_pixel,
+                  16.0 + half_pixel,
+                  109.0 - half_pixel,
+                  17.0 - half_pixel,
+              )
               observed_bounds = (
                   bounds.left,
                   bounds.bottom,
@@ -111,15 +120,14 @@ jobs:
                   bounds.top,
               )
               if any(
-                  not math.isclose(actual, expected, abs_tol=1e-6)
+                  not math.isclose(actual, expected, abs_tol=1e-8)
                   for actual, expected in zip(
                       observed_bounds, expected_bounds, strict=True
                   )
               ):
                   raise RuntimeError(
-                      f"Tile bounds do not match N16/E108 footprint: {observed_bounds}"
+                      f"Tile bounds do not match N16/E108 pixel-centre footprint: {observed_bounds}"
                   )
-              expected_resolution = 1.0 / 3600.0
               if any(
                   not math.isclose(value, expected_resolution, rel_tol=1e-5)
                   for value in source.res
