@@ -2159,3 +2159,15 @@ No production equation or runtime process changed. The test increment does not e
 The clarification records that tropical cyclones (including typhoons and hurricanes) fall within the storm family, while the current implementation remains simplified moving-centre/radial-rainfall forcing. It identifies floods/river-floodplain response and drought as V3 implementation-line candidates; volcanic activity and tsunamis as V3 hazard-review families; and earthquakes as a relevant geophysical candidate without a committed implementation increment. It explicitly avoids promising a complete physical model for every hazard family within V3. Implementation priority, fidelity and validation gates remain staged decisions. Settlements/social exposure remain deferred pending broader terrain/environment coverage.
 
 The clarification was committed on integration branch `v3.0.7` at `f0a6f4269b0c16c3f706c1f84520ca5c0a90beb8`. It does not alter source code, test results, scheduler behaviour, or the current PR/branch state.
+
+
+## 87. Multi-scale environmental scope and Toba benchmark — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-SCI-HAZ-001 | docs/scientific/V3_ENVIRONMENTAL_HAZARDS_AND_EXTREME_EVENTS_REVIEW_001.md | SCIENTIFIC SCOPE EXTENDED | Section 8 records multi-scale hazards, long-horizon consequences, uncertainty and the Toba benchmark. |
+| V3-GEO-ENV-SCENARIO-001 | docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md | CROSS-VERSION DIRECTION RECORDED | Section 23 records multi-scale and multi-rate simulation, coupled environmental/social causal chains and staged delivery. |
+
+The discussion establishes that the scientific programme should encompass the full range of environmental and geophysical processes and the spatial/temporal scales at which they operate. A Toba-scale supereruption is a candidate architectural benchmark, not a V3 release commitment and not a presupposition of global catastrophe or human bottleneck. The term “V7” was mentioned as a possible longer-horizon programme label; no version boundary was inferred or approved by this documentation update. The current V3 vertical slice remains staged and narrower.
+
+These documentation-only changes were committed on v3.0.7; no source code or tests were changed.
