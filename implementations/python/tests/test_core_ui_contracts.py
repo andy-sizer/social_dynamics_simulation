@@ -31,6 +31,8 @@ def test_legacy_ui_facades_reexport_canonical_objects():
         "build_environment_snapshot",
         "build_selected_cell_inspection",
         "environment_snapshot_payload",
+        "event_observation_payload",
+        "process_observation_payload",
         "selected_cell_inspection_payload",
     ):
         assert getattr(legacy_observations, name) is getattr(canonical_observations, name)
