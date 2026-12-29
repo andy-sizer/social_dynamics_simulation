@@ -10,7 +10,10 @@ from dataclasses import replace
 import pytest
 
 from environment_state import EnvironmentalState
-from environment_step_process import EnvironmentalProcessConfig, EnvironmentalStepProcess
+from environment_step_process import (
+    EnvironmentalProcessConfig,
+    EnvironmentalStepProcess,
+)
 from fixed_step_abm import StepContext
 from geography_world import RasterLayer, build_demo_river_floodplain_world
 from rainfall_river_floodplain_process import RainfallRiverFloodplainStepProcess
@@ -120,7 +123,10 @@ def _build_processes(profile):
         "floodplain_water_depth",
         "m",
         tuple(
-            tuple(0.0 if (row, column) in selected else None for column in range(columns))
+            tuple(
+                0.0 if (row, column) in selected else None
+                for column in range(columns)
+            )
             for row in range(rows)
         ),
     )
@@ -161,7 +167,10 @@ def test_coupled_water_accounting_closes_across_terrain_profiles(profile):
     assert accounting is not None
     assert floodplain is not None
     assert accounting.surface_routing.balance_error_m3 == pytest.approx(0.0)
-    assert accounting.assigned_runoff_volume_m3 + accounting.unassigned_runoff_volume_m3 == pytest.approx(
+    assert (
+        accounting.assigned_runoff_volume_m3
+        + accounting.unassigned_runoff_volume_m3
+    ) == pytest.approx(
         accounting.surface_routing.input_volume_m3
     )
     assert accounting.whole_network_balance_error_m3 == pytest.approx(0.0)
@@ -212,7 +221,9 @@ def test_coupled_process_checkpoint_continuation_is_deterministic(profile):
     restored_river.import_state(river_state)
     _advance(restored_environment, restored_river, 4, 10)
 
-    assert restored_environment.export_state() == uninterrupted_environment.export_state()
+    assert restored_environment.export_state() == (
+        uninterrupted_environment.export_state()
+    )
     assert restored_river.export_state() == uninterrupted_river.export_state()
     assert restored_river.floodplain_state == uninterrupted_river.floodplain_state
     assert restored_river.continuation == uninterrupted_river.continuation
