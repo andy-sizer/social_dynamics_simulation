@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.26  
+**Version:** 6.27  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1781,7 +1781,7 @@ Operational sequence and checks are recorded in `docs/project-governance/V3_API_
 
 ## 83. Spatial soil capacity and infiltration properties — 29 December 2026
 
-**Status: IMPLEMENTED AND MERGED INTO v3.0.4; POST-MERGE VALIDATION IN PROGRESS.**
+**Status: IMPLEMENTED, MERGED INTO v3.0.4 AND POST-MERGE VERIFIED.**
 
 The accepted next increment adds optional spatial rasters for soil-water storage capacity and infiltration capacity per model interval. These are cell-wise properties, not additional water stores. Existing scalar capacities remain backward-compatible fallbacks. The soil-water update applies the cell-specific limits to infiltration and remaining storage capacity, retains the existing conservative water balance, and preserves no-data semantics. This does not introduce soil taxonomy, pedotransfer functions, hydraulic conductivity, groundwater, climate-derived evapotranspiration or a calibrated soil model.
 

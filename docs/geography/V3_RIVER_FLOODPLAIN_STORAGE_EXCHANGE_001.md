@@ -1,9 +1,9 @@
 # V3 River–Floodplain Storage Exchange — Implementation Note 001
 
 **Document ID:** V3-RIVER-FLOOD-001  
-**Version:** 0.10  
+**Version:** 0.11  
 **Date:** 29 December 2026  
-**Status:** IMPLEMENTED PROTOTYPE; SEASONAL SOIL-WATER LOSS EXTENSION INTEGRATED; SPATIAL SOIL-PROPERTY EXTENSION MERGED; POST-MERGE VALIDATION IN PROGRESS  
+**Status:** IMPLEMENTED PROTOTYPE; SEASONAL SOIL-WATER LOSS AND SPATIAL SOIL-PROPERTY EXTENSIONS INTEGRATED AND POST-MERGE VERIFIED  
 **Integration branch:** `v3.0.4`
 
 ## 1. Purpose
@@ -154,4 +154,4 @@ Tests were added to implementations/python/tests/test_environment_state.py for b
 
 ## 12. Spatial soil capacity and infiltration properties — implementation
 
-The next additive extension introduces optional per-cell rasters for soil-water storage capacity and infiltration capacity per model interval. Existing scalar process settings remain the fallback, preserving existing scenarios and callers. Raster values use millimetres per cell-local interval; no-data in a required property raster leaves that cell no-data in the water update. This is a spatial heterogeneity mechanism, not a soil classification, pedotransfer function or calibrated soil-hydraulic model. The implementation branch is `v3.0.4-spatial-soil-properties`. Task Python CI 52475546014 and Ruff 52475545958 passed; task H0 52475254691 passed. The first integration Ruff failure was caused by excess top-level blank-line spacing in the added test module. It was corrected forward in task commit 3f6cda7abab90412a79e7cd75e4fb17eeb1543cc and integrated with a second two-parent merge commit 62ecf041188749b937b9074b1c338c8c6af4f040. Integration Ruff 52475669413 passed. Integration Python CI 52475669493 remained in progress when this note was updated. Initial integration H0 52475349072 passed; the formatting-only correction did not alter documentation.
+The next additive extension introduces optional per-cell rasters for soil-water storage capacity and infiltration capacity per model interval. Existing scalar process settings remain the fallback, preserving existing scenarios and callers. Raster values use millimetres per cell-local interval; no-data in a required property raster leaves that cell no-data in the water update. This is a spatial heterogeneity mechanism, not a soil classification, pedotransfer function or calibrated soil-hydraulic model. The implementation branch is `v3.0.4-spatial-soil-properties`. Task Python CI 52475546014 and Ruff 52475545958 passed; task H0 52475254691 passed. The first integration Ruff failure was caused by excess top-level blank-line spacing in the added test module. It was corrected forward in task commit 3f6cda7abab90412a79e7cd75e4fb17eeb1543cc and integrated with a second two-parent merge commit 62ecf041188749b937b9074b1c338c8c6af4f040. Integration Ruff 52475669413 passed. Integration Python CI 52475669493 passed **1,375 tests**, with **100.00% line and branch coverage**; one pre-existing `social_dynamics` module-not-measured coverage warning and one geospatial-version warning were non-failing. Initial integration H0 52475349072 passed; final documentation H0 52475916301 also passed on documentation commit d661ac5d39c42734c752efd92dcbef24ea1b68f0. No PR has been opened and `main` remains unchanged.

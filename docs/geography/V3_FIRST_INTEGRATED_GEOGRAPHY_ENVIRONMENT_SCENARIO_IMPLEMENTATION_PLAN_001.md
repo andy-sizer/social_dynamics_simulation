@@ -1,9 +1,9 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 2.3  
+**Version:** 2.4  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; seasonal soil-water extension integrated and verified; spatial soil-property extension merged into v3.0.4 and undergoing post-merge verification  
+**Status:** Active implementation plan; seasonal soil-water and spatial soil-property extensions integrated and post-merge verified  
 **Current integration branch:** `v3.0.4`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
@@ -623,4 +623,4 @@ Implementation: implementations/python/src/environment_state.py, implementations
 
 Task branch v3.0.4-soil-moisture-seasonal-water-balance was integrated into v3.0.4 by PR #108's merge commit 137aad1dc0b24bf9f7d40c49ad41df1bbe766713. Task Python CI 52467363640 passed 1,369 tests and Ruff 52467363584 passed. Post-integration Python CI 52473432817, Python Code Quality 52473432785 and H0 52473432788 all completed successfully on the integration candidate. The earlier task failures and forward corrections remain in history; no history rewrite.
 
-**Current extension:** optional spatial soil-water capacity and per-tick infiltration-capacity rasters have been added, retaining scalar defaults. The corrected source is merged into v3.0.4; post-merge Python CI is pending. This does not yet derive ET or percolation from climate or soil hydraulic properties. Keep climate inputs, units and interval interpretation explicit; do not imply that the current demand schedules are climate-derived.
+**Current extension:** optional spatial soil-water capacity and per-tick infiltration-capacity rasters have been added, retaining scalar defaults. The corrected source is merged into v3.0.4 and post-merge Python CI, Ruff and H0 verification have passed. This does not yet derive ET or percolation from climate or soil hydraulic properties. Keep climate inputs, units and interval interpretation explicit; do not imply that the current demand schedules are climate-derived.
