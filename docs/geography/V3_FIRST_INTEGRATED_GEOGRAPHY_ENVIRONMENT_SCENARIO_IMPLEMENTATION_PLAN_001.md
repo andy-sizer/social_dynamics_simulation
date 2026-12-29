@@ -597,3 +597,16 @@ The tests live in `implementations/python/tests/test_river_floodplain_reference_
 Task head `029b78ec21a19ed7b272669dc2a595899133655b` passed Python CI `52462441197` (1,366 tests; 100.00% line and branch coverage) and Ruff `52462441260`. Direct two-parent integration merge `7119af75123db41255df376fcad587f9ae46c9b8` preserves the prior integration head as first parent and the task head as second parent. Integration Python CI `52462734406` passed 1,366 tests with 100.00% line and branch coverage; Ruff `52462734409` passed. One non-failing coverage warning was emitted for the pre-existing `social_dynamics` module. PR #107 is closed through task-head ancestry; its merge action was not used. No history was rewritten; `main` remains unchanged.
 
 **Next scientific step:** expand the reference matrix to additional terrain and network geometries, storm timing and spatial patterns, and compare against suitable externally documented hydrological reference cases where input data and units are defensible. Keep empirical calibration and predictive claims out of scope until that evidence exists.
+
+
+## 33. Landscape erosion, sediment connectivity and coastal-change readiness
+
+A separate readiness note has been added: `docs/geography/V3_LANDSCAPE_EROSION_SEDIMENT_AND_COASTAL_CHANGE_READINESS_001.md` (V3-SCI-LAND-EROSION-001, v0.1).
+
+This records, without authorising current implementation, the potential chain from terrestrial soil detachment and sediment delivery through river/floodplain storage and transport, coastal sediment budgets and shoreline change, nearshore turbidity/sedimentation, habitat response (including coral reefs), and possible fisheries/livelihood consequences.
+
+Coastal vegetation loss is recorded as a distinct driver and process pathway. Mangroves, saltmarsh, seagrass and dune vegetation can have different context-dependent roles in sediment retention, substrate stability, wave/current attenuation and habitat; they must not be collapsed into a generic soil-erosion parameter.
+
+The architectural direction is additive and modular: shared spatial representation; separate typed water, sediment, soil, vegetation, geomorphic and ecological states; explicit source/destination/time/unit flux contracts; sediment conservation budgets; optional process activation; versioned terrain changes with provenance; and explicit downstream exposure interfaces. River, coastal, reef and fishery processes should not be tightly coupled to the existing rainfall–runoff–river–floodplain water-accounting prototype.
+
+**Scope boundary:** no soil erosion, sediment transport, coastal erosion, shoreline evolution, coastal vegetation dynamics, coral-reef response or fisheries response is being implemented in this increment. The note exists to reduce future architectural disturbance, not to expand the current V3 work scope.
