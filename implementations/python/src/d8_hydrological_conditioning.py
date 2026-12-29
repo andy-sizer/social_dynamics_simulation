@@ -45,7 +45,9 @@ class PriorityFloodConditioningResult:
         if len(self.downstream_cells) != shape[0] or any(
             len(row) != shape[1] for row in self.downstream_cells
         ):
-            raise ValueError("downstream graph dimensions must match conditioned elevation")
+            raise ValueError(
+                "downstream graph dimensions must match conditioned elevation"
+            )
         if type(self.filled_cell_count) is not int or self.filled_cell_count < 0:
             raise ValueError("filled_cell_count must be a non-negative integer")
         if (
@@ -85,9 +87,7 @@ def priority_flood_condition_d8(
         raise ValueError("elevation dimensions must match grid")
 
     rows, columns = grid.rows, grid.columns
-    conditioned: list[list[float | None]] = [
-        list(row) for row in elevation.values
-    ]
+    conditioned: list[list[float | None]] = [list(row) for row in elevation.values]
     parent: dict[Cell, Cell | None] = {}
     visited: set[Cell] = set()
     closed_roots: list[Cell] = []

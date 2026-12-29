@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - v3.0.5-expanded-terrain-conditioning
+      - v3.0.5-copernicus-mosaic-report-correction
       - v3.0.5
     paths:
       - .github/workflows/expanded-terrain-conditioning.yml
@@ -234,7 +235,7 @@ jobs:
           elevation_provenance = GeographicSourceMetadata(
               source_id="copernicus-dem-glo30-public-3x3-mosaic",
               provider="Copernicus / AWS Open Data",
-              dataset="Copernicus DEM GLO-30 nine-tile mosaic",
+              dataset="Copernicus DEM GLO-30 adjacent-tile mosaic (3x3 requested window)",
               product_version="2021 release AWS Open Data distribution",
               source_reference=(
                   "https://copernicus-dem-30m.s3.amazonaws.com/ "
@@ -403,8 +404,8 @@ jobs:
                   "copernicus_tile_count": len(tile_paths),
                   "copernicus_missing_tiles": missing_tiles,
                   "copernicus_product": (
-                      "GLO-30 DSM, nine adjacent nominal 30 m tiles, "
-                      "mosaicked then resampled to 500 m"
+                      f"GLO-30 DSM, {len(tile_paths)} available nominal 30 m tiles from a "
+                      "3x3 requested window; mosaicked then resampled to 500 m"
                   ),
                   "hydrorivers_product_resolution_arc_seconds": 15,
                   "hydrorivers_source_features_in_bbox": int(len(source)),
