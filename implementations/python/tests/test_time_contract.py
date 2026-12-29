@@ -14,6 +14,9 @@ from mesa_hybrid_scheduler_adapter import MesaHybridSchedulerBackend
 from model_time import validate_tick
 from process_des import Environment
 from simpy_process_scheduler_adapter import SimPyProcessSchedulerBackend
+from social_dynamics_simulation.core.time import (
+    validate_tick as canonical_validate_tick,
+)
 
 
 @dataclass
@@ -33,6 +36,10 @@ class EngineRecorder:
 
     def advance(self, context: AdvanceContext) -> None:
         self.intervals.append((context.start_time, context.end_time))
+
+
+def test_legacy_time_module_reexports_canonical_tick_validator():
+    assert validate_tick is canonical_validate_tick
 
 
 def test_public_tick_validation_rejects_bool_float_negative_and_string():
