@@ -3,9 +3,9 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.25 (integration-to-main PR #109 opened)  
+**Version:** 1.26 (V3.0.6 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
-**Issue date:** 29 December 2026  
+**Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
 **Authoritative format:** Markdown
 
@@ -2116,3 +2116,23 @@ Branch `v3.0.4-spatial-soil-properties`. Task Python CI 52475546014, Ruff 524755
 | V3-GEO-ENV-SCENARIO-001 | docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md | IMPLEMENTED ON TASK BRANCH | Records the two-zone illustrative scenario, model interaction, checkpoint behaviour and scientific limits. |
 
 Implementation branch: v3.0.4-ui-spatial-soil-properties. Task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52477731508 and H0 52477880122 passed. Integrated into v3.0.4 by two-parent merge 7b9a22a0135dd8afa044123404c54d745bd5e7a5. On that exact merged SHA, Python CI 52478162138 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52478162083 and H0 52478162299 passed. Earlier formatting failures were corrected forward; history remains intact. main remains unchanged. PR #109 (v3.0.4 → main) was opened for review on 29 December 2026; GitHub reports it clean/mergeable. It remains open and unmerged.
+
+
+## 83. V3.0.5 promotion and development-branch cleanup — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3.0.5-BASELINE-001 | `docs/project-governance/V3.0.5_INTEGRATION_BASELINE_001.md` | PROMOTED TO MAIN | PR #110 is merged at `bd03303c2abb076524491f86f85358f80029f47c`. |
+| V3-SCI-HAZ-001 / V3.0.5 geographic provenance | `docs/geography/V3.0.5_GEOGRAPHIC_DATA_SOURCES_AND_IMPORT_PROVENANCE_001.md` | FOLLOW-UP INVESTIGATION TRACKED | Priority-Flood drainage over-connection is tracked by open Issue #111; Priority-Flood remains experimental and is not the V3 default. |
+
+The project owner reports that all V3.0.5 development branches have been deleted. A fresh V3.0.6 integration branch was created from the then-current `main` head `406f225cd92a97e2ecd61bb9cbb4effaf55a76c9`. This records the current project state; no V3.0.5 branch deletion was performed by this work.
+
+## 84. V3.0.6 live storm and water conditions observability — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3.0.6-BASELINE-001 | `docs/project-governance/V3.0.6_INTEGRATION_BASELINE_001.md` | ACTIVE INTEGRATION BASELINE | Integration branch `v3.0.6` begins at `406f225cd92a97e2ecd61bb9cbb4effaf55a76c9`. |
+| V3-UI-REQ-001 | `docs/ui/V3_NON_DEVELOPER_SIMULATOR_INTERFACE_EARLY_REQUIREMENTS_001.md` | UI-3 OBSERVABILITY EXTENDED | Runtime-backed storm and water conditions panel added; no new environmental equations or browser-owned state. |
+| V3-UI-LIVE-CONTROL-001 | `docs/ui/V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md` | IMPLEMENTED PROTOTYPE | Panel displays storm lifecycle, movement and available process diagnostics with explicit interval semantics and unavailable handling. |
+
+Task branch `v3.0.6-live-storm-observability` was integrated into `v3.0.6` by genuine two-parent merge `e6cf5f0d37155752235ad03f89fe1a416f426ca1` (first parent `9302613399b393e22f04e2214217a9b7c38d86cb`, second parent `b195d7c45f074c27dcc050290ad4724c3a4afee2`, tree `43c9d027e23ffe45481db876c5f716923db43d1e`). The task branch was independently checked at code commit `11ba3d0027d79ce5f77be18c9a27cd34982d933b`: Python CI run `52578219474` passed 1,482 tests, compileall and 100.00% configured line/branch coverage; Python Code Quality run `52578219559` passed Ruff lint and formatting. Integration checks against the exact merge SHA are recorded in the V3.0.6 baseline once complete. No source history was rewritten. No merge to `main` has been made.

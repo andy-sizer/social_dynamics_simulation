@@ -1,9 +1,9 @@
 # V3 Non-Developer Simulator Interface — Early Requirements 001
 
 **Document ID:** V3-UI-REQ-001  
-**Version:** 0.5  
+**Version:** 0.6  
 **Date:** 28 December 2026  
-**Status:** Initial requirements; implementation-neutral  
+**Status:** Initial requirements; UI-3 environmental observability prototype implemented  
 **Project:** Social Dynamics Simulation  
 **Related work:** V3 first integrated geography-environment scenario; `V3_SIMULATOR_OBSERVATION_AND_CONTROL_CONTRACT_001.md`
 
@@ -136,3 +136,12 @@ A first timeline/replay implementation is available in `implementations/python/s
 It renders the scenario runner's captured immutable frames, supports previous/next, slider and play/pause navigation, displays discrete event observations as clickable timeline entries, and presents process observations separately. Layer selection and selected-cell inspection remain available across frames.
 
 This is explicitly recorded-frame playback, not live run control. The controls do not send start/pause/resume/advance/reset commands and do not advance simulation time. The UI-2 local runtime-control prototype is now implemented in `ui_runtime_control.py` and `ui_live_scenario.py`, with a loopback server example. It exposes create/start/pause/resume/advance-to-exclusive-tick/stop and refresh; every command includes expected tick and runtime revision and the browser renders the returned state. It does not introduce a second clock or mutate model state in the browser. See `V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md`. The task branch and integration commit both passed Python CI (1,326 tests; 100.00% line and branch coverage), Python Code Quality/Ruff, V3 Python Prototype CI and H0 CI. Integration merge commit: `0f45ca9f0df277cd525f38f48f5917b36d4e8b7d`. The replay prototype and deterministic runner passed the full Python CI suite (1,317 tests; 100.00% line and branch coverage reported) and Python Code Quality/Ruff on task-branch commit `051bc3be501627e8324ef3c6794a038f673d096a`. They were merged into `v3.0.4` by two-parent merge commit `22f5d9ee808ba169b64c433de91e2d6bb8431a7c`; all four integration-commit workflows passed. The timeline payload includes both world origins so selected-cell coordinates remain correct for non-zero origins. The live runtime-control prototype is implemented and CI verified; its run/transport/security boundaries are documented in `V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md`.
+
+
+## 13. Runtime-backed storm and water conditions panel — 30 December 2026
+
+The live browser prototype now includes a concise **Storm and water conditions** panel. It reads the latest `environmental-water-step` process observation already returned by the runtime-backed history endpoint. It displays storm active/inactive state, configured intensity multiplier, storm centre before and after the completed interval, runoff cell-depth sum, actual evapotranspiration and deep-percolation cell-depth sums, reported water-balance error, and whether D8 runoff routing is enabled.
+
+The panel labels the process interval `[tick, tick + 1)` separately from the current exclusive runtime boundary. It does not present cell-depth sums as water volumes. Missing or malformed optional diagnostics are displayed as unavailable. The browser performs no model-state reconstruction, environmental calculations, clock advancement or optimistic command updates.
+
+This is a UI-3 observability increment over existing runtime observations, not a new environmental mechanism or a claim of physical calibration. The existing raster selector continues to display only the layers supplied by the runtime snapshot; a rainfall raster is not newly claimed by this increment. Automated tests cover the runtime observation payload and the presence of the panel/client rendering path. They do not constitute full browser-interaction automation.
