@@ -115,8 +115,7 @@ def test_repeated_multi_terrain_run_is_bitwise_deterministic():
         (9.0, 8.0, 7.0, 8.0, 9.0),
     )
     runoff = tuple(
-        tuple(float(row + column + 1) for column in range(5))
-        for row in range(5)
+        tuple(float(row + column + 1) for column in range(5)) for row in range(5)
     )
 
     first = _route(elevation, runoff)
