@@ -693,21 +693,21 @@ The boundary does not yet read files, transform coordinate systems, resample, ma
 **Next:** after the exact-commit Python CI result is confirmed, expand the test matrix to cover the full rainfall/runoff/river/floodplain process on more than one terrain form. Only then select a small real elevation sample and a concrete reader/dependency strategy.
 
 
-## 19. Coupled multi-terrain rainfall/runoff/river/floodplain validation — added, verification pending
+## 19. Coupled multi-terrain rainfall/runoff/river/floodplain validation — verified
 
-A second focused test module, `implementations/python/tests/test_multi_terrain_river_floodplain_coupling.py`, now exercises the existing stage-20 environmental water process and stage-30 river/floodplain coupling together on three controlled synthetic terrain profiles: the existing valley, a steeper upland variant and a compressed low-gradient variant.
+A focused test module, `implementations/python/tests/test_multi_terrain_river_floodplain_coupling.py`, now exercises the existing stage-20 environmental water process and stage-30 river/floodplain coupling together on three controlled synthetic terrain profiles: the existing valley, a steeper upland variant and a compressed low-gradient variant.
 
 The tests check:
-- the D8 routing input volume is partitioned into assigned and explicitly unassigned runoff;
+- D8 routing input volume is partitioned into assigned and explicitly unassigned runoff;
 - river-network accounting closes;
 - overbank volume transferred from channel storage is exactly the floodplain incoming volume;
-- channel storage, overbank transfer and terminal export reconcile;
+- channel storage, overbank transfer and terminal export reconcile, including the channel and floodplain storage already present at the start of the interval;
 - floodplain storage accounting closes and depths remain non-negative;
 - the end-to-end water budget reconciles across unassigned runoff, channel storage/export and floodplain storage; and
 - JSON-compatible export/import continuation produces the same environmental and river/floodplain state as uninterrupted execution for each terrain profile.
 
-The tests use synthetic terrain and explicit process forcing. They do not calibrate hydrological behaviour or validate flood predictions. No new hydrological equation or runtime process was introduced in this increment.
+The tests use synthetic terrain and explicit process forcing. They do not calibrate hydrological behaviour or validate flood predictions. No new hydrological equation or runtime process was introduced.
 
-The Python Code Quality workflow allow-list now includes the new test module. The code/test commit is `b0b985d6739a8cf2391751176a9b59f1a63191b5`; the quality-workflow update is `9c566428766ca4379674074b621aeb8c3360ec88`; and the forward formatting correction is `c406e1519791b118f9805d9fa89c7c1b9b700d53`. The latest task branch head at this update is `c406e1519791b118f9805d9fa89c7c1b9b700d53`.
+The Python Code Quality workflow allow-list includes the new test module. Ruff lint and changed-file formatting passed at task code commit `e26ecbc3b8846a778491cf26283452a9b52dece4` (workflow run `52503101424`). Python CI passed at the same exact code commit (workflow run `52503101416`): 1,431 tests passed, compileall passed, and the workflow's configured coverage targets reported 100.00% line and branch coverage. One existing warning was emitted by the geospatial runtime-version test; it did not fail the run. The initial test assertion incorrectly compared one interval's runoff against cumulative storage without including pre-interval channel/floodplain stores; that test-only accounting error was corrected forward. Ruff import and formatting findings were also corrected forward. No source hydrology implementation was changed.
 
-**Verification status:** the new tests have not yet been executed in GitHub Actions. No workflow runs or commit status checks were returned for the new commits at the time of this update. The source file was checked for lines exceeding the configured 88-character formatting threshold, but that is not a substitute for Ruff or pytest. Do not treat this increment as passed until the exact task head has successful Python CI and Python Code Quality runs. The integration branch remains unchanged; no PR has been opened and no merge has been made.
+The temporary Ruff diagnostic step used to identify the formatting issue was removed from the quality workflow in a subsequent forward commit. The task branch is ready for the next implementation increment, subject to the normal independent review and integration checks.
