@@ -250,7 +250,7 @@ jobs:
               layer,
               grid,
               ticks=4,
-              rainfall_peak_mm_per_tick=1.0,
+              rainfall_peak_mm_per_tick=0.1,
           )
 
           report = {
