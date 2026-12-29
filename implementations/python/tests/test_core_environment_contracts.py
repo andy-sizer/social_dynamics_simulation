@@ -13,12 +13,25 @@ from social_dynamics_simulation.environment.storms import scheduler_events as ca
 
 
 def test_legacy_environment_state_facade_reexports_canonical_objects():
-    for name in ("EnvironmentalState", "RasterLayer", "WaterStepResult", "advance_water_step"):
-        assert getattr(legacy_environment, name) is getattr(canonical_environment, name)
+    for name in (
+        "EnvironmentalState",
+        "RasterLayer",
+        "WaterStepResult",
+        "advance_water_step",
+    ):
+        assert getattr(legacy_environment, name) is getattr(
+            canonical_environment, name
+        )
 
 
 def test_legacy_storm_facade_reexports_canonical_objects():
-    for name in ("RasterLayer", "StormState", "World", "advance_storm", "rainfall_field"):
+    for name in (
+        "RasterLayer",
+        "StormState",
+        "World",
+        "advance_storm",
+        "rainfall_field",
+    ):
         assert getattr(legacy_storm, name) is getattr(canonical_storm, name)
 
 
