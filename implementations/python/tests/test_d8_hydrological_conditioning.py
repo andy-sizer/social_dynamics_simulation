@@ -231,9 +231,7 @@ def test_priority_flood_classifies_unreached_floor_behind_blocked_cells():
         ),
     )
 
-    result = priority_flood_condition_d8(
-        elevation, grid, maximum_fill_depth_m=5.0
-    )
+    result = priority_flood_condition_d8(elevation, grid, maximum_fill_depth_m=5.0)
 
     assert result.depth_limited_root_cells == ((2, 2),)
     assert result.closed_component_root_cells == ()
