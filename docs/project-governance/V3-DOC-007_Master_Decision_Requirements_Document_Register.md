@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.13 (multi-reach river/floodplain recession extension task-CI verified; integration pending)  
+**Version:** 1.14 (multi-reach river/floodplain recession extension merged and integration CI verified)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2046,3 +2046,8 @@ Retain `docs/library-migration-issue-86` pending reconciliation: it contains 35 
 | V3-RIVER-FLOOD-001 | docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md | TASK-BRANCH IMPLEMENTATION; PYTHON CI AND RUFF VERIFIED; INTEGRATION PENDING | Built-in scenario now exercises two tributary reaches converging on a main reach, explicit non-zero reach outflow and floodplain drainage during a bounded post-accumulation interval, and per-tick channel/floodplain diagnostics. |
 
 Implementation: implementations/python/src/terrain_environment_simulation.py; tests: implementations/python/tests/test_terrain_environment_simulation.py. Task branch v3.0.4-river-floodplain-recession-network, head 9e1a33d3fdb51e5f4c7ed5ce8ff1454cc741cbd3, passed Python CI 52459498804 and Python Code Quality/Ruff 52459498800. The prior formatting-only Ruff failure was corrected forward. This task branch has not yet been merged into v3.0.4; H0 documentation verification for this register update remains pending. No scientific calibration or predictive claim is made.
+
+
+### Integration verification update
+
+Final corrected task head 32131a6b4d4656384c0eba11b39553b68a7551af passed Python CI 52460036083 and Ruff 52460036059. The first integration merge e5a5a7f48b32586482f593f32c21e4384c9f4ffd passed Python CI 52459882637 but its integration-wide Ruff check 52459882624 found two formatting-only test lines. The forward correction was integrated by second two-parent merge 676004887964226306aa57f56832c00a745a7dc3; final integration Python CI 52460282961 and Ruff 52460282968 passed. H0 run 52459882621 passed on the first integrated documentation tree; this document-control follow-up needs its own H0 run. PR #106 is closed/marked merged due task-head ancestry, not by the PR merge action. No history rewrite. Main unchanged.
