@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from terrain_environment_simulation import (
+from social_dynamics_simulation.application.terrain_environment_simulation import (
     TerrainEnvironmentObservation,
     TerrainEnvironmentSimulation,
 )
