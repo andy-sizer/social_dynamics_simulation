@@ -344,6 +344,9 @@ def test_rainfall_river_floodplain_scenario_publishes_coupled_raster_and_history
     assert any(
         value is not None and value > 0 for row in floodplain.values for value in row
     )
+    extent = rasters["floodplain_inundation_extent"]
+    assert extent.semantic == "floodplain_inundation_extent"
+    assert extent.unit == "1"
 
     river_records = [
         record
@@ -357,6 +360,13 @@ def test_rainfall_river_floodplain_scenario_publishes_coupled_raster_and_history
     ]
     assert any(item["assigned_runoff_volume_m3"] > 0 for item in diagnostics)
     assert any(item["overbank_volume_m3"] > 0 for item in diagnostics)
+    assert any(item["inundated_cells"] for item in diagnostics)
+    assert sum(
+        value == 1.0
+        for row in extent.values
+        for value in row
+        if value is not None
+    ) == diagnostics[-1]["inundated_cell_count"]
     assert all(
         item["river_balance_error_m3"] == pytest.approx(0.0) for item in diagnostics
     )
