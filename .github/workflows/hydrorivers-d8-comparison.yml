@@ -337,6 +337,8 @@ jobs:
                   "HydroRIVERS inclusion uses catchment area >=10 km2 or long-term average discharge >=0.1 m3/s, or both; this is not identical to a D8 contributing-area threshold.",
                   "The 15 arc-second HydroRIVERS source spacing is roughly 500 m at the equator; the 30 m canonical grid does not create 30 m reference precision.",
                   "D8 contributing area is truncated by the finite comparison window and its no-data boundary; large upstream catchments may extend beyond the DEM tile/window.",
+                  f"Selected reach {int(selected['HYRIV_ID'])} reports upstream area {float(selected['UPLAND_SKM']):.2f} km2, while the maximum D8 contributing area in this single-tile grid is {max(value for row in candidates.contributing_area_km2 for value in row if value is not None):.2f} km2; its full upstream catchment is therefore not represented.",
+                  "The D8 method has no depression filling, flat resolution, breaching or multiple-flow routing; local sinks remain.",
                   "This is a spatial proximity diagnostic only. It does not test flow-direction agreement, reach-to-reach topology, discharge, channel geometry, floodplain extent or hydraulic calibration.",
                   "No river corridor or geomorphic floodplain is inferred from these scores.",
               ],
