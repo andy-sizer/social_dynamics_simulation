@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.24 (spatial soil scenario post-merge validation recorded)  
+**Version:** 1.25 (integration-to-main PR #109 opened)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2115,4 +2115,4 @@ Branch `v3.0.4-spatial-soil-properties`. Task Python CI 52475546014, Ruff 524755
 | V3-UI-CONTRACT-001 | docs/ui/V3_SIMULATOR_OBSERVATION_AND_CONTROL_CONTRACT_001.md | EXTENDED | Snapshot contract distinguishes static infiltration/storage capacity properties from dynamic soil-moisture state. |
 | V3-GEO-ENV-SCENARIO-001 | docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md | IMPLEMENTED ON TASK BRANCH | Records the two-zone illustrative scenario, model interaction, checkpoint behaviour and scientific limits. |
 
-Implementation branch: v3.0.4-ui-spatial-soil-properties. Task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52477731508 and H0 52477880122 passed. Integrated into v3.0.4 by two-parent merge 7b9a22a0135dd8afa044123404c54d745bd5e7a5. On that exact merged SHA, Python CI 52478162138 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52478162083 and H0 52478162299 passed. Earlier formatting failures were corrected forward; history remains intact. main is unchanged; the integration-to-main PR is the next step.
+Implementation branch: v3.0.4-ui-spatial-soil-properties. Task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52477731508 and H0 52477880122 passed. Integrated into v3.0.4 by two-parent merge 7b9a22a0135dd8afa044123404c54d745bd5e7a5. On that exact merged SHA, Python CI 52478162138 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52478162083 and H0 52478162299 passed. Earlier formatting failures were corrected forward; history remains intact. main remains unchanged. PR #109 (v3.0.4 → main) was opened for review on 29 December 2026; GitHub reports it clean/mergeable. It remains open and unmerged.
