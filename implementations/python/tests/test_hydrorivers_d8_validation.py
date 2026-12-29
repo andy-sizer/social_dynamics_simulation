@@ -83,7 +83,7 @@ def test_d8_links_follow_steepest_lower_neighbour_and_respect_boundaries():
         "elevation",
         "elevation",
         "m",
-        ((10.0, 9.0, 8.0), (9.0, 20.0, 7.0), (8.0, 7.0, 6.0)),
+        ((19.0, 18.0, 18.0), (19.0, 20.0, 18.0), (18.0, 17.0, 0.0)),
     )
 
     downstream = derive_d8_downstream_cells(elevation, grid)
@@ -99,7 +99,7 @@ def test_d8_link_derivation_preserves_nodata_barriers():
         "elevation",
         "elevation",
         "m",
-        ((None, 8.0, 7.0), (9.0, 10.0, 6.0), (8.0, 7.0, 5.0)),
+        ((None, 9.0, 9.0), (9.0, 10.0, 9.0), (9.0, 9.0, 0.0)),
     )
 
     downstream = derive_d8_downstream_cells(elevation, grid)
