@@ -30,8 +30,6 @@ from river_network_integration import (
 from river_reach_network import RiverReachLink
 
 
-
-
 def _extent_layer(
     depth_state: RasterLayer,
     floodplain_cells: tuple[tuple[int, int], ...],
@@ -56,6 +54,7 @@ def _extent_layer(
         "1",
         values,
     )
+
 
 def _finite_nonnegative(value: object, label: str) -> float:
     if (
@@ -258,7 +257,9 @@ class RainfallRiverFloodplainStepProcess:
         )
         self.floodplain_state = floodplain_result.state
         self.floodplain_extent_state = _extent_layer(
-            self.floodplain_state, self.floodplain_cells, self.minimum_inundation_depth_m
+            self.floodplain_state,
+            self.floodplain_cells,
+            self.minimum_inundation_depth_m,
         )
         self.last_accounting_result = accounting
         self.last_floodplain_result = floodplain_result
