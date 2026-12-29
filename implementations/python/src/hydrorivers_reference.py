@@ -102,9 +102,7 @@ class HydroRiversGridImport:
     @property
     def reference_cells(self) -> frozenset[Cell]:
         """Return the unique canonical cells occupied by mapped reference lines."""
-        return frozenset(
-            cell for reach in self.reaches for cell in reach.feature.cells
-        )
+        return frozenset(cell for reach in self.reaches for cell in reach.feature.cells)
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,7 +140,9 @@ def _line_cells(
                 if cells:
                     previous = cells[-1]
                     if max(abs(row - previous[0]), abs(column - previous[1])) > 1:
-                        raise ValueError("line sampling produced a discontinuous grid path")
+                        raise ValueError(
+                            "line sampling produced a discontinuous grid path"
+                        )
                 cells.append(cell)
     return tuple(cells)
 
@@ -244,8 +244,7 @@ def compare_hydrorivers_with_d8_candidates(
             1
             for row, column in source
             if any(
-                math.hypot(row - other_row, column - other_column)
-                * grid.cell_size_m
+                math.hypot(row - other_row, column - other_column) * grid.cell_size_m
                 <= tolerance_m
                 for other_row, other_column in target
             )
