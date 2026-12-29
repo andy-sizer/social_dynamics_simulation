@@ -201,4 +201,4 @@ These are the first concrete dependency-inversion targets for the migration. The
 
 ## 11. Status
 
-The 77-module source inventory, 91-test direct-import inventory, first-pass source dependency scan, targeted dynamic-loading/V2 public-import findings, two confirmed dependency-boundary refinements and baseline CI evidence are recorded. The destination mapping remains provisional; complete dynamic dependency and side-effect audit, broader public API audit, packaging decision and source migration remain pending. No production source files or tests were moved or changed by this audit. No production source files or tests were moved or changed by this audit.
+The 77-module source inventory, 91-test direct-import inventory, first-pass source dependency scan, targeted dynamic-loading/V2 public-import findings, two confirmed dependency-boundary refinements and baseline CI evidence are recorded. The destination mapping remains provisional; complete dynamic dependency and side-effect audit, broader public API audit, packaging decision and source migration remain pending. No production source files or tests were moved or changed by this audit.
