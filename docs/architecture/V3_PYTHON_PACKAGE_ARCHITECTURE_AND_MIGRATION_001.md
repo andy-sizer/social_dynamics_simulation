@@ -1,0 +1,155 @@
+# Python Package Architecture and Migration Plan
+
+**Document ID:** V3-PY-PKG-001  
+**Version:** 0.1  
+**Date:** 30 December 2026  
+**Status:** Approved architectural direction; detailed module mapping and migration implementation pending
+
+## 1. Purpose
+
+The Python implementation has grown beyond the point where a flat `src/` directory is a maintainable default. The source tree contains more than 70 modules spanning foundational contracts, runtime and scheduling, geography, environmental processes, social modelling, data ingestion and the simulator interface.
+
+This document establishes the direction for reorganising that source into a coherent Python package. The reorganisation is an engineering investment intended to improve discoverability, dependency control, onboarding, testing and future extension. It is not a scientific model change.
+
+## 2. Decision
+
+**V3-PY-PKG-001 — CONFIRMED, 30 December 2026.**
+
+Adopt a logically organised Python package under:
+
+```text
+implementations/python/src/social_dynamics_simulation/
+```
+
+Do not continue expanding a flat source-module layout. Migrate the existing implementation into the package in bounded, reviewable stages. The migration must preserve behaviour and history; it must not rewrite Git history or silently change scientific semantics.
+
+The exact package subdivisions and module destinations are subject to the dependency and responsibility audit in section 4. The outline below is an initial target, not permission to force every module into a premature taxonomy.
+
+## 3. Target logical structure
+
+Initial target:
+
+```text
+implementations/python/
+├── src/
+│   └── social_dynamics_simulation/
+│       ├── __init__.py
+│       ├── core/
+│       │   ├── time/
+│       │   ├── configuration/
+│       │   ├── validation/
+│       │   ├── history/
+│       │   └── randomness/
+│       ├── scheduling/
+│       │   ├── adapters/
+│       │   ├── engines/
+│       │   ├── runtime/
+│       │   └── experiments/
+│       ├── geography/
+│       │   ├── terrain/
+│       │   ├── spatial_layers/
+│       │   ├── importers/
+│       │   ├── hydrology/
+│       │   └── rivers/
+│       ├── environment/
+│       │   ├── climate/
+│       │   ├── weather/
+│       │   ├── storms/
+│       │   ├── water/
+│       │   ├── hazards/
+│       │   └── ecology/
+│       ├── social/
+│       │   ├── groups/
+│       │   ├── relationships/
+│       │   ├── interactions/
+│       │   └── evidence/
+│       ├── data/
+│       │   ├── tropical_cyclones/
+│       │   ├── rainfall/
+│       │   ├── hydrorivers/
+│       │   └── provenance/
+│       ├── experiments/
+│       └── ui/
+├── tests/
+│   ├── core/
+│   ├── scheduling/
+│   ├── geography/
+│   ├── environment/
+│   ├── social/
+│   ├── data/
+│   └── ui/
+├── examples/
+└── benchmarks/
+```
+
+Subpackages should be created when there is a coherent responsibility and meaningful need, not merely to fill out this diagram. A package may remain flatter internally where that is clearer.
+
+## 4. Required architecture audit before moving modules
+
+Before the first bulk move, produce a module inventory and dependency map covering:
+
+- current module path and primary responsibility;
+- imports between project modules and external dependencies;
+- public interfaces imported by tests, examples, benchmarks, workflows or downstream consumers;
+- cycles, import-time side effects and implicit registration behaviour;
+- state ownership and dependency direction;
+- candidate destination and rationale;
+- whether the module is implementation, data ingestion/adapter, UI, test support or another concern.
+
+Classify by responsibility rather than filename. For example, IBTrACS parsing and source-record normalisation belong to data ingestion; the simulated physical storm process belongs to the environment domain. Stable foundational contracts should not depend on higher-level domain packages.
+
+## 5. Dependency rules
+
+1. Foundational contracts (time, validation, configuration primitives, reproducibility and shared interfaces) must remain independent of domain-specific implementation.
+2. Domain packages may depend on foundational contracts and on explicitly defined lower-level interfaces; foundational packages must not import domain packages.
+3. Data adapters translate external representations into canonical internal contracts. They must not become the owners of simulation physics.
+4. UI code observes and controls the runtime through explicit contracts; it must not own or reconstruct model state.
+5. Avoid circular imports and import-time work with hidden side effects. Prefer explicit construction and registration.
+6. Shared types should live at the lowest stable layer that genuinely owns their meaning. Do not create a miscellaneous catch-all package to conceal unclear ownership.
+7. Package boundaries must reflect scientific and software responsibilities, not merely current team or file-count convenience.
+
+## 6. Migration sequence
+
+1. **Baseline and inventory:** record the current tree, packaging/test configuration, public import surfaces and passing CI evidence for the exact starting commit.
+2. **Design and mapping:** complete the dependency audit and agree module destinations, package APIs and import conventions.
+3. **Package foundation:** establish the package root, initialisation policy, packaging metadata and test discovery/import configuration without changing model behaviour.
+4. **Bounded migrations:** move coherent module groups, update imports and fixtures/examples/workflows in the same increment, and preserve clear Git rename/move evidence where possible.
+5. **Verification after each increment:** run targeted tests, the full Python suite, compile checks, Ruff and relevant H0/workflow gates against the exact resulting integration commit.
+6. **Consolidation:** remove obsolete flat modules and temporary compatibility imports once all internal callers and supported public import paths have migrated.
+7. **Documentation and release:** update developer instructions, package layout, import examples and the implementation baseline. Do not present the migration as complete until the final tree and all gates are verified.
+
+Do not combine unrelated scientific feature work with structural moves unless a dependency makes separation impractical. Corrections discovered during migration must be committed transparently and tested; do not conceal them in file-move commits.
+
+## 7. Compatibility and behaviour preservation
+
+- Identify existing import paths before deciding whether any public compatibility period is needed.
+- Do not retain permanent duplicate modules or two competing implementations.
+- Any temporary compatibility shim must have a named removal condition and tests proving it delegates to one canonical implementation.
+- Preserve runtime behaviour, deterministic results, checkpoint semantics, public contracts and scientific assumptions unless separately approved.
+- Preserve existing tests and their meaning. Test relocation is not an excuse to weaken or delete coverage.
+- Preserve Git history honestly. Do not rewrite, squash, rebase or force-push to make moves appear cleaner.
+
+## 8. Acceptance criteria
+
+The reorganisation is complete only when:
+
+- every maintained source module has one documented package location and responsibility;
+- imports follow the dependency rules and no unintended circular dependency remains;
+- packaging and installation work from the documented project workflow;
+- test discovery works consistently in local and CI environments;
+- examples, benchmarks, UI launch paths and workflows use canonical package imports;
+- the full test suite, compile checks, Ruff and applicable H0 gates pass on the exact final integration SHA;
+- no stale flat source implementation or unexplained compatibility layer remains;
+- developer documentation accurately describes the final structure.
+
+## 9. Current scope and status
+
+This decision approves the package-organisation direction and the staged migration method. It does not claim that the module audit, packaging foundation, file moves or import changes have been completed. No production source files are moved by this decision record.
+
+The initial package outline must be refined against the actual dependency graph before file moves begin. The first implementation task is therefore the baseline/inventory and dependency audit, not a blind bulk relocation.
+
+## 10. Change history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 30 Dec 2026 | Initial approved direction and staged migration plan. |
