@@ -1,0 +1,172 @@
+# V3 Python Source Module Inventory and First-Pass Dependency Audit
+
+**Document ID:** V3-PY-PKG-AUDIT-001  
+**Version:** 0.1  
+**Date:** 30 December 2026  
+**Status:** Initial source inventory complete; dependency and public-interface audit in progress  
+**Baseline:** Branch `v3.0.7-python-package-architecture`, source baseline commit `31ede18e4de5eda9510b089f5aead705d658efb5`
+
+## 1. Scope and method
+
+A recursive Git tree inventory and first-pass inspection of direct Python imports was performed against the exact branch baseline above. Source modules were inspected individually for top-level `import` and `from ... import ...` statements. The inventory also inspected the Python implementation's tests, examples, benchmarks, requirements and relevant CI workflows.
+
+The scan is a static first pass. It does not yet prove absence of dynamic imports, runtime-only dependencies, plugin registration effects, reflection-based loading, subprocess entry points or cycles formed through conditional/local imports. Those require targeted follow-up.
+
+## 2. Inventory summary
+
+| Area | Count / observation |
+|---|---:|
+| Flat Python source modules under `implementations/python/src/` | 77 |
+| Python test modules under `implementations/python/tests/` | 91 |
+| Python example scripts | 5 |
+| Python benchmark scripts | 7 |
+| Test fixtures | Present under `tests/fixtures/` |
+| Existing source package root / `__init__.py` | Not present |
+| Implementation-local packaging metadata (`pyproject.toml` / `setup.py`) | Not found |
+| Dependency declarations | `requirements.txt`, `requirements-dev.txt` |
+| Python CI import setup | `PYTHONPATH: src` in the main Python CI workflow |
+| Ruff configuration | Workflow-maintained explicit file allow-list |
+
+The source modules cover several distinct architectural areas, so the flat layout is no longer a useful expression of the implementation's responsibilities.
+
+## 3. Provisional module destination inventory
+
+Destinations below are proposals for the next design pass, not completed moves or irrevocable assignments. Cross-cutting modules and integration modules need explicit ownership decisions.
+
+| Current module | Primary responsibility indicated by source | Provisional package destination |
+|---|---|---|
+| `callback_registry.py` | Callback identity and registration | `scheduling/adapters` or `scheduling/contracts` |
+| `checkpointing.py` | Checkpoint envelopes and restore support | `core/history` or `core/persistence` |
+| `coastal_outlet_mask.py` | Coastal outlet masks | `geography/hydrology` |
+| `collective_action_h0.py` | Collective-action H0 model | `social/collective_action` |
+| `d8_hydrological_conditioning.py` | D8 terrain conditioning | `geography/hydrology` |
+| `d8_network_comparison.py` | D8 network comparison | `geography/hydrology/validation` |
+| `engine_hybrid.py` | Hybrid event/continuous engine | `scheduling/engines` |
+| `engine_hybrid_scheduler_adapter.py` | Engine scheduler adapter | `scheduling/adapters` |
+| `environment_state.py` | Environmental state and layers | `environment/state` |
+| `environment_step_process.py` | Environmental interval process | `environment/processes` |
+| `event_scheduler.py` | Event scheduler | `scheduling/engines` |
+| `fixed_step_abm.py` | Fixed-step agent-based scheduler | `scheduling/engines` |
+| `fixed_step_mason_event_pump.py` | Fixed-step/MASON event integration | `scheduling/adapters` |
+| `fixed_step_scheduler_adapter.py` | Fixed-step scheduler adapter | `scheduling/adapters` |
+| `geographic_data_provenance.py` | Geographic source provenance | `data/provenance` |
+| `geographic_geotiff_reader.py` | GeoTIFF ingestion | `geography/importers` |
+| `geographic_layer_import.py` | Geographic layer import contract | `geography/importers` |
+| `geography_world.py` | Grid, raster layers and world representation | `geography/spatial_layers` |
+| `hybrid_abm.py` | Hybrid ABM scheduler | `scheduling/engines` |
+| `hydrorivers_d8_validation.py` | HydroRIVERS/D8 comparison validation | `geography/hydrology/validation` |
+| `hydrorivers_reference.py` | HydroRIVERS reference data adapter | `data/hydrorivers` |
+| `input_validation.py` | General input validation | `core/validation` |
+| `logical_process_des.py` | Logical-process discrete-event engine | `scheduling/engines` |
+| `mason_event_scheduler_adapter.py` | MASON event scheduler adapter | `scheduling/adapters` |
+| `mesa_hybrid_scheduler_adapter.py` | Mesa hybrid scheduler adapter | `scheduling/adapters` |
+| `model_time.py` | Integer-tick time contract | `core/time` |
+| `observation_history.py` | Typed observation history | `core/history` or `core/observability` |
+| `portable_engine_hybrid.py` | Portable engine implementation | `scheduling/engines/portable` |
+| `portable_hybrid_abm.py` | Portable hybrid ABM implementation | `scheduling/engines/portable` |
+| `portable_mason_scheduler.py` | Portable MASON scheduler | `scheduling/engines/portable` |
+| `portable_scheduler_contracts.py` | Portable scheduler contracts | `scheduling/contracts` |
+| `process_des.py` | Discrete-event process environment | `scheduling/engines` |
+| `rainfall_river_floodplain_process.py` | Coupled rainfall/runoff/river/floodplain process | `environment/water` or explicit coupling package |
+| `real_terrain_hydrology_validation.py` | Multi-terrain hydrology validation | `geography/hydrology/validation` |
+| `registry_event_adapters.py` | Registry-to-event adapters | `social/evidence` or `scheduling/adapters` (ownership to resolve) |
+| `river_catchment_delineation.py` | River catchment delineation | `geography/rivers` |
+| `river_channel_response.py` | River channel response | `geography/rivers` |
+| `river_floodplain_exchange.py` | River/floodplain exchange | `geography/rivers` |
+| `river_floodplain_process.py` | River/floodplain process | `geography/rivers` |
+| `river_network_integration.py` | River network integration | `geography/rivers` |
+| `river_reach_network.py` | River reach network | `geography/rivers` |
+| `run_history.py` | Run history records | `core/history` |
+| `run_history_store.py` | Run history persistence | `core/history` or `core/persistence` |
+| `run_rng.py` | Reproducible run randomness | `core/randomness` |
+| `scheduler_adapters.py` | Comparative scheduler adapter composition | `scheduling/adapters` |
+| `scheduler_experiment.py` | Scheduler experiment definitions | `scheduling/experiments` |
+| `scheduler_pair_translators.py` | Scheduler pair translation | `scheduling/adapters` |
+| `scheduler_registry_factory.py` | Scheduler registry/factory | `scheduling/runtime` |
+| `scheduler_runtime.py` | Runtime lifecycle, switching and execution | `scheduling/runtime` |
+| `scheduler_switch_compatibility.py` | Scheduler switch compatibility | `scheduling/runtime` |
+| `scheduler_transfer.py` | Scheduler state/history transfer | `scheduling/runtime` or `core/history` |
+| `sensitivity_runner.py` | V2 sensitivity experiment runner | `legacy/v2/experiments` |
+| `simpy_process_scheduler_adapter.py` | SimPy process scheduler adapter | `scheduling/adapters` |
+| `social_affiliation_experiments.py` | Social affiliation experiments | `social/experiments` |
+| `social_affiliation_scenarios.py` | Social affiliation scenarios | `social/scenarios` |
+| `social_dynamics.py` | V2 social-dynamics model and CLI | `legacy/v2` |
+| `social_group_diagnostics.py` | Group diagnostics | `social/groups/diagnostics` |
+| `social_group_scenarios.py` | Group scenarios | `social/groups/scenarios` |
+| `social_group_schedule_diagnostics.py` | Group schedule diagnostics | `social/groups/diagnostics` |
+| `social_groups.py` | Group model | `social/groups` |
+| `social_interaction_evidence.py` | Interaction evidence | `social/evidence` |
+| `social_observation_evidence.py` | Observation evidence | `social/evidence` |
+| `social_relationship_episodes.py` | Relationship episodes | `social/relationships` |
+| `storm_model.py` | Storm state and forcing model | `environment/storms` |
+| `storm_scheduler_events.py` | Storm lifecycle scheduler events | `environment/storms` or explicit scheduling integration |
+| `surface_runoff_routing.py` | Surface runoff routing | `geography/hydrology` |
+| `targeted_interactions.py` | V2 targeted-interaction experiment runner | `legacy/v2/experiments` |
+| `terrain_environment_scenario_runner.py` | Terrain/environment scenario entry point | `experiments/scenarios` |
+| `terrain_environment_simulation.py` | Terrain/environment runtime composition | `experiments/runtime` or application composition root |
+| `ui_live_scenario.py` | Live scenario UI presentation | `ui` |
+| `ui_observation_contracts.py` | UI observation/snapshot contracts | `ui` only if not shared; otherwise extract shared types to `core/observability` |
+| `ui_runtime_control.py` | Local UI runtime controls | `ui/runtime` |
+| `ui_scenario_timeline.py` | Scenario timeline presentation | `ui` |
+| `ui_static_explorer.py` | Static terrain explorer | `ui` |
+| `v3_config.py` | V3 configuration model | `core/configuration` |
+| `v3_model_history.py` | V3 model history integration | `core/history` or model-level history |
+| `v3_model_state_codec.py` | V3 model-state serialization | `core/history` or `core/persistence` |
+
+## 4. First-pass dependency findings
+
+The following direct project-module imports are visible in source and materially affect package design:
+
+- `scheduler_runtime` imports `checkpointing`, `run_history`, `run_history_store`, `run_rng`, `scheduler_transfer` and `scheduler_switch_compatibility`. These should be treated as a coherent runtime/history dependency cluster, with lower-level contracts extracted only where justified.
+- Scheduler adapters depend on their engine implementations, callback registry, model time and scheduler runtime. The package should distinguish engine implementations from integration adapters and avoid adapters becoming foundational dependencies.
+- `scheduler_registry_factory` assembles the scheduler adapter family. It belongs at the composition/registry edge, not in a foundational core package.
+- Geography modules form a comparatively coherent lower-level cluster: `geography_world` is used by terrain import, provenance, hydrology, river and environment modules; importers and reference adapters should depend on its canonical layer contracts.
+- `rainfall_river_floodplain_process` composes environment-step, fixed-step process, geography, channel response, floodplain exchange, river network and reach network modules. It is a cross-domain coupling component; placing it wholly inside a narrow hydrology or weather package may obscure its role.
+- `terrain_environment_simulation` is a composition root: it imports environmental state/process, scheduler adapter/runtime, geography, river/water processes, storm lifecycle, checkpointing and observation contracts. It should remain an explicit application/runtime orchestration layer rather than become a dependency of lower-level packages.
+- `ui_runtime_control` depends on scheduler runtime and terrain/environment simulation. UI should remain above those layers and communicate through explicit observation/control contracts.
+- `observation_history` currently imports `ui_observation_contracts`. This is an undesirable direction if observation history is intended as a core capability. Determine whether shared observation record types should move to `core/observability`, with UI-specific rendering/snapshot types remaining in `ui`.
+- `environment_step_process`, `river_floodplain_process` and `rainfall_river_floodplain_process` import `fixed_step_abm`. This creates a domain-to-scheduler dependency. Inspect the exact types used; if these are only process/context protocols, consider extracting the minimal stable protocol to a lower-level core contract instead of making environmental and river processes depend on a concrete scheduler engine.
+- `v3_model_history` imports both scheduler runtime and social model/evidence modules. Its ownership is cross-cutting and should be resolved from its semantics, not file naming.
+- `registry_event_adapters` imports social group and relationship models. Its exact direction/ownership needs review before assigning it to a generic scheduling adapter package.
+- V2 model/experiment modules (`social_dynamics.py`, `sensitivity_runner.py`, `targeted_interactions.py`) should not be blended into the V3 social-domain package. A clearly marked `legacy/v2` area is a better candidate, subject to frozen V2 import compatibility.
+
+No claim of zero import cycles is made by this first pass. Dynamic imports, local imports, type-checking-only imports and import-time registration still need targeted analysis.
+
+## 5. Tests, examples, benchmarks and compatibility surface
+
+The test tree has 91 Python test modules and is currently predominantly flat. Tests import source modules by their existing top-level names (for example `from model_time import ...`, `from terrain_environment_simulation import ...`, and direct V2 imports). Test migration therefore requires a deliberate import-path transition, not only directory moves.
+
+Examples and benchmarks also import flat module names. Examples include the live UI launcher and terrain explorer; benchmarks include V2 and V3 workloads. Their entry points and invocation instructions must be migrated and verified.
+
+The main Python CI workflow currently sets `PYTHONPATH: src` and invokes pytest from `implementations/python`. It also has a V2-specific coverage command naming legacy modules and excludes two scheduler experiment test files for dedicated workflow handling. The package migration must replace this path setup with a deliberate editable-install or package import strategy and preserve the existing coverage intent.
+
+The Python Code Quality workflow maintains a long explicit Ruff allow-list of source and test paths. Every moved file must be reflected in that list, or the workflow should be deliberately redesigned to lint the intended complete V3 scope. Do not let relocation accidentally remove lint coverage.
+
+Dedicated workflows use explicit source/test paths. The H0 workflow, for example, names `collective_action_h0.py` and its test/benchmark paths. All such workflow path filters, commands and coverage targets must be audited as part of migration. A moved module must not silently stop triggering its required CI.
+
+The current requirements files are dependency lists, not a complete installable package definition. Packaging metadata, package discovery, supported Python versions, optional geospatial dependencies and source distribution behaviour need an explicit decision before relying on `pip install -e .`.
+
+## 6. Architecture refinements recommended by the audit
+
+1. Add an explicit `legacy/v2` package area to preserve the distinction between frozen V2 model/experiments and evolving V3 domains.
+2. Add a small `core/observability` or equivalent shared-contract boundary if the observation-history/UI dependency confirms shared record types.
+3. Consider a minimal `core/process_contracts` boundary if scheduler process protocols are currently leaking concrete engine dependencies into environment and river modules.
+4. Keep application composition (terrain/environment simulation and scenario runner) distinct from domain packages.
+5. Represent cross-domain water/river coupling explicitly rather than forcing it into a single narrow package.
+6. Keep external reference-data adapters under `data`; keep simulation processes and physical state under `environment` / `geography`.
+7. Preserve a single canonical public import surface. Any compatibility shims must be temporary, tested and have explicit removal conditions.
+
+## 7. Next audit work before source moves
+
+- Inspect all local and dynamic imports, including conditional imports and `importlib` use.
+- Build and review a complete dependency graph, including tests, examples, benchmarks and workflow invocations.
+- Identify externally used public APIs and the V2 frozen compatibility surface.
+- Inspect module-level side effects, plugin registration and import-order assumptions.
+- Resolve the observation-contract and fixed-step process-protocol boundary questions.
+- Finalise package destinations and package initialisation policy.
+- Decide and implement package metadata and installation strategy.
+- Establish an exact baseline test/CI record for this branch before the first source move.
+
+## 8. Status
+
+The 77-module source inventory and first-pass direct-import inspection are complete for the baseline SHA in this document. The destination mapping is provisional. The complete dependency graph, dynamic-import audit, public API audit, packaging decision and source migration remain pending. No production source files or tests were moved or changed by this audit.
