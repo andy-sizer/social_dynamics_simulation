@@ -1,9 +1,9 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 2.0  
+**Version:** 2.1  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; soil-water loss/seasonal forcing extension implemented on task branch; task CI verified; integration pending  
+**Status:** Active implementation plan; landscape/coastal readiness recorded; seasonal soil-water extension implemented on task branch; integration pending  
 **Current integration branch:** `v3.0.4`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
@@ -599,7 +599,19 @@ Task head `029b78ec21a19ed7b272669dc2a595899133655b` passed Python CI `524624411
 **Next scientific step:** expand the reference matrix to additional terrain and network geometries, storm timing and spatial patterns, and compare against suitable externally documented hydrological reference cases where input data and units are defensible. Keep empirical calibration and predictive claims out of scope until that evidence exists.
 
 
-## 33. Soil-water antecedent state and seasonal wetting/drying
+## 33. Landscape erosion, sediment connectivity and coastal-change readiness
+
+A separate readiness note has been added: `docs/geography/V3_LANDSCAPE_EROSION_SEDIMENT_AND_COASTAL_CHANGE_READINESS_001.md` (V3-SCI-LAND-EROSION-001, v0.1).
+
+This records, without authorising current implementation, the potential chain from terrestrial soil detachment and sediment delivery through river/floodplain storage and transport, coastal sediment budgets and shoreline change, nearshore turbidity/sedimentation, habitat response (including coral reefs), and possible fisheries/livelihood consequences.
+
+Coastal vegetation loss is recorded as a distinct driver and process pathway. Mangroves, saltmarsh, seagrass and dune vegetation can have different context-dependent roles in sediment retention, substrate stability, wave/current attenuation and habitat; they must not be collapsed into a generic soil-erosion parameter.
+
+The architectural direction is additive and modular: shared spatial representation; separate typed water, sediment, soil, vegetation, geomorphic and ecological states; explicit source/destination/time/unit flux contracts; sediment conservation budgets; optional process activation; versioned terrain changes with provenance; and explicit downstream exposure interfaces. River, coastal, reef and fishery processes should not be tightly coupled to the existing rainfall–runoff–river–floodplain water-accounting prototype.
+
+**Scope boundary:** no soil erosion, sediment transport, coastal erosion, shoreline evolution, coastal vegetation dynamics, coral-reef response or fisheries response is being implemented in this increment. The note exists to reduce future architectural disturbance, not to expand the current V3 work scope.
+
+## 34. Soil-water antecedent state and seasonal wetting/drying
 
 The environmental state already contains a cell-wise soil-water storage raster in millimetres and uses its remaining capacity to constrain rainfall infiltration. The identified gap was not absence of a soil-moisture state, but absence of continuing losses that let the store dry between rainfall events.
 

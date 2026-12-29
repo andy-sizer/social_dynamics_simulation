@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.21  
+**Version:** 6.22  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1728,7 +1728,24 @@ Following the user's confirmation that branch cleanup was complete, the reposito
 The current task subsequently created `v3.0.4-river-floodplain-sensitivity-reference-tests`; it has now been integrated into `v3.0.4` by merge commit `7119af75123db41255df376fcad587f9ae46c9b8`. Its branch reference remains present pending any later branch cleanup decision. No further branch was deleted as part of this work.
 
 
-## 81. Soil-water losses and seasonal antecedent-moisture forcing — 29 December 2026
+## 81. Landscape erosion, sediment connectivity and coastal-change readiness — 29 December 2026
+
+**Status: RECORDED FOR FUTURE ARCHITECTURAL READINESS; NOT APPROVED FOR CURRENT IMPLEMENTATION.**
+
+Added `docs/geography/V3_LANDSCAPE_EROSION_SEDIMENT_AND_COASTAL_CHANGE_READINESS_001.md` (V3-SCI-LAND-EROSION-001, v0.1).
+
+The note distinguishes:
+- terrestrial soil erosion and hillslope sediment mobilisation;
+- river sediment transport, deposition and remobilisation;
+- coastal geomorphic change and shoreline erosion;
+- coastal vegetation loss/degradation as a distinct driver affecting sediment retention, substrate stability, hydrodynamic attenuation and habitat;
+- downstream nearshore exposure, coral-reef/ecosystem response, fisheries and human livelihood effects.
+
+It records a modular future architecture based on shared spatial representation, separate typed stores/states, explicit sediment flux contracts and budgets, optional process modules, versioned terrain changes and downstream exposure interfaces. Ecological and fishery outcomes must not be hard-wired as direct universal functions of erosion volume.
+
+No erosion, sediment, coastal, vegetation, reef or fisheries process is authorised or implemented by this record. Current V3 rainfall–runoff–river–floodplain work remains a water-storage/accounting prototype. This is an architectural foresight record only.
+
+## 82. Soil-water losses and seasonal antecedent-moisture forcing — 29 December 2026
 
 **Status: IMPLEMENTED ON TASK BRANCH; TASK PYTHON CI AND RUFF VERIFIED; INTEGRATION PENDING.**
 
