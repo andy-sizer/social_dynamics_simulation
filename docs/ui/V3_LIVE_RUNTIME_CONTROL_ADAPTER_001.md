@@ -1,9 +1,9 @@
 # V3 Live Runtime-Control Adapter 001
 
 **Document ID:** V3-UI-LIVE-CONTROL-001  
-**Version:** 0.5  
+**Version:** 0.7  
 **Date:** 29 December 2026  
-**Status:** IMPLEMENTED PROTOTYPE; SCENARIO SELECTION AND FLOODPLAIN OBSERVATION INTEGRATED; CI VERIFIED  
+**Status:** IMPLEMENTED PROTOTYPE; SPATIAL SOIL SCENARIO AND CAPACITY-LAYER INSPECTION TASK-CI VERIFIED; INTEGRATION PENDING  
 **Project:** Social Dynamics Simulation V3  
 **Related:** V3-UI-CONTRACT-001; V3-UI-REQ-001; V3-UI-TIMELINE-001
 
@@ -83,3 +83,12 @@ The local UI's scenario selector now offers the original valley/storm demonstrat
 The environment view includes `floodplain_water_depth` and `floodplain_inundation_extent` raster layers. The process-history view records the per-tick catchment runoff attribution, overbank volume, floodplain storage and inundated-cell locations. The scenario's synthetic floodplain benches are deterministic demonstration terrain, not measured geography. Outflow and drainage are explicit scenario inputs; the built-in demonstration holds both at zero to isolate accumulation.
 
 The implementation is in `rainfall_river_floodplain_process.py`, `terrain_environment_simulation.py`, `ui_observation_contracts.py`, `ui_runtime_control.py` and `ui_live_scenario.py`. Task CI passed 1,355 tests (100.00% line and branch coverage) and Ruff; integration Python CI and Ruff also passed on merge commit `240bb3cecac4df08534195c60c50587b6870dd5c`. See `docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md` for scientific scope and limitations.
+
+
+## 10. Spatial soil-property scenario and inspection — 29 December 2026
+
+The scenario selector now includes **Spatial soil properties**. It creates a deterministic valley/storm run through the existing TerrainEnvironmentSimulation facade, with two illustrative soil zones represented by optional cell-wise capacity rasters. The west half of the demonstration grid uses infiltration capacity 0.5 mm per model tick interval and soil-water storage capacity 3 mm; the east half uses 4 mm per interval and 12 mm respectively. These are pedagogical scenario inputs, not measured soil data or calibrated hydraulic properties.
+
+The same immutable environment snapshot includes infiltration_capacity and soil_water_capacity as raster observations. The existing layer selector and selected-cell panel expose their values, units and spatial differences alongside actual soil moisture and surface water. The UI remains presentation-only; all rainfall/infiltration/storage updates continue to run through the existing environmental process and runtime. The scenario identifier is included in the checkpoint model configuration so restore reconstructs the same spatial property rasters and preserves deterministic continuation.
+
+This is a built-in illustrative scenario, not an arbitrary raster editor or soil-data import workflow. It does not add soil taxonomy, hydraulic conductivity, groundwater, climate-derived ET, a soil-property inference model, settlements or social exposure. Task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage; Python Code Quality/Ruff 52477731508 passed. H0 CI 52477880122 passed on the documentation commit. Integration and exact-merged-SHA validation remain pending.

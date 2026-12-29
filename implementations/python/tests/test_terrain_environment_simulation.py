@@ -408,3 +408,43 @@ def test_rainfall_river_floodplain_scenario_rejects_conflicting_routing_options(
         TerrainEnvironmentSimulation().create_demo_run(
             scenario_id="river_floodplain", route_runoff=True
         )
+
+
+def test_spatial_soil_scenario_exposes_capacity_layers_and_applies_them():
+    simulation = TerrainEnvironmentSimulation()
+    created = simulation.create_demo_run(scenario_id="spatial_soil")
+    state = simulation._states[created.run_id]
+    assert state.process.config.infiltration_capacity_by_cell_mm is not None
+    assert state.process.config.soil_capacity_by_cell_mm is not None
+
+    simulation.start_run(created.run_id)
+    _, observed = simulation.advance_run(created.run_id, 1)
+
+    rasters = {item.layer_id: item for item in observed.environment.rasters}
+    infiltration = rasters["infiltration_capacity"]
+    soil_capacity = rasters["soil_water_capacity"]
+    assert infiltration.unit == soil_capacity.unit == "mm"
+    assert infiltration.values[4][4] == pytest.approx(0.5)
+    assert infiltration.values[4][6] == pytest.approx(4.0)
+    assert soil_capacity.values[4][4] == pytest.approx(3.0)
+    assert soil_capacity.values[4][6] == pytest.approx(12.0)
+    soil = rasters["soil_moisture"]
+    assert soil.values[4][4] < soil.values[4][6]
+    assert all(value is None or value >= 0 for row in soil.values for value in row)
+
+
+def test_spatial_soil_scenario_checkpoint_reconstructs_spatial_properties():
+    source = TerrainEnvironmentSimulation()
+    created = source.create_demo_run(scenario_id="spatial_soil", rng_seed=9081)
+    source.start_run(created.run_id)
+    source.advance_run(created.run_id, 2)
+    checkpoint = source.checkpoint_run(created.run_id)
+
+    restored = TerrainEnvironmentSimulation()
+    restored_snapshot = restored.restore_checkpoint(checkpoint)
+    restored.resume_run(restored_snapshot.run_id)
+    _, continued = restored.advance_run(created.run_id, 4)
+    _, uninterrupted = source.advance_run(created.run_id, 4)
+
+    assert continued.environment.rasters == uninterrupted.environment.rasters
+    assert continued.history.records == uninterrupted.history.records

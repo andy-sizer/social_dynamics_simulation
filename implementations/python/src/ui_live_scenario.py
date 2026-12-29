@@ -53,7 +53,9 @@ li { margin: .3rem 0; }
 <select id="scenario">
 <option value="valley_storm">Valley and storm</option>
 <option value="river_floodplain">Rainfall → river → floodplain</option>
+<option value="spatial_soil">Spatial soil properties</option>
 </select>
+<p class="muted">Spatial soil properties uses two contrasting illustrative soil zones. Infiltration capacity is millimetres per model tick interval; soil-water capacity is millimetres of stored water depth. Select either layer to inspect the configured values at each cell, then advance the storm to see their effects.</p>
 </div>
 <div class="toolbar" aria-label="Retained simulation runs">
 <label for="run-select">Select retained run</label>

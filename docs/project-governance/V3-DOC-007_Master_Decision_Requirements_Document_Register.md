@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.21 (post-integration validation before PR requirement recorded)  
+**Version:** 1.23 (spatial soil scenario task validation recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2105,3 +2105,14 @@ This requirement applies to single- and multi-contributor workflows. Task-branch
 | V3-GEO-ENV-SCENARIO-001 | `docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md` | ACTIVE IMPLEMENTATION PLAN | Records the spatial-property increment and its scientific limits. Climate-derived ET/percolation and groundwater remain separate future work. |
 
 Branch `v3.0.4-spatial-soil-properties`. Task Python CI 52475546014, Ruff 52475545958 and H0 52475254691 passed. Integration commit c40268c3990960e90c18101587fe82763fefdb8e passed Python CI 52475349003 and H0 52475349072 but its Ruff gate failed on excess blank-line spacing in the added test module. The correction was committed forward as 3f6cda7abab90412a79e7cd75e4fb17eeb1543cc and merged by second two-parent merge 62ecf041188749b937b9074b1c338c8c6af4f040. Integration Ruff 52475669413 passed; Python CI 52475669493 was still running when this register update was authored. The final merged SHA must pass Python CI before review.
+
+
+## 82. Spatial soil-property scenario and UI inspection — 29 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-UI-LIVE-CONTROL-001 | docs/ui/V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md | IMPLEMENTED ON TASK BRANCH | Built-in spatial_soil scenario, property-layer selection and selected-cell inspection added; arbitrary raster editing/import remains out of scope. |
+| V3-UI-CONTRACT-001 | docs/ui/V3_SIMULATOR_OBSERVATION_AND_CONTROL_CONTRACT_001.md | EXTENDED | Snapshot contract distinguishes static infiltration/storage capacity properties from dynamic soil-moisture state. |
+| V3-GEO-ENV-SCENARIO-001 | docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md | IMPLEMENTED ON TASK BRANCH | Records the two-zone illustrative scenario, model interaction, checkpoint behaviour and scientific limits. |
+
+Implementation branch: v3.0.4-ui-spatial-soil-properties. Task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52477731508 and H0 52477880122 passed. The earlier formatting failures were corrected forward, preserving history. Post-integration validation against the exact merged SHA remains mandatory before opening the review PR.
