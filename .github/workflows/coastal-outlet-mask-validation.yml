@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - v3.0.5-coastline-outlet-mask
+      - v3.0.5-coastal-d8-topology-diagnostics
       - v3.0.5
     paths:
       - .github/workflows/coastal-outlet-mask-validation.yml
