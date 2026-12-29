@@ -27,6 +27,8 @@ class EnvironmentalProcessConfig:
     surface_water_capacity_mm: float
     route_runoff: bool = False
     boundary_cells_are_outlets: bool = False
+    infiltration_capacity_by_cell_mm: RasterLayer | None = None
+    soil_capacity_by_cell_mm: RasterLayer | None = None
 
     def __post_init__(self) -> None:
         for name, value in (
@@ -42,6 +44,37 @@ class EnvironmentalProcessConfig:
             raise ValueError("route_runoff must be a boolean")
         if type(self.boundary_cells_are_outlets) is not bool:
             raise ValueError("boundary_cells_are_outlets must be a boolean")
+        for layer, semantic, label in (
+            (
+                self.infiltration_capacity_by_cell_mm,
+                "infiltration_capacity",
+                "infiltration capacity",
+            ),
+            (
+                self.soil_capacity_by_cell_mm,
+                "soil_water_capacity",
+                "soil-water capacity",
+            ),
+        ):
+            if layer is None:
+                continue
+            if (
+                not isinstance(layer, RasterLayer)
+                or layer.semantic != semantic
+                or layer.unit != "mm"
+            ):
+                raise ValueError(
+                    f"{label} layer must use semantic={semantic!r} and unit='mm'"
+                )
+            for row in layer.values:
+                for value in row:
+                    if value is not None and (
+                        isinstance(value, bool)
+                        or not isinstance(value, (int, float))
+                        or not math.isfinite(value)
+                        or value < 0
+                    ):
+                        raise ValueError(f"{label} values must be finite and non-negative")
 
 
 class EnvironmentalStepProcess:
@@ -67,6 +100,15 @@ class EnvironmentalStepProcess:
             world.grid.columns,
         ):
             raise ValueError("environmental state shape must match world grid")
+        for layer, label in (
+            (config.infiltration_capacity_by_cell_mm, "infiltration capacity"),
+            (config.soil_capacity_by_cell_mm, "soil-water capacity"),
+        ):
+            if layer is not None and layer.shape != (
+                world.grid.rows,
+                world.grid.columns,
+            ):
+                raise ValueError(f"{label} raster shape must match world grid")
         self.world = world
         self.environmental_state = environmental_state
         self.storm = storm
@@ -185,6 +227,8 @@ class EnvironmentalStepProcess:
             surface_water_capacity_mm=self.config.surface_water_capacity_mm,
             evapotranspiration_demand_mm=evapotranspiration,
             deep_percolation_demand_mm=deep_percolation,
+            infiltration_capacity_by_cell_mm=self.config.infiltration_capacity_by_cell_mm,
+            soil_capacity_by_cell_mm=self.config.soil_capacity_by_cell_mm,
         )
         if self.config.route_runoff:
             routing_result = route_surface_runoff(
