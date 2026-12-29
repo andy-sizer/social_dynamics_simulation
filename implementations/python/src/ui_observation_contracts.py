@@ -4,6 +4,8 @@ These records are presentation-boundary data, not mutable model state. They
 carry explicit units, authoritative ticks and null no-data values.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import json

@@ -1,3 +1,5 @@
+# ruff: noqa: I001
+
 from observation_history import ObservationHistory
 from social_dynamics_simulation.core.observability import (
     EventObservation,

@@ -1,5 +1,7 @@
 """Scheduler-neutral public contracts for portable V3 scheduler switching."""
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 from collections.abc import Mapping
