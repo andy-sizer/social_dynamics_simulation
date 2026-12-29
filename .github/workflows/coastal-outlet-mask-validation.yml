@@ -1,0 +1,268 @@
+name: Natural Earth Coastal Outlet Mask Validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - v3.0.5-coastline-outlet-mask
+    paths:
+      - .github/workflows/coastal-outlet-mask-validation.yml
+      - implementations/python/src/coastal_outlet_mask.py
+      - implementations/python/src/d8_hydrological_conditioning.py
+      - implementations/python/src/geographic_geotiff_reader.py
+      - implementations/python/tests/test_coastal_outlet_mask.py
+
+permissions:
+  contents: read
+
+jobs:
+  coastal-outlet-validation:
+    name: Compare Priority-Flood with independently mapped ocean outlets
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: implementations/python/requirements.txt
+      - name: Install declared Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r implementations/python/requirements.txt
+      - name: Download Copernicus GLO-30 tiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p validation-output/terrain
+          for lat in 15 16 17; do
+            for lon in 107 108 109; do
+              tile="Copernicus_DSM_COG_10_N${lat}_00_E${lon}_00_DEM"
+              url="https://copernicus-dem-30m.s3.amazonaws.com/${tile}/${tile}.tif"
+              output="validation-output/terrain/${tile}.tif"
+              status=$(curl --silent --show-error --location --retry 3 --retry-delay 2 --output "${output}" --write-out "%{http_code}" "${url}" || true)
+              if [ "${status}" = "200" ] && [ -s "${output}" ]; then
+                sha256sum "${output}"
+              elif [ "${status}" = "404" ]; then
+                rm -f "${output}"
+                echo "Unavailable tile: ${tile}"
+              else
+                echo "Unexpected response ${status} for ${tile}" >&2
+                exit 1
+              fi
+            done
+          done
+          test -s validation-output/terrain/Copernicus_DSM_COG_10_N16_00_E108_00_DEM.tif
+          test "$(find validation-output/terrain -name '*.tif' | wc -l)" -ge 5
+      - name: Download Natural Earth ocean polygons
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --output validation-output/ne_10m_ocean.zip \
+            https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_ocean.zip
+          echo "db626fcd5d50b096b156c78a2cc95011b39f32a61b4e47d147e3f7a77b8b2719  validation-output/ne_10m_ocean.zip" | sha256sum --check -
+          mkdir -p validation-output/natural-earth
+          unzip -q validation-output/ne_10m_ocean.zip -d validation-output/natural-earth
+      - name: Rasterise ocean mask and compare conditioning
+        run: |
+          python - <<'PY'
+          import json
+          import statistics
+          import sys
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import geopandas as gpd
+          import rasterio
+          from pyproj import Transformer
+          from rasterio.features import rasterize
+          from rasterio.merge import merge
+          from rasterio.transform import from_origin
+          from shapely.geometry import box
+
+          sys.path.insert(0, str(Path("implementations/python/src").resolve()))
+          from coastal_outlet_mask import derive_ocean_adjacent_outlet_cells
+          from d8_hydrological_conditioning import priority_flood_condition_d8
+          from geographic_data_provenance import GeographicSourceMetadata
+          from geographic_geotiff_reader import calculate_file_sha256, read_geotiff_raster_layer
+          from geography_world import GridSpec
+          from hydrorivers_d8_validation import derive_d8_channel_candidates
+
+          tile_paths = sorted(Path("validation-output/terrain").glob("*.tif"))
+          tile_hashes = {path.name: calculate_file_sha256(path) for path in tile_paths}
+          mosaic_path = Path("validation-output/copernicus-mosaic.tif")
+          datasets = [rasterio.open(path) for path in tile_paths]
+          try:
+              if any(dataset.crs != datasets[0].crs for dataset in datasets):
+                  raise RuntimeError("Copernicus tile CRSs do not match")
+              mosaic_data, mosaic_transform = merge(
+                  datasets, nodata=-9999.0, dtype="float32"
+              )
+              profile = datasets[0].profile.copy()
+          finally:
+              for dataset in datasets:
+                  dataset.close()
+          profile.update(
+              driver="GTiff", height=mosaic_data.shape[1], width=mosaic_data.shape[2],
+              transform=mosaic_transform, count=1, dtype="float32", nodata=-9999.0,
+              compress="deflate",
+          )
+          with rasterio.open(mosaic_path, "w", **profile) as output:
+              output.write(mosaic_data[0], 1)
+
+          transformer = Transformer.from_crs("EPSG:4326", "EPSG:32649", always_xy=True)
+          centre_x, centre_y = transformer.transform(108.5, 16.5)
+          grid = GridSpec(
+              rows=660, columns=660, cell_size_m=500.0,
+              origin_x_m=centre_x - 165000.0, origin_y_m=centre_y - 165000.0,
+          )
+          grid_bounds = box(
+              grid.origin_x_m, grid.origin_y_m,
+              grid.origin_x_m + grid.columns * grid.cell_size_m,
+              grid.origin_y_m + grid.rows * grid.cell_size_m,
+          )
+          ocean_path = next(Path("validation-output/natural-earth").rglob("ne_10m_ocean.shp"))
+          ocean_source = gpd.read_file(ocean_path)
+          if ocean_source.crs is None:
+              raise RuntimeError("Natural Earth ocean polygons have no declared CRS")
+          ocean_projected = ocean_source.to_crs("EPSG:32649")
+          ocean_clipped = ocean_projected[ocean_projected.intersects(grid_bounds)]
+          if ocean_clipped.empty:
+              raise RuntimeError("Natural Earth ocean polygons do not intersect the comparison grid")
+          affine = from_origin(
+              grid.origin_x_m,
+              grid.origin_y_m + grid.rows * grid.cell_size_m,
+              grid.cell_size_m,
+              grid.cell_size_m,
+          )
+          ocean_top_down = rasterize(
+              ((geometry, 1) for geometry in ocean_clipped.geometry if geometry is not None),
+              out_shape=(grid.rows, grid.columns), transform=affine,
+              fill=0, all_touched=False, dtype="uint8",
+          )
+          ocean_sds = tuple(
+              tuple(bool(value) for value in row) for row in ocean_top_down[::-1]
+          )
+          ocean_checksum = calculate_file_sha256(Path("validation-output/ne_10m_ocean.zip"))
+          mosaic_checksum = calculate_file_sha256(mosaic_path)
+          with rasterio.open(mosaic_path) as dem:
+              bounds = dem.bounds
+              source_extent = (bounds.left, bounds.bottom, bounds.right, bounds.top)
+              source_resolution = dem.res
+          elevation_provenance = GeographicSourceMetadata(
+              source_id="copernicus-dem-glo30-coastal-validation-mosaic",
+              provider="Copernicus / AWS Open Data",
+              dataset="Copernicus DEM GLO-30 adjacent-tile mosaic",
+              product_version="2021 release AWS Open Data distribution",
+              source_reference="https://copernicus-dem-30m.s3.amazonaws.com/",
+              licence_id="Copernicus Licence applicable to GLO-30 Public",
+              attribution="Copernicus DEM; attribution as required by the applicable Copernicus licence",
+              source_checksum_sha256=mosaic_checksum,
+              source_crs="EPSG:4326",
+              source_extent=source_extent,
+              source_resolution=source_resolution,
+              source_nodata_encoding="GeoTIFF nodata=-9999.0",
+              source_semantic="elevation",
+              representation_kind="digital_surface_model_mosaic",
+              acquired_at=datetime.now(timezone.utc).isoformat(),
+              vertical_reference_status="known",
+              vertical_datum="EGM2008 (EPSG:3855)",
+          )
+          elevation = read_geotiff_raster_layer(
+              mosaic_path, grid, target_crs="EPSG:32649",
+              layer_id="copernicus-glo30-coastal-outlet-test",
+              semantic="elevation", unit="m", provenance=elevation_provenance,
+              resampling="bilinear",
+          )
+          valid = frozenset(
+              (row, column) for row in range(grid.rows)
+              for column in range(grid.columns)
+              if elevation.values[row][column] is not None
+          )
+          outlets = derive_ocean_adjacent_outlet_cells(ocean_sds, elevation, grid)
+          if not outlets:
+              raise RuntimeError("No valid land-side coastal outlet cells were derived")
+          baseline = priority_flood_condition_d8(elevation, grid)
+          coastal = priority_flood_condition_d8(
+              elevation, grid, additional_outlet_cells=outlets
+          )
+
+          def fill_summary(result):
+              positive = sorted(
+                  value for row in result.fill_depth_m.values
+                  for value in row if value is not None and value > 0.0
+              )
+              graph = derive_d8_channel_candidates(
+                  result.downstream_cells, valid, grid,
+                  minimum_contributing_area_km2=0.001,
+              )
+              maximum_area = max(
+                  value for row in graph.contributing_area_km2
+                  for value in row if value is not None
+              )
+              def percentile(fraction):
+                  if not positive:
+                      return 0.0
+                  return positive[int(fraction * (len(positive) - 1))]
+              return {
+                  "filled_cells": result.filled_cell_count,
+                  "maximum_fill_depth_m": result.maximum_fill_depth_m,
+                  "positive_fill_depth_p50_m": statistics.median(positive) if positive else 0.0,
+                  "positive_fill_depth_p95_m": percentile(0.95),
+                  "positive_fill_depth_p99_m": percentile(0.99),
+                  "maximum_contributing_area_km2": maximum_area,
+              }
+
+          report = {
+              "status": "passed",
+              "acquired_at": datetime.now(timezone.utc).isoformat(),
+              "sources": {
+                  "natural_earth_ocean": {
+                      "url": "https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_ocean.zip",
+                      "version": "5.1.1",
+                      "sha256": ocean_checksum,
+                      "license": "Public domain",
+                      "feature_count": int(len(ocean_source)),
+                      "clipped_feature_count": int(len(ocean_clipped)),
+                  },
+                  "copernicus_tiles": tile_hashes,
+                  "copernicus_mosaic_sha256": mosaic_checksum,
+                  "copernicus_source_extent": source_extent,
+                  "copernicus_source_resolution": source_resolution,
+              },
+              "grid": {
+                  "crs": "EPSG:32649", "rows": grid.rows, "columns": grid.columns,
+                  "cell_size_m": grid.cell_size_m, "valid_dem_cells": len(valid),
+                  "nodata_dem_cells": grid.rows * grid.columns - len(valid),
+                  "ocean_mask_cells": sum(sum(row) for row in ocean_sds),
+                  "derived_coastal_outlet_cells": len(outlets),
+              },
+              "conditioning": {
+                  "without_coastal_mask": fill_summary(baseline),
+                  "with_natural_earth_coastal_mask": fill_summary(coastal),
+                  "closed_component_roots_without_mask": len(baseline.closed_component_root_cells),
+                  "closed_component_roots_with_mask": len(coastal.closed_component_root_cells),
+              },
+              "interpretation_limits": [
+                  "Natural Earth 1:10m ocean polygons are cartographically generalised, not a local shoreline survey.",
+                  "Ocean-adjacent valid land cells are seeded as explicit outlets; DEM no-data cells are never interpreted as ocean.",
+                  "The mask does not infer inland lake outlets, tidal connectivity, estuaries, channels, or coastal hydraulic boundary conditions.",
+                  "Copernicus GLO-30 is a digital surface model, not bare-earth terrain.",
+                  "Priority-Flood remains an experimental conditioning alternative, not the V3 default.",
+                  "This is a sensitivity experiment, not calibrated hydrology or coastal inundation modelling.",
+              ],
+          }
+          Path("validation-output/coastal-outlet-mask-report.json").write_text(
+              json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(report, indent=2, sort_keys=True))
+          PY
+      - name: Retain coastal outlet comparison report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coastal-outlet-mask-report
+          path: validation-output/coastal-outlet-mask-report.json
+          if-no-files-found: warn
+          retention-days: 14
