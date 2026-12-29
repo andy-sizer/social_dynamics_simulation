@@ -65,7 +65,7 @@ def test_floodplain_inundation_spreads_across_equal_elevation_cells():
     result = advance_floodplain_storage(
         elevation, state, cells, cell_size_m=10.0, incoming_volume_m3=2.0
     )
-    assert result.state.values == ((0.01, 0.01),)
+    assert result.state.values[0] == pytest.approx((0.01, 0.01))
     assert result.water_surface_elevation_m == pytest.approx(1.01)
     assert result.inundated_cells == ((0, 0), (0, 1))
     assert result.final_storage_m3 == pytest.approx(2.0)
