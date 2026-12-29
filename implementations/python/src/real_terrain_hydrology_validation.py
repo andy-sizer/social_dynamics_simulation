@@ -109,9 +109,7 @@ def _select_channel_and_storage_patch(
             cell[1],
         ),
     )
-    accumulated_volume = routing.accumulated_volume_m3[
-        channel_cell[0]
-    ][channel_cell[1]]
+    accumulated_volume = routing.accumulated_volume_m3[channel_cell[0]][channel_cell[1]]
     cell_area_m2 = grid.cell_size_m * grid.cell_size_m
     reference_cells = round(accumulated_volume / (cell_area_m2 / 1000.0))
 
@@ -123,8 +121,7 @@ def _select_channel_and_storage_patch(
         for column in range(
             max(0, channel_cell[1] - 2), min(grid.columns, channel_cell[1] + 3)
         )
-        if (row, column) != channel_cell
-        and elevation.values[row][column] is not None
+        if (row, column) != channel_cell and elevation.values[row][column] is not None
     ]
     storage_cells = tuple(
         sorted(
@@ -175,13 +172,11 @@ def run_real_terrain_hydrology_validation(
     ):
         raise ValueError("rainfall_peak_mm_per_tick must be finite and positive")
 
-    valid_cells = sum(
-        value is not None for row in elevation.values for value in row
-    )
+    valid_cells = sum(value is not None for row in elevation.values for value in row)
     if valid_cells < 9:
         raise ValueError("at least nine valid terrain cells are required")
-    channel_cell, reference_cells, storage_cells = (
-        _select_channel_and_storage_patch(elevation, grid)
+    channel_cell, reference_cells, storage_cells = _select_channel_and_storage_patch(
+        elevation, grid
     )
     world = World(
         world_id="copernicus-real-terrain-hydrology-validation",
