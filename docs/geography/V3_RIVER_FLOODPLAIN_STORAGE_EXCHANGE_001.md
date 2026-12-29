@@ -1,9 +1,9 @@
 # V3 River–Floodplain Storage Exchange — Implementation Note 001
 
 **Document ID:** V3-RIVER-FLOOD-001  
-**Version:** 0.9  
+**Version:** 0.10  
 **Date:** 29 December 2026  
-**Status:** IMPLEMENTED PROTOTYPE; SEASONAL SOIL-WATER LOSS EXTENSION INTEGRATED AND VERIFIED; SPATIAL SOIL-PROPERTY EXTENSION IN DEVELOPMENT  
+**Status:** IMPLEMENTED PROTOTYPE; SEASONAL SOIL-WATER LOSS EXTENSION INTEGRATED; SPATIAL SOIL-PROPERTY EXTENSION MERGED; POST-MERGE VALIDATION IN PROGRESS  
 **Integration branch:** `v3.0.4`
 
 ## 1. Purpose
@@ -152,6 +152,6 @@ The recurring environmental process can receive explicit tick-indexed forcing-ra
 Tests were added to implementations/python/tests/test_environment_state.py for bounded ET/percolation, multi-interval wetting/drying and checkpoint restoration of forcing schedules. Task branch v3.0.4-soil-moisture-seasonal-water-balance, final code head 2d497a4198ac2d7ed3a0762011a7637c6e7dc982, passed Python CI run 52467363640: **1,369 tests passed**, with the workflow's configured coverage report at 100.00% line and branch coverage; Ruff run 52467363584 passed. It was integrated by PR #108 merge commit 137aad1dc0b24bf9f7d40c49ad41df1bbe766713. Post-integration Python CI 52473432817, Ruff 52473432785 and H0 52473432788 all passed. Earlier task failures were corrected forward; no history was rewritten.
 
 
-## 12. Spatial soil capacity and infiltration properties — development
+## 12. Spatial soil capacity and infiltration properties — implementation
 
-The next additive extension introduces optional per-cell rasters for soil-water storage capacity and infiltration capacity per model interval. Existing scalar process settings remain the fallback, preserving existing scenarios and callers. Raster values use millimetres per cell-local interval; no-data in a required property raster leaves that cell no-data in the water update. This is a spatial heterogeneity mechanism, not a soil classification, pedotransfer function or calibrated soil-hydraulic model. The current branch is `v3.0.4-spatial-soil-properties`; task and integration verification are pending.
+The next additive extension introduces optional per-cell rasters for soil-water storage capacity and infiltration capacity per model interval. Existing scalar process settings remain the fallback, preserving existing scenarios and callers. Raster values use millimetres per cell-local interval; no-data in a required property raster leaves that cell no-data in the water update. This is a spatial heterogeneity mechanism, not a soil classification, pedotransfer function or calibrated soil-hydraulic model. The implementation branch is `v3.0.4-spatial-soil-properties`. Task Python CI 52475546014 and Ruff 52475545958 passed; task H0 52475254691 passed. The first integration Ruff failure was caused by excess top-level blank-line spacing in the added test module. It was corrected forward in task commit 3f6cda7abab90412a79e7cd75e4fb17eeb1543cc and integrated with a second two-parent merge commit 62ecf041188749b937b9074b1c338c8c6af4f040. Integration Ruff 52475669413 passed. Integration Python CI 52475669493 remained in progress when this note was updated. Initial integration H0 52475349072 passed; the formatting-only correction did not alter documentation.
