@@ -190,6 +190,8 @@ def test_local_http_server_serves_ui_and_accepts_runtime_commands():
             assert response.status == 200
             assert "Create demo run" in page
             assert "Advance to exclusive tick boundary" in page
+            assert "millimetres per model tick interval" in page
+            assert "Spatial soil properties" in page
             assert "/api/runs/" in page
 
         request = Request(
