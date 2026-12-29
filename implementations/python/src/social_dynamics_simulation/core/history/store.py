@@ -9,7 +9,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from run_history import RunHistory, RunHistoryError
+from .records import RunHistory, RunHistoryError
 
 
 class AtomicRunHistoryStore:
