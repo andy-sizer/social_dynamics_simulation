@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.30 (V3.0.7 integration active)  
+**Version:** 1.31 (V3.0.7 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2216,3 +2216,8 @@ V3-PY-PKG-AUDIT-001 was extended to record path-based V2 model loading and exist
 ## 92. Python test import inventory and baseline verification — 30 December 2026
 
 V3-PY-PKG-AUDIT-001 version 0.3 now records direct imports from all 91 Python test modules and pre-migration CI evidence. Python CI run 52610561098 passed 1,496 tests with one non-failing warning and 100.00% configured line/branch coverage; Python Code Quality run 52610561116 passed Ruff lint and formatting; V3 Collective Action H0 run 52611876159 passed its H0 test, lint, benchmark and compile steps. These results apply to the existing flat source tree and do not represent package-migration verification.
+
+
+## 93. Confirmed Python core contract extraction targets — 30 December 2026
+
+V3-PY-PKG-AUDIT-001 version 0.4 records two dependency inversions confirmed by direct type inspection: the scheduler-neutral process context currently aliased by `fixed_step_abm.StepContext` should be canonically owned by `core/process_contracts`; shared `EventObservation` and `ProcessObservation` records currently housed in `ui_observation_contracts` should be canonically owned by `core/observability`. Preserve compatibility re-exports and test dataclass, JSON and schema behaviour during migration.
