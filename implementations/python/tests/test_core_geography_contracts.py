@@ -1,0 +1,32 @@
+"""Canonical geography owners and legacy facade identity tests."""
+
+# ruff: noqa: I001
+
+import geographic_data_provenance as legacy_provenance
+import geographic_layer_import as legacy_import
+import geography_world as legacy_world
+import social_dynamics_simulation.geography.provenance as canonical_provenance
+import social_dynamics_simulation.geography.importers.raster as canonical_import
+import social_dynamics_simulation.geography.world as canonical_world
+
+
+def test_legacy_geography_facades_reexport_canonical_objects():
+    for name in ("GeographicSourceMetadata", "GeographicTransformation"):
+        assert getattr(legacy_provenance, name) is getattr(canonical_provenance, name)
+
+    assert legacy_import.build_imported_raster_layer is canonical_import.build_imported_raster_layer
+
+    for name in (
+        "Cell",
+        "GeographicFeature",
+        "GridSpec",
+        "RasterLayer",
+        "RasterValues",
+        "World",
+        "build_demo_river_floodplain_world",
+        "build_demo_world",
+    ):
+        assert getattr(legacy_world, name) is getattr(canonical_world, name)
+
+    assert legacy_world.GeographicSourceMetadata is canonical_provenance.GeographicSourceMetadata
+    assert legacy_world.GeographicTransformation is canonical_provenance.GeographicTransformation

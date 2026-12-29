@@ -12,7 +12,7 @@ import math
 from dataclasses import dataclass
 from typing import TypeAlias
 
-from geographic_data_provenance import GeographicSourceMetadata
+from .provenance import GeographicSourceMetadata
 
 Cell: TypeAlias = tuple[int, int]
 RasterValues: TypeAlias = tuple[tuple[float | None, ...], ...]
