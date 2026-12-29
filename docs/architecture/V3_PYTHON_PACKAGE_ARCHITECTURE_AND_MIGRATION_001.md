@@ -1,9 +1,9 @@
 # Python Package Architecture and Migration Plan
 
 **Document ID:** V3-PY-PKG-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Date:** 30 December 2026  
-**Status:** Approved architectural direction; detailed module mapping and migration implementation pending
+**Status:** Approved direction; package foundation and first core contract extractions implemented; broader migration in progress
 
 ## 1. Purpose
 
@@ -195,3 +195,12 @@ These moves must preserve dataclass construction, equality, JSON serialization, 
 The package root and `core` package now exist under `implementations/python/src/social_dynamics_simulation/`. The first canonical contract is `core/process_contracts.py`, which owns `SchedulerNeutralProcessContext` and `SchedulerNeutralRecurringProcess`. `portable_scheduler_contracts.py` re-exports these exact objects to preserve existing top-level imports; no second implementation is retained. A dedicated test module checks object identity and compatibility semantics.
 
 The Ruff workflow now explicitly includes the nested core module and its test, and its changed-file formatting pathspec includes nested source packages. CI evidence is pending; the change must not be treated as verified until the relevant workflows pass. The next extraction should be shared event/process observation records into `core/observability`, preserving `ui_observation_contracts` compatibility re-exports and history JSON behaviour.
+
+
+## 15. Package foundation and first core contract extractions
+
+The package root and `core` package now exist under `implementations/python/src/social_dynamics_simulation/`. `core/process_contracts.py` owns `SchedulerNeutralProcessContext` and `SchedulerNeutralRecurringProcess`; `core/observability.py` owns `EventObservation`, `ProcessObservation` and their JSON payload helpers. The former flat modules retain tested compatibility re-exports where their existing public names remain in use.
+
+The environmental and river process modules now import the scheduler-neutral context directly from core rather than importing it through the fixed-step scheduler module. Observation history likewise imports its record types directly from core rather than through the UI contract module. UI-specific snapshot and selected-cell contracts remain in the UI module.
+
+The migration currently adds four package Python files while retaining 77 existing flat source modules. The test tree contains 93 modules. Python CI and Code Quality passed on commit `94962f8e020112972d5d991e8098a27172f87f4d` (1,508 tests, compileall, 100.00% configured line/branch coverage, one non-failing warning; Ruff lint and formatting passed). A subsequent direct-import cleanup is under verification on the newer branch head. The implementation-local packaging metadata and broad module moves remain outstanding.

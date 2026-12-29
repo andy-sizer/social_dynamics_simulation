@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.31 (V3.0.7 integration active)  
+**Version:** 1.32 (V3.0.7 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2226,3 +2226,10 @@ V3-PY-PKG-AUDIT-001 version 0.4 records two dependency inversions confirmed by d
 ## 94. First Python package source migration increment — 30 December 2026
 
 V3-PY-PKG-AUDIT-001 and V3-PY-PKG-001 now record the first source migration increment on `v3.0.7-python-package-architecture`: package root/core foundations; canonical scheduler-neutral process contracts in `core/process_contracts`; compatibility re-exports from `portable_scheduler_contracts`; dedicated contract tests; and Ruff workflow coverage for nested package files. Automated verification is pending and is not represented as passed. The broader dependency, dynamic import, side-effect, packaging and API audit continues.
+
+
+## 95. Python package contract extraction and dependency inversion — 30 December 2026
+
+The package-architecture task branch now contains the `social_dynamics_simulation` package root and `core` foundation, with canonical process contracts in `core/process_contracts` and shared event/process observations in `core/observability`. Compatibility exports remain in the existing flat modules; environmental/river processes and observation history now import the canonical core contracts directly. The branch currently contains 77 remaining flat source modules, four package Python files and 93 test modules.
+
+Python CI run 52615060396 on `94962f8e020112972d5d991e8098a27172f87f4d` passed 1,508 tests, compileall and 100.00% configured line/branch coverage (one non-failing warning); Python Code Quality run 52615060434 passed Ruff lint and formatting. The later direct-import cleanup is subject to its own exact-SHA verification. V3-PY-PKG-AUDIT-001 is version 0.5 and V3-PY-PKG-001 is version 0.2. The task branch remains separate; no PR or merge to integration/main has occurred.

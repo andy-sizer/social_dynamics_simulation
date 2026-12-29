@@ -14,7 +14,7 @@ The package architecture and migration acceptance criteria are defined in [V3 Py
 
 ## Migration status
 
-The package-organisation direction is approved. The existing flat source modules have not yet been moved. The first task is to inventory module responsibilities, dependencies, public import paths and test/build configuration before moving coherent groups. Do not assume that the target layout diagram is a completed tree.
+The package root and `core` package are established. Scheduler-neutral process contracts and shared event/process observation records have been extracted into canonical core modules; existing flat import paths remain available through compatibility aliases/re-exports. Environmental/river processes and observation history now import the core contracts directly. The remaining 77 flat source modules have not yet been moved. The broader dependency/public-API audit and implementation-local packaging design remain in progress.
 
 ## Development
 

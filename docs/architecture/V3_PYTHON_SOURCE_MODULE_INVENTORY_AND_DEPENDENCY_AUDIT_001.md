@@ -1,9 +1,9 @@
 # V3 Python Source Module Inventory and First-Pass Dependency Audit
 
 **Document ID:** V3-PY-PKG-AUDIT-001  
-**Version:** 0.4  
+**Version:** 0.5  
 **Date:** 30 December 2026  
-**Status:** Initial source inventory complete; dependency and public-interface audit in progress  
+**Status:** Initial inventory complete; first core contract extractions implemented; deeper dependency and public-interface audit in progress  
 **Baseline:** Branch `v3.0.7-python-package-architecture`, source baseline commit `31ede18e4de5eda9510b089f5aead705d658efb5`
 
 ## 1. Scope and method
@@ -221,3 +221,24 @@ This is a source change, unlike the earlier documentation-only audit. Automated 
 ## 13. Audit status
 
 The initial dependency inversion has been implemented with a compatibility re-export. The broader dynamic-import, import-time side-effect, full dependency graph, public API, workflow/path, packaging metadata and remaining module-destination audit is still in progress. The package foundation is not yet a completed distributable installation: no implementation-local packaging metadata or editable-install workflow has been introduced.
+
+
+## 14. Core package foundation and contract extractions — 30 December 2026
+
+The package root and `core` package now exist under `implementations/python/src/social_dynamics_simulation/`. The canonical process contracts are in `core/process_contracts.py`; the shared event/process observation records and JSON payload helpers are in `core/observability.py`.
+
+Compatibility is preserved through `portable_scheduler_contracts` and `ui_observation_contracts`. `fixed_step_abm.StepContext` remains available as an alias, while `fixed_step_abm`, `environment_step_process`, `river_floodplain_process` and `rainfall_river_floodplain_process` now depend directly on the core context type. `observation_history` now depends directly on core observation records. Dedicated tests verify canonical/legacy identity, tick/time semantics and observation-history JSON round trips.
+
+The current tree contains 77 remaining flat source modules, four package Python files and 93 test modules. The root Ruff configuration remains in place; the explicit workflow allow-list and nested-source formatting pathspec have been extended. Transitional mixed-import files carry narrow `I001` suppressions where the legacy/canonical import boundary is intentional.
+
+Python CI run `52615060396` on commit `94962f8e020112972d5d991e8098a27172f87f4d` passed 1,508 tests, compileall and 100.00% configured line/branch coverage (one non-failing warning). Python Code Quality run `52615060434` passed Ruff lint and formatting on the same commit. These results verify the two contract extractions and compatibility changes at that SHA. Subsequent direct-import cleanup of the environmental process context is being verified separately on the newer branch head.
+
+## 15. Targeted dynamic-loading and side-effect review
+
+Repository searches identified active path-based V2 model loading in `sensitivity_runner.py` and `targeted_interactions.py`; historical-source V2.0.1 runners contain their own path-based loaders and are archival rather than current package modules. The current V2 sensitivity runner also uses `__import__("datetime")` for timestamp creation. Existing tests use `importlib`/`__import__` for isolated baseline loading and JSON test helpers.
+
+`sys.path` manipulation is present in benchmark scripts and several inline geospatial workflow scripts; benchmark and workflow entry points therefore need coordinated updates when source imports and installation strategy change. Searches found no `importlib.import_module`, Python entry-point discovery, `atexit` registration or signal-handler registration in the reviewed active implementation. Inspection of `scheduler_registry_factory`, `callback_registry` and `storm_scheduler_events` found registration performed through explicit factory/runtime calls rather than a module-global scheduler registry. This is targeted search/inspection evidence, not proof that every possible import-time side effect is absent.
+
+## 16. Remaining audit and packaging work
+
+The complete source dependency graph and all public import surfaces still need a final pass, including tests, examples, benchmarks and dedicated workflows. The V2 public facade strategy and `input_validation.py` ownership remain to be resolved before the V2 migration unit moves. Packaging metadata is not yet present under `implementations/python`; the root `pyproject.toml` remains tooling configuration only. The implementation-local packaging decision must account for Python 3.12–3.14 support, 3.15 experimental status, the V2/V3 dependency set and optional geospatial dependencies before an editable-install workflow is introduced.
