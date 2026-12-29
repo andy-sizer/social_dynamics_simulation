@@ -2,6 +2,11 @@ name: Copernicus GLO-30 Real-Data Validation
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - v3.0.5-copernicus-real-data-validation
+    paths:
+      - .github/workflows/copernicus-real-data-validation.yml
 
 permissions:
   contents: read
