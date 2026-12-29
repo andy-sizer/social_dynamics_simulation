@@ -20,7 +20,12 @@ from environment_step_process import (
 )
 from fixed_step_abm import StepContext
 from fixed_step_scheduler_adapter import build_fixed_step_registration
-from geography_world import RasterLayer, World, build_demo_world
+from geography_world import (
+    RasterLayer,
+    World,
+    build_demo_river_floodplain_world,
+    build_demo_world,
+)
 from observation_history import HistoryPage, ObservationHistory
 from scheduler_runtime import (
     AdvanceResult,
@@ -30,6 +35,9 @@ from scheduler_runtime import (
     SchedulerRegistry,
     SchedulerRuntime,
 )
+from rainfall_river_floodplain_process import RainfallRiverFloodplainStepProcess
+from river_channel_response import RiverReachGeometry, RiverReachState
+from river_reach_network import RiverReachLink
 from storm_model import StormState
 from storm_scheduler_events import StormLifecycleEvent, StormScenarioState
 from ui_observation_contracts import (
@@ -47,6 +55,8 @@ class TerrainEnvironmentRunState:
     world: World
     process: EnvironmentalStepProcess
     storm_lifecycle: StormScenarioState
+    scenario_id: str = "valley_storm"
+    river_floodplain_process: RainfallRiverFloodplainStepProcess | None = None
     observations: ObservationHistoryRecorder | None = None
 
 
@@ -310,6 +320,66 @@ class _ObservationRecordingProcess:
         self._recorder.replace(history)
 
 
+class _RiverFloodplainObservationRecordingProcess:
+    """Record the stage-30 river/floodplain result in the shared run history."""
+
+    name = "rainfall_river_floodplain_coupling"
+    stage = 30
+    state_schema_version = "river-floodplain-observation-wrapper-v1"
+    process_protocol_version = "sds-recurring-process-v1"
+
+    def __init__(self, delegate, run_id: str, recorder: ObservationHistoryRecorder) -> None:
+        self._delegate = delegate
+        self._run_id = run_id
+        self._recorder = recorder
+
+    def step(self, context: StepContext) -> None:
+        self._delegate.step(context)
+        accounting = self._delegate.last_accounting_result
+        floodplain = self._delegate.last_floodplain_result
+        if accounting is None or floodplain is None:
+            raise RuntimeError("river/floodplain process did not publish its result")
+        diagnostics = {
+            "assigned_runoff_volume_m3": accounting.assigned_runoff_volume_m3,
+            "unassigned_runoff_volume_m3": accounting.unassigned_runoff_volume_m3,
+            "river_balance_error_m3": accounting.whole_network_balance_error_m3,
+            "overbank_volume_m3": self._delegate.last_overbank_volume_m3,
+            "floodplain_storage_m3": floodplain.final_storage_m3,
+            "floodplain_balance_error_m3": floodplain.balance_error_m3,
+            "inundated_cell_count": len(floodplain.inundated_cells),
+        }
+        observation = ProcessObservation(
+            schema_version="sds-process-observation-v1",
+            run_id=self._run_id,
+            tick=context.tick,
+            process_id="rainfall-river-floodplain",
+            process_name=self.name,
+            protocol_version=self._delegate.process_protocol_version,
+            label="Rainfall runoff routed through river reaches; floodplain storage updated",
+            diagnostics_json=json.dumps(
+                diagnostics, sort_keys=True, separators=(",", ":"), allow_nan=False
+            ),
+        )
+        self._recorder.append(
+            f"process:rainfall-river-floodplain:{context.tick}", observation
+        )
+
+    def export_state(self) -> dict[str, object]:
+        return {
+            "schema_version": self.state_schema_version,
+            "delegate_state": dict(self._delegate.export_state()),
+        }
+
+    def import_state(self, state: object) -> None:
+        if not isinstance(state, dict) or set(state) != {"schema_version", "delegate_state"}:
+            raise ValueError("river/floodplain observation wrapper state is invalid")
+        if state["schema_version"] != self.state_schema_version:
+            raise ValueError("unsupported river/floodplain wrapper state schema")
+        if not isinstance(state["delegate_state"], dict):
+            raise ValueError("river/floodplain delegate state must be an object")
+        self._delegate.import_state(state["delegate_state"])
+
+
 @dataclass(frozen=True, slots=True)
 class TerrainEnvironmentObservation:
     """One coherent UI read model at a completed runtime safe point."""
@@ -338,7 +408,11 @@ class _TerrainEnvironmentStateCodec:
         if not isinstance(state, TerrainEnvironmentRunState):
             raise TypeError("terrain environment checkpoint requires run state")
         return {
-            "scenario_id": "deterministic-valley-storm-lifecycle-v1",
+            "scenario_id": (
+                "deterministic-river-floodplain-storm-v1"
+                if state.scenario_id == "river_floodplain"
+                else "deterministic-valley-storm-lifecycle-v1"
+            ),
             "route_runoff": state.process.config.route_runoff,
             "boundary_cells_are_outlets": (
                 state.process.config.boundary_cells_are_outlets
@@ -352,7 +426,11 @@ class _TerrainEnvironmentStateCodec:
             "boundary_cells_are_outlets",
         }:
             raise ValueError("terrain environment model state fields are invalid")
-        if payload["scenario_id"] != "deterministic-valley-storm-lifecycle-v1":
+        scenario_id = payload["scenario_id"]
+        if scenario_id not in {
+            "deterministic-valley-storm-lifecycle-v1",
+            "deterministic-river-floodplain-storm-v1",
+        }:
             raise ValueError("unsupported terrain environment scenario")
         if (
             type(payload["route_runoff"]) is not bool
@@ -361,7 +439,13 @@ class _TerrainEnvironmentStateCodec:
             raise ValueError("terrain environment routing options must be booleans")
         if payload["boundary_cells_are_outlets"] and not payload["route_runoff"]:
             raise ValueError("boundary outlets require runoff routing")
-        return dict(payload)
+        decoded = dict(payload)
+        decoded["scenario_id"] = (
+            "river_floodplain"
+            if scenario_id == "deterministic-river-floodplain-storm-v1"
+            else "valley_storm"
+        )
+        return decoded
 
 
 _TERRAIN_ENVIRONMENT_CODECS = StateCodecRegistry([_TerrainEnvironmentStateCodec()])
@@ -379,7 +463,7 @@ class TerrainEnvironmentSimulation:
 
     def _provide_processes(
         self, context: RunContext
-    ) -> tuple[_ObservationRecordingProcess, ...]:
+    ) -> tuple[object, ...]:
         state = context.simulation_state
         if not isinstance(state, TerrainEnvironmentRunState):
             raise TypeError("run initial_state must be a TerrainEnvironmentRunState")
@@ -387,19 +471,37 @@ class TerrainEnvironmentSimulation:
             raise ValueError("runtime did not supply a run ID")
         recorder = ObservationHistoryRecorder(context.run_id)
         state.observations = recorder
-        return (
+        processes: list[object] = [
             _ObservationRecordingProcess(
                 state.process, context.run_id, recorder, state.storm_lifecycle
-            ),
-        )
+            )
+        ]
+        if state.river_floodplain_process is not None:
+            processes.append(
+                _RiverFloodplainObservationRecordingProcess(
+                    state.river_floodplain_process, context.run_id, recorder
+                )
+            )
+        return tuple(processes)
 
     @staticmethod
     def _demo_state(
         *,
         route_runoff: bool = False,
         boundary_cells_are_outlets: bool = False,
+        scenario_id: str = "valley_storm",
     ) -> TerrainEnvironmentRunState:
-        world = build_demo_world()
+        if scenario_id not in {"valley_storm", "river_floodplain"}:
+            raise ValueError("scenario_id must be valley_storm or river_floodplain")
+        if scenario_id == "river_floodplain" and route_runoff:
+            raise ValueError(
+                "river_floodplain scenario owns D8 runoff routing; route_runoff must be false"
+            )
+        world = (
+            build_demo_river_floodplain_world()
+            if scenario_id == "river_floodplain"
+            else build_demo_world()
+        )
         rows, columns = world.grid.rows, world.grid.columns
         environmental = EnvironmentalState(
             temperature_c=RasterLayer(
@@ -435,6 +537,7 @@ class TerrainEnvironmentSimulation:
             surface_water_capacity_mm=3.0,
             route_runoff=route_runoff,
             boundary_cells_are_outlets=boundary_cells_are_outlets,
+            scenario_id=scenario_id,
         )
         event_plan = (
             StormLifecycleEvent(0, "start"),
@@ -442,10 +545,53 @@ class TerrainEnvironmentSimulation:
             StormLifecycleEvent(7, "end"),
         )
         lifecycle = StormScenarioState(storm, event_plan)
+        environmental_process = EnvironmentalStepProcess(
+            world, environmental, storm, config
+        )
+        river_floodplain_process = None
+        if scenario_id == "river_floodplain":
+            floodplain_cells = (
+                (3, 4), (4, 4), (5, 4), (3, 7), (4, 7), (5, 7)
+            )
+            selected = set(floodplain_cells)
+            floodplain_state = RasterLayer(
+                "floodplain_water_depth",
+                "floodplain_water_depth",
+                "m",
+                tuple(
+                    tuple(
+                        0.0 if (row, column) in selected else None
+                        for column in range(columns)
+                    )
+                    for row in range(rows)
+                ),
+            )
+            river_floodplain_process = RainfallRiverFloodplainStepProcess(
+                environmental_process,
+                world.elevation,
+                cell_size_m=world.grid.cell_size_m,
+                reach_cells=(("main", ((4, 5), (4, 6))),),
+                reaches=(RiverReachLink("main"),),
+                geometries=(
+                    RiverReachGeometry(
+                        "main", 200.0, 2.0, 1.0, 1.5
+                    ),
+                ),
+                initial_reach_states=(RiverReachState("main", 0.0),),
+                floodplain_state=floodplain_state,
+                floodplain_cells=floodplain_cells,
+                reach_outflow_schedule_m3=tuple(
+                    (("main", 0.0),) for _ in range(500)
+                ),
+                floodplain_drainage_schedule_m3=tuple(0.0 for _ in range(500)),
+                boundary_cells_are_outlets=boundary_cells_are_outlets,
+            )
         return TerrainEnvironmentRunState(
             world,
-            EnvironmentalStepProcess(world, environmental, storm, config),
+            environmental_process,
             lifecycle,
+            scenario_id,
+            river_floodplain_process,
         )
 
     def create_demo_run(
@@ -454,6 +600,7 @@ class TerrainEnvironmentSimulation:
         rng_seed: int = 42,
         route_runoff: bool = False,
         boundary_cells_are_outlets: bool = False,
+        scenario_id: str = "valley_storm",
     ) -> RunSnapshot:
         """Create a fresh deterministic valley/storm run in the fixed-step runtime."""
         if type(rng_seed) is not int or not 0 <= rng_seed < (1 << 128):
@@ -505,8 +652,17 @@ class TerrainEnvironmentSimulation:
         state = self._states.get(run_id)
         if state is None or state.observations is None:
             raise KeyError(f"unknown terrain/environment run: {run_id}")
+        additional_layers = (
+            (state.river_floodplain_process.floodplain_state,)
+            if state.river_floodplain_process is not None
+            else ()
+        )
         environment = build_environment_snapshot(
-            run_id, run.tick, state.world, state.process.environmental_state
+            run_id,
+            run.tick,
+            state.world,
+            state.process.environmental_state,
+            additional_layers=additional_layers,
         )
         return TerrainEnvironmentObservation(
             run, environment, state.observations.history.page(history_limit, cursor)
@@ -571,6 +727,7 @@ class TerrainEnvironmentSimulation:
             restored_state = self._demo_state(
                 route_runoff=component["route_runoff"],
                 boundary_cells_are_outlets=component["boundary_cells_are_outlets"],
+                scenario_id=component["scenario_id"],
             )
             return restored_state
 
