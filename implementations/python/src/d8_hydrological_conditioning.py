@@ -158,7 +158,6 @@ def priority_flood_condition_d8(
                     source_height = elevation.values[neighbour_row][neighbour_column]
                     if source_height is None:
                         continue
-                    visited.add(neighbour)
                     filled_height = max(float(source_height), spill_height)
                     if (
                         maximum_fill_depth_m is not None
@@ -166,6 +165,7 @@ def priority_flood_condition_d8(
                     ):
                         depth_limited_cells.add(neighbour)
                         continue
+                    visited.add(neighbour)
                     conditioned[neighbour_row][neighbour_column] = filled_height
                     parent[neighbour] = current
                     heapq.heappush(
