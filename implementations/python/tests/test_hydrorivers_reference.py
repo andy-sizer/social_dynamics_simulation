@@ -73,6 +73,23 @@ def test_reach_line_maps_to_ordered_canonical_grid_cells():
     assert imported.reference_cells == frozenset(mapped.feature.cells)
 
 
+def test_local_line_coordinates_respect_nonzero_grid_origin():
+    grid = GridSpec(
+        rows=10,
+        columns=10,
+        cell_size_m=10.0,
+        origin_x_m=500000.0,
+        origin_y_m=1800000.0,
+    )
+    imported = map_hydrorivers_reaches_to_grid(
+        (reach(coordinates=((5.0, 5.0), (95.0, 95.0))),),
+        grid,
+        provenance(),
+    )
+
+    assert imported.reaches[0].feature.cells[0] == (0, 0)
+    assert imported.reaches[0].feature.cells[-1] == (9, 9)
+
 def test_outside_reaches_are_reported_without_fabricating_cells():
     imported = map_hydrorivers_reaches_to_grid(
         (reach(coordinates=((200.0, 200.0), (300.0, 300.0))),),
