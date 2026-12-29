@@ -25,7 +25,6 @@ from geographic_data_provenance import (
 from geographic_layer_import import build_imported_raster_layer
 from geography_world import GridSpec, RasterLayer
 
-
 _RESAMPLING_METHODS = {
     "nearest": Resampling.nearest,
     "bilinear": Resampling.bilinear,
