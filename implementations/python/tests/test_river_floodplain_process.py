@@ -41,7 +41,7 @@ def test_one_tick_moves_channel_overbank_volume_to_floodplain():
     assert process.last_floodplain_result is not None
     assert process.last_floodplain_result.final_storage_m3 == pytest.approx(100.0)
     assert process.last_floodplain_result.balance_error_m3 == pytest.approx(0.0)
-    assert process.floodplain_state.values == ((0.05, 0.05),)
+    assert process.floodplain_state.values == ((0.5, 0.5),)
 
 
 def test_later_tick_recedes_floodplain_by_explicit_drainage():
