@@ -1,8 +1,8 @@
 """Run a controlled runoff-to-floodplain experiment on an imported real DEM.
 
-Rainfall is deliberately prescribed rather than inferred from meteorology.
-The selected D8 sink and adjacent low-ground storage cells are derived from
-the supplied elevation raster. Channel geometry and forcing are experimental
+Rainfall is prescribed rather than inferred from meteorology. The selected
+drainage feature and adjacent candidate storage patch are derived from the
+supplied elevation raster. Channel geometry and forcing are experimental
 parameters, not measurements or calibrated hydraulic properties.
 """
 
@@ -32,10 +32,10 @@ class RealTerrainHydrologyResult:
     ticks: int
     valid_terrain_cells: int
     nodata_terrain_cells: int
-    selected_sink_cell: tuple[int, int]
-    sink_elevation_m: float
-    sink_reference_contributing_cells: int
-    floodplain_cells: tuple[tuple[int, int], ...]
+    selected_channel_cell: tuple[int, int]
+    channel_cell_elevation_m: float
+    reference_contributing_cells: int
+    candidate_storage_cells: tuple[tuple[int, int], ...]
     rainfall_peak_mm_per_tick: float
     total_runoff_volume_m3: float
     assigned_to_river_m3: float
@@ -67,37 +67,66 @@ def _layer_values(
     )
 
 
-def _select_sink_and_floodplain(
+def _select_channel_and_storage_patch(
     elevation: RasterLayer, grid: GridSpec
 ) -> tuple[tuple[int, int], int, tuple[tuple[int, int], ...]]:
-    """Choose the largest D8 sink and its valid immediate low-ground neighbours."""
+    """Select an interior D8 drainage feature and a surrounding storage patch.
+
+    Interior local sinks are preferred. If the clipped terrain window has no
+    interior sink, the highest-accumulation interior through-flow cell is used.
+    Boundary cells are treated as outlets so the clipped raster edge cannot be
+    mistaken for an interior lake or drainage sink.
+    """
     reference_runoff = _layer_values(elevation, 1.0, "runoff", "mm")
     routing = route_surface_runoff(
         elevation,
         reference_runoff,
         cell_size_m=grid.cell_size_m,
+        boundary_cells_are_outlets=True,
     )
-    if not routing.sink_cells:
-        raise ValueError("real terrain has no D8 sink for the validation window")
-    sink = min(
-        routing.sink_cells,
+    interior_sinks = tuple(
+        cell
+        for cell in routing.sink_cells
+        if 0 < cell[0] < grid.rows - 1 and 0 < cell[1] < grid.columns - 1
+    )
+    if interior_sinks:
+        candidates = interior_sinks
+    else:
+        candidates = tuple(
+            (row, column)
+            for row in range(1, grid.rows - 1)
+            for column in range(1, grid.columns - 1)
+            if elevation.values[row][column] is not None
+            and routing.downstream_cells[row][column] is not None
+        )
+    if not candidates:
+        raise ValueError("real terrain has no interior D8 drainage feature")
+    channel_cell = min(
+        candidates,
         key=lambda cell: (
             -routing.accumulated_volume_m3[cell[0]][cell[1]],
             cell[0],
             cell[1],
         ),
     )
-    sink_volume = routing.accumulated_volume_m3[sink[0]][sink[1]]
+    accumulated_volume = routing.accumulated_volume_m3[
+        channel_cell[0]
+    ][channel_cell[1]]
     cell_area_m2 = grid.cell_size_m * grid.cell_size_m
-    reference_cells = round(sink_volume / (cell_area_m2 / 1000.0))
+    reference_cells = round(accumulated_volume / (cell_area_m2 / 1000.0))
+
     neighbours = [
         (row, column)
-        for row in range(max(0, sink[0] - 1), min(grid.rows, sink[0] + 2))
-        for column in range(max(0, sink[1] - 1), min(grid.columns, sink[1] + 2))
-        if (row, column) != sink
+        for row in range(
+            max(0, channel_cell[0] - 2), min(grid.rows, channel_cell[0] + 3)
+        )
+        for column in range(
+            max(0, channel_cell[1] - 2), min(grid.columns, channel_cell[1] + 3)
+        )
+        if (row, column) != channel_cell
         and elevation.values[row][column] is not None
     ]
-    floodplain_cells = tuple(
+    storage_cells = tuple(
         sorted(
             neighbours,
             key=lambda cell: (
@@ -107,9 +136,9 @@ def _select_sink_and_floodplain(
             ),
         )
     )
-    if not floodplain_cells:
-        raise ValueError("selected D8 sink has no valid adjacent floodplain cells")
-    return sink, reference_cells, floodplain_cells
+    if len(storage_cells) < 4:
+        raise ValueError("selected drainage feature has too few valid storage cells")
+    return channel_cell, reference_cells, storage_cells
 
 
 def run_real_terrain_hydrology_validation(
@@ -117,16 +146,16 @@ def run_real_terrain_hydrology_validation(
     grid: GridSpec,
     *,
     ticks: int = 4,
-    rainfall_peak_mm_per_tick: float = 40.0,
+    rainfall_peak_mm_per_tick: float = 1.0,
 ) -> RealTerrainHydrologyResult:
     """Run conservative rainfall, D8, river and floodplain processes on a DEM.
 
-    A stationary radial storm is centred on the largest reference D8 sink.
+    A stationary radial storm is centred on an interior D8 drainage feature.
     Infiltration, soil storage and surface detention are set to zero to make
-    the runoff forcing explicit and isolate terrain routing. A small
-    experimental channel geometry is used to exercise bankfull partition;
-    it is not a measured channel. The adjacent valid cells form a candidate
-    low-ground storage patch, not a surveyed floodplain polygon.
+    the runoff forcing explicit and isolate terrain routing. The grid boundary
+    is an outlet. A compact experimental channel and a 5-by-5 candidate
+    low-ground storage patch exercise bankfull partition and floodplain
+    storage. They are not measured channel dimensions or a surveyed floodplain.
     """
     if not isinstance(elevation, RasterLayer):
         raise TypeError("elevation must be a RasterLayer")
@@ -151,8 +180,8 @@ def run_real_terrain_hydrology_validation(
     )
     if valid_cells < 9:
         raise ValueError("at least nine valid terrain cells are required")
-    sink, reference_cells, floodplain_cells = _select_sink_and_floodplain(
-        elevation, grid
+    channel_cell, reference_cells, storage_cells = (
+        _select_channel_and_storage_patch(elevation, grid)
     )
     world = World(
         world_id="copernicus-real-terrain-hydrology-validation",
@@ -168,8 +197,8 @@ def run_real_terrain_hydrology_validation(
         EnvironmentalState(temperature, soil, surface),
         StormState(
             storm_id="controlled-real-dem-storm",
-            centre_row=float(sink[0]),
-            centre_column=float(sink[1]),
+            centre_row=float(channel_cell[0]),
+            centre_column=float(channel_cell[1]),
             radius_cells=max(2.0, min(grid.rows, grid.columns) / 3.0),
             peak_rainfall_mm_per_tick=float(rainfall_peak_mm_per_tick),
         ),
@@ -180,8 +209,8 @@ def run_real_terrain_hydrology_validation(
         ),
     )
 
-    reach_id = "selected-real-dem-drainage-sink"
-    reach_cells = ((reach_id, (sink,)),)
+    reach_id = "selected-real-dem-drainage-feature"
+    reach_cells = ((reach_id, (channel_cell,)),)
     reaches = (RiverReachLink(reach_id),)
     geometries = (
         RiverReachGeometry(
@@ -193,13 +222,14 @@ def run_real_terrain_hydrology_validation(
         ),
     )
     initial_states = (RiverReachState(reach_id, 0.0),)
+    storage_cell_set = set(storage_cells)
     floodplain_state = RasterLayer(
         "floodplain_water_depth",
         "floodplain_water_depth",
         "m",
         tuple(
             tuple(
-                0.0 if (row, column) in set(floodplain_cells) else None
+                0.0 if (row, column) in storage_cell_set else None
                 for column in range(grid.columns)
             )
             for row in range(grid.rows)
@@ -214,10 +244,11 @@ def run_real_terrain_hydrology_validation(
         geometries=geometries,
         initial_reach_states=initial_states,
         floodplain_state=floodplain_state,
-        floodplain_cells=floodplain_cells,
+        floodplain_cells=storage_cells,
         reach_outflow_schedule_m3=tuple(((reach_id, 0.0),) for _ in range(ticks)),
         floodplain_drainage_schedule_m3=tuple(0.0 for _ in range(ticks)),
         minimum_inundation_depth_m=1e-9,
+        boundary_cells_are_outlets=True,
     )
 
     total_runoff = 0.0
@@ -276,10 +307,12 @@ def run_real_terrain_hydrology_validation(
         ticks=ticks,
         valid_terrain_cells=valid_cells,
         nodata_terrain_cells=grid.rows * grid.columns - valid_cells,
-        selected_sink_cell=sink,
-        sink_elevation_m=float(elevation.values[sink[0]][sink[1]]),
-        sink_reference_contributing_cells=reference_cells,
-        floodplain_cells=floodplain_cells,
+        selected_channel_cell=channel_cell,
+        channel_cell_elevation_m=float(
+            elevation.values[channel_cell[0]][channel_cell[1]]
+        ),
+        reference_contributing_cells=reference_cells,
+        candidate_storage_cells=storage_cells,
         rainfall_peak_mm_per_tick=float(rainfall_peak_mm_per_tick),
         total_runoff_volume_m3=total_runoff,
         assigned_to_river_m3=assigned_runoff,
