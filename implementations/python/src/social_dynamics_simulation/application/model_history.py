@@ -6,6 +6,8 @@ The bundle is deliberately separate from scheduler adapters: it is model
 assembly state and must survive model-state export/reconstruction on a switch.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 from collections.abc import Callable
