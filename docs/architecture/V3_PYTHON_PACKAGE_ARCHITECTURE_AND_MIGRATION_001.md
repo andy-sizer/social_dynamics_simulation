@@ -124,7 +124,7 @@ Do not combine unrelated scientific feature work with structural moves unless a 
 
 - Identify existing import paths before deciding whether any public compatibility period is needed.
 - Do not retain permanent duplicate modules or two competing implementations.
-- Any temporary compatibility shim must have a named removal condition and tests proving it delegates to one canonical implementation.
+- Any temporary compatibility shim must have a named removal condition and tests proving it delegates to one canonical implementation. **Exception:** existing frozen V2 public top-level import names are supported compatibility surfaces. If V2 modules move under `legacy/v2`, retain thin, tested top-level facades for those names; facades must delegate to one canonical implementation and must not duplicate V2 logic.
 - Preserve runtime behaviour, deterministic results, checkpoint semantics, public contracts and scientific assumptions unless separately approved.
 - Preserve existing tests and their meaning. Test relocation is not an excuse to weaken or delete coverage.
 - Preserve Git history honestly. Do not rewrite, squash, rebase or force-push to make moves appear cleaner.
@@ -139,7 +139,7 @@ The reorganisation is complete only when:
 - test discovery works consistently in local and CI environments;
 - examples, benchmarks, UI launch paths and workflows use canonical package imports;
 - the full test suite, compile checks, Ruff and applicable H0 gates pass on the exact final integration SHA;
-- no stale flat source implementation or unexplained compatibility layer remains;
+- no stale flat source implementation or unexplained compatibility layer remains, except explicitly documented and tested frozen-V2 public import facades;
 - developer documentation accurately describes the final structure.
 
 ## 9. Current scope and status
@@ -168,6 +168,6 @@ The baseline contains 77 flat source modules and 91 Python test modules, plus ex
 - make cross-domain rainfall/river/floodplain coupling explicit;
 - preserve the distinction between external reference-data adapters and simulation physics.
 
-The main CI and quality workflows rely on explicit import paths, coverage targets and file allow-lists; dedicated workflows also name individual source/test paths. These are migration dependencies and must be updated alongside each source move. The audit is static first-pass evidence, not a claim that dynamic imports or all runtime dependency cycles have been resolved.
+The main CI and quality workflows rely on explicit import paths, coverage targets and file allow-lists; dedicated workflows also name individual source/test paths. Targeted dynamic-loading review found that the V2 sensitivity and targeted-interaction runners load the sibling V2 model by file path, while V2 public API tests and benchmarks import legacy module names directly. Preserve these as one coherent V2 migration unit with canonical package implementations and stable top-level facades if moved. These are migration dependencies and must be updated alongside each source move. The audit is static first-pass evidence, not a claim that dynamic imports or all runtime dependency cycles have been resolved.
 
 The next step is to complete dynamic/public-import/side-effect review and finalise the module map and packaging strategy before the first source relocation.
