@@ -250,9 +250,10 @@ def test_reader_rejects_missing_band(tmp_path):
 def test_calculate_file_sha256_streams_file_contents(tmp_path):
     source = tmp_path / "source.tif"
     source.write_bytes(b"Copernicus sample bytes")
-    assert calculate_file_sha256(source) == hashlib.sha256(
-        b"Copernicus sample bytes"
-    ).hexdigest()
+    assert (
+        calculate_file_sha256(source)
+        == hashlib.sha256(b"Copernicus sample bytes").hexdigest()
+    )
 
 
 def test_reader_rejects_source_checksum_mismatch(tmp_path):
