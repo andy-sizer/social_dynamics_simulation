@@ -1,5 +1,7 @@
 """Runtime adapter for the engine-level hybrid scheduler prototype."""
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping

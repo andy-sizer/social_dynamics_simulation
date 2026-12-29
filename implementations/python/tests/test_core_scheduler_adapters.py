@@ -1,93 +1,74 @@
-"""Canonical scheduler adapter owners and legacy facade identity tests."""
+"""Canonical scheduler adapter owners and complete legacy facade exports."""
 
 # ruff: noqa: I001
 
-from fixed_step_scheduler_adapter import (
-    FixedStepSchedulerBackend as LegacyFixedStepSchedulerBackend,
-    build_fixed_step_registration as Legacybuild_fixed_step_registration,
-    build_default_scheduler_registry as Legacybuild_default_scheduler_registry,
-)
-from mason_event_scheduler_adapter import (
-    MasonEventSchedulerBackend as LegacyMasonEventSchedulerBackend,
-    build_mason_event_registration as Legacybuild_mason_event_registration,
-    build_mason_scheduler_registry as Legacybuild_mason_scheduler_registry,
-)
-from mesa_hybrid_scheduler_adapter import (
-    MesaHybridSchedulerBackend as LegacyMesaHybridSchedulerBackend,
-    build_mesa_hybrid_registration as Legacybuild_mesa_hybrid_registration,
-    build_mesa_hybrid_scheduler_registry as Legacybuild_mesa_hybrid_scheduler_registry,
-)
-from engine_hybrid_scheduler_adapter import (
-    EngineHybridSchedulerBackend as LegacyEngineHybridSchedulerBackend,
-    build_engine_hybrid_registration as Legacybuild_engine_hybrid_registration,
-    build_engine_hybrid_scheduler_registry as Legacybuild_engine_hybrid_scheduler_registry,
-)
-from simpy_process_scheduler_adapter import (
-    SimPyProcessSchedulerBackend as LegacySimPyProcessSchedulerBackend,
-    build_simpy_process_registration as Legacybuild_simpy_process_registration,
-    build_simpy_scheduler_registry as Legacybuild_simpy_scheduler_registry,
-)
-from fixed_step_mason_event_pump import (
-    EVENT_PUMP_NAME as LegacyEVENT_PUMP_NAME,
-    EVENT_PUMP_STAGE as LegacyEVENT_PUMP_STAGE,
-    EVENT_PUMP_STATE_SCHEMA as LegacyEVENT_PUMP_STATE_SCHEMA,
-    MasonEventPumpProcess as LegacyMasonEventPumpProcess,
-    build_fixed_step_mason_event_process_provider as Legacybuild_fixed_step_mason_event_process_provider,
-    build_fixed_step_mason_event_pump_registration as Legacybuild_fixed_step_mason_event_pump_registration,
-)
-from social_dynamics_simulation.scheduling.adapters.fixed_step_scheduler_adapter import (
-    FixedStepSchedulerBackend,
-    build_fixed_step_registration,
-    build_default_scheduler_registry,
-)
-from social_dynamics_simulation.scheduling.adapters.mason_event_scheduler_adapter import (
-    MasonEventSchedulerBackend,
-    build_mason_event_registration,
-    build_mason_scheduler_registry,
-)
-from social_dynamics_simulation.scheduling.adapters.mesa_hybrid_scheduler_adapter import (
-    MesaHybridSchedulerBackend,
-    build_mesa_hybrid_registration,
-    build_mesa_hybrid_scheduler_registry,
-)
-from social_dynamics_simulation.scheduling.adapters.engine_hybrid_scheduler_adapter import (
-    EngineHybridSchedulerBackend,
-    build_engine_hybrid_registration,
-    build_engine_hybrid_scheduler_registry,
-)
-from social_dynamics_simulation.scheduling.adapters.simpy_process_scheduler_adapter import (
-    SimPyProcessSchedulerBackend,
-    build_simpy_process_registration,
-    build_simpy_scheduler_registry,
-)
-from social_dynamics_simulation.scheduling.adapters.fixed_step_mason_event_pump import (
-    EVENT_PUMP_NAME,
-    EVENT_PUMP_STAGE,
-    EVENT_PUMP_STATE_SCHEMA,
-    MasonEventPumpProcess,
-    build_fixed_step_mason_event_process_provider,
-    build_fixed_step_mason_event_pump_registration,
-)
+import engine_hybrid_scheduler_adapter as legacy_engine
+import fixed_step_mason_event_pump as legacy_pump
+import fixed_step_scheduler_adapter as legacy_fixed
+import mason_event_scheduler_adapter as legacy_mason
+import mesa_hybrid_scheduler_adapter as legacy_mesa
+import simpy_process_scheduler_adapter as legacy_simpy
+import social_dynamics_simulation.scheduling.adapters.engine_hybrid_scheduler_adapter as canonical_engine
+import social_dynamics_simulation.scheduling.adapters.fixed_step_mason_event_pump as canonical_pump
+import social_dynamics_simulation.scheduling.adapters.fixed_step_scheduler_adapter as canonical_fixed
+import social_dynamics_simulation.scheduling.adapters.mason_event_scheduler_adapter as canonical_mason
+import social_dynamics_simulation.scheduling.adapters.mesa_hybrid_scheduler_adapter as canonical_mesa
+import social_dynamics_simulation.scheduling.adapters.simpy_process_scheduler_adapter as canonical_simpy
 
-def test_legacy_adapter_facades_reexport_canonical_objects():
-    assert LegacyFixedStepSchedulerBackend is FixedStepSchedulerBackend
-    assert Legacybuild_fixed_step_registration is build_fixed_step_registration
-    assert Legacybuild_default_scheduler_registry is build_default_scheduler_registry
-    assert LegacyMasonEventSchedulerBackend is MasonEventSchedulerBackend
-    assert Legacybuild_mason_event_registration is build_mason_event_registration
-    assert Legacybuild_mason_scheduler_registry is build_mason_scheduler_registry
-    assert LegacyMesaHybridSchedulerBackend is MesaHybridSchedulerBackend
-    assert Legacybuild_mesa_hybrid_registration is build_mesa_hybrid_registration
-    assert Legacybuild_mesa_hybrid_scheduler_registry is build_mesa_hybrid_scheduler_registry
-    assert LegacyEngineHybridSchedulerBackend is EngineHybridSchedulerBackend
-    assert Legacybuild_engine_hybrid_registration is build_engine_hybrid_registration
-    assert Legacybuild_engine_hybrid_scheduler_registry is build_engine_hybrid_scheduler_registry
-    assert LegacySimPyProcessSchedulerBackend is SimPyProcessSchedulerBackend
-    assert Legacybuild_simpy_process_registration is build_simpy_process_registration
-    assert Legacybuild_simpy_scheduler_registry is build_simpy_scheduler_registry
-    assert LegacyEVENT_PUMP_NAME is EVENT_PUMP_NAME
-    assert LegacyEVENT_PUMP_STAGE is EVENT_PUMP_STAGE
-    assert LegacyEVENT_PUMP_STATE_SCHEMA is EVENT_PUMP_STATE_SCHEMA
-    assert LegacyMasonEventPumpProcess is MasonEventPumpProcess
-    assert Legacybuild_fixed_step_mason_event_process_provider is build_fixed_step_mason_event_process_provider
-    assert Legacybuild_fixed_step_mason_event_pump_registration is build_fixed_step_mason_event_pump_registration
+
+def test_legacy_adapter_facades_reexport_all_public_contracts():
+    for name in (
+        "FixedStepSchedulerBackend",
+        "ProcessProvider",
+        "build_fixed_step_registration",
+        "build_default_scheduler_registry",
+    ):
+        assert getattr(legacy_fixed, name) is getattr(canonical_fixed, name)
+
+    for name in (
+        "MasonEventSchedulerBackend",
+        "EventProvider",
+        "CallbackRegistryFactory",
+        "build_mason_event_registration",
+        "build_mason_scheduler_registry",
+    ):
+        assert getattr(legacy_mason, name) is getattr(canonical_mason, name)
+
+    for name in (
+        "MesaHybridSchedulerBackend",
+        "ProcessProvider",
+        "CallbackRegistryFactory",
+        "build_mesa_hybrid_registration",
+        "build_mesa_hybrid_scheduler_registry",
+    ):
+        assert getattr(legacy_mesa, name) is getattr(canonical_mesa, name)
+
+    for name in (
+        "EngineHybridSchedulerBackend",
+        "ProcessProvider",
+        "CallbackRegistryFactory",
+        "build_engine_hybrid_registration",
+        "build_engine_hybrid_scheduler_registry",
+    ):
+        assert getattr(legacy_engine, name) is getattr(canonical_engine, name)
+
+    for name in (
+        "SimPyProcessSchedulerBackend",
+        "ProcessProvider",
+        "LogicalProcessRegistryFactory",
+        "build_simpy_process_registration",
+        "build_simpy_scheduler_registry",
+    ):
+        assert getattr(legacy_simpy, name) is getattr(canonical_simpy, name)
+
+    for name in (
+        "EVENT_PUMP_NAME",
+        "EVENT_PUMP_STAGE",
+        "EVENT_PUMP_STATE_SCHEMA",
+        "MasonEventPumpProcess",
+        "EventProvider",
+        "CallbackRegistryFactory",
+        "build_fixed_step_mason_event_process_provider",
+        "build_fixed_step_mason_event_pump_registration",
+    ):
+        assert getattr(legacy_pump, name) is getattr(canonical_pump, name)
