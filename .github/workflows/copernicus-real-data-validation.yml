@@ -250,7 +250,7 @@ jobs:
               layer,
               grid,
               ticks=4,
-              rainfall_peak_mm_per_tick=40.0,
+              rainfall_peak_mm_per_tick=1.0,
           )
 
           report = {
@@ -309,8 +309,9 @@ jobs:
               f"- **No-data SDS cells:** {values.size - valid.size}\n"
               "- **Vertical datum:** EGM2008 retained; no conversion performed\n"
               "\n## Real-terrain hydrology and floodplain exercise\n\n"
-              f"- **Selected D8 sink:** {hydrology_result.selected_sink_cell}\n"
-              f"- **Reference contributing cells:** {hydrology_result.sink_reference_contributing_cells}\n"
+              f"- **Selected interior D8 drainage cell:** {hydrology_result.selected_channel_cell}\n"
+              f"- **Reference contributing cells:** {hydrology_result.reference_contributing_cells}\n"
+              f"- **Candidate storage cells:** {len(hydrology_result.candidate_storage_cells)}\n"
               f"- **Runoff volume:** {hydrology_result.total_runoff_volume_m3:.3f} m³\n"
               f"- **Assigned to river:** {hydrology_result.assigned_to_river_m3:.3f} m³\n"
               f"- **Overbank transfer:** {hydrology_result.overbank_to_floodplain_m3:.3f} m³\n"
