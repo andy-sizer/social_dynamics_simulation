@@ -135,8 +135,8 @@ def _line_cells(
             fraction = index / steps
             x = x0 + (x1 - x0) * fraction
             y = y0 + (y1 - y0) * fraction
-            column = math.floor((x - grid.origin_x_m) / grid.cell_size_m)
-            row = math.floor((y - grid.origin_y_m) / grid.cell_size_m)
+            column = math.floor(x / grid.cell_size_m)
+            row = math.floor(y / grid.cell_size_m)
             cell = (row, column)
             if grid.contains(cell) and (not cells or cells[-1] != cell):
                 if cells:
