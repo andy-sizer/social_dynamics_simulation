@@ -92,8 +92,8 @@ def _select_channel_and_storage_patch(
     )
     candidates = tuple(
         (row, column)
-        for row in range(1, grid.rows - 1)
-        for column in range(1, grid.columns - 1)
+        for row in range(3, grid.rows - 3)
+        for column in range(3, grid.columns - 3)
         if elevation.values[row][column] is not None
         and routing.downstream_cells[row][column] is not None
     )
