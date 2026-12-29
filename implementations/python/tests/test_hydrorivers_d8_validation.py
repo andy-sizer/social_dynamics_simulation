@@ -30,7 +30,7 @@ def test_contributing_area_accumulates_tributaries_once():
 
 def test_contributing_area_preserves_no_data_and_separate_components():
     grid = GridSpec(rows=1, columns=4, cell_size_m=1000.0)
-    downstream = (((1, 0), None, (1, 3), None),)
+    downstream = ((None, None, (0, 3), None),)
     valid = frozenset({(0, 0), (0, 2), (0, 3)})
 
     result = derive_d8_channel_candidates(
