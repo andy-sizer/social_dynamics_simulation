@@ -1,9 +1,9 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 1.4  
+**Version:** 1.5  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; river-to-floodplain storage prototype implemented and integrated  
+**Status:** Active implementation plan; river-to-floodplain storage prototype implemented, integrated and engineering-verified  
 **Current integration branch:** `v3.0.4`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
@@ -542,3 +542,12 @@ The process is scheduler-owned and uses the supplied integer tick. It requires c
 **Engineering verification:** task head `62e68869e73f4a348ff5aa40a49d3ff28537a09c`; Python CI run `52415881854` passed **1,351 tests**; Python Code Quality/Ruff run `52415881858` passed. Integration merge commit `30bdfab17ff16e8d397678e947a3dc59b5662061` has first parent `c13c5fb905de822c46beae0bdaed30d52bcfa473` and second parent `62e68869e73f4a348ff5aa40a49d3ff28537a09c`. PR #103 was associated with the merge because the task head became an ancestor; the integration itself was a direct two-parent merge, not the PR merge action. PR #102 was a superseded validation harness and was closed unmerged. No history was rewritten.
 
 **Remaining work:** connect channel inflow schedules to the existing rainfall/runoff/catchment pipeline; expose floodplain depth and extent through the common observation/history/UI contracts; add broader terrain and multi-reach scenario exercises; and review scientific parameterisation against suitable hydrological evidence. This prototype is not a calibrated or predictive flood model. Settlements, individuals, households, social exposure and social accessibility remain deferred.
+
+
+## 29. Integration-wide formatting correction and final verification
+
+The first direct integration merge `30bdfab17ff16e8d397678e947a3dc59b5662061` preserved the task branch tree and passed Python CI (run `52416100199`: 1,351 tests). Its integration-wide Python Code Quality run `52416100227` correctly identified one Ruff formatting difference in `river_floodplain_exchange.py` that had not been included in the task branch's final push-diff formatting check.
+
+The issue was corrected forward in `v3.0.4-river-floodplain-format-fix` at task head `cdc782023405c7a45aa5229d36bdfbdea2ee9ba7`. On that correction head, Python CI `52416300599` passed 1,351 tests and Python Code Quality/Ruff `52416300624` passed. It was integrated with a second genuine two-parent merge commit `d6bfcc03afb6e3c4d270270faf6c967c6600e903`, whose first parent is `a9d979302939802304c157654f28ed54a554e040` and second parent is `cdc782023405c7a45aa5229d36bdfbdea2ee9ba7`. Final integration-wide Ruff run `52416534389` passed. PR #104 is associated with that direct merge because its head is an ancestor; the PR merge action was not used. No history was rewritten.
+
+The implementation remains a simplified storage experiment. The outstanding next step is to derive channel inflow from the rainfall/D8 catchment pipeline and expose floodplain state through observation/history/UI. No calibrated hydrological or predictive claim is made.

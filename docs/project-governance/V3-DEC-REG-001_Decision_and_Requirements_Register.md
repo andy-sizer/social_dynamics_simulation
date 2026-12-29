@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.15  
+**Version:** 6.16  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1650,3 +1650,8 @@ The mechanism is conservative in water volume and preserves no-data outside the 
 Implementation: `implementations/python/src/river_floodplain_exchange.py`, `implementations/python/src/river_floodplain_process.py`. Tests: `implementations/python/tests/test_river_floodplain_exchange.py`, `implementations/python/tests/test_river_floodplain_process.py`. Specification: `docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md`; implementation plan: `docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md`.
 
 Task head `62e68869e73f4a348ff5aa40a49d3ff28537a09c): Python CI run `52415881854` passed 1,351 tests; Python Code Quality/Ruff run `52415881858` passed. Integration merge commit `30bdfab17ff16e8d397678e947a3dc59b5662061` has first parent `c13c5fb905de822c46beae0bdaed30d52bcfa473` and second parent `62e68869e73f4a348ff5aa40a49d3ff28537a09c`. PR #103 was associated with the direct merge because the task head is an ancestor; the PR merge action was not used. PR #102 was closed unmerged as a superseded validation harness. No history was rewritten.
+
+
+## 75. River/floodplain integration-wide verification correction — 29 December 2026
+
+**Status: CORRECTED FORWARD; FINAL INTEGRATION CODE QUALITY VERIFIED.** The river/floodplain prototype was integrated at `30bdfab17ff16e8d397678e947a3dc59b5662061`. Python CI on that integration commit passed 1,351 tests (run `52416100199`), but integration-wide Code Quality run `52416100227` found a Ruff formatting difference in `river_floodplain_exchange.py` that was outside the final task-branch push-diff formatting check. The source was corrected in a separate forward-only commit on `v3.0.4-river-floodplain-format-fix`; its Python CI run `52416300599` passed 1,351 tests and Ruff run `52416300624` passed. The correction was merged directly into `v3.0.4` at two-parent merge commit `d6bfcc03afb6e3c4d270270faf6c967c6600e903` (parents `a9d979302939802304c157654f28ed54a554e040` and `cdc782023405c7a45aa5229d36bdfbdea2ee9ba7`). Final integration Ruff run `52416534389` passed. PR #104 was associated with the direct merge because its head is an ancestor; the PR merge action was not used. No history was rewritten. This correction does not change the scientific mechanism or its stated limitations.

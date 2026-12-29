@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.10 (river-channel and floodplain storage prototype merged and CI verified)  
+**Version:** 1.11 (river-channel and floodplain storage prototype merged; integration formatting correction verified)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2011,3 +2011,12 @@ Task-branch Python CI 52409982558 passed (1,329 tests; 100.00% line coverage); C
 Implementation: `implementations/python/src/river_floodplain_exchange.py`, `implementations/python/src/river_floodplain_process.py`; tests: `implementations/python/tests/test_river_floodplain_exchange.py`, `implementations/python/tests/test_river_floodplain_process.py`.
 
 Task head `62e68869e73f4a348ff5aa40a49d3ff28537a09c): Python CI `52415881854` passed 1,351 tests; Python Code Quality/Ruff `52415881858` passed. Integration commit `30bdfab17ff16e8d397678e947a3dc59b5662061` preserves both parents (prior integration `c13c5fb905de822c46beae0bdaed30d52bcfa473`; task head `62e68869e73f4a348ff5aa40a49d3ff28537a09c`). PR #103 is associated with the direct merge because its head is an ancestor; PR merge action was not used. PR #102 was closed unmerged. No history rewrite. Remaining: derive forcing from rainfall/D8 catchments and expose floodplain state through observations/UI; scientific calibration is not claimed.
+
+
+## 72. River/floodplain integration-wide verification correction — 29 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-RIVER-FLOOD-001 | `docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md` | IMPLEMENTED PROTOTYPE; MERGED; INTEGRATION CI VERIFIED | One Ruff formatting difference found on the first full integration diff was corrected in a forward-only follow-up branch. The final integration Ruff check passed. |
+
+Integration Python CI on `30bdfab17ff16e8d397678e947a3dc59b5662061` passed 1,351 tests (`52416100199`). Initial integration Ruff `52416100227` failed on one formatting difference. Correction branch head `cdc782023405c7a45aa5229d36bdfbdea2ee9ba7` passed Python CI `52416300599` (1,351 tests) and Ruff `52416300624`. Direct two-parent correction merge `d6bfcc03afb6e3c4d270270faf6c967c6600e903` preserves first parent `a9d979302939802304c157654f28ed54a554e040` and second parent `cdc782023405c7a45aa5229d36bdfbdea2ee9ba7`; final integration Ruff `52416534389` passed. PR #104 is closed/associated with this merge by task-head ancestry; PR merge action was not used. No history rewrite. H0 verification of the prior documentation commit `a9d979302939802304c157654f28ed54a554e040` passed (`52416223884`); this register update is subject to its own H0 run.

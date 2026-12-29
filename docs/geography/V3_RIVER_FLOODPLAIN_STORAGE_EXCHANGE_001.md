@@ -1,9 +1,9 @@
 # V3 River–Floodplain Storage Exchange — Implementation Note 001
 
 **Document ID:** V3-RIVER-FLOOD-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 29 December 2026  
-**Status:** IMPLEMENTED PROTOTYPE; MERGED AND TASK-BRANCH CI VERIFIED  
+**Status:** IMPLEMENTED PROTOTYPE; MERGED AND INTEGRATION CI VERIFIED  
 **Integration branch:** `v3.0.4`
 
 ## 1. Purpose
@@ -62,4 +62,4 @@ The floodplain cell set and cell size are explicit scenario inputs. The mechanis
 
 ## 5. Tests and acceptance
 
-Tests cover bankfull storage, channel/floodplain volume partition, equal-level inundation, elevation-controlled wetting, storage persistence, explicit drainage, minimum-depth extent thresholds, no-data preservation, invalid inputs, fixed-step dispatch, consecutive-tick enforcement and checkpoint round trips. The task-branch Python CI passed 1,351 tests; Ruff lint and formatting passed. These are engineering checks, not empirical hydrological validation.
+Tests cover bankfull storage, channel/floodplain volume partition, equal-level inundation, elevation-controlled wetting, storage persistence, explicit drainage, minimum-depth extent thresholds, no-data preservation, invalid inputs, fixed-step dispatch, consecutive-tick enforcement and checkpoint round trips. The task-branch Python CI passed 1,351 tests (run `52415881854`), and task-branch Ruff passed (run `52415881858`). Integration Python CI passed 1,351 tests (run `52416100199`). The first integration-wide Ruff run exposed a formatting difference in this module; the correction was committed forward on branch `v3.0.4-river-floodplain-format-fix`, whose Python CI (run `52416300599`) and Ruff (run `52416300624`) passed. The final integration Ruff run `52416534389` passed on merge commit `d6bfcc03afb6e3c4d270270faf6c967c6600e903`. These are engineering checks, not empirical hydrological validation.
