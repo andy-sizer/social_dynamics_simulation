@@ -220,6 +220,33 @@ def test_priority_flood_depth_limit_retains_deep_pit_as_reported_sink():
     assert result.downstream_cells[1][1] == (2, 2)
 
 
+
+def test_priority_flood_classifies_unreached_floor_behind_blocked_cells():
+    grid = GridSpec(rows=5, columns=5, cell_size_m=100.0)
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        (
+            (20.0, 20.0, 20.0, 20.0, 20.0),
+            (20.0, 10.0, 10.0, 10.0, 20.0),
+            (20.0, 10.0, 0.0, 10.0, 20.0),
+            (20.0, 10.0, 10.0, 10.0, 20.0),
+            (20.0, 20.0, 20.0, 20.0, 20.0),
+        ),
+    )
+
+    result = priority_flood_condition_d8(
+        elevation, grid, maximum_fill_depth_m=5.0
+    )
+
+    assert result.depth_limited_root_cells == ((2, 2),)
+    assert result.closed_component_root_cells == ()
+    assert result.downstream_cells[2][2] is None
+    assert result.downstream_cells[1][1] == (2, 2)
+
+
+
 def test_priority_flood_zero_depth_limit_disables_depression_filling():
     grid = GridSpec(rows=5, columns=5, cell_size_m=100.0)
     elevation = RasterLayer(
