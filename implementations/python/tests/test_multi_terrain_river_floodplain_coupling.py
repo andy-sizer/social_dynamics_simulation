@@ -4,18 +4,17 @@ The cases are controlled synthetic surfaces. They exercise conservation and
 checkpoint behaviour; they are not calibrated hydrological reference models.
 """
 
-from dataclasses import replace
 import json
 
 import pytest
 
+from environment_state import EnvironmentalState
 from environment_step_process import (
     EnvironmentalProcessConfig,
     EnvironmentalStepProcess,
 )
-from environment_state import EnvironmentalState
 from fixed_step_abm import StepContext
-from geography_world import RasterLayer, build_demo_river_floodplain_world
+from geography_world import RasterLayer, World, build_demo_river_floodplain_world
 from rainfall_river_floodplain_process import RainfallRiverFloodplainStepProcess
 from river_channel_response import RiverReachGeometry, RiverReachState
 from river_reach_network import RiverReachLink
@@ -73,7 +72,7 @@ def _terrain_world(profile):
     else:
         raise ValueError("unknown test terrain profile")
     elevation = RasterLayer("elevation", "elevation", "m", values)
-    return replace(base, elevation=elevation)
+    return World(base.world_id, base.grid, elevation, base.features)
 
 
 def _build_processes(profile):
