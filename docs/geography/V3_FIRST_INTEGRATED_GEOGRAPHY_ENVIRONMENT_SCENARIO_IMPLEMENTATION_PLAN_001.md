@@ -691,3 +691,23 @@ Verification:
 The boundary does not yet read files, transform coordinate systems, resample, map source no-data sentinels or convert vertical datums. Those operations remain explicit responsibilities for later format-specific adapters.
 
 **Next:** after the exact-commit Python CI result is confirmed, expand the test matrix to cover the full rainfall/runoff/river/floodplain process on more than one terrain form. Only then select a small real elevation sample and a concrete reader/dependency strategy.
+
+
+## 19. Coupled multi-terrain rainfall/runoff/river/floodplain validation — added, verification pending
+
+A second focused test module, `implementations/python/tests/test_multi_terrain_river_floodplain_coupling.py`, now exercises the existing stage-20 environmental water process and stage-30 river/floodplain coupling together on three controlled synthetic terrain profiles: the existing valley, a steeper upland variant and a compressed low-gradient variant.
+
+The tests check:
+- the D8 routing input volume is partitioned into assigned and explicitly unassigned runoff;
+- river-network accounting closes;
+- overbank volume transferred from channel storage is exactly the floodplain incoming volume;
+- channel storage, overbank transfer and terminal export reconcile;
+- floodplain storage accounting closes and depths remain non-negative;
+- the end-to-end water budget reconciles across unassigned runoff, channel storage/export and floodplain storage; and
+- JSON-compatible export/import continuation produces the same environmental and river/floodplain state as uninterrupted execution for each terrain profile.
+
+The tests use synthetic terrain and explicit process forcing. They do not calibrate hydrological behaviour or validate flood predictions. No new hydrological equation or runtime process was introduced in this increment.
+
+The Python Code Quality workflow allow-list now includes the new test module. The code/test commit is `b0b985d6739a8cf2391751176a9b59f1a63191b5`; the quality-workflow update is `9c566428766ca4379674074b621aeb8c3360ec88`; and the forward formatting correction is `c406e1519791b118f9805d9fa89c7c1b9b700d53`. The latest task branch head at this update is `c406e1519791b118f9805d9fa89c7c1b9b700d53`.
+
+**Verification status:** the new tests have not yet been executed in GitHub Actions. No workflow runs or commit status checks were returned for the new commits at the time of this update. The source file was checked for lines exceeding the configured 88-character formatting threshold, but that is not a substitute for Ruff or pytest. Do not treat this increment as passed until the exact task head has successful Python CI and Python Code Quality runs. The integration branch remains unchanged; no PR has been opened and no merge has been made.
