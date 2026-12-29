@@ -9,11 +9,15 @@ from geography_world import GridSpec, RasterLayer
 def test_derives_only_valid_land_side_cells_adjacent_to_ocean():
     grid = GridSpec(rows=4, columns=5, cell_size_m=500.0)
     elevation = RasterLayer(
-        "elevation", "elevation", "m",
-        ((4.0, 4.0, 4.0, 4.0, 4.0),
-         (3.0, 3.0, 3.0, 3.0, 3.0),
-         (2.0, 2.0, 2.0, 2.0, 2.0),
-         (1.0, 1.0, 1.0, 1.0, 1.0)),
+        "elevation",
+        "elevation",
+        "m",
+        (
+            (4.0, 4.0, 4.0, 4.0, 4.0),
+            (3.0, 3.0, 3.0, 3.0, 3.0),
+            (2.0, 2.0, 2.0, 2.0, 2.0),
+            (1.0, 1.0, 1.0, 1.0, 1.0),
+        ),
     )
     ocean = (
         (True, True, False, False, False),
@@ -30,7 +34,9 @@ def test_derives_only_valid_land_side_cells_adjacent_to_ocean():
 def test_does_not_turn_nodata_or_ocean_cells_into_outlets():
     grid = GridSpec(rows=3, columns=3, cell_size_m=100.0)
     elevation = RasterLayer(
-        "elevation", "elevation", "m",
+        "elevation",
+        "elevation",
+        "m",
         ((None, 2.0, 2.0), (None, 1.0, 2.0), (2.0, 2.0, 2.0)),
     )
     ocean = (
@@ -47,7 +53,9 @@ def test_does_not_turn_nodata_or_ocean_cells_into_outlets():
 def test_diagonal_ocean_contact_counts_as_adjacency():
     grid = GridSpec(rows=3, columns=3, cell_size_m=100.0)
     elevation = RasterLayer(
-        "elevation", "elevation", "m",
+        "elevation",
+        "elevation",
+        "m",
         ((1.0, 1.0, 1.0), (1.0, 1.0, 1.0), (1.0, 1.0, 1.0)),
     )
     ocean = (
@@ -75,7 +83,9 @@ def test_rejects_malformed_masks_and_non_elevation_layers():
         derive_ocean_adjacent_outlet_cells(
             ((True, False), (False, False)),
             RasterLayer(
-                "temperature", "temperature", "C",
+                "temperature",
+                "temperature",
+                "C",
                 ((1.0, 1.0), (1.0, 1.0)),
             ),
             grid,
