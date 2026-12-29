@@ -91,7 +91,9 @@ def compare_d8_downstream_graphs(
         (source, target) for source, target in first_links.items() if target is not None
     }
     second_edges = {
-        (source, target) for source, target in second_links.items() if target is not None
+        (source, target)
+        for source, target in second_links.items()
+        if target is not None
     }
     shared_sources = {
         source
