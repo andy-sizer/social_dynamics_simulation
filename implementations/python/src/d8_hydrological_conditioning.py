@@ -124,6 +124,13 @@ def priority_flood_condition_d8(
     depth_limited_roots: list[Cell] = []
     depth_limited_cells: set[Cell] = set()
     queue: list[tuple[float, int, int]] = []
+    remaining_queue = [
+        (float(elevation.values[row][column]), row, column)
+        for row in range(rows)
+        for column in range(columns)
+        if elevation.values[row][column] is not None
+    ]
+    heapq.heapify(remaining_queue)
 
     def seed(cell: Cell, *, closed: bool, depth_limited: bool = False) -> None:
         row, column = cell
@@ -171,17 +178,15 @@ def priority_flood_condition_d8(
                     heapq.heappush(
                         queue, (filled_height, neighbour_row, neighbour_column)
                     )
-        remaining = [
-            (float(elevation.values[row][column]), row, column)
-            for row in range(rows)
-            for column in range(columns)
-            if elevation.values[row][column] is not None
-            and (row, column) not in visited
-        ]
-        if not remaining:
+        root = None
+        while remaining_queue:
+            _, root_row, root_column = heapq.heappop(remaining_queue)
+            candidate = (root_row, root_column)
+            if candidate not in visited:
+                root = candidate
+                break
+        if root is None:
             break
-        _, root_row, root_column = min(remaining)
-        root = (root_row, root_column)
         component = [root]
         component_seen = {root}
         depth_limited = False
