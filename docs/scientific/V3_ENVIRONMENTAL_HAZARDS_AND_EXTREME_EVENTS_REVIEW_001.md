@@ -306,7 +306,7 @@ A Toba-scale benchmark is therefore a valuable long-horizon integration test for
 
 ## 15. Tambora 1815 as a historical multi-scale benchmark — 30 December 2026
 
-The earlier reference to Lake Toba as the illustrative benchmark was a user correction: the intended example is the 1815 eruption of Mount Tambora. Any prior Toba-specific framing in this document is superseded by this section. Toba remains a separate possible palaeo-event case only if explicitly selected in future research; it is not the example intended in this discussion.
+The earlier reference to Lake Toba as the illustrative benchmark was a user correction: the intended example is the 1815 eruption of Mount Tambora. The earlier use of Toba as the example in this discussion is superseded by Tambora. The separate Toba palaeo-event benchmark retained in section 8 remains valid as a distinct, much older case; it is not the example intended in this discussion.
 
 Tambora is a particularly useful V3 benchmark because it lies within recorded history and can be studied through a combination of historical documentary evidence, early instrumental observations, climate reconstructions, proxy records and modern modelling. It supports investigation of a coupled sequence: eruption and local destruction; stratospheric sulphur injection and aerosol transport; regional and hemispheric climate responses; hydrological and ecological effects; agricultural disruption; food prices and shortages; migration, illness and social response.
 
