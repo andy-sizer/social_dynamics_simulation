@@ -349,6 +349,16 @@ class _RiverFloodplainObservationRecordingProcess:
             "floodplain_storage_m3": floodplain.final_storage_m3,
             "floodplain_balance_error_m3": floodplain.balance_error_m3,
             "inundated_cell_count": len(floodplain.inundated_cells),
+            "inundated_cells": [list(cell) for cell in floodplain.inundated_cells],
+            "maximum_floodplain_depth_m": max(
+                (
+                    value
+                    for row in floodplain.state.values
+                    for value in row
+                    if value is not None
+                ),
+                default=0.0,
+            ),
         }
         observation = ProcessObservation(
             schema_version="sds-process-observation-v1",
@@ -357,7 +367,10 @@ class _RiverFloodplainObservationRecordingProcess:
             process_id="rainfall-river-floodplain",
             process_name=self.name,
             protocol_version=self._delegate.process_protocol_version,
-            label="Rainfall runoff routed through river reaches; floodplain storage updated",
+            label=(
+                "River/floodplain updated: "
+                f"{len(floodplain.inundated_cells)} inundated cells"
+            ),
             diagnostics_json=json.dumps(
                 diagnostics, sort_keys=True, separators=(",", ":"), allow_nan=False
             ),
@@ -648,7 +661,10 @@ class TerrainEnvironmentSimulation:
         if state is None or state.observations is None:
             raise KeyError(f"unknown terrain/environment run: {run_id}")
         additional_layers = (
-            (state.river_floodplain_process.floodplain_state,)
+            (
+                state.river_floodplain_process.floodplain_state,
+                state.river_floodplain_process.floodplain_extent_state,
+            )
             if state.river_floodplain_process is not None
             else ()
         )
