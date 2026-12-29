@@ -1,3 +1,5 @@
+"""Canonical process context and compatibility alias tests."""
+
 import pytest
 
 from fixed_step_abm import StepContext as FixedStepContext
