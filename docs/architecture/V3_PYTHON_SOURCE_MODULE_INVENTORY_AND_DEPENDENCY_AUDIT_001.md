@@ -1,7 +1,7 @@
 # V3 Python Source Module Inventory and First-Pass Dependency Audit
 
 **Document ID:** V3-PY-PKG-AUDIT-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 30 December 2026  
 **Status:** Initial source inventory complete; dependency and public-interface audit in progress  
 **Baseline:** Branch `v3.0.7-python-package-architecture`, source baseline commit `31ede18e4de5eda9510b089f5aead705d658efb5`
@@ -124,8 +124,8 @@ The following direct project-module imports are visible in source and materially
 - `rainfall_river_floodplain_process` composes environment-step, fixed-step process, geography, channel response, floodplain exchange, river network and reach network modules. It is a cross-domain coupling component; placing it wholly inside a narrow hydrology or weather package may obscure its role.
 - `terrain_environment_simulation` is a composition root: it imports environmental state/process, scheduler adapter/runtime, geography, river/water processes, storm lifecycle, checkpointing and observation contracts. It should remain an explicit application/runtime orchestration layer rather than become a dependency of lower-level packages.
 - `ui_runtime_control` depends on scheduler runtime and terrain/environment simulation. UI should remain above those layers and communicate through explicit observation/control contracts.
-- `observation_history` currently imports `ui_observation_contracts`. This is an undesirable direction if observation history is intended as a core capability. Determine whether shared observation record types should move to `core/observability`, with UI-specific rendering/snapshot types remaining in `ui`.
-- `environment_step_process`, `river_floodplain_process` and `rainfall_river_floodplain_process` import `fixed_step_abm`. This creates a domain-to-scheduler dependency. Inspect the exact types used; if these are only process/context protocols, consider extracting the minimal stable protocol to a lower-level core contract instead of making environmental and river processes depend on a concrete scheduler engine.
+- `observation_history` imports `EventObservation` and `ProcessObservation` from `ui_observation_contracts`. Inspection confirms those are versioned event/process record contracts, while the same module also defines UI-oriented layer/world/raster descriptors, environment snapshots and selected-cell inspection payloads. Split the shared event/process record contracts into `core/observability` (or a similarly stable core package), and keep UI-specific snapshot/presentation contracts in `ui`; update observation history to depend on the core types.
+- `environment_step_process`, `river_floodplain_process` and `rainfall_river_floodplain_process` import `StepContext` through `fixed_step_abm`. Inspection shows `fixed_step_abm.StepContext` is already only an alias for `SchedulerNeutralProcessContext`, which is defined in `portable_scheduler_contracts.py` and carries the integer `tick` and `step_index` contract (plus the legacy `time` alias). The domain processes therefore do not need the fixed-step engine; they need the scheduler-neutral process context. Move the canonical context contract to a lower-level `core/process_contracts` module and retain re-exports from the existing scheduler modules during compatibility migration. This is a concrete dependency inversion, not a new process abstraction invented for the reorganisation.
 - `v3_model_history` imports both scheduler runtime and social model/evidence modules. Its ownership is cross-cutting and should be resolved from its semantics, not file naming.
 - `registry_event_adapters` imports social group and relationship models. Its exact direction/ownership needs review before assigning it to a generic scheduling adapter package.
 - V2 model/experiment modules (`social_dynamics.py`, `sensitivity_runner.py`, `targeted_interactions.py`) should not be blended into the V3 social-domain package. A clearly marked `legacy/v2` area is a better candidate, subject to frozen V2 import compatibility.
@@ -190,6 +190,15 @@ The source baseline was exercised by GitHub Actions after the Python implementat
 
 These runs validate the pre-migration source state and the H0 workflow at the recorded commits. They do not validate any source relocation, because none has occurred.
 
-## 10. Status
+## 10. Confirmed dependency-boundary refinements
 
-The 77-module source inventory, 91-test direct-import inventory, first-pass source dependency scan, targeted dynamic-loading/V2 public-import findings and baseline CI evidence are recorded. The destination mapping remains provisional; complete dynamic dependency and side-effect audit, broader public API audit, packaging decision and source migration remain pending. No production source files or tests were moved or changed by this audit. No production source files or tests were moved or changed by this audit.
+Two initial concerns are now confirmed by direct type inspection:
+
+1. **Scheduler-neutral process context:** `fixed_step_abm.StepContext` is only an alias to `SchedulerNeutralProcessContext` from `portable_scheduler_contracts`. Environmental and river processes need the neutral `tick`/`step_index` context, not the fixed-step scheduler. Move the canonical context type to `core/process_contracts`, then re-export it from legacy scheduler modules during migration.
+2. **Shared observation records:** `EventObservation` and `ProcessObservation` are versioned event/process contracts used by observation history, but currently live beside UI snapshot and selected-cell presentation contracts. Move the shared records to `core/observability`; keep UI descriptors and snapshot payloads in `ui`.
+
+These are the first concrete dependency-inversion targets for the migration. Their API and serialization compatibility must be tested before/after relocation.
+
+## 11. Status
+
+The 77-module source inventory, 91-test direct-import inventory, first-pass source dependency scan, targeted dynamic-loading/V2 public-import findings, two confirmed dependency-boundary refinements and baseline CI evidence are recorded. The destination mapping remains provisional; complete dynamic dependency and side-effect audit, broader public API audit, packaging decision and source migration remain pending. No production source files or tests were moved or changed by this audit. No production source files or tests were moved or changed by this audit.
