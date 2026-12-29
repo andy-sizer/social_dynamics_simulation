@@ -72,8 +72,8 @@ def test_fixed_step_scheduler_invokes_river_floodplain_process():
     process = make_process()
     scheduler = FixedStepABM()
     scheduler.register_process(process)
-    result = scheduler.run(1)
-    assert result == 1
+    scheduler.run(1)
+    assert scheduler.tick == 1
     assert process.last_tick == 0
     assert process.last_overbank_volume_m3 == pytest.approx(100.0)
 
