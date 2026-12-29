@@ -1,9 +1,9 @@
 # V3 River–Floodplain Storage Exchange — Implementation Note 001
 
 **Document ID:** V3-RIVER-FLOOD-001  
-**Version:** 0.7  
+**Version:** 0.8  
 **Date:** 29 December 2026  
-**Status:** IMPLEMENTED PROTOTYPE; REFERENCE/SENSITIVITY TESTS ADDED; INTEGRATION CI VERIFIED  
+**Status:** IMPLEMENTED PROTOTYPE; SOIL-WATER LOSS EXTENSION ON TASK BRANCH; TASK CI VERIFIED; INTEGRATION PENDING  
 **Integration branch:** `v3.0.4`
 
 ## 1. Purpose
@@ -131,3 +131,22 @@ The tests are in `implementations/python/tests/test_river_floodplain_reference_s
 The first Ruff check on the initial task commit found formatting-only differences. These were corrected in a separate forward commit; the final task and integration Ruff checks passed. No history was rewritten. PR #107 was closed/marked merged after the task head became an ancestor through the direct merge; the PR merge action was not used. Main remains unchanged.
 
 These are analytical/software reference cases, not observed catchment datasets or external hydrological validation. They do not establish calibration, predictive accuracy, hydraulic water-surface profiles, velocity, travel time, or a physically inferred discharge law. Further work should expand terrain and network shapes, rainfall timing/distribution, and reference datasets before quantitative claims are considered.
+
+
+## 11. Soil-water storage, evapotranspiration and deep percolation
+
+The existing environmental state already carries a spatial soil_moisture_mm raster and the rainfall update limits infiltration by remaining soil-storage capacity. This increment extends that existing store; it does not introduce a parallel soil model.
+
+advance_water_step now accepts optional per-interval rasters for:
+- evapotranspiration_demand (mm): potential water demand from the soil store for the interval;
+- deep_percolation_demand (mm): requested transfer below the modelled soil store.
+
+Actual evapotranspiration and actual deep percolation are each capped by the soil water available at their point in the update. The deterministic operator order is rainfall infiltration, surface overflow/runoff, actual evapotranspiration, then actual deep percolation. The per-cell balance is:
+
+initial soil + initial surface + rainfall = final soil + final surface + runoff + actual evapotranspiration + actual deep percolation
+
+The recurring environmental process can receive explicit tick-indexed forcing-raster schedules for both losses. Schedules are validated, have to cover every tick for which they are used, and are preserved through process checkpoint export/import. Per-tick observation diagnostics report total actual evapotranspiration and deep percolation.
+
+**Scientific interpretation and limits:** these are explicit scenario forcing inputs, not a meteorological, vegetation or soil-physics calculation. The simulator does not yet derive evapotranspiration from temperature, radiation, humidity, wind or vegetation; does not derive percolation from soil hydraulic properties; and does not track the receiving groundwater store. Soil capacity and infiltration capacity remain scalar process parameters rather than spatial soil-property rasters. Soil moisture is stored as water depth (mm), not volumetric water content. This increment therefore enables antecedent wetting/drying and seasonal forcing experiments, but does not constitute a calibrated soil-moisture or groundwater model.
+
+Tests were added to implementations/python/tests/test_environment_state.py for bounded ET/percolation, multi-interval wetting/drying and checkpoint restoration of forcing schedules. Task branch v3.0.4-soil-moisture-seasonal-water-balance, final code head 5f1c6f340c9ed4308efa194f253149aa00948a37, passed Python CI run 52467363640: **1,369 tests passed**, one pre-existing geospatial-version warning, with the workflow's configured coverage report at 100.00% line and branch coverage. Ruff run 52467363584 passed. Earlier CI failures were corrected forward: missing result fields, an existing observation-label compatibility assertion, and formatting-only differences. No history was rewritten. Integration into v3.0.4 remains pending.

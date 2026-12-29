@@ -2065,3 +2065,15 @@ Test file: `implementations/python/tests/test_river_floodplain_reference_sensiti
 ## 77. Phase 3.0.4 branch cleanup completion — 29 December 2026
 
 The post-cleanup repository check confirmed that the previously identified safe-to-delete branches had been removed. The retained long-lived references were `main`, `v3.0.4`, and `docs/library-migration-issue-86`; the latter remains preserved pending reconciliation of its unique commits. The sensitivity-test task branch was subsequently created and integrated by direct two-parent merge `7119af75123db41255df376fcad587f9ae46c9b8`; its reference remains present pending later cleanup. No change to `main`.
+
+
+## 78. Soil-water seasonal forcing and continuing soil-water losses — 29 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-RIVER-FLOOD-001 | docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md | IMPLEMENTED ON TASK BRANCH; TASK CI VERIFIED; INTEGRATION PENDING | Existing soil-moisture storage now supports explicit per-tick evapotranspiration-demand and deep-percolation-demand rasters, bounded actual losses, water-balance accounting and checkpoint-preserved forcing schedules. |
+| V3-GEO-ENV-SCENARIO-001 | docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md | ACTIVE IMPLEMENTATION PLAN | Records seasonal antecedent wetting/drying capability and limitations; spatial soil properties, climate-derived ET, groundwater and a UI forcing editor remain future work. |
+
+Implementation: implementations/python/src/environment_state.py, implementations/python/src/environment_step_process.py, implementations/python/src/terrain_environment_simulation.py. Tests: implementations/python/tests/test_environment_state.py.
+
+Task branch v3.0.4-soil-moisture-seasonal-water-balance, code head 5f1c6f340c9ed4308efa194f253149aa00948a37: Python CI 52467363640 passed 1,369 tests; Ruff 52467363584 passed. Earlier task CI failures were corrected in forward commits; no history rewrite. The extension has not yet been integrated into v3.0.4. H0 documentation verification remains pending.
