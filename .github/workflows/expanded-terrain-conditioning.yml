@@ -45,7 +45,7 @@ jobs:
           mkdir -p validation-output/copernicus-tiles
           for lat in 15 16 17; do
             for lon in 107 108 109; do
-              tile="Copernicus_DSM_COG_10_N$lat_00_E$lon_00_DEM"
+              tile="Copernicus_DSM_COG_10_N"$lat"_00_E"$lon"_00_DEM"
               url="https://copernicus-dem-30m.s3.amazonaws.com/$tile/$tile.tif"
               output="validation-output/copernicus-tiles/$tile.tif"
               curl --fail --location --retry 3 --retry-delay 2 \
