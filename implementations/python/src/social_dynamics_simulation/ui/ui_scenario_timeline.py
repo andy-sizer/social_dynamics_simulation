@@ -5,6 +5,8 @@ scenario runner. Playback is presentation-only: it does not advance simulation
 time or send run-control commands.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import html
