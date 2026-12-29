@@ -13,13 +13,13 @@ import math
 from dataclasses import dataclass
 from typing import Mapping
 
-from environment_state import EnvironmentalState, WaterStepResult, advance_water_step
+from ..state import EnvironmentalState, WaterStepResult, advance_water_step
 from social_dynamics_simulation.core.process_contracts import (
     SchedulerNeutralProcessContext as StepContext,
 )
-from geography_world import RasterLayer, World
-from storm_model import StormState, advance_storm, rainfall_field
-from surface_runoff_routing import SurfaceRunoffRoutingResult, route_surface_runoff
+from ...geography.world import RasterLayer, World
+from ..storms.model import StormState, advance_storm, rainfall_field
+from ...geography.hydrology.surface_runoff import SurfaceRunoffRoutingResult, route_surface_runoff
 
 
 @dataclass(frozen=True, slots=True)

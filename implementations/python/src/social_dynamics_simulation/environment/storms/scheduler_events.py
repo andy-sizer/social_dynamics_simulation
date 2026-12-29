@@ -13,9 +13,9 @@ from typing import Literal
 
 from callback_registry import CallbackRegistry
 from portable_mason_scheduler import PortableMasonEventScheduler
-from scheduler_runtime import RunContext
+from social_dynamics_simulation.scheduling.runtime import RunContext
 from social_dynamics_simulation.scheduling.contracts import PortableEventRef
-from storm_model import StormState
+from .model import StormState
 
 StormAction = Literal["start", "intensity_change", "end"]
 _CALLBACK_SCHEMA = "storm-lifecycle-callback-v1"

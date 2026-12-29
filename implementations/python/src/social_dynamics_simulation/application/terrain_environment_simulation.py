@@ -15,7 +15,7 @@ from dataclasses import dataclass, replace
 from threading import RLock
 
 from environment_state import EnvironmentalState
-from environment_step_process import (
+from social_dynamics_simulation.environment.processes.step import (
     EnvironmentalProcessConfig,
     EnvironmentalStepProcess,
 )
