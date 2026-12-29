@@ -64,7 +64,6 @@ jobs:
       - name: Import both sources and compare D8 channel candidates
         env:
           COPERNICUS_TILE_PATH: validation-output/copernicus-glo30-n16-e108.tif
-          HYDRORIVERS_SHP: validation-output/hydrorivers/extracted/HydroRIVERS_v10_as.shp
         run: |
           python - <<'PY'
           import json
@@ -96,7 +95,7 @@ jobs:
           from surface_runoff_routing import route_surface_runoff
 
           tile_path = Path(os.environ["COPERNICUS_TILE_PATH"])
-          shapefile = Path(os.environ["HYDRORIVERS_SHP"])
+          shapefile = next(Path("validation-output/hydrorivers/extracted").rglob("HydroRIVERS_v10_as.shp"))
           tile_url = "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N16_00_E108_00_DEM/Copernicus_DSM_COG_10_N16_00_E108_00_DEM.tif"
           river_url = "https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_as_shp.zip"
           acquired_at = datetime.now(timezone.utc).isoformat()
