@@ -188,7 +188,6 @@ def priority_flood_condition_d8(
         value for row in fill_depth for value in row
         if value is not None and value > 0.0
     ]
-    transformations = ()
     if elevation.provenance is not None:
         transformation = GeographicTransformation(
             operation="priority_flood_depression_conditioning",
@@ -201,9 +200,9 @@ def priority_flood_condition_d8(
                 ("nodata_disconnected_components", "lowest-cell-closed-root"),
             ),
         )
-        transformations = elevation.provenance.transformations + (transformation,)
         provenance = dataclasses.replace(
-            elevation.provenance, transformations=transformations
+            elevation.provenance,
+            transformations=elevation.provenance.transformations + (transformation,),
         )
     else:
         provenance = None
