@@ -108,8 +108,11 @@ class RuntimeControlService:
             if not isinstance(scenario_id, str) or scenario_id not in {
                 "valley_storm",
                 "river_floodplain",
+                "spatial_soil",
             }:
-                raise ValueError("scenario_id must be valley_storm or river_floodplain")
+                raise ValueError(
+                    "scenario_id must be valley_storm, river_floodplain or spatial_soil"
+                )
             if type(seed) is not int or not 0 <= seed < (1 << 128):
                 raise ValueError("rng_seed must be an unsigned 128-bit integer")
             snapshot = self._simulation.create_demo_run(
@@ -125,9 +128,14 @@ class RuntimeControlService:
                 "tick": snapshot.tick,
                 "result_code": "RUN_CREATED",
                 "message": (
-                    "A rainfall-to-river-to-floodplain run was created."
-                    if scenario_id == "river_floodplain"
-                    else "A new deterministic valley/storm run was created."
+                    {
+                        "river_floodplain": "A rainfall-to-river-to-floodplain run was created.",
+                        "spatial_soil": (
+                            "A spatial-soil run was created with contrasting "
+                            "cell-wise infiltration and storage capacities."
+                        ),
+                        "valley_storm": "A new deterministic valley/storm run was created.",
+                    }[scenario_id]
                 ),
                 "view": self._view(snapshot.run_id),
             }

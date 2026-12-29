@@ -448,11 +448,11 @@ class _TerrainEnvironmentStateCodec:
         if not isinstance(state, TerrainEnvironmentRunState):
             raise TypeError("terrain environment checkpoint requires run state")
         return {
-            "scenario_id": (
-                "deterministic-river-floodplain-storm-v1"
-                if state.scenario_id == "river_floodplain"
-                else "deterministic-valley-storm-lifecycle-v1"
-            ),
+            "scenario_id": {
+                "valley_storm": "deterministic-valley-storm-lifecycle-v1",
+                "river_floodplain": "deterministic-river-floodplain-storm-v1",
+                "spatial_soil": "deterministic-spatial-soil-valley-storm-v1",
+            }[state.scenario_id],
             "route_runoff": state.process.config.route_runoff,
             "boundary_cells_are_outlets": (
                 state.process.config.boundary_cells_are_outlets
@@ -470,6 +470,7 @@ class _TerrainEnvironmentStateCodec:
         if not isinstance(scenario_id, str) or scenario_id not in {
             "deterministic-valley-storm-lifecycle-v1",
             "deterministic-river-floodplain-storm-v1",
+            "deterministic-spatial-soil-valley-storm-v1",
         }:
             raise ValueError("unsupported terrain environment scenario")
         if (
@@ -484,11 +485,11 @@ class _TerrainEnvironmentStateCodec:
         ):
             raise ValueError("boundary outlets require runoff routing")
         decoded = dict(payload)
-        decoded["scenario_id"] = (
-            "river_floodplain"
-            if scenario_id == "deterministic-river-floodplain-storm-v1"
-            else "valley_storm"
-        )
+        decoded["scenario_id"] = {
+            "deterministic-river-floodplain-storm-v1": "river_floodplain",
+            "deterministic-spatial-soil-valley-storm-v1": "spatial_soil",
+            "deterministic-valley-storm-lifecycle-v1": "valley_storm",
+        }[scenario_id]
         return decoded
 
 
@@ -536,8 +537,11 @@ class TerrainEnvironmentSimulation:
         if not isinstance(scenario_id, str) or scenario_id not in {
             "valley_storm",
             "river_floodplain",
+            "spatial_soil",
         }:
-            raise ValueError("scenario_id must be valley_storm or river_floodplain")
+            raise ValueError(
+                "scenario_id must be valley_storm, river_floodplain or spatial_soil"
+            )
         if scenario_id == "river_floodplain" and route_runoff:
             raise ValueError(
                 "river_floodplain scenario owns D8 runoff routing; route_runoff must be false"
@@ -576,12 +580,41 @@ class TerrainEnvironmentSimulation:
             peak_rainfall_mm_per_tick=8.0,
             velocity_columns_per_tick=0.5,
         )
+        infiltration_capacity_by_cell = None
+        soil_capacity_by_cell = None
+        if scenario_id == "spatial_soil":
+            infiltration_capacity_by_cell = RasterLayer(
+                "infiltration_capacity",
+                "infiltration_capacity",
+                "mm",
+                tuple(
+                    tuple(
+                        0.5 if column < columns // 2 else 4.0
+                        for column in range(columns)
+                    )
+                    for _ in range(rows)
+                ),
+            )
+            soil_capacity_by_cell = RasterLayer(
+                "soil_water_capacity",
+                "soil_water_capacity",
+                "mm",
+                tuple(
+                    tuple(
+                        3.0 if column < columns // 2 else 12.0
+                        for column in range(columns)
+                    )
+                    for _ in range(rows)
+                ),
+            )
         config = EnvironmentalProcessConfig(
             infiltration_capacity_mm=2.0,
             soil_capacity_mm=5.0,
             surface_water_capacity_mm=3.0,
             route_runoff=route_runoff,
             boundary_cells_are_outlets=boundary_cells_are_outlets,
+            infiltration_capacity_by_cell_mm=infiltration_capacity_by_cell,
+            soil_capacity_by_cell_mm=soil_capacity_by_cell,
         )
         event_plan = (
             StormLifecycleEvent(0, "start"),
@@ -719,6 +752,13 @@ class TerrainEnvironmentSimulation:
             )
             if state.river_floodplain_process is not None
             else ()
+        ) + tuple(
+            layer
+            for layer in (
+                state.process.config.infiltration_capacity_by_cell_mm,
+                state.process.config.soil_capacity_by_cell_mm,
+            )
+            if layer is not None
         )
         environment = build_environment_snapshot(
             run_id,

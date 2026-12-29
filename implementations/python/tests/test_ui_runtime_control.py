@@ -339,3 +339,35 @@ def test_create_run_can_select_rainfall_river_floodplain_scenario():
     layer_ids = [item["layer_id"] for item in created["view"]["environment"]["rasters"]]
     assert "floodplain_water_depth" in layer_ids
     assert "floodplain_inundation_extent" in layer_ids
+
+
+def test_create_run_can_select_spatial_soil_properties_scenario():
+    service = RuntimeControlService()
+    status, created = service.create_run(
+        {"request_id": "create-spatial-soil", "scenario_id": "spatial_soil"}
+    )
+
+    assert status == 201
+    assert "cell-wise infiltration and storage capacities" in created["message"]
+    rasters = {
+        item["layer_id"]: item
+        for item in created["view"]["environment"]["rasters"]
+    }
+    assert rasters["infiltration_capacity"]["semantic"] == "infiltration_capacity"
+    assert rasters["infiltration_capacity"]["unit"] == "mm"
+    assert rasters["soil_water_capacity"]["semantic"] == "soil_water_capacity"
+    assert rasters["soil_water_capacity"]["unit"] == "mm"
+    assert len(
+        {
+            value
+            for row in rasters["infiltration_capacity"]["values"]
+            for value in row
+        }
+    ) == 2
+    assert len(
+        {
+            value
+            for row in rasters["soil_water_capacity"]["values"]
+            for value in row
+        }
+    ) == 2
