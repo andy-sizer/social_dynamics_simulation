@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.29 (V3.0.7 integration active)  
+**Version:** 1.30 (V3.0.7 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2211,3 +2211,8 @@ V3-PY-PKG-AUDIT-001 was extended to record path-based V2 model loading and exist
 |---|---|---|
 | V3-PY-PKG-AUDIT-001 | `docs/architecture/V3_PYTHON_SOURCE_MODULE_INVENTORY_AND_DEPENDENCY_AUDIT_001.md` | Version 0.2 — dynamic loading and V2 import findings added |
 | V3-PY-PKG-001 | `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md` | Updated compatibility rule and acceptance criteria |
+
+
+## 92. Python test import inventory and baseline verification — 30 December 2026
+
+V3-PY-PKG-AUDIT-001 version 0.3 now records direct imports from all 91 Python test modules and pre-migration CI evidence. Python CI run 52610561098 passed 1,496 tests with one non-failing warning and 100.00% configured line/branch coverage; Python Code Quality run 52610561116 passed Ruff lint and formatting; V3 Collective Action H0 run 52611876159 passed its H0 test, lint, benchmark and compile steps. These results apply to the existing flat source tree and do not represent package-migration verification.
