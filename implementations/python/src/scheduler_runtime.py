@@ -20,7 +20,10 @@ from uuid import uuid4
 from checkpointing import CheckpointEnvelope, StateCodecRegistry
 from run_history import RunHistory, RunHistoryError, RunHistoryRecorder
 from run_history_store import AtomicRunHistoryStore
-from run_rng import RNGDescriptor, RunRandomStreams
+from social_dynamics_simulation.core.randomness import (
+    RNGDescriptor,
+    RunRandomStreams,
+)
 from scheduler_transfer import (
     SchedulerTransferEnvelope,
     SchedulerTransferProfileRegistry,

@@ -20,7 +20,10 @@ PYTHON_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = PYTHON_ROOT / "src"
 sys.path.insert(0, str(SOURCE_ROOT))
 
-from run_rng import RandomStream, RunRandomStreams  # noqa: E402
+from social_dynamics_simulation.core.randomness import (  # noqa: E402
+    RandomStream,
+    RunRandomStreams,
+)
 
 BENCHMARK_SCHEMA_VERSION = "sds-rng-benchmark-v1"
 

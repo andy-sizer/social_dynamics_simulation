@@ -18,6 +18,13 @@ from run_rng import (
     RunRandomStreams,
     philox4x64_10,
 )
+from social_dynamics_simulation.core.randomness import (
+    RunRandomStreams as CanonicalRunRandomStreams,
+)
+
+
+def test_legacy_rng_module_reexports_canonical_run_random_streams():
+    assert RunRandomStreams is CanonicalRunRandomStreams
 
 
 def _vectors():
