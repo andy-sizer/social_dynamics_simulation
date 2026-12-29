@@ -178,3 +178,13 @@ The next step is to complete dynamic/public-import/side-effect review and finali
 The first-pass audit inspected direct imports in all 91 Python test modules. Tests currently use flat top-level module names and cross package boundaries directly. The migration must update test imports with each coherent source move and preserve the test's semantics.
 
 Baseline GitHub Actions verification is recorded in V3-PY-PKG-AUDIT-001: Python CI run 52610561098 passed 1,496 tests with one non-failing warning and 100.00% configured line and branch coverage; Python Code Quality run 52610561116 passed Ruff lint and formatting; V3 Collective Action H0 run 52611876159 passed its test, lint, benchmark and compile steps. These runs apply to the pre-migration source state. No source relocation has yet occurred.
+
+
+## 13. Confirmed contract extraction targets
+
+Direct inspection has confirmed two concrete dependency inversions to address as explicit migration increments:
+
+- `fixed_step_abm.StepContext` is only an alias for `SchedulerNeutralProcessContext`, currently defined in `portable_scheduler_contracts.py`. Environmental and river processes use only this neutral tick/step-index context. Establish `core/process_contracts` as the canonical owner and preserve scheduler-module re-exports while callers migrate.
+- `EventObservation` and `ProcessObservation` are shared versioned runtime observation records currently defined in `ui_observation_contracts.py` alongside UI-specific snapshot and selected-cell contracts. Establish `core/observability` as the canonical owner for shared records; keep UI presentation/snapshot contracts in `ui`.
+
+These moves must preserve dataclass construction, equality, JSON serialization, schema versions and all public import compatibility. They should be completed and tested as small, isolated changes rather than hidden inside bulk file moves.
