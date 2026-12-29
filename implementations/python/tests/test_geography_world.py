@@ -84,7 +84,6 @@ def test_world_rejects_features_outside_grid_and_duplicate_ids() -> None:
         World("bad-world", grid, raster, (first, second))
 
 
-
 def _source_metadata():
     return GeographicSourceMetadata(
         source_id="elevation-tile-001",
