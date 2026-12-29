@@ -342,9 +342,7 @@ def test_rainfall_river_floodplain_scenario_publishes_coupled_raster_and_history
     assert floodplain.semantic == "floodplain_water_depth"
     assert floodplain.unit == "m"
     assert any(
-        value is not None and value > 0
-        for row in floodplain.values
-        for value in row
+        value is not None and value > 0 for row in floodplain.values for value in row
     )
 
     river_records = [
@@ -354,11 +352,18 @@ def test_rainfall_river_floodplain_scenario_publishes_coupled_raster_and_history
         and record.observation.process_id == "rainfall-river-floodplain"
     ]
     assert len(river_records) == 12
-    diagnostics = [json.loads(record.observation.diagnostics_json) for record in river_records]
+    diagnostics = [
+        json.loads(record.observation.diagnostics_json) for record in river_records
+    ]
     assert any(item["assigned_runoff_volume_m3"] > 0 for item in diagnostics)
     assert any(item["overbank_volume_m3"] > 0 for item in diagnostics)
-    assert all(item["river_balance_error_m3"] == pytest.approx(0.0) for item in diagnostics)
-    assert all(item["floodplain_balance_error_m3"] == pytest.approx(0.0) for item in diagnostics)
+    assert all(
+        item["river_balance_error_m3"] == pytest.approx(0.0) for item in diagnostics
+    )
+    assert all(
+        item["floodplain_balance_error_m3"] == pytest.approx(0.0)
+        for item in diagnostics
+    )
 
 
 def test_rainfall_river_floodplain_checkpoint_continuation_matches_uninterrupted_run():

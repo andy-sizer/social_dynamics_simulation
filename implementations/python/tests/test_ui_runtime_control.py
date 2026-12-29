@@ -336,7 +336,5 @@ def test_create_run_can_select_rainfall_river_floodplain_scenario():
     )
     assert status == 201
     assert "rainfall-to-river-to-floodplain" in created["message"]
-    layer_ids = [
-        item["layer_id"] for item in created["view"]["environment"]["rasters"]
-    ]
+    layer_ids = [item["layer_id"] for item in created["view"]["environment"]["rasters"]]
     assert "floodplain_water_depth" in layer_ids

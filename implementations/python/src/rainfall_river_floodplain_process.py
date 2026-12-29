@@ -79,8 +79,13 @@ class RainfallRiverFloodplainStepProcess:
             raise ValueError("elevation must match environmental world")
         if floodplain_state.shape != elevation.shape:
             raise ValueError("floodplain state shape must match elevation")
-        if floodplain_state.semantic != "floodplain_water_depth" or floodplain_state.unit != "m":
-            raise ValueError("floodplain state must use floodplain_water_depth in metres")
+        if (
+            floodplain_state.semantic != "floodplain_water_depth"
+            or floodplain_state.unit != "m"
+        ):
+            raise ValueError(
+                "floodplain state must use floodplain_water_depth in metres"
+            )
         self.cell_size_m = _finite_nonnegative(cell_size_m, "cell_size_m")
         if self.cell_size_m <= 0:
             raise ValueError("cell_size_m must be positive")
@@ -96,16 +101,23 @@ class RainfallRiverFloodplainStepProcess:
             raise ValueError("reach_cells must be a non-empty tuple")
         if not isinstance(reaches, tuple) or not reaches:
             raise ValueError("reaches must be a non-empty tuple")
-        if not isinstance(geometries, tuple) or not isinstance(initial_reach_states, tuple):
+        if not isinstance(geometries, tuple) or not isinstance(
+            initial_reach_states, tuple
+        ):
             raise ValueError("geometries and initial_reach_states must be tuples")
         self.reach_cells = reach_cells
         self.reaches = reaches
         self.geometries = geometries
         self._geometry_by_id = {item.reach_id: item for item in geometries}
         reach_ids = {item.reach_id for item in reaches}
-        if len(self._geometry_by_id) != len(geometries) or set(self._geometry_by_id) != reach_ids:
+        if (
+            len(self._geometry_by_id) != len(geometries)
+            or set(self._geometry_by_id) != reach_ids
+        ):
             raise ValueError("exactly one geometry is required for each reach")
-        if {item.reach_id for item in initial_reach_states} != reach_ids or len(initial_reach_states) != len(reach_ids):
+        if {item.reach_id for item in initial_reach_states} != reach_ids or len(
+            initial_reach_states
+        ) != len(reach_ids):
             raise ValueError("exactly one initial state is required for each reach")
         if not isinstance(floodplain_cells, tuple) or not floodplain_cells:
             raise ValueError("floodplain_cells must be a non-empty tuple")
@@ -113,12 +125,22 @@ class RainfallRiverFloodplainStepProcess:
         self.environmental_process = environmental_process
         self.elevation = elevation
         self.floodplain_state = floodplain_state
-        if not isinstance(reach_outflow_schedule_m3, tuple) or not reach_outflow_schedule_m3:
+        if (
+            not isinstance(reach_outflow_schedule_m3, tuple)
+            or not reach_outflow_schedule_m3
+        ):
             raise ValueError("reach_outflow_schedule_m3 must be a non-empty tuple")
-        if not isinstance(floodplain_drainage_schedule_m3, tuple) or not floodplain_drainage_schedule_m3:
-            raise ValueError("floodplain_drainage_schedule_m3 must be a non-empty tuple")
+        if (
+            not isinstance(floodplain_drainage_schedule_m3, tuple)
+            or not floodplain_drainage_schedule_m3
+        ):
+            raise ValueError(
+                "floodplain_drainage_schedule_m3 must be a non-empty tuple"
+            )
         if len(reach_outflow_schedule_m3) != len(floodplain_drainage_schedule_m3):
-            raise ValueError("river outflow and floodplain drainage schedules must have equal lengths")
+            raise ValueError(
+                "river outflow and floodplain drainage schedules must have equal lengths"
+            )
         self.reach_outflow_schedule_m3 = tuple(
             self._validate_outflows(entry, reach_ids, index)
             for index, entry in enumerate(reach_outflow_schedule_m3)
@@ -145,12 +167,20 @@ class RainfallRiverFloodplainStepProcess:
         values: dict[str, float] = {}
         for reach_id, volume in entries:
             if not isinstance(reach_id, str) or reach_id not in reach_ids:
-                raise ValueError(f"outflow schedule entry {index} has an unknown reach")
+                raise ValueError(
+                    f"outflow schedule entry {index} has an unknown reach"
+                )
             if reach_id in values:
-                raise ValueError(f"outflow schedule entry {index} has duplicate reach IDs")
-            values[reach_id] = _finite_nonnegative(volume, "reach outflow volume")
+                raise ValueError(
+                    f"outflow schedule entry {index} has duplicate reach IDs"
+                )
+            values[reach_id] = _finite_nonnegative(
+                volume, "reach outflow volume"
+            )
         if set(values) != reach_ids:
-            raise ValueError(f"outflow schedule entry {index} must cover every reach")
+            raise ValueError(
+                f"outflow schedule entry {index} must cover every reach"
+            )
         return tuple(sorted(values.items()))
 
     def step(self, context: StepContext) -> None:
@@ -242,24 +272,35 @@ class RainfallRiverFloodplainStepProcess:
             raise ValueError("last_tick must be a non-negative integer or None")
         if type(steps) is not int or steps < 0 or type(interval) is not int:
             raise ValueError("step and interval counts must be integers")
-        if interval != steps or (steps == 0 and last_tick is not None) or (
-            steps > 0 and last_tick != steps - 1
+        if (
+            interval != steps
+            or (steps == 0 and last_tick is not None)
+            or (steps > 0 and last_tick != steps - 1)
         ):
-            raise ValueError("river/floodplain tick and interval counts are inconsistent")
+            raise ValueError(
+                "river/floodplain tick and interval counts are inconsistent"
+            )
         raw_states = state["reach_states"]
         if not isinstance(raw_states, list):
             raise ValueError("reach_states must be a list")
         reach_states = []
         for item in raw_states:
-            if not isinstance(item, dict) or set(item) != {"reach_id", "stored_volume_m3"}:
+            if not isinstance(item, dict) or set(item) != {
+                "reach_id",
+                "stored_volume_m3",
+            }:
                 raise ValueError("reach state fields are invalid")
             reach_states.append(
                 RiverReachState(
                     item["reach_id"],
-                    _finite_nonnegative(item["stored_volume_m3"], "stored channel volume"),
+                    _finite_nonnegative(
+                        item["stored_volume_m3"], "stored channel volume"
+                    ),
                 )
             )
-        if {item.reach_id for item in reach_states} != set(self._geometry_by_id) or len(reach_states) != len(self._geometry_by_id):
+        if {item.reach_id for item in reach_states} != set(self._geometry_by_id) or len(
+            reach_states
+        ) != len(self._geometry_by_id):
             raise ValueError("checkpoint reach states do not match configured network")
         raw_depths = state["floodplain_water_depth_m"]
         if not isinstance(raw_depths, (list, tuple)):
@@ -276,7 +317,9 @@ class RainfallRiverFloodplainStepProcess:
                 if (row, column) in selected:
                     _finite_nonnegative(value, "floodplain depth")
                 elif value is not None:
-                    raise ValueError("floodplain checkpoint has water outside mapped cells")
+                    raise ValueError(
+                        "floodplain checkpoint has water outside mapped cells"
+                    )
         overbank = _finite_nonnegative(
             state["last_overbank_volume_m3"], "last overbank volume"
         )

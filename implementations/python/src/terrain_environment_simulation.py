@@ -328,7 +328,9 @@ class _RiverFloodplainObservationRecordingProcess:
     state_schema_version = "river-floodplain-observation-wrapper-v1"
     process_protocol_version = "sds-recurring-process-v1"
 
-    def __init__(self, delegate, run_id: str, recorder: ObservationHistoryRecorder) -> None:
+    def __init__(
+        self, delegate, run_id: str, recorder: ObservationHistoryRecorder
+    ) -> None:
         self._delegate = delegate
         self._run_id = run_id
         self._recorder = recorder
@@ -371,7 +373,10 @@ class _RiverFloodplainObservationRecordingProcess:
         }
 
     def import_state(self, state: object) -> None:
-        if not isinstance(state, dict) or set(state) != {"schema_version", "delegate_state"}:
+        if not isinstance(state, dict) or set(state) != {
+            "schema_version",
+            "delegate_state",
+        }:
             raise ValueError("river/floodplain observation wrapper state is invalid")
         if state["schema_version"] != self.state_schema_version:
             raise ValueError("unsupported river/floodplain wrapper state schema")
@@ -461,9 +466,7 @@ class TerrainEnvironmentSimulation:
         registry.register(build_fixed_step_registration(self._provide_processes))
         self._runtime = SchedulerRuntime(registry)
 
-    def _provide_processes(
-        self, context: RunContext
-    ) -> tuple[object, ...]:
+    def _provide_processes(self, context: RunContext) -> tuple[object, ...]:
         state = context.simulation_state
         if not isinstance(state, TerrainEnvironmentRunState):
             raise TypeError("run initial_state must be a TerrainEnvironmentRunState")
@@ -550,9 +553,7 @@ class TerrainEnvironmentSimulation:
         )
         river_floodplain_process = None
         if scenario_id == "river_floodplain":
-            floodplain_cells = (
-                (3, 4), (4, 4), (5, 4), (3, 7), (4, 7), (5, 7)
-            )
+            floodplain_cells = ((3, 4), (4, 4), (5, 4), (3, 7), (4, 7), (5, 7))
             selected = set(floodplain_cells)
             floodplain_state = RasterLayer(
                 "floodplain_water_depth",
@@ -572,17 +573,11 @@ class TerrainEnvironmentSimulation:
                 cell_size_m=world.grid.cell_size_m,
                 reach_cells=(("main", ((4, 5), (4, 6))),),
                 reaches=(RiverReachLink("main"),),
-                geometries=(
-                    RiverReachGeometry(
-                        "main", 200.0, 2.0, 1.0, 0.75
-                    ),
-                ),
+                geometries=(RiverReachGeometry("main", 200.0, 2.0, 1.0, 0.75),),
                 initial_reach_states=(RiverReachState("main", 0.0),),
                 floodplain_state=floodplain_state,
                 floodplain_cells=floodplain_cells,
-                reach_outflow_schedule_m3=tuple(
-                    (("main", 0.0),) for _ in range(500)
-                ),
+                reach_outflow_schedule_m3=tuple((("main", 0.0),) for _ in range(500)),
                 floodplain_drainage_schedule_m3=tuple(0.0 for _ in range(500)),
                 boundary_cells_are_outlets=boundary_cells_are_outlets,
             )
