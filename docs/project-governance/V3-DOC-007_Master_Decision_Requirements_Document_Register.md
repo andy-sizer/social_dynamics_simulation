@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.18 (post-integration validation before PR requirement recorded)  
+**Version:** 1.19 (post-integration validation before PR requirement recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2079,12 +2079,12 @@ This record does not change the current V3 implementation scope and does not aut
 
 | Document ID | Document | Status | Control / next action |
 |---|---|---|---|
-| V3-RIVER-FLOOD-001 | docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md | IMPLEMENTED ON TASK BRANCH; TASK CI VERIFIED; INTEGRATION PENDING | Existing soil-moisture storage now supports explicit per-tick evapotranspiration-demand and deep-percolation-demand rasters, bounded actual losses, water-balance accounting and checkpoint-preserved forcing schedules. |
+| V3-RIVER-FLOOD-001 | docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md | INTEGRATED AND VERIFIED IN v3.0.4 | Existing soil-moisture storage supports explicit per-tick ET and deep-percolation demand rasters, bounded actual losses, water-balance accounting and checkpoint-preserved forcing schedules. PR #108 merge commit 137aad1dc0b24bf9f7d40c49ad41df1bbe766713; post-integration Python CI 52473432817, Ruff 52473432785 and H0 52473432788 passed. |
 | V3-GEO-ENV-SCENARIO-001 | docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md | ACTIVE IMPLEMENTATION PLAN | Records seasonal antecedent wetting/drying capability and limitations; spatial soil properties, climate-derived ET, groundwater and a UI forcing editor remain future work. |
 
 Implementation: implementations/python/src/environment_state.py, implementations/python/src/environment_step_process.py, implementations/python/src/terrain_environment_simulation.py. Tests: implementations/python/tests/test_environment_state.py.
 
-Task branch v3.0.4-soil-moisture-seasonal-water-balance, code head 2d497a4198ac2d7ed3a0762011a7637c6e7dc982: Python CI 52467363640 passed 1,369 tests; Ruff 52467363584 passed. Earlier task CI failures were corrected in forward commits; no history rewrite. The extension has not yet been integrated into v3.0.4. H0 documentation verification remains pending.
+Task branch v3.0.4-soil-moisture-seasonal-water-balance, code head 2d497a4198ac2d7ed3a0762011a7637c6e7dc982: Python CI 52467363640 passed 1,369 tests; Ruff 52467363584 passed. Integrated by PR #108 at 137aad1dc0b24bf9f7d40c49ad41df1bbe766713; post-integration Python CI 52473432817, Ruff 52473432785 and H0 52473432788 passed. Earlier task failures were corrected forward; no history rewrite.
 
 
 ## 80. Post-integration validation before pull-request creation — 29 December 2026
@@ -2095,3 +2095,13 @@ Task branch v3.0.4-soil-moisture-seasonal-water-balance, code head 2d497a4198ac2
 | V3-API-ARCH-REVIEW-001 | `docs/project-governance/V3_API_AND_ARCHITECTURE_REVIEW_PROGRAMME_001.md` | UPDATED OPERATIONAL PROCEDURE | Defines task-branch validation, integration, post-merge validation, failure correction, SHA evidence and revalidation when concurrent contributions change the combined source. |
 
 This requirement applies to single- and multi-contributor workflows. Task-branch checks alone do not establish that the combined development source is ready for review. A PR must not be opened/presented as review-ready until the applicable gates pass on the exact integration candidate SHA.
+
+
+## 81. Spatial soil capacity and infiltration properties — 29 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-RIVER-FLOOD-001 | `docs/geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md` | ACTIVE IMPLEMENTATION EXTENSION | Optional per-cell soil-water capacity and per-interval infiltration-capacity rasters are being added while scalar defaults remain supported. |
+| V3-GEO-ENV-SCENARIO-001 | `docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md` | ACTIVE IMPLEMENTATION PLAN | Records the spatial-property increment and its scientific limits. Climate-derived ET/percolation and groundwater remain separate future work. |
+
+Branch `v3.0.4-spatial-soil-properties`, latest corrected task commit `b04ab477629cbc4535c5478a05fea2e80f9cdabd`. Ruff run 52474994262 passed. Python CI run 52474994249 was still in progress when this register update was authored. Task and post-integration validation remain mandatory before review.

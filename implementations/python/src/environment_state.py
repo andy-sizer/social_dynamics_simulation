@@ -92,6 +92,27 @@ def _validate_forcing_layer(
     return layer
 
 
+def _validate_capacity_layer(
+    layer: RasterLayer | None,
+    *,
+    semantic: str,
+    label: str,
+    shape: tuple[int, int],
+) -> RasterLayer | None:
+    """Validate an optional spatial soil-property raster."""
+    if layer is None:
+        return None
+    if layer.semantic != semantic or layer.unit != "mm":
+        raise ValueError(f"{label} layer must use semantic={semantic!r} and unit='mm'")
+    if layer.shape != shape:
+        raise ValueError(f"{label} raster shape must match environmental state")
+    for row in layer.values:
+        for value in row:
+            if value is not None:
+                _validate_nonnegative(value, label)
+    return layer
+
+
 def advance_water_step(
     state: EnvironmentalState,
     rainfall_mm: RasterLayer,
@@ -101,6 +122,8 @@ def advance_water_step(
     surface_water_capacity_mm: float,
     evapotranspiration_demand_mm: RasterLayer | None = None,
     deep_percolation_demand_mm: RasterLayer | None = None,
+    infiltration_capacity_by_cell_mm: RasterLayer | None = None,
+    soil_capacity_by_cell_mm: RasterLayer | None = None,
 ) -> WaterStepResult:
     """Advance a conservative soil/surface bucket for one model interval.
 
@@ -132,6 +155,18 @@ def advance_water_step(
         deep_percolation_demand_mm,
         semantic="deep_percolation_demand",
         label="deep percolation demand",
+        shape=shape,
+    )
+    infiltration_capacity_by_cell_mm = _validate_capacity_layer(
+        infiltration_capacity_by_cell_mm,
+        semantic="infiltration_capacity",
+        label="infiltration capacity",
+        shape=shape,
+    )
+    soil_capacity_by_cell_mm = _validate_capacity_layer(
+        soil_capacity_by_cell_mm,
+        semantic="soil_water_capacity",
+        label="soil-water capacity",
         shape=shape,
     )
     infiltration_limit = _validate_nonnegative(
@@ -173,6 +208,16 @@ def advance_water_step(
                 if deep_percolation_demand_mm is None
                 else deep_percolation_demand_mm.values[row_index][column_index]
             )
+            cell_infiltration_capacity = (
+                infiltration_limit
+                if infiltration_capacity_by_cell_mm is None
+                else infiltration_capacity_by_cell_mm.values[row_index][column_index]
+            )
+            cell_soil_capacity = (
+                soil_limit
+                if soil_capacity_by_cell_mm is None
+                else soil_capacity_by_cell_mm.values[row_index][column_index]
+            )
             if (
                 rain is None
                 or soil is None
@@ -180,6 +225,8 @@ def advance_water_step(
                 or temperature is None
                 or et_demand is None
                 or percolation_demand is None
+                or cell_infiltration_capacity is None
+                or cell_soil_capacity is None
             ):
                 soil_row.append(None)
                 surface_row.append(None)
@@ -190,12 +237,20 @@ def advance_water_step(
                 deep_percolation_row.append(None)
                 continue
             rain_value = _validate_nonnegative(rain, "rainfall")
+            cell_infiltration_limit = _validate_nonnegative(
+                cell_infiltration_capacity, "infiltration capacity"
+            )
+            cell_soil_limit = _validate_nonnegative(
+                cell_soil_capacity, "soil-water capacity"
+            )
             et_value = _validate_nonnegative(et_demand, "evapotranspiration demand")
             percolation_value = _validate_nonnegative(
                 percolation_demand, "deep percolation demand"
             )
-            available_soil_capacity = max(0.0, soil_limit - soil)
-            infiltration = min(rain_value, infiltration_limit, available_soil_capacity)
+            available_soil_capacity = max(0.0, cell_soil_limit - soil)
+            infiltration = min(
+                rain_value, cell_infiltration_limit, available_soil_capacity
+            )
             water_after_infiltration = surface + rain_value - infiltration
             runoff = max(0.0, water_after_infiltration - surface_limit)
             final_surface = water_after_infiltration - runoff
