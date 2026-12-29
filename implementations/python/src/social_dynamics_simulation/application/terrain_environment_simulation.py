@@ -45,7 +45,7 @@ from social_dynamics_simulation.scheduling.runtime import (
 )
 from storm_model import StormState
 from storm_scheduler_events import StormLifecycleEvent, StormScenarioState
-from ui_observation_contracts import (
+from social_dynamics_simulation.ui.ui_observation_contracts import (
     EnvironmentSnapshot,
     EventObservation,
     ProcessObservation,

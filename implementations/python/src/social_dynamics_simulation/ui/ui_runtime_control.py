@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from social_dynamics_simulation.scheduling.runtime import RuntimeLifecycleError
 from social_dynamics_simulation.application.terrain_environment_simulation import TerrainEnvironmentSimulation
-from ui_live_scenario import render_live_scenario_app
+from social_dynamics_simulation.ui.ui_live_scenario import render_live_scenario_app
 
 _MAX_BODY_BYTES = 16_384
 _RUN_PATH = re.compile(r"^/api/runs/([0-9a-fA-F-]{8,64})$")

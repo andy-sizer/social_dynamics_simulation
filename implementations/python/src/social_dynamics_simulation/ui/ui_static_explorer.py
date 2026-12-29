@@ -9,7 +9,7 @@ from __future__ import annotations
 import html
 import json
 
-from ui_observation_contracts import EnvironmentSnapshot
+from social_dynamics_simulation.ui.ui_observation_contracts import EnvironmentSnapshot
 
 
 def render_static_terrain_explorer(snapshot: EnvironmentSnapshot) -> str:
