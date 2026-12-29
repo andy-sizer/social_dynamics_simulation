@@ -56,21 +56,3 @@ class PortableEventRef:
             event_id=value["event_id"],
             schema_version=value["schema_version"],
         )
-
-
-class SchedulerNeutralRecurringProcess(Protocol):
-    """Public process contract for fixed-step and Mesa recurring execution."""
-
-    name: str
-    stage: int
-    state_schema_version: str
-    process_protocol_version: str
-
-    def step(self, context: SchedulerNeutralProcessContext) -> None:
-        """Execute one recurring activation at the canonical integer tick."""
-
-    def export_state(self) -> Mapping[str, object]:
-        """Return JSON-compatible process-owned continuation state."""
-
-    def import_state(self, state: Mapping[str, object]) -> None:
-        """Restore process-owned continuation state."""
