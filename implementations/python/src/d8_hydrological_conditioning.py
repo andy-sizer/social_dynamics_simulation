@@ -30,6 +30,7 @@ class PriorityFloodConditioningResult:
     closed_component_root_cells: tuple[Cell, ...]
     outlet_cells: tuple[Cell, ...]
     explicit_outlet_cells: tuple[Cell, ...]
+    depth_limited_root_cells: tuple[Cell, ...]
 
     def __post_init__(self) -> None:
         shape = self.conditioned_elevation.shape
@@ -65,6 +66,7 @@ def priority_flood_condition_d8(
     grid: GridSpec,
     *,
     additional_outlet_cells: frozenset[Cell] = frozenset(),
+    maximum_fill_depth_m: float | None = None,
 ) -> PriorityFloodConditioningResult:
     """Fill depressions and resolve flats using a deterministic Priority-Flood.
 
@@ -76,9 +78,15 @@ def priority_flood_condition_d8(
     to elevations. Strictly lower conditioned neighbours take precedence;
     otherwise the parent link provides a deterministic flat route.
 
-    This is a single-flow D8 conditioning method. It is not a breach algorithm,
-    a multiple-flow method, or a claim that every depression should be filled
-    in a real landscape.
+    ``maximum_fill_depth_m`` optionally prevents cells from being raised by
+    more than the supplied depth. Blocked depressions are retained as sinks
+    and reported in ``depth_limited_root_cells``; they are not silently
+    breached or connected to an uphill parent. ``None`` preserves unbounded
+    Priority-Flood behaviour.
+
+    This is a single-flow D8 conditioning method. It is not a breach algorithm
+    or a multiple-flow method, and a depth-limited sink is not evidence of a
+    real closed basin.
     """
     if not isinstance(elevation, RasterLayer):
         raise TypeError("elevation must be a RasterLayer")
@@ -88,6 +96,13 @@ def priority_flood_condition_d8(
         raise TypeError("grid must be a GridSpec")
     if elevation.shape != (grid.rows, grid.columns):
         raise ValueError("elevation dimensions must match grid")
+    if maximum_fill_depth_m is not None and (
+        isinstance(maximum_fill_depth_m, bool)
+        or not isinstance(maximum_fill_depth_m, (int, float))
+        or not math.isfinite(maximum_fill_depth_m)
+        or maximum_fill_depth_m < 0
+    ):
+        raise ValueError("maximum_fill_depth_m must be finite and non-negative")
     if not isinstance(additional_outlet_cells, frozenset):
         raise TypeError("additional_outlet_cells must be a frozenset")
     for cell in additional_outlet_cells:
@@ -106,9 +121,11 @@ def priority_flood_condition_d8(
     parent: dict[Cell, Cell | None] = {}
     visited: set[Cell] = set()
     closed_roots: list[Cell] = []
+    depth_limited_roots: list[Cell] = []
+    depth_limited_cells: set[Cell] = set()
     queue: list[tuple[float, int, int]] = []
 
-    def seed(cell: Cell, *, closed: bool) -> None:
+    def seed(cell: Cell, *, closed: bool, depth_limited: bool = False) -> None:
         row, column = cell
         if cell in visited or elevation.values[row][column] is None:
             return
@@ -117,6 +134,8 @@ def priority_flood_condition_d8(
         heapq.heappush(queue, (float(elevation.values[row][column]), row, column))
         if closed:
             closed_roots.append(cell)
+        if depth_limited:
+            depth_limited_roots.append(cell)
 
     for row in range(rows):
         for column in range(columns):
@@ -141,6 +160,12 @@ def priority_flood_condition_d8(
                         continue
                     visited.add(neighbour)
                     filled_height = max(float(source_height), spill_height)
+                    if (
+                        maximum_fill_depth_m is not None
+                        and filled_height - float(source_height) > maximum_fill_depth_m
+                    ):
+                        depth_limited_cells.add(neighbour)
+                        continue
                     conditioned[neighbour_row][neighbour_column] = filled_height
                     parent[neighbour] = current
                     heapq.heappush(
@@ -156,7 +181,9 @@ def priority_flood_condition_d8(
         if not remaining:
             break
         _, root_row, root_column = min(remaining)
-        seed((root_row, root_column), closed=True)
+        root = (root_row, root_column)
+        depth_limited = root in depth_limited_cells
+        seed(root, closed=not depth_limited, depth_limited=depth_limited)
 
     downstream: list[list[Cell | None]] = [
         [None for _ in range(columns)] for _ in range(rows)
@@ -221,6 +248,10 @@ def priority_flood_condition_d8(
                     "additional_outlet_cells_count",
                     str(len(additional_outlet_cells)),
                 ),
+                (
+                    "maximum_fill_depth_m",
+                    "unbounded" if maximum_fill_depth_m is None else str(maximum_fill_depth_m),
+                ),
             ),
         )
         provenance = dataclasses.replace(
@@ -260,4 +291,5 @@ def priority_flood_condition_d8(
         closed_component_root_cells=tuple(sorted(closed_roots)),
         outlet_cells=outlets,
         explicit_outlet_cells=explicit_outlets,
+        depth_limited_root_cells=tuple(sorted(depth_limited_roots)),
     )
