@@ -1,9 +1,9 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 2.1  
+**Version:** 2.2  
 **Date:** 29 December 2026  
-**Status:** Active implementation plan; landscape/coastal readiness recorded; seasonal soil-water extension implemented on task branch; integration pending  
+**Status:** Active implementation plan; seasonal soil-water extension integrated and verified; spatial soil-property extension in development on task branch  
 **Current integration branch:** `v3.0.4`  
 **Project:** Social Dynamics Simulation  
 **Related designs:** `V3_GEOGRAPHY_CANONICAL_WORLD_SCHEMA_AND_STAGE_A_DESIGN_001.md`; `V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md`  
@@ -621,6 +621,6 @@ This supports controlled comparisons of initially dry, wet and near-capacity gro
 
 Implementation: implementations/python/src/environment_state.py, implementations/python/src/environment_step_process.py, and implementations/python/src/terrain_environment_simulation.py. Tests: implementations/python/tests/test_environment_state.py.
 
-Task branch v3.0.4-soil-moisture-seasonal-water-balance, final code head 2d497a4198ac2d7ed3a0762011a7637c6e7dc982: Python CI 52467363640 passed 1,369 tests; Ruff 52467363584 passed. The first task CI attempts exposed missing result fields and a backwards-compatibility assertion on the existing observation label; both were corrected in forward commits. No history rewrite. The task has not yet been integrated into v3.0.4.
+Task branch v3.0.4-soil-moisture-seasonal-water-balance was integrated into v3.0.4 by PR #108's merge commit 137aad1dc0b24bf9f7d40c49ad41df1bbe766713. Task Python CI 52467363640 passed 1,369 tests and Ruff 52467363584 passed. Post-integration Python CI 52473432817, Python Code Quality 52473432785 and H0 52473432788 all completed successfully on the integration candidate. The earlier task failures and forward corrections remain in history; no history rewrite.
 
-**Next design gate:** spatial soil capacity/infiltration properties and a defensible ET/percolation forcing generator should be considered separately, with climate inputs, units and timescale explicitly specified. Do not imply that the current explicit forcing schedules are climate-derived.
+**Current extension:** spatial soil capacity and per-tick infiltration-capacity rasters are being added as optional cell-wise properties, retaining scalar defaults. This does not yet derive ET or percolation from climate or soil hydraulic properties. Keep climate inputs, units and interval interpretation explicit; do not imply that the current demand schedules are climate-derived.

@@ -1,7 +1,7 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.24  
+**Version:** 6.25  
 **Issue date:** 29 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
@@ -1747,7 +1747,7 @@ No erosion, sediment, coastal, vegetation, reef or fisheries process is authoris
 
 ## 82. Soil-water losses and seasonal antecedent-moisture forcing — 29 December 2026
 
-**Status: IMPLEMENTED ON TASK BRANCH; TASK PYTHON CI AND RUFF VERIFIED; INTEGRATION PENDING.**
+**Status: INTEGRATED INTO v3.0.4; POST-INTEGRATION PYTHON CI, RUFF AND H0 VERIFIED.**
 
 The existing environmental state already represents soil-water storage as a raster in millimetres and constrains infiltration by remaining storage capacity. The accepted implementation extension adds optional per-interval evapotranspiration-demand and deep-percolation-demand rasters. Actual losses cannot exceed available soil water. The deterministic update order is rainfall infiltration, surface overflow/runoff, actual evapotranspiration, then actual deep percolation. The water-balance equation explicitly accounts for both losses. The recurring process accepts tick-indexed forcing schedules and preserves them in checkpoint state.
 
@@ -1777,3 +1777,12 @@ Operational sequence and checks are recorded in `docs/project-governance/V3_API_
 
 
 **Integration record:** methodology documentation merged to `v3.0.4` by two-parent commit `af5ac7ed7894805446d1a41f4bf3f8b1afdbfdd9`. This was a documentation-only change; the H0 documentation/governance workflow is the applicable verification gate. No source-code or full Python-suite result is implied by this record.
+
+
+## 83. Spatial soil capacity and infiltration properties — 29 December 2026
+
+**Status: IN DEVELOPMENT ON TASK BRANCH; TASK VALIDATION PENDING.**
+
+The accepted next increment adds optional spatial rasters for soil-water storage capacity and infiltration capacity per model interval. These are cell-wise properties, not additional water stores. Existing scalar capacities remain backward-compatible fallbacks. The soil-water update applies the cell-specific limits to infiltration and remaining storage capacity, retains the existing conservative water balance, and preserves no-data semantics. This does not introduce soil taxonomy, pedotransfer functions, hydraulic conductivity, groundwater, climate-derived evapotranspiration or a calibrated soil model.
+
+Implementation branch: `v3.0.4-spatial-soil-properties`. Current implementation includes validation and application in `environment_state.py` and `environment_step_process.py`, with unit and process-level tests in `test_environment_state.py`. The latest corrected task commit is `b04ab477629cbc4535c5478a05fea2e80f9cdabd`; Ruff run 52474994262 passed. Python CI run 52474994249 was still in progress at the time of this record. Do not integrate or open a review PR until task checks pass, then validate the exact merged integration SHA before opening the PR.
