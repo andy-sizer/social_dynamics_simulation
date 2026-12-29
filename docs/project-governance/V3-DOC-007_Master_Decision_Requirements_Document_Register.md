@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.22 (spatial soil scenario and UI inspection recorded)  
+**Version:** 1.23 (spatial soil scenario task validation recorded)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 29 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2115,4 +2115,4 @@ Branch `v3.0.4-spatial-soil-properties`. Task Python CI 52475546014, Ruff 524755
 | V3-UI-CONTRACT-001 | docs/ui/V3_SIMULATOR_OBSERVATION_AND_CONTROL_CONTRACT_001.md | EXTENDED | Snapshot contract distinguishes static infiltration/storage capacity properties from dynamic soil-moisture state. |
 | V3-GEO-ENV-SCENARIO-001 | docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md | IMPLEMENTED ON TASK BRANCH | Records the two-zone illustrative scenario, model interaction, checkpoint behaviour and scientific limits. |
 
-Implementation branch: v3.0.4-ui-spatial-soil-properties. Task Python CI and Ruff evidence is being recorded against the corrected task head; post-integration validation against the exact merged SHA remains mandatory before opening the review PR.
+Implementation branch: v3.0.4-ui-spatial-soil-properties. Task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52477731508 and H0 52477880122 passed. The earlier formatting failures were corrected forward, preserving history. Post-integration validation against the exact merged SHA remains mandatory before opening the review PR.

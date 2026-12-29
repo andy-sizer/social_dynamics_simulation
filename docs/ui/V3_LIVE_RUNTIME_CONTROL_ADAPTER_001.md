@@ -1,9 +1,9 @@
 # V3 Live Runtime-Control Adapter 001
 
 **Document ID:** V3-UI-LIVE-CONTROL-001  
-**Version:** 0.6  
+**Version:** 0.7  
 **Date:** 29 December 2026  
-**Status:** IMPLEMENTED PROTOTYPE; SPATIAL SOIL SCENARIO AND CAPACITY-LAYER INSPECTION ADDED; TASK VALIDATION PENDING  
+**Status:** IMPLEMENTED PROTOTYPE; SPATIAL SOIL SCENARIO AND CAPACITY-LAYER INSPECTION TASK-CI VERIFIED; INTEGRATION PENDING  
 **Project:** Social Dynamics Simulation V3  
 **Related:** V3-UI-CONTRACT-001; V3-UI-REQ-001; V3-UI-TIMELINE-001
 
@@ -91,4 +91,4 @@ The scenario selector now includes **Spatial soil properties**. It creates a det
 
 The same immutable environment snapshot includes infiltration_capacity and soil_water_capacity as raster observations. The existing layer selector and selected-cell panel expose their values, units and spatial differences alongside actual soil moisture and surface water. The UI remains presentation-only; all rainfall/infiltration/storage updates continue to run through the existing environmental process and runtime. The scenario identifier is included in the checkpoint model configuration so restore reconstructs the same spatial property rasters and preserves deterministic continuation.
 
-This is a built-in illustrative scenario, not an arbitrary raster editor or soil-data import workflow. It does not add soil taxonomy, hydraulic conductivity, groundwater, climate-derived ET, a soil-property inference model, settlements or social exposure. Task validation and integration remain pending at this document revision.
+This is a built-in illustrative scenario, not an arbitrary raster editor or soil-data import workflow. It does not add soil taxonomy, hydraulic conductivity, groundwater, climate-derived ET, a soil-property inference model, settlements or social exposure. Task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage; Python Code Quality/Ruff 52477731508 passed. H0 CI 52477880122 passed on the documentation commit. Integration and exact-merged-SHA validation remain pending.

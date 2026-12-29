@@ -1,7 +1,7 @@
 # V3 First Integrated Geography–Environment Scenario — Implementation Plan 001
 
 **Document ID:** V3-GEO-ENV-SCENARIO-001  
-**Version:** 2.5  
+**Version:** 2.6  
 **Date:** 29 December 2026  
 **Status:** Active implementation plan; seasonal soil-water and spatial soil-property extensions integrated and post-merge verified  
 **Current integration branch:** `v3.0.4`  
@@ -632,4 +632,4 @@ The existing cell-wise soil-water capacity and infiltration-capacity properties 
 
 The two property rasters are included in the same runtime-owned environment snapshot as elevation, temperature, actual soil moisture and surface water. The existing layer selector and selected-cell inspection expose their spatial values and units; the model process consumes the same rasters to constrain infiltration and soil storage. A test checks that symmetric rainfall locations with contrasting capacities produce different soil-water accumulation. Checkpoint restoration reconstructs the deterministic property rasters from the versioned scenario identifier and tests continuation against an uninterrupted run.
 
-This increment makes the spatial soil properties inspectable and exercisable by non-developers without adding an independent model, clock or UI-side calculation. It does not yet permit arbitrary editing/import of soil-property rasters, and the two-zone values are not empirically calibrated. No soil taxonomy, pedotransfer functions, hydraulic conductivity, groundwater, climate-derived ET/percolation, erosion, sediment, coastal or social-exposure processes are added. Task and integration validation are pending at this document revision.
+This increment makes the spatial soil properties inspectable and exercisable by non-developers without adding an independent model, clock or UI-side calculation. It does not yet permit arbitrary editing/import of soil-property rasters, and the two-zone values are not empirically calibrated. No soil taxonomy, pedotransfer functions, hydraulic conductivity, groundwater, climate-derived ET/percolation, erosion, sediment, coastal or social-exposure processes are added. Task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52477731508 and H0 52477880122 passed. Integration and post-integration validation remain pending.
