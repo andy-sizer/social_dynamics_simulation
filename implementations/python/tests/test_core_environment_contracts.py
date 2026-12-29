@@ -9,7 +9,9 @@ import social_dynamics_simulation.environment.storms.model as canonical_storm
 import environment_step_process as legacy_step
 import storm_scheduler_events as legacy_storm_events
 from social_dynamics_simulation.environment.processes import step as canonical_step
-from social_dynamics_simulation.environment.storms import scheduler_events as canonical_storm_events
+from social_dynamics_simulation.environment.storms import (
+    scheduler_events as canonical_storm_events,
+)
 
 
 def test_legacy_environment_state_facade_reexports_canonical_objects():
