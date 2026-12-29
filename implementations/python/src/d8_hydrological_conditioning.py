@@ -250,7 +250,9 @@ def priority_flood_condition_d8(
                 ),
                 (
                     "maximum_fill_depth_m",
-                    "unbounded" if maximum_fill_depth_m is None else str(maximum_fill_depth_m),
+                    "unbounded"
+                    if maximum_fill_depth_m is None
+                    else str(maximum_fill_depth_m),
                 ),
             ),
         )
