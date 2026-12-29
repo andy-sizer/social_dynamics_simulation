@@ -121,3 +121,70 @@ def test_priority_flood_validates_grid_and_elevation_contract():
         priority_flood_condition_d8(
             RasterLayer("elevation", "elevation", "m", ((1.0,),)), grid
         )
+
+
+def test_priority_flood_respects_explicit_interior_outlet_mask():
+    grid = GridSpec(rows=5, columns=5, cell_size_m=100.0)
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        (
+            (20.0, 20.0, 20.0, 20.0, 20.0),
+            (20.0, 10.0, 10.0, 10.0, 20.0),
+            (20.0, 10.0, 0.0, 10.0, 20.0),
+            (20.0, 10.0, 10.0, 10.0, 20.0),
+            (20.0, 20.0, 20.0, 20.0, 20.0),
+        ),
+    )
+
+    result = priority_flood_condition_d8(
+        elevation,
+        grid,
+        additional_outlet_cells=frozenset({(2, 2)}),
+    )
+
+    assert result.conditioned_elevation.values == elevation.values
+    assert result.filled_cell_count == 0
+    assert result.downstream_cells[2][2] is None
+    assert result.downstream_cells[2][1] == (2, 2)
+    assert result.explicit_outlet_cells == ((2, 2),)
+    assert (2, 2) in result.outlet_cells
+
+
+def test_priority_flood_rejects_invalid_explicit_outlet_masks():
+    grid = GridSpec(rows=3, columns=3, cell_size_m=100.0)
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        (
+            (9.0, 9.0, 9.0),
+            (9.0, 5.0, 9.0),
+            (9.0, 9.0, 9.0),
+        ),
+    )
+
+    with pytest.raises(TypeError, match="frozenset"):
+        priority_flood_condition_d8(
+            elevation,
+            grid,
+            additional_outlet_cells={(1, 1)},
+        )
+    with pytest.raises(ValueError, match="in-grid"):
+        priority_flood_condition_d8(
+            elevation,
+            grid,
+            additional_outlet_cells=frozenset({(3, 1)}),
+        )
+    with pytest.raises(ValueError, match="valid elevation"):
+        priority_flood_condition_d8(
+            RasterLayer(
+                "elevation",
+                "elevation",
+                "m",
+                ((9.0, 9.0, 9.0), (9.0, None, 9.0), (9.0, 9.0, 9.0)),
+            ),
+            grid,
+            additional_outlet_cells=frozenset({(1, 1)}),
+        )
