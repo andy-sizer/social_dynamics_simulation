@@ -305,3 +305,17 @@ The package's `legacy-v2` optional dependency group remains available for users 
 The AST guard was strengthened to reject imports of the whole `social_dynamics_simulation.legacy` namespace (not only the `legacy.v2` leaf), relative imports traversing a legacy namespace, and `from social_dynamics_simulation import legacy` forms. This prevents a V3 module from reaching V2 through a package-level namespace alias and makes the prohibition more robust against import spelling changes.
 
 The strengthened guard is committed as `5f8ba38db6131347dbf6fb41b46468b0cbbaf327`. Its Python CI run was queued at the time of this update; no passing test result is claimed. The latest preceding quality run exposed import sorting in one adapter, which was corrected in `9af791de01725e1a7604ea2a7d1b7352e16893ef`; its quality rerun was still in progress when this record was written. Verification must be confirmed on the latest source SHA before this boundary is marked CI-passing.
+
+
+## 24. V3/V2 boundary and package verification — 30 December 2026
+
+The current branch head is `dbfa18afa299f4f56744aaff67e19efba826cc4f`. Both required workflows passed on this exact SHA:
+
+- Python CI run `52674742630`: wheel and source distribution built successfully; the wheel installed with `--no-deps`; canonical-package and compatibility-import smoke tests passed; the complete test suite passed (1,570 tests); source/test compilation passed; configured line and branch coverage were both 100.00%. One non-failing warning was reported by pytest.
+- Python Code Quality run `52674742641`: Ruff lint and formatting checks passed.
+
+The V3/V2 AST guard is included in the successful suite. It now scans all canonical package Python sources except the deliberately isolated `legacy/v2` implementation subtree. It rejects absolute and relative imports into the legacy namespace, the historical V2 module roots, and literal dynamic imports through recognised `importlib.import_module` and `__import__` aliases. The V2 implementation remains under `social_dynamics_simulation/legacy/v2`; compatibility facade modules remain distributable for existing callers.
+
+This establishes a CI-enforced source-import boundary and successful import/build behaviour on the Python 3.13 CI target. It is not a mathematical proof that no non-import behavioural coupling exists: dynamically constructed names, plugin/entry-point registration, subprocess invocation and indirect data/API coupling still require review. Nor does this run complete the optional-extra version matrix for Python 3.12–3.14 or the deferred geospatial native/transitive licence review. The V3 core still declares no mandatory third-party runtime dependencies; V2 and geospatial capabilities remain optional.
+
+No PR has been opened or merged as part of this verification record. The branch is ready for review against the current integration base; no history has been rewritten.
