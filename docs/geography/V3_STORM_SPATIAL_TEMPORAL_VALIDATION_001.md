@@ -43,3 +43,14 @@ The translation test checks a local profile shift on the existing demo grid. It 
 ## 5. Next validation gate
 
 The next scientific validation increment should exercise storm timing and spatial forcing in coupled rainfall/runoff/river/floodplain scenarios over additional controlled terrain and drainage geometries. Any externally documented reference case must have clear provenance and must be kept distinct from synthetic invariant tests. The current tests do not close that broader validation gate.
+
+
+## 11. Storm work continuation after package-only migration — 30 December 2026
+
+The earlier storm-coupled task branch contains useful additional work but diverges substantially from the current V3.0.7 integration baseline. Its IBTrACS and tropical-cyclone source modules/tests use the former flat top-level source layout and cannot be merged directly after PR #113 removed those compatibility modules. The branch is retained unchanged as historical source material.
+
+Continuation is on `v3.0.7-storm-haiyan-validation`, created from current `v3.0.7`. The existing canonical storm model and rainfall-to-runoff/river/floodplain process modules are present in the current baseline. The coupled multi-terrain scenario/test needs selective revalidation against these current modules. The cyclone track contract and IBTrACS CSV parser need porting into `social_dynamics_simulation.environment.storms` (or another explicitly owned canonical subpackage) with package-qualified imports and updated tests.
+
+The next empirical gate is Haiyan 2013: acquire a pinned/provenanced IBTrACS v04r01 subset, validate agency/track-type selection and timestamp/coordinate/intensity conversions against the actual source records, then compare observed track and intensity separately from the simplified grid-cell rainfall forcing. GPM IMERG V07 is the planned precipitation reference adapter; its retrieval, quality flags, units, temporal aggregation and spatial regridding require their own explicit contract. No raw historical data ingestion or empirical model validation is claimed at this status point.
+
+The current environment does not have the repository-pinned Ruff 0.14.10 executable and cannot access package downloads. Therefore no Python commit has been made pending the agreed lint and format preflight. Previous successful checks on the historical task branch do not validate the new continuation branch.
