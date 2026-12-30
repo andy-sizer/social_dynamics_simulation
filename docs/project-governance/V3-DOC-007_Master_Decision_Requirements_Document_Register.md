@@ -2292,3 +2292,46 @@ PR [#114](https://github.com/andy-sizer/social_dynamics_simulation/pull/114), in
 A new `v3.0.8` integration branch was created from `main` at that exact commit. The branch head was verified to equal `main` at creation. This establishes the clean integration starting point for the next V3 increment; it does not imply that V3.0.8 is a release or that any new implementation work has begun.
 
 The V3.0.7 engineering increment, including the storm-related work and NASA IMERG observation-ingestion evidence, is now part of `main` through PR #114. The remaining empirical validation boundaries recorded in section 100 remain open scientific work. Future development should proceed on task branches and be integrated into `v3.0.8`, with an integration-to-`main` PR only when the accumulated increment is verified and review-ready.
+
+
+## 102. V3.0.8 proposed work programme — 30 December 2026
+
+This section records the proposed engineering/scientific work programme for the new integration increment. It is a planning baseline, not evidence that implementation has begun or that every item is authorised as a production model change. Existing confirmed decisions, scientific boundaries and acceptance criteria continue to govern each task.
+
+### Priority 1 — storm and Haiyan empirical validation
+
+1. **Complete direct IBTrACS ingestion.** Obtain a direct NOAA/NCEI IBTrACS v04r01 source or explicitly bounded Haiyan subset; record source URL, retrieval metadata and checksum; parse the complete selected best-track series; retain agency and track-type separation, source coordinates, timestamps, wind averaging periods and missing values; compare parser output with the source records.
+2. **Geographically register the IMERG observation.** Define the target SDS terrain-grid geographic transform and coordinate reference system; document and implement remapping from the IMERG 0.1-degree grid. Compare nearest-cell and area-weighted methods at the actual target resolution; retain source quality/error fields and no-data semantics.
+3. **Run a matched Haiyan comparison.** Align UTC observation bounds with integer model ticks and their duration; run a documented model configuration; retain observed and simulated rainfall as separate fields; compare spatial and temporal patterns and report uncertainty/quality limitations. Do not tune against or claim reproduction from a single high-rainfall pixel.
+4. **Improve storm structure only where evidence supports it.** Assess the limitations of the current radial rainfall field and investigate asymmetric/track-relative rainfall structure against the observed record. Keep any candidate model separate until tests and evidence support it.
+5. **Keep coastal hazards bounded.** Wind-field, storm surge, waves, bathymetry and compound coastal flooding are not silently included in the current storm validation. Scope them separately before implementation.
+
+Acceptance boundary: empirical rainfall validation is not complete until a geographically registered observation and a matched model run have been compared with documented temporal alignment and uncertainty. Synthetic invariants remain a separate evidence class.
+
+### Priority 2 — terrain, drainage and hydrology
+
+1. **Resolve open issue #111 — Priority-Flood drainage over-connection.** Diagnose the contributing-area/channel-candidate expansion under bounded filling; isolate depression filling, flat routing, outlet placement, no-data boundaries and D8 tie-breaking.
+2. **Use controlled synthetic terrain first.** Add or extend known-drainage cases to test pits, flats, enclosed basins, multiple outlets, boundaries and nodata. Preserve raw D8 and current bounded/unbounded Priority-Flood results as reproducible baselines.
+3. **Compare conditioning alternatives.** Evaluate carefully specified breaching or hybrid conditioning against the same diagnostics; compare topology, directed links, basin partitioning and outlet assignment, not nearest-cell proximity alone.
+4. **Test resolution and terrain sensitivity where feasible.** Keep Copernicus GLO-30 DSM limitations explicit; do not interpret derived drainage as observed ground-truth hydrology.
+5. **Do not promote Priority-Flood to the V3 default or select a fill-depth default** from the current evidence. Any default change requires separate scientific justification and review.
+
+### Priority 3 — integrated geography and environmental forcing
+
+1. Continue the implementation-level integration of geography and environmental systems into the simulator's common spatial representation, supporting both imported and procedural terrain through the same representation.
+2. Ensure the physical environment distinguishes geography/spatial structure, meteorology/weather, climate variability, ecology/biological systems, and resource distribution, accessibility and regeneration.
+3. Extend terrain-linked environmental processes only where the spatial and temporal contracts are explicit and tested. Storm rainfall, runoff, rivers and floodplains should use the same registered terrain/grid semantics.
+4. Establish the interfaces needed to represent and propagate rare consequential hazards, including typhoons, floods, tsunamis and volcanic events, while separating physical event occurrence/propagation from exposure, vulnerability, social response and recovery.
+5. Do not imply that hazard frequencies, magnitudes, calibrated inundation or compound coastal processes are already approved or validated. These require explicit evidence and model contracts.
+
+### Priority 4 — scientific foundations and verification
+
+1. Continue resolving the scientific scoping dependencies that precede a canonical social-science provider: group identity and continuity; membership and overlapping affiliation; kinship; household/family regulation; demographic and reproductive foundations; fission, merger, dissolution and reconstitution; and outcome measurement.
+2. Keep reproductive strategy and paired gifting/trading as research hypotheses unless separately specified and approved. Keep disease/war occurrence distinct from social response.
+3. Preserve the distinction between proposed hypotheses, accepted decisions, implemented mechanisms, synthetic software tests and empirical validation.
+4. Maintain Python package boundaries and optional-dependency isolation. Run repository-pinned Ruff lint and format checks on changed Python files before commits; use GitHub Actions for broader exact-head verification.
+5. Keep V1/V2 frozen, preserve Git history, avoid redundant PRs and CI dispatches, and integrate task branches into `v3.0.8` only after independent verification.
+
+### Planning status
+
+The only explicitly open GitHub issue located for this programme is [#111, Priority-Flood drainage over-connection](https://github.com/andy-sizer/social_dynamics_simulation/issues/111). The remaining items above are carried-forward work identified in the storm validation, Haiyan observation and scientific/environmental scoping records; they are not represented as pre-existing GitHub issues or as completed tasks. No new feature-tracking issues are created by this planning record.
