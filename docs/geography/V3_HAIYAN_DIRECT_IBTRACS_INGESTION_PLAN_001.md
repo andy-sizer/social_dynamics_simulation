@@ -66,3 +66,8 @@ A focused script and manually dispatched workflow have now been added on the sto
 - `.github/workflows/v3-haiyan-ibtracs-ingestion.yml` downloads the official WP CSV, runs the comparison script, and retains the Haiyan-only subset and JSON provenance report as a 30-day artifact.
 
 The workflow is manual-only to avoid adding an automatic large download to ordinary CI. It has been committed but **not dispatched**. At the time of the queue check, one existing V3 Collective Action H0 CI job was still in progress. In accordance with the project's serial-job rule, the ingestion workflow must wait until the current run finishes and the queue is checked again. The script/workflow have not yet been executed, so successful source parsing and row-level comparison remain unverified.
+
+
+## 7. One-off automated source-ingestion trigger enabled
+
+After the regional terrain comparison and the queued H0 run both completed, the workflow trigger was changed to permit a push-triggered run on `v3.0.8-storm-haiyan-validation`, while retaining manual dispatch for future controlled use. The trigger change is commit `d402f4a33e28c76a92addb9934e2e7ab9bb3b37c`. The first push did not yet appear in the commit-associated workflow-run query at read time; no download or parser outcome is claimed. The next branch push will cause the single controlled ingestion run. This is deliberately limited to the storm task branch and is not added to ordinary CI.
