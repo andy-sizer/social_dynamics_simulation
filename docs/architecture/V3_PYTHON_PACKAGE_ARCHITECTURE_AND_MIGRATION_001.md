@@ -408,3 +408,12 @@ A full-file scan of all 110 canonical package Python files and the 100 changed P
 The first current PR workflow failure inspected was Scheduler Comparative Benchmark CI run `52682144596` on an earlier candidate. Ruff passed; benchmark correctness/test collection failed with `ModuleNotFoundError: No module named 'engine_hybrid'`, traced to stale imports in `experiments/scheduling/scenarios.py`. Those imports were migrated to `scheduling.engines.*`. The remaining full-file import scan and the targeted workflow command audit were then completed and corrected. Python CI and Python Code Quality have been triggered again on candidate `f2acc93909169231d43f7736c2bca1292b83bf83`; the latest available records remain queued. The earlier failure is not treated as resolved until the rerun completes successfully.
 
 The current status is therefore: static import/configuration corrections implemented; runtime verification pending; PR #113 still open and unmerged; not yet review-ready.
+
+
+### 25.5 Full-file import audit and scheduler CI failure correction — 30 December 2026
+
+The subsequent full-file audit extended beyond changed lines and workflow path filters. It inspected all 110 canonical package source files and all 100 changed Python test/example/benchmark/experiment files. It found additional stale flat-module imports in V3 configuration, scheduler scenarios/adapters, group diagnostics, UI observation contracts, scheduler stress benchmarking and affected tests. These were migrated to canonical package imports. A dedicated Scheduler Comparative Benchmark CI run had failed during test collection with `ModuleNotFoundError: No module named 'engine_hybrid'`; the stale scheduler scenario-harness imports were corrected. Further stale imports found by the full-file scan were corrected as well.
+
+The follow-up also corrected the V2.0.6 study's canonical model path and removed redundant path/compile/lint targets in affected workflows. These are forward commits; no history was rewritten.
+
+At candidate `6e973cff263a2ee642d6227859b48337d03c9f22`, the full Python CI, Python Code Quality and applicable V3 workflows were queued. The branch subsequently advanced, most recently with the V2.0.6 study path correction. The current latest head must receive fresh full-suite and quality checks before verification can be claimed. PR #113 remains open and unmerged; it is not yet review-ready.
