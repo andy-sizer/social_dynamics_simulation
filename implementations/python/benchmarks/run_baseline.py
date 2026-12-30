@@ -5,6 +5,7 @@ This measures the existing single-run simulation path, not the sensitivity
 experiment pipeline. Peak memory is Python-traced allocation (tracemalloc),
 not total process RSS; interpret it accordingly.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -23,10 +24,17 @@ PYTHON_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = PYTHON_ROOT / "src"
 sys.path.insert(0, str(SOURCE_ROOT))
 
-from social_dynamics import Config, run_one  # noqa: E402
-from input_validation import require_integer  # noqa: E402
+from social_dynamics_simulation.core.validation.input_validation import (  # noqa: E402
+    require_integer,
+)
+from social_dynamics_simulation.legacy.v2.social_dynamics import (  # noqa: E402
+    Config,
+    run_one,
+)
 
-MODEL_PATH = SOURCE_ROOT / "social_dynamics.py"
+MODEL_PATH = (
+    SOURCE_ROOT / "social_dynamics_simulation" / "legacy" / "v2" / "social_dynamics.py"
+)
 HORIZONS = (10, 100, 1_000)
 
 
@@ -66,9 +74,7 @@ def measure(years: int, population: int, seed: int) -> dict:
         tracemalloc.stop()
 
     if len(frame) != years:
-        raise RuntimeError(
-            f"Expected {years} annual rows, received {len(frame)}"
-        )
+        raise RuntimeError(f"Expected {years} annual rows, received {len(frame)}")
     if int(frame["year"].iloc[-1]) != years:
         raise RuntimeError("Simulation did not reach the requested horizon")
 
@@ -90,9 +96,7 @@ def main() -> None:
     parser.add_argument("--population", type=int, default=200)
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--seed", type=int, default=20261120)
-    parser.add_argument(
-        "--output", type=Path, default=Path("benchmark-baseline.json")
-    )
+    parser.add_argument("--output", type=Path, default=Path("benchmark-baseline.json"))
     args = parser.parse_args()
     try:
         args.population = require_integer("population", args.population, minimum=1)
@@ -120,14 +124,16 @@ def main() -> None:
             )
         timings = [row["wall_seconds"] for row in horizon_trials]
         peaks = [row["tracemalloc_peak_bytes"] for row in horizon_trials]
-        summaries.append({
-            "horizon_years": years,
-            "repeats": args.repeats,
-            "median_wall_seconds": statistics.median(timings),
-            "min_wall_seconds": min(timings),
-            "max_wall_seconds": max(timings),
-            "median_tracemalloc_peak_bytes": statistics.median(peaks),
-        })
+        summaries.append(
+            {
+                "horizon_years": years,
+                "repeats": args.repeats,
+                "median_wall_seconds": statistics.median(timings),
+                "min_wall_seconds": min(timings),
+                "max_wall_seconds": max(timings),
+                "median_tracemalloc_peak_bytes": statistics.median(peaks),
+            }
+        )
 
     report = {
         "project": "Social Dynamics Simulation",
@@ -146,7 +152,9 @@ def main() -> None:
         },
         "workload": {
             "population": args.population,
-            "households": build_config(HORIZONS[0], args.population, args.seed).households,
+            "households": build_config(
+                HORIZONS[0], args.population, args.seed
+            ).households,
             "camps": build_config(HORIZONS[0], args.population, args.seed).camps,
             "seasons_per_year": 4,
             "repeats": args.repeats,

@@ -8,17 +8,26 @@ import json
 
 import pytest
 
-from environment_state import EnvironmentalState
-from environment_step_process import (
+from social_dynamics_simulation.environment.processes.step import (
     EnvironmentalProcessConfig,
     EnvironmentalStepProcess,
 )
-from fixed_step_abm import StepContext
-from geography_world import RasterLayer, World, build_demo_river_floodplain_world
-from rainfall_river_floodplain_process import RainfallRiverFloodplainStepProcess
-from river_channel_response import RiverReachGeometry, RiverReachState
-from river_reach_network import RiverReachLink
-from storm_model import StormState
+from social_dynamics_simulation.environment.state import EnvironmentalState
+from social_dynamics_simulation.environment.storms.model import StormState
+from social_dynamics_simulation.environment.water.rainfall_river_floodplain import (
+    RainfallRiverFloodplainStepProcess,
+)
+from social_dynamics_simulation.geography.rivers.channel_response import (
+    RiverReachGeometry,
+    RiverReachState,
+)
+from social_dynamics_simulation.geography.rivers.reach_network import RiverReachLink
+from social_dynamics_simulation.geography.world import (
+    RasterLayer,
+    World,
+    build_demo_river_floodplain_world,
+)
+from social_dynamics_simulation.scheduling.engines.fixed_step_abm import StepContext
 
 FLOODPLAIN_CELLS = (
     (3, 4),
@@ -221,3 +230,54 @@ def test_coupled_process_checkpoint_continuation_is_deterministic(profile):
     assert restored_river.export_state() == uninterrupted_river.export_state()
     assert restored_river.floodplain_state == uninterrupted_river.floodplain_state
     assert restored_river.continuation == uninterrupted_river.continuation
+
+
+@pytest.mark.parametrize("profile", ("valley", "steepened", "low_gradient"))
+def test_moving_storm_forcing_is_coupled_to_runoff_and_river_each_interval(profile):
+    environmental, river = _build_processes(profile)
+    environmental.storm = StormState(
+        storm_id="coupled-track",
+        centre_row=4.0,
+        centre_column=3.0,
+        radius_cells=2.5,
+        peak_rainfall_mm_per_tick=20.0,
+        velocity_columns_per_tick=1.0,
+    )
+
+    observed_peak_cells = []
+    interval_runoff_volumes = []
+    for tick in range(4):
+        context = StepContext(tick=tick, step_index=tick)
+        environmental.step(context)
+        result = environmental.last_result
+        assert result is not None
+        rainfall = result.rainfall_input_mm
+        peak = max(value for row in rainfall for value in row if value is not None)
+        observed_peak_cells.append(
+            tuple(
+                (row, column)
+                for row, values in enumerate(rainfall)
+                for column, value in enumerate(values)
+                if value == pytest.approx(peak)
+            )
+        )
+        assert peak == pytest.approx(20.0)
+
+        river.step(context)
+        accounting = river.last_accounting_result
+        floodplain = river.last_floodplain_result
+        assert accounting is not None
+        assert floodplain is not None
+        assert accounting.surface_routing.input_volume_m3 > 0.0
+        assert accounting.whole_network_balance_error_m3 == pytest.approx(0.0)
+        assert floodplain.balance_error_m3 == pytest.approx(0.0, abs=1e-8)
+        interval_runoff_volumes.append(accounting.surface_routing.input_volume_m3)
+
+    assert observed_peak_cells == [
+        ((4, 3),),
+        ((4, 4),),
+        ((4, 5),),
+        ((4, 6),),
+    ]
+    assert all(volume > 0.0 for volume in interval_runoff_volumes)
+    assert environmental.storm.centre_column == pytest.approx(7.0)

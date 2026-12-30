@@ -2,25 +2,36 @@
 
 import pytest
 
-from run_history import RunHistory, RunHistoryRecorder
-from run_rng import RunRandomStreams
-from scheduler_runtime import (
+from social_dynamics_simulation.application.model_history import (
+    V3ModelHistoryProducers,
+    bind_v3_model_history_producers,
+    history_aware_v3_provider,
+    prepare_v3_model_provider_context,
+)
+from social_dynamics_simulation.core.history.records import (
+    RunHistory,
+    RunHistoryRecorder,
+)
+from social_dynamics_simulation.core.randomness import RunRandomStreams
+from social_dynamics_simulation.scheduling.runtime import (
     RunConfig,
     RunContext,
     SchedulerRegistration,
     SchedulerRegistry,
     SchedulerRuntime,
 )
-from social_affiliation_experiments import AffiliationExperiment
-from social_groups import GroupRegistry
-from social_interaction_evidence import SocialInteractionEvidence
-from social_observation_evidence import ObservationEvidenceLedger
-from social_relationship_episodes import RelationshipEpisodeLedger
-from v3_model_history import (
-    V3ModelHistoryProducers,
-    bind_v3_model_history_producers,
-    history_aware_v3_provider,
-    prepare_v3_model_provider_context,
+from social_dynamics_simulation.social.evidence.interaction import (
+    SocialInteractionEvidence,
+)
+from social_dynamics_simulation.social.evidence.observation import (
+    ObservationEvidenceLedger,
+)
+from social_dynamics_simulation.social.groups.model import GroupRegistry
+from social_dynamics_simulation.social.interactions.affiliation import (
+    AffiliationExperiment,
+)
+from social_dynamics_simulation.social.relationships.episodes import (
+    RelationshipEpisodeLedger,
 )
 
 

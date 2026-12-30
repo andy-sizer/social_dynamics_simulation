@@ -5,15 +5,15 @@ on:
     branches: ["work/**"]
     paths:
       - "experiments/v2_0_6/**"
-      - "implementations/python/src/social_dynamics.py"
-      - "implementations/python/src/input_validation.py"
+      - "implementations/python/src/social_dynamics_simulation/legacy/v2/social_dynamics.py"
+      - "implementations/python/src/social_dynamics_simulation/core/validation/input_validation.py"
       - ".github/workflows/v2_0_6-long-horizon-study.yml"
   pull_request:
     branches: ["work/v2.0.6"]
     paths:
       - "experiments/v2_0_6/**"
-      - "implementations/python/src/social_dynamics.py"
-      - "implementations/python/src/input_validation.py"
+      - "implementations/python/src/social_dynamics_simulation/legacy/v2/social_dynamics.py"
+      - "implementations/python/src/social_dynamics_simulation/core/validation/input_validation.py"
       - ".github/workflows/v2_0_6-long-horizon-study.yml"
 
 permissions:

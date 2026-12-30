@@ -2,7 +2,7 @@
 
 import pytest
 
-from process_des import Environment
+from social_dynamics_simulation.scheduling.engines.process_des import Environment
 
 
 def test_process_suspends_and_resumes_after_timeouts():

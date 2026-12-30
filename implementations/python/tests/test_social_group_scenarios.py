@@ -2,13 +2,16 @@
 
 import pytest
 
-from social_group_scenarios import build_scenario, scenario_catalogue
-from social_group_schedule_diagnostics import (
+from social_dynamics_simulation.social.groups.model import GroupRegistry
+from social_dynamics_simulation.social.groups.scenarios import (
+    build_scenario,
+    scenario_catalogue,
+)
+from social_dynamics_simulation.social.groups.schedule_diagnostics import (
     individual_party_presence,
     party_roster_turnover,
     party_size_series,
 )
-from social_groups import GroupRegistry
 
 
 def test_catalogue_is_stable_and_contains_five_archetypes():
@@ -66,7 +69,9 @@ def test_sparse_schedule_leaves_people_outside_recorded_parties():
 
 def test_cross_group_party_can_include_outsider():
     registry = build_scenario("cross-group-party-with-outsider")
-    from social_group_diagnostics import party_affiliation_profile
+    from social_dynamics_simulation.social.groups.diagnostics import (
+        party_affiliation_profile,
+    )
 
     profile = party_affiliation_profile(registry, "mixed-party", 1)
     assert profile["participants"] == ("i1", "i3", "i5")

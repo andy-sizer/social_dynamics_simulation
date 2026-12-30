@@ -2,7 +2,10 @@ from dataclasses import dataclass
 
 import pytest
 
-from fixed_step_abm import FixedStepABM, StepContext
+from social_dynamics_simulation.scheduling.engines.fixed_step_abm import (
+    FixedStepABM,
+    StepContext,
+)
 
 
 @dataclass

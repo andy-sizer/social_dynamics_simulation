@@ -6,24 +6,32 @@ from __future__ import annotations
 
 import pytest
 
-from callback_registry import CallbackRegistry
-from checkpointing import StateCodecRegistry
-from fixed_step_scheduler_adapter import build_fixed_step_registration
-from fixed_step_mason_event_pump import (
+from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry
+from social_dynamics_simulation.core.persistence.checkpointing import StateCodecRegistry
+from social_dynamics_simulation.scheduling.adapters.fixed_step_scheduler_adapter import (
+    build_fixed_step_registration,
+)
+from social_dynamics_simulation.scheduling.adapters.fixed_step_mason_event_pump import (
     build_fixed_step_mason_event_pump_registration,
 )
-from engine_hybrid_scheduler_adapter import build_engine_hybrid_registration
-from mason_event_scheduler_adapter import build_mason_event_registration
-from mesa_hybrid_scheduler_adapter import build_mesa_hybrid_registration
-from portable_scheduler_contracts import (
-    PortableEventRef,
+from social_dynamics_simulation.scheduling.adapters.engine_hybrid_scheduler_adapter import (
+    build_engine_hybrid_registration,
+)
+from social_dynamics_simulation.scheduling.adapters.mason_event_scheduler_adapter import (
+    build_mason_event_registration,
+)
+from social_dynamics_simulation.scheduling.adapters.mesa_hybrid_scheduler_adapter import (
+    build_mesa_hybrid_registration,
+)
+from social_dynamics_simulation.scheduling.contracts import PortableEventRef
+from social_dynamics_simulation.core.process_contracts import (
     RECURRING_PROCESS_PROTOCOL_VERSION,
 )
-from scheduler_pair_translators import (
+from social_dynamics_simulation.scheduling.translators import (
     build_restricted_scheduler_switching,
     build_restricted_scheduler_transfer_profiles,
 )
-from scheduler_runtime import (
+from social_dynamics_simulation.scheduling.runtime import (
     RunConfig,
     SchedulerRegistry,
     SchedulerRuntime,

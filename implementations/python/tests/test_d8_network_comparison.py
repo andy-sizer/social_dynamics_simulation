@@ -1,9 +1,13 @@
 """Tests for exact D8 downstream graph comparisons."""
 
+# ruff: noqa: I001
+
 import pytest
 
-from d8_network_comparison import compare_d8_downstream_graphs
-from geography_world import GridSpec
+from social_dynamics_simulation.geography.hydrology.d8_comparison import (
+    compare_d8_downstream_graphs,
+)
+from social_dynamics_simulation.geography.world import GridSpec
 
 
 def test_compares_changed_and_unchanged_directed_edges():

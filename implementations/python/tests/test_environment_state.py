@@ -2,8 +2,11 @@
 
 import pytest
 
-from environment_state import EnvironmentalState, advance_water_step
-from geography_world import RasterLayer
+from social_dynamics_simulation.environment.state import (
+    EnvironmentalState,
+    advance_water_step,
+)
+from social_dynamics_simulation.geography.world import RasterLayer
 
 
 def _layer(layer_id: str, semantic: str, unit: str, values):
@@ -176,13 +179,13 @@ def test_seasonal_forcing_drives_wetting_and_drying_of_antecedent_soil_store():
 
 
 def test_environmental_process_seasonal_forcing_survives_checkpoint_state_round_trip():
-    from environment_step_process import (
+    from social_dynamics_simulation.environment.processes.step import (
         EnvironmentalProcessConfig,
         EnvironmentalStepProcess,
     )
-    from fixed_step_abm import StepContext
-    from geography_world import build_demo_world
-    from storm_model import StormState
+    from social_dynamics_simulation.environment.storms.model import StormState
+    from social_dynamics_simulation.geography.world import build_demo_world
+    from social_dynamics_simulation.scheduling.engines.fixed_step_abm import StepContext
 
     world = build_demo_world()
     rows, columns = world.grid.rows, world.grid.columns
@@ -342,13 +345,13 @@ def test_spatial_soil_property_contract_is_validated(layer, message) -> None:
 
 
 def test_environmental_process_applies_spatial_soil_properties() -> None:
-    from environment_step_process import (
+    from social_dynamics_simulation.environment.processes.step import (
         EnvironmentalProcessConfig,
         EnvironmentalStepProcess,
     )
-    from fixed_step_abm import StepContext
-    from geography_world import build_demo_world
-    from storm_model import StormState
+    from social_dynamics_simulation.environment.storms.model import StormState
+    from social_dynamics_simulation.geography.world import build_demo_world
+    from social_dynamics_simulation.scheduling.engines.fixed_step_abm import StepContext
 
     world = build_demo_world()
     rows, columns = world.grid.rows, world.grid.columns

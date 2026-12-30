@@ -1,8 +1,8 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.31  
-**Issue date:** 29 December 2026  
+**Version:** 6.32  
+**Issue date:** 30 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
 **Format:** Markdown (authoritative)
@@ -1797,3 +1797,45 @@ The built-in simulator UI now offers a spatial_soil scenario that exercises the 
 The scenario identifier is checkpointed so restore reconstructs the same deterministic configuration. Tests cover API scenario selection, visible property layers, differing soil-water accumulation under symmetric rainfall and checkpoint continuation. No new model clock, scheduler, soil ontology, groundwater, soil hydraulic inference, climate-derived forcing, erosion, sediment, coastal processes or social exposure are introduced. Arbitrary raster editing/import remains future work.
 
 Implementation branch: v3.0.4-ui-spatial-soil-properties. Source commits: 59d6037155b9067cfb8fef2f607212eee70b010e (implementation), 89ff914470a9420ec2696eacb2aa7007735d53d2 (formatting correction), 65a83d2c8ac57faead049cc456a5cc31ca8ca4b6 (Ruff correction) and a892f8cd5b02b3f822d6706d6573d62c74520ef8 (unit explanation and HTTP UI assertion). Final task Python CI 52477731414 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52477731508 passed; H0 52477880122 passed on the documentation update. The earlier Ruff formatting failures were corrected in forward commits 89ff914470a9420ec2696eacb2aa7007735d53d2 and 65a83d2c8ac57faead049cc456a5cc31ca8ca4b6; no history was rewritten. Integrated into v3.0.4 by two-parent merge 7b9a22a0135dd8afa044123404c54d745bd5e7a5 (first parent a4318f4991f5fc8a7990005b502f168e2eadf82d; second parent ff18191e27135ad741cf0f59b3b053605abf4dd2). Post-integration Python CI 52478162138 passed 1,378 tests with 100.00% line and branch coverage; Ruff 52478162083 and H0 52478162299 passed. The task-branch formatting failures and forward corrections remain in Git history. main remains unchanged. Integration-to-main review PR #109 was opened on 29 December 2026: https://github.com/andy-sizer/social_dynamics_simulation/pull/109. The PR is open, targets main from v3.0.4, and GitHub reports mergeable_state=clean. It has not been merged.
+
+
+## V3-PY-PKG-001 — Python package architecture and early reorganisation
+
+**Date:** 30 December 2026  
+**Status:** CONFIRMED  
+**Decision:** Reorganise the growing Python implementation into a logically structured `social_dynamics_simulation` package under `implementations/python/src/`. Do not continue expanding the flat source-module layout. Perform the migration incrementally, preserving behaviour, tests, deterministic results, checkpoint semantics and Git history.
+
+**Rationale:** The existing source directory contains more than 70 modules across several distinct responsibilities. Continuing to add modules at one flat level will make navigation, dependency control, maintenance and developer onboarding increasingly difficult. The cost of restructuring is worth paying early, before further growth increases migration complexity.
+
+**Constraints:** The initial package layout is a target for refinement, not a rigid taxonomy. Complete a module-responsibility/dependency/public-import audit before moving files. Keep foundational contracts independent of domain packages; separate data ingestion from simulation physics; keep UI interaction behind runtime contracts; avoid circular imports and permanent compatibility shims. Move coherent groups and verify each integration increment. Do not rewrite history.
+
+**Affected document:** `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md`.  
+**Implementation status:** Canonical package migration implemented on `v3.0.7-python-package-architecture`: 77 canonical modules and 33 package initialisers are present, with 77 top-level compatibility facades/re-exports and 112 test modules. Frozen V2 modules are grouped under `legacy/v2`; examples/benchmarks use canonical imports where appropriate. Python CI was still running on source/test candidate `525392c1801ff5f8c2bb31eb52c7db1a05365ed2`; Python Code Quality was queued on later head `64d74b12bf9d3ec98287dbf17a374007111dbe72` after the Ruff exclusion was adjusted to keep frozen V2 implementation files unchanged. Scheduler comparative benchmark CI passed on `e9f9d420a249b9d0b73ed46614de5ca78b1f7302`. Packaging metadata/editable-install verification remains pending a separate packaging decision. No PR or merge to integration/main has occurred. The three coupled river/floodplain process moves made in one tree commit rather than distinct rename commits are explicitly documented; Git history will not be rewritten.  
+**Provenance:** Explicit owner approval in the Social Dynamics Simulation discussion, 30 December 2026.
+
+
+## 97. Python package architecture integration target and review status — 30 December 2026
+
+The project owner confirmed that `v3.0.7` is the integration target for `v3.0.7-python-package-architecture`. Comparison confirms the task branch is a direct descendant of the target (293 commits ahead, zero behind). Pull request [#113](https://github.com/andy-sizer/social_dynamics_simulation/pull/113) is open against `v3.0.7` for review; it has not been merged. The PR includes the complete accumulated branch history (260 changed files), not merely the final packaging increment. Preserve all history; do not rewrite or cosmetically consolidate it.
+
+Verification recorded for code SHA `dbfa18afa299f4f56744aaff67e19efba826cc4f`: Python CI run `52674742630` passed (1,570 tests, compileall, package build/install smoke tests and 100.00% configured line/branch coverage); Python Code Quality run `52674742641` passed. The current PR head is `ad25a163f2645acd16ae516345a4219d9332138f`, reached by documentation-only commits after the tested code SHA. Current-head PR workflow results are not yet available. Do not merge until PR review and required current-head checks are complete.
+
+The V3/V2 boundary evidence is specifically a static source-import guard over canonical V3 package sources. It is not a universal proof against all indirect runtime coupling. Optional dependency compatibility and the deferred geospatial licensing audit remain follow-up work.
+
+
+
+## 98. Canonical-only Python package surface and PR readiness correction — 30 December 2026
+
+The project owner withdrew the previous proposal to retain top-level V2 compatibility facades. All current consumers are project-controlled; the sole supported import namespace is `social_dynamics_simulation.*`. Frozen V2 implementation and behaviour remain under `social_dynamics_simulation.legacy.v2`, without top-level aliases. The 77 flat source facades and setuptools `py-modules` declaration have been removed.
+
+A static tree audit confirms 110 Python source files under `implementations/python/src`, no top-level Python source modules, and 95 Python test modules. All 27 workflow YAML files have been audited for source paths and embedded Python imports; stale paths/imports found in geography, scheduler, social and V2 study workflows have been migrated to canonical package paths. The Ruff allow-list was deduplicated and now includes the new canonical-only regression test. Python CI now checks the actual wheel and source distribution for top-level Python modules and canonical package presence.
+
+PR #113 was opened before this final cleanup and consistency audit was complete. That was premature; its open state does not imply review readiness. The PR body and architecture/inventory records have been corrected accordingly. Current-head Python CI and Python Code Quality remain queued, so the new workflow and archive checks are implemented but not yet verified. No merge is authorised or implied. The outstanding gate is a broader review of changed source/test/docs references, behavioural coverage after facade-test removal, and successful required workflows on one exact final head.
+
+
+
+## 99. Full-file canonical import audit and exact-head CI status — 30 December 2026
+
+The follow-up audit inspected all 110 canonical package source files and all 100 changed Python test/example/benchmark/experiment files. It found and corrected stale flat-module imports in V3 configuration, scheduler scenarios/adapters, group diagnostics, UI observation contracts, scheduler stress benchmarking and affected tests. A Scheduler Comparative Benchmark CI test-collection failure caused by an `engine_hybrid` import was traced to stale scenario-harness imports and corrected. The V2.0.6 study's model path was also corrected to the canonical V2 package path. Workflow coverage and compile targets were reconciled with canonical modules, and duplicate scheduler-workflow targets were removed.
+
+At exact branch/PR head `f3b97a26f4c7e5ed4fe6539f91bb585c25bca807`, GitHub Actions has 18 applicable PR workflow runs queued, including Python CI and Python Code Quality. None has yet completed; queued is not passed. PR #113 remains open and unmerged. It was opened prematurely before the final audit, and it is not yet review-ready. Full-suite, coverage, build/install, Ruff and applicable dedicated workflow success must be confirmed on one exact final head before review.

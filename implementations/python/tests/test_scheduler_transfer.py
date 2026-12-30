@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from run_history import RunHistory
-from scheduler_transfer import (
+from social_dynamics_simulation.core.history import RunHistory
+from social_dynamics_simulation.scheduling.transfer import (
     SchedulerTransferEnvelope,
     SchedulerTransferError,
     SchedulerTransferProfile,

@@ -6,6 +6,7 @@ diagnostic sensitivity study of the existing regulator, not a mechanism change.
 
 Default workload: 30 seed blocks x 3 regulator targets x 1,000 years.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -22,7 +23,7 @@ from scipy.stats import t as student_t
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "implementations" / "python" / "src"))
-import social_dynamics as model  # noqa: E402
+import social_dynamics_simulation.legacy.v2.social_dynamics as model  # noqa: E402
 
 TARGETS = (150, 200, 250)
 TRAJECTORY_METRICS = (
@@ -67,7 +68,9 @@ def sha256(path: Path) -> str:
 
 def validate_trajectory(frame: pd.DataFrame, years: int, seed: int) -> None:
     if len(frame) != years:
-        raise RuntimeError(f"seed {seed}: expected {years} annual rows, got {len(frame)}")
+        raise RuntimeError(
+            f"seed {seed}: expected {years} annual rows, got {len(frame)}"
+        )
     required = set(TRAJECTORY_METRICS) | {
         "year",
         "demographic_population_before",
@@ -83,7 +86,9 @@ def validate_trajectory(frame: pd.DataFrame, years: int, seed: int) -> None:
     if frame[list(required)].isna().any().any():
         raise RuntimeError(f"seed {seed}: missing values in required trajectory fields")
     if not np.array_equal(frame["year"].to_numpy(), np.arange(1, years + 1)):
-        raise RuntimeError(f"seed {seed}: annual year sequence is incomplete or unordered")
+        raise RuntimeError(
+            f"seed {seed}: annual year sequence is incomplete or unordered"
+        )
 
     natural_expected = (
         frame["demographic_population_before"]
@@ -94,7 +99,9 @@ def validate_trajectory(frame: pd.DataFrame, years: int, seed: int) -> None:
         natural_expected.to_numpy(),
         frame["demographic_population_after_natural"].to_numpy(),
     ):
-        raise RuntimeError(f"seed {seed}: natural population accounting identity failed")
+        raise RuntimeError(
+            f"seed {seed}: natural population accounting identity failed"
+        )
 
     final_expected = (
         frame["demographic_population_after_natural"]
@@ -105,7 +112,9 @@ def validate_trajectory(frame: pd.DataFrame, years: int, seed: int) -> None:
         final_expected.to_numpy(),
         frame["demographic_population_after"].to_numpy(),
     ):
-        raise RuntimeError(f"seed {seed}: regulator population accounting identity failed")
+        raise RuntimeError(
+            f"seed {seed}: regulator population accounting identity failed"
+        )
 
     household_natural_expected = (
         frame["demographic_households_before"]
@@ -126,15 +135,21 @@ def validate_trajectory(frame: pd.DataFrame, years: int, seed: int) -> None:
         household_final_expected.to_numpy(),
         frame["demographic_households_after"].to_numpy(),
     ):
-        raise RuntimeError(f"seed {seed}: regulator household accounting identity failed")
+        raise RuntimeError(
+            f"seed {seed}: regulator household accounting identity failed"
+        )
 
     if years > 1:
         for before, after in (
             ("demographic_population_before", "demographic_population_after"),
             ("demographic_households_before", "demographic_households_after"),
         ):
-            if not np.array_equal(frame[before].to_numpy()[1:], frame[after].to_numpy()[:-1]):
-                raise RuntimeError(f"seed {seed}: transition continuity failed for {before}")
+            if not np.array_equal(
+                frame[before].to_numpy()[1:], frame[after].to_numpy()[:-1]
+            ):
+                raise RuntimeError(
+                    f"seed {seed}: transition continuity failed for {before}"
+                )
 
 
 def confidence_summary(values: pd.Series) -> dict[str, float | int]:
@@ -156,7 +171,9 @@ def confidence_summary(values: pd.Series) -> dict[str, float | int]:
     }
 
 
-def build_run_summaries(annual: pd.DataFrame, years: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+def build_run_summaries(
+    annual: pd.DataFrame, years: int
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     windows = (
         ("early_1_100", 1, min(100, years)),
         ("middle_101_500", min(101, years), min(500, years)),
@@ -164,7 +181,9 @@ def build_run_summaries(annual: pd.DataFrame, years: int) -> tuple[pd.DataFrame,
         ("whole_run", 1, years),
     )
     records = []
-    for (target, seed), group in annual.groupby(["regulator_target", "run_seed"], sort=True):
+    for (target, seed), group in annual.groupby(
+        ["regulator_target", "run_seed"], sort=True
+    ):
         ordered = group.sort_values("year")
         for name, start, end in windows:
             if start > end:
@@ -210,32 +229,41 @@ def build_run_summaries(annual: pd.DataFrame, years: int) -> tuple[pd.DataFrame,
     run_windows = pd.DataFrame(records)
     summary_rows = []
     measure_cols = [
-        col for col in run_windows.columns
+        col
+        for col in run_windows.columns
         if col.startswith(("mean_", "final_", "total_"))
         or col in ("population_end", "households_end")
     ]
-    for (target, window), group in run_windows.groupby(["regulator_target", "window"], sort=True):
+    for (target, window), group in run_windows.groupby(
+        ["regulator_target", "window"], sort=True
+    ):
         for metric in measure_cols:
             stats = confidence_summary(group[metric])
-            summary_rows.append({
-                "regulator_target": int(target),
-                "window": window,
-                "metric": metric,
-                **stats,
-            })
+            summary_rows.append(
+                {
+                    "regulator_target": int(target),
+                    "window": window,
+                    "metric": metric,
+                    **stats,
+                }
+            )
     return run_windows, pd.DataFrame(summary_rows)
 
 
 def make_trajectory_summary(annual: pd.DataFrame) -> pd.DataFrame:
     rows = []
-    for (target, year), group in annual.groupby(["regulator_target", "year"], sort=True):
+    for (target, year), group in annual.groupby(
+        ["regulator_target", "year"], sort=True
+    ):
         for metric in TRAJECTORY_METRICS:
-            rows.append({
-                "regulator_target": int(target),
-                "year": int(year),
-                "metric": metric,
-                **confidence_summary(group[metric]),
-            })
+            rows.append(
+                {
+                    "regulator_target": int(target),
+                    "year": int(year),
+                    "metric": metric,
+                    **confidence_summary(group[metric]),
+                }
+            )
     return pd.DataFrame(rows)
 
 
@@ -251,15 +279,17 @@ def make_correlations(run_windows: pd.DataFrame) -> pd.DataFrame:
             ("mean_households", "mean_person_top_10pct_reserve_share"),
         )
         for left, right in pairs:
-            rows.append({
-                "regulator_target": int(target),
-                "period": "late_501_1000",
-                "variable_1": left,
-                "variable_2": right,
-                "pearson_r": float(group[left].corr(group[right])),
-                "n_seed_blocks": int(group[[left, right]].dropna().shape[0]),
-                "interpretation": "descriptive_between_seed_association_not_causal",
-            })
+            rows.append(
+                {
+                    "regulator_target": int(target),
+                    "period": "late_501_1000",
+                    "variable_1": left,
+                    "variable_2": right,
+                    "pearson_r": float(group[left].corr(group[right])),
+                    "n_seed_blocks": int(group[[left, right]].dropna().shape[0]),
+                    "interpretation": "descriptive_between_seed_association_not_causal",
+                }
+            )
     return pd.DataFrame(rows)
 
 
@@ -269,10 +299,14 @@ def main() -> None:
     parser.add_argument("--years", type=int, default=1000)
     parser.add_argument("--population", type=int, default=200)
     parser.add_argument("--seed", type=int, default=20261220)
-    parser.add_argument("--output", type=Path, default=Path("v2_0_6_long_horizon_study"))
+    parser.add_argument(
+        "--output", type=Path, default=Path("v2_0_6_long_horizon_study")
+    )
     args = parser.parse_args()
     if args.runs < 2 or args.years < 1 or args.population < 40 or args.seed < 0:
-        parser.error("runs >= 2, years >= 1, population >= 40, and seed >= 0 are required")
+        parser.error(
+            "runs >= 2, years >= 1, population >= 40, and seed >= 0 are required"
+        )
     if not isinstance(args.output, Path) or not str(args.output).strip():
         parser.error("output must be a non-empty path")
     if args.years < 1000:
@@ -322,7 +356,16 @@ def main() -> None:
     trajectory_summary.to_csv(args.output / "annual_trajectory_ci95.csv", index=False)
     correlations.to_csv(args.output / "late_period_correlations.csv", index=False)
 
-    model_path = ROOT / "implementations" / "python" / "src" / "social_dynamics.py"
+    model_path = (
+        ROOT
+        / "implementations"
+        / "python"
+        / "src"
+        / "social_dynamics_simulation"
+        / "legacy"
+        / "v2"
+        / "social_dynamics.py"
+    )
     manifest = {
         "study": "V2.0.6 replicated reserve and demographic transition study",
         "status": "complete",
@@ -398,17 +441,19 @@ def main() -> None:
                     f"| {target} | {metric} | {value['mean']:.4f} | "
                     f"[{value['ci95_low']:.4f}, {value['ci95_high']:.4f}] |"
                 )
-    report_lines.extend([
-        "",
-        "## Interpretation safeguards",
-        "",
-        "- Regulator target comparisons are sensitivity experiments, not a natural/no-regulator counterfactual.",
-        "- Annual economic and reserve metrics are measured before that year's demographic transition.",
-        "- Demographic flow fields describe the transition immediately after those annual observations.",
-        "- Correlations between household counts and reserve inequality are descriptive, not causal.",
-        "- Seed pairing is by initial seed only; trajectories may desynchronise in random-number consumption.",
-        "- No scientific mechanism change is proposed by these measurements.",
-    ])
+    report_lines.extend(
+        [
+            "",
+            "## Interpretation safeguards",
+            "",
+            "- Regulator target comparisons are sensitivity experiments, not a natural/no-regulator counterfactual.",
+            "- Annual economic and reserve metrics are measured before that year's demographic transition.",
+            "- Demographic flow fields describe the transition immediately after those annual observations.",
+            "- Correlations between household counts and reserve inequality are descriptive, not causal.",
+            "- Seed pairing is by initial seed only; trajectories may desynchronise in random-number consumption.",
+            "- No scientific mechanism change is proposed by these measurements.",
+        ]
+    )
     (args.output / "study_report.md").write_text(
         "\n".join(report_lines) + "\n", encoding="utf-8"
     )

@@ -10,3 +10,4 @@ pyogrio
 pyproj
 rasterio
 shapely
+h5py

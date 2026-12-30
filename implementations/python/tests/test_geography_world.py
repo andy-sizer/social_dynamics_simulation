@@ -2,8 +2,8 @@
 
 import pytest
 
-from geographic_data_provenance import GeographicSourceMetadata
-from geography_world import (
+from social_dynamics_simulation.geography.provenance import GeographicSourceMetadata
+from social_dynamics_simulation.geography.world import (
     GeographicFeature,
     GridSpec,
     RasterLayer,

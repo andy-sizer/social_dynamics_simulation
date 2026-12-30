@@ -19,7 +19,7 @@ import tracemalloc
 from pathlib import Path
 from typing import Callable
 
-from collective_action_h0 import (
+from social_dynamics_simulation.social.collective_action.h0 import (
     CommitmentInput,
     ContributionInput,
     CoordinationEventInput,

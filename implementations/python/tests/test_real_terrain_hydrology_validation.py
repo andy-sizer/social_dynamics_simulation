@@ -1,9 +1,11 @@
 """Controlled real-terrain hydrology orchestration tests on synthetic surfaces."""
 
+# ruff: noqa: I001
+
 import pytest
 
-from geography_world import GridSpec, RasterLayer
-from real_terrain_hydrology_validation import (
+from social_dynamics_simulation.geography.world import GridSpec, RasterLayer
+from social_dynamics_simulation.experiments.validation.real_terrain_hydrology import (
     run_real_terrain_hydrology_validation,
 )
 

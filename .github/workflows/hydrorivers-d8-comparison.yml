@@ -8,8 +8,10 @@ on:
       - v3.0.5
     paths:
       - .github/workflows/hydrorivers-d8-comparison.yml
-      - implementations/python/src/hydrorivers_reference.py
-      - implementations/python/src/hydrorivers_d8_validation.py
+      - implementations/python/src/social_dynamics_simulation/data/hydrorivers/reference.py
+      - implementations/python/src/social_dynamics_simulation/geography/world.py
+      - implementations/python/src/social_dynamics_simulation/geography/provenance.py
+      - implementations/python/src/social_dynamics_simulation/geography/hydrology/d8_validation.py
       - implementations/python/tests/test_hydrorivers_reference.py
       - implementations/python/tests/test_hydrorivers_d8_validation.py
 
@@ -81,17 +83,17 @@ jobs:
           from shapely.geometry import box
 
           sys.path.insert(0, str(Path("implementations/python/src").resolve()))
-          from geographic_data_provenance import GeographicSourceMetadata
-          from geographic_geotiff_reader import (
+          from social_dynamics_simulation.geography.provenance import GeographicSourceMetadata
+          from social_dynamics_simulation.geography.importers.geotiff import (
               calculate_file_sha256,
               read_geotiff_raster_layer,
           )
-          from geography_world import GridSpec
-          from hydrorivers_d8_validation import (
+          from social_dynamics_simulation.geography.world import GridSpec
+          from social_dynamics_simulation.geography.hydrology.d8_validation import (
               derive_d8_channel_candidates,
               derive_d8_downstream_cells,
           )
-          from hydrorivers_reference import (
+          from social_dynamics_simulation.data.hydrorivers.reference import (
               HydroRiversReach,
               compare_hydrorivers_with_d8_candidates,
               map_hydrorivers_reaches_to_grid,

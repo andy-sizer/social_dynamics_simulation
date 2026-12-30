@@ -1,14 +1,14 @@
 """Regression checks against the immutable V2.0.4 source baseline."""
+
 import importlib.util
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 import pandas as pd
 import pytest
 
-import social_dynamics as current_model
-
+import social_dynamics_simulation.legacy.v2.social_dynamics as current_model
 
 V204_BASELINE_COMMIT = "f3af834a0f46f137d572e22b5e9e8d96129ea994"
 
@@ -26,6 +26,7 @@ def frozen_v204_model():
     )
     # The temporary module is created outside the repository working tree.
     import tempfile
+
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "frozen_v204_model.py"
         path.write_text(result.stdout, encoding="utf-8")
@@ -65,6 +66,7 @@ def test_seeded_model_outputs_match_immutable_v204_baseline(frozen_v204_model, s
 
 def test_current_configuration_schema_matches_frozen_v204_schema(frozen_v204_model):
     from dataclasses import fields
+
     assert [field.name for field in fields(current_model.Config)] == [
         field.name for field in fields(frozen_v204_model.Config)
     ]

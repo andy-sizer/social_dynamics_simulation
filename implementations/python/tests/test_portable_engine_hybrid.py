@@ -4,16 +4,22 @@ from dataclasses import dataclass
 
 import pytest
 
-from callback_registry import CallbackRegistry
-from checkpointing import StateCodecRegistry
-from engine_hybrid import AdvanceContext
-from engine_hybrid_scheduler_adapter import (
+from social_dynamics_simulation.core.persistence.checkpointing import StateCodecRegistry
+from social_dynamics_simulation.scheduling.adapters.engine_hybrid_scheduler_adapter import (
     EngineHybridSchedulerBackend,
     build_engine_hybrid_registration,
 )
-from portable_engine_hybrid import PortableEngineHybrid
-from portable_scheduler_contracts import PortableEventRef
-from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
+from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry
+from social_dynamics_simulation.scheduling.contracts import PortableEventRef
+from social_dynamics_simulation.scheduling.engines.engine_hybrid import AdvanceContext
+from social_dynamics_simulation.scheduling.engines.portable_engine_hybrid import (
+    PortableEngineHybrid,
+)
+from social_dynamics_simulation.scheduling.runtime import (
+    RunConfig,
+    SchedulerRegistry,
+    SchedulerRuntime,
+)
 
 
 @dataclass

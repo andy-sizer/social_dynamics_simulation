@@ -6,7 +6,7 @@ from dataclasses import FrozenInstanceError
 import hypothesis
 import pytest
 
-from run_rng import (
+from social_dynamics_simulation.core.randomness import (
     ALGORITHM_ID,
     ALGORITHM_VERSION,
     DERIVATION_SCHEMA_VERSION,
@@ -18,6 +18,13 @@ from run_rng import (
     RunRandomStreams,
     philox4x64_10,
 )
+from social_dynamics_simulation.core.randomness import (
+    RunRandomStreams as CanonicalRunRandomStreams,
+)
+
+
+def test_legacy_rng_module_reexports_canonical_run_random_streams():
+    assert RunRandomStreams is CanonicalRunRandomStreams
 
 
 def _vectors():
@@ -232,7 +239,10 @@ def test_counter_exhaustion_fails_instead_of_wrapping():
 
 
 def test_explicit_entropy_mode_records_seed_before_first_draw(monkeypatch):
-    monkeypatch.setattr("run_rng.secrets.token_bytes", lambda count: b"\x01" * count)
+    monkeypatch.setattr(
+        "social_dynamics_simulation.core.randomness.secrets.token_bytes",
+        lambda count: b"\x01" * count,
+    )
     rng = RunRandomStreams.from_entropy()
 
     assert rng.descriptor.root_seed == int.from_bytes(b"\x01" * 16, "big")

@@ -2,13 +2,13 @@
 
 import pytest
 
-from geographic_data_provenance import GeographicSourceMetadata
-from geography_world import GridSpec
-from hydrorivers_reference import (
+from social_dynamics_simulation.data.hydrorivers.reference import (
     HydroRiversReach,
     compare_hydrorivers_with_d8_candidates,
     map_hydrorivers_reaches_to_grid,
 )
+from social_dynamics_simulation.geography.provenance import GeographicSourceMetadata
+from social_dynamics_simulation.geography.world import GridSpec
 
 
 def provenance(**overrides):

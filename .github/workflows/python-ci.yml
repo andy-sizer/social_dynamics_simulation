@@ -5,11 +5,13 @@ on:
     branches: ["main", "bootstrap/**", "development/**", "v2/**", "v3/**", "v3.0.1", "v3.0.2", "v3.0.1/**", "v3.0.1-*", "v3.0.2-simpy-runtime-adapter", "work/**", "v3.*"]
     paths:
       - "implementations/python/**"
+      - "experiments/v2_0_6/**"
       - ".github/workflows/python-ci.yml"
   pull_request:
     branches: ["main", "v3.0.1", "v3.0.2", "v3/**", "work/**", "v3.*"]
     paths:
       - "implementations/python/**"
+      - "experiments/v2_0_6/**"
       - ".github/workflows/python-ci.yml"
 
 permissions:
@@ -31,13 +33,90 @@ jobs:
           cache-dependency-path: implementations/python/requirements.txt
       - name: Install dependencies
         run: python -m pip install -r implementations/python/requirements.txt
+      - name: Build and verify installable Python distributions
+        working-directory: implementations/python
+        run: |
+          python -m pip install build
+          python -m build
+          python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import tarfile
+          from zipfile import ZipFile
+
+          dist = Path("dist")
+          wheels = list(dist.glob("*.whl"))
+          sdists = list(dist.glob("*.tar.gz"))
+          if len(wheels) != 1 or len(sdists) != 1:
+              raise SystemExit("Expected exactly one wheel and one source distribution")
+
+          with ZipFile(wheels[0]) as archive:
+              wheel_members = archive.namelist()
+          wheel_root_modules = [
+              name for name in wheel_members
+              if "/" not in name and name.endswith(".py")
+          ]
+          if wheel_root_modules:
+              raise SystemExit(f"Wheel contains top-level Python modules: {wheel_root_modules}")
+          if not any(name.startswith("social_dynamics_simulation/") for name in wheel_members):
+              raise SystemExit("Wheel does not contain the canonical package")
+
+          with tarfile.open(sdists[0], "r:gz") as archive:
+              sdist_members = [member.name for member in archive.getmembers()]
+          sdist_root_modules = []
+          for name in sdist_members:
+              parts = PurePosixPath(name).parts
+              for index, part in enumerate(parts[:-1]):
+                  if part == "src" and parts[index + 1].endswith(".py"):
+                      sdist_root_modules.append(name)
+          if sdist_root_modules:
+              raise SystemExit(
+                  f"Source distribution contains top-level source modules: {sdist_root_modules}"
+              )
+          if not any(
+              "src" in PurePosixPath(name).parts
+              and "social_dynamics_simulation" in PurePosixPath(name).parts
+              for name in sdist_members
+          ):
+              raise SystemExit("Source distribution does not contain the canonical package")
+          print("Wheel and sdist contain the canonical package only; no top-level Python modules")
+          PY
+          python -m pip install --no-deps --force-reinstall dist/*.whl
+          python - <<'PY'
+          import importlib
+          import importlib.util
+          import social_dynamics_simulation
+          importlib.import_module("social_dynamics_simulation.core.process_contracts")
+          importlib.import_module("social_dynamics_simulation.geography.importers.geotiff")
+          importlib.import_module("social_dynamics_simulation.legacy.v2.social_dynamics")
+          importlib.import_module("social_dynamics_simulation.legacy.v2.sensitivity_runner")
+          importlib.import_module("social_dynamics_simulation.legacy.v2.targeted_interactions")
+          importlib.import_module("social_dynamics_simulation.core.validation.input_validation")
+          for name in ("social_dynamics", "sensitivity_runner", "targeted_interactions", "input_validation"):
+              if importlib.util.find_spec(name) is not None:
+                  raise SystemExit(f"Unexpected top-level compatibility module: {name}")
+          print("Installed wheel: canonical imports passed; legacy top-level modules absent")
+          PY
+      - name: Verify editable installation
+        working-directory: implementations/python
+        run: |
+          python -m pip install --no-deps --force-reinstall -e .
+          python - <<'PY'
+          from pathlib import Path
+          import social_dynamics_simulation
+
+          package_file = Path(social_dynamics_simulation.__file__).resolve()
+          source_package = (Path.cwd() / "src" / "social_dynamics_simulation").resolve()
+          if source_package not in package_file.parents:
+              raise SystemExit(f"Editable install did not resolve to source package: {package_file}")
+          print(f"Editable install resolves to {package_file}")
+          PY
       - name: Run Python tests
         working-directory: implementations/python
         env:
           PYTHONPATH: src
         run: |
           # Scheduler experiment adapters are tested in their dedicated workflow, which checks out all five prototype source trees.
-          python -m pytest -q --ignore=tests/test_scheduler_experiment.py --ignore=tests/test_scheduler_adapters.py --cov=social_dynamics --cov=input_validation --cov=sensitivity_runner --cov=targeted_interactions --cov=benchmarks.run_baseline --cov-branch --cov-report=term-missing --cov-report=xml tests
+          python -m pytest -q --ignore=tests/test_scheduler_experiment.py --ignore=tests/test_scheduler_adapters.py --cov=social_dynamics_simulation.legacy.v2.social_dynamics --cov=social_dynamics_simulation.core.validation.input_validation --cov=social_dynamics_simulation.legacy.v2.sensitivity_runner --cov=social_dynamics_simulation.legacy.v2.targeted_interactions --cov=benchmarks.run_baseline --cov-branch --cov-report=term-missing --cov-report=xml tests
           coverage json -o coverage.json
           python - <<'PY'
           import json
@@ -47,16 +126,19 @@ jobs:
           print(f"LINE COVERAGE: {lines:.2f}%")
           print(f"BRANCH COVERAGE: {branches:.2f}%")
           if lines < 100.0 or branches < 100.0:
-              raise SystemExit("V2.0.5 requires 100% line and branch coverage")
+              raise SystemExit("Frozen V2 and shared validation coverage must remain at 100% line and branch coverage")
           PY
       - name: Compile Python source and tests
         working-directory: implementations/python
-        run: python -m compileall -q src tests
+        run: python -m compileall -q src tests ../../experiments/v2_0_6
+      - name: Smoke test the migrated V2.0.6 study entry point
+        run: |
+          python experiments/v2_0_6/run_reserve_demography_study.py --runs 2 --years 1 --population 40 --seed 20261230 --output artifacts/v2_0_6_package_smoke
       - name: Upload coverage reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: v2-0-5-python-coverage
+          name: v3-python-coverage
           path: |
             implementations/python/coverage.xml
             implementations/python/coverage.json

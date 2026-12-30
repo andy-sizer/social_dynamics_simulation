@@ -1,12 +1,14 @@
 """Contract, isolation, determinism and invariant tests for H0."""
 
+# ruff: noqa: I001
+
 from dataclasses import FrozenInstanceError, replace
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from collective_action_h0 import (
+from social_dynamics_simulation.social.collective_action.h0 import (
     CommitmentInput,
     ContributionInput,
     CoordinationEventInput,
@@ -23,10 +25,16 @@ from collective_action_h0 import (
     summarise_h0,
     validate_scenario,
 )
-from social_groups import GroupRegistry
-from social_interaction_evidence import SocialInteractionEvidence
-from social_observation_evidence import ObservationEvidenceLedger
-from social_relationship_episodes import RelationshipEpisodeLedger
+from social_dynamics_simulation.social.groups.model import GroupRegistry
+from social_dynamics_simulation.social.evidence.interaction import (
+    SocialInteractionEvidence,
+)
+from social_dynamics_simulation.social.evidence.observation import (
+    ObservationEvidenceLedger,
+)
+from social_dynamics_simulation.social.relationships.episodes import (
+    RelationshipEpisodeLedger,
+)
 
 
 def scenario() -> H0Scenario:

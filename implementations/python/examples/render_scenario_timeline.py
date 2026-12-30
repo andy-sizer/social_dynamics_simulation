@@ -5,11 +5,11 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from terrain_environment_scenario_runner import (
+from social_dynamics_simulation.experiments.terrain_environment_scenario_runner import (
     DeterministicScenarioPlan,
     run_deterministic_demo_scenario,
 )
-from ui_scenario_timeline import render_scenario_timeline
+from social_dynamics_simulation.ui.ui_scenario_timeline import render_scenario_timeline
 
 
 def main() -> None:

@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.26 (V3.0.6 integration active)  
+**Version:** 1.33 (V3.0.7 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2131,8 +2131,155 @@ The project owner reports that all V3.0.5 development branches have been deleted
 
 | Document ID | Document | Status | Control / next action |
 |---|---|---|---|
-| V3.0.6-BASELINE-001 | `docs/project-governance/V3.0.6_INTEGRATION_BASELINE_001.md` | ACTIVE INTEGRATION BASELINE | Integration branch `v3.0.6` begins at `406f225cd92a97e2ecd61bb9cbb4effaf55a76c9`. |
+| V3.0.6-BASELINE-001 | `docs/project-governance/V3.0.6_INTEGRATION_BASELINE_001.md` | PROMOTED TO MAIN | PR #112 merged at `5a38bbd485f08730a1f8484c0d86db15e607f40a`. |
 | V3-UI-REQ-001 | `docs/ui/V3_NON_DEVELOPER_SIMULATOR_INTERFACE_EARLY_REQUIREMENTS_001.md` | UI-3 OBSERVABILITY EXTENDED | Runtime-backed storm and water conditions panel added; no new environmental equations or browser-owned state. |
 | V3-UI-LIVE-CONTROL-001 | `docs/ui/V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md` | IMPLEMENTED PROTOTYPE | Panel displays storm lifecycle, movement and available process diagnostics with explicit interval semantics and unavailable handling. |
 
-Task branch `v3.0.6-live-storm-observability` was integrated into `v3.0.6` by genuine two-parent merge `e6cf5f0d37155752235ad03f89fe1a416f426ca1` (first parent `9302613399b393e22f04e2214217a9b7c38d86cb`, second parent `b195d7c45f074c27dcc050290ad4724c3a4afee2`, tree `43c9d027e23ffe45481db876c5f716923db43d1e`). The task branch was independently checked at code commit `11ba3d0027d79ce5f77be18c9a27cd34982d933b`: Python CI run `52578219474` passed 1,482 tests, compileall and 100.00% configured line/branch coverage; Python Code Quality run `52578219559` passed Ruff lint and formatting. Integration checks against the exact merge SHA are recorded in the V3.0.6 baseline once complete. No source history was rewritten. No merge to `main` has been made.
+Task branch `v3.0.6-live-storm-observability` was integrated into `v3.0.6` by genuine two-parent merge `e6cf5f0d37155752235ad03f89fe1a416f426ca1`. PR #112 was subsequently merged into `main` by the project owner at `5a38bbd485f08730a1f8484c0d86db15e607f40a`. The project owner reports that the `v3.0.6` branch has since been deleted. This section supersedes the earlier statement that PR #112 remained open and unmerged. No source history was rewritten.
+
+## 85. V3.0.7 storm spatial and temporal validation — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3.0.7-BASELINE-001 | `docs/project-governance/V3.0.7_INTEGRATION_BASELINE_001.md` | ACTIVE INTEGRATION BASELINE | V3.0.7 starts from main at PR #112 merge commit `5a38bbd485f08730a1f8484c0d86db15e607f40a`. |
+| V3-STORM-VALIDATION-001 | `docs/geography/V3_STORM_SPATIAL_TEMPORAL_VALIDATION_001.md` | IMPLEMENTED TEST INCREMENT | Synthetic invariants cover directional tracks, radial rainfall, intensity scaling, movement, translation and zero-intensity forcing; no meteorological validity claim. |
+| V3-GEO-ENV-SCENARIO-001 | `docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md` | ACTIVE IMPLEMENTATION PLAN UPDATED | Section 21 records the storm validation matrix and the next coupled terrain/environment validation gate. |
+
+Task branch `v3.0.7-storm-spatial-validation` was integrated into `v3.0.7` by genuine two-parent merge `36b3d2339c963183ba2a4e17feb680bf965510d2` (first parent `5a38bbd485f08730a1f8484c0d86db15e607f40a`, second parent `26520d7e327117bb4f7e78dee89480e6d4ed8e8f`). Task code commit `5478c1928b27ebc984364ef22fda0eebe9ed763d` passed Python CI `52592438093` with 1,495 tests, compileall and 100.00% configured line/branch coverage; Python Code Quality `52592438011` passed Ruff lint and formatting. An additional finite/non-negative rainfall invariant was committed on integration as `5f959c9972725c2d84a52b54a8fc75331b8f10ab`. Python CI `52592764936` completed successfully with 1,496 tests passed, compileall passed, and 100.00% configured line/branch coverage (one non-failing warning); Python Code Quality `52592764981` completed successfully with Ruff lint and formatting passed.
+
+No production equation or runtime process changed. The test increment does not establish meteorological realism, calibration, forecast skill, or terrain-dependent rainfall. The task branch remains present. No PR to `main` has been opened and no branch deletion has been performed by this work.
+
+
+## 86. V3 environmental hazard-family scope clarification — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-GEO-ENV-SCENARIO-001 | `docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md` | SCOPE CLARIFICATION RECORDED | Section 22 distinguishes V3-wide scientific/architectural scope from implemented and committed hazard-family increments. |
+
+The clarification records that tropical cyclones (including typhoons and hurricanes) fall within the storm family, while the current implementation remains simplified moving-centre/radial-rainfall forcing. It identifies floods/river-floodplain response and drought as V3 implementation-line candidates; volcanic activity and tsunamis as V3 hazard-review families; and earthquakes as a relevant geophysical candidate without a committed implementation increment. It explicitly avoids promising a complete physical model for every hazard family within V3. Implementation priority, fidelity and validation gates remain staged decisions. Settlements/social exposure remain deferred pending broader terrain/environment coverage.
+
+The clarification was committed on integration branch `v3.0.7` at `f0a6f4269b0c16c3f706c1f84520ca5c0a90beb8`. It does not alter source code, test results, scheduler behaviour, or the current PR/branch state.
+
+
+## 87. Multi-scale environmental scope and Toba benchmark — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-SCI-HAZ-001 | docs/scientific/V3_ENVIRONMENTAL_HAZARDS_AND_EXTREME_EVENTS_REVIEW_001.md | SCIENTIFIC SCOPE EXTENDED | Section 8 records multi-scale hazards, long-horizon consequences, uncertainty and the Toba benchmark. |
+| V3-GEO-ENV-SCENARIO-001 | docs/geography/V3_FIRST_INTEGRATED_GEOGRAPHY_ENVIRONMENT_SCENARIO_IMPLEMENTATION_PLAN_001.md | CROSS-VERSION DIRECTION RECORDED | Section 23 records multi-scale and multi-rate simulation, coupled environmental/social causal chains and staged delivery. |
+
+The discussion establishes that the scientific programme should encompass the full range of environmental and geophysical processes and the spatial/temporal scales at which they operate. A Toba-scale supereruption is a candidate architectural benchmark, not a V3 release commitment and not a presupposition of global catastrophe or human bottleneck. The term “V7” was mentioned as a possible longer-horizon programme label; no version boundary was inferred or approved by this documentation update. The current V3 vertical slice remains staged and narrower.
+
+These documentation-only changes were committed on v3.0.7; no source code or tests were changed.
+
+## 88. Tambora 1815 benchmark correction and multi-scale implications — 30 December 2026
+
+The previous section 87 recorded a Lake Toba benchmark because the example was initially misunderstood. The project owner clarified that the intended example was Mount Tambora's 1815 eruption. References in the V3 environmental hazards review and integrated geography/environment implementation plan have been corrected accordingly. Section 87's description of multi-scale scope remains applicable, but its illustrative benchmark is now Tambora 1815.
+
+Tambora is selected as a historically documented, multi-scale volcanic/climate/social benchmark. It offers evidence from documentary records, early instrumental observations, climate reconstructions, proxies and modelling, while retaining important uncertainty and regional heterogeneity. The intended process chain spans local eruption impacts, atmospheric aerosol transport, climate variability, hydrological/ecological responses, agriculture and resources, and differentiated social consequences. This is an architectural/scientific benchmark, not a commitment to implement a comprehensive global climate model in the current V3 vertical slice.
+
+The user's reference to V7 was also corrected: it was a typo for V3. No V7 programme or release target is established by this discussion. The intended scope is V3 scientific consideration of these environmental processes and scales, with implementation staged according to evidence, architecture and validation readiness.
+
+Documentation-only update on v3.0.7; no source code or tests changed. No PR opened, no merge to main, and no branch deleted.
+
+
+## 89. Python package architecture decision — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-PY-PKG-001 | `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md` | APPROVED DIRECTION; MIGRATION NOT STARTED | Establish a responsibility/dependency inventory and refine the package map before moving source modules. |
+| V3.0.7-BASELINE-001 | `docs/project-governance/V3.0.7_INTEGRATION_BASELINE_001.md` | BASELINE UPDATED | Records the package decision and confirms that no source files were moved by the decision record. |
+
+The project owner approved reorganising the growing Python source from a flat module layout into a logically structured `social_dynamics_simulation` package, sooner rather than later. The initial target structure is deliberately provisional until the current modules, dependencies, import surfaces, packaging configuration and test discovery are audited. Migration is to proceed in coherent, behaviour-preserving stages with full verification against exact integration commits. No history rewrite, source relocation, or production-code change is authorised or claimed by this documentation-only increment.
+
+
+## 90. Python source inventory and dependency audit — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-PY-PKG-AUDIT-001 | `docs/architecture/V3_PYTHON_SOURCE_MODULE_INVENTORY_AND_DEPENDENCY_AUDIT_001.md` | INITIAL INVENTORY COMPLETE; DEEPER AUDIT IN PROGRESS | Complete dynamic-import, public API, side-effect, dependency-boundary and packaging review before source relocation. |
+| V3-PY-PKG-001 | `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md` | APPROVED DIRECTION; REFINED BY AUDIT | Refine package map with legacy V2, observability/process contracts and application composition boundaries. |
+
+The audit examined the 77 source modules, 91 Python test modules, examples, benchmarks, dependency declarations and relevant CI workflows at baseline SHA `31ede18e4de5eda9510b089f5aead705d658efb5`. It identifies direct import dependencies and workflow path/coverage/allow-list coupling. It is explicitly a first-pass static audit and does not claim dynamic-import completeness or absence of runtime cycles. No source files were moved.
+
+
+## 91. Dynamic loading and frozen V2 compatibility findings — 30 December 2026
+
+V3-PY-PKG-AUDIT-001 was extended to record path-based V2 model loading and existing top-level public import names used by V2 API tests and benchmarks. V3-PY-PKG-001 now requires treating the V2 model and experiment runners as a coherent migration unit, preserving the V2 model implementation/behaviour and maintaining thin tested top-level compatibility facades if the canonical implementations move into `legacy/v2`. This is an explicit frozen-V2 compatibility exception, not permission for duplicate implementations.
+
+| Document ID | Document | Status |
+|---|---|---|
+| V3-PY-PKG-AUDIT-001 | `docs/architecture/V3_PYTHON_SOURCE_MODULE_INVENTORY_AND_DEPENDENCY_AUDIT_001.md` | Version 0.2 — dynamic loading and V2 import findings added |
+| V3-PY-PKG-001 | `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md` | Updated compatibility rule and acceptance criteria |
+
+
+## 92. Python test import inventory and baseline verification — 30 December 2026
+
+V3-PY-PKG-AUDIT-001 version 0.3 now records direct imports from all 91 Python test modules and pre-migration CI evidence. Python CI run 52610561098 passed 1,496 tests with one non-failing warning and 100.00% configured line/branch coverage; Python Code Quality run 52610561116 passed Ruff lint and formatting; V3 Collective Action H0 run 52611876159 passed its H0 test, lint, benchmark and compile steps. These results apply to the existing flat source tree and do not represent package-migration verification.
+
+
+## 93. Confirmed Python core contract extraction targets — 30 December 2026
+
+V3-PY-PKG-AUDIT-001 version 0.4 records two dependency inversions confirmed by direct type inspection: the scheduler-neutral process context currently aliased by `fixed_step_abm.StepContext` should be canonically owned by `core/process_contracts`; shared `EventObservation` and `ProcessObservation` records currently housed in `ui_observation_contracts` should be canonically owned by `core/observability`. Preserve compatibility re-exports and test dataclass, JSON and schema behaviour during migration.
+
+
+## 94. First Python package source migration increment — 30 December 2026
+
+V3-PY-PKG-AUDIT-001 and V3-PY-PKG-001 now record the first source migration increment on `v3.0.7-python-package-architecture`: package root/core foundations; canonical scheduler-neutral process contracts in `core/process_contracts`; compatibility re-exports from `portable_scheduler_contracts`; dedicated contract tests; and Ruff workflow coverage for nested package files. Automated verification is pending and is not represented as passed. The broader dependency, dynamic import, side-effect, packaging and API audit continues.
+
+
+## 95. Python package contract extraction and dependency inversion — 30 December 2026
+
+The package-architecture task branch now contains the `social_dynamics_simulation` package root and `core` foundation, with canonical process contracts in `core/process_contracts` and shared event/process observations in `core/observability`. Compatibility exports remain in the existing flat modules; environmental/river processes and observation history now import the canonical core contracts directly. The branch currently contains 77 remaining flat source modules, four package Python files and 93 test modules.
+
+Python CI run 52615060396 on `94962f8e020112972d5d991e8098a27172f87f4d` passed 1,508 tests, compileall and 100.00% configured line/branch coverage (one non-failing warning); Python Code Quality run 52615060434 passed Ruff lint and formatting. The later direct-import cleanup is subject to its own exact-SHA verification. V3-PY-PKG-AUDIT-001 is version 0.5 and V3-PY-PKG-001 is version 0.2. The task branch remains separate; no PR or merge to integration/main has occurred.
+
+
+## 96. Canonical Python package migration implemented — 30 December 2026
+
+V3-PY-PKG-001 version 0.3 and V3-PY-PKG-AUDIT-001 version 0.6 now record the broad source relocation on `v3.0.7-python-package-architecture`. The package tree contains 77 canonical Python modules and 33 package initialisers; 77 original top-level paths remain as compatibility facades/re-exports; 112 Python test modules are present. V2.0.4 model and experiment modules are grouped under `legacy/v2` with tested top-level compatibility facades. Examples and benchmarks have been updated to canonical imports where applicable.
+
+The task branch remains separate. Python Code Quality passed on `3afe85f387476c0677e3049ddecfa271b7fb8ac3`; Python CI was still in progress on that SHA. Scheduler comparative benchmark CI passed on `e9f9d420a249b9d0b73ed46614de5ca78b1f7302`; V3 Python Prototype CI passed on an earlier candidate. No all-gates/single-SHA verification claim is made. Implementation-local packaging metadata and editable-install verification remain open pending a decision. No PR or merge to integration/main has occurred. The documentation records the three water-process moves that did not receive distinct rename commits; no Git history rewriting will be used.
+
+
+## 97. Python package architecture integration review — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-PY-PKG-001 | `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md` | MERGED INTO v3.0.7 BY PR #113 | Review the full accumulated change against `v3.0.7`; preserve Git history; complete current-head CI and review before integration. |
+| V3-PY-PKG-AUDIT-001 | `docs/architecture/V3_PYTHON_SOURCE_MODULE_INVENTORY_AND_DEPENDENCY_AUDIT_001.md` | PACKAGE / STATIC V3-V2 BOUNDARY EVIDENCE RECORDED | Retain the distinction between static source-import verification and broader runtime-coupling assurance; complete outstanding optional-dependency and deferred licensing checks. |
+| V3.0.7-BASELINE-001 | `docs/project-governance/V3.0.7_INTEGRATION_BASELINE_001.md` | MIGRATION MERGED VIA PR #113 | Target branch and review state recorded. |
+
+The owner confirmed `v3.0.7` as the integration target. PR [#113](https://github.com/andy-sizer/social_dynamics_simulation/pull/113) is open from `v3.0.7-python-package-architecture`; comparison shows 293 commits ahead and zero behind. It contains 260 changed files and the complete accumulated branch history. It is not merged. Python CI and Code Quality passed on code SHA `dbfa18a`; the branch head subsequently advanced to `ad25a16` with documentation-only commits. Current-head PR checks remain to be confirmed. No history rewrite or merge has occurred.
+
+
+
+## 98. Canonical-only Python package migration and final audit status — 30 December 2026
+
+| Document ID | Document | Current status | Control / next action |
+|---|---|---|---|
+| V3-PY-PKG-001 | `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md` | Canonical-only package surface implemented; final audit in progress | Historical compatibility-facade statements are superseded by section 25. Complete final source/test/documentation review and exact-head CI before review. |
+| V3-PY-PKG-AUDIT-001 | `docs/architecture/V3_PYTHON_SOURCE_MODULE_INVENTORY_AND_DEPENDENCY_AUDIT_001.md` | 27 workflow files audited; canonical paths corrected | Complete changed-file stale-reference and behavioural coverage review; verify wheel/sdist archive checks and required workflows. |
+| V3.0.7-BASELINE-001 | `docs/project-governance/V3.0.7_INTEGRATION_BASELINE_001.md` | PR #113 merged into v3.0.7 at 4aa5497; readiness correction superseded | PR was opened prematurely. Do not treat as review-ready until all gates pass on the same exact head. |
+
+The canonical-only decision removes all 77 historical top-level source modules and their packaging declaration while preserving frozen V2 implementation under `social_dynamics_simulation.legacy.v2`. The current source tree has 110 Python files under `src`, no top-level source modules and 95 test modules. All 27 workflow YAML files have been checked for missing source paths and embedded imports from the removed top-level namespace; identified references have been corrected. Ruff targets were deduplicated and the negative canonical-only import test added. Wheel and sdist content assertions are now in Python CI.
+
+PR #113 was created before the final cleanup audit was completed; this was premature. The PR was subsequently merged into v3.0.7 at 4aa5497e3bc2a978b58acb8765f8c1e923f81e19. Its 18 applicable merge-head check runs completed successfully. The earlier premature-PR warning is retained as a historical process note; the PR is no longer open.
+
+
+
+## 99. Full-file import audit and exact-head verification status — 30 December 2026
+
+The package migration's full-file audit has now inspected all 110 canonical package source files and all 100 changed Python test/example/benchmark/experiment files. Stale flat-module imports found in V3 configuration, scheduler scenarios/adapters, group diagnostics, UI observation contracts, scheduler stress benchmarking and associated tests were corrected. A Scheduler Comparative Benchmark CI collection failure caused by stale `engine_hybrid` imports was traced to the scheduler scenario harness and corrected. The V2.0.6 study's canonical model path and affected workflow coverage/compile targets were also corrected. Duplicate scheduler workflow targets were removed.
+
+The final package-migration merge head is `4aa5497e3bc2a978b58acb8765f8c1e923f81e19`. All 18 applicable check runs on that exact merge head completed successfully, including Python CI and Python Code Quality. PR #113 is merged into v3.0.7. The subsequent storm work is recorded in the newer V3-STORM-VALIDATION-001 and V3-SCI-IMERG-001 records.
+
+
+## 100. Haiyan IMERG observation validation record — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-SCI-IMERG-001 | `docs/geography/V3_HAIYAN_IMERG_GRANULE_VALIDATION_001.md` | Actual NASA GPM IMERG V07B granule inspected; source checksum and storm-centred statistics recorded | Use as observation-ingestion evidence only; complete geographic remapping and matched model comparison before claiming empirical rainfall validation. |
+| V3-STORM-VALIDATION-001 | `docs/geography/V3_STORM_SPATIAL_TEMPORAL_VALIDATION_001.md` | Storm coupling, cyclone parser and IMERG adapter status reconciled with actual granule evidence | Retain synthetic invariants separately from empirical observations; direct NOAA CSV ingestion remains outstanding. |
+
+The real IMERG source file is user-supplied and is not copied into the repository. The source checksum is recorded in V3-SCI-IMERG-001. Python CI and Code Quality passed on the unchanged source/test candidate recorded there; the observation report and status-register updates are documentation-only.

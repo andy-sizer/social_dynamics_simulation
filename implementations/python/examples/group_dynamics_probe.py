@@ -5,16 +5,17 @@ From implementations/python:
 
 The output is descriptive synthetic data, not an empirical prediction.
 """
+
 from __future__ import annotations
 
 import json
 
-from social_group_diagnostics import (
+from social_dynamics_simulation.social.groups.diagnostics import (
     group_size_series,
     membership_durations,
     party_affiliation_profile,
 )
-from social_groups import GroupRegistry
+from social_dynamics_simulation.social.groups.model import GroupRegistry
 
 
 def build_probe() -> GroupRegistry:
@@ -50,19 +51,13 @@ def build_report(registry: GroupRegistry) -> dict:
             registry, "community-west", range(0, 5)
         ),
         "party_profiles": {
-            "morning-party": party_affiliation_profile(
-                registry, "morning-party", 1
-            ),
+            "morning-party": party_affiliation_profile(registry, "morning-party", 1),
             "afternoon-party": party_affiliation_profile(
                 registry, "afternoon-party", 2
             ),
-            "mixed-party": party_affiliation_profile(
-                registry, "mixed-party", 3
-            ),
+            "mixed-party": party_affiliation_profile(registry, "mixed-party", 3),
         },
-        "membership_episodes": membership_durations(
-            registry, "community-west", 4
-        ),
+        "membership_episodes": membership_durations(registry, "community-west", 4),
     }
 
 

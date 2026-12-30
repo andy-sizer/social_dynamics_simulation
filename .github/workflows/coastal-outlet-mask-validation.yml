@@ -9,10 +9,10 @@ on:
       - v3.0.5
     paths:
       - .github/workflows/coastal-outlet-mask-validation.yml
-      - implementations/python/src/coastal_outlet_mask.py
-      - implementations/python/src/d8_network_comparison.py
-      - implementations/python/src/d8_hydrological_conditioning.py
-      - implementations/python/src/geographic_geotiff_reader.py
+      - implementations/python/src/social_dynamics_simulation/geography/hydrology/coastal_outlets.py
+      - implementations/python/src/social_dynamics_simulation/geography/hydrology/d8_comparison.py
+      - implementations/python/src/social_dynamics_simulation/geography/hydrology/priority_flood.py
+      - implementations/python/src/social_dynamics_simulation/geography/importers/geotiff.py
       - implementations/python/tests/test_coastal_outlet_mask.py
       - implementations/python/tests/test_d8_network_comparison.py
 
@@ -86,13 +86,13 @@ jobs:
           from shapely.geometry import box
 
           sys.path.insert(0, str(Path("implementations/python/src").resolve()))
-          from coastal_outlet_mask import derive_ocean_adjacent_outlet_cells
-          from d8_hydrological_conditioning import priority_flood_condition_d8
-          from d8_network_comparison import compare_d8_downstream_graphs
-          from geographic_data_provenance import GeographicSourceMetadata
-          from geographic_geotiff_reader import calculate_file_sha256, read_geotiff_raster_layer
-          from geography_world import GridSpec
-          from hydrorivers_d8_validation import derive_d8_channel_candidates
+          from social_dynamics_simulation.geography.hydrology.coastal_outlets import derive_ocean_adjacent_outlet_cells
+          from social_dynamics_simulation.geography.hydrology.priority_flood import priority_flood_condition_d8
+          from social_dynamics_simulation.geography.hydrology.d8_comparison import compare_d8_downstream_graphs
+          from social_dynamics_simulation.geography.provenance import GeographicSourceMetadata
+          from social_dynamics_simulation.geography.importers.geotiff import calculate_file_sha256, read_geotiff_raster_layer
+          from social_dynamics_simulation.geography.world import GridSpec
+          from social_dynamics_simulation.geography.hydrology.d8_validation import derive_d8_channel_candidates
 
           tile_paths = sorted(Path("validation-output/terrain").glob("*.tif"))
           tile_hashes = {path.name: calculate_file_sha256(path) for path in tile_paths}

@@ -4,15 +4,19 @@ from dataclasses import dataclass
 
 import pytest
 
-from checkpointing import StateCodecRegistry
-from logical_process_des import (
+from social_dynamics_simulation.core.persistence.checkpointing import StateCodecRegistry
+from social_dynamics_simulation.scheduling.adapters.simpy_process_scheduler_adapter import (
+    SimPyProcessSchedulerBackend,
+    build_simpy_process_registration,
+)
+from social_dynamics_simulation.scheduling.engines.logical_process_des import (
     LogicalProcessFactoryRegistry,
     ProcessComplete,
 )
-from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
-from simpy_process_scheduler_adapter import (
-    SimPyProcessSchedulerBackend,
-    build_simpy_process_registration,
+from social_dynamics_simulation.scheduling.runtime import (
+    RunConfig,
+    SchedulerRegistry,
+    SchedulerRuntime,
 )
 
 
@@ -218,7 +222,9 @@ def test_logical_process_restore_rejects_unknown_factory_before_importing_proces
 
 
 def test_logical_process_environment_exports_data_not_generator_frames():
-    from logical_process_des import LogicalProcessEnvironment
+    from social_dynamics_simulation.scheduling.engines.logical_process_des import (
+        LogicalProcessEnvironment,
+    )
 
     state = {"trace": []}
     context = type("Context", (), {"simulation_state": state})()

@@ -728,3 +728,80 @@ The first integration merge commit, `49018fbe55ad731eb489961c0a22d52594a58264`, 
 - Python Code Quality run `52505427258`: Ruff lint and full-branch changed-file formatting passed.
 
 The integrated V3.0.5 increment is verified and ready for continued work on the integration branch. No PR has been opened and `main` remains unchanged. The real Copernicus tile is still pending. The reader is an initial concrete adapter, not a complete source ingestion workflow: tile discovery, automated download, multi-tile mosaicking, quality-mask handling, checksum calculation/verification, vertical datum conversion and source-specific licence automation remain out of scope.
+
+
+## 21. Storm spatial and temporal validation matrix — task-branch verified
+
+A focused test module, `implementations/python/tests/test_storm_spatial_temporal_validation.py`, exercises directional storm tracks, radial rainfall reference points, intensity scaling, moving rainfall maxima, translated local profiles and zero-intensity forcing. The test increment checks deterministic software invariants only; it does not claim meteorological realism, terrain-dependent/orographic rainfall, calibration or forecast skill. No environmental equation or runtime process was changed.
+
+At task code commit `5478c1928b27ebc984364ef22fda0eebe9ed763d`, Python CI run `52592438093` passed 1,495 tests, compileall and 100.00% configured line/branch coverage; Python Code Quality run `52592438011` passed Ruff lint and formatting. The one warning in Python CI was non-failing.
+
+**Next validation gate:** exercise storm timing and spatial forcing in coupled rainfall/runoff/river/floodplain scenarios over additional controlled terrain and drainage geometries, with externally documented reference cases clearly distinguished from synthetic invariant tests.
+
+
+
+## 22. Environmental hazard-family scope clarification — 30 December 2026
+
+This section clarifies the relationship between the broad V3 environmental ambition, the scientific hazard review and the current implementation sequence. It does not promote every candidate hazard to an immediate V3 implementation commitment.
+
+### 22.1 Storms and tropical cyclones
+
+“Storm” is a broad category. Tropical cyclones are included within it, with regional names including typhoon and hurricane. The intended hazard family includes the possibility of distinct wind, rainfall, storm-surge and wave effects, with track, intensity, duration and spatial footprint represented as appropriate to the chosen modelling level.
+
+The current SDS storm implementation is materially narrower: a deterministic moving storm centre and simplified radial rainfall forcing. It does not currently model a complete tropical cyclone, wind fields, storm surge, waves, or calibrated/orographic rainfall. Those capabilities must not be implied by the generic storm label.
+
+### 22.2 V3 hazard-family coverage and staging
+
+The V3 environmental workstream is intended to broaden beyond the initial storm-and-water vertical slice. The following scope distinctions apply:
+
+- **Storms and tropical cyclones:** in the current implementation/validation line, but only simplified rainfall forcing exists today. A fuller tropical-cyclone representation is a later staged capability, not already implemented.
+- **Floods and river/floodplain response:** part of the current V3 terrain/environment implementation line. Current mechanisms remain simplified and are not calibrated hydraulic flood prediction.
+- **Drought:** explicitly identified as a candidate in the V3 broader environmental-event/process expansion. It requires persistent rainfall/soil-moisture deficits, duration and recovery semantics, rather than simply reversing a storm parameter.
+- **Volcanic activity:** included in the V3 environmental-hazards scientific review as a priority hazard family for process specification. Eruption products must remain distinct (for example ash fall, lava, pyroclastic flows and lahars) because their footprints and terrain interactions differ. This review status is not evidence that these processes are implemented.
+- **Earthquakes:** recognised here as a relevant geophysical hazard candidate for the wider V3 environmental event catalogue. The current implementation plan and hazard review do not establish an earthquake simulation implementation or a committed delivery increment.
+- **Tsunamis:** included in the V3 hazard review as a distinct coastal hazard family. It requires source, propagation and coastal inundation treatment and must not be represented as an ordinary storm or flood parameter.
+
+Accordingly, V3 schedules a broadening and scientific investigation of environmental processes and hazards, but it does **not** promise that every hazard family above will receive a complete physical model before V3 is complete. The implementation order, minimum process fidelity, validation evidence and release gates remain to be decided incrementally as the terrain/environment vertical slice is exercised.
+
+### 22.3 Delivery principle
+
+Prioritise reusable environmental foundations and coupled, testable process chains over a superficial checklist of hazard labels. Each hazard family should have an explicit description of its trigger/occurrence, spatial footprint, duration, intensity, physical pathway, terrain dependencies, cascading effects, uncertainty and validation evidence. Simplified or externally supplied footprints are acceptable candidates where their assumptions and provenance are explicit.
+
+Settlements, social exposure and social response remain deferred until a substantially broader range of terrain and environmental events/processes has been implemented and exercised. The early non-developer UI should expose the distinction between implemented mechanisms, experimental mechanisms and planned/review-only hazard families.
+
+
+## 23. Multi-scale environmental and social simulation capability — scientific direction
+
+The environmental programme is not limited to a list of hazard labels. It must ultimately support the temporal and spatial scales on which environmental processes occur and the coupled consequences those processes can produce. This is a cross-version scientific direction; this section does not assert that every capability is scheduled for the current V3 release. The phrase “V7” in the discussion is retained as a possible longer-horizon programme label, not treated here as an approved release boundary.
+
+### 23.1 Scale is a first-class modelling concern
+
+The architecture should not impose one universal spatial cell size or one universal simulation time step. It should support explicit, process-appropriate resolutions and coupling between nested or overlapping domains. Candidate spatial scales include local terrain/catchments, regional landscapes and coastlines, continental atmospheric/ecological regions, and global climate/ocean forcing. Candidate temporal scales range from event dynamics over seconds/minutes/hours through weather and hydrological intervals, seasonal and annual variability, multi-year ecological recovery, generational demographic/social change, and millennial or longer environmental change.
+
+These are scientific requirements to investigate, not a decision to implement a full global climate or tectonic solver. Each process must declare its state variables, units, spatial support, time basis, update cadence, coupling interval, aggregation/disaggregation method, boundary conditions and uncertainty.
+
+### 23.2 Multi-rate and event-driven execution
+
+Investigate a multi-rate architecture in which fast processes can run at finer resolution while slow processes advance on appropriate intervals or in response to events. The scheduler must preserve causal ordering and reproducibility across process boundaries. Coupling must define how sub-interval effects are accumulated, how slower processes receive them, and how discontinuities or threshold crossings trigger updates. A single coarse tick must not erase short-lived but consequential events; a single fine tick must not make millennial simulations computationally infeasible.
+
+### 23.3 Coupled environmental and social causal chains
+
+The longer-term capability should represent interactions among geological/geophysical, atmospheric, hydrological/oceanographic, ecological, resource and social-demographic processes. Environmental hazards and background variability can alter habitat, water, food and other resources; those changes can affect exposure, mobility, health, mortality, fertility, exchange, cooperation, conflict, group membership and institutional organisation. These effects must be modelled through explicit mechanisms and differentiated by population and place, not imposed as a direct disaster-to-collapse multiplier.
+
+### 23.4 Toba-scale benchmark
+
+A Lake Toba / Youngest Toba Tuff scenario is adopted as a candidate architectural benchmark, not a current V3 delivery commitment. It should eventually test an eruption source and plume, ash/aerosol dispersal and deposition, climate forcing and regional heterogeneity, water/vegetation/ecological response, resource changes, human exposure and mobility, and multi-generational demographic/social consequences. The benchmark must support alternative forcing estimates and uncertainty ensembles. It must not assume a universal volcanic winter, a human population bottleneck, or inevitable collapse: published climate modelling and proxy/archaeological evidence remain contested and regionally uneven.
+
+### 23.5 Staged delivery principle
+
+Near-term V3 remains focused on a credible, testable terrain/environment vertical slice and a broader range of environmental processes and hazards. Multi-scale design constraints should inform its interfaces now, but full global-scale process models and palaeodemographic scenarios belong to later staged work. Settlements and social exposure remain deferred until broader terrain and environmental processes have been implemented and exercised; their eventual introduction should preserve the causal separation between hazard, physical impact, exposure, vulnerability, response and recovery.
+
+## 24. Tambora 1815 benchmark clarification — 30 December 2026
+
+The earlier Lake Toba example was a mistaken reference. The intended historical benchmark is the 1815 eruption of Mount Tambora. This correction does not narrow the general multi-scale design principles recorded in section 23: Tambora and a much older supereruption such as Toba raise related questions about nested spatial domains, multi-rate processes, long-lived environmental forcing and coupled social consequences, but Tambora is the selected recorded-history case for this discussion.
+
+For V3, use Tambora as a staged reference scenario to test architectural requirements rather than as an immediate requirement for a full Earth-system or global climate model. The scenario should be decomposable into independently testable layers: volcanic event/source; stratospheric aerosol forcing and transport; regional climate response; hydrology and ecology; resource and agricultural effects; and historically grounded social consequences. Each layer needs its own temporal resolution, spatial domain, uncertainty representation, provenance and validation evidence, with explicit coupling intervals and causal ordering.
+
+The historical record is unusually valuable but incomplete and uneven. Model experiments must not assume homogeneous global cooling, identical regional impacts, or a single inevitable social outcome. They should distinguish local destruction around the volcano from delayed and geographically distant effects, and use counterfactual/ensemble comparisons to separate volcanic forcing from internal climate variability and other background influences.
+
+This benchmark does not change the current V3 implementation priority: continue the terrain/environment/scheduler vertical slice and broaden process coverage incrementally before adding settlement exposure and complex social consequence modelling.

@@ -281,3 +281,43 @@ The references provide a common risk vocabulary and examples of process-specific
 This review establishes environmental hazards and extreme events as a required scientific capability for V3 investigation. It does not approve a specific hazard priority, event frequency, magnitude distribution, physical solver, vulnerability function, agent attribute, impact rule, recovery mechanism, dataset, parameter or implementation.
 
 The next stage should develop evidence-based process specifications for the priority event families and compare them with the common event framework. All proposed mechanisms and assumptions must remain separately testable.
+
+
+## 8. Multi-scale environmental events and long-horizon social consequences
+
+The hazard catalogue should be designed for events and environmental changes whose causal chains operate across sharply different spatial and temporal scales. The Youngest Toba Tuff (~74 ka) is an illustrative benchmark for this requirement, not a claim that its global climatic or human consequences are settled.
+
+A supereruption scenario should distinguish at least: eruption source dynamics; plume and atmospheric injection; ash and aerosol transport/deposition; radiative and hydrological climate responses; terrestrial and marine ecosystem responses; resource and habitat changes; population exposure and mobility; and demographic/social responses and recovery. These processes have different governing equations, data needs, spatial footprints and characteristic timescales. They must not be collapsed into one global “catastrophe” effect.
+
+The Toba evidence is disputed and regionally heterogeneous. Published modelling has explored strong, uneven cooling scenarios while archaeological and palaeoenvironmental records from some regions indicate more limited disruption; other proxy work identifies regional responses. Accordingly, a Toba benchmark must support competing parameterisations and uncertainty ensembles, not hard-code a universal volcanic winter, human bottleneck, or population-collapse outcome.
+
+The scientific programme should support:
+- nested spatial domains and resolutions, from local terrain and catchments through regional and continental systems to global atmospheric/oceanic forcing;
+- process-specific temporal resolution and clocks, with explicit coupling intervals and aggregation rules;
+- short event pulses, multi-year environmental responses, multi-generational ecological/demographic changes and millennial-scale background variability;
+- asynchronous processes, event-triggered updates and slower background processes without forcing every subsystem to calculate at the finest time step;
+- explicit provenance, uncertainty and confidence for forcing data, parameters, proxy constraints and inferred social consequences;
+- feedbacks and cascades across atmospheric, geological, hydrological, ecological, resource, demographic and social systems; and
+- scenario ensembles that distinguish observed constraints, plausible hypotheses and deliberately exploratory assumptions.
+
+A hazard is not itself a social outcome. Social consequences must arise through exposure, vulnerability, sensitivity, coping capacity, mobility, networks, institutions and resource dependence. The model should allow heterogeneous outcomes across populations and places, including limited impact, displacement, adaptation, local collapse, reorganisation and recovery. It must not assume that an extreme physical event necessarily produces species-wide or civilisation-wide collapse.
+
+A Toba-scale benchmark is therefore a valuable long-horizon integration test for the architecture and causal chain, but it is not a near-term V3 implementation requirement or evidence that the simulator can yet reproduce palaeoclimate or palaeodemographic history.
+
+## 15. Tambora 1815 as a historical multi-scale benchmark — 30 December 2026
+
+The earlier reference to Lake Toba as the illustrative benchmark was a user correction: the intended example is the 1815 eruption of Mount Tambora. The earlier use of Toba as the example in this discussion is superseded by Tambora. The separate Toba palaeo-event benchmark retained in section 8 remains valid as a distinct, much older case; it is not the example intended in this discussion.
+
+Tambora is a particularly useful V3 benchmark because it lies within recorded history and can be studied through a combination of historical documentary evidence, early instrumental observations, climate reconstructions, proxy records and modern modelling. It supports investigation of a coupled sequence: eruption and local destruction; stratospheric sulphur injection and aerosol transport; regional and hemispheric climate responses; hydrological and ecological effects; agricultural disruption; food prices and shortages; migration, illness and social response.
+
+The case must not be simplified into a uniform global cooling or a single deterministic social outcome. Aerosol loading, altitude and hemispheric distribution remain uncertain; regional climate responses differ; and observed weather anomalies reflect both volcanic forcing and internal atmospheric variability. The 1816 European cold anomaly is strongly attributable to volcanic forcing, while precipitation patterns and regional impacts require more nuanced attribution. Historical evidence also permits comparison of local catastrophe near Sumbawa with delayed, geographically distant consequences.
+
+A useful coupled benchmark sequence for model development is:
+1. volcanic source and event characteristics, with explicit uncertainty;
+2. atmospheric injection, transport, aerosol evolution and radiative forcing;
+3. spatially heterogeneous temperature, precipitation and circulation responses over multiple years;
+4. hydrological and ecological consequences, including snow storage/melt, river and flood response, growing seasons and vegetation productivity;
+5. agricultural production, resource availability, prices and access;
+6. heterogeneous household, group and regional responses, including mobility, illness, exchange, cooperation and recovery.
+
+Tambora should first be used as a staged architectural and process-chain benchmark, not as a demand to build a comprehensive climate model within the current V3 vertical slice. Validation should separate the eruption reconstruction, atmospheric forcing, climate response, hydrological/ecological response and historical social outcomes. Counterfactual and ensemble runs should represent uncertainty and distinguish volcanic forcing from background variability and other eruptions/forcings.

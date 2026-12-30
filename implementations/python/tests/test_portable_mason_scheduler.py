@@ -2,9 +2,11 @@
 
 import pytest
 
-from callback_registry import CallbackRegistry
-from portable_mason_scheduler import PortableMasonEventScheduler
-from portable_scheduler_contracts import PortableEventRef
+from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry
+from social_dynamics_simulation.scheduling.contracts import PortableEventRef
+from social_dynamics_simulation.scheduling.engines.portable_mason_scheduler import (
+    PortableMasonEventScheduler,
+)
 
 
 def build_registry(calls):
