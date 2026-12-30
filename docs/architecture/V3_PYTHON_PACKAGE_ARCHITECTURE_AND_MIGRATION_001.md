@@ -240,3 +240,12 @@ A Python CI run on intermediate source candidate `3afe85f387476c0677e3049ddecfa2
 The test suite was corrected in commit `a0bfce4d97ecaa314ee5bc0b2734282b68c75054`: the statistics tests now import the frozen V2 model and sensitivity runner through their canonical package paths. The current canonical targeted-interaction module uses an absolute package import for its sensitivity-runner dependency, avoiding the relative-import failure when the CLI smoke test executes the file.
 
 This correction preserves the tests and their behavioural assertions; it does not exclude V2 tests or weaken coverage. The commit is present on `v3.0.7-python-package-architecture`. No workflow run was returned for that commit when checked, so the correction is **not yet verified by CI**. The complete Python suite and quality checks must pass on one exact later SHA before the package migration is review-ready.
+
+
+## 18. Coverage-target and formatting follow-up — 30 December 2026
+
+The first rerun after the V2 test-import correction completed all **1,568 tests successfully**, but the Python CI job still failed its coverage threshold. The report showed 96.91% line and 83.33% branch coverage because the workflow continued measuring the old top-level compatibility facades (`social_dynamics`, `input_validation`, `sensitivity_runner` and `targeted_interactions`) rather than the canonical relocated modules.
+
+The Python CI coverage command was updated in commit `a87a93368ebf422f082e950a0a0ca03014d9a907` to measure the corresponding canonical package modules under `social_dynamics_simulation`. The 100% line and branch coverage threshold is retained.
+
+The Code Quality workflow also identified formatting differences in the updated `test_statistics.py`. Those were corrected in commit `d66db1456d6dca1978878e739b099c890c53b4a4`. Python CI and Python Code Quality runs for that candidate were in progress at the time of this record. No passing result is claimed yet; the acceptance gate remains both workflows passing on the same exact SHA.
