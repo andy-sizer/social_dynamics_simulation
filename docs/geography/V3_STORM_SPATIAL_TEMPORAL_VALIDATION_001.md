@@ -75,3 +75,20 @@ A selective source audit of `v3.0.7-storm-coupled-validation` confirms that its 
 The confirmed canonical targets are `environment/storms/track.py` and `environment/storms/ibtracs.py`, imported through `social_dynamics_simulation.environment.storms`. The old moving-storm coupling regression is also recovered: across valley, steepened and low-gradient test surfaces it asserts the rainfall peak advances eastward over four ticks, each interval produces runoff, and river/floodplain water accounting remains balanced. It is to be ported into the existing canonical multi-terrain coupling test, not retained as a duplicate module.
 
 This is source/test recovery and design confirmation only. No Python implementation has yet been committed or executed on the continuation branch. The local environment lacks pinned Ruff 0.14.10, and package installation cannot reach the network; therefore the agreed pre-commit lint/format gate remains unsatisfied. The next code change is held until that gate can run or the project owner explicitly authorises a one-time CI-substitution exception. No empirical Haiyan or IMERG data have been ingested.
+
+
+## 14. Canonical cyclone ingestion and moving-storm coupling implemented — 30 December 2026
+
+The cyclone observation contract and IBTrACS parser have been ported to the canonical package:
+- `social_dynamics_simulation.environment.storms.track` defines immutable observation and track records. It normalises aware timestamps to UTC; validates geographic coordinate ranges and physical quantities; stores wind in m/s, pressure in Pa and radius of maximum winds in metres; retains reporting agency, averaging-period metadata, source record identifier and coordinate source; and does not interpolate missing observations.
+- `social_dynamics_simulation.environment.storms.ibtracs` reads the NOAA CSV header and skips the units row. It separates USA and WMO series, uses USA_LAT/USA_LON for the USA series and merged LAT/LON for the WMO series, partitions tracks by SID/agency/TRACK_TYPE, preserves missing values, and performs explicit SI conversions. Unknown WMO wind averaging conventions remain unspecified rather than inferred.
+- Public package exports are provided through `social_dynamics_simulation.environment.storms`. The canonical parser and track contract test modules port the historical validation cases.
+
+The moving-storm coupling test is restored in the canonical multi-terrain integration test. For valley, steepened and low-gradient synthetic terrain, it advances the moving storm over four consecutive intervals and checks that the rainfall maximum moves eastward, runoff remains positive each interval, and river/floodplain balances close.
+
+GitHub verification:
+- Python CI run `52698289221`: **success**, 1,559 tests passed; compile, distribution build/install and editable-install checks passed; configured line/branch coverage remained 100.00%.
+- Python Code Quality run `52698358818`: **success**, including Ruff lint and formatting. The explicit Ruff lint file list was updated to include the new track/parser modules and their tests.
+- The one-time exception to local Ruff pre-flight was limited to this increment; no local lint/format pass is asserted.
+
+This closes the canonical code-port and synthetic moving-storm coupling regression gate. It does not close empirical validation. No raw Haiyan observations have yet been ingested; no comparison of agency-specific best-track series has been made; and no IMERG V07 precipitation granule has yet been adapted or compared. Keep these as separate empirical work items. The old divergent storm branch remains unchanged and is not a merge candidate.
