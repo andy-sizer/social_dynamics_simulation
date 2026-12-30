@@ -61,3 +61,30 @@ def test_legacy_observation_evidence_facade_reexports_canonical_objects():
         assert getattr(legacy_observations, name) is getattr(
             canonical_observations, name
         )
+
+
+def test_legacy_group_diagnostics_facade_reexports_canonical_objects():
+    import social_group_diagnostics as legacy
+    from social_dynamics_simulation.social.groups import diagnostics as canonical
+
+    for name in (
+        "group_size_series",
+        "party_members_at",
+        "party_affiliation_profile",
+        "membership_durations",
+    ):
+        assert getattr(legacy, name) is getattr(canonical, name)
+
+
+def test_legacy_group_scenarios_facade_reexports_canonical_objects():
+    import social_group_scenarios as legacy
+    from social_dynamics_simulation.social.groups import scenarios as canonical
+
+    for name in (
+        "GroupPlan",
+        "PartyPlan",
+        "ScenarioPlan",
+        "scenario_catalogue",
+        "build_scenario",
+    ):
+        assert getattr(legacy, name) is getattr(canonical, name)
