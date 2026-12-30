@@ -126,6 +126,8 @@ jobs:
             "implementations/python/src/social_dynamics_simulation/scheduling/engines/__init__.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py"
+            "implementations/python/src/social_dynamics_simulation/scheduling/engines/event_scheduler.py"
+            "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
             "implementations/python/src/social_dynamics_simulation/application/__init__.py"
             "implementations/python/src/social_dynamics_simulation/application/scheduler_registry.py"
             "implementations/python/src/social_dynamics_simulation/application/terrain_environment_simulation.py"
