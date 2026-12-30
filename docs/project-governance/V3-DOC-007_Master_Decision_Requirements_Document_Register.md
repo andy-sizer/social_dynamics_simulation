@@ -2273,3 +2273,13 @@ PR #113 was created before the final cleanup audit was completed; this was prema
 The package migration's full-file audit has now inspected all 110 canonical package source files and all 100 changed Python test/example/benchmark/experiment files. Stale flat-module imports found in V3 configuration, scheduler scenarios/adapters, group diagnostics, UI observation contracts, scheduler stress benchmarking and associated tests were corrected. A Scheduler Comparative Benchmark CI collection failure caused by stale `engine_hybrid` imports was traced to the scheduler scenario harness and corrected. The V2.0.6 study's canonical model path and affected workflow coverage/compile targets were also corrected. Duplicate scheduler workflow targets were removed.
 
 The latest recorded branch/PR head is `f3b97a26f4c7e5ed4fe6539f91bb585c25bca807`. Eighteen applicable PR workflow runs, including Python CI and Python Code Quality, are queued on that exact head. No successful exact-head verification is yet available. PR #113 remains open and unmerged, and was opened prematurely before the final audit was complete. Do not describe it as review-ready until all required gates pass on the same final head.
+
+
+## 100. Haiyan IMERG observation validation record — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-SCI-IMERG-001 | `docs/geography/V3_HAIYAN_IMERG_GRANULE_VALIDATION_001.md` | Actual NASA GPM IMERG V07B granule inspected; source checksum and storm-centred statistics recorded | Use as observation-ingestion evidence only; complete geographic remapping and matched model comparison before claiming empirical rainfall validation. |
+| V3-SCI-ENV-HAIYAN-001 | `docs/geography/V3_STORM_SPATIAL_TEMPORAL_VALIDATION_001.md` | Storm coupling, cyclone parser and IMERG adapter status reconciled with actual granule evidence | Retain synthetic invariants separately from empirical observations; direct NOAA CSV ingestion remains outstanding. |
+
+The real IMERG source file is user-supplied and is not copied into the repository. The source checksum is recorded in V3-SCI-IMERG-001. Python CI and Code Quality passed on the unchanged source/test candidate recorded there; the observation report and status-register updates are documentation-only.
