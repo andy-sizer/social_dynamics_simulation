@@ -2,6 +2,9 @@ name: Haiyan Direct NOAA IBTrACS Ingestion Validation
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - v3.0.8-storm-haiyan-validation
 
 permissions:
   contents: read
