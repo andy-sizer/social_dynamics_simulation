@@ -9,11 +9,11 @@ on:
       - v3.0.5
     paths:
       - .github/workflows/coastal-outlet-mask-validation.yml
-      - implementations/python/src/coastal_outlet_mask.py
       - implementations/python/src/social_dynamics_simulation/geography/hydrology/coastal_outlets.py
-      - implementations/python/src/d8_network_comparison.py
+      - implementations/python/src/social_dynamics_simulation/geography/hydrology/coastal_outlets.py
       - implementations/python/src/social_dynamics_simulation/geography/hydrology/d8_comparison.py
-      - implementations/python/src/d8_hydrological_conditioning.py
+      - implementations/python/src/social_dynamics_simulation/geography/hydrology/d8_comparison.py
+      - implementations/python/src/social_dynamics_simulation/geography/hydrology/priority_flood.py
       - implementations/python/src/social_dynamics_simulation/geography/hydrology/priority_flood.py
       - implementations/python/src/social_dynamics_simulation/geography/importers/geotiff.py
       - implementations/python/tests/test_coastal_outlet_mask.py
