@@ -5,7 +5,8 @@ from dataclasses import replace
 
 import pytest
 
-from observation_history import EventObservation, ObservationHistory
+from social_dynamics_simulation.core.observability import EventObservation
+from social_dynamics_simulation.core.history.observations import ObservationHistory
 from social_dynamics_simulation.application.terrain_environment_simulation import TerrainEnvironmentSimulation
 
 
