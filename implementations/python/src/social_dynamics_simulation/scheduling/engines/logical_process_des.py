@@ -8,7 +8,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from process_des import Environment, Event, Timeout
+from .process_des import Environment, Event, Timeout
 
 
 @dataclass(frozen=True, slots=True)
