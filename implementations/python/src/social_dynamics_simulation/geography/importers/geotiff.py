@@ -19,12 +19,12 @@ from rasterio.enums import Resampling
 from rasterio.transform import from_origin
 from rasterio.vrt import WarpedVRT
 
-from geographic_data_provenance import (
+from social_dynamics_simulation.geography.provenance import (
     GeographicSourceMetadata,
     GeographicTransformation,
 )
-from geographic_layer_import import build_imported_raster_layer
-from geography_world import GridSpec, RasterLayer
+from social_dynamics_simulation.geography.importers.raster import build_imported_raster_layer
+from social_dynamics_simulation.geography.world import GridSpec, RasterLayer
 
 
 def calculate_file_sha256(path: str | os.PathLike[str]) -> str:
