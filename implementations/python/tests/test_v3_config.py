@@ -1,5 +1,7 @@
 """Tests for the initial versioned V3 configuration schema and parser."""
 
+# ruff: noqa: I001
+
 import json
 import math
 from dataclasses import FrozenInstanceError
