@@ -289,3 +289,17 @@ V3 independence from the frozen V2 implementation is a mandatory architecture in
 The targeted cleanup replaced V3-to-V3 imports through top-level compatibility facades with direct canonical imports in the V3 application composition, model-history composition, storm scheduler event integration, scheduler adapters and scheduler runtime. This removes unnecessary reliance on legacy import aliases without deleting or breaking the aliases for existing users.
 
 A new AST-based regression test, `tests/test_v3_legacy_dependency_boundary.py`, checks all canonical package Python sources outside the V2 subtree for direct imports and literal dynamic imports of the prohibited V2 modules. The test is designed to run as part of the existing complete Python suite. CI and Code Quality are pending on the latest source candidate; until they pass, this is an implemented guard awaiting verification, not a verified release gate. Static import checks do not alone prove absence of all indirect behavioural coupling, so runtime integration and entry-point review remain part of the audit.
+
+
+## 21. V3/V2 dependency boundary — exact-SHA verification — 30 December 2026
+
+The package-level import boundary and distribution checks passed on branch head candidate `dbfa18afa299f4f56744aaff67e19efba826cc4f`:
+
+- Python CI `52674742630`: 1,570 tests passed; 100.00% configured line and branch coverage; compileall passed; wheel and sdist built; installed-wheel smoke tests passed for canonical package and compatibility imports.
+- Python Code Quality `52674742641`: Ruff lint and formatting passed.
+
+The boundary test scans canonical package sources outside `social_dynamics_simulation/legacy/v2`, rejects imports of the legacy namespace and historical V2 module roots, and detects relative imports and literal dynamic import calls (including recognised aliases). V2 source remains isolated under the explicit `legacy/v2` package. Canonical V3 modules changed in this branch now import V3-owned canonical package modules directly rather than using historical top-level compatibility facades.
+
+The evidence supports the following scoped conclusion: no prohibited V2 import edge was found in the scanned canonical V3 source, and the package's CI test/import checks pass with this guard active. It does not establish absence of every possible indirect behavioural dependency (for example dynamically assembled import names, subprocesses, plugin/entry-point loading or data/API coupling). Those remain audit considerations. Python 3.13 is the tested CI target for this candidate; the full optional-dependency matrix for 3.12–3.14 and the deferred geospatial licensing audit are not complete. Do not describe those remaining items as verified.
+
+The implementation branch is review-ready; no PR has yet been opened or merged at the time of this documentation update. Git history is preserved.
