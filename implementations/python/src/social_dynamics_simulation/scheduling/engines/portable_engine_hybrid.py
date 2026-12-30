@@ -1,5 +1,7 @@
 """Versioned portable continuation state for engine-level hybrid scheduling."""
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import heapq
