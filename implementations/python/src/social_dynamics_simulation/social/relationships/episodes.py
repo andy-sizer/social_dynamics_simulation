@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Optional
 
-from run_history import RunHistoryRecorder
+from social_dynamics_simulation.core.history.records import RunHistoryRecorder
 
 
 @dataclass(frozen=True)

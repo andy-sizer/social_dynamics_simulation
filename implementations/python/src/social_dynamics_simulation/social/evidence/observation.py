@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from math import isfinite
 from numbers import Real
 
-from run_history import RunHistoryRecorder
+from social_dynamics_simulation.core.history.records import RunHistoryRecorder
 
 STATUSES = ("present", "absent", "unknown")
 
