@@ -28,6 +28,7 @@ from social_dynamics_simulation.geography.world import (
     RasterValues,
 )
 
+
 @dataclass(frozen=True, slots=True)
 class IMERGAreaWeightedRemapping:
     """Area-weighted rainfall layer plus valid source-coverage fractions."""
