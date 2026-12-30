@@ -1,8 +1,8 @@
 # Social Dynamics Simulation V3 — Decision and Requirements Register
 
 **Document ID:** V3-DEC-REG-001  
-**Version:** 6.31  
-**Issue date:** 29 December 2026  
+**Version:** 6.32  
+**Issue date:** 30 December 2026  
 **Status:** Authoritative ledger of decisions whose status and provenance are supported by recovered project records  
 **Location:** `docs/project-governance/V3-DEC-REG-001_Decision_and_Requirements_Register.md`  
 **Format:** Markdown (authoritative)
@@ -1810,5 +1810,5 @@ Implementation branch: v3.0.4-ui-spatial-soil-properties. Source commits: 59d603
 **Constraints:** The initial package layout is a target for refinement, not a rigid taxonomy. Complete a module-responsibility/dependency/public-import audit before moving files. Keep foundational contracts independent of domain packages; separate data ingestion from simulation physics; keep UI interaction behind runtime contracts; avoid circular imports and permanent compatibility shims. Move coherent groups and verify each integration increment. Do not rewrite history.
 
 **Affected document:** `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md`.  
-**Implementation status:** Documentation decision recorded; module audit, package foundation, file moves and import changes remain pending.  
+**Implementation status:** Canonical package migration implemented on `v3.0.7-python-package-architecture`: 77 canonical modules and 33 package initialisers are present, with 77 top-level compatibility facades/re-exports and 112 test modules. Frozen V2 modules are grouped under `legacy/v2`; examples/benchmarks use canonical imports where appropriate. Python Code Quality passed on an earlier post-migration candidate; latest Python CI and scheduler comparative benchmark verification were still running at the last check. Packaging metadata/editable-install verification remains pending a separate packaging decision. No PR or merge to integration/main has occurred. The three coupled river/floodplain process moves made in one tree commit rather than distinct rename commits are explicitly documented; Git history will not be rewritten.  
 **Provenance:** Explicit owner approval in the Social Dynamics Simulation discussion, 30 December 2026.
