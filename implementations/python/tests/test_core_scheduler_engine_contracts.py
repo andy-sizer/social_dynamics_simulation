@@ -43,7 +43,9 @@ def test_legacy_event_scheduler_facade_reexports_canonical_objects():
 
 def test_legacy_fixed_step_engine_facade_reexports_canonical_objects():
     import fixed_step_abm as legacy
-    from social_dynamics_simulation.scheduling.engines import fixed_step_abm as canonical
+    from social_dynamics_simulation.scheduling.engines import (
+        fixed_step_abm as canonical,
+    )
 
     for name in ("FixedStepABM", "StepContext", "StepProcess"):
         assert getattr(legacy, name) is getattr(canonical, name)
@@ -53,7 +55,13 @@ def test_legacy_hybrid_engine_facade_reexports_canonical_objects():
     import hybrid_abm as legacy
     from social_dynamics_simulation.scheduling.engines import hybrid_abm as canonical
 
-    for name in ("EventHandle", "HybridABM", "HybridContext", "HybridProcess", "_Event"):
+    for name in (
+        "EventHandle",
+        "HybridABM",
+        "HybridContext",
+        "HybridProcess",
+        "_Event",
+    ):
         assert getattr(legacy, name) is getattr(canonical, name)
 
 
@@ -61,7 +69,13 @@ def test_legacy_engine_hybrid_facade_reexports_canonical_objects():
     import engine_hybrid as legacy
     from social_dynamics_simulation.scheduling.engines import engine_hybrid as canonical
 
-    for name in ("AdvanceContext", "EngineHybrid", "EventHandle", "TimeAdvanceProcess", "_Event"):
+    for name in (
+        "AdvanceContext",
+        "EngineHybrid",
+        "EventHandle",
+        "TimeAdvanceProcess",
+        "_Event",
+    ):
         assert getattr(legacy, name) is getattr(canonical, name)
 
 
@@ -83,10 +97,7 @@ def test_legacy_portable_mason_facade_reexports_canonical_object():
         portable_mason_scheduler as canonical,
     )
 
-    assert (
-        legacy.PortableMasonEventScheduler
-        is canonical.PortableMasonEventScheduler
-    )
+    assert legacy.PortableMasonEventScheduler is canonical.PortableMasonEventScheduler
 
 
 def test_legacy_scheduler_pair_translator_facade_reexports_canonical_objects():
