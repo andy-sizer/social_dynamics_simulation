@@ -106,7 +106,7 @@ jobs:
           from shapely.geometry import box
 
           sys.path.insert(0, str(Path("implementations/python/src").resolve()))
-          from d8_hydrological_conditioning import priority_flood_condition_d8
+          from social_dynamics_simulation.geography.hydrology.priority_flood import priority_flood_condition_d8
           from social_dynamics_simulation.geography.provenance import (
               GeographicSourceMetadata,
               GeographicTransformation,
@@ -116,11 +116,11 @@ jobs:
               read_geotiff_raster_layer,
           )
           from social_dynamics_simulation.geography.world import GridSpec
-          from hydrorivers_d8_validation import (
+          from social_dynamics_simulation.geography.hydrology.d8_validation import (
               derive_d8_channel_candidates,
               derive_d8_downstream_cells,
           )
-          from hydrorivers_reference import (
+          from social_dynamics_simulation.data.hydrorivers.reference import (
               HydroRiversReach,
               compare_hydrorivers_with_d8_candidates,
               map_hydrorivers_reaches_to_grid,
