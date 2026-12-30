@@ -4,6 +4,7 @@ This module defines an input contract only. It does not interpolate tracks,
 estimate wind fields, or simulate cyclone dynamics. Physical quantities use
 SI units while retaining source agency and wind averaging-period metadata.
 """
+
 from __future__ import annotations
 
 import math
@@ -82,9 +83,7 @@ class TropicalCycloneObservation:
             type(self.wind_averaging_period_seconds) is not int
             or self.wind_averaging_period_seconds <= 0
         ):
-            raise ValueError(
-                "wind_averaging_period_seconds must be a positive integer"
-            )
+            raise ValueError("wind_averaging_period_seconds must be a positive integer")
         _require_optional_positive(self.central_pressure_pa, "central_pressure_pa")
         _require_optional_positive(
             self.radius_maximum_winds_m, "radius_maximum_winds_m"
@@ -128,9 +127,7 @@ class TropicalCycloneTrack:
             )
         agencies = {item.source_agency for item in self.observations}
         if len(agencies) != 1:
-            raise ValueError(
-                "all observations in a track must use one source agency"
-            )
+            raise ValueError("all observations in a track must use one source agency")
         times = tuple(item.observed_at for item in self.observations)
         if any(later <= earlier for earlier, later in zip(times, times[1:])):
             raise ValueError("observations must be strictly time-ordered")
