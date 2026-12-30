@@ -184,6 +184,7 @@ jobs:
             "implementations/python/tests/test_scheduling_contracts.py"
             "implementations/python/tests/test_core_scheduler_runtime_contracts.py"
             "implementations/python/tests/test_core_scheduler_engine_contracts.py"
+            "implementations/python/tests/test_core_scheduler_experiment_contracts.py"
             "implementations/python/tests/test_core_scheduler_adapters.py"
             "implementations/python/tests/test_core_application_registry_contracts.py"
             "implementations/python/tests/test_core_application_terrain_contracts.py"
