@@ -2,7 +2,7 @@
 import unittest
 import numpy as np
 
-from social_dynamics import Config, Population
+from social_dynamics_simulation.legacy.v2.social_dynamics import Config, Population
 
 
 def make_population(population=4, households=4):
