@@ -133,6 +133,34 @@ def test_invalid_shear_asymmetry_strength_is_rejected(strength):
         ShearRainfallConfig(strength=strength)
 
 
+@pytest.mark.parametrize("reference_shear", [0.0, -1.0, float("nan")])
+def test_invalid_reference_shear_is_rejected(reference_shear):
+    with pytest.raises(ValueError, match="reference_shear_m_s"):
+        ShearRainfallConfig(reference_shear_m_s=reference_shear)
+
+
+@pytest.mark.parametrize(
+    ("shear_speed", "expected_factor"),
+    [(0.0, 1.0), (3.75, 1.175), (7.5, 1.35), (15.0, 1.35)],
+)
+def test_asymmetry_strength_scales_with_shear_magnitude(shear_speed, expected_factor):
+    world = build_demo_world()
+    storm = StormState("shear-scaling", 4.0, 4.0, 3.0, 10.0)
+    shear = VerticalWindShear(
+        u_east_m_s=shear_speed,
+        v_north_m_s=0.0,
+        sample_count=8,
+        inner_radius_km=200.0,
+        outer_radius_km=800.0,
+    )
+
+    rainfall = shear_asymmetric_rainfall_field(world, storm, shear)
+
+    assert rainfall.sample((5, 4)) == pytest.approx(
+        rainfall_field(world, storm).sample((5, 4)) * expected_factor
+    )
+
+
 def test_shear_asymmetry_preserves_geographic_no_data():
     world = build_demo_world()
     storm = StormState("shear-test", 4.0, 4.0, 3.0, 10.0)

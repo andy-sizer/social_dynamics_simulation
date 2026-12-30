@@ -37,7 +37,7 @@ For Northern Hemisphere cases, the initial hypothesis places the rainfall enhanc
 
 `A(theta) = 1 + strength * sign(cos(delta)) * |cos(delta)|^p`
 
-The modulation has unit angular mean. `strength` is configurable from 0 to 1; zero exactly reproduces the symmetric baseline. The default initial strength is 0.35 and angular power is 1.0. These are engineering starting values, not empirically calibrated constants. The model preserves terrain no-data cells and leaves radial support, storm intensity and storm movement unchanged.
+The modulation has unit angular mean. `strength` is the configurable maximum amplitude from 0 to 1; zero exactly reproduces the symmetric baseline. The default maximum strength is 0.35 and angular power is 1.0. Effective strength scales linearly with shear magnitude up to a configurable reference of 7.5 m/s, then saturates. This reflects the observed increase in asymmetry with shear strength while avoiding a full directional bias for near-zero shear. The 7.5 m/s reference and 0.35 maximum remain engineering starting values, not empirically calibrated constants. The model preserves terrain no-data cells and leaves radial support, storm intensity and storm movement unchanged.
 
 The downshear-left orientation is a hypothesis, not a universal law. Rainfall asymmetry can vary with hemisphere, storm structure, environmental flow, translation, land interaction and time. Observational and review literature distinguishes inner-core downshear-left maxima from outer-rainband convective maxima that can occur downshear-right. The current single-mode modulation applies one orientation across the radial footprint and is therefore an intentionally limited first increment, not a complete structural model or a validated forecast model.
 
@@ -53,6 +53,7 @@ The downshear-left orientation is a hypothesis, not a universal law. Rainfall as
 ## Known limitations and next increments
 
 - The initial rainfall orientation currently assumes the Northern Hemisphere; Southern Hemisphere orientation must be implemented and tested before general use.
+- The initial single-mode field does not represent the documented distinction between inner-core downshear-left rainfall maxima and outer-rainband downshear-right convective maxima. It also omits storm-motion influence, which can become important in weak-shear environments.
 - The initial annulus uses a spherical great-circle distance and cosine-latitude area weights; a later geospatial implementation may use exact cell areas and geodesic distances.
 - The reader expects an exact ERA5 valid-time coordinate and pressure levels. Different CDS NetCDF layouts may require explicit coordinate-name arguments or a preprocessing adapter.
 - No ERA5 file has yet been ingested and no empirical shear-driven rainfall validation is claimed.
@@ -81,7 +82,7 @@ For the Haiyan retrospective, the initial CDS request should select:
 - Pressure levels: 200 hPa and 850 hPa.
 - Product type: reanalysis.
 - Time: hourly, 2013-11-02 through 2013-11-11 UTC.
-- Area: an initial bounding box covering the storm track and environmental annulus (north 25°, south -5°, west 110°, east 160°).
+- Area: an initial bounding box covering the storm track and environmental annulus (north 30°, south -5°, west 100°, east 170°).
 - Format: NetCDF4 where available, unarchived, to use the current xarray/NetCDF reader. The catalogue currently labels NetCDF4 as experimental; if this proves unreliable, add and validate a GRIB/cfgrib reader rather than silently changing the source format.
 
 The full ERA5 pressure-level dataset has DOI https://doi.org/10.24381/cds.bd0915c6 and is distributed under CC-BY-4.0. CDS API retrieval requires a CDS account, acceptance of the dataset Terms of Use on the catalogue page, and a personal API token configured locally. Credentials must never be committed to this repository or included in logs. The project does not currently have access to a CDS token, and no ERA5 file has been retrieved. The retrieval workflow therefore remains an explicit external-data dependency, not a completed validation step.
@@ -91,4 +92,4 @@ Official access guidance:
 - CDS API setup: https://cds.climate.copernicus.eu/en/how-to-api
 - Dataset DOI: https://doi.org/10.24381/cds.bd0915c6
 
-The initial bounding box is a retrieval convenience, not a fixed scientific domain. After downloading, the estimator still selects cells by great-circle distance from each cyclone centre and the configured annulus. The request should be expanded if the full track or outer annulus approaches its edge.
+The initial bounding box (30°N, 5°S, 100°E–170°E) is a retrieval convenience, not a fixed scientific domain. After downloading, the estimator still selects cells by great-circle distance from each cyclone centre and the configured annulus. The request should be expanded if the full track or outer annulus approaches its edge.

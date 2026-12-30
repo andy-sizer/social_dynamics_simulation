@@ -204,12 +204,27 @@ class ShearRainfallConfig:
 
     strength: float = 0.35
     angular_power: float = 1.0
+    reference_shear_m_s: float = 7.5
 
     def __post_init__(self) -> None:
-        if not math.isfinite(self.strength) or not 0.0 <= self.strength <= 1.0:
+        if (
+            isinstance(self.strength, bool)
+            or not math.isfinite(self.strength)
+            or not 0.0 <= self.strength <= 1.0
+        ):
             raise ValueError("strength must be finite and in [0, 1]")
-        if not math.isfinite(self.angular_power) or self.angular_power <= 0:
+        if (
+            isinstance(self.angular_power, bool)
+            or not math.isfinite(self.angular_power)
+            or self.angular_power <= 0
+        ):
             raise ValueError("angular_power must be finite and positive")
+        if (
+            isinstance(self.reference_shear_m_s, bool)
+            or not math.isfinite(self.reference_shear_m_s)
+            or self.reference_shear_m_s <= 0
+        ):
+            raise ValueError("reference_shear_m_s must be finite and positive")
 
 
 def shear_asymmetric_rainfall_field(
@@ -227,7 +242,11 @@ def shear_asymmetric_rainfall_field(
     """
     if not isinstance(config, ShearRainfallConfig):
         raise TypeError("config must be a ShearRainfallConfig")
-    has_directional_shear = shear.magnitude_m_s > 1e-12
+    shear_magnitude = shear.magnitude_m_s
+    has_directional_shear = shear_magnitude > 1e-12
+    effective_strength = config.strength * min(
+        1.0, shear_magnitude / config.reference_shear_m_s
+    )
     peak_bearing = math.radians(shear.downshear_left_bearing_degrees)
     rows: list[tuple[float | None, ...]] = []
     for row_index in range(world.grid.rows):
@@ -245,7 +264,7 @@ def shear_asymmetric_rainfall_field(
             else:
                 bearing = math.atan2(east, north)
                 cosine = math.cos(bearing - peak_bearing)
-                angular = 1.0 + config.strength * math.copysign(
+                angular = 1.0 + effective_strength * math.copysign(
                     abs(cosine) ** config.angular_power, cosine
                 )
             values.append(
