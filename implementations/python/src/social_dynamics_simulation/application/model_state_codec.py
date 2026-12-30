@@ -19,11 +19,19 @@ from social_dynamics_simulation.application.model_history import (
     V3ModelProviderState,
 )
 from social_dynamics_simulation.core.persistence import CheckpointError
-from social_dynamics_simulation.social.evidence.interaction import SocialInteractionEvidence
-from social_dynamics_simulation.social.evidence.observation import ObservationEvidenceLedger
+from social_dynamics_simulation.social.evidence.interaction import (
+    SocialInteractionEvidence,
+)
+from social_dynamics_simulation.social.evidence.observation import (
+    ObservationEvidenceLedger,
+)
 from social_dynamics_simulation.social.groups.model import GroupRegistry
-from social_dynamics_simulation.social.interactions.affiliation import AffiliationExperiment
-from social_dynamics_simulation.social.relationships.episodes import RelationshipEpisodeLedger
+from social_dynamics_simulation.social.interactions.affiliation import (
+    AffiliationExperiment,
+)
+from social_dynamics_simulation.social.relationships.episodes import (
+    RelationshipEpisodeLedger,
+)
 
 
 def _json_value(value: object, path: str = "$") -> object:
