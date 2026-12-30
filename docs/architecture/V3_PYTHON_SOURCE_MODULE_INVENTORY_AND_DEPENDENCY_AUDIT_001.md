@@ -264,3 +264,19 @@ The latest package source candidate `331c3485cd8fcf1c0913b87431d4c5a51ef7e8fc` p
 The requirements files still combine runtime, geospatial and development/test dependencies. Do not copy this combined list directly into mandatory project dependencies. Before adding implementation-local package metadata, classify third-party imports by canonical module and execution path, distinguish core runtime requirements from optional analysis/visualisation and geospatial extras, and move pytest/pytest-cov/Hypothesis/Ruff into development/test tooling. GeoPandas, pyogrio, pyproj, rasterio and Shapely remain subject to the separately deferred geospatial licensing review; optional packaging may be prepared without claiming that review complete.
 
 The root `pyproject.toml` remains tooling configuration. Editable-install packaging is still outstanding pending this dependency classification and entry-point audit. Preserve Python 3.12–3.14 support, Python 3.13 as the primary CI target and Python 3.15 as experimental.
+
+
+## 19. Third-party dependency classification and initial packaging metadata — 30 December 2026
+
+A targeted import review of the canonical V3 core, scheduling, environment, social and application modules found no direct third-party runtime imports in the inspected files; these layers use standard-library facilities and SDS-owned contracts. The main direct third-party import clusters confirmed are:
+
+- Frozen V2 model and experiment modules: NumPy, pandas, Matplotlib and SciPy.
+- Canonical GeoTIFF importer: NumPy and Rasterio.
+- Geospatial compatibility validation: NumPy, Rasterio, Shapely, pyproj, Pyogrio and GeoPandas. GeoPandas is used for the validation convenience API and is not required by the canonical V3 runtime.
+- Test and quality tooling: pytest, pytest-cov, Hypothesis and Ruff.
+
+This is a targeted classification of the inspected modules and compatibility tests, not a claim that every dynamic or optional import in the repository has been exhaustively enumerated. The existing `requirements.txt` remains the full environment manifest for the current complete CI suite; it should not be copied wholesale into mandatory package dependencies.
+
+Initial implementation-local metadata is now present in `implementations/python/pyproject.toml`. The base package declares no mandatory third-party dependencies; optional groups separate V2 analysis, GeoTIFF import, geospatial compatibility validation and development tooling. All 77 top-level compatibility facade modules are explicitly included alongside the canonical package because application composition still imports some of those names. The wheel and source distribution build/install smoke test has been added to Python CI. That CI result is pending on the packaging candidate; no successful build/install claim is made yet.
+
+The metadata currently uses unpinned dependency names. This is an initial packaging structure, not the final resolved environment. Before release, test the declared extras on Python 3.12, 3.13 and 3.14, select compatible version ranges and a reproducible resolved CI/release environment, and complete the deferred native/transitive geospatial licence review. Python 3.15 remains experimental and is excluded from the declared official package range.
