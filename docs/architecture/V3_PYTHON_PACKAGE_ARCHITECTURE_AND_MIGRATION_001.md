@@ -428,3 +428,7 @@ Scheduler Comparative Benchmark CI run `52682761533` completed its `ubuntu-24.04
 ## 24. Packaging gate expansion — 30 December 2026
 
 The Python CI packaging gate has been extended beyond wheel/sdist inspection and installed-wheel smoke imports. It now also performs an editable install from `implementations/python` and verifies that `social_dynamics_simulation.__file__` resolves inside the canonical `src/social_dynamics_simulation` tree. The V2.0.6 study path is compiled and its entry point receives a small two-run/one-year smoke execution. The Python CI run containing these checks is `52683667136`; it remains queued. Python Code Quality run `52683310850` also remains queued. The comparative benchmark Ubuntu 24.04 matrix job has passed, while its `ubuntu-latest` matrix job remains queued. No review-readiness claim is made until all applicable checks complete successfully.
+
+## 25. PR #113 merged and development branch retained — 30 December 2026
+
+PR #113 was merged into `v3.0.7` on 30 December 2026. The recorded merge commit is `4aa5497e3bc2a978b58acb8765f8c1e923f81e19`. This supersedes earlier statements in this document that PR #113 remained open, unmerged, or was not review-ready. The development branch `v3.0.7-python-package-architecture` still exists and has deliberately not been deleted. Do not treat branch deletion as part of the merge; retain it until a separate cleanup decision is made. This administrative status update does not retroactively convert queued or action-required workflow runs into passing verification evidence.
