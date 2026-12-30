@@ -37,3 +37,18 @@ def test_legacy_scheduler_registry_facade_reexports_canonical_objects():
     assert legacy_bind_v3_model_history_producers is bind_v3_model_history_producers
     assert legacy_history_aware_v3_provider is history_aware_v3_provider
     assert legacy_prepare_v3_model_provider_context is prepare_v3_model_provider_context
+
+
+def test_legacy_registry_event_adapter_facade_reexports_canonical_objects():
+    import registry_event_adapters as legacy
+    from social_dynamics_simulation.application import (
+        registry_event_adapters as canonical,
+    )
+
+    for name in (
+        "EventEntityReference",
+        "RegistryEventRecord",
+        "adapt_group_registry_events",
+        "adapt_relationship_events",
+    ):
+        assert getattr(legacy, name) is getattr(canonical, name)
