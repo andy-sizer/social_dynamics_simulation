@@ -6,6 +6,7 @@ from social_dynamics_simulation.environment.storms.model import (
     StormState,
     advance_storm,
     rainfall_field,
+    translation_velocity_cells_per_tick,
 )
 from social_dynamics_simulation.geography.world import (
     RasterLayer,
@@ -103,3 +104,61 @@ def test_invalid_storm_advance_ticks_are_rejected(ticks) -> None:
     storm = StormState("storm-a", 1.0, 1.0, 2.0, 10.0)
     with pytest.raises(ValueError):
         advance_storm(storm, ticks=ticks)
+
+
+def test_ibtracs_translation_velocity_maps_to_grid_cells_per_tick() -> None:
+    rows, columns = translation_velocity_cells_per_tick(
+        17 * 0.5144444444444445,
+        290.0,
+        grid_cell_size_m=10_000.0,
+        tick_duration_seconds=1_800.0,
+    )
+
+    assert rows == pytest.approx(0.5384081096)
+    assert columns == pytest.approx(-1.4792641236)
+
+
+@pytest.mark.parametrize(
+    ("bearing", "expected_rows", "expected_columns"),
+    [
+        (0.0, 1.0, 0.0),
+        (90.0, 0.0, 1.0),
+        (180.0, -1.0, 0.0),
+        (270.0, 0.0, -1.0),
+    ],
+)
+def test_translation_velocity_cardinal_bearings(
+    bearing: float, expected_rows: float, expected_columns: float
+) -> None:
+    rows, columns = translation_velocity_cells_per_tick(
+        1.0,
+        bearing,
+        grid_cell_size_m=1.0,
+        tick_duration_seconds=1.0,
+    )
+
+    assert rows == pytest.approx(expected_rows)
+    assert columns == pytest.approx(expected_columns)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"translation_speed_m_s": -1.0},
+        {"translation_bearing_degrees": 360.0},
+        {"grid_cell_size_m": 0.0},
+        {"tick_duration_seconds": 0.0},
+        {"translation_speed_m_s": float("nan")},
+    ],
+)
+def test_invalid_track_translation_velocity_inputs_are_rejected(kwargs) -> None:
+    values = {
+        "translation_speed_m_s": 10.0,
+        "translation_bearing_degrees": 90.0,
+        "grid_cell_size_m": 1_000.0,
+        "tick_duration_seconds": 600.0,
+    }
+    values.update(kwargs)
+
+    with pytest.raises(ValueError):
+        translation_velocity_cells_per_tick(**values)

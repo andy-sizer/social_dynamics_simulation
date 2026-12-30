@@ -81,8 +81,10 @@ def read_ibtracs_tracks(
     """Read tracks partitioned by storm, reporting agency and TRACK_TYPE.
 
     NOAA's second CSV row contains units and is skipped. USA and WMO field
-    families are never mixed. Missing positions skip a row; missing intensity
-    remains None. Duplicate timestamps within one selected track are rejected.
+    families are never mixed. Common STORM_SPEED/STORM_DIR track-motion fields
+    are retained separately from agency-specific intensity. Missing positions
+    skip a row; missing measurements remain None. Duplicate timestamps within
+    one selected track are rejected.
     """
     if agency_series not in ("USA", "WMO"):
         raise ValueError("agency_series must be 'USA' or 'WMO'")
@@ -167,6 +169,15 @@ def read_ibtracs_tracks(
                 )
 
             rmw_nm = _number(row, "USA_RMW") if agency_series == "USA" else None
+            translation_speed_knots = _number(row, "STORM_SPEED")
+            translation_bearing = _number(row, "STORM_DIR")
+            if translation_speed_knots is not None and translation_speed_knots < 0:
+                raise ValueError(f"IBTrACS row {row_number} has negative STORM_SPEED")
+            if translation_bearing is not None and not 0 <= translation_bearing <= 360:
+                raise ValueError(f"IBTrACS row {row_number} has invalid STORM_DIR")
+            if translation_bearing is not None:
+                translation_bearing %= 360.0
+
             observation = TropicalCycloneObservation(
                 observed_at=_timestamp(row),
                 latitude_degrees=latitude,
@@ -184,6 +195,12 @@ def read_ibtracs_tracks(
                 radius_maximum_winds_m=(
                     rmw_nm * 1852.0 if rmw_nm is not None else None
                 ),
+                translation_speed_m_s=(
+                    translation_speed_knots * _KNOTS_TO_METRES_PER_SECOND
+                    if translation_speed_knots is not None
+                    else None
+                ),
+                translation_bearing_degrees=translation_bearing,
                 source_record_id=(
                     f"{storm_id}:{row.get('ISO_TIME', '').strip()}:"
                     f"{agency}:{current_track_type}"

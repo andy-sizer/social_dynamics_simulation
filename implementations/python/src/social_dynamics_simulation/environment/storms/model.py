@@ -53,6 +53,50 @@ class StormState:
             raise ValueError("intensity multiplier must be non-negative")
 
 
+def translation_velocity_cells_per_tick(
+    translation_speed_m_s: float,
+    translation_bearing_degrees: float,
+    *,
+    grid_cell_size_m: float,
+    tick_duration_seconds: float,
+) -> tuple[float, float]:
+    """Convert a track-motion vector to grid row/column cells per tick.
+
+    Bearing is degrees clockwise from true north. Grid rows increase northward
+    from the lower-left origin and columns increase eastward.
+    """
+    numeric = (
+        ("translation_speed_m_s", translation_speed_m_s),
+        ("translation_bearing_degrees", translation_bearing_degrees),
+        ("grid_cell_size_m", grid_cell_size_m),
+        ("tick_duration_seconds", tick_duration_seconds),
+    )
+    for name, value in numeric:
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+        ):
+            raise ValueError(f"{name} must be a finite number")
+    if translation_speed_m_s < 0:
+        raise ValueError("translation_speed_m_s must be non-negative")
+    if not 0 <= translation_bearing_degrees < 360:
+        raise ValueError("translation_bearing_degrees must be in [0, 360)")
+    if grid_cell_size_m <= 0:
+        raise ValueError("grid_cell_size_m must be positive")
+    if tick_duration_seconds <= 0:
+        raise ValueError("tick_duration_seconds must be positive")
+
+    bearing_radians = math.radians(translation_bearing_degrees)
+    distance_m = translation_speed_m_s * tick_duration_seconds
+    north_displacement_m = distance_m * math.cos(bearing_radians)
+    east_displacement_m = distance_m * math.sin(bearing_radians)
+    return (
+        north_displacement_m / grid_cell_size_m,
+        east_displacement_m / grid_cell_size_m,
+    )
+
+
 def advance_storm(storm: StormState, *, ticks: int = 1) -> StormState:
     """Return storm position after a non-negative integer number of ticks."""
     if type(ticks) is not int or ticks < 0:

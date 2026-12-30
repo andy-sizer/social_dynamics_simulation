@@ -6,6 +6,7 @@ on:
     paths:
       - "implementations/python/src/**"
       - "implementations/python/tests/**"
+      - "implementations/python/scripts/**"
       - "implementations/python/requirements-dev.txt"
       - "pyproject.toml"
       - ".github/workflows/python-quality.yml"
@@ -14,6 +15,7 @@ on:
     paths:
       - "implementations/python/src/**"
       - "implementations/python/tests/**"
+      - "implementations/python/scripts/**"
       - "implementations/python/requirements-dev.txt"
       - "pyproject.toml"
       - ".github/workflows/python-quality.yml"
@@ -147,8 +149,14 @@ jobs:
             "implementations/python/src/social_dynamics_simulation/environment/storms/ibtracs.py"
             "implementations/python/src/social_dynamics_simulation/environment/observations/__init__.py"
             "implementations/python/src/social_dynamics_simulation/environment/observations/imerg.py"
+            "implementations/python/tests/test_haiyan_model_imerg_comparison.py"
+            "implementations/python/tests/test_haiyan_imerg_remapping_script.py"
             "implementations/python/tests/test_imerg_observation_adapter.py"
+            "implementations/python/scripts/validate_haiyan_ibtracs_source.py"
+            "implementations/python/scripts/compare_haiyan_model_to_imerg.py"
+            "implementations/python/scripts/validate_haiyan_imerg_remapping.py"
             "implementations/python/tests/test_tropical_cyclone_track.py"
+            "implementations/python/tests/test_haiyan_ibtracs_source_validation_script.py"
             "implementations/python/tests/test_ibtracs.py"
             "implementations/python/src/social_dynamics_simulation/environment/storms/model.py"
             "implementations/python/src/social_dynamics_simulation/environment/processes/__init__.py"
@@ -240,7 +248,8 @@ jobs:
           fi
           mapfile -t files < <(git diff --name-only "$base" "$HEAD_SHA" -- \
             'implementations/python/src/**/*.py' \
-            'implementations/python/tests/*.py')
+            'implementations/python/tests/*.py' \
+            'implementations/python/scripts/*.py')
           if [ "${#files[@]}" -eq 0 ]; then
             echo "No V3 Python files changed; skipping formatting check."
             exit 0

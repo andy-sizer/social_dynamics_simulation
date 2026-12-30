@@ -1,8 +1,8 @@
 # Haiyan 2013: IMERG V07 observation and track-context validation
 
 **Document ID:** V3-SCI-IMERG-001  
-**Version:** 0.1  
-**Status:** Actual IMERG granule inspected; observation ingestion evidence recorded; coupled model validation remains open  
+**Version:** 0.3  
+**Status:** Actual IMERG granule ingested; nearest and area-weighted projected-grid remapping prototypes implemented; matched model comparison remains open  
 **Date:** 30 December 2026
 
 ## 1. Purpose
@@ -126,3 +126,94 @@ References:
 ### 10. Quality-index distribution in the extracted window
 
 Of the 400 valid cells, 389 (97.25%) have QIh values in NASA's fair range (0.5–0.75), 11 (2.75%) are in the good range (>0.75), and none are below 0.5. The maximum-rainfall cell is in the fair range. This distribution supports using the field as an observation with per-cell quality context, not treating every cell as equally reliable.
+
+
+## 11. Projected-grid remapping comparison (30 December 2026)
+
+### 11.1 Implemented methods
+
+The IMERG observation adapter now supports two explicit mappings to a projected model grid:
+
+1. **Nearest source cell:** each target-cell centre is transformed to geographic coordinates and mapped to the nearest valid source-cell centre. This is a nearest-cell selection, not interpolation.
+2. **Area-weighted overlap:** source-cell footprints are constructed from the latitude/longitude cell boundaries, edge-densified, transformed into the target CRS, and intersected with target cells using a Shapely spatial index. Each target value is the overlap-area-weighted mean over valid source data.
+
+The area-weighted result includes a separate coverage fraction (valid source overlap area divided by target-cell area). Partial coverage is therefore visible and is not silently interpreted as zero rainfall. Source-cell edges are densified using four segments per edge before projection.
+
+### 11.2 Haiyan granule comparison
+
+The actual granule was remapped to a 23×23 engineering grid at 10 km resolution in UTM zone 53N (EPSG:32653). The target grid is a projected comparison grid, not a terrain-derived grid.
+
+| Measure | Nearest source cell | Area weighted |
+|---|---:|---:|
+| Valid target cells | 484 | 529 |
+| Mean interval depth | 2.908 mm | 2.807 mm |
+| Median interval depth | 2.423 mm | 2.321 mm |
+| Maximum interval depth | 26.055 mm | 18.224 mm |
+
+Area-weighted coverage averaged 0.921: 110 cells had full coverage, 419 partial coverage and none had zero coverage. Across the 484 cells valid under both methods, absolute-difference MAE was 0.349 mm, RMSE 0.919 mm and maximum absolute difference 9.339 mm.
+
+The maximum area-weighted target-cell depth was located at approximately 8.5562°N, 133.0093°E. The selected JTWC track position at the beginning of the IMERG interval was 8.70°N, 132.70°E. The maximum cell was approximately 38 km southeast of that centre, bearing about 115°. The IBTrACS merged translation fields for that record report 17 kt toward 290° (west-northwest), placing the rainfall maximum nearly behind the direction of travel. This is a spatial observation, not a causal attribution; the comparison does not contain environmental wind-shear analysis.
+
+### 11.3 Interpretation and limitations
+
+- Area weighting reduces the local peak relative to nearest-cell selection and provides valid coverage for target cells whose centres fall outside the source footprint.
+- The difference between methods is material enough that the remapping method must remain explicit in provenance and reports.
+- Neither result is asserted to conserve rainfall volume. The area-weighted value is a mean over valid overlap area, and its coverage fraction is reported separately.
+- No DEM, bathymetry, storm-model output or hydrological response is included in this comparison. It is a source-to-grid remapping diagnostic, not a coupled Haiyan model validation.
+- No universal default remapping method is selected by this single-granule comparison.
+
+### 11.4 Reproducibility and test evidence
+
+The task branch contains validate_haiyan_imerg_remapping.py, compare_haiyan_model_to_imerg.py, the IMERGAreaWeightedRemapping result type, the IBTrACS translation-vector conversion helper, and synthetic-HDF5 end-to-end CLI smoke tests. It passed Python CI run [52754215377](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52754215377): 1,608 tests passed with 100% line and branch coverage. Python Code Quality run [52754215324](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52754215324) passed.
+
+The first matched symmetric-model calibration is recorded in section 12. It is explicitly in-sample and does not constitute independent validation.
+
+
+## 12. Matched symmetric storm-model baseline (30 December 2026)
+
+### 12.1 Method
+
+A coverage-weighted least-squares fit was made between the area-weighted IMERG interval-depth field and the existing deterministic radial rainfall field. The radius was searched from 1 to 20 model cells in 0.25-cell increments; for each radius, the peak rainfall was solved analytically. The track centre was aligned to the IMERG interval start. The 10 km UTM 53N comparison grid and the actual Haiyan track subset were used.
+
+The fit uses the same IMERG granule to estimate its parameters. It is therefore an **in-sample calibration**, not an independent validation. The repository CLI compare_haiyan_model_to_imerg.py now captures this workflow and has a synthetic-HDF5 end-to-end test. The numerical results below were reproduced locally against the supplied actual granule and track subset using the same area-weighted geometry and radial-field equations; a separate actual-file execution of the repository CLI remains a reproducibility check.
+
+### 12.2 Fitted result
+
+| Measure | Result |
+|---|---:|
+| Fitted radius | 16.75 cells (167.5 km) |
+| Fitted peak rainfall | 5.8945 mm per 30-minute tick |
+| Coverage-weighted MAE | 1.1526 mm |
+| Coverage-weighted RMSE | 1.6599 mm |
+| Model-minus-observed bias | +0.0045 mm |
+| Weighted correlation | 0.5589 |
+
+The observed maximum was 18.2239 mm at approximately 8.5562°N, 133.0093°E. The fitted symmetric model's maximum was approximately 5.6990 mm near 8.7354°N, 132.7357°E.
+
+### 12.3 Directional residuals
+
+Residuals below are observed minus model; positive values indicate model underestimation.
+
+| Quadrant relative to track centre | Mean residual |
+|---|---:|
+| Northeast | -0.716 mm |
+| Northwest | -0.917 mm |
+| Southeast | +1.544 mm |
+| Southwest | +0.086 mm |
+
+The symmetric model overestimates the northeast and northwest quadrants while substantially underestimating the southeast quadrant. This is consistent with the observed rainfall maximum lying southeast of the track centre, but does not identify the physical cause.
+
+### 12.4 Track translation
+
+The selected JTWC record at 00:00 UTC reports IBTrACS track translation of 17 kt toward 290°. This is 8.7456 m/s. Over a 30-minute tick, the corresponding displacement is approximately 15.742 km: 5.384 km north and 14.793 km west. On the 10 km grid this is +0.5384 rows and -1.4793 columns per tick.
+
+The parser now preserves the common IBTrACS STORM_SPEED and STORM_DIR fields separately from agency-specific intensity fields. The model helper converts the SI speed and clockwise-from-north bearing into grid row/column velocity. The current instantaneous radial rainfall field remains centred on the track fix; the velocity is available for state advancement and does not itself generate rainfall asymmetry.
+
+### 12.5 Interpretation and limits
+
+- The large fitted radius and low fitted peak show the compromise made by a symmetric radial field when fitted to a strongly asymmetric observation.
+- The southeast residual is the clearest directional mismatch.
+- No environmental vertical wind-shear vector was included.
+- No terrain, bathymetry, storm surge, waves or hydrological response was included.
+- These fitted parameters must not be reused as independently validated Haiyan parameters.
+- The next scientific implementation step is an asymmetric rainfall representation with an explicitly chosen physical driver. A universal motion-only quadrant bias is not justified by this single interval.

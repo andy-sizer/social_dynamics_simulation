@@ -36,7 +36,9 @@ class TropicalCycloneObservation:
     Coordinates are geographic degrees. Wind is maximum sustained speed in
     metres per second, with its averaging period retained separately.
     Pressure is in pascals and radius of maximum winds is in metres.
-    Missing measurements remain None, never fabricated.
+    Translation speed is in metres per second and its bearing is degrees
+    clockwise from true north. These are common track-motion fields, not
+    agency-specific wind estimates. Missing measurements remain None.
     """
 
     observed_at: datetime
@@ -47,6 +49,8 @@ class TropicalCycloneObservation:
     wind_averaging_period_seconds: int | None = None
     central_pressure_pa: float | None = None
     radius_maximum_winds_m: float | None = None
+    translation_speed_m_s: float | None = None
+    translation_bearing_degrees: float | None = None
     source_record_id: str | None = None
     coordinate_source: str = "unspecified"
 
@@ -88,6 +92,22 @@ class TropicalCycloneObservation:
         _require_optional_positive(
             self.radius_maximum_winds_m, "radius_maximum_winds_m"
         )
+        if self.translation_speed_m_s is not None and (
+            isinstance(self.translation_speed_m_s, bool)
+            or not isinstance(self.translation_speed_m_s, (int, float))
+            or not math.isfinite(self.translation_speed_m_s)
+            or self.translation_speed_m_s < 0
+        ):
+            raise ValueError("translation_speed_m_s must be finite and non-negative")
+        if self.translation_bearing_degrees is not None and (
+            isinstance(self.translation_bearing_degrees, bool)
+            or not isinstance(self.translation_bearing_degrees, (int, float))
+            or not math.isfinite(self.translation_bearing_degrees)
+            or not 0 <= self.translation_bearing_degrees < 360
+        ):
+            raise ValueError(
+                "translation_bearing_degrees must be in the range [0, 360)"
+            )
         if self.source_record_id is not None:
             _require_non_empty(self.source_record_id, "source_record_id")
         _require_non_empty(self.coordinate_source, "coordinate_source")

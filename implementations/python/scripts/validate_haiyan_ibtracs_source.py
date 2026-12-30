@@ -1,4 +1,8 @@
-"""Extract and validate Haiyan from the official NOAA IBTrACS WP CSV."""
+"""Extract and validate Haiyan from the official NOAA IBTrACS WP CSV.
+
+The report records source and subset checksums, agency-specific track counts,
+and row-level comparisons without merging USA and WMO values.
+"""
 
 from __future__ import annotations
 
@@ -43,9 +47,11 @@ def number(value: str | None) -> float | None:
 
 
 def utc(value: str) -> str:
-    return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(
-        timezone.utc
-    ).isoformat()
+    return (
+        datetime.fromisoformat(value.replace("Z", "+00:00"))
+        .astimezone(timezone.utc)
+        .isoformat()
+    )
 
 
 def close(actual: float | None, expected: float | None, label: str) -> None:
@@ -87,7 +93,9 @@ def main() -> None:
     if not selected:
         raise AssertionError(f"official WP source contains no rows for {SID}")
 
-    expected_by_series: dict[str, dict[tuple[str, str, str], dict[str, float | None]]] = {
+    expected_by_series: dict[
+        str, dict[tuple[str, str, str], dict[str, float | None]]
+    ] = {
         "USA": {},
         "WMO": {},
     }
@@ -100,15 +108,30 @@ def main() -> None:
             lat_column, lon_column = (
                 ("USA_LAT", "USA_LON") if series == "USA" else ("LAT", "LON")
             )
-            latitude, longitude = number(row.get(lat_column)), number(row.get(lon_column))
+            latitude, longitude = (
+                number(row.get(lat_column)),
+                number(row.get(lon_column)),
+            )
             if latitude is None or longitude is None:
                 continue
             wind_column, pressure_column = (
-                ("USA_WIND", "USA_PRES") if series == "USA"
+                ("USA_WIND", "USA_PRES")
+                if series == "USA"
                 else ("WMO_WIND", "WMO_PRES")
             )
-            wind, pressure = number(row.get(wind_column)), number(row.get(pressure_column))
+            wind, pressure = (
+                number(row.get(wind_column)),
+                number(row.get(pressure_column)),
+            )
             rmw = number(row.get("USA_RMW")) if series == "USA" else None
+            translation_speed = number(row.get("STORM_SPEED"))
+            translation_bearing = number(row.get("STORM_DIR"))
+            if translation_speed is not None and translation_speed < 0:
+                raise AssertionError("source contains negative STORM_SPEED")
+            if translation_bearing is not None and not 0 <= translation_bearing <= 360:
+                raise AssertionError("source contains invalid STORM_DIR")
+            if translation_bearing is not None:
+                translation_bearing %= 360.0
             key = (timestamp, agency, track_type)
             if key in expected_by_series[series]:
                 raise AssertionError(f"duplicate source record key: {series} {key}")
@@ -118,6 +141,12 @@ def main() -> None:
                 "wind_m_s": None if wind is None else wind * KNOTS_TO_M_S,
                 "pressure_pa": None if pressure is None else pressure * 100.0,
                 "rmw_m": None if rmw is None else rmw * 1852.0,
+                "translation_speed_m_s": (
+                    None
+                    if translation_speed is None
+                    else translation_speed * KNOTS_TO_M_S
+                ),
+                "translation_bearing_degrees": translation_bearing,
             }
 
     series_reports = {}
@@ -145,18 +174,49 @@ def main() -> None:
             )
         for key, observation in parsed.items():
             source = expected[key]
-            close(observation.latitude_degrees, source["latitude"], f"{series} {key} latitude")
-            close(observation.longitude_degrees, source["longitude"], f"{series} {key} longitude")
-            close(observation.maximum_sustained_wind_m_s, source["wind_m_s"], f"{series} {key} wind")
-            close(observation.central_pressure_pa, source["pressure_pa"], f"{series} {key} pressure")
-            close(observation.radius_maximum_winds_m, source["rmw_m"], f"{series} {key} RMW")
+            close(
+                observation.latitude_degrees,
+                source["latitude"],
+                f"{series} {key} latitude",
+            )
+            close(
+                observation.longitude_degrees,
+                source["longitude"],
+                f"{series} {key} longitude",
+            )
+            close(
+                observation.maximum_sustained_wind_m_s,
+                source["wind_m_s"],
+                f"{series} {key} wind",
+            )
+            close(
+                observation.central_pressure_pa,
+                source["pressure_pa"],
+                f"{series} {key} pressure",
+            )
+            close(
+                observation.radius_maximum_winds_m,
+                source["rmw_m"],
+                f"{series} {key} RMW",
+            )
+            close(
+                observation.translation_speed_m_s,
+                source["translation_speed_m_s"],
+                f"{series} {key} translation speed",
+            )
+            close(
+                observation.translation_bearing_degrees,
+                source["translation_bearing_degrees"],
+                f"{series} {key} translation bearing",
+            )
             if observation.wind_averaging_period_seconds is not None:
                 expected_period = (
-                    60 if series == "USA"
-                    else WMO_PERIODS.get(key[1].lower())
+                    60 if series == "USA" else WMO_PERIODS.get(key[1].lower())
                 )
                 if observation.wind_averaging_period_seconds != expected_period:
-                    raise AssertionError(f"{series} {key}: wind averaging period mismatch")
+                    raise AssertionError(
+                        f"{series} {key}: wind averaging period mismatch"
+                    )
         series_reports[series] = {
             "track_count": len(tracks),
             "observation_count": len(parsed),
@@ -187,6 +247,7 @@ def main() -> None:
         "interpretation": [
             "USA and WMO series are parsed and compared independently.",
             "Wind values retain agency-specific averaging-period metadata.",
+            "STORM_SPEED and STORM_DIR are retained as common track-motion fields, separate from agency-specific wind estimates.",
             "Missing measurements remain missing; rows without selected-series coordinates are excluded by the parser.",
             "This verifies ingestion consistency with this source file, not meteorological accuracy or model reproduction.",
         ],

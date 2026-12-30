@@ -4,7 +4,11 @@ from datetime import datetime, timedelta, timezone
 
 import h5py
 import pytest
+from pyproj import Transformer
 
+from social_dynamics_simulation.environment.observations import (
+    IMERGAreaWeightedRemapping,
+)
 from social_dynamics_simulation.environment.observations.imerg import (
     IMERGPrecipitationObservation,
     read_imerg_v07_hdf5,
@@ -249,4 +253,118 @@ def test_rejects_invalid_imerg_hdf5_window_before_file_access(tmp_path):
             run="Final",
             latitude_bounds=(1.0, 1.0),
             longitude_bounds=(100.0, 101.0),
+        )
+
+
+def test_builds_nearest_source_map_from_projected_model_grid():
+    observation = _observation(
+        precipitation_rate_mm_per_hour=((1.0, 2.0), (3.0, 4.0)),
+        latitude_centres_degrees=(9.75, 9.85),
+        longitude_centres_degrees=(125.55, 125.65),
+    )
+    to_model = Transformer.from_crs("EPSG:4326", "EPSG:32651", always_xy=True)
+    x, y = to_model.transform(125.65, 9.85)
+    grid = GridSpec(
+        rows=1,
+        columns=2,
+        cell_size_m=100_000.0,
+        origin_x_m=x - 50_000.0,
+        origin_y_m=y - 50_000.0,
+    )
+
+    source_cells = observation.nearest_source_cell_index_map(
+        grid,
+        model_crs="EPSG:32651",
+    )
+
+    assert source_cells == (((1, 1), None),)
+    layer = observation.to_rainfall_layer(
+        grid,
+        _provenance(),
+        source_cell_indices=source_cells,
+    )
+    assert layer.values == ((2.0, None),)
+
+
+def test_projected_source_map_rejects_geographic_model_crs():
+    observation = _observation(
+        latitude_centres_degrees=(9.75, 9.85),
+        longitude_centres_degrees=(125.55, 125.65),
+    )
+    with pytest.raises(ValueError, match="projected CRS"):
+        observation.nearest_source_cell_index_map(
+            GridSpec(rows=1, columns=1, cell_size_m=1000.0),
+            model_crs="EPSG:4326",
+        )
+
+
+def test_projected_source_map_requires_source_coordinates():
+    observation = _observation(
+        latitude_centres_degrees=None,
+        longitude_centres_degrees=None,
+    )
+    with pytest.raises(ValueError, match="coordinates are required"):
+        observation.nearest_source_cell_index_map(
+            GridSpec(rows=1, columns=1, cell_size_m=1000.0),
+            model_crs="EPSG:32651",
+        )
+
+
+def test_source_coordinates_must_be_strictly_ascending():
+    with pytest.raises(ValueError, match="latitude centres must be strictly ascending"):
+        _observation(
+            latitude_centres_degrees=(9.85, 9.75),
+            longitude_centres_degrees=(125.55, 125.65),
+        )
+    with pytest.raises(
+        ValueError, match="longitude centres must be strictly ascending"
+    ):
+        _observation(
+            latitude_centres_degrees=(9.75, 9.85),
+            longitude_centres_degrees=(125.65, 125.55),
+        )
+
+
+def test_area_weighted_remapping_reports_coverage_and_preserves_no_data():
+    observation = _observation(
+        precipitation_rate_mm_per_hour=((1.0, 2.0), (3.0, 4.0)),
+        latitude_centres_degrees=(9.75, 9.85),
+        longitude_centres_degrees=(125.55, 125.65),
+    )
+    to_model = Transformer.from_crs("EPSG:4326", "EPSG:32651", always_xy=True)
+    x, y = to_model.transform(125.65, 9.85)
+    grid = GridSpec(
+        rows=1,
+        columns=2,
+        cell_size_m=100_000.0,
+        origin_x_m=x - 50_000.0,
+        origin_y_m=y - 50_000.0,
+    )
+
+    result = observation.area_weighted_rainfall_layer(
+        grid,
+        _provenance(),
+        model_crs="EPSG:32651",
+    )
+
+    assert isinstance(result, IMERGAreaWeightedRemapping)
+    assert result.rainfall_layer.values[0][0] == pytest.approx(1.25, rel=0.02)
+    assert 0.0 < result.coverage_fraction[0][0] < 1.0
+    assert result.rainfall_layer.values[0][1] is None
+    assert result.coverage_fraction[0][1] == 0.0
+
+
+def test_area_weighted_remapping_rejects_irregular_source_coordinates():
+    observation = _observation(
+        precipitation_rate_mm_per_hour=((1.0, 2.0, 3.0), (4.0, 5.0, 6.0)),
+        random_error_mm_per_hour=None,
+        precipitation_quality_index=None,
+        latitude_centres_degrees=(9.75, 9.85),
+        longitude_centres_degrees=(125.55, 125.65, 125.80),
+    )
+    with pytest.raises(ValueError, match="longitude centres must be regularly spaced"):
+        observation.area_weighted_rainfall_layer(
+            GridSpec(rows=1, columns=1, cell_size_m=1000.0),
+            _provenance(),
+            model_crs="EPSG:32651",
         )
