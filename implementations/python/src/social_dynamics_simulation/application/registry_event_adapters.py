@@ -11,7 +11,10 @@ from dataclasses import dataclass
 from typing import TypeAlias
 
 from social_dynamics_simulation.social.groups.model import RegistryEvent
-from social_dynamics_simulation.social.relationships.episodes import RelationshipEpisode, RelationshipEvent
+from social_dynamics_simulation.social.relationships.episodes import (
+    RelationshipEpisode,
+    RelationshipEvent,
+)
 
 PayloadValue: TypeAlias = str | int | bool | None
 
