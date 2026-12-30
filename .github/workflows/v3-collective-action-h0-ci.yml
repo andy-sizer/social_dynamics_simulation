@@ -5,6 +5,7 @@ on:
     branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/collective_action_h0.py"
+      - "implementations/python/src/social_dynamics_simulation/social/collective_action/h0.py"
       - "implementations/python/tests/test_collective_action_h0.py"
       - "implementations/python/benchmarks/benchmark_collective_action_h0.py"
       - "docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md"
@@ -18,6 +19,7 @@ on:
     branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/collective_action_h0.py"
+      - "implementations/python/src/social_dynamics_simulation/social/collective_action/h0.py"
       - "implementations/python/tests/test_collective_action_h0.py"
       - "docs/research-direction/V3_EXPLICIT_INPUT_COLLECTIVE_ACTION_BASELINE_H0_DESIGN_001.md"
       - "docs/api-contracts/V3_COLLECTIVE_ACTION_H0_API_CONTRACT_001.md"

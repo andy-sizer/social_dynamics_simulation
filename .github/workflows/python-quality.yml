@@ -205,6 +205,8 @@ jobs:
             "implementations/python/tests/test_core_scheduler_engine_contracts.py"
             "implementations/python/tests/test_core_scheduler_experiment_contracts.py"
             "implementations/python/src/social_dynamics_simulation/social/__init__.py"
+            "implementations/python/src/social_dynamics_simulation/social/collective_action/__init__.py"
+            "implementations/python/src/social_dynamics_simulation/social/collective_action/h0.py"
             "implementations/python/src/social_dynamics_simulation/social/groups/__init__.py"
             "implementations/python/src/social_dynamics_simulation/social/groups/model.py"
             "implementations/python/src/social_dynamics_simulation/social/relationships/__init__.py"
