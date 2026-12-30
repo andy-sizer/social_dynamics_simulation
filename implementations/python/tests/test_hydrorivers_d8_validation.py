@@ -3,7 +3,7 @@
 import pytest
 
 from geography_world import GridSpec, RasterLayer
-from hydrorivers_d8_validation import (
+from social_dynamics_simulation.geography.hydrology.d8_validation import (
     derive_d8_channel_candidates,
     derive_d8_downstream_cells,
 )
