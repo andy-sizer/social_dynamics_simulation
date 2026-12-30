@@ -10,10 +10,9 @@ import argparse
 import hashlib
 import json
 import math
+import pyproj
 from pathlib import Path
 from statistics import mean, median
-
-import pyproj
 
 from social_dynamics_simulation.environment.observations.imerg import (
     read_imerg_v07_hdf5,
