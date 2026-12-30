@@ -27,7 +27,7 @@ The environmental vector is:
 `S_u = mean_annulus(u_200 - u_850)`  
 `S_v = mean_annulus(v_200 - v_850)`
 
-The initial default environmental annulus is 500–750 km from the cyclone centre. The mean is area-weighted with a cosine-latitude approximation for regular latitude/longitude cells. A grid cell is included only when all four wind components are present. The estimator returns vector components, magnitude, bearing, sample count and annulus bounds.
+The initial default environmental annulus is 200–800 km from the cyclone centre, following the commonly used outer-region definition in Chen et al. (2006). The mean is area-weighted with a cosine-latitude approximation for regular latitude/longitude cells. A grid cell is included only when all four wind components are present. The estimator returns vector components, magnitude, bearing, sample count and annulus bounds.
 
 This is a first-order environmental estimate. It is not a storm-resolving wind analysis, does not remove cyclone circulation explicitly, and may be sensitive to annulus choice, temporal alignment, grid resolution and the cyclone's own circulation.
 
@@ -39,7 +39,7 @@ For Northern Hemisphere cases, the initial hypothesis places the rainfall enhanc
 
 The modulation has unit angular mean. `strength` is configurable from 0 to 1; zero exactly reproduces the symmetric baseline. The default initial strength is 0.35 and angular power is 1.0. These are engineering starting values, not empirically calibrated constants. The model preserves terrain no-data cells and leaves radial support, storm intensity and storm movement unchanged.
 
-The downshear-left orientation is a hypothesis, not a universal law. Rainfall asymmetry can vary with hemisphere, storm structure, environmental flow, translation, land interaction and time. The current implementation is an experimental parameterisation, not a validated forecast model.
+The downshear-left orientation is a hypothesis, not a universal law. Rainfall asymmetry can vary with hemisphere, storm structure, environmental flow, translation, land interaction and time. Observational and review literature distinguishes inner-core downshear-left maxima from outer-rainband convective maxima that can occur downshear-right. The current single-mode modulation applies one orientation across the radial footprint and is therefore an intentionally limited first increment, not a complete structural model or a validated forecast model.
 
 ## Validation plan
 
@@ -65,6 +65,8 @@ Record ERA5 product name, CDS request, retrieval date, file SHA-256, valid time,
 ## References
 
 - Hersbach et al. (2020), The ERA5 global reanalysis, *Quarterly Journal of the Royal Meteorological Society*, DOI: https://doi.org/10.1002/qj.3803
+- Chen et al. (2006), Effects of Vertical Wind Shear and Storm Motion on Tropical Cyclone Rainfall Asymmetries Deduced from TRMM, *Monthly Weather Review*, DOI: https://doi.org/10.1175/MWR3245.1
+- A Review of the Interactions between Tropical Cyclones and Environmental Vertical Wind Shear (2024), *Journal of the Atmospheric Sciences*, DOI: https://doi.org/10.1175/JAS-D-23-0022.1
 - Copernicus Climate Change Service, ERA5 hourly data on pressure levels: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels
 - NASA GPM IMERG V07 product documentation: https://gpm.nasa.gov/resources/documents/imerg-v07-technical-documentation
 

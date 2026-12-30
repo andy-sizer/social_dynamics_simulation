@@ -14,8 +14,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from social_dynamics_simulation.environment.storms.model import StormState
 from social_dynamics_simulation.geography.world import RasterLayer, World
+from social_dynamics_simulation.environment.storms.model import StormState
 
 
 Grid = tuple[tuple[float | None, ...], ...]
@@ -133,8 +133,8 @@ def estimate_environmental_vertical_wind_shear(
     *,
     cyclone_latitude_degrees: float,
     cyclone_longitude_degrees: float,
-    inner_radius_km: float = 500.0,
-    outer_radius_km: float = 750.0,
+    inner_radius_km: float = 200.0,
+    outer_radius_km: float = 800.0,
 ) -> VerticalWindShear:
     """Estimate area-weighted mean 200--850 hPa shear in a storm-centred annulus.
 
