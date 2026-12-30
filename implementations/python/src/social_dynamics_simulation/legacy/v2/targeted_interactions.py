@@ -9,12 +9,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.stats import t as student_t
-from input_validation import require_number, validate_config
+from social_dynamics_simulation.core.validation.input_validation import (
+    require_number,
+    validate_config,
+)
+from social_dynamics_simulation.legacy.v2 import sensitivity_runner as sr
 import importlib.util, sys
 HERE=Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location('v2model', HERE/'social_dynamics.py')
 V2=importlib.util.module_from_spec(spec); sys.modules[spec.name]=V2; spec.loader.exec_module(V2)
-import sensitivity_runner as sr
 PAIRS=[('resource_abundance_multiplier','storage_capacity_per_adult'),('annual_mortality','storage_capacity_per_adult'),('concentration','cooperation')]
 BACKGROUNDS={
  'central': {},
