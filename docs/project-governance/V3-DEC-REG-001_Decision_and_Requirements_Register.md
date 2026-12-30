@@ -1821,3 +1821,13 @@ The project owner confirmed that `v3.0.7` is the integration target for `v3.0.7-
 Verification recorded for code SHA `dbfa18afa299f4f56744aaff67e19efba826cc4f`: Python CI run `52674742630` passed (1,570 tests, compileall, package build/install smoke tests and 100.00% configured line/branch coverage); Python Code Quality run `52674742641` passed. The current PR head is `ad25a163f2645acd16ae516345a4219d9332138f`, reached by documentation-only commits after the tested code SHA. Current-head PR workflow results are not yet available. Do not merge until PR review and required current-head checks are complete.
 
 The V3/V2 boundary evidence is specifically a static source-import guard over canonical V3 package sources. It is not a universal proof against all indirect runtime coupling. Optional dependency compatibility and the deferred geospatial licensing audit remain follow-up work.
+
+
+
+## 98. Canonical-only Python package surface and PR readiness correction — 30 December 2026
+
+The project owner withdrew the previous proposal to retain top-level V2 compatibility facades. All current consumers are project-controlled; the sole supported import namespace is `social_dynamics_simulation.*`. Frozen V2 implementation and behaviour remain under `social_dynamics_simulation.legacy.v2`, without top-level aliases. The 77 flat source facades and setuptools `py-modules` declaration have been removed.
+
+A static tree audit confirms 110 Python source files under `implementations/python/src`, no top-level Python source modules, and 95 Python test modules. All 27 workflow YAML files have been audited for source paths and embedded Python imports; stale paths/imports found in geography, scheduler, social and V2 study workflows have been migrated to canonical package paths. The Ruff allow-list was deduplicated and now includes the new canonical-only regression test. Python CI now checks the actual wheel and source distribution for top-level Python modules and canonical package presence.
+
+PR #113 was opened before this final cleanup and consistency audit was complete. That was premature; its open state does not imply review readiness. The PR body and architecture/inventory records have been corrected accordingly. Current-head Python CI and Python Code Quality remain queued, so the new workflow and archive checks are implemented but not yet verified. No merge is authorised or implied. The outstanding gate is a broader review of changed source/test/docs references, behavioural coverage after facade-test removal, and successful required workflows on one exact final head.
