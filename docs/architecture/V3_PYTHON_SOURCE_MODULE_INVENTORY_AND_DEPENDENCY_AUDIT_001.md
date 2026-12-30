@@ -255,3 +255,12 @@ All examples and scheduler/collective-action benchmarks now use canonical packag
 Most module moves use separate rename and facade commits. Three coupled water-process modules were copied into their canonical package paths while the old paths were replaced with facades in the same tree commit; their rename-detection history is therefore not equivalent to the other moves. This is an acknowledged historical deviation and will not be hidden or rewritten.
 
 The latest source candidate before this documentation update was `3afe85f387476c0677e3049ddecfa271b7fb8ac3`. Python Code Quality passed on that SHA and Python CI was still in progress on it. The scheduler comparative benchmark workflow passed on `e9f9d420a249b9d0b73ed46614de5ca78b1f7302`; the V3 Python Prototype workflow had passed on an earlier candidate. No single-SHA full-verification claim is made. No single-SHA full-verification claim is made. Implementation-local packaging metadata and editable-install verification remain open; the root `pyproject.toml` is still tooling configuration, not package metadata.
+
+
+## 18. Verification and dependency classification follow-up — 30 December 2026
+
+The latest package source candidate `331c3485cd8fcf1c0913b87431d4c5a51ef7e8fc` passed Python CI run `52672149232` (1,568 tests, 100.00% configured line and branch coverage, compileall; one non-failing warning) and Python Code Quality run `52672149230` (Ruff lint and formatting). Both workflows passed on the same source SHA.
+
+The requirements files still combine runtime, geospatial and development/test dependencies. Do not copy this combined list directly into mandatory project dependencies. Before adding implementation-local package metadata, classify third-party imports by canonical module and execution path, distinguish core runtime requirements from optional analysis/visualisation and geospatial extras, and move pytest/pytest-cov/Hypothesis/Ruff into development/test tooling. GeoPandas, pyogrio, pyproj, rasterio and Shapely remain subject to the separately deferred geospatial licensing review; optional packaging may be prepared without claiming that review complete.
+
+The root `pyproject.toml` remains tooling configuration. Editable-install packaging is still outstanding pending this dependency classification and entry-point audit. Preserve Python 3.12–3.14 support, Python 3.13 as the primary CI target and Python 3.15 as experimental.
