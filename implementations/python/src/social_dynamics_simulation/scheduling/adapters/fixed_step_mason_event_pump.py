@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 
 from callback_registry import CallbackRegistry
 from portable_mason_scheduler import PortableMasonEventScheduler
-from scheduler_runtime import RunContext, SchedulerRegistration
+from social_dynamics_simulation.scheduling.runtime import RunContext, SchedulerRegistration
 from social_dynamics_simulation.core.process_contracts import (
     RECURRING_PROCESS_PROTOCOL_VERSION,
     SchedulerNeutralProcessContext,
