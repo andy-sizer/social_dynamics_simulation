@@ -43,9 +43,13 @@ jobs:
           importlib.import_module("social_dynamics_simulation.core.process_contracts")
           importlib.import_module("social_dynamics_simulation.geography.importers.geotiff")
           importlib.import_module("social_dynamics_simulation.legacy.v2.social_dynamics")
-          importlib.import_module("social_dynamics")
-          importlib.import_module("input_validation")
-          print("Installed wheel: canonical package and compatibility imports passed")
+          importlib.import_module("social_dynamics_simulation.legacy.v2.sensitivity_runner")
+          importlib.import_module("social_dynamics_simulation.legacy.v2.targeted_interactions")
+          importlib.import_module("social_dynamics_simulation.core.validation.input_validation")
+          for name in ("social_dynamics", "sensitivity_runner", "targeted_interactions", "input_validation"):
+              if importlib.util.find_spec(name) is not None:
+                  raise SystemExit(f"Unexpected top-level compatibility module: {name}")
+          print("Installed wheel: canonical imports passed; legacy top-level modules absent")
           PY
       - name: Run Python tests
         working-directory: implementations/python
