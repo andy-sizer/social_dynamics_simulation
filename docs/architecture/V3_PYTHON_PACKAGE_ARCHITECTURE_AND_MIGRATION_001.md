@@ -249,3 +249,19 @@ The first rerun after the V2 test-import correction completed all **1,568 tests 
 The Python CI coverage command was updated in commit `a87a93368ebf422f082e950a0a0ca03014d9a907` to measure the corresponding canonical package modules under `social_dynamics_simulation`. The 100% line and branch coverage threshold is retained.
 
 The Code Quality workflow also identified formatting differences in the updated `test_statistics.py`. Those were corrected in commit `d66db1456d6dca1978878e739b099c890c53b4a4`. Python CI and Python Code Quality runs for that candidate were in progress at the time of this record. No passing result is claimed yet; the acceptance gate remains both workflows passing on the same exact SHA.
+
+
+## 19. Single-SHA CI verification and packaging gate — 30 December 2026
+
+The package branch source candidate `331c3485cd8fcf1c0913b87431d4c5a51ef7e8fc` has now passed both required GitHub Actions workflows:
+
+- Python CI run `52672149232`: **1,568 passed**, one non-failing warning; **100.00% line coverage and 100.00% branch coverage**; Python source and tests compiled successfully. The run used Python 3.13.18.
+- Python Code Quality run `52672149230`: Ruff lint and changed-file formatting checks both passed.
+
+Both runs refer to the same exact source SHA. This closes the previously recorded test-import, canonical coverage-target and formatting failures without reducing the test suite or lowering the 100% coverage thresholds. The later architecture-document update is documentation-only; it does not change the verified source candidate.
+
+Packaging metadata has deliberately not yet been added. The current requirements file combines numerical/data/plotting libraries, geospatial libraries and test tools. The geospatial set (GeoPandas, pyogrio, pyproj, rasterio and Shapely) requires the already-deferred licensing and optional-dependency review; test tools belong in development extras rather than runtime requirements. The current static dependency evidence is not yet sufficient to assign every numerical/data/plotting library to mandatory runtime dependencies versus optional extras without checking import paths and entry-point behaviour. Do not create a misleading editable-install configuration with guessed dependency declarations.
+
+Next packaging work is therefore a focused dependency/entry-point audit: map third-party imports to canonical modules and executable workflows, separate mandatory runtime dependencies from optional geospatial/analysis extras and development/test tools, then add implementation-local PEP 517/621 metadata and test editable installation in a clean Python 3.12–3.14 matrix (3.13 primary). The geospatial licensing audit remains deferred as previously decided; optional geospatial packaging must not imply that licensing review has been completed.
+
+No PR has been opened, no branch has been merged, and no Git history has been rewritten.
