@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from environment_state import EnvironmentalState
-from geography_world import RasterLayer, build_demo_world
-from ui_observation_contracts import (
+from social_dynamics_simulation.environment.state import EnvironmentalState
+from social_dynamics_simulation.geography.world import RasterLayer, build_demo_world
+from social_dynamics_simulation.ui.ui_observation_contracts import (
     EnvironmentSnapshot,
     EventObservation,
     LayerDescriptor,

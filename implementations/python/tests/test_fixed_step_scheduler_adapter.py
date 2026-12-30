@@ -4,13 +4,17 @@ from dataclasses import dataclass
 
 import pytest
 
-from checkpointing import StateCodecRegistry
-from fixed_step_scheduler_adapter import (
+from social_dynamics_simulation.core.persistence.checkpointing import StateCodecRegistry
+from social_dynamics_simulation.scheduling.adapters.fixed_step_scheduler_adapter import (
     FixedStepSchedulerBackend,
     build_default_scheduler_registry,
     build_fixed_step_registration,
 )
-from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
+from social_dynamics_simulation.scheduling.runtime import (
+    RunConfig,
+    SchedulerRegistry,
+    SchedulerRuntime,
+)
 
 
 @dataclass

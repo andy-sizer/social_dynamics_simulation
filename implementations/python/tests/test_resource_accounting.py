@@ -1,20 +1,28 @@
 """Deterministic tests for V2.0.3 model extinct-household reserve accounting."""
+
 import unittest
+
 import numpy as np
 
-from social_dynamics import Config, Population
+from social_dynamics_simulation.legacy.v2.social_dynamics import Config, Population
 
 
 def make_population(population=4, households=4):
-    cfg = Config(population=population, households=households,
-                 target_population=population, annual_mortality=0.0,
-                 annual_birth_probability=0.0)
+    cfg = Config(
+        population=population,
+        households=households,
+        target_population=population,
+        annual_mortality=0.0,
+        annual_birth_probability=0.0,
+    )
     return Population(cfg, np.random.default_rng(123))
 
 
 class ExtinctReserveAccountingTests(unittest.TestCase):
     def total_accounted(self, pop):
-        return sum(float(h["store"]) for h in pop.households.values()) + pop.commons_store
+        return (
+            sum(float(h["store"]) for h in pop.households.values()) + pop.commons_store
+        )
 
     def test_one_household_extinct_distributes_within_same_camp(self):
         pop = make_population()
@@ -57,8 +65,13 @@ class ExtinctReserveAccountingTests(unittest.TestCase):
         self.assertAlmostEqual(self.total_accounted(pop), 10.0)
 
     def test_population_regeneration_does_not_allocate_commons_ledger(self):
-        cfg = Config(population=2, households=2, target_population=2,
-                     annual_mortality=1.0, annual_birth_probability=0.0)
+        cfg = Config(
+            population=2,
+            households=2,
+            target_population=2,
+            annual_mortality=1.0,
+            annual_birth_probability=0.0,
+        )
         pop = Population(cfg, np.random.default_rng(7))
         for i, h in enumerate(pop.households.values(), 1):
             h["store"] = float(i * 5)

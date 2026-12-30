@@ -2,8 +2,10 @@
 
 import pytest
 
-from geography_world import RasterLayer
-from surface_runoff_routing import route_surface_runoff
+from social_dynamics_simulation.geography.hydrology.surface_runoff import (
+    route_surface_runoff,
+)
+from social_dynamics_simulation.geography.world import RasterLayer
 
 
 def _layer(layer_id, semantic, unit, values):

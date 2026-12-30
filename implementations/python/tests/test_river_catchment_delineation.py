@@ -2,8 +2,10 @@
 
 import pytest
 
-from geography_world import RasterLayer
-from river_catchment_delineation import delineate_river_catchments
+from social_dynamics_simulation.geography.rivers.catchment_delineation import (
+    delineate_river_catchments,
+)
+from social_dynamics_simulation.geography.world import RasterLayer
 
 
 def runoff_layer(values):

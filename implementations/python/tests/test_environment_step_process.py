@@ -2,16 +2,28 @@
 
 import pytest
 
-from environment_state import EnvironmentalState, advance_water_step
-from environment_step_process import (
+from social_dynamics_simulation.environment.processes.step import (
     EnvironmentalProcessConfig,
     EnvironmentalStepProcess,
 )
-from fixed_step_abm import StepContext
-from fixed_step_scheduler_adapter import build_fixed_step_registration
-from geography_world import RasterLayer, build_demo_world
-from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
-from storm_model import StormState, rainfall_field
+from social_dynamics_simulation.environment.state import (
+    EnvironmentalState,
+    advance_water_step,
+)
+from social_dynamics_simulation.environment.storms.model import (
+    StormState,
+    rainfall_field,
+)
+from social_dynamics_simulation.geography.world import RasterLayer, build_demo_world
+from social_dynamics_simulation.scheduling.adapters.fixed_step_scheduler_adapter import (
+    build_fixed_step_registration,
+)
+from social_dynamics_simulation.scheduling.engines.fixed_step_abm import StepContext
+from social_dynamics_simulation.scheduling.runtime import (
+    RunConfig,
+    SchedulerRegistry,
+    SchedulerRuntime,
+)
 
 
 def make_process(*, route_runoff=False, boundary_cells_are_outlets=False):

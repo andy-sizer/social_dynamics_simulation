@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import pytest
 
-from terrain_environment_scenario_runner import (
+from social_dynamics_simulation.experiments.terrain_environment_scenario_runner import (
     DeterministicScenarioPlan,
     ScenarioFrame,
     run_deterministic_demo_scenario,
@@ -125,7 +125,9 @@ def test_repeated_scenario_runs_have_equivalent_observations():
 
 
 def test_runner_can_continue_inside_a_supplied_runtime_facade():
-    from terrain_environment_simulation import TerrainEnvironmentSimulation
+    from social_dynamics_simulation.application.terrain_environment_simulation import (
+        TerrainEnvironmentSimulation,
+    )
 
     runtime = TerrainEnvironmentSimulation()
     result = run_deterministic_demo_scenario(

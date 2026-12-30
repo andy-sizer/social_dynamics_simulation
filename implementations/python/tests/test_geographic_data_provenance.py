@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import pytest
 
-from geographic_data_provenance import (
+from social_dynamics_simulation.geography.provenance import (
     GeographicSourceMetadata,
     GeographicTransformation,
 )

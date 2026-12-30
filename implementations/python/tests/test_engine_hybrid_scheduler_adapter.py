@@ -4,12 +4,16 @@ from dataclasses import dataclass
 
 import pytest
 
-from engine_hybrid import AdvanceContext
-from engine_hybrid_scheduler_adapter import (
+from social_dynamics_simulation.scheduling.adapters.engine_hybrid_scheduler_adapter import (
     EngineHybridSchedulerBackend,
     build_engine_hybrid_registration,
 )
-from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
+from social_dynamics_simulation.scheduling.engines.engine_hybrid import AdvanceContext
+from social_dynamics_simulation.scheduling.runtime import (
+    RunConfig,
+    SchedulerRegistry,
+    SchedulerRuntime,
+)
 
 
 @dataclass
@@ -111,7 +115,9 @@ def test_provider_validation_and_registration_options():
 
 
 def test_standalone_registry_defaults_to_engine_hybrid():
-    from engine_hybrid_scheduler_adapter import build_engine_hybrid_scheduler_registry
+    from social_dynamics_simulation.scheduling.adapters.engine_hybrid_scheduler_adapter import (
+        build_engine_hybrid_scheduler_registry,
+    )
 
     registry = build_engine_hybrid_scheduler_registry(lambda state, engine: None)
     assert registry.default_scheduler_id == "engine_hybrid"

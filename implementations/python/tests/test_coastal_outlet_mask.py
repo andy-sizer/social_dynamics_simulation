@@ -1,9 +1,13 @@
 """Tests for deriving explicit outlets from independent ocean masks."""
 
+# ruff: noqa: I001
+
 import pytest
 
-from coastal_outlet_mask import derive_ocean_adjacent_outlet_cells
-from geography_world import GridSpec, RasterLayer
+from social_dynamics_simulation.geography.hydrology.coastal_outlets import (
+    derive_ocean_adjacent_outlet_cells,
+)
+from social_dynamics_simulation.geography.world import GridSpec, RasterLayer
 
 
 def test_derives_only_valid_land_side_cells_adjacent_to_ocean():

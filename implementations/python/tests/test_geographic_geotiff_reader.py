@@ -1,5 +1,7 @@
 """Tests for the Rasterio-backed canonical GeoTIFF reader."""
 
+# ruff: noqa: I001
+
 import dataclasses
 import hashlib
 import math
@@ -11,12 +13,12 @@ from rasterio.io import MemoryFile
 from rasterio.transform import array_bounds, from_origin
 from rasterio.warp import transform_bounds
 
-from geographic_data_provenance import GeographicSourceMetadata
-from geographic_geotiff_reader import (
+from social_dynamics_simulation.geography.provenance import GeographicSourceMetadata
+from social_dynamics_simulation.geography.importers.geotiff import (
     calculate_file_sha256,
     read_geotiff_raster_layer,
 )
-from geography_world import GridSpec
+from social_dynamics_simulation.geography.world import GridSpec
 
 
 def _source_metadata(dataset, *, source_crs="EPSG:4326"):

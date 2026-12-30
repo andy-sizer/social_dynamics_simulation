@@ -2,7 +2,7 @@
 
 import pytest
 
-from event_scheduler import EventScheduler
+from social_dynamics_simulation.scheduling.engines.event_scheduler import EventScheduler
 
 
 def test_events_execute_by_time_priority_and_insertion_order():

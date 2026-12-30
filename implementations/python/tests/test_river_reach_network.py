@@ -2,7 +2,7 @@
 
 import pytest
 
-from river_reach_network import (
+from social_dynamics_simulation.geography.rivers.reach_network import (
     CatchmentRunoff,
     RiverReachLink,
     route_river_network,

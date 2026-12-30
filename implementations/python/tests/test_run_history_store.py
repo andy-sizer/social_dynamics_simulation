@@ -2,8 +2,8 @@
 
 import pytest
 
-from run_history import RunHistory, RunHistoryError
-from run_history_store import AtomicRunHistoryStore
+from social_dynamics_simulation.core.history.records import RunHistory, RunHistoryError
+from social_dynamics_simulation.core.history.store import AtomicRunHistoryStore
 
 
 def test_history_store_round_trip_and_append(tmp_path):

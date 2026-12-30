@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from checkpointing import (
+from social_dynamics_simulation.core.persistence.checkpointing import (
     AtomicCheckpointStore,
     CheckpointEnvelope,
     CheckpointError,
@@ -191,7 +191,10 @@ def test_atomic_store_replace_failure_preserves_previous_checkpoint_and_cleans_t
     def fail_replace(source, destination):
         raise OSError("replace failed")
 
-    monkeypatch.setattr("checkpointing.os.replace", fail_replace)
+    monkeypatch.setattr(
+        "social_dynamics_simulation.core.persistence.checkpointing.os.replace",
+        fail_replace,
+    )
     with pytest.raises(OSError, match="replace failed"):
         store.write(path, replacement)
 
@@ -220,7 +223,10 @@ def test_atomic_store_fsync_failure_preserves_previous_checkpoint_and_cleans_tem
     def fail_fsync(descriptor):
         raise OSError("fsync failed")
 
-    monkeypatch.setattr("checkpointing.os.fsync", fail_fsync)
+    monkeypatch.setattr(
+        "social_dynamics_simulation.core.persistence.checkpointing.os.fsync",
+        fail_fsync,
+    )
     with pytest.raises(OSError, match="fsync failed"):
         store.write(path, replacement)
 

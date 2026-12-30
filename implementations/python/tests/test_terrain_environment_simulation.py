@@ -5,8 +5,11 @@ from dataclasses import replace
 
 import pytest
 
-from observation_history import EventObservation, ObservationHistory
-from terrain_environment_simulation import TerrainEnvironmentSimulation
+from social_dynamics_simulation.application.terrain_environment_simulation import (
+    TerrainEnvironmentSimulation,
+)
+from social_dynamics_simulation.core.history.observations import ObservationHistory
+from social_dynamics_simulation.core.observability import EventObservation
 
 
 def test_runtime_advance_publishes_same_run_and_boundary_tick_snapshot():
@@ -192,7 +195,9 @@ def test_checkpoint_restore_continuation_matches_uninterrupted_run():
 
     # Exercise the portable envelope boundary rather than passing an in-memory
     # Python object graph to the restore path.
-    from checkpointing import CheckpointEnvelope
+    from social_dynamics_simulation.core.persistence.checkpointing import (
+        CheckpointEnvelope,
+    )
 
     portable = CheckpointEnvelope.from_json(checkpoint.to_json())
     restored_simulation = TerrainEnvironmentSimulation()
@@ -311,7 +316,9 @@ def test_checkpoint_restore_rejects_corrupt_or_unsupported_scenario_codec():
     source.start_run(created.run_id)
     checkpoint = source.checkpoint_run(created.run_id)
 
-    from checkpointing import CheckpointEnvelope
+    from social_dynamics_simulation.core.persistence.checkpointing import (
+        CheckpointEnvelope,
+    )
 
     payload = json.loads(checkpoint.to_json())
     payload["checkpoint"]["model_state"]["terrain_environment"]["payload"][
