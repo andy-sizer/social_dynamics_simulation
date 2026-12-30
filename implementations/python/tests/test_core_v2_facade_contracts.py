@@ -1,24 +1,13 @@
-"""Frozen V2 implementations remain canonical behind stable import facades."""
+"""Frozen V2 implementations are available only through the canonical package."""
 
-# ruff: noqa: I001
-
-import sensitivity_runner as legacy_sensitivity
-import social_dynamics as legacy_model
-import targeted_interactions as legacy_targeted
 from social_dynamics_simulation.legacy.v2 import (
-    sensitivity_runner as canonical_sensitivity,
-    social_dynamics as canonical_model,
-    targeted_interactions as canonical_targeted,
+    sensitivity_runner,
+    social_dynamics,
+    targeted_interactions,
 )
 
 
-def test_v2_model_facade_is_canonical_module():
-    assert legacy_model is canonical_model
-
-
-def test_v2_sensitivity_facade_is_canonical_module():
-    assert legacy_sensitivity is canonical_sensitivity
-
-
-def test_v2_targeted_interaction_facade_is_canonical_module():
-    assert legacy_targeted is canonical_targeted
+def test_frozen_v2_modules_are_importable_from_canonical_namespace():
+    assert callable(social_dynamics.main)
+    assert callable(sensitivity_runner.main)
+    assert callable(targeted_interactions.main)
