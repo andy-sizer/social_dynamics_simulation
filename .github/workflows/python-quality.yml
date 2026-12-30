@@ -44,7 +44,9 @@ jobs:
         run: |
           python_files=(
             "implementations/python/src/social_affiliation_experiments.py"
+            "implementations/python/src/social_dynamics_simulation/social/interactions/affiliation.py"
             "implementations/python/src/social_affiliation_scenarios.py"
+            "implementations/python/src/social_dynamics_simulation/social/interactions/affiliation_scenarios.py"
             "implementations/python/src/social_group_diagnostics.py"
             "implementations/python/src/social_dynamics_simulation/social/groups/diagnostics.py"
             "implementations/python/src/social_group_scenarios.py"

@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Protocol
 
-from run_history import RunHistoryRecorder
+from social_dynamics_simulation.core.history.records import RunHistoryRecorder
 
 Pair = tuple[str, str]
 

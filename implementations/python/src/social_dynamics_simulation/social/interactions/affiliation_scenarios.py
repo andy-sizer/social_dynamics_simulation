@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from social_affiliation_experiments import (
+from .affiliation import (
     AffiliationAssessment,
     AffiliationExperiment,
     PairEvidence,
