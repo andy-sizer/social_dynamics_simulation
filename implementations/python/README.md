@@ -9,8 +9,9 @@ Python is the initial implementation language for Social Dynamics Simulation.
 - `tests/` — automated tests, including legacy API, package identity and behavioural contracts.
 - `examples/` — runnable examples and demonstration scenarios.
 - `benchmarks/` — performance, scaling and reference workloads.
-- `requirements.txt` and `requirements-dev.txt` — current environment dependency sets.
-- The repository-root `pyproject.toml` remains Ruff/tooling configuration. Implementation-local package metadata and editable-install instructions are pending a packaging decision.
+- `pyproject.toml` — installable package metadata, package discovery and optional dependency groups.
+- `requirements.txt` and `requirements-dev.txt` — existing full-suite and development environment manifests; these remain useful for the current CI environment.
+- The repository-root `pyproject.toml` remains Ruff/tooling configuration and is separate from this implementation-local package definition.
 
 ## Canonical package areas
 
@@ -35,6 +36,27 @@ Most source moves use separate rename commits followed by facade commits. Three 
 
 Examples and benchmarks have been updated to use canonical package imports where appropriate. Final full-suite verification on one exact SHA and implementation-local packaging/editable-install verification remain outstanding.
 
+## Installation
+
+The V3 core package has no mandatory third-party runtime dependencies. From this directory, install it in editable mode with:
+
+```bash
+python -m pip install -e .
+```
+
+Install optional capabilities only when needed:
+
+```bash
+python -m pip install -e '.[legacy-v2]'
+python -m pip install -e '.[geotiff]'
+python -m pip install -e '.[geospatial-validation]'
+python -m pip install -e '.[test,quality]'
+```
+
+`legacy-v2` supplies NumPy, pandas, Matplotlib and SciPy for the frozen V2 model and experiment runners. `geotiff` supplies NumPy and Rasterio for the GeoTIFF importer. `geospatial-validation` supplies the candidate Rasterio/Shapely/pyproj/Pyogrio stack and optional GeoPandas used by the compatibility checks; GeoPandas is not a core runtime requirement. These extras are not a licence clearance: the separately deferred native/transitive geospatial licence audit remains outstanding. The optional dependency declarations are initially unpinned and must be validated against the supported Python matrix before release pins are selected.
+
+The 77 historical top-level module names are included as compatibility modules in the distribution as well as the canonical `social_dynamics_simulation` package. This is necessary because some canonical application composition modules still use those compatibility import paths. The canonical package is the preferred import surface for new code.
+
 ## Development
 
-Use the repository's documented Python environment and CI workflows. Structural changes must preserve model behaviour, deterministic results, checkpoint semantics and existing test meaning. Run applicable full verification gates against the exact integrated candidate before proposing a review PR.
+For the existing full CI environment, use `python -m pip install -r requirements-dev.txt`. The Python CI workflow additionally builds both wheel and source distributions, installs the wheel, and checks canonical and compatibility imports. Structural changes must preserve model behaviour, deterministic results, checkpoint semantics and existing test meaning. Run applicable full verification gates against the exact integrated candidate before proposing a review PR.
