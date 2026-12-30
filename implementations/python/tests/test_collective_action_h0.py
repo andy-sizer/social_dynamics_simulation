@@ -1,5 +1,7 @@
 """Contract, isolation, determinism and invariant tests for H0."""
 
+# ruff: noqa: I001
+
 from dataclasses import FrozenInstanceError, replace
 
 import pytest
