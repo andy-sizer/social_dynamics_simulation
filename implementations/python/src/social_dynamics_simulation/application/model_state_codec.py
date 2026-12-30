@@ -6,6 +6,8 @@ excluded: they are run-scoped runtime resources and must be rebound after
 restore or scheduler transfer. No Python object or executable code is stored.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 from collections.abc import Mapping
