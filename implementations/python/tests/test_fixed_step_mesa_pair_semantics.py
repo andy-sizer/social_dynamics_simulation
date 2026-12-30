@@ -8,7 +8,7 @@ from callback_registry import CallbackRegistry
 from fixed_step_abm import FixedStepABM, StepContext
 from hybrid_abm import HybridContext
 from portable_hybrid_abm import PortableHybridABM
-from portable_scheduler_contracts import (
+from social_dynamics_simulation.core.process_contracts import (
     RECURRING_PROCESS_PROTOCOL_VERSION,
     SchedulerNeutralProcessContext,
 )
