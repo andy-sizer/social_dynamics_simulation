@@ -1,7 +1,7 @@
 import pytest
 
-from social_affiliation_experiments import RecurrentAssociationPolicy
-from social_affiliation_scenarios import (
+from social_dynamics_simulation.social.interactions.affiliation import RecurrentAssociationPolicy
+from social_dynamics_simulation.social.interactions.affiliation_scenarios import (
     counterexample_scenarios,
     run_counterexample_scenarios,
 )
