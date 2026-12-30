@@ -1,0 +1,121 @@
+# V3 Priority-Flood drainage over-connection investigation 001
+
+**Document ID:** V3-SCI-PF-INV-001  
+**Version:** 0.1  
+**Status:** Initial source inspection; hypotheses and experiment design only  
+**Date:** 30 December 2026  
+**Work branch:** `v3.0.8-drainage-investigation`  
+**Related issue:** [#111 — Investigate Priority-Flood drainage over-connection under bounded filling](https://github.com/andy-sizer/social_dynamics_simulation/issues/111)
+
+## 1. Purpose and limits
+
+This note begins the investigation requested by issue #111. It records code-level observations and a controlled experiment plan. It does not claim that a cause has been demonstrated, that a replacement routing method is selected, or that Priority-Flood should become a V3 default.
+
+The regional evidence and its limits remain those stated in issue #111: the Copernicus GLO-30 input is a digital surface model; HydroRIVERS is a derived reference product rather than ground truth; nearest-cell proximity is not hydrological accuracy; and no fill-depth default is authorised by the existing comparisons.
+
+## 2. Source inspected
+
+The implementation inspected is:
+
+- `implementations/python/src/social_dynamics_simulation/geography/hydrology/priority_flood.py`
+- Existing focused tests: `implementations/python/tests/test_d8_hydrological_conditioning.py`
+- Existing real-terrain workflow: `.github/workflows/expanded-terrain-conditioning.yml`
+
+The function under review is `priority_flood_condition_d8`.
+
+## 3. Initial code-level observations
+
+The current algorithm:
+
+1. Seeds every valid outer-boundary cell and any explicit interior outlets.
+2. Propagates Priority-Flood through 8-neighbour cells, raising a cell to the current spill height when necessary.
+3. If a cell would exceed `maximum_fill_depth_m`, it is left unvisited and recorded in `depth_limited_cells`.
+4. After the priority queue empties, it scans the remaining valid cells and finds an 8-connected component of cells that were not visited.
+5. It chooses the lowest-elevation cell in that remaining component as one root, marks it as a depth-limited root if the component touches a blocked cell, and seeds a second flood from that root.
+6. The downstream graph uses the steepest strictly lower conditioned neighbour where one exists; otherwise it uses the Priority-Flood parent link.
+
+This fallback means that an entire remaining 8-connected component can be routed toward one selected root. That is consistent with a single closed-basin interpretation, but it may merge multiple internally distinct depressions or drainage sub-basins when the component exists because a fill-depth limit blocked propagation from the outer boundary. The distinction between a genuinely closed component (separated by no-data) and a component isolated only by the configured fill-depth cap therefore needs explicit testing.
+
+This is a plausible mechanism for artificial contributing-area expansion, not yet a demonstrated explanation of the regional results.
+
+## 4. Existing test coverage and gap
+
+The focused tests cover:
+
+- filling a single closed pit;
+- deterministic routing across a flat;
+- a valid component disconnected from the outer boundary by no-data;
+- an explicit interior outlet;
+- a single deep pit retained under a fill-depth limit;
+- one unreached floor cell behind blocked cells;
+- a zero-depth fill limit and invalid parameter rejection.
+
+The blocked-floor tests use a single-cell sink. They do not currently distinguish:
+
+- one broad flat depression from two depressions separated by a saddle;
+- multiple local minima within one depth-limited 8-connected remainder;
+- multiple plausible outlets from a single remainder;
+- a depth-limited barrier versus a no-data-separated closed component;
+- sensitivity to 4-neighbour versus 8-neighbour component connectivity;
+- whether the parent-tree fallback introduces long-distance basin mergers.
+
+The current assertions that a blocked interior cell drains to one root document existing behaviour; they do not independently establish that this behaviour is appropriate for all terrain configurations.
+
+## 5. Controlled synthetic experiment matrix
+
+The first diagnostic increment should preserve the current algorithm and make its graph behaviour observable. Use small hand-checkable rasters with explicit elevations and no-data masks:
+
+| Case | Geometry | Diagnostic question |
+|---|---|---|
+| PF-SYN-01 | One enclosed pit, one spill saddle | Does one sink and its catchment remain correctly represented? |
+| PF-SYN-02 | Two pits separated by a higher saddle | Are distinct minima merged into one sink under a depth cap? |
+| PF-SYN-03 | Two pits connected by a low saddle | Does the result change at the known spill elevation? |
+| PF-SYN-04 | Broad flat with one lower outlet | Does flat routing reach the outlet without artificial cycles? |
+| PF-SYN-05 | Broad flat with two lower outlets | Are outlet assignments deterministic and topographically defensible? |
+| PF-SYN-06 | Two valid components separated by no-data | Are genuinely disconnected components kept distinct? |
+| PF-SYN-07 | One component connected to boundary only through a deep barrier | Does the depth cap create a synthetic closed component? |
+| PF-SYN-08 | Same terrain with 4- and 8-neighbour connectivity diagnostics | Is diagonal connectivity responsible for basin merging? |
+| PF-SYN-09 | Boundary outlets selectively masked or explicitly assigned | How sensitive are contributing areas to outlet semantics? |
+| PF-SYN-10 | Small elevation perturbations and alternate resolutions | Are graph and basin assignments stable under plausible terrain variation? |
+
+For every case, retain source and conditioned elevation, fill-depth raster, downstream links, all sinks, all outlets, parent-tree roots, depth-limited cells, contributing-area distribution, basin labels and exact link changes.
+
+## 6. Metrics required beyond nearest-cell proximity
+
+The investigation should report, per method and parameter setting:
+
+- valid-cell count and no-data component count;
+- number and locations of sinks, roots and outlets;
+- number of cells assigned to each sink/outlet;
+- contributing-area distribution (including maximum and selected quantiles);
+- number and size of basins;
+- directed-edge count and exact link changes against raw D8;
+- graph acyclicity and termination checks;
+- fraction of cells routed to boundary outlets versus interior sinks;
+- sensitivity to fill limit, outlet mask, neighbourhood and terrain perturbation.
+
+HydroRIVERS comparisons may be retained as one independent spatial-reference diagnostic, but must remain labelled as proximity coverage and interpreted in light of its source criteria and non-ground-truth status. No single metric is to be treated as a validated drainage score.
+
+## 7. Candidate explanations to discriminate
+
+The investigation should test rather than assume the relative contribution of:
+
+1. depression filling and spill-height propagation;
+2. parent-tree flat resolution;
+3. fallback treatment of depth-limited remainder components;
+4. 8-neighbour component connectivity and diagonal links;
+5. outer-boundary outlet assumptions and missing upstream terrain;
+6. no-data barriers and raster extent;
+7. D8 tie-breaking and grid anisotropy;
+8. terrain source quality, DSM surface objects and resolution;
+9. comparison thresholds and reference-network inclusion rules.
+
+Breaching and hybrid conditioning remain comparison candidates only. They must be specified and tested against the same synthetic and regional baselines before any preference is proposed.
+
+## 8. Initial status and next action
+
+**Initial finding:** the fallback handling of unvisited depth-limited components is a credible code-level mechanism for merging multiple minima into one internally routed basin. It is not yet established as the dominant cause of issue #111's regional network expansion.
+
+**Next action:** add explicit synthetic diagnostics for multi-minimum depth-limited components and compare the current parent-tree fallback with a conservative alternative that preserves distinct local sinks. Do not alter the production/default algorithm until those tests clarify the intended semantics and the regional comparison can be rerun reproducibly.
+
+No Python source has been changed in this initial investigation note. No tests have been run in this environment. No GitHub Actions workflow has been dispatched.
