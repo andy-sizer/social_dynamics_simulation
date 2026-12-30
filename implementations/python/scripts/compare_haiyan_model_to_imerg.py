@@ -10,7 +10,9 @@ import math
 import pathlib
 import statistics
 
-from social_dynamics_simulation.environment.observations.imerg import read_imerg_v07_hdf5
+from social_dynamics_simulation.environment.observations.imerg import (
+    read_imerg_v07_hdf5,
+)
 from social_dynamics_simulation.environment.storms.ibtracs import read_ibtracs_tracks
 from social_dynamics_simulation.environment.storms.model import (
     StormState,
@@ -21,7 +23,11 @@ from social_dynamics_simulation.geography.provenance import (
     GeographicSourceMetadata,
     GeographicTransformation,
 )
-from social_dynamics_simulation.geography.world import GridSpec, RasterLayer, World
+from social_dynamics_simulation.geography.world import (
+    GridSpec,
+    RasterLayer,
+    World,
+)
 
 DOI = "10.5067/GPM/IMERG/3B-HH/07"
 KNOTS_TO_M_S = 0.5144444444444445

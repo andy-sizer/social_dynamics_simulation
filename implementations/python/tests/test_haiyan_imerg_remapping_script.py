@@ -44,12 +44,8 @@ def _write_granule(path: pathlib.Path) -> None:
         quality.attrs["_FillValue"] = -9999.0
 
 
-def test_haiyan_imerg_remapping_script_writes_comparison_report(
-    tmp_path, monkeypatch
-):
-    source = tmp_path / (
-        "3B-HHR.MS.MRG.3IMERG.20131107-S000000-E002959.0000.V07B.HDF5"
-    )
+def test_haiyan_imerg_remapping_script_writes_comparison_report(tmp_path, monkeypatch):
+    source = tmp_path / "3B-HHR.MS.MRG.3IMERG.20131107-S000000-E002959.0000.V07B.HDF5"
     output = tmp_path / "remapping-report.json"
     _write_granule(source)
     script_path = (
@@ -87,6 +83,4 @@ def test_haiyan_imerg_remapping_script_writes_comparison_report(
     assert report["source"]["source_grid_shape"] == [3, 3]
     assert report["target_grid"]["nearest_source_cell"]["valid_cells"] > 0
     assert report["target_grid"]["area_weighted"]["valid_cells"] > 0
-    assert report["nearest_vs_area_weighted_absolute_difference_mm"][
-        "valid_cells"
-    ] > 0
+    assert report["nearest_vs_area_weighted_absolute_difference_mm"]["valid_cells"] > 0

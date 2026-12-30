@@ -425,21 +425,22 @@ class IMERGPrecipitationObservation:
                 depth = source_depths[row_index][column_index]
                 if depth is None:
                     continue
-                west = longitude - longitude_step / 2.0
-                east = longitude + longitude_step / 2.0
+                longitude_edge_a = longitude - longitude_step / 2.0
+                longitude_edge_b = longitude + longitude_step / 2.0
+                west, east = sorted((longitude_edge_a, longitude_edge_b))
                 coordinates = []
-                for index in range(edge_segments + 1):
+                for index in range(edge_segments):
                     fraction = index / edge_segments
-                    coordinates.append((west + fraction * longitude_step, south))
-                for index in range(edge_segments + 1):
+                    coordinates.append((west + fraction * (east - west), south))
+                for index in range(edge_segments):
                     fraction = index / edge_segments
-                    coordinates.append((east, south + fraction * latitude_step))
-                for index in range(edge_segments + 1):
+                    coordinates.append((east, south + fraction * (north - south)))
+                for index in range(edge_segments):
                     fraction = index / edge_segments
-                    coordinates.append((east - fraction * longitude_step, north))
-                for index in range(edge_segments + 1):
+                    coordinates.append((east - fraction * (east - west), north))
+                for index in range(edge_segments):
                     fraction = index / edge_segments
-                    coordinates.append((west, north - fraction * latitude_step))
+                    coordinates.append((west, north - fraction * (north - south)))
                 coordinates.append(coordinates[0])
                 source_polygon = transform_geometry(
                     transformer.transform, Polygon(coordinates)

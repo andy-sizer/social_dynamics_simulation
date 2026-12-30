@@ -311,9 +311,7 @@ def test_projected_source_map_requires_source_coordinates():
 
 
 def test_source_coordinates_must_be_strictly_ascending():
-    with pytest.raises(
-        ValueError, match="latitude centres must be strictly ascending"
-    ):
+    with pytest.raises(ValueError, match="latitude centres must be strictly ascending"):
         _observation(
             latitude_centres_degrees=(9.85, 9.75),
             longitude_centres_degrees=(125.55, 125.65),

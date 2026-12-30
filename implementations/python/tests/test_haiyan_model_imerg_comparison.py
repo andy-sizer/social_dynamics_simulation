@@ -47,7 +47,7 @@ def _write_granule(path: pathlib.Path) -> None:
 def test_haiyan_model_imerg_comparison_writes_calibration_report(
     tmp_path, monkeypatch
 ):
-    source = tmp_path / "synthetic-imerg.HDF5"
+    source = tmp_path / "3B-HHR.MS.MRG.3IMERG.20131107-S000000-E002959.0000.V07B.HDF5"
     output = tmp_path / "comparison.json"
     track_source = (
         pathlib.Path(__file__).parent
