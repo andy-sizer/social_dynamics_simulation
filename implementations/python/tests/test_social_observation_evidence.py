@@ -4,8 +4,8 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from run_history import RunHistory, RunHistoryRecorder
-from social_observation_evidence import ObservationEvidenceLedger
+from social_dynamics_simulation.core.history.records import RunHistory, RunHistoryRecorder
+from social_dynamics_simulation.social.evidence.observation import ObservationEvidenceLedger
 
 
 def add(ledger, observer, status, **kwargs):
