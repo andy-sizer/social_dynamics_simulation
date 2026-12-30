@@ -4,8 +4,8 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from run_history import RunHistory, RunHistoryError, RunHistoryRecorder
-from social_relationship_episodes import RelationshipEpisodeLedger
+from social_dynamics_simulation.core.history.records import RunHistory, RunHistoryError, RunHistoryRecorder
+from social_dynamics_simulation.social.relationships.episodes import RelationshipEpisodeLedger
 
 
 def test_empty_ledger_and_immutable_snapshots():
