@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Iterable
 
-from social_groups import GroupRegistry
+from social_dynamics_simulation.social.groups.model import GroupRegistry
 
 
 @dataclass(frozen=True)
@@ -33,7 +33,7 @@ def party_size_series(
     registry: GroupRegistry, party_id: str, ticks: Iterable[int]
 ) -> tuple[tuple[int, int], ...]:
     """Return the active roster size for one party at each requested tick."""
-    from social_group_diagnostics import party_members_at
+    from .diagnostics import party_members_at
 
     return tuple(
         (tick, len(party_members_at(registry, party_id, tick)))
