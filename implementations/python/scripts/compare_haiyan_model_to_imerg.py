@@ -43,9 +43,7 @@ def sha256(path: pathlib.Path) -> str:
 
 def target_grid(lat_bounds, lon_bounds, crs: str, cell_size_m: float) -> GridSpec:
     pyproj = importlib.import_module("pyproj")
-    transformer = pyproj.Transformer.from_crs(
-        "EPSG:4326", crs, always_xy=True
-    )
+    transformer = pyproj.Transformer.from_crs("EPSG:4326", crs, always_xy=True)
     points = [
         transformer.transform(lon, lat, errcheck=True)
         for lon in lon_bounds
@@ -69,8 +67,7 @@ def select_track(tracks, args, target_time):
         if track.storm_id == args.storm_id
         and track.source_series.upper() == args.agency_series
         and track.track_type.upper() == args.track_type
-        and track.observations[0].source_agency.lower()
-        == args.source_agency.lower()
+        and track.observations[0].source_agency.lower() == args.source_agency.lower()
     ]
     if len(candidates) != 1:
         raise ValueError(f"expected one matching track; found {len(candidates)}")
@@ -144,27 +141,31 @@ def fit_symmetric_baseline(
         radius += args.radius_step_cells
     if best is None:
         raise ValueError("symmetric model has no valid fit")
-    best["weighted_mae_mm"] = sum(
-        w * abs(p - a)
-        for p, a, w in zip(
-            best["predicted"], best["actual"], best["weights"], strict=True
+    best["weighted_mae_mm"] = (
+        sum(
+            w * abs(p - a)
+            for p, a, w in zip(
+                best["predicted"], best["actual"], best["weights"], strict=True
+            )
         )
-    ) / best["weight_sum"]
+        / best["weight_sum"]
+    )
     best["weighted_rmse_mm"] = math.sqrt(best["sse"] / best["weight_sum"])
-    best["weighted_bias_model_minus_observed_mm"] = sum(
-        w * (p - a)
-        for p, a, w in zip(
-            best["predicted"], best["actual"], best["weights"], strict=True
+    best["weighted_bias_model_minus_observed_mm"] = (
+        sum(
+            w * (p - a)
+            for p, a, w in zip(
+                best["predicted"], best["actual"], best["weights"], strict=True
+            )
         )
-    ) / best["weight_sum"]
+        / best["weight_sum"]
+    )
     quadrant_values = {name: [] for name in ("NE", "NW", "SE", "SW")}
     for index, (r, c, actual, weight) in enumerate(best["samples"]):
         quadrant = ("N" if r >= centre_row else "S") + (
             "E" if c >= centre_column else "W"
         )
-        quadrant_values[quadrant].append(
-            (actual - best["predicted"][index], weight)
-        )
+        quadrant_values[quadrant].append((actual - best["predicted"][index], weight))
     best["quadrant_residuals"] = {
         name: (
             sum(residual * weight for residual, weight in values)
@@ -209,7 +210,9 @@ def main() -> None:
     parser.add_argument("--source-agency", default="jtwc_wp")
     parser.add_argument("--track-type", default="MAIN")
     parser.add_argument("--latitude-bounds", nargs=2, type=float, default=(7.7, 9.7))
-    parser.add_argument("--longitude-bounds", nargs=2, type=float, default=(131.7, 133.7))
+    parser.add_argument(
+        "--longitude-bounds", nargs=2, type=float, default=(131.7, 133.7)
+    )
     parser.add_argument("--model-crs", default="EPSG:32653")
     parser.add_argument("--cell-size-m", type=float, default=10_000.0)
     parser.add_argument("--tick-duration-seconds", type=float, default=1_800.0)
@@ -229,17 +232,11 @@ def main() -> None:
         latitude_bounds=lat_bounds,
         longitude_bounds=lon_bounds,
     )
-    tracks = read_ibtracs_tracks(
-        args.track_source, agency_series=args.agency_series
-    )
+    tracks = read_ibtracs_tracks(args.track_source, agency_series=args.agency_series)
     track, track_obs, track_offset = select_track(tracks, args, imerg.interval_start)
     grid = target_grid(lat_bounds, lon_bounds, args.model_crs, args.cell_size_m)
-    forward = pyproj.Transformer.from_crs(
-        "EPSG:4326", args.model_crs, always_xy=True
-    )
-    inverse = pyproj.Transformer.from_crs(
-        args.model_crs, "EPSG:4326", always_xy=True
-    )
+    forward = pyproj.Transformer.from_crs("EPSG:4326", args.model_crs, always_xy=True)
+    inverse = pyproj.Transformer.from_crs(args.model_crs, "EPSG:4326", always_xy=True)
     centre_x, centre_y = forward.transform(
         track_obs.longitude_degrees, track_obs.latitude_degrees, errcheck=True
     )
@@ -299,9 +296,7 @@ def main() -> None:
         layer_id="flat-comparison-mask",
         semantic="elevation",
         unit="m",
-        values=tuple(
-            tuple(0.0 for _ in range(grid.columns)) for _ in range(grid.rows)
-        ),
+        values=tuple(tuple(0.0 for _ in range(grid.columns)) for _ in range(grid.rows)),
     )
     world = World(
         world_id="haiyan-comparison-world",
@@ -334,9 +329,7 @@ def main() -> None:
         for value in row
         if value is not None
     ]
-    coverage_values = [
-        value for row in remapped.coverage_fraction for value in row
-    ]
+    coverage_values = [value for row in remapped.coverage_fraction for value in row]
     valid_coverage = [value for value in coverage_values if value > 0]
     displacement_m = track_obs.translation_speed_m_s * args.tick_duration_seconds
     bearing = math.radians(track_obs.translation_bearing_degrees)
@@ -378,9 +371,7 @@ def main() -> None:
             "valid_cells": len(observed_values),
             "mean_depth_mm": statistics.mean(observed_values),
             "median_depth_mm": statistics.median(observed_values),
-            "maximum": maximum_location(
-                remapped.rainfall_layer.values, grid, inverse
-            ),
+            "maximum": maximum_location(remapped.rainfall_layer.values, grid, inverse),
             "mean_valid_coverage_fraction": statistics.mean(valid_coverage),
             "full_coverage_cells": sum(value >= 0.999999 for value in coverage_values),
             "partial_coverage_cells": sum(
@@ -398,15 +389,13 @@ def main() -> None:
             "weighted_bias_model_minus_observed_mm": fit[
                 "weighted_bias_model_minus_observed_mm"
             ],
-            "residual_quadrant_mean_observed_minus_model_mm": fit[
-                "quadrant_residuals"
-            ],
+            "residual_quadrant_mean_observed_minus_model_mm": fit["quadrant_residuals"],
             "maximum": maximum_location(model_layer.values, grid, inverse),
         },
         "interpretation": [
             "Peak and radius are fitted to this same granule; this is calibration, not independent validation.",
             "The current radial model is azimuthally symmetric and cannot reproduce quadrant structure.",
-            "Track translation is represented in cells per tick; environmental vertical wind shear is not included.",
+            "Track translation is converted to cells per tick and stored in the storm state; the instantaneous rainfall field remains centred on the track fix, and environmental vertical wind shear is not included.",
             "A flat all-valid elevation layer is used only as a comparison mask; no DEM or hydrological response is included.",
             "Area-weighted values are means over valid overlap area; coverage is reported separately and strict rainfall-volume conservation is not claimed.",
         ],

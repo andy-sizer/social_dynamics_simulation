@@ -44,15 +44,11 @@ def _write_granule(path: pathlib.Path) -> None:
             dataset.attrs["_FillValue"] = fill
 
 
-def test_haiyan_model_imerg_comparison_writes_calibration_report(
-    tmp_path, monkeypatch
-):
+def test_haiyan_model_imerg_comparison_writes_calibration_report(tmp_path, monkeypatch):
     source = tmp_path / "3B-HHR.MS.MRG.3IMERG.20131107-S000000-E002959.0000.V07B.HDF5"
     output = tmp_path / "comparison.json"
     track_source = (
-        pathlib.Path(__file__).parent
-        / "fixtures"
-        / "ibtracs_v04r01_haiyan_excerpt.csv"
+        pathlib.Path(__file__).parent / "fixtures" / "ibtracs_v04r01_haiyan_excerpt.csv"
     )
     _write_granule(source)
     script = (
