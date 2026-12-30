@@ -15,7 +15,7 @@ from social_dynamics_simulation.environment.processes.step import (
 )
 from social_dynamics_simulation.scheduling.engines.fixed_step_abm import StepContext
 from social_dynamics_simulation.geography.world import RasterLayer, World, build_demo_river_floodplain_world
-from rainfall_river_floodplain_process import RainfallRiverFloodplainStepProcess
+from social_dynamics_simulation.environment.water.rainfall_river_floodplain import RainfallRiverFloodplainStepProcess
 from social_dynamics_simulation.geography.rivers.channel_response import RiverReachGeometry, RiverReachState
 from social_dynamics_simulation.geography.rivers.reach_network import RiverReachLink
 from social_dynamics_simulation.environment.storms.model import StormState
