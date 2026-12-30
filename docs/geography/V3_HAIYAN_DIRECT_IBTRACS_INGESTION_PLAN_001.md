@@ -56,3 +56,13 @@ The v04r01 technical documentation and column documentation must be consulted fo
 The official NOAA/NCEI source and correct Western Pacific subset have been identified. The web directory listing confirms the file's published name, size and last-modified date. The actual CSV bytes have **not** yet been retrieved in this environment: direct download attempts failed. Consequently, no source checksum, storm-only subset, full-track parse, row-by-row comparison or empirical parser validation is claimed.
 
 Next action is to add a focused, manually dispatched GitHub Actions ingestion workflow that downloads the official WP CSV, verifies the source file, extracts the Haiyan SID, runs the existing parser for both agency series and retains the compact provenance report/subset as an artifact. Before dispatch, check current queued/running jobs and use one serial run only.
+
+
+## 6. Automated ingestion workflow added
+
+A focused script and manually dispatched workflow have now been added on the storm task branch:
+
+- `implementations/python/scripts/validate_haiyan_ibtracs_source.py` downloads no data itself; it extracts the exact SID from the supplied official WP CSV, writes a storm-only subset preserving both source header rows, parses USA and WMO series independently, and compares each parsed observation against its source row after documented unit conversions.
+- `.github/workflows/v3-haiyan-ibtracs-ingestion.yml` downloads the official WP CSV, runs the comparison script, and retains the Haiyan-only subset and JSON provenance report as a 30-day artifact.
+
+The workflow is manual-only to avoid adding an automatic large download to ordinary CI. It has been committed but **not dispatched**. At the time of the queue check, one existing V3 Collective Action H0 CI job was still in progress. In accordance with the project's serial-job rule, the ingestion workflow must wait until the current run finishes and the queue is checked again. The script/workflow have not yet been executed, so successful source parsing and row-level comparison remain unverified.
