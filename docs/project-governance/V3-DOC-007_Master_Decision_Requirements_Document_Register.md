@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.41 (V3.0.8 integration active)  
+**Version:** 1.42 (V3.0.8 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2409,3 +2409,16 @@ The task branch `v3.0.8-geography-environment-integration` contains the initial 
 
 The three task branches remain separate; no PRs have been opened and no task branch has been merged into `v3.0.8`. The drainage branch is ahead of and behind the integration branch because integration-register commits were made after its branch point; preserve this divergence and use a transparent merge/PR rather than rewriting history. No V3.0.8 default algorithm change is approved. The next actions are to inspect the regional workflow result, then execute the Haiyan source workflow, and implement/test the arbitrary-world runtime path. General Ruff/format and full CI gates remain mandatory for Python changes.
 
+
+
+## 111. V3.0.8 unified test architecture and environmental coverage plan — 30 December 2026
+
+The user approved scheduling a unified Python test-driver architecture as the fourth V3.0.8 work item, after the three active workstreams: storm/Haiyan empirical validation; terrain, drainage and hydrology; and integrated geography/environmental forcing. This is an approved engineering-plan decision, not an implementation claim.
+
+The test architecture is to provide one explicit top-level Python driver (proposed location: `tools/run_tests.py`) that registers all current test suites through explicit suite-registration functions and invokes pytest once with the combined selection. Suite-registration functions contribute test paths/arguments; they must not independently call `pytest.main()` repeatedly in the same process. The default command must run all registered suites, with optional targeted-suite and listing modes where useful. Normal pytest tests and direct pytest invocation remain supported. The driver must propagate collection/test failures as a non-zero exit status and clearly report which registered suites are included.
+
+Ruff lint and format remain separate repository-pinned quality gates, run on changed Python files before commits. Mypy is not included as a mandatory gate unless and until its scope and configuration are separately agreed. GitHub Actions should use the same central driver for the full functional/regression test run, while retaining distinct quality-check stages where appropriate.
+
+After the four work items are complete, V3.0.8 will extend environmental/weather-event feature coverage, initially including tornadoes, earthquakes and drought, followed by other justified event types. Each new feature must register its tests in the central driver. This plan does not itself approve particular physical hazard models, event-frequency assumptions, calibration claims or scientific foundations; those require their own scoped design and evidence. Scientific foundations and verification remain deferred to V4.
+
+Status: approved for scheduling; not yet implemented. No test-driver source, test-suite migration, workflow change, or feature implementation is claimed in this entry.
