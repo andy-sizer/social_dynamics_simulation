@@ -1,0 +1,34 @@
+"""Canonical social model owners and legacy facade identity tests."""
+
+# ruff: noqa: I001
+
+import social_groups as legacy_groups
+import social_relationship_episodes as legacy_relationships
+import social_interaction_evidence as legacy_interactions
+import social_observation_evidence as legacy_observations
+from social_dynamics_simulation.social.groups import model as canonical_groups
+from social_dynamics_simulation.social.relationships import episodes as canonical_relationships
+from social_dynamics_simulation.social.evidence import (
+    interaction as canonical_interactions,
+    observation as canonical_observations,
+)
+
+
+def test_legacy_group_facade_reexports_canonical_objects():
+    for name in ("SocialGroup", "GroupMembership", "Party", "PartyMembership", "RegistryEvent", "GroupRegistry"):
+        assert getattr(legacy_groups, name) is getattr(canonical_groups, name)
+
+
+def test_legacy_relationship_facade_reexports_canonical_objects():
+    for name in ("RelationshipEpisode", "RelationshipEvent", "RelationshipEpisodeLedger"):
+        assert getattr(legacy_relationships, name) is getattr(canonical_relationships, name)
+
+
+def test_legacy_interaction_evidence_facade_reexports_canonical_objects():
+    for name in ("ObservationWindow", "InteractionEvent", "InteractionCount", "SocialInteractionEvidence"):
+        assert getattr(legacy_interactions, name) is getattr(canonical_interactions, name)
+
+
+def test_legacy_observation_evidence_facade_reexports_canonical_objects():
+    for name in ("ObservationReport", "ObservationConflict", "ReplicateSummary", "ObservationEvidenceLedger"):
+        assert getattr(legacy_observations, name) is getattr(canonical_observations, name)
