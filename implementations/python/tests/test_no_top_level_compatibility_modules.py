@@ -1,6 +1,7 @@
 """Guard against reintroducing removed top-level compatibility modules."""
 
 import ast
+import re
 from importlib.util import find_spec
 from pathlib import Path
 
