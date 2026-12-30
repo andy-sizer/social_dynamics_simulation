@@ -7,7 +7,10 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 
-from social_dynamics_simulation.scheduling.engines.fixed_step_abm import FixedStepABM, StepProcess
+from social_dynamics_simulation.scheduling.engines.fixed_step_abm import (
+    FixedStepABM,
+    StepProcess,
+)
 from social_dynamics_simulation.core.time import validate_tick
 from social_dynamics_simulation.scheduling.runtime import (
     RunConfig,
