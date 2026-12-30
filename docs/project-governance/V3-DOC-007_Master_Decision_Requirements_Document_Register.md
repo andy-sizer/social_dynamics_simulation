@@ -2265,3 +2265,11 @@ The owner confirmed `v3.0.7` as the integration target. PR [#113](https://github
 The canonical-only decision removes all 77 historical top-level source modules and their packaging declaration while preserving frozen V2 implementation under `social_dynamics_simulation.legacy.v2`. The current source tree has 110 Python files under `src`, no top-level source modules and 95 test modules. All 27 workflow YAML files have been checked for missing source paths and embedded imports from the removed top-level namespace; identified references have been corrected. Ruff targets were deduplicated and the negative canonical-only import test added. Wheel and sdist content assertions are now in Python CI.
 
 PR #113 was created before the final cleanup audit was completed; this was premature. It remains open and unmerged. Current-head Python CI and Code Quality are queued, not passed. No review-ready or full-verification claim is made.
+
+
+
+## 99. Full-file import audit and exact-head verification status — 30 December 2026
+
+The package migration's full-file audit has now inspected all 110 canonical package source files and all 100 changed Python test/example/benchmark/experiment files. Stale flat-module imports found in V3 configuration, scheduler scenarios/adapters, group diagnostics, UI observation contracts, scheduler stress benchmarking and associated tests were corrected. A Scheduler Comparative Benchmark CI collection failure caused by stale `engine_hybrid` imports was traced to the scheduler scenario harness and corrected. The V2.0.6 study's canonical model path and affected workflow coverage/compile targets were also corrected. Duplicate scheduler workflow targets were removed.
+
+The latest recorded branch/PR head is `f3b97a26f4c7e5ed4fe6539f91bb585c25bca807`. Eighteen applicable PR workflow runs, including Python CI and Python Code Quality, are queued on that exact head. No successful exact-head verification is yet available. PR #113 remains open and unmerged, and was opened prematurely before the final audit was complete. Do not describe it as review-ready until all required gates pass on the same final head.
