@@ -6,6 +6,8 @@ callback-handle and producer semantics must be established before a directed
 pair can be marked SUPPORTED.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import json
