@@ -4,13 +4,13 @@ from dataclasses import replace
 
 import pytest
 
-from terrain_environment_scenario_runner import (
+from social_dynamics_simulation.experiments.terrain_environment_scenario_runner import (
     DeterministicScenarioPlan,
     ScenarioFrame,
     ScenarioResult,
     run_deterministic_demo_scenario,
 )
-from ui_scenario_timeline import render_scenario_timeline
+from social_dynamics_simulation.ui.ui_scenario_timeline import render_scenario_timeline
 
 
 def make_result():
