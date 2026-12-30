@@ -136,4 +136,33 @@ def test_project_code_does_not_import_removed_top_level_modules() -> None:
                 for module_name in imported:
                     if module_name in removed:
                         violations.append(f"{path.relative_to(project_root)}: {module_name}")
+    workflow_root = project_root / ".github" / "workflows"
+    if workflow_root.exists():
+        for path in workflow_root.rglob("*.yml"):
+            workflow_text = path.read_text(encoding="utf-8")
+            for module_name in removed:
+                import_pattern = (
+                    rf"(?m)^\s*(?:from|import)\s+{re.escape(module_name)}(?:\b|$)"
+                )
+                dynamic_pattern = (
+                    rf"""(?:import_module|__import__)\(\s*["']"""
+                    rf"{re.escape(module_name)}(?:\.|["'])"
+                )
+                path_patterns = (
+                    f"implementations/python/src/{module_name}.py",
+                    f"src/{module_name}.py",
+                )
+                if re.search(import_pattern, workflow_text):
+                    violations.append(
+                        f"{path.relative_to(project_root)}: import {module_name}"
+                    )
+                if re.search(dynamic_pattern, workflow_text):
+                    violations.append(
+                        f"{path.relative_to(project_root)}: dynamic import {module_name}"
+                    )
+                if any(reference in workflow_text for reference in path_patterns):
+                    violations.append(
+                        f"{path.relative_to(project_root)}: source path {module_name}.py"
+                    )
+
     assert not violations, "\n".join(sorted(violations))
