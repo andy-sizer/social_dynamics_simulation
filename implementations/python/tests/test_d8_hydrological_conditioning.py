@@ -274,3 +274,57 @@ def test_priority_flood_rejects_invalid_depth_limit():
     for invalid in (True, -1.0, float("inf"), float("nan"), "5"):
         with pytest.raises(ValueError, match="maximum_fill_depth_m"):
             priority_flood_condition_d8(elevation, grid, maximum_fill_depth_m=invalid)
+
+
+def test_priority_flood_depth_limit_preserves_two_distinct_internal_minima():
+    """A depth-limited connected remainder must not collapse two sinks to one."""
+    grid = GridSpec(rows=7, columns=7, cell_size_m=100.0)
+    values = [[20.0 for _ in range(7)] for _ in range(7)]
+    for row in range(1, 6):
+        for column in range(1, 6):
+            values[row][column] = 5.0
+    values[2][2] = 0.0
+    values[4][4] = 0.0
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        tuple(tuple(row) for row in values),
+    )
+
+    result = priority_flood_condition_d8(
+        elevation,
+        grid,
+        maximum_fill_depth_m=2.0,
+    )
+
+    assert result.depth_limited_root_cells == ((2, 2), (4, 4))
+    assert result.downstream_cells[2][2] is None
+    assert result.downstream_cells[4][4] is None
+    assert result.downstream_cells[3][3] in {
+        (2, 2),
+        (4, 4),
+    }
+
+
+def test_priority_flood_depth_limit_keeps_a_flat_minimum_plateau_as_one_sink():
+    grid = GridSpec(rows=5, columns=5, cell_size_m=100.0)
+    values = [[20.0 for _ in range(5)] for _ in range(5)]
+    for row in range(1, 4):
+        for column in range(1, 4):
+            values[row][column] = 5.0
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        tuple(tuple(row) for row in values),
+    )
+
+    result = priority_flood_condition_d8(
+        elevation,
+        grid,
+        maximum_fill_depth_m=2.0,
+    )
+
+    assert result.depth_limited_root_cells == ((1, 1),)
+    assert result.downstream_cells[1][1] is None
