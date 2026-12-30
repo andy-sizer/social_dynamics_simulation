@@ -5,11 +5,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from engine_hybrid import EngineHybrid
-from event_scheduler import EventScheduler
-from fixed_step_abm import FixedStepABM, StepContext
-from hybrid_abm import HybridABM, HybridContext
-from process_des import Environment
+from social_dynamics_simulation.scheduling.engines.engine_hybrid import EngineHybrid
+from social_dynamics_simulation.scheduling.engines.event_scheduler import EventScheduler
+from social_dynamics_simulation.scheduling.engines.fixed_step_abm import FixedStepABM, StepContext
+from social_dynamics_simulation.scheduling.engines.hybrid_abm import HybridABM, HybridContext
+from social_dynamics_simulation.scheduling.engines.process_des import Environment
 from .contracts import TraceRecord, TraceRecorder
 
 
