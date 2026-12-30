@@ -32,7 +32,10 @@ from social_dynamics_simulation.geography.world import (
 from social_dynamics_simulation.environment.water.rainfall_river_floodplain import (
     RainfallRiverFloodplainStepProcess,
 )
-from social_dynamics_simulation.geography.rivers.channel_response import RiverReachGeometry, RiverReachState
+from social_dynamics_simulation.geography.rivers.channel_response import (
+    RiverReachGeometry,
+    RiverReachState,
+)
 from social_dynamics_simulation.geography.rivers.reach_network import RiverReachLink
 from social_dynamics_simulation.core.history import HistoryPage, ObservationHistory
 from social_dynamics_simulation.core.persistence import (
@@ -48,7 +51,10 @@ from social_dynamics_simulation.scheduling.runtime import (
     SchedulerRuntime,
 )
 from social_dynamics_simulation.environment.storms.model import StormState
-from social_dynamics_simulation.environment.storms.scheduler_events import StormLifecycleEvent, StormScenarioState
+from social_dynamics_simulation.environment.storms.scheduler_events import (
+    StormLifecycleEvent,
+    StormScenarioState,
+)
 from social_dynamics_simulation.ui.ui_observation_contracts import (
     EnvironmentSnapshot,
     EventObservation,
