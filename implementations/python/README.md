@@ -34,7 +34,7 @@ Canonical implementations have been relocated into the package: 77 non-initialis
 
 Most source moves use separate rename commits followed by facade commits. Three coupled water-process moves were made in a single tree commit with facades, so those three canonical paths do not have the same rename-detection history as the other moved modules. This is documented in the architecture record; history will not be rewritten.
 
-Examples and benchmarks have been updated to use canonical package imports where appropriate. The Python CI workflow now builds and inspects both wheel and source distributions, smoke-tests the installed wheel, verifies an editable installation resolves to the canonical source package, compiles the V2.0.6 study entry point, and runs a lightweight study smoke test. Final full-suite, coverage, packaging and editable-install results remain pending until the current GitHub Actions checks complete.
+Examples and benchmarks have been updated to use canonical package imports where appropriate. The Python CI workflow now builds and inspects both wheel and source distributions, smoke-tests the installed wheel, verifies an editable installation resolves to the canonical source package, compiles the V2.0.6 study entry point, and runs a lightweight study smoke test. The frozen V2.0.4 baseline test now resolves the source at its original historical path, and the V2.0.6 smoke command no longer relies on escaped shell continuations. The pinned Ruff 0.14.10 repair has applied the import-ordering, unused-import and formatting corrections; full-suite, coverage, packaging and editable-install results are being revalidated against the corrected integration commit.
 
 ## Installation
 
