@@ -39,6 +39,7 @@ jobs:
           python -m pip install --no-deps --force-reinstall dist/*.whl
           python - <<'PY'
           import importlib
+          import importlib.util
           import social_dynamics_simulation
           importlib.import_module("social_dynamics_simulation.core.process_contracts")
           importlib.import_module("social_dynamics_simulation.geography.importers.geotiff")
