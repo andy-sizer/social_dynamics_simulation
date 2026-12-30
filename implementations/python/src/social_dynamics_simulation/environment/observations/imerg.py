@@ -5,6 +5,7 @@ onto the canonical model grid. It does not download files or perform spatial
 interpolation. The original rate and uncertainty remain available alongside
 the interval-depth layer used for hydrological comparison.
 """
+
 from __future__ import annotations
 
 import math
@@ -18,7 +19,11 @@ from social_dynamics_simulation.geography.importers.raster import (
 from social_dynamics_simulation.geography.provenance import (
     GeographicSourceMetadata,
 )
-from social_dynamics_simulation.geography.world import GridSpec, RasterLayer, RasterValues
+from social_dynamics_simulation.geography.world import (
+    GridSpec,
+    RasterLayer,
+    RasterValues,
+)
 
 IMERG_RUN = Literal["Early", "Late", "Final"]
 IMERG_V07_PRECIPITATION_PATH = "Grid/precipitation"
@@ -99,8 +104,12 @@ class IMERGPrecipitationObservation:
 
         start = _normalise_timestamp(self.interval_start, "interval_start")
         end = _normalise_timestamp(self.interval_end, "interval_end")
+        if start.minute not in (0, 30) or start.second or start.microsecond:
+            raise ValueError("IMERG V07 intervals must begin on a UTC half-hour boundary")
         if end - start != _HALF_HOUR:
-            raise ValueError("IMERG V07 observation interval must be exactly 30 minutes")
+            raise ValueError(
+                "IMERG V07 observation interval must be exactly 30 minutes"
+            )
         object.__setattr__(self, "interval_start", start)
         object.__setattr__(self, "interval_end", end)
 
