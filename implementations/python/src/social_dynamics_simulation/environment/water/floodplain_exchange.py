@@ -14,7 +14,10 @@ import math
 from dataclasses import dataclass
 
 from social_dynamics_simulation.geography.world import RasterLayer
-from social_dynamics_simulation.geography.rivers.channel_response import RiverReachGeometry, RiverReachState
+from social_dynamics_simulation.geography.rivers.channel_response import (
+    RiverReachGeometry,
+    RiverReachState,
+)
 
 
 def _nonnegative(value: float, name: str) -> float:
