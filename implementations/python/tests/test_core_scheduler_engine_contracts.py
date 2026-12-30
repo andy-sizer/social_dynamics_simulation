@@ -87,3 +87,18 @@ def test_legacy_portable_mason_facade_reexports_canonical_object():
         legacy.PortableMasonEventScheduler
         is canonical.PortableMasonEventScheduler
     )
+
+
+def test_legacy_scheduler_pair_translator_facade_reexports_canonical_objects():
+    import scheduler_pair_translators as legacy
+    from social_dynamics_simulation.scheduling import translators as canonical
+
+    for name in (
+        "SchedulerPairTranslationError",
+        "fixed_step_to_mesa_hybrid",
+        "mesa_hybrid_to_fixed_step",
+        "mason_event_to_mesa_event_only",
+        "build_restricted_scheduler_transfer_profiles",
+        "build_restricted_scheduler_switching",
+    ):
+        assert getattr(legacy, name) is getattr(canonical, name)
