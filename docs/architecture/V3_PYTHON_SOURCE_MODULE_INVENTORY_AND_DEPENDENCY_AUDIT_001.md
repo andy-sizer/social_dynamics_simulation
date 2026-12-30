@@ -346,3 +346,7 @@ These corrections are ordinary forward commits. Python CI, Python Code Quality a
 The canonical-only guard now also scans repository-level `scripts` and `tools` directories when present. The V2.0.6 study path was corrected to the packaged frozen-V2 implementation; Python CI now compiles the study directory and runs a lightweight entry-point smoke test. The Python CI path filters cover `experiments/v2_0_6/**` for both pushes and pull requests.
 
 The Scheduler Comparative Benchmark CI Ubuntu 24.04 matrix job passed lint, correctness/repeatability, repeated comparative/scaling/RSS benchmark execution, medium stress run, compile, report and artifact-upload steps. Its `ubuntu-latest` matrix job remains queued. Latest Python CI and Python Code Quality runs (`52683310845`, `52683310850`) remain queued. Full automated verification is still pending; no release/review readiness claim is made.
+
+## 7. Packaging verification expansion — 30 December 2026
+
+Python CI now verifies both installed-wheel imports and editable installation resolution to the canonical source package. It also compiles and smoke-runs the V2.0.6 study entry point after the canonical model path migration. These gates are implemented but their latest run (`52683667136`) remains queued; Python Code Quality (`52683310850`) is queued as well. The comparative benchmark Ubuntu 24.04 job passed; the ubuntu-latest matrix job remains queued. Runtime verification is incomplete.
