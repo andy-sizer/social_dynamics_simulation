@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from hybrid_abm import HybridABM, HybridContext
+from social_dynamics_simulation.scheduling.engines.hybrid_abm import HybridABM, HybridContext
 
 
 @dataclass
