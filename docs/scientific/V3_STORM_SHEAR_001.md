@@ -133,3 +133,21 @@ python -m social_dynamics_simulation.environment.storms.era5_download
 ```
 
 This prints the minimal 7 November 00Z request without submitting it. To submit after accepting the CDS terms and configuring `~/.cdsapirc`, add `--submit`. Use `--all-hours` and a date range within November 2013 for the hourly event subset. The command refuses to overwrite an existing output file and never stores credentials in the repository.
+
+
+## Implementation and synthetic verification — 30 December 2026
+
+The first implementation increment is present on branch `v3.0.8-storm-shear`:
+
+- ERA5 pressure-level NetCDF reader for one explicitly selected UTC valid time and 200/850 hPa U/V fields.
+- Area-weighted 200–800 km annular environmental shear estimator, with missing-cell exclusion and vector/bearing outputs.
+- Configurable Northern Hemisphere downshear-left rainfall modulation. Effective asymmetry scales linearly with shear magnitude up to the configurable 7.5 m/s reference, then saturates; zero shear exactly recovers the symmetric field.
+- Guarded CDS API request builder/downloader. It prints a request by default and submits only with explicit `--submit`; credentials are read from the user's local CDS configuration and are not stored in the repository.
+- Synthetic tests for annulus selection, missing values, vector direction, shear-magnitude scaling, symmetric fallback, CDS request validation and guarded download behaviour.
+
+Verification on the current branch candidate:
+
+- Python CI run [52768349481](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52768349481): **success**, 1,643 tests passed; distribution build/install, editable install, compilation and V2.0.6 smoke test passed. The repository's frozen V2/shared-validation coverage gate remained at 100.00% line and branch coverage.
+- Python Code Quality run [52768349574](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52768349574): **success**, Ruff lint and formatting passed.
+
+This is synthetic/software verification only. No ERA5 file has yet been retrieved or read by the new reader, and no shear vector has been calculated from actual Haiyan atmospheric observations. The CDS request builder has been tested without submitting a request. The next empirical gate is the actual ERA5 7 November 2013 00Z pressure-level snapshot, matched to the existing IMERG granule and IBTrACS position. The dataset terms must first be accepted by the data user; no CDS credentials are held by the project.
