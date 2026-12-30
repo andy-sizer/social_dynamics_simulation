@@ -48,7 +48,7 @@ All future work described here targets V3.0.8 or later. V3.0.7 is closed and mus
 - Provider: ECMWF / C3S.
 - Exact product: *ERA5 hourly data on single levels from 1940 to present*.
 - Catalogue: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels
-- DOI: https://doi.org/10.24381/cds. adbb2d47 (verify exact DOI on the live product page before citing or using in a request).
+- DOI: https://doi.org/10.24381/cds.adbb2d47
 - Coverage and principal atmospheric grid: global, hourly, 1940 onwards; 0.25° for atmospheric fields. Wave fields have coarser native/regridded resolution.
 - Relevant parameters documented by ECMWF include 10 m U/V wind, 100 m wind, 10 m gust, 2 m temperature/dewpoint, mean sea-level pressure, surface pressure, total precipitation, sea-surface temperature, boundary-layer height, cloud fields and significant wave height/period/direction.
 - Caveat: accumulated precipitation needs correct interval interpretation. Sea-state parameters are not equivalent to a fully coupled storm-surge or nearshore wave model.
