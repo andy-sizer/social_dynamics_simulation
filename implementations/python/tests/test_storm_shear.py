@@ -18,9 +18,13 @@ from social_dynamics_simulation.environment.storms.shear import (
 from social_dynamics_simulation.geography.world import build_demo_world
 
 
-def _wind_field(*, eastward_shear: float = 10.0, northward_shear: float = 0.0):
-    latitudes = (-1.0, 0.0, 1.0)
-    longitudes = (-1.0, 0.0, 1.0)
+def _wind_field(
+    *,
+    eastward_shear: float = 10.0,
+    northward_shear: float = 0.0,
+    latitudes: tuple[float, ...] = (-1.0, 0.0, 1.0),
+    longitudes: tuple[float, ...] = (-1.0, 0.0, 1.0),
+):
     shape = ((0.0, 0.0, 0.0),) * 3
     u200 = tuple((eastward_shear,) * 3 for _ in range(3))
     v200 = tuple((northward_shear,) * 3 for _ in range(3))
@@ -55,7 +59,10 @@ def test_estimates_area_weighted_200_850_hpa_shear_vector():
 def test_shear_estimator_excludes_cells_with_any_missing_wind_component():
     field = _wind_field()
     u200 = tuple(
-        tuple(None if (row, column) == (0, 0) else value for column, value in enumerate(values))
+        tuple(
+            None if (row, column) == (0, 0) else value
+            for column, value in enumerate(values)
+        )
         for row, values in enumerate(field.u_200_m_s)
     )
     field = ERA5WindField(
@@ -179,7 +186,10 @@ def test_shear_asymmetry_preserves_geographic_no_data():
         elevation.semantic,
         elevation.unit,
         tuple(
-            tuple(None if (row, column) == (4, 4) else value for column, value in enumerate(values))
+            tuple(
+                None if (row, column) == (4, 4) else value
+                for column, value in enumerate(values)
+            )
             for row, values in enumerate(elevation.values)
         ),
     )
@@ -188,7 +198,6 @@ def test_shear_asymmetry_preserves_geographic_no_data():
     rainfall = shear_asymmetric_rainfall_field(masked_world, storm, shear)
 
     assert rainfall.sample((4, 4)) is None
-
 
 
 def test_zero_magnitude_shear_does_not_create_an_arbitrary_directional_bias():
@@ -206,3 +215,45 @@ def test_zero_magnitude_shear_does_not_create_an_arbitrary_directional_bias():
     symmetric = rainfall_field(world, storm)
 
     assert asymmetric.values == symmetric.values
+
+
+
+def test_default_shear_annulus_is_200_to_800_km():
+    field = _wind_field(
+        latitudes=(-2.0, 0.0, 2.0),
+        longitudes=(-2.0, 0.0, 2.0),
+    )
+
+    shear = estimate_environmental_vertical_wind_shear(
+        field,
+        cyclone_latitude_degrees=0.0,
+        cyclone_longitude_degrees=0.0,
+    )
+
+    assert shear.inner_radius_km == 200.0
+    assert shear.outer_radius_km == 800.0
+    assert shear.sample_count == 8
+
+
+@pytest.mark.parametrize(
+    ("u_east", "v_north", "bearing", "downshear_left"),
+    [
+        (0.0, 10.0, 0.0, 270.0),
+        (10.0, 0.0, 90.0, 0.0),
+        (0.0, -10.0, 180.0, 90.0),
+        (-10.0, 0.0, 270.0, 180.0),
+    ],
+)
+def test_shear_bearing_uses_clockwise_from_north_convention(
+    u_east, v_north, bearing, downshear_left
+):
+    shear = VerticalWindShear(
+        u_east_m_s=u_east,
+        v_north_m_s=v_north,
+        sample_count=8,
+        inner_radius_km=200.0,
+        outer_radius_km=800.0,
+    )
+
+    assert shear.bearing_degrees == pytest.approx(bearing)
+    assert shear.downshear_left_bearing_degrees == pytest.approx(downshear_left)
