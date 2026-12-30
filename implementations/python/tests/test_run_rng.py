@@ -6,7 +6,7 @@ from dataclasses import FrozenInstanceError
 import hypothesis
 import pytest
 
-from run_rng import (
+from social_dynamics_simulation.core.randomness import (
     ALGORITHM_ID,
     ALGORITHM_VERSION,
     DERIVATION_SCHEMA_VERSION,
