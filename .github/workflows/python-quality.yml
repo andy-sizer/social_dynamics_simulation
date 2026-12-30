@@ -82,8 +82,8 @@ jobs:
             "implementations/python/tests/test_scheduler_transfer.py"
             "implementations/python/tests/test_scheduler_switch_compatibility.py"
             "implementations/python/tests/test_fixed_step_scheduler_adapter.py"
-            "implementations/python/src/event_scheduler.py
-      - implementations/python/src/social_dynamics_simulation/scheduling/engines/event_scheduler.py"
+            "implementations/python/src/event_scheduler.py"
+            "implementations/python/src/social_dynamics_simulation/scheduling/engines/event_scheduler.py"
             "implementations/python/tests/test_event_scheduler.py"
             "implementations/python/src/mason_event_scheduler_adapter.py"
             "implementations/python/tests/test_mason_event_scheduler_adapter.py"
@@ -106,8 +106,8 @@ jobs:
             "implementations/python/src/v3_config.py"
             "implementations/python/tests/test_v3_config.py"
             "implementations/python/src/run_rng.py"
-            "implementations/python/src/callback_registry.py
-      - implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
+            "implementations/python/src/callback_registry.py"
+            "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
             "implementations/python/src/portable_scheduler_contracts.py"
             "implementations/python/src/social_dynamics_simulation/core/process_contracts.py"
             "implementations/python/src/social_dynamics_simulation/core/observability.py"
