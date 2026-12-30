@@ -339,3 +339,10 @@ The exact candidate `f2acc93909169231d43f7736c2bca1292b83bf83` has Python CI and
 The follow-up audit inspected all 110 canonical package source files and all 100 changed Python test/example/benchmark/experiment files, not only changed lines. It found stale flat-module imports in V3 configuration, scheduler scenarios/adapters, group diagnostics, UI observation contracts, scheduler stress benchmarking and associated tests. These were migrated to canonical package imports. A Scheduler Comparative Benchmark CI test-collection failure caused by a stale `engine_hybrid` import was traced to the scheduler scenario harness and corrected. The V2.0.6 study's model path was also corrected to the canonical V2 package path.
 
 These corrections are ordinary forward commits. Python CI, Python Code Quality and applicable V3 workflows were queued on candidate `6e973cff263a2ee642d6227859b48337d03c9f22`; the branch advanced after that candidate. Therefore no successful exact-final-head verification is claimed. The PR remains open and unmerged.
+
+
+## 6. Final audit scope and action status — 30 December 2026
+
+The canonical-only guard now also scans repository-level `scripts` and `tools` directories when present. The V2.0.6 study path was corrected to the packaged frozen-V2 implementation; Python CI now compiles the study directory and runs a lightweight entry-point smoke test. The Python CI path filters cover `experiments/v2_0_6/**` for both pushes and pull requests.
+
+The Scheduler Comparative Benchmark CI Ubuntu 24.04 matrix job passed lint, correctness/repeatability, repeated comparative/scaling/RSS benchmark execution, medium stress run, compile, report and artifact-upload steps. Its `ubuntu-latest` matrix job remains queued. Latest Python CI and Python Code Quality runs (`52683310845`, `52683310850`) remain queued. Full automated verification is still pending; no release/review readiness claim is made.
