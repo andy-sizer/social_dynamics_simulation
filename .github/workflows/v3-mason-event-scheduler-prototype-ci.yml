@@ -4,13 +4,13 @@ on:
   pull_request:
     branches: ["main", "v3.*", "v3/**"]
     paths:
-      - "implementations/python/src/event_scheduler.py
-      - implementations/python/src/social_dynamics_simulation/scheduling/engines/event_scheduler.py"
+      - "implementations/python/src/event_scheduler.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/event_scheduler.py"
       - "implementations/python/tests/test_event_scheduler.py"
       - "implementations/python/src/mason_event_scheduler_adapter.py"
       - "implementations/python/tests/test_mason_event_scheduler_adapter.py"
-      - "implementations/python/src/callback_registry.py
-      - implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
+      - "implementations/python/src/callback_registry.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
       - "implementations/python/src/portable_mason_scheduler.py"
       - "implementations/python/tests/test_portable_mason_scheduler.py"
       - ".github/workflows/v3-mason-event-scheduler-prototype-ci.yml"
@@ -18,10 +18,12 @@ on:
     branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/event_scheduler.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/event_scheduler.py"
       - "implementations/python/tests/test_event_scheduler.py"
       - "implementations/python/src/mason_event_scheduler_adapter.py"
       - "implementations/python/tests/test_mason_event_scheduler_adapter.py"
       - "implementations/python/src/callback_registry.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
       - "implementations/python/src/portable_mason_scheduler.py"
       - "implementations/python/tests/test_portable_mason_scheduler.py"
       - ".github/workflows/v3-mason-event-scheduler-prototype-ci.yml"
