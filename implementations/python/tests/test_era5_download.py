@@ -3,6 +3,7 @@
 import json
 import sys
 from datetime import date
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -97,6 +98,7 @@ def test_downloader_uses_local_cds_client_and_refuses_overwrite(tmp_path, monkey
     class FakeClient:
         def retrieve(self, dataset, request, target):
             calls.append((dataset, request, target))
+            Path(target).touch()
 
     monkeypatch.setitem(sys.modules, "cdsapi", SimpleNamespace(Client=FakeClient))
     target = tmp_path / "era5" / "snapshot.nc"
