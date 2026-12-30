@@ -5,26 +5,20 @@ on:
     branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/social_dynamics_simulation/scheduling/engines/hybrid_abm.py"
-      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/hybrid_abm.py"
       - "implementations/python/tests/test_hybrid_abm.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/adapters/mesa_hybrid_scheduler_adapter.py"
       - "implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
-      - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
-      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/portable_hybrid_abm.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/engines/portable_hybrid_abm.py"
       - ".github/workflows/v3-mesa-hybrid-abm-prototype-ci.yml"
   push:
     branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/social_dynamics_simulation/scheduling/engines/hybrid_abm.py"
-      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/hybrid_abm.py"
       - "implementations/python/tests/test_hybrid_abm.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/adapters/mesa_hybrid_scheduler_adapter.py"
       - "implementations/python/tests/test_mesa_hybrid_scheduler_adapter.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
-      - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
-      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/portable_hybrid_abm.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/engines/portable_hybrid_abm.py"
       - ".github/workflows/v3-mesa-hybrid-abm-prototype-ci.yml"
 
