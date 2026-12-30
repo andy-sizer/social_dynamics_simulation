@@ -11,10 +11,7 @@ on:
     paths:
       - .github/workflows/expanded-terrain-conditioning.yml
       - implementations/python/src/social_dynamics_simulation/geography/hydrology/priority_flood.py
-      - implementations/python/src/social_dynamics_simulation/geography/hydrology/priority_flood.py
       - implementations/python/src/social_dynamics_simulation/geography/hydrology/d8_validation.py
-      - implementations/python/src/social_dynamics_simulation/geography/hydrology/d8_validation.py
-      - implementations/python/src/social_dynamics_simulation/data/hydrorivers/reference.py
       - implementations/python/src/social_dynamics_simulation/data/hydrorivers/reference.py
       - implementations/python/src/social_dynamics_simulation/geography/world.py
       - implementations/python/src/social_dynamics_simulation/geography/provenance.py
