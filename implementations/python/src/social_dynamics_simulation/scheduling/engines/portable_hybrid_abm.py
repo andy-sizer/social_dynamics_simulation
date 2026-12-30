@@ -7,12 +7,15 @@ import json
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from social_dynamics_simulation.scheduling.callback_registry import CallbackBinding, CallbackRegistry
-from .hybrid_abm import EventHandle, HybridABM, _Event
+from social_dynamics_simulation.scheduling.callback_registry import (
+    CallbackBinding,
+    CallbackRegistry,
+)
 from social_dynamics_simulation.scheduling.contracts import (
     PORTABLE_EVENT_REF_SCHEMA_VERSION,
     PortableEventRef,
 )
+from .hybrid_abm import EventHandle, HybridABM, _Event
 
 
 class PortableHybridABM(HybridABM):
