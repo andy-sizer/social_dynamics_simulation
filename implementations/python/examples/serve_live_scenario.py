@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import argparse
 
-from social_dynamics_simulation.ui.runtime_control import serve_local_ui
+from social_dynamics_simulation.ui.ui_runtime_control import serve_local_ui
 
 
 def main() -> None:
