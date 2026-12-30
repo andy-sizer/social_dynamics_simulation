@@ -337,3 +337,19 @@ The cleanup is in progress and is not complete until all flat modules are remove
 The canonical-only decision has been applied to the architecture record, Python source README, implementation README and package-root documentation. The PR description now marks top-level compatibility removal as a pre-merge requirement. The V2 facade-identity test has been replaced with canonical-namespace import checks, and the three frozen V2 implementation modules now import shared validation and one another through canonical package paths.
 
 This is only the first bounded cleanup increment. The 77 top-level facade files, `py-modules` packaging list, remaining tests and any workflow/benchmark/CLI references have not yet all been removed or migrated. The cleanup is therefore **incomplete and not verified**. No compatibility-removal completion claim is made; continue by migrating all project-owned callers, then delete the flat modules and packaging declarations and run the full verification gates.
+
+
+## 26. Early-stage codebase hygiene principle — 30 December 2026
+
+The project owner has established the following general engineering principle for the current early stages of Social Dynamics Simulation: **remove redundant code, dead code, obsolete compatibility layers, and dead development branches as soon as they are safely identified and verified.** The project may grow substantially; avoid allowing temporary scaffolding, duplicate implementations, stale paths or abandoned branches to accumulate into permanent maintenance costs.
+
+Apply this principle systematically:
+
+- Prefer one canonical implementation and one canonical import/API path. Do not retain duplicate facades, aliases, re-exports or parallel implementations solely for tidiness, historical symmetry, or hypothetical compatibility with consumers that do not exist.
+- Migrate all project-controlled callers, tests, examples, benchmarks, workflows and documentation before removing obsolete code. Preserve required behaviour and scientific capability, not obsolete internal names or accidental structure.
+- Remove dead branches after verifying that their unique work is integrated or otherwise deliberately preserved. Protect active development, release/integration branches and branches containing unreconciled unique material. Never delete based on age or appearance alone.
+- Preserve Git history honestly. Cleanup means ordinary transparent commits and safe branch deletion, not rewriting, hiding or cosmetically tidying history.
+- Do not weaken tests, coverage, validation or scientific checks to make cleanup easier. Replace obsolete tests with tests for the intended canonical contract, and add checks that prevent removed structures from silently returning where useful.
+- Record genuine exceptions explicitly, with a concrete current consumer or requirement, an owner and a removal condition. Hypothetical future compatibility is not sufficient.
+
+This is a maintainability principle, not permission for indiscriminate refactoring. Each removal must be evidence-based, scoped, tested and documented. For PR #113, the immediate application is complete removal of all historical top-level Python compatibility modules and their packaging declarations, while preserving frozen V2 implementation behaviour under the canonical social_dynamics_simulation.legacy.v2 namespace.
