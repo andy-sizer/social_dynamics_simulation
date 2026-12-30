@@ -78,7 +78,7 @@ class IMERGPrecipitationObservation:
     """
 
     granule_id: str
-    run: Literal["Early", "Late", "Final"]
+    run: IMERG_RUN
     interval_start: datetime
     interval_end: datetime
     precipitation_rate_mm_per_hour: RasterValues
@@ -156,8 +156,8 @@ class IMERGPrecipitationObservation:
     ) -> RasterLayer:
         """Build a provenance-bearing rainfall-depth layer on the model grid.
 
-        The supplied arrays must already have been spatially remapped to grid.
-        The remapping method and source grid must be recorded in provenance.
+        The supplied arrays must already be remapped to the model grid in
+        row-major order. Record the remapping method and source grid in provenance.
         """
         if not isinstance(grid, GridSpec):
             raise TypeError("grid must be a GridSpec")
