@@ -5,11 +5,11 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
-from callback_registry import CallbackRegistry
-from hybrid_abm import HybridABM
-from model_time import validate_tick
-from portable_hybrid_abm import PortableHybridABM
-from scheduler_runtime import (
+from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry
+from social_dynamics_simulation.scheduling.engines.hybrid_abm import HybridABM
+from social_dynamics_simulation.core.time import validate_tick
+from social_dynamics_simulation.scheduling.engines.portable_hybrid_abm import PortableHybridABM
+from social_dynamics_simulation.scheduling.runtime import (
     RunConfig,
     RunContext,
     SchedulerRegistration,
