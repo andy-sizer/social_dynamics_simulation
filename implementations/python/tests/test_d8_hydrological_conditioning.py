@@ -5,7 +5,7 @@
 import pytest
 
 from social_dynamics_simulation.geography.hydrology.priority_flood import priority_flood_condition_d8
-from geography_world import GridSpec, RasterLayer
+from social_dynamics_simulation.geography.world import GridSpec, RasterLayer
 from social_dynamics_simulation.geography.hydrology.d8_validation import derive_d8_channel_candidates
 
 
