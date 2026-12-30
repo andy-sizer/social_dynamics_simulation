@@ -1,5 +1,7 @@
 """Tests for deriving explicit outlets from independent ocean masks."""
 
+# ruff: noqa: I001
+
 import pytest
 
 from coastal_outlet_mask import derive_ocean_adjacent_outlet_cells
