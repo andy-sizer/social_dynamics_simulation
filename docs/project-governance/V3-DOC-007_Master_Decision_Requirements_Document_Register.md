@@ -2240,3 +2240,14 @@ Python CI run 52615060396 on `94962f8e020112972d5d991e8098a27172f87f4d` passed 1
 V3-PY-PKG-001 version 0.3 and V3-PY-PKG-AUDIT-001 version 0.6 now record the broad source relocation on `v3.0.7-python-package-architecture`. The package tree contains 77 canonical Python modules and 33 package initialisers; 77 original top-level paths remain as compatibility facades/re-exports; 112 Python test modules are present. V2.0.4 model and experiment modules are grouped under `legacy/v2` with tested top-level compatibility facades. Examples and benchmarks have been updated to canonical imports where applicable.
 
 The task branch remains separate. Python Code Quality passed on `3afe85f387476c0677e3049ddecfa271b7fb8ac3`; Python CI was still in progress on that SHA. Scheduler comparative benchmark CI passed on `e9f9d420a249b9d0b73ed46614de5ca78b1f7302`; V3 Python Prototype CI passed on an earlier candidate. No all-gates/single-SHA verification claim is made. Implementation-local packaging metadata and editable-install verification remain open pending a decision. No PR or merge to integration/main has occurred. The documentation records the three water-process moves that did not receive distinct rename commits; no Git history rewriting will be used.
+
+
+## 97. Python package architecture integration review — 30 December 2026
+
+| Document ID | Document | Status | Control / next action |
+|---|---|---|---|
+| V3-PY-PKG-001 | `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md` | IMPLEMENTED ON TASK BRANCH; PR #113 OPEN | Review the full accumulated change against `v3.0.7`; preserve Git history; complete current-head CI and review before integration. |
+| V3-PY-PKG-AUDIT-001 | `docs/architecture/V3_PYTHON_SOURCE_MODULE_INVENTORY_AND_DEPENDENCY_AUDIT_001.md` | PACKAGE / STATIC V3-V2 BOUNDARY EVIDENCE RECORDED | Retain the distinction between static source-import verification and broader runtime-coupling assurance; complete outstanding optional-dependency and deferred licensing checks. |
+| V3.0.7-BASELINE-001 | `docs/project-governance/V3.0.7_INTEGRATION_BASELINE_001.md` | UPDATED WITH PR #113 | Target branch and review state recorded. |
+
+The owner confirmed `v3.0.7` as the integration target. PR [#113](https://github.com/andy-sizer/social_dynamics_simulation/pull/113) is open from `v3.0.7-python-package-architecture`; comparison shows 293 commits ahead and zero behind. It contains 260 changed files and the complete accumulated branch history. It is not merged. Python CI and Code Quality passed on code SHA `dbfa18a`; the branch head subsequently advanced to `ad25a16` with documentation-only commits. Current-head PR checks remain to be confirmed. No history rewrite or merge has occurred.
