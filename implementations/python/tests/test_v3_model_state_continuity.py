@@ -2,19 +2,38 @@
 
 import pytest
 
-from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry
+from social_dynamics_simulation.application.model_history import (
+    V3ModelHistoryProducers,
+    V3ModelProviderState,
+)
+from social_dynamics_simulation.application.model_state_codec import (
+    V3ModelProviderStateCodec,
+)
+from social_dynamics_simulation.application.scheduler_registry import (
+    build_v3_model_scheduler_registry,
+)
 from social_dynamics_simulation.core.persistence.checkpointing import StateCodecRegistry
-from social_dynamics_simulation.scheduling.translators import build_restricted_scheduler_switching
-from social_dynamics_simulation.application.scheduler_registry import build_v3_model_scheduler_registry
+from social_dynamics_simulation.core.process_contracts import (
+    RECURRING_PROCESS_PROTOCOL_VERSION,
+)
+from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry
 from social_dynamics_simulation.scheduling.runtime import RunConfig, SchedulerRuntime
-from social_dynamics_simulation.core.process_contracts import RECURRING_PROCESS_PROTOCOL_VERSION
-from social_dynamics_simulation.social.interactions.affiliation import AffiliationExperiment
+from social_dynamics_simulation.scheduling.translators import (
+    build_restricted_scheduler_switching,
+)
+from social_dynamics_simulation.social.evidence.interaction import (
+    SocialInteractionEvidence,
+)
+from social_dynamics_simulation.social.evidence.observation import (
+    ObservationEvidenceLedger,
+)
 from social_dynamics_simulation.social.groups.model import GroupRegistry
-from social_dynamics_simulation.social.evidence.interaction import SocialInteractionEvidence
-from social_dynamics_simulation.social.evidence.observation import ObservationEvidenceLedger
-from social_dynamics_simulation.social.relationships.episodes import RelationshipEpisodeLedger
-from social_dynamics_simulation.application.model_history import V3ModelHistoryProducers, V3ModelProviderState
-from social_dynamics_simulation.application.model_state_codec import V3ModelProviderStateCodec
+from social_dynamics_simulation.social.interactions.affiliation import (
+    AffiliationExperiment,
+)
+from social_dynamics_simulation.social.relationships.episodes import (
+    RelationshipEpisodeLedger,
+)
 
 
 class LedgerProcess:

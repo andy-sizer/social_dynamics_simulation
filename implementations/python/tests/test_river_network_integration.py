@@ -2,10 +2,15 @@
 
 import pytest
 
-from social_dynamics_simulation.geography.world import RasterLayer
-from social_dynamics_simulation.geography.rivers.channel_response import RiverReachGeometry, RiverReachState
-from social_dynamics_simulation.geography.rivers.network_integration import integrate_river_accounting
+from social_dynamics_simulation.geography.rivers.channel_response import (
+    RiverReachGeometry,
+    RiverReachState,
+)
+from social_dynamics_simulation.geography.rivers.network_integration import (
+    integrate_river_accounting,
+)
 from social_dynamics_simulation.geography.rivers.reach_network import RiverReachLink
+from social_dynamics_simulation.geography.world import RasterLayer
 
 
 def layers():
@@ -220,7 +225,9 @@ def test_continuation_replay_is_deterministic():
 
 
 def test_continuation_state_rejects_duplicate_reach_ids():
-    from social_dynamics_simulation.geography.rivers.network_integration import RiverNetworkContinuationState
+    from social_dynamics_simulation.geography.rivers.network_integration import (
+        RiverNetworkContinuationState,
+    )
 
     with pytest.raises(ValueError, match="unique"):
         RiverNetworkContinuationState(
@@ -234,7 +241,9 @@ def test_continuation_state_rejects_duplicate_reach_ids():
 
 
 def test_continuation_state_rejects_invalid_interval_index():
-    from social_dynamics_simulation.geography.rivers.network_integration import RiverNetworkContinuationState
+    from social_dynamics_simulation.geography.rivers.network_integration import (
+        RiverNetworkContinuationState,
+    )
 
     with pytest.raises(ValueError, match="non-negative integer"):
         RiverNetworkContinuationState(

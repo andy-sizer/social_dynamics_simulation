@@ -1,16 +1,35 @@
 """Portable codec and checkpoint continuity tests for V3 producer state."""
 
-from social_dynamics_simulation.core.persistence.checkpointing import CheckpointEnvelope, StateCodecRegistry
-from social_dynamics_simulation.core.history.records import RunHistory, RunHistoryRecorder
+from social_dynamics_simulation.application.model_history import (
+    V3ModelHistoryProducers,
+    V3ModelProviderState,
+)
+from social_dynamics_simulation.application.model_state_codec import (
+    V3ModelProviderStateCodec,
+)
+from social_dynamics_simulation.core.history.records import (
+    RunHistory,
+    RunHistoryRecorder,
+)
+from social_dynamics_simulation.core.persistence.checkpointing import (
+    CheckpointEnvelope,
+    StateCodecRegistry,
+)
 from social_dynamics_simulation.core.randomness import RunRandomStreams
 from social_dynamics_simulation.scheduling.runtime import RunContext
-from social_dynamics_simulation.social.interactions.affiliation import AffiliationExperiment
+from social_dynamics_simulation.social.evidence.interaction import (
+    SocialInteractionEvidence,
+)
+from social_dynamics_simulation.social.evidence.observation import (
+    ObservationEvidenceLedger,
+)
 from social_dynamics_simulation.social.groups.model import GroupRegistry
-from social_dynamics_simulation.social.evidence.interaction import SocialInteractionEvidence
-from social_dynamics_simulation.social.evidence.observation import ObservationEvidenceLedger
-from social_dynamics_simulation.social.relationships.episodes import RelationshipEpisodeLedger
-from social_dynamics_simulation.application.model_history import V3ModelHistoryProducers, V3ModelProviderState
-from social_dynamics_simulation.application.model_state_codec import V3ModelProviderStateCodec
+from social_dynamics_simulation.social.interactions.affiliation import (
+    AffiliationExperiment,
+)
+from social_dynamics_simulation.social.relationships.episodes import (
+    RelationshipEpisodeLedger,
+)
 
 
 def make_state():

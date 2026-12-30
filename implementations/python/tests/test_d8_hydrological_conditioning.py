@@ -4,9 +4,13 @@
 
 import pytest
 
-from social_dynamics_simulation.geography.hydrology.priority_flood import priority_flood_condition_d8
+from social_dynamics_simulation.geography.hydrology.priority_flood import (
+    priority_flood_condition_d8,
+)
 from social_dynamics_simulation.geography.world import GridSpec, RasterLayer
-from social_dynamics_simulation.geography.hydrology.d8_validation import derive_d8_channel_candidates
+from social_dynamics_simulation.geography.hydrology.d8_validation import (
+    derive_d8_channel_candidates,
+)
 
 
 def test_priority_flood_fills_closed_pit_to_lowest_spill_level():

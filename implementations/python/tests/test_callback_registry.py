@@ -1,6 +1,9 @@
 import pytest
 
-from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry, CallbackRegistryError
+from social_dynamics_simulation.scheduling.callback_registry import (
+    CallbackRegistry,
+    CallbackRegistryError,
+)
 
 
 def test_registered_callback_round_trips_by_stable_identity():

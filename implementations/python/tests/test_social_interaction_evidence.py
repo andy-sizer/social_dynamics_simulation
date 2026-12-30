@@ -4,7 +4,10 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from social_dynamics_simulation.core.history.records import RunHistory, RunHistoryRecorder
+from social_dynamics_simulation.core.history.records import (
+    RunHistory,
+    RunHistoryRecorder,
+)
 from social_dynamics_simulation.social.evidence.interaction import (
     INTERACTION_TYPES,
     SocialInteractionEvidence,

@@ -3,6 +3,7 @@
 These are descriptive measurements, not CI performance gates. They isolate
 common RNG operations and deliberately do not select or rank schedulers.
 """
+
 from __future__ import annotations
 
 import argparse

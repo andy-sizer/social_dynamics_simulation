@@ -5,7 +5,6 @@ import re
 from importlib.util import find_spec
 from pathlib import Path
 
-
 LEGACY_TOP_LEVEL_MODULES = [
     "callback_registry",
     "checkpointing",
@@ -83,7 +82,7 @@ LEGACY_TOP_LEVEL_MODULES = [
     "ui_static_explorer",
     "v3_config",
     "v3_model_history",
-    "v3_model_state_codec"
+    "v3_model_state_codec",
 ]
 
 
@@ -124,21 +123,29 @@ def test_project_code_does_not_import_removed_top_level_modules() -> None:
                 imported = []
                 if isinstance(node, ast.Import):
                     imported.extend(alias.name.split(".", 1)[0] for alias in node.names)
-                elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+                elif (
+                    isinstance(node, ast.ImportFrom) and node.module and node.level == 0
+                ):
                     imported.append(node.module.split(".", 1)[0])
                 if isinstance(node, ast.Call) and node.args:
                     function_name = (
                         node.func.attr
                         if isinstance(node.func, ast.Attribute)
-                        else node.func.id if isinstance(node.func, ast.Name) else ""
+                        else node.func.id
+                        if isinstance(node.func, ast.Name)
+                        else ""
                     )
                     if function_name in {"import_module", "__import__"}:
                         first = node.args[0]
-                        if isinstance(first, ast.Constant) and isinstance(first.value, str):
+                        if isinstance(first, ast.Constant) and isinstance(
+                            first.value, str
+                        ):
                             imported.append(first.value.split(".", 1)[0])
                 for module_name in imported:
                     if module_name in removed:
-                        violations.append(f"{path.relative_to(project_root)}: {module_name}")
+                        violations.append(
+                            f"{path.relative_to(project_root)}: {module_name}"
+                        )
     workflow_root = project_root / ".github" / "workflows"
     if workflow_root.exists():
         for path in workflow_root.rglob("*.yml"):

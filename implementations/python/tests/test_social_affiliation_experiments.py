@@ -1,6 +1,10 @@
 import pytest
 
-from social_dynamics_simulation.core.history.records import RunHistory, RunHistoryError, RunHistoryRecorder
+from social_dynamics_simulation.core.history.records import (
+    RunHistory,
+    RunHistoryError,
+    RunHistoryRecorder,
+)
 from social_dynamics_simulation.social.interactions.affiliation import (
     AffiliationExperiment,
     ExplicitMembershipBaseline,

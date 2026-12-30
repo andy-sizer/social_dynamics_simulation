@@ -7,10 +7,20 @@ and counterexamples to unrestricted equivalence. They do not enable switching.
 import pytest
 
 from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry
-from social_dynamics_simulation.scheduling.engines.engine_hybrid import AdvanceContext, EngineHybrid
-from social_dynamics_simulation.scheduling.engines.hybrid_abm import HybridABM, HybridContext
-from social_dynamics_simulation.scheduling.engines.portable_engine_hybrid import PortableEngineHybrid
-from social_dynamics_simulation.scheduling.engines.portable_hybrid_abm import PortableHybridABM
+from social_dynamics_simulation.scheduling.engines.engine_hybrid import (
+    AdvanceContext,
+    EngineHybrid,
+)
+from social_dynamics_simulation.scheduling.engines.hybrid_abm import (
+    HybridABM,
+    HybridContext,
+)
+from social_dynamics_simulation.scheduling.engines.portable_engine_hybrid import (
+    PortableEngineHybrid,
+)
+from social_dynamics_simulation.scheduling.engines.portable_hybrid_abm import (
+    PortableHybridABM,
+)
 
 
 class DualProtocolProcess:

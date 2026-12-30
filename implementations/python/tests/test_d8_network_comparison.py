@@ -4,7 +4,9 @@
 
 import pytest
 
-from social_dynamics_simulation.geography.hydrology.d8_comparison import compare_d8_downstream_graphs
+from social_dynamics_simulation.geography.hydrology.d8_comparison import (
+    compare_d8_downstream_graphs,
+)
 from social_dynamics_simulation.geography.world import GridSpec
 
 

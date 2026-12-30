@@ -13,7 +13,11 @@ import math
 from dataclasses import asdict, dataclass
 
 from social_dynamics_simulation.environment.state import EnvironmentalState
-from social_dynamics_simulation.geography.world import GeographicFeature, RasterLayer, World
+from social_dynamics_simulation.geography.world import (
+    GeographicFeature,
+    RasterLayer,
+    World,
+)
 
 from social_dynamics_simulation.core.observability import (
     EventObservation,

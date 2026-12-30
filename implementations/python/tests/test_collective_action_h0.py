@@ -26,9 +26,15 @@ from social_dynamics_simulation.social.collective_action.h0 import (
     validate_scenario,
 )
 from social_dynamics_simulation.social.groups.model import GroupRegistry
-from social_dynamics_simulation.social.evidence.interaction import SocialInteractionEvidence
-from social_dynamics_simulation.social.evidence.observation import ObservationEvidenceLedger
-from social_dynamics_simulation.social.relationships.episodes import RelationshipEpisodeLedger
+from social_dynamics_simulation.social.evidence.interaction import (
+    SocialInteractionEvidence,
+)
+from social_dynamics_simulation.social.evidence.observation import (
+    ObservationEvidenceLedger,
+)
+from social_dynamics_simulation.social.relationships.episodes import (
+    RelationshipEpisodeLedger,
+)
 
 
 def scenario() -> H0Scenario:

@@ -7,8 +7,12 @@ validation.
 
 import pytest
 
+from social_dynamics_simulation.environment.storms.model import (
+    StormState,
+    advance_storm,
+    rainfall_field,
+)
 from social_dynamics_simulation.geography.world import build_demo_world
-from social_dynamics_simulation.environment.storms.model import StormState, advance_storm, rainfall_field
 
 
 @pytest.mark.parametrize(

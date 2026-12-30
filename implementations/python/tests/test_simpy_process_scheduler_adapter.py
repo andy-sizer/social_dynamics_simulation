@@ -4,12 +4,16 @@ from dataclasses import dataclass
 
 import pytest
 
-from social_dynamics_simulation.scheduling.engines.process_des import Environment
-from social_dynamics_simulation.scheduling.runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
 from social_dynamics_simulation.scheduling.adapters.simpy_process_scheduler_adapter import (
     SimPyProcessSchedulerBackend,
     build_simpy_process_registration,
     build_simpy_scheduler_registry,
+)
+from social_dynamics_simulation.scheduling.engines.process_des import Environment
+from social_dynamics_simulation.scheduling.runtime import (
+    RunConfig,
+    SchedulerRegistry,
+    SchedulerRuntime,
 )
 
 

@@ -125,7 +125,9 @@ def test_repeated_scenario_runs_have_equivalent_observations():
 
 
 def test_runner_can_continue_inside_a_supplied_runtime_facade():
-    from social_dynamics_simulation.application.terrain_environment_simulation import TerrainEnvironmentSimulation
+    from social_dynamics_simulation.application.terrain_environment_simulation import (
+        TerrainEnvironmentSimulation,
+    )
 
     runtime = TerrainEnvironmentSimulation()
     result = run_deterministic_demo_scenario(

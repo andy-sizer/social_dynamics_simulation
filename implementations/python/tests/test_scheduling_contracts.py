@@ -4,18 +4,10 @@
 
 import pytest
 
-from social_dynamics_simulation.core.process_contracts import (
-    RECURRING_PROCESS_PROTOCOL_VERSION,
-)
-from social_dynamics_simulation.scheduling.compatibility import (
-    SwitchCompatibilityMatrix,
-)
 from social_dynamics_simulation.scheduling.contracts import (
     PORTABLE_EVENT_REF_SCHEMA_VERSION,
     PortableEventRef,
 )
-from social_dynamics_simulation.scheduling.transfer import SchedulerTransferProfile
-
 
 
 def test_portable_event_reference_roundtrips_its_stable_record():

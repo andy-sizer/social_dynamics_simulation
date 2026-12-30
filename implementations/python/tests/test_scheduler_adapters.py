@@ -2,6 +2,10 @@
 
 import pytest
 
+from social_dynamics_simulation.experiments.scheduling.contracts import (
+    SCHEDULER_PROFILES,
+    assert_trace_equal,
+)
 from social_dynamics_simulation.experiments.scheduling.scenarios import (
     expected_cancellation_rescheduling_trace,
     expected_equal_tie_breaking_trace,
@@ -25,7 +29,6 @@ from social_dynamics_simulation.experiments.scheduling.scenarios import (
     run_same_time_ordering,
     run_split_horizon_continuity,
 )
-from social_dynamics_simulation.experiments.scheduling.contracts import SCHEDULER_PROFILES, assert_trace_equal
 
 
 @pytest.mark.parametrize(
@@ -148,7 +151,10 @@ def test_process_suspension_and_event_waiting_scenario_matches_expected_trace():
     "scheduler_id", ["fixed_step", "mason_event", "mesa_hybrid", "engine_hybrid"]
 )
 def test_process_suspension_scenario_rejects_unsupported_schedulers(scheduler_id):
-    from social_dynamics_simulation.experiments.scheduling.contracts import SCENARIOS, SCHEDULER_PROFILES
+    from social_dynamics_simulation.experiments.scheduling.contracts import (
+        SCENARIOS,
+        SCHEDULER_PROFILES,
+    )
 
     scenario = next(item for item in SCENARIOS if item.scenario_id == "S08")
     profile = next(
@@ -170,7 +176,10 @@ def test_positive_time_and_zero_time_event_scenario_matches_expected_trace():
 def test_positive_time_advancement_scenario_is_not_claimed_by_other_schedulers(
     scheduler_id,
 ):
-    from social_dynamics_simulation.experiments.scheduling.contracts import SCENARIOS, SCHEDULER_PROFILES
+    from social_dynamics_simulation.experiments.scheduling.contracts import (
+        SCENARIOS,
+        SCHEDULER_PROFILES,
+    )
 
     scenario = next(item for item in SCENARIOS if item.scenario_id == "S09")
     profile = next(

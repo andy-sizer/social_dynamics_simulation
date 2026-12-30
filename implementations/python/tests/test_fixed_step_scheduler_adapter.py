@@ -10,7 +10,11 @@ from social_dynamics_simulation.scheduling.adapters.fixed_step_scheduler_adapter
     build_default_scheduler_registry,
     build_fixed_step_registration,
 )
-from social_dynamics_simulation.scheduling.runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
+from social_dynamics_simulation.scheduling.runtime import (
+    RunConfig,
+    SchedulerRegistry,
+    SchedulerRuntime,
+)
 
 
 @dataclass

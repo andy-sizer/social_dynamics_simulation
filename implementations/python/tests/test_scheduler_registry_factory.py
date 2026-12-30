@@ -6,12 +6,23 @@ import pytest
 
 from social_dynamics_simulation.scheduling.runtime import RunConfig, SchedulerRuntime
 from social_dynamics_simulation.core.history.records import RunHistory
-from social_dynamics_simulation.social.interactions.affiliation import AffiliationExperiment
+from social_dynamics_simulation.social.interactions.affiliation import (
+    AffiliationExperiment,
+)
 from social_dynamics_simulation.social.groups.model import GroupRegistry
-from social_dynamics_simulation.social.evidence.interaction import SocialInteractionEvidence
-from social_dynamics_simulation.social.evidence.observation import ObservationEvidenceLedger
-from social_dynamics_simulation.social.relationships.episodes import RelationshipEpisodeLedger
-from social_dynamics_simulation.application.model_history import V3ModelHistoryProducers, V3ModelProviderState
+from social_dynamics_simulation.social.evidence.interaction import (
+    SocialInteractionEvidence,
+)
+from social_dynamics_simulation.social.evidence.observation import (
+    ObservationEvidenceLedger,
+)
+from social_dynamics_simulation.social.relationships.episodes import (
+    RelationshipEpisodeLedger,
+)
+from social_dynamics_simulation.application.model_history import (
+    V3ModelHistoryProducers,
+    V3ModelProviderState,
+)
 from social_dynamics_simulation.application.scheduler_registry import (
     build_v3_model_scheduler_registry,
     SUPPORTED_SCHEDULER_IDS,

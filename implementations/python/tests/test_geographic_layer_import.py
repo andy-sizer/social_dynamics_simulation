@@ -2,8 +2,10 @@
 
 import pytest
 
+from social_dynamics_simulation.geography.importers.raster import (
+    build_imported_raster_layer,
+)
 from social_dynamics_simulation.geography.provenance import GeographicSourceMetadata
-from social_dynamics_simulation.geography.importers.raster import build_imported_raster_layer
 from social_dynamics_simulation.geography.world import GridSpec
 
 

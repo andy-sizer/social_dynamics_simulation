@@ -5,15 +5,18 @@ from __future__ import annotations
 import pytest
 
 from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry
-from social_dynamics_simulation.scheduling.engines.portable_engine_hybrid import PortableEngineHybrid
-from social_dynamics_simulation.scheduling.engines.portable_mason_scheduler import PortableMasonEventScheduler
 from social_dynamics_simulation.scheduling.contracts import PortableEventRef
+from social_dynamics_simulation.scheduling.engines.portable_engine_hybrid import (
+    PortableEngineHybrid,
+)
+from social_dynamics_simulation.scheduling.engines.portable_mason_scheduler import (
+    PortableMasonEventScheduler,
+)
 from social_dynamics_simulation.scheduling.translators import (
     SchedulerPairTranslationError,
     engine_hybrid_event_only_to_mason,
     mason_event_to_engine_hybrid_event_only,
 )
-
 
 RUN_ID = "engine-mason-event-pair-test"
 

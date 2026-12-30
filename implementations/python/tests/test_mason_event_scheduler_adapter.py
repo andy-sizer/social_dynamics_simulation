@@ -4,16 +4,22 @@ from dataclasses import dataclass
 
 import pytest
 
-from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry
 from social_dynamics_simulation.core.persistence.checkpointing import StateCodecRegistry
-from social_dynamics_simulation.scheduling.engines.event_scheduler import EventScheduler
 from social_dynamics_simulation.scheduling.adapters.mason_event_scheduler_adapter import (
     MasonEventSchedulerBackend,
     build_mason_event_registration,
     build_mason_scheduler_registry,
 )
-from social_dynamics_simulation.scheduling.engines.portable_mason_scheduler import PortableMasonEventScheduler
-from social_dynamics_simulation.scheduling.runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
+from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry
+from social_dynamics_simulation.scheduling.engines.event_scheduler import EventScheduler
+from social_dynamics_simulation.scheduling.engines.portable_mason_scheduler import (
+    PortableMasonEventScheduler,
+)
+from social_dynamics_simulation.scheduling.runtime import (
+    RunConfig,
+    SchedulerRegistry,
+    SchedulerRuntime,
+)
 
 
 @dataclass

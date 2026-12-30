@@ -2,10 +2,18 @@
 
 import pytest
 
-from social_dynamics_simulation.scheduling.engines.fixed_step_abm import FixedStepABM, StepContext
+from social_dynamics_simulation.environment.water.river_floodplain import (
+    RiverFloodplainStepProcess,
+)
+from social_dynamics_simulation.geography.rivers.channel_response import (
+    RiverReachGeometry,
+    RiverReachState,
+)
 from social_dynamics_simulation.geography.world import RasterLayer
-from social_dynamics_simulation.geography.rivers.channel_response import RiverReachGeometry, RiverReachState
-from social_dynamics_simulation.environment.water.river_floodplain import RiverFloodplainStepProcess
+from social_dynamics_simulation.scheduling.engines.fixed_step_abm import (
+    FixedStepABM,
+    StepContext,
+)
 
 
 def make_process():

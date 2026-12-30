@@ -4,7 +4,10 @@ from dataclasses import dataclass
 
 import pytest
 
-from social_dynamics_simulation.scheduling.engines.engine_hybrid import AdvanceContext, EngineHybrid
+from social_dynamics_simulation.scheduling.engines.engine_hybrid import (
+    AdvanceContext,
+    EngineHybrid,
+)
 
 
 @dataclass

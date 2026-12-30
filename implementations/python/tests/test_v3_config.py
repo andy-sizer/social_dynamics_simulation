@@ -340,8 +340,13 @@ def test_v3_number_boundary_enforces_ranges_and_returns_canonical_float():
 
 
 def test_runtime_preflight_checks_all_five_scheduler_options_without_factories():
-    from social_dynamics_simulation.application.scheduler_registry import SUPPORTED_SCHEDULER_IDS
-    from social_dynamics_simulation.scheduling.runtime import SchedulerRegistration, SchedulerRegistry
+    from social_dynamics_simulation.application.scheduler_registry import (
+        SUPPORTED_SCHEDULER_IDS,
+    )
+    from social_dynamics_simulation.scheduling.runtime import (
+        SchedulerRegistration,
+        SchedulerRegistry,
+    )
 
     factory_calls = []
     registry = SchedulerRegistry(default_scheduler_id="fixed_step")
@@ -369,7 +374,10 @@ def test_runtime_preflight_checks_all_five_scheduler_options_without_factories()
 
 
 def test_runtime_preflight_reports_unknown_and_unresolved_scheduler():
-    from social_dynamics_simulation.scheduling.runtime import SchedulerRegistration, SchedulerRegistry
+    from social_dynamics_simulation.scheduling.runtime import (
+        SchedulerRegistration,
+        SchedulerRegistry,
+    )
 
     registry = SchedulerRegistry()
     registry.register(
@@ -394,7 +402,9 @@ def test_runtime_preflight_reports_unknown_and_unresolved_scheduler():
 
 
 def test_v2_configuration_validation_compatibility_remains_intact():
-    from social_dynamics_simulation.core.validation.input_validation import validate_config
+    from social_dynamics_simulation.core.validation.input_validation import (
+        validate_config,
+    )
     from social_dynamics_simulation.legacy.v2.social_dynamics import Config
 
     config = Config(population=20, households=4, camps=2, years=1, target_population=20)

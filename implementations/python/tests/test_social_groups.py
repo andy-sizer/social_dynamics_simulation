@@ -6,7 +6,11 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from social_dynamics_simulation.core.history.records import RunHistory, RunHistoryError, RunHistoryRecorder
+from social_dynamics_simulation.core.history.records import (
+    RunHistory,
+    RunHistoryError,
+    RunHistoryRecorder,
+)
 from social_dynamics_simulation.social.groups.model import GroupRegistry
 
 

@@ -2,13 +2,16 @@
 
 import pytest
 
-from social_dynamics_simulation.geography.world import RasterLayer
-from social_dynamics_simulation.geography.rivers.channel_response import RiverReachGeometry, RiverReachState
 from social_dynamics_simulation.environment.water.floodplain_exchange import (
     advance_floodplain_storage,
     bankfull_storage_volume_m3,
     partition_channel_overbank,
 )
+from social_dynamics_simulation.geography.rivers.channel_response import (
+    RiverReachGeometry,
+    RiverReachState,
+)
+from social_dynamics_simulation.geography.world import RasterLayer
 
 
 def channel(**overrides):

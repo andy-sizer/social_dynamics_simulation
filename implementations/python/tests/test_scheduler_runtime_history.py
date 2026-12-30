@@ -7,7 +7,10 @@ import json
 import pytest
 
 from social_dynamics_simulation.core.persistence.checkpointing import StateCodecRegistry
-from social_dynamics_simulation.core.history.records import RunHistory, RunHistoryRecorder
+from social_dynamics_simulation.core.history.records import (
+    RunHistory,
+    RunHistoryRecorder,
+)
 from social_dynamics_simulation.core.history.store import AtomicRunHistoryStore
 from social_dynamics_simulation.scheduling.transfer import (
     SchedulerTransferProfile,
@@ -21,9 +24,13 @@ from social_dynamics_simulation.scheduling.runtime import (
     SchedulerRegistry,
     SchedulerRuntime,
 )
-from social_dynamics_simulation.social.interactions.affiliation import AffiliationExperiment
+from social_dynamics_simulation.social.interactions.affiliation import (
+    AffiliationExperiment,
+)
 from social_dynamics_simulation.social.groups.model import GroupRegistry
-from social_dynamics_simulation.social.evidence.interaction import SocialInteractionEvidence
+from social_dynamics_simulation.social.evidence.interaction import (
+    SocialInteractionEvidence,
+)
 
 
 class HistoryBackend:

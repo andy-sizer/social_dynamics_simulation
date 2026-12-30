@@ -4,7 +4,9 @@
 
 import pytest
 
-from social_dynamics_simulation.geography.hydrology.coastal_outlets import derive_ocean_adjacent_outlet_cells
+from social_dynamics_simulation.geography.hydrology.coastal_outlets import (
+    derive_ocean_adjacent_outlet_cells,
+)
 from social_dynamics_simulation.geography.world import GridSpec, RasterLayer
 
 

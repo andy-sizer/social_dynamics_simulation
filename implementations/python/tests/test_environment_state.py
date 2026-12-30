@@ -2,7 +2,10 @@
 
 import pytest
 
-from social_dynamics_simulation.environment.state import EnvironmentalState, advance_water_step
+from social_dynamics_simulation.environment.state import (
+    EnvironmentalState,
+    advance_water_step,
+)
 from social_dynamics_simulation.geography.world import RasterLayer
 
 
@@ -180,9 +183,9 @@ def test_environmental_process_seasonal_forcing_survives_checkpoint_state_round_
         EnvironmentalProcessConfig,
         EnvironmentalStepProcess,
     )
-    from social_dynamics_simulation.scheduling.engines.fixed_step_abm import StepContext
-    from social_dynamics_simulation.geography.world import build_demo_world
     from social_dynamics_simulation.environment.storms.model import StormState
+    from social_dynamics_simulation.geography.world import build_demo_world
+    from social_dynamics_simulation.scheduling.engines.fixed_step_abm import StepContext
 
     world = build_demo_world()
     rows, columns = world.grid.rows, world.grid.columns
@@ -346,9 +349,9 @@ def test_environmental_process_applies_spatial_soil_properties() -> None:
         EnvironmentalProcessConfig,
         EnvironmentalStepProcess,
     )
-    from social_dynamics_simulation.scheduling.engines.fixed_step_abm import StepContext
-    from social_dynamics_simulation.geography.world import build_demo_world
     from social_dynamics_simulation.environment.storms.model import StormState
+    from social_dynamics_simulation.geography.world import build_demo_world
+    from social_dynamics_simulation.scheduling.engines.fixed_step_abm import StepContext
 
     world = build_demo_world()
     rows, columns = world.grid.rows, world.grid.columns
