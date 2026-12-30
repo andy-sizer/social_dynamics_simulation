@@ -63,3 +63,15 @@ def test_legacy_engine_hybrid_facade_reexports_canonical_objects():
 
     for name in ("AdvanceContext", "EngineHybrid", "EventHandle", "TimeAdvanceProcess", "_Event"):
         assert getattr(legacy, name) is getattr(canonical, name)
+
+
+def test_legacy_portable_engine_facades_reexport_canonical_objects():
+    import portable_engine_hybrid as legacy_engine
+    import portable_hybrid_abm as legacy_hybrid
+    from social_dynamics_simulation.scheduling.engines import (
+        portable_engine_hybrid as canonical_engine,
+        portable_hybrid_abm as canonical_hybrid,
+    )
+
+    assert legacy_engine.PortableEngineHybrid is canonical_engine.PortableEngineHybrid
+    assert legacy_hybrid.PortableHybridABM is canonical_hybrid.PortableHybridABM
