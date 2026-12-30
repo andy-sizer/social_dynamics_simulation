@@ -93,3 +93,32 @@ Official access guidance:
 - Dataset DOI: https://doi.org/10.24381/cds.bd0915c6
 
 The initial bounding box (30°N, 5°S, 100°E–170°E) is a retrieval convenience, not a fixed scientific domain. After downloading, the estimator still selects cells by great-circle distance from each cyclone centre and the configured annulus. The request should be expanded if the full track or outer annulus approaches its edge.
+
+
+A corresponding CDS API request (after manually accepting the dataset terms and configuring the local CDS API token) is:
+
+```python
+import cdsapi
+
+request = {
+    "product_type": ["reanalysis"],
+    "variable": ["u_component_of_wind", "v_component_of_wind"],
+    "pressure_level": ["200", "850"],
+    "year": ["2013"],
+    "month": ["11"],
+    "day": [f"{day:02d}" for day in range(2, 12)],
+    "time": [f"{hour:02d}:00" for hour in range(24)],
+    "area": [30, 100, -5, 170],
+    "data_format": "netcdf",
+    "download_format": "unarchived",
+}
+
+client = cdsapi.Client()
+client.retrieve(
+    "reanalysis-era5-pressure-levels",
+    request,
+    "haiyan_era5_pressure_levels_20131102_20131111.nc",
+)
+```
+
+The example deliberately uses the full hourly gridded product and the bounding box above. Review the generated request and the CDS catalogue's current format choices before submitting; the NetCDF4 option is currently marked experimental.
