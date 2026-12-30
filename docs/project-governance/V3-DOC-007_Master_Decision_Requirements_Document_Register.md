@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.35 (V3.0.8 integration active)  
+**Version:** 1.36 (V3.0.8 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2338,4 +2338,14 @@ The only explicitly open GitHub issue located for this programme is [#111, Prior
 ## 103. V3.0.8 scope confirmation — 30 December 2026
 
 The user confirmed that the scientific foundations and verification workstream previously listed as Priority 4 in section 102 is deferred to V4. It is excluded from V3.0.8 scope. V3.0.8 continues with the three remaining workstreams only: (1) storm/Haiyan empirical validation; (2) terrain, drainage and hydrology, including issue #111; and (3) integrated geography and environmental forcing. General engineering quality controls remain applicable to all three. No V4 scientific-foundations work is to be pulled into V3.0.8 under the heading of verification.
+
+
+
+## 104. V3.0.8 drainage investigation commenced — 30 December 2026
+
+The user confirmed that scientific foundations and verification are deferred to V4; the V3.0.8 programme is limited to storm/Haiyan empirical validation, terrain/drainage/hydrology, and integrated geography/environmental forcing. A separate task branch, `v3.0.8-drainage-investigation`, was created from the current V3.0.8 integration branch. Its initial investigation note is `docs/geography/V3_PRIORITY_FLOOD_OVER_CONNECTION_INVESTIGATION_001.md` (V3-SCI-PF-INV-001 v0.1).
+
+Initial source inspection identified a plausible mechanism in `priority_flood_condition_d8`: after fill-depth-limited propagation stops, the remaining 8-connected valid component is seeded from one lowest cell and routed using a parent tree. This may merge multiple internal minima into one basin where the component was isolated by the fill cap rather than by no-data. This is a hypothesis, not a demonstrated cause of the regional results. Existing tests cover a single blocked pit/floor but not multiple minima within one depth-limited remainder.
+
+No production source was changed, no algorithm/default was altered, no tests were run, and no GitHub Actions workflow was dispatched in this initial investigation increment. Next step is controlled synthetic graph diagnostics before proposing a routing change. The storm/Haiyan and integrated geography workstreams remain open and are not represented as completed.
 
