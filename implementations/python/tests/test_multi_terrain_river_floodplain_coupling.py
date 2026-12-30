@@ -8,17 +8,17 @@ import json
 
 import pytest
 
-from environment_state import EnvironmentalState
-from environment_step_process import (
+from social_dynamics_simulation.environment.state import EnvironmentalState
+from social_dynamics_simulation.environment.processes.step import (
     EnvironmentalProcessConfig,
     EnvironmentalStepProcess,
 )
-from fixed_step_abm import StepContext
-from geography_world import RasterLayer, World, build_demo_river_floodplain_world
+from social_dynamics_simulation.scheduling.engines.fixed_step_abm import StepContext
+from social_dynamics_simulation.geography.world import RasterLayer, World, build_demo_river_floodplain_world
 from rainfall_river_floodplain_process import RainfallRiverFloodplainStepProcess
-from river_channel_response import RiverReachGeometry, RiverReachState
-from river_reach_network import RiverReachLink
-from storm_model import StormState
+from social_dynamics_simulation.geography.rivers.channel_response import RiverReachGeometry, RiverReachState
+from social_dynamics_simulation.geography.rivers.reach_network import RiverReachLink
+from social_dynamics_simulation.environment.storms.model import StormState
 
 FLOODPLAIN_CELLS = (
     (3, 4),
