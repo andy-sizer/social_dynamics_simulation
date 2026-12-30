@@ -4,8 +4,8 @@ import math
 import numpy as np
 import pytest
 
-from social_dynamics import Config, Population, assign_camps, gini, run_one, season_supply, top_share
-from input_validation import require_integer, require_number
+from social_dynamics_simulation.legacy.v2.social_dynamics import Config, Population, assign_camps, gini, run_one, season_supply, top_share
+from social_dynamics_simulation.core.validation.input_validation import require_integer, require_number
 
 
 @pytest.mark.parametrize("field,value", [
@@ -106,7 +106,7 @@ def test_sensitivity_cli_rejects_negative_seed_before_creating_output(tmp_path, 
 
 def test_targeted_interactions_cli_rejects_invalid_inputs_before_creating_output(tmp_path, monkeypatch):
     import sys
-    import targeted_interactions
+    import social_dynamics_simulation.legacy.v2.targeted_interactions as targeted_interactions
     output = tmp_path / "must_not_exist"
     monkeypatch.setattr(sys, "argv", ["runner", "--runs", "1", "--output", str(output)])
     with pytest.raises(SystemExit) as exc:
@@ -123,7 +123,7 @@ def test_mutated_configuration_is_revalidated_at_simulation_boundary():
 
 
 def test_run_experiment_rejects_invalid_mutated_run_count():
-    from social_dynamics import run_experiment
+    from social_dynamics_simulation.legacy.v2.social_dynamics import run_experiment
     cfg = Config(population=10, households=2, camps=1)
     cfg.runs = 0
     with pytest.raises(ValueError, match="runs"):
@@ -131,7 +131,7 @@ def test_run_experiment_rejects_invalid_mutated_run_count():
 
 
 def test_targeted_runner_configuration_respects_background_and_pair_overrides():
-    import targeted_interactions as targeted
+    import social_dynamics_simulation.legacy.v2.targeted_interactions as targeted
     base = Config(population=20, households=4, camps=2, target_population=20)
     cfg = targeted.cfg_for(base, targeted.PAIRS[0], "scarcity_unpredictable", 1.25, 7.5)
     assert cfg.resource_abundance == pytest.approx(base.resource_abundance * 1.25)
@@ -141,7 +141,7 @@ def test_targeted_runner_configuration_respects_background_and_pair_overrides():
 
 def test_targeted_runner_atomic_json_creates_parent_directories(tmp_path):
     import json
-    import targeted_interactions as targeted
+    import social_dynamics_simulation.legacy.v2.targeted_interactions as targeted
     path = tmp_path / "nested" / "state.json"
     targeted.atomic_json(path, {"status": "ok", "count": 2})
     assert json.loads(path.read_text()) == {"status": "ok", "count": 2}
@@ -150,7 +150,7 @@ def test_targeted_runner_atomic_json_creates_parent_directories(tmp_path):
 def test_targeted_runner_completes_and_resumes_verified_checkpoints(tmp_path, monkeypatch):
     import sys
     import pandas as pd
-    import targeted_interactions as targeted
+    import social_dynamics_simulation.legacy.v2.targeted_interactions as targeted
     out = tmp_path / "targeted"
     monkeypatch.setattr(sys, "argv", ["targeted", "--runs", "2", "--years", "1",
                                       "--population", "20", "--output", str(out)])
@@ -203,7 +203,7 @@ def test_demographic_births_are_subject_to_target_population_regulation():
 
 def test_core_model_cli_writes_results_and_plots(tmp_path, monkeypatch):
     import sys
-    import social_dynamics
+    import social_dynamics_simulation.legacy.v2.social_dynamics as social_dynamics
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "argv", ["social_dynamics", "--runs", "1",
                                       "--years", "1", "--population", "20",
@@ -218,7 +218,7 @@ def test_core_model_cli_writes_results_and_plots(tmp_path, monkeypatch):
 
 def test_config_validator_rejects_non_config_and_unsupported_dataclass():
     from dataclasses import dataclass
-    from input_validation import validate_config
+    from social_dynamics_simulation.core.validation.input_validation import validate_config
     @dataclass
     class IncompleteConfig:
         population: int = 10
@@ -231,7 +231,7 @@ def test_config_validator_rejects_non_config_and_unsupported_dataclass():
 
 def test_sensitivity_runner_seed_and_interval_helpers_cover_edge_cases(monkeypatch):
     import pandas as pd
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     assert sensitivity.seed_for(10, 2) == 10 + 2 * 7919
     assert sensitivity.ci95([])[0] != sensitivity.ci95([])[0]
     assert sensitivity.ci95([3.0]) == (3.0, math.nan, math.nan) or (
@@ -249,7 +249,7 @@ def test_sensitivity_runner_seed_and_interval_helpers_cover_edge_cases(monkeypat
 
 
 def test_sensitivity_checkpoint_rejects_non_object_json(tmp_path):
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     path = tmp_path / "invalid.json"
     path.write_text("[]")
     with pytest.raises(ValueError, match="checkpoint must be an object"):
@@ -290,7 +290,7 @@ def test_extinct_empty_household_with_zero_reserve_is_removed_without_transfer()
 
 def test_sensitivity_summary_builds_pairwise_interaction_surfaces():
     import pandas as pd
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     factors = ["mobility", "cooperation"]
     rows = []
     for run_index in range(2):
@@ -316,7 +316,7 @@ def test_sensitivity_summary_builds_pairwise_interaction_surfaces():
 
 def test_sensitivity_make_plots_creates_all_metric_outputs(tmp_path):
     import pandas as pd
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     rows = []
     for value, level in zip(sensitivity.FACTORS["mobility"], sensitivity.LEVEL_NAMES):
         row = {"factor": "mobility", "parameter_value": value}
@@ -330,7 +330,7 @@ def test_sensitivity_make_plots_creates_all_metric_outputs(tmp_path):
 
 
 def test_sensitivity_atomic_json_removes_temporary_file_on_serialization_error(tmp_path):
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     path = tmp_path / "invalid.json"
     with pytest.raises(TypeError):
         sensitivity._atomic_json(path, {"not_serializable": object()})
@@ -340,7 +340,7 @@ def test_sensitivity_atomic_json_removes_temporary_file_on_serialization_error(t
 
 def test_sensitivity_runner_records_interrupted_study_for_resume(tmp_path, monkeypatch):
     import sys
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     out = tmp_path / "interrupted"
     monkeypatch.setattr(sys, "argv", ["runner", "--runs", "2", "--years", "1",
                                       "--population", "20", "--factors", "mobility",
@@ -356,7 +356,7 @@ def test_sensitivity_runner_records_interrupted_study_for_resume(tmp_path, monke
 
 def test_sensitivity_runner_rejects_non_object_resume_manifest(tmp_path, monkeypatch):
     import sys
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     out = tmp_path / "bad_manifest"
     out.mkdir()
     (out / "manifest.json").write_text("[]")
@@ -370,14 +370,14 @@ def test_sensitivity_runner_rejects_non_object_resume_manifest(tmp_path, monkeyp
 
 def test_sensitivity_output_writer_skips_empty_annual_data(tmp_path):
     import pandas as pd
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     sensitivity._write_outputs(pd.DataFrame(), ["mobility"], tmp_path)
     assert list(tmp_path.iterdir()) == []
 
 
 def test_sensitivity_paired_contrasts_skip_missing_low_or_high_levels(monkeypatch):
     import pandas as pd
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     monkeypatch.setattr(sensitivity, "METRICS", ["population"])
     frame = pd.DataFrame({
         "run_index": [0, 1],
@@ -391,14 +391,14 @@ def test_sensitivity_paired_contrasts_skip_missing_low_or_high_levels(monkeypatc
 
 def test_sensitivity_design_validator_rejects_unbalanced_matrix():
     import numpy as np
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     with pytest.raises(AssertionError, match="not pairwise balanced"):
         sensitivity.validate_design(np.zeros((27, 2), dtype=int))
 
 
 @pytest.mark.parametrize(("cooperation", "expected_sanctions"), [(0.0, 1), (1.0, 0)])
 def test_model_sharing_and_sanction_paths(cooperation, expected_sanctions, monkeypatch):
-    import social_dynamics
+    import social_dynamics_simulation.legacy.v2.social_dynamics as social_dynamics
     OriginalPopulation = social_dynamics.Population
     class UnevenPopulation(OriginalPopulation):
         def __init__(self, cfg, rng):
@@ -431,7 +431,7 @@ def test_model_sharing_and_sanction_paths(cooperation, expected_sanctions, monke
 
 
 def test_model_handles_camps_without_active_households(monkeypatch):
-    import social_dynamics
+    import social_dynamics_simulation.legacy.v2.social_dynamics as social_dynamics
     OriginalPopulation = social_dynamics.Population
     class EmptyPopulation(OriginalPopulation):
         def __init__(self, cfg, rng):
@@ -480,7 +480,7 @@ def test_assign_camps_rejects_invalid_rng_argument():
 
 def test_core_model_cli_rejects_invalid_counts(tmp_path, monkeypatch):
     import sys
-    import social_dynamics
+    import social_dynamics_simulation.legacy.v2.social_dynamics as social_dynamics
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "argv", ["social_dynamics", "--runs", "0"])
     with pytest.raises(SystemExit) as exc:
@@ -492,7 +492,7 @@ def test_core_model_cli_rejects_invalid_counts(tmp_path, monkeypatch):
 def test_targeted_runner_records_failed_simulation_and_marks_study_incomplete(tmp_path, monkeypatch):
     import sys
     import pandas as pd
-    import targeted_interactions as targeted
+    import social_dynamics_simulation.legacy.v2.targeted_interactions as targeted
     out = tmp_path / "incomplete_targeted"
     monkeypatch.setattr(sys, "argv", ["targeted", "--runs", "2", "--years", "1",
                                       "--population", "20", "--output", str(out)])
@@ -524,7 +524,7 @@ def test_targeted_runner_records_failed_simulation_and_marks_study_incomplete(tm
 
 def test_sensitivity_cli_rejects_resume_without_manifest(tmp_path, monkeypatch):
     import sys
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     out = tmp_path / "no_manifest"
     out.mkdir()
     monkeypatch.setattr(sys, "argv", ["runner", "--runs", "2", "--years", "1",
@@ -537,7 +537,7 @@ def test_sensitivity_cli_rejects_resume_without_manifest(tmp_path, monkeypatch):
 
 def test_sensitivity_cli_rejects_existing_study_without_resume(tmp_path, monkeypatch):
     import sys
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     out = tmp_path / "existing_study"
     out.mkdir()
     (out / "manifest.json").write_text("{}")
@@ -551,7 +551,7 @@ def test_sensitivity_cli_rejects_existing_study_without_resume(tmp_path, monkeyp
 
 def test_sensitivity_cli_rejects_empty_factor_selection(tmp_path, monkeypatch):
     import sys
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     monkeypatch.setattr(sys, "argv", ["runner", "--factors", "--output", str(tmp_path / "out")])
     with pytest.raises(SystemExit) as exc:
         sensitivity.main()
@@ -560,7 +560,7 @@ def test_sensitivity_cli_rejects_empty_factor_selection(tmp_path, monkeypatch):
 
 def test_sensitivity_runner_rejects_malformed_failure_history_on_resume(tmp_path, monkeypatch):
     import sys
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     out = tmp_path / "bad_failures"
     monkeypatch.setattr(sensitivity, "make_plots", lambda main_effects, output: None)
     args = ["runner", "--runs", "2", "--years", "1", "--population", "20",
@@ -577,7 +577,7 @@ def test_sensitivity_runner_rejects_malformed_failure_history_on_resume(tmp_path
 def test_sensitivity_runner_handles_all_model_runs_returning_wrong_row_count(tmp_path, monkeypatch):
     import sys
     import pandas as pd
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     out = tmp_path / "wrong_rows"
     monkeypatch.setattr(sys, "argv", ["runner", "--runs", "2", "--years", "1",
                                       "--population", "20", "--factors", "mobility",
@@ -593,7 +593,7 @@ def test_sensitivity_runner_handles_all_model_runs_returning_wrong_row_count(tmp
 
 
 def test_sensitivity_atomic_json_tolerates_already_missing_temporary_file(tmp_path, monkeypatch):
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     monkeypatch.setattr(sensitivity.os, "unlink",
                         lambda path: (_ for _ in ()).throw(FileNotFoundError()))
     with pytest.raises(TypeError):
@@ -606,7 +606,7 @@ def test_sensitivity_atomic_json_tolerates_already_missing_temporary_file(tmp_pa
 def test_core_model_script_entrypoint_executes_main(tmp_path, monkeypatch):
     import runpy
     import sys
-    import social_dynamics
+    import social_dynamics_simulation.legacy.v2.social_dynamics as social_dynamics
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "argv", ["social_dynamics", "--runs", "1",
                                       "--years", "1", "--population", "20",
@@ -618,7 +618,7 @@ def test_core_model_script_entrypoint_executes_main(tmp_path, monkeypatch):
 def test_sensitivity_script_entrypoint_handles_invalid_cli(tmp_path, monkeypatch):
     import runpy
     import sys
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "argv", ["sensitivity_runner", "--runs", "1",
                                       "--output", str(tmp_path / "should_not_exist")])
@@ -631,7 +631,7 @@ def test_sensitivity_script_entrypoint_handles_invalid_cli(tmp_path, monkeypatch
 def test_targeted_runner_script_entrypoint_handles_invalid_cli(tmp_path, monkeypatch):
     import runpy
     import sys
-    import targeted_interactions as targeted
+    import social_dynamics_simulation.legacy.v2.targeted_interactions as targeted
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "argv", ["targeted_interactions", "--runs", "1",
                                       "--output", str(tmp_path / "should_not_exist")])
@@ -644,7 +644,7 @@ def test_targeted_runner_script_entrypoint_handles_invalid_cli(tmp_path, monkeyp
 def test_sensitivity_checkpoint_rejects_metadata_and_schema_corruption(tmp_path):
     import json
     import pandas as pd
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     cases = [
         ("metadata", lambda item: item.update(run_seed=999), "run_seed mismatch"),
         ("row_count", lambda item: item.update(row_count=1), "expected 2 annual rows"),
@@ -664,7 +664,7 @@ def test_sensitivity_checkpoint_rejects_metadata_and_schema_corruption(tmp_path)
 
 def test_sensitivity_checkpoint_requires_complete_annual_year_field(tmp_path):
     import pandas as pd
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     missing_year = tmp_path / "missing_year.json"
     sensitivity._save_checkpoint(missing_year, pd.DataFrame({"value": [2.0, 3.0]}),
                                  "fingerprint", "OA00", 0, 123)
@@ -726,7 +726,7 @@ def test_demography_skips_birth_if_parent_disappears_before_birth_processing():
 def test_sensitivity_module_import_guard_rejects_missing_loader(monkeypatch):
     import importlib.util
     import runpy
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     monkeypatch.setattr(importlib.util, "spec_from_file_location", lambda *args, **kwargs: None)
     with pytest.raises(RuntimeError, match="Cannot load V2 model"):
         runpy.run_path(sensitivity.__file__, run_name="sensitivity_import_guard")
@@ -736,7 +736,7 @@ def test_sensitivity_checkpoint_rejects_non_finite_numeric_payload(tmp_path, mon
     import hashlib
     import json
     import pandas as pd
-    import sensitivity_runner as sensitivity
+    import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
     path = tmp_path / "non_finite.json"
     sensitivity._save_checkpoint(path, pd.DataFrame({"year": [1], "value": [1.0]}),
                                  "fingerprint", "OA00", 0, 123)
