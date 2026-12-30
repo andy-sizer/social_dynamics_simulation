@@ -2,8 +2,8 @@
 
 import pytest
 
-from geography_world import RasterLayer, World, build_demo_world
-from storm_model import StormState, advance_storm, rainfall_field
+from social_dynamics_simulation.geography.world import RasterLayer, World, build_demo_world
+from social_dynamics_simulation.environment.storms.model import StormState, advance_storm, rainfall_field
 
 
 def test_storm_motion_is_deterministic_and_tick_based() -> None:
