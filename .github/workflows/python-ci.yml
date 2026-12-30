@@ -5,6 +5,7 @@ on:
     branches: ["main", "bootstrap/**", "development/**", "v2/**", "v3/**", "v3.0.1", "v3.0.2", "v3.0.1/**", "v3.0.1-*", "v3.0.2-simpy-runtime-adapter", "work/**", "v3.*"]
     paths:
       - "implementations/python/**"
+      - "experiments/v2_0_6/**"
       - ".github/workflows/python-ci.yml"
   pull_request:
     branches: ["main", "v3.0.1", "v3.0.2", "v3/**", "work/**", "v3.*"]
@@ -114,7 +115,7 @@ jobs:
           PY
       - name: Compile Python source and tests
         working-directory: implementations/python
-        run: python -m compileall -q src tests
+        run: python -m compileall -q src tests ../../experiments/v2_0_6
       - name: Upload coverage reports
         if: always()
         uses: actions/upload-artifact@v4
