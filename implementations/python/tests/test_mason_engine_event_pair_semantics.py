@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from callback_registry import CallbackRegistry
-from portable_engine_hybrid import PortableEngineHybrid
-from portable_mason_scheduler import PortableMasonEventScheduler
+from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry
+from social_dynamics_simulation.scheduling.engines.portable_engine_hybrid import PortableEngineHybrid
+from social_dynamics_simulation.scheduling.engines.portable_mason_scheduler import PortableMasonEventScheduler
 from portable_scheduler_contracts import PortableEventRef
-from scheduler_pair_translators import (
+from social_dynamics_simulation.scheduling.translators import (
     SchedulerPairTranslationError,
     engine_hybrid_event_only_to_mason,
     mason_event_to_engine_hybrid_event_only,
