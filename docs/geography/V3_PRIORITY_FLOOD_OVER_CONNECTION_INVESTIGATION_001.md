@@ -159,3 +159,10 @@ The first correction commit `4f7d17b1e7d85f759f44309d46935b5f9e2292cd` passed Ru
 The formatted source commit `fec335ef20e2e0b64d7a0d3b91c70cd8c4e7969d` passed both repository-pinned Ruff lint/format CI [52733511089](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733511089) and full Python CI [52733511079](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733511079). The Python job reports **1,587 passed**, including the two-minimum bounded-fill regression and the flat-plateau single-root regression, plus package build, editable install, compile and V2.0.6 smoke checks. The production correction is therefore verified against the synthetic test suite at that exact source commit.
 
 This does not close issue #111: the regional 660×660 experiment has not yet been rerun, the comparison with raw D8/bounded/unbounded PF and alternative conditioning remains outstanding, and the HydroRIVERS proximity measure remains non-ground-truth. The next drainage step is the regional sensitivity experiment, not selection of a V3 default.
+
+
+## 14. Regional 660×660 rerun enabled and queued
+
+The existing `.github/workflows/expanded-terrain-conditioning.yml` was extended to include `v3.0.8-drainage-investigation` in its branch filter. This makes the existing reproducible real-terrain experiment run automatically when the workflow definition is updated on this branch, without requiring a manual dispatch. The workflow is now queued as run [52733831763](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733831763) on commit `ce97b48712b5a77d300e93df9117d167d31f5b18`.
+
+The run downloads the adjacent Copernicus GLO-30 tiles and HydroRIVERS Asia archive, reconstructs the 660×660 500 m EPSG:32649 comparison grid, and compares raw D8, unbounded Priority-Flood and bounded 25/50/100/250 m variants over the existing area thresholds and proximity tolerances. Its report includes bounded-root counts and fill-depth percentiles, allowing the corrected multi-root treatment to be compared with the prior regional evidence. The workflow is queued; no regional result is yet claimed.
