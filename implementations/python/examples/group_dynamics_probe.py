@@ -9,12 +9,12 @@ from __future__ import annotations
 
 import json
 
-from social_group_diagnostics import (
+from social_dynamics_simulation.social.groups.diagnostics import (
     group_size_series,
     membership_durations,
     party_affiliation_profile,
 )
-from social_groups import GroupRegistry
+from social_dynamics_simulation.social.groups.model import GroupRegistry
 
 
 def build_probe() -> GroupRegistry:
