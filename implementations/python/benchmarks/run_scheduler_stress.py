@@ -237,11 +237,11 @@ def run_one(scheduler_id, case, repeats):
 
 def run_isolation_check():
     """Independent instances of every adapter retain separate state and clocks."""
-    from fixed_step_abm import FixedStepABM
-    from event_scheduler import EventScheduler
-    from process_des import Environment
-    from hybrid_abm import HybridABM
-    from engine_hybrid import EngineHybrid
+    from social_dynamics_simulation.scheduling.engines.fixed_step_abm import FixedStepABM
+    from social_dynamics_simulation.scheduling.engines.event_scheduler import EventScheduler
+    from social_dynamics_simulation.scheduling.engines.process_des import Environment
+    from social_dynamics_simulation.scheduling.engines.hybrid_abm import HybridABM
+    from social_dynamics_simulation.scheduling.engines.engine_hybrid import EngineHybrid
 
     checks = {}
 
