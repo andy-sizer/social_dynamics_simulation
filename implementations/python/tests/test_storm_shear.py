@@ -4,7 +4,10 @@ from datetime import datetime, timezone
 
 import pytest
 
-from social_dynamics_simulation.environment.storms.model import StormState, rainfall_field
+from social_dynamics_simulation.environment.storms.model import (
+    StormState,
+    rainfall_field,
+)
 from social_dynamics_simulation.environment.storms.shear import (
     ERA5WindField,
     ShearRainfallConfig,
@@ -157,3 +160,21 @@ def test_shear_asymmetry_preserves_geographic_no_data():
     rainfall = shear_asymmetric_rainfall_field(masked_world, storm, shear)
 
     assert rainfall.sample((4, 4)) is None
+
+
+
+def test_zero_magnitude_shear_does_not_create_an_arbitrary_directional_bias():
+    world = build_demo_world()
+    storm = StormState("calm-shear", 4.0, 4.0, 3.0, 10.0)
+    shear = VerticalWindShear(
+        u_east_m_s=0.0,
+        v_north_m_s=0.0,
+        sample_count=8,
+        inner_radius_km=500.0,
+        outer_radius_km=750.0,
+    )
+
+    asymmetric = shear_asymmetric_rainfall_field(world, storm, shear)
+    symmetric = rainfall_field(world, storm)
+
+    assert asymmetric.values == symmetric.values
