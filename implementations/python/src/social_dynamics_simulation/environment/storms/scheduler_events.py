@@ -14,7 +14,9 @@ from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry
-from social_dynamics_simulation.scheduling.engines.portable_mason_scheduler import PortableMasonEventScheduler
+from social_dynamics_simulation.scheduling.engines.portable_mason_scheduler import (
+    PortableMasonEventScheduler,
+)
 from social_dynamics_simulation.scheduling.runtime import RunContext
 from social_dynamics_simulation.scheduling.contracts import PortableEventRef
 from .model import StormState
