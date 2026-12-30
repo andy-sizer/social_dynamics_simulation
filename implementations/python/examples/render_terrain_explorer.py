@@ -9,7 +9,7 @@ from pathlib import Path
 
 from social_dynamics_simulation.environment.state import EnvironmentalState
 from social_dynamics_simulation.geography.world import RasterLayer, build_demo_world
-from social_dynamics_simulation.ui.observation_contracts import build_environment_snapshot
+from social_dynamics_simulation.ui.ui_observation_contracts import build_environment_snapshot
 from social_dynamics_simulation.ui.ui_static_explorer import render_static_terrain_explorer
 
 
