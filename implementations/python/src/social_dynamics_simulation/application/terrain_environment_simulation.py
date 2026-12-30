@@ -14,16 +14,16 @@ import math
 from dataclasses import dataclass, replace
 from threading import RLock
 
-from environment_state import EnvironmentalState
+from social_dynamics_simulation.environment.state import EnvironmentalState
 from social_dynamics_simulation.environment.processes.step import (
     EnvironmentalProcessConfig,
     EnvironmentalStepProcess,
 )
-from fixed_step_abm import StepContext
+from social_dynamics_simulation.scheduling.engines.fixed_step_abm import StepContext
 from social_dynamics_simulation.scheduling.adapters.fixed_step_scheduler_adapter import (
     build_fixed_step_registration,
 )
-from geography_world import (
+from social_dynamics_simulation.geography.world import (
     RasterLayer,
     World,
     build_demo_river_floodplain_world,
@@ -32,8 +32,8 @@ from geography_world import (
 from social_dynamics_simulation.environment.water.rainfall_river_floodplain import (
     RainfallRiverFloodplainStepProcess,
 )
-from river_channel_response import RiverReachGeometry, RiverReachState
-from river_reach_network import RiverReachLink
+from social_dynamics_simulation.geography.rivers.channel_response import RiverReachGeometry, RiverReachState
+from social_dynamics_simulation.geography.rivers.reach_network import RiverReachLink
 from social_dynamics_simulation.core.history import HistoryPage, ObservationHistory
 from social_dynamics_simulation.core.persistence import (
     CheckpointEnvelope,
@@ -48,7 +48,7 @@ from social_dynamics_simulation.scheduling.runtime import (
     SchedulerRuntime,
 )
 from social_dynamics_simulation.environment.storms.model import StormState
-from storm_scheduler_events import StormLifecycleEvent, StormScenarioState
+from social_dynamics_simulation.environment.storms.scheduler_events import StormLifecycleEvent, StormScenarioState
 from social_dynamics_simulation.ui.ui_observation_contracts import (
     EnvironmentSnapshot,
     EventObservation,
