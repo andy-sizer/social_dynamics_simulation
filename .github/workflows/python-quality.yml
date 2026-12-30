@@ -185,6 +185,7 @@ jobs:
             "implementations/python/src/social_dynamics_simulation/environment/water/river_floodplain.py"
             "implementations/python/src/social_dynamics_simulation/environment/water/rainfall_river_floodplain.py"
             "implementations/python/src/social_dynamics_simulation/application/model_history.py"
+            "implementations/python/src/social_dynamics_simulation/application/model_state_codec.py"
             "implementations/python/src/social_dynamics_simulation/application/registry_event_adapters.py"
             "implementations/python/src/social_dynamics_simulation/application/registry_event_adapters.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/adapters/__init__.py"
