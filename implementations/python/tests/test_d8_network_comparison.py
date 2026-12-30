@@ -1,5 +1,7 @@
 """Tests for exact D8 downstream graph comparisons."""
 
+# ruff: noqa: I001
+
 import pytest
 
 from d8_network_comparison import compare_d8_downstream_graphs
