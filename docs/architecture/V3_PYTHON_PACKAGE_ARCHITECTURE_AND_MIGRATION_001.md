@@ -353,3 +353,16 @@ Apply this principle systematically:
 - Record genuine exceptions explicitly, with a concrete current consumer or requirement, an owner and a removal condition. Hypothetical future compatibility is not sufficient.
 
 This is a maintainability principle, not permission for indiscriminate refactoring. Each removal must be evidence-based, scoped, tested and documented. For PR #113, the immediate application is complete removal of all historical top-level Python compatibility modules and their packaging declarations, while preserving frozen V2 implementation behaviour under the canonical social_dynamics_simulation.legacy.v2 namespace.
+
+
+### 25.2 Compatibility removal implemented — 30 December 2026
+
+The source migration and deletion work is now implemented on the PR branch:
+
+- All 77 top-level `src/*.py` compatibility facades have been deleted. The source root contains no top-level Python modules; the 77 canonical package modules and 33 package initialisers remain.
+- The setuptools `py-modules` declaration has been removed. Package discovery is restricted to `social_dynamics_simulation*`.
+- Project-owned V2/V3 tests, benchmarks, examples and the V2.0.6 study have been migrated to canonical import paths. Frozen V2 code remains under `social_dynamics_simulation.legacy.v2`.
+- The obsolete facade-identity test modules were removed; the V2 namespace test was renamed to reflect its canonical contract. A new negative test enumerates all 77 removed names, checks they are not importable, asserts there are no top-level source modules, and scans project-owned Python files for obsolete import statements.
+- Python CI's installed-wheel smoke test now checks canonical V2/V3 imports and representative absent top-level aliases. Ruff's explicit source/test targets have been reconciled with deleted modules and obsolete facade tests.
+
+The current test tree contains 95 Python test modules. At commit `a56df9e9b869358532527dd9e6ad92237fea4caa`, Python CI and Python Code Quality were queued by GitHub Actions. Implementation is complete, but the migration is **not yet verified**: both workflows, the coverage gate, compileall, wheel/sdist build and installed-wheel smoke test must pass on one exact final head before this PR is called review-ready.
