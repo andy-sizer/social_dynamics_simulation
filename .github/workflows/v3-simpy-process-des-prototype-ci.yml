@@ -3,10 +3,10 @@ on:
   pull_request:
     branches: ["main", "v3.*", "v3/**"]
     paths:
-      - "implementations/python/src/process_des.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py"
-      - "implementations/python/src/simpy_process_scheduler_adapter.py"
-      - "implementations/python/src/logical_process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/adapters/simpy_process_scheduler_adapter.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py"
       - "implementations/python/tests/test_simpy_logical_process_checkpoint.py"
       - "implementations/python/tests/test_process_des.py"
@@ -15,9 +15,9 @@ on:
   push:
     branches: ["main", "v3.*", "v3/**"]
     paths:
-      - "implementations/python/src/process_des.py"
-      - "implementations/python/src/simpy_process_scheduler_adapter.py"
-      - "implementations/python/src/logical_process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/adapters/simpy_process_scheduler_adapter.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py"
       - "implementations/python/tests/test_simpy_logical_process_checkpoint.py"
       - "implementations/python/tests/test_process_des.py"
       - "implementations/python/tests/test_simpy_process_scheduler_adapter.py"
@@ -36,9 +36,9 @@ jobs:
         run: python -m pip install pytest ruff==0.14.10
       - name: Lint and check formatting
         run: |
-          ruff check implementations/python/src/process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py implementations/python/src/simpy_process_scheduler_adapter.py implementations/python/src/logical_process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py implementations/python/tests/test_simpy_logical_process_checkpoint.py
-          ruff format --check implementations/python/src/process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py implementations/python/src/simpy_process_scheduler_adapter.py implementations/python/src/logical_process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py implementations/python/tests/test_simpy_logical_process_checkpoint.py || {
-            ruff format --diff implementations/python/src/process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py implementations/python/src/simpy_process_scheduler_adapter.py implementations/python/src/logical_process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py implementations/python/tests/test_simpy_logical_process_checkpoint.py
+          ruff check implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py implementations/python/src/social_dynamics_simulation/scheduling/adapters/simpy_process_scheduler_adapter.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py implementations/python/tests/test_simpy_logical_process_checkpoint.py
+          ruff format --check implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py implementations/python/src/social_dynamics_simulation/scheduling/adapters/simpy_process_scheduler_adapter.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py implementations/python/tests/test_simpy_logical_process_checkpoint.py || {
+            ruff format --diff implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py implementations/python/src/social_dynamics_simulation/scheduling/adapters/simpy_process_scheduler_adapter.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py implementations/python/tests/test_simpy_logical_process_checkpoint.py
             exit 1
           }
       - name: Run process DES and runtime adapter contract tests
@@ -47,9 +47,9 @@ jobs:
         run: python -m pytest -q implementations/python/tests/test_process_des.py implementations/python/tests/test_simpy_process_scheduler_adapter.py implementations/python/tests/test_simpy_logical_process_checkpoint.py
       - name: Compile source and tests
         run: |
-          python -m compileall -q implementations/python/src/process_des.py
-          python -m compileall -q implementations/python/src/simpy_process_scheduler_adapter.py
-          python -m compileall -q implementations/python/src/logical_process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py
+          python -m compileall -q implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py
+          python -m compileall -q implementations/python/src/social_dynamics_simulation/scheduling/adapters/simpy_process_scheduler_adapter.py
+          python -m compileall -q implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py
           python -m compileall -q implementations/python/tests/test_process_des.py
           python -m compileall -q implementations/python/tests/test_simpy_process_scheduler_adapter.py
           python -m compileall -q implementations/python/tests/test_simpy_logical_process_checkpoint.py
