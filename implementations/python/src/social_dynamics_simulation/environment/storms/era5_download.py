@@ -5,6 +5,8 @@ The command prints a request by default. It submits a download only when
 configured their private CDS API credentials locally.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import argparse
