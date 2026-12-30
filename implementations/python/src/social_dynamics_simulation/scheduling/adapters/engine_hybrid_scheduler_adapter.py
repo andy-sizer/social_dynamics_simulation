@@ -10,7 +10,9 @@ from dataclasses import dataclass, field
 from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry
 from social_dynamics_simulation.scheduling.engines.engine_hybrid import EngineHybrid
 from social_dynamics_simulation.core.time import validate_tick
-from social_dynamics_simulation.scheduling.engines.portable_engine_hybrid import PortableEngineHybrid
+from social_dynamics_simulation.scheduling.engines.portable_engine_hybrid import (
+    PortableEngineHybrid,
+)
 from social_dynamics_simulation.scheduling.runtime import (
     RunConfig,
     RunContext,
