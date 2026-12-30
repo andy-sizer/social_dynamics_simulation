@@ -121,3 +121,8 @@ References:
 - NASA GPM IMERG V07 Algorithm Theoretical Basis Document, sections 3.11–3.13 and 9.2–9.3: https://gpm.nasa.gov/sites/default/files/2023-07/IMERG_V07_ATBD_final_230712.pdf
 - NASA IMERG V07 Applications Users FAQ: https://gpm.nasa.gov/sites/default/files/2025-02/FAQ%20for%20IMERG%20V07%20Applications%20Users_202502.pdf
 - NASA Earthdata discussion of half-hour snapshot/rate interpretation: https://forum.earthdata.nasa.gov/viewtopic.php?t=6779
+
+
+### 10. Quality-index distribution in the extracted window
+
+Of the 400 valid cells, 389 (97.25%) have QIh values in NASA's fair range (0.5–0.75), 11 (2.75%) are in the good range (>0.75), and none are below 0.5. The maximum-rainfall cell is in the fair range. This distribution supports using the field as an observation with per-cell quality context, not treating every cell as equally reliable.
