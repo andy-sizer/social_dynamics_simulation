@@ -14,6 +14,8 @@ from social_dynamics_simulation.geography.hydrology import (
     surface_runoff as canonical_surface_runoff,
 )
 import hydrorivers_d8_validation as legacy_d8_validation
+import geographic_geotiff_reader as legacy_geotiff
+from social_dynamics_simulation.geography.importers import geotiff as canonical_geotiff
 
 
 def test_legacy_geography_facades_reexport_canonical_objects():
@@ -71,3 +73,8 @@ def test_legacy_geography_facades_reexport_canonical_objects():
         assert getattr(legacy_d8_validation, name) is getattr(
             canonical_d8_validation, name
         )
+
+
+def test_legacy_geotiff_facade_reexports_canonical_objects():
+    for name in ("calculate_file_sha256", "read_geotiff_raster_layer"):
+        assert getattr(legacy_geotiff, name) is getattr(canonical_geotiff, name)

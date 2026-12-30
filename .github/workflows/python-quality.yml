@@ -137,6 +137,7 @@ jobs:
             "implementations/python/src/social_dynamics_simulation/geography/provenance.py"
             "implementations/python/src/social_dynamics_simulation/geography/importers/__init__.py"
             "implementations/python/src/social_dynamics_simulation/geography/importers/raster.py"
+            "implementations/python/src/social_dynamics_simulation/geography/importers/geotiff.py"
             "implementations/python/src/social_dynamics_simulation/geography/hydrology/__init__.py"
             "implementations/python/src/social_dynamics_simulation/geography/hydrology/surface_runoff.py"
             "implementations/python/src/social_dynamics_simulation/geography/hydrology/d8_validation.py"
