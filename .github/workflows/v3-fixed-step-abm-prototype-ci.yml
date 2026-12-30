@@ -5,12 +5,14 @@ on:
     branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/fixed_step_abm.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/fixed_step_abm.py"
       - "implementations/python/tests/test_fixed_step_abm.py"
       - ".github/workflows/v3-fixed-step-abm-prototype-ci.yml"
   push:
     branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/fixed_step_abm.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/fixed_step_abm.py"
       - "implementations/python/tests/test_fixed_step_abm.py"
       - ".github/workflows/v3-fixed-step-abm-prototype-ci.yml"
 

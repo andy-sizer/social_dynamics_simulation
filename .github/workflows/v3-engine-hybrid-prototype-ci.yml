@@ -5,6 +5,7 @@ on:
     branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/engine_hybrid.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/engine_hybrid.py"
       - "implementations/python/src/engine_hybrid_scheduler_adapter.py"
       - "implementations/python/src/callback_registry.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
@@ -19,6 +20,7 @@ on:
     branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/engine_hybrid.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/engine_hybrid.py"
       - "implementations/python/src/engine_hybrid_scheduler_adapter.py"
       - "implementations/python/src/callback_registry.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
