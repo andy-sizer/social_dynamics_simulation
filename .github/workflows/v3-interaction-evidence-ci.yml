@@ -4,13 +4,13 @@ on:
   push:
     branches: ["main", "v3.*", "v3/**"]
     paths:
-      - "implementations/python/src/social_interaction_evidence.py"
+      - "implementations/python/src/social_dynamics_simulation/social/evidence/interaction.py"
       - "implementations/python/tests/test_social_interaction_evidence.py"
       - ".github/workflows/v3-interaction-evidence-ci.yml"
   pull_request:
     branches: ["main", "v3.*", "v3/**"]
     paths:
-      - "implementations/python/src/social_interaction_evidence.py"
+      - "implementations/python/src/social_dynamics_simulation/social/evidence/interaction.py"
       - "implementations/python/tests/test_social_interaction_evidence.py"
       - ".github/workflows/v3-interaction-evidence-ci.yml"
 
