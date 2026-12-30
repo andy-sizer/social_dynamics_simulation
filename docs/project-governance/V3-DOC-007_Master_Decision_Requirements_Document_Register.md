@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.33 (V3.0.7 integration active)  
+**Version:** 1.34 (V3.0.8 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2283,3 +2283,12 @@ The final package-migration merge head is `4aa5497e3bc2a978b58acb8765f8c1e923f81
 | V3-STORM-VALIDATION-001 | `docs/geography/V3_STORM_SPATIAL_TEMPORAL_VALIDATION_001.md` | Storm coupling, cyclone parser and IMERG adapter status reconciled with actual granule evidence | Retain synthetic invariants separately from empirical observations; direct NOAA CSV ingestion remains outstanding. |
 
 The real IMERG source file is user-supplied and is not copied into the repository. The source checksum is recorded in V3-SCI-IMERG-001. Python CI and Code Quality passed on the unchanged source/test candidate recorded there; the observation report and status-register updates are documentation-only.
+
+
+## 101. V3.0.8 integration branch established — 30 December 2026
+
+PR [#114](https://github.com/andy-sizer/social_dynamics_simulation/pull/114), integrating V3.0.7 into `main`, was merged by the repository owner. GitHub records merge commit `0621ac1ef2e71d60c081e20d086a43220c0e6e4a`; the `main` branch points to that commit.
+
+A new `v3.0.8` integration branch was created from `main` at that exact commit. The branch head was verified to equal `main` at creation. This establishes the clean integration starting point for the next V3 increment; it does not imply that V3.0.8 is a release or that any new implementation work has begun.
+
+The V3.0.7 engineering increment, including the storm-related work and NASA IMERG observation-ingestion evidence, is now part of `main` through PR #114. The remaining empirical validation boundaries recorded in section 100 remain open scientific work. Future development should proceed on task branches and be integrated into `v3.0.8`, with an integration-to-`main` PR only when the accumulated increment is verified and review-ready.
