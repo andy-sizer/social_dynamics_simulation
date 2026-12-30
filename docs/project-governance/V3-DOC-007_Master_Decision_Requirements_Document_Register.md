@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.39 (V3.0.8 integration active)  
+**Version:** 1.40 (V3.0.8 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2378,4 +2378,10 @@ These are separate task branches; they have not been merged into `v3.0.8`, and n
 ## 108. Direct Haiyan IBTrACS validation harness added — 30 December 2026
 
 The storm task branch `v3.0.8-storm-haiyan-validation` now includes `implementations/python/scripts/validate_haiyan_ibtracs_source.py` and the manual-only workflow `.github/workflows/v3-haiyan-ibtracs-ingestion.yml`. The workflow downloads the official NOAA/NCEI Western Pacific v04r01 CSV, extracts SID `2013306N07162` while preserving the two CSV header rows, parses USA and WMO tracks separately, performs row-level comparisons for coordinates and available intensity/pressure/radius values after unit conversion, and retains a compact source-provenance report and storm-only subset as an artifact. It is intentionally not part of automatic CI because the source file is approximately 115 MB. The workflow has not yet been dispatched; no parser result is claimed. One V3 Collective Action H0 job was in progress at the time of the queue check, so dispatch is deferred until it completes and the job queue is checked again.
+
+
+
+## 109. Haiyan ingestion code and initial CI checkpoint — 30 December 2026
+
+On `v3.0.8-storm-haiyan-validation`, the source comparison script was committed at `455ae53d4e35f2c48c48335f40e47c64e67a757e`, the manual ingestion workflow at `db835f1f0cd5f3f68590cc306f15936b9e20b330`, and the updated ingestion procedure note at `079d09cb0b33ec1d3d87f532a28a07306e9bf693`. Read-back verification confirmed the script, workflow and note exist on the task branch. Python CI was automatically triggered by the script push and is currently in progress as run [52729437529](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52729437529) on exact source SHA `455ae53d4e35f2c48c48335f40e47c64e67a757e`; dependency installation is still running. The separate manual NOAA ingestion workflow has not been dispatched. Do not report code verification or parser success until the relevant checks complete.
 
