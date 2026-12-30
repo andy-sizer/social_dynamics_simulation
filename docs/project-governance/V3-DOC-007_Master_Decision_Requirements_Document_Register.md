@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.37 (V3.0.8 integration active)  
+**Version:** 1.38 (V3.0.8 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2358,4 +2358,18 @@ A separate task branch, `v3.0.8-storm-haiyan-validation`, has been created from 
 ## 106. V3.0.8 common geography/environment runtime gap identified — 30 December 2026
 
 A separate task branch, `v3.0.8-geography-environment-integration`, has been created from the current integration baseline. New controlled note `docs/geography/V3.0.8_GEOGRAPHY_ENVIRONMENT_RUNTIME_GAP_ANALYSIS_001.md` (V3-GEO-ENV-GAP-001 v0.1) records that the canonical `World` representation, procedural demo-world builders and optional GeoTIFF-to-`GridSpec` importer already exist. The missing integration is a general runtime entry point for a supplied `World`: the current facade creates only fixed demo scenarios, and the river/floodplain configuration uses hard-coded demo cell locations and schedules. The next implementation increment is an explicit-world runtime creation path with declared storm/environment configuration and optional validated river topology. No production source changes or tests are claimed in this gap-analysis increment.
+
+
+
+## 107. V3.0.8 task-branch publication checkpoint — 30 December 2026
+
+The three task branches and their initial documentation commits are:
+
+| Workstream | Branch | Initial documentation commit | Controlled note |
+|---|---|---|---|
+| Terrain/drainage/hydrology | `v3.0.8-drainage-investigation` | `8d9963630ea8685fa9e5ed87506969e07d4ed821` | V3-SCI-PF-INV-001 v0.1 |
+| Storm/Haiyan validation | `v3.0.8-storm-haiyan-validation` | `b43b79555a61062cb4f0431011d97b41bde93386` | V3-SCI-IBTRACS-001 v0.1 |
+| Geography/environment integration | `v3.0.8-geography-environment-integration` | `c0e046fc02d09efcde809a295385d91b0954afa2` | V3-GEO-ENV-GAP-001 v0.1 |
+
+These are separate task branches; they have not been merged into `v3.0.8`, and no PRs have been opened. The integration register itself was updated at commit `c0be8555a5caa7d40c96e9067079ff6ad105d125`. All three workstreams are active, but this checkpoint contains documentation/source inspection only: no production Python implementation changes, no local tests and no GitHub Actions runs. The next work must move from gap identification into targeted code/tests and independent verification. Before the drainage task branch is prepared for integration, merge the later integration-register commit through a transparent merge commit rather than rewriting branch history.
 
