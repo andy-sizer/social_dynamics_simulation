@@ -8,6 +8,7 @@ on:
       - v3.0.5-copernicus-mosaic-report-correction
       - v3.0.5-bounded-priority-flood
       - v3.0.5
+      - v3.0.8-drainage-investigation
     paths:
       - .github/workflows/expanded-terrain-conditioning.yml
       - implementations/python/src/social_dynamics_simulation/geography/hydrology/priority_flood.py
