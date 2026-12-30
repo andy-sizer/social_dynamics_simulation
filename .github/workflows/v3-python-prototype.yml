@@ -6,10 +6,7 @@ on:
     paths:
       - "implementations/python/src/social_dynamics_simulation/social/groups/model.py"
       - "implementations/python/src/social_dynamics_simulation/social/groups/diagnostics.py"
-      - "implementations/python/src/social_dynamics_simulation/social/groups/diagnostics.py"
       - "implementations/python/src/social_dynamics_simulation/social/groups/scenarios.py"
-      - "implementations/python/src/social_dynamics_simulation/social/groups/scenarios.py"
-      - "implementations/python/src/social_dynamics_simulation/social/groups/schedule_diagnostics.py"
       - "implementations/python/src/social_dynamics_simulation/social/groups/schedule_diagnostics.py"
       - "implementations/python/tests/test_social_groups.py"
       - "implementations/python/tests/test_social_group_diagnostics.py"
@@ -21,10 +18,7 @@ on:
     paths:
       - "implementations/python/src/social_dynamics_simulation/social/groups/model.py"
       - "implementations/python/src/social_dynamics_simulation/social/groups/diagnostics.py"
-      - "implementations/python/src/social_dynamics_simulation/social/groups/diagnostics.py"
       - "implementations/python/src/social_dynamics_simulation/social/groups/scenarios.py"
-      - "implementations/python/src/social_dynamics_simulation/social/groups/scenarios.py"
-      - "implementations/python/src/social_dynamics_simulation/social/groups/schedule_diagnostics.py"
       - "implementations/python/src/social_dynamics_simulation/social/groups/schedule_diagnostics.py"
       - "implementations/python/tests/test_social_groups.py"
       - "implementations/python/tests/test_social_group_diagnostics.py"
