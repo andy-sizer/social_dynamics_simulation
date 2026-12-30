@@ -87,7 +87,7 @@ jobs:
           )
           from social_dynamics_simulation.geography.world import GridSpec
           from social_dynamics_simulation.geography.importers.geotiff import calculate_file_sha256
-          from hydrorivers_reference import (
+          from social_dynamics_simulation.data.hydrorivers.reference import (
               HydroRiversReach,
               map_hydrorivers_reaches_to_grid,
           )
