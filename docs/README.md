@@ -104,3 +104,9 @@ The following records preserve exploratory group and kinship discussions. They a
 - [Deterministic multi-step scenario runner](ui/V3_DETERMINISTIC_MULTI_STEP_SCENARIO_RUNNER_001.md)
 - [Scenario timeline replay prototype](ui/V3_SCENARIO_TIMELINE_REPLAY_001.md)
 - [Live runtime-control adapter](ui/V3_LIVE_RUNTIME_CONTROL_ADAPTER_001.md)
+
+
+## Python package architecture
+
+- [Python package architecture and migration plan](architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md)
+- [Python source module inventory and dependency audit](architecture/V3_PYTHON_SOURCE_MODULE_INVENTORY_AND_DEPENDENCY_AUDIT_001.md)
