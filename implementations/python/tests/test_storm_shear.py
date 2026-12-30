@@ -217,7 +217,6 @@ def test_zero_magnitude_shear_does_not_create_an_arbitrary_directional_bias():
     assert asymmetric.values == symmetric.values
 
 
-
 def test_default_shear_annulus_is_200_to_800_km():
     field = _wind_field(
         latitudes=(-2.0, 0.0, 2.0),
