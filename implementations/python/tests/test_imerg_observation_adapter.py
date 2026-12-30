@@ -162,3 +162,11 @@ def test_rejects_non_rainfall_provenance():
             GridSpec(rows=2, columns=2, cell_size_m=1000.0),
             _provenance(source_semantic="elevation"),
         )
+
+
+def test_rejects_interval_not_aligned_to_utc_half_hour_boundary():
+    with pytest.raises(ValueError, match="half-hour boundary"):
+        _observation(
+            interval_start=datetime(2013, 11, 7, 0, 15, tzinfo=timezone.utc),
+            interval_end=datetime(2013, 11, 7, 0, 45, tzinfo=timezone.utc),
+        )
