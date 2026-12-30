@@ -1,10 +1,10 @@
 """Provider-specific adapter for decoded GPM IMERG V07 half-hourly data.
 
 This module decodes IMERG granules, converts half-hourly rates to interval
-depths, and supports explicit nearest-source-cell mapping to projected model
-grids. It does not download files or perform interpolating/conservative
-resampling. Original rates and uncertainty remain available alongside the
-interval-depth layer used for hydrological comparison.
+depths, and supports explicit nearest-cell and polygon-overlap area-weighted
+mapping to projected model grids. It does not download files or perform
+implicit resampling. Original rates and uncertainty remain available
+alongside the interval-depth layer used for hydrological comparison.
 """
 
 from __future__ import annotations
@@ -27,6 +27,35 @@ from social_dynamics_simulation.geography.world import (
     RasterLayer,
     RasterValues,
 )
+
+@dataclass(frozen=True, slots=True)
+class IMERGAreaWeightedRemapping:
+    """Area-weighted rainfall layer plus valid source-coverage fractions."""
+
+    rainfall_layer: RasterLayer
+    coverage_fraction: RasterValues
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.rainfall_layer, RasterLayer):
+            raise TypeError("rainfall_layer must be a RasterLayer")
+        if not isinstance(self.coverage_fraction, tuple):
+            raise ValueError("coverage_fraction must be a tuple of rows")
+        if len(self.coverage_fraction) != self.rainfall_layer.shape[0]:
+            raise ValueError("coverage_fraction rows must match rainfall layer")
+        for row in self.coverage_fraction:
+            if not isinstance(row, tuple) or len(row) != self.rainfall_layer.shape[1]:
+                raise ValueError("coverage_fraction columns must match rainfall layer")
+            for value in row:
+                if (
+                    isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not math.isfinite(value)
+                    or not 0.0 <= value <= 1.0 + 1e-9
+                ):
+                    raise ValueError(
+                        "coverage fractions must be finite numbers between 0 and 1"
+                    )
+
 
 IMERG_RUN = Literal["Early", "Late", "Final"]
 IMERG_V07_PRECIPITATION_PATH = "Grid/precipitation"
@@ -291,6 +320,171 @@ class IMERGPrecipitationObservation:
                     mapped_row.append((source_row, source_column))
             mapped_rows.append(tuple(mapped_row))
         return tuple(mapped_rows)
+
+    def area_weighted_rainfall_layer(
+        self,
+        grid: GridSpec,
+        provenance: GeographicSourceMetadata,
+        *,
+        model_crs: str,
+        layer_id: str | None = None,
+    ) -> IMERGAreaWeightedRemapping:
+        """Remap interval depth by projected source/target polygon overlap.
+
+        Target-cell values are the overlap-area weighted mean of valid source
+        interval depths. Coverage reports valid source overlap as a fraction
+        of target-cell area; partial coverage is not treated as zero rainfall.
+        This is not a strict volume-conserving remapper.
+        """
+        if not isinstance(grid, GridSpec):
+            raise TypeError("grid must be a GridSpec")
+        if not isinstance(provenance, GeographicSourceMetadata):
+            raise TypeError("provenance must be GeographicSourceMetadata")
+        if not isinstance(model_crs, str) or not model_crs.strip():
+            raise ValueError("model_crs must be a non-empty projected CRS")
+        if (
+            self.latitude_centres_degrees is None
+            or self.longitude_centres_degrees is None
+        ):
+            raise ValueError("source latitude and longitude coordinates are required")
+
+        latitudes = self.latitude_centres_degrees
+        longitudes = self.longitude_centres_degrees
+        if len(latitudes) < 2 or len(longitudes) < 2:
+            raise ValueError(
+                "at least two source centres are required on each coordinate axis"
+            )
+
+        def regular_step(coordinates: tuple[float, ...], name: str) -> float:
+            differences = tuple(
+                later - earlier
+                for earlier, later in zip(
+                    coordinates, coordinates[1:], strict=False
+                )
+            )
+            step = differences[0]
+            if any(
+                not math.isclose(difference, step, rel_tol=1e-6, abs_tol=1e-9)
+                for difference in differences[1:]
+            ):
+                raise ValueError(f"source {name} centres must be regularly spaced")
+            return step
+
+        latitude_step = regular_step(latitudes, "latitude")
+        longitude_step = regular_step(longitudes, "longitude")
+
+        try:
+            from pyproj import CRS, Transformer
+        except ImportError as error:
+            raise RuntimeError(
+                "Area-weighted IMERG remapping requires the optional pyproj dependency"
+            ) from error
+        try:
+            from shapely.geometry import Polygon, box
+            from shapely.ops import transform as transform_geometry
+        except ImportError as error:
+            raise RuntimeError(
+                "Area-weighted IMERG remapping requires the optional shapely dependency"
+            ) from error
+
+        try:
+            target_crs = CRS.from_user_input(model_crs)
+        except Exception as error:
+            raise ValueError("model_crs is not a valid coordinate reference") from error
+        if not target_crs.is_projected or len(target_crs.axis_info) < 2:
+            raise ValueError("model_crs must be a projected CRS with metre units")
+        if any(
+            not math.isclose(axis.unit_conversion_factor, 1.0, abs_tol=1e-12)
+            for axis in target_crs.axis_info[:2]
+        ):
+            raise ValueError("model_crs must use metres on both horizontal axes")
+        transformer = Transformer.from_crs(
+            "EPSG:4326", target_crs, always_xy=True
+        )
+
+        source_depths = self.interval_depth_mm
+        source_polygons = []
+        edge_segments = 4
+        for row_index, latitude in enumerate(latitudes):
+            south = latitude - latitude_step / 2.0
+            north = latitude + latitude_step / 2.0
+            for column_index, longitude in enumerate(longitudes):
+                depth = source_depths[row_index][column_index]
+                if depth is None:
+                    continue
+                west = longitude - longitude_step / 2.0
+                east = longitude + longitude_step / 2.0
+                coordinates = []
+                for index in range(edge_segments + 1):
+                    fraction = index / edge_segments
+                    coordinates.append((west + fraction * longitude_step, south))
+                for index in range(edge_segments + 1):
+                    fraction = index / edge_segments
+                    coordinates.append((east, south + fraction * latitude_step))
+                for index in range(edge_segments + 1):
+                    fraction = index / edge_segments
+                    coordinates.append((east - fraction * longitude_step, north))
+                for index in range(edge_segments + 1):
+                    fraction = index / edge_segments
+                    coordinates.append((west, north - fraction * latitude_step))
+                coordinates.append(coordinates[0])
+                source_polygon = transform_geometry(
+                    transformer.transform, Polygon(coordinates)
+                )
+                if source_polygon.is_empty or not source_polygon.is_valid:
+                    raise ValueError("an IMERG source cell produced invalid geometry")
+                source_polygons.append(
+                    (source_polygon, float(depth), source_polygon.bounds)
+                )
+
+        rainfall_rows = []
+        coverage_rows = []
+        target_cell_area = grid.cell_size_m**2
+        for row_index in range(grid.rows):
+            rainfall_row = []
+            coverage_row = []
+            south = grid.origin_y_m + row_index * grid.cell_size_m
+            north = south + grid.cell_size_m
+            for column_index in range(grid.columns):
+                west = grid.origin_x_m + column_index * grid.cell_size_m
+                east = west + grid.cell_size_m
+                target_cell = box(west, south, east, north)
+                weighted_depth = 0.0
+                valid_area = 0.0
+                for source_polygon, depth, bounds in source_polygons:
+                    source_west, source_south, source_east, source_north = bounds
+                    if (
+                        source_east <= west
+                        or source_west >= east
+                        or source_north <= south
+                        or source_south >= north
+                    ):
+                        continue
+                    overlap_area = source_polygon.intersection(target_cell).area
+                    if overlap_area > 0.0:
+                        weighted_depth += depth * overlap_area
+                        valid_area += overlap_area
+                coverage_row.append(
+                    min(1.0, max(0.0, valid_area / target_cell_area))
+                )
+                rainfall_row.append(
+                    weighted_depth / valid_area if valid_area > 0.0 else None
+                )
+            rainfall_rows.append(tuple(rainfall_row))
+            coverage_rows.append(tuple(coverage_row))
+
+        rainfall_layer = build_imported_raster_layer(
+            grid,
+            layer_id=layer_id or f"imerg-area-weighted:{self.granule_id}",
+            semantic="rainfall",
+            unit="mm",
+            values=tuple(rainfall_rows),
+            provenance=provenance,
+        )
+        return IMERGAreaWeightedRemapping(
+            rainfall_layer=rainfall_layer,
+            coverage_fraction=tuple(coverage_rows),
+        )
 
     def to_rainfall_layer(
         self,

@@ -10,7 +10,7 @@ import argparse
 import hashlib
 import json
 import math
-import pyproj
+from dataclasses import replace
 from pathlib import Path
 from statistics import mean, median
 
@@ -89,9 +89,9 @@ def _target_grid(
 ) -> GridSpec:
     if not math.isfinite(cell_size_m) or cell_size_m <= 0:
         raise ValueError("cell_size_m must be finite and positive")
-    transformer = pyproj.Transformer.from_crs(
-        "EPSG:4326", model_crs, always_xy=True
-    )
+    from pyproj import Transformer
+
+    transformer = Transformer.from_crs("EPSG:4326", model_crs, always_xy=True)
     corners = [
         transformer.transform(longitude, latitude, errcheck=True)
         for longitude in longitude_bounds
@@ -135,6 +135,9 @@ def main() -> None:
     parser.add_argument("--cell-size-m", type=float, default=10_000.0)
     args = parser.parse_args()
 
+    from pyproj import __version__ as pyproj_version
+    import shapely
+
     latitude_bounds = tuple(args.latitude_bounds)
     longitude_bounds = tuple(args.longitude_bounds)
     observation = read_imerg_v07_hdf5(
@@ -153,33 +156,42 @@ def main() -> None:
         grid,
         model_crs=args.model_crs,
     )
-    transformations = (
-        GeographicTransformation(
-            operation="half-hour rate-to-depth conversion",
-            software="SDS IMERG adapter",
-            software_version="V3.0.8",
-            parameters=(
-                ("source_units", "mm/hr"),
-                ("target_units", "mm"),
-                ("interval_hours", "0.5"),
-            ),
+    rate_to_depth = GeographicTransformation(
+        operation="half-hour rate-to-depth conversion",
+        software="SDS IMERG adapter",
+        software_version="V3.0.8",
+        parameters=(
+            ("source_units", "mm/hr"),
+            ("target_units", "mm"),
+            ("interval_hours", "0.5"),
         ),
-        GeographicTransformation(
-            operation="projected-grid nearest-source-cell remapping",
-            software="pyproj",
-            software_version=pyproj.__version__,
-            parameters=(
-                ("model_crs", args.model_crs),
-                ("method", "nearest-neighbour"),
-                ("target_cell_size_m", str(args.cell_size_m)),
-                ("outside_source_coverage", "no-data"),
-            ),
+    )
+    nearest_transformation = GeographicTransformation(
+        operation="projected-grid nearest-source-cell remapping",
+        software="pyproj",
+        software_version=pyproj_version,
+        parameters=(
+            ("model_crs", args.model_crs),
+            ("method", "nearest-neighbour"),
+            ("target_cell_size_m", str(args.cell_size_m)),
+            ("outside_source_coverage", "no-data"),
+        ),
+    )
+    area_weighted_transformation = GeographicTransformation(
+        operation="projected polygon-overlap area-weighted remapping",
+        software="Shapely/pyproj",
+        software_version=f"{shapely.__version__}/{pyproj_version}",
+        parameters=(
+            ("model_crs", args.model_crs),
+            ("method", "polygon intersection area-weighted mean"),
+            ("target_cell_size_m", str(args.cell_size_m)),
+            ("partial_coverage", "reported separately; not treated as zero"),
         ),
     )
     checksum = _sha256(args.source)
     latitudes = observation.latitude_centres_degrees
     longitudes = observation.longitude_centres_degrees
-    provenance = GeographicSourceMetadata(
+    base_provenance = GeographicSourceMetadata(
         source_id=observation.granule_id,
         provider="NASA GPM",
         dataset=f"IMERG {args.run} Run half-hourly precipitation",
@@ -210,35 +222,79 @@ def main() -> None:
         representation_kind="precipitation_rate",
         acquired_at=observation.interval_start.isoformat(),
         vertical_reference_status="not_applicable",
-        transformations=transformations,
     )
-    layer = observation.to_rainfall_layer(
+    nearest_provenance = replace(
+        base_provenance,
+        transformations=(rate_to_depth, nearest_transformation),
+    )
+    area_weighted_provenance = replace(
+        base_provenance,
+        transformations=(rate_to_depth, area_weighted_transformation),
+    )
+    nearest_layer = observation.to_rainfall_layer(
         grid,
-        provenance,
+        nearest_provenance,
         source_cell_indices=source_map,
-        layer_id=f"imerg-depth:{observation.granule_id}",
+        layer_id=f"imerg-nearest-depth:{observation.granule_id}",
     )
-    mapped_values = _valid_values(layer.values)
+    area_result = observation.area_weighted_rainfall_layer(
+        grid,
+        area_weighted_provenance,
+        model_crs=args.model_crs,
+        layer_id=f"imerg-area-weighted-depth:{observation.granule_id}",
+    )
+    nearest_values = _valid_values(nearest_layer.values)
+    area_weighted_values = _valid_values(area_result.rainfall_layer.values)
     total_cells = grid.rows * grid.columns
-    maximum_location = None
-    if mapped_values:
-        maximum = max(mapped_values)
+    differences = tuple(
+        tuple(
+            abs(nearest_value - area_value)
+            if nearest_value is not None and area_value is not None
+            else None
+            for nearest_value, area_value in zip(
+                nearest_row, area_row, strict=True
+            )
+        )
+        for nearest_row, area_row in zip(
+            nearest_layer.values, area_result.rainfall_layer.values, strict=True
+        )
+    )
+
+    def maximum_location(layer):
+        values = _valid_values(layer.values)
+        if not values:
+            return None
+        maximum = max(values)
+        from pyproj import Transformer
+
+        inverse = Transformer.from_crs(
+            args.model_crs, "EPSG:4326", always_xy=True
+        )
         for row_index, row in enumerate(layer.values):
             for column_index, value in enumerate(row):
                 if value == maximum:
                     x, y = grid.cell_centre((row_index, column_index))
-                    longitude, latitude = pyproj.Transformer.from_crs(
-                        args.model_crs, "EPSG:4326", always_xy=True
-                    ).transform(x, y)
-                    maximum_location = {
+                    longitude, latitude = inverse.transform(x, y)
+                    return {
                         "latitude_degrees": latitude,
                         "longitude_degrees": longitude,
                         "row": row_index,
                         "column": column_index,
                     }
-                    break
-            if maximum_location is not None:
-                break
+        return None
+
+    coverage_values = _valid_values(area_result.coverage_fraction)
+    full_coverage_cells = sum(
+        value >= 0.999999 for row in area_result.coverage_fraction for value in row
+    )
+    partial_coverage_cells = sum(
+        0.0 < value < 0.999999
+        for row in area_result.coverage_fraction
+        for value in row
+    )
+    no_coverage_cells = sum(
+        value == 0.0 for row in area_result.coverage_fraction for value in row
+    )
 
     report = {
         "status": "completed",
@@ -266,11 +322,20 @@ def main() -> None:
             "cell_size_m": grid.cell_size_m,
             "origin_x_m": grid.origin_x_m,
             "origin_y_m": grid.origin_y_m,
-            "resampling": "nearest source cell centre",
-            "valid_cells": len(mapped_values),
             "total_cells": total_cells,
-            "coverage_fraction": len(mapped_values) / total_cells,
-            "maximum_depth_cell": maximum_location,
+            "nearest_source_cell": {
+                "valid_cells": len(nearest_values),
+                "coverage_fraction": len(nearest_values) / total_cells,
+                "maximum_depth_cell": maximum_location(nearest_layer),
+            },
+            "area_weighted": {
+                "valid_cells": len(area_weighted_values),
+                "coverage_fraction_mean": mean(coverage_values),
+                "full_coverage_cells": full_coverage_cells,
+                "partial_coverage_cells": partial_coverage_cells,
+                "no_coverage_cells": no_coverage_cells,
+                "maximum_depth_cell": maximum_location(area_result.rainfall_layer),
+            },
         },
         "source_precipitation_rate_mm_per_hour": _summary(
             observation.precipitation_rate_mm_per_hour
@@ -282,7 +347,11 @@ def main() -> None:
         "source_quality_index": _summary(
             observation.precipitation_quality_index
         ),
-        "remapped_interval_depth_mm": _summary(layer.values),
+        "nearest_remapped_interval_depth_mm": _summary(nearest_layer.values),
+        "area_weighted_remapped_interval_depth_mm": _summary(
+            area_result.rainfall_layer.values
+        ),
+        "nearest_vs_area_weighted_absolute_difference_mm": _summary(differences),
         "interpretation": [
             "IMERG V07 precipitation is read from Grid/precipitation in mm/hr.",
             "Rates are multiplied by 0.5 hours to produce half-hour interval depth.",

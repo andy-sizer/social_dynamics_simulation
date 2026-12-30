@@ -322,3 +322,47 @@ def test_source_coordinates_must_be_strictly_ascending():
             latitude_centres_degrees=(9.75, 9.85),
             longitude_centres_degrees=(125.65, 125.55),
         )
+
+
+def test_area_weighted_remapping_reports_coverage_and_preserves_no_data():
+    observation = _observation(
+        precipitation_rate_mm_per_hour=((1.0, 2.0), (3.0, 4.0)),
+        latitude_centres_degrees=(9.75, 9.85),
+        longitude_centres_degrees=(125.55, 125.65),
+    )
+    to_model = Transformer.from_crs("EPSG:4326", "EPSG:32651", always_xy=True)
+    x, y = to_model.transform(125.65, 9.85)
+    grid = GridSpec(
+        rows=1,
+        columns=2,
+        cell_size_m=100_000.0,
+        origin_x_m=x - 50_000.0,
+        origin_y_m=y - 50_000.0,
+    )
+
+    result = observation.area_weighted_rainfall_layer(
+        grid,
+        _provenance(),
+        model_crs="EPSG:32651",
+    )
+
+    assert result.rainfall_layer.values[0][0] == pytest.approx(1.25, rel=0.02)
+    assert 0.0 < result.coverage_fraction[0][0] < 1.0
+    assert result.rainfall_layer.values[0][1] is None
+    assert result.coverage_fraction[0][1] == 0.0
+
+
+def test_area_weighted_remapping_rejects_irregular_source_coordinates():
+    observation = _observation(
+        precipitation_rate_mm_per_hour=((1.0, 2.0, 3.0), (4.0, 5.0, 6.0)),
+        random_error_mm_per_hour=None,
+        precipitation_quality_index=None,
+        latitude_centres_degrees=(9.75, 9.85),
+        longitude_centres_degrees=(125.55, 125.65, 125.80),
+    )
+    with pytest.raises(ValueError, match="longitude centres must be regularly spaced"):
+        observation.area_weighted_rainfall_layer(
+            GridSpec(rows=1, columns=1, cell_size_m=1000.0),
+            _provenance(),
+            model_crs="EPSG:32651",
+        )
