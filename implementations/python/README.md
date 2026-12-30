@@ -5,7 +5,7 @@ Python is the initial implementation language for Social Dynamics Simulation.
 ## Layout
 
 - `src/social_dynamics_simulation/` — canonical Python package and maintained implementation.
-- `src/` contains only the canonical `social_dynamics_simulation/` package; top-level compatibility modules are being removed.
+- `src/` contains only the canonical `social_dynamics_simulation/` package; all 77 historical top-level compatibility modules have been deleted.
 - `tests/` — automated tests, including legacy API, package identity and behavioural contracts.
 - `examples/` — runnable examples and demonstration scenarios.
 - `benchmarks/` — performance, scaling and reference workloads.
@@ -30,7 +30,7 @@ The package architecture and migration acceptance criteria are defined in [V3 Py
 
 ## Migration status
 
-Canonical implementations have been relocated into the package: 77 non-initialiser modules and 33 package initialisers. All historical top-level facades, including the V2 model/runner aliases, are being removed because every current consumer is project-controlled. V2.0.4's model, sensitivity runner and targeted-interaction modules remain under `legacy/v2`; all internal tests, runners, benchmarks and entry points must use those canonical paths. The test tree currently contains 112 Python test modules.
+Canonical implementations have been relocated into the package: 77 non-initialiser modules and 33 package initialisers. All 77 historical top-level facades, including the V2 model/runner aliases, have been removed because every current consumer is project-controlled. V2.0.4's model, sensitivity runner and targeted-interaction modules remain under `legacy/v2`; all internal tests, runners, benchmarks and entry points must use those canonical paths. The test tree currently contains 95 Python test modules, including a negative guard against reintroducing any of the 77 removed top-level module names.
 
 Most source moves use separate rename commits followed by facade commits. Three coupled water-process moves were made in a single tree commit with facades, so those three canonical paths do not have the same rename-detection history as the other moved modules. This is documented in the architecture record; history will not be rewritten.
 
@@ -55,7 +55,7 @@ python -m pip install -e '.[test,quality]'
 
 `legacy-v2` supplies NumPy, pandas, Matplotlib and SciPy for the frozen V2 model and experiment runners. `geotiff` supplies NumPy and Rasterio for the GeoTIFF importer. `geospatial-validation` supplies the candidate Rasterio/Shapely/pyproj/Pyogrio stack and optional GeoPandas used by the compatibility checks; GeoPandas is not a core runtime requirement. These extras are not a licence clearance: the separately deferred native/transitive geospatial licence audit remains outstanding. The optional dependency declarations are initially unpinned and must be validated against the supported Python matrix before release pins are selected.
 
-The distribution will include only the canonical `social_dynamics_simulation` package. Any remaining internal imports through historical top-level module names must be migrated before those modules are deleted and removed from packaging metadata.
+The distribution includes only the canonical `social_dynamics_simulation` package. The `py-modules` declaration has been removed, all project-owned imports have been migrated, and a test scans project-owned Python files for obsolete top-level imports.
 
 ## Development
 
