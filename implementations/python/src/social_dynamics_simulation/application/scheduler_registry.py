@@ -21,7 +21,9 @@ from social_dynamics_simulation.scheduling.adapters.mesa_hybrid_scheduler_adapte
     build_mesa_hybrid_registration,
 )
 from social_dynamics_simulation.scheduling.runtime import SchedulerRegistry
-from social_dynamics_simulation.application.model_history import history_aware_v3_provider
+from social_dynamics_simulation.application.model_history import (
+    history_aware_v3_provider,
+)
 from social_dynamics_simulation.scheduling.adapters.simpy_process_scheduler_adapter import (
     ProcessProvider as SimPyProcessProvider,
     build_simpy_process_registration,
