@@ -227,9 +227,7 @@ def priority_flood_condition_d8(
         local_minimum_roots: list[Cell] = []
         while unclassified:
             plateau_start = min(unclassified)
-            plateau_height = float(
-                elevation.values[plateau_start[0]][plateau_start[1]]
-            )
+            plateau_height = float(elevation.values[plateau_start[0]][plateau_start[1]])
             plateau = [plateau_start]
             plateau_cells = {plateau_start}
             unclassified.remove(plateau_start)
@@ -245,7 +243,10 @@ def priority_flood_condition_d8(
                         min(columns, plateau_column + 2),
                     ):
                         neighbour = (neighbour_row, neighbour_column)
-                        if neighbour not in component_cells or neighbour == plateau_cell:
+                        if (
+                            neighbour not in component_cells
+                            or neighbour == plateau_cell
+                        ):
                             continue
                         neighbour_height = float(
                             elevation.values[neighbour_row][neighbour_column]
