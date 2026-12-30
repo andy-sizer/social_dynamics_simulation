@@ -150,7 +150,7 @@ def verify_case(scenario_id: str, scheduler_id: str) -> str:
         )
     if expected_factory is not None:
         expected = expected_factory()
-        from social_dynamics_simulation.experiments.scheduling.contracts import assert_trace_equal
+        from social_dynamics_simulation.experiments.scheduling.contracts import assert_trace_equal  # noqa: I001
         assert_trace_equal(expected, first.trace)
     if first.scheduler_id != scheduler_id or first.scenario_id != scenario_id:
         raise AssertionError(f"{scenario_id}/{scheduler_id}: adapter identity mismatch")
