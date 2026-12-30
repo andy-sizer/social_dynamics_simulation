@@ -1,0 +1,313 @@
+# V3.0.8+ Storm and Environmental Data Research Preparation
+
+**Project:** Social Dynamics Simulation (SDS)  
+**Document ID:** V3-SCI-DATA-001  
+**Version:** 0.1  
+**Status:** RESEARCH PREPARATION — no dataset, licence, resolution, model, parameter or implementation is approved  
+**Target:** V3.0.8 or later  
+**Branch:** `v3.0.8-storm-data-research`  
+**Date:** 30 December 2026
+
+## 1. Purpose and boundary
+
+This note prepares scientific data and validation work for storm, extreme-weather and related environmental capabilities. It is deliberately research-only. It does not modify simulator implementation, approve dependencies, or decide the physical fidelity required of any hazard model.
+
+The environmental foundation and hazard scoping papers remain authoritative for the conceptual separation of geography, meteorology, climate, ecology, hydrology, resources, hazards, exposure and social response. This note concentrates on candidate external datasets, their provenance, known limitations and decisions still required.
+
+All future work described here targets V3.0.8 or later. V3.0.7 is closed and must not be reopened for this work.
+
+## 2. Initial research conclusions
+
+1. No single dataset is sufficient for storm simulation or validation. Atmospheric reanalysis, precipitation estimates, cyclone best tracks, terrain, bathymetry, ocean state and hydrological data represent different quantities and evidence types.
+2. Dataset native resolution is not the same as effective accuracy. Regridding a coarse product to a finer grid does not create additional physical information.
+3. Each imported field must retain source, product/version, retrieval date, variable, units, coordinate reference, grid convention, time convention, processing history and uncertainty/quality metadata.
+4. Historical validation should compare independent observations and reconstructions where possible. Reanalysis and modelled products must not be treated as observations merely because they are spatially complete.
+5. A common spatial representation will need to accommodate different grids, temporal intervals, vertical references and masks. The method of harmonisation remains an explicit design decision.
+6. The first validation target should be a well-documented event such as Typhoon Haiyan (2013), while keeping its individual physical processes separable.
+
+## 3. Candidate data catalogue
+
+### 3.1 Atmospheric state and forcing
+
+**ERA5 hourly pressure levels**
+
+- Provider: European Centre for Medium-Range Weather Forecasts (ECMWF), distributed through the Copernicus Climate Change Service (C3S) Climate Data Store.
+- Exact product: *ERA5 hourly data on pressure levels from 1940 to present*.
+- Catalogue: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels
+- DOI: https://doi.org/10.24381/cds.bd0915c6
+- Coverage: global; 1940 onwards; hourly.
+- Grid: regular latitude/longitude, 0.25° for reanalysis fields.
+- Vertical coverage: 37 pressure levels, 1000 to 1 hPa.
+- Format: GRIB in the standard product; other access/analysis-ready routes may provide alternative formats.
+- Licence: Copernicus catalogue states CC-BY.
+- Useful variables include pressure-level eastward/northward wind, temperature, humidity, geopotential and vertical motion.
+- Caveat: pressure-level winds are not surface winds. The dataset is a reanalysis, not a direct observation at every grid cell. Tropical cyclone inner-core intensity and structure may be smoothed by model resolution and assimilation.
+
+**ERA5 hourly single levels**
+
+- Provider: ECMWF / C3S.
+- Exact product: *ERA5 hourly data on single levels from 1940 to present*.
+- Catalogue: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels
+- DOI: https://doi.org/10.24381/cds. adbb2d47 (verify exact DOI on the live product page before citing or using in a request).
+- Coverage and principal atmospheric grid: global, hourly, 1940 onwards; 0.25° for atmospheric fields. Wave fields have coarser native/regridded resolution.
+- Relevant parameters documented by ECMWF include 10 m U/V wind, 100 m wind, 10 m gust, 2 m temperature/dewpoint, mean sea-level pressure, surface pressure, total precipitation, sea-surface temperature, boundary-layer height, cloud fields and significant wave height/period/direction.
+- Caveat: accumulated precipitation needs correct interval interpretation. Sea-state parameters are not equivalent to a fully coupled storm-surge or nearshore wave model.
+
+**ERA5-Land (candidate for later land-surface work)**
+
+- Provider: ECMWF / C3S.
+- Catalogue entry point: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land
+- Global land-surface reanalysis at approximately 9 km, hourly, from 1950 onwards.
+- Potentially useful for soil moisture, runoff and land-surface state.
+- Caveat: it is land-surface replay forced by ERA5, not an independent atmospheric dataset. Do not count ERA5 and ERA5-Land as independent corroboration.
+
+### 3.2 Precipitation
+
+**NASA GPM IMERG V07**
+
+- Provider: NASA Goddard Space Flight Center, with JAXA and international satellite constellation inputs.
+- Exact product family: Integrated Multi-satellitE Retrievals for GPM (IMERG), Version 07.
+- Official directory: https://gpm.nasa.gov/data/directory
+- Technical documentation: https://gpm.nasa.gov/resources/documents/imerg-v07-technical-documentation
+- GES DISC product catalogue: https://disc.gsfc.nasa.gov/datasets/GPM_3IMERGHH_07/summary
+- Half-hourly product: global precipitation estimates at 0.1° (approximately 10 km); V07 record extends back to January 1998 according to NASA's current data directory.
+- Final-run half-hour GIS product DOI: https://doi.org/10.25966/gn7e-5b32
+- Formats include HDF5, NetCDF, GeoTIFF and other access formats depending on product/distributor.
+- Caveats: satellite retrieval is an estimate, not a rain gauge. Skill can be lower over complex terrain and coastal zones; constellation and algorithm changes can affect long-term comparisons. Record the exact run (Early/Late/Final) and version. Final is preferable for retrospective research where available.
+
+**TRMM observations for Haiyan**
+
+- NASA reported TRMM observations of Haiyan on 8 November 2013, including precipitation radar and microwave imager measurements.
+- Event page: https://gpm.nasa.gov/applications/weather/super-typhoon-haiyan-hits-philippines
+- These event-specific satellite observations are useful independent evidence for the Haiyan case, but are not interchangeable with a continuous gridded precipitation analysis.
+
+### 3.3 Tropical cyclone track and intensity
+
+**NOAA IBTrACS v4.01 (also labelled v04r01)**
+
+- Provider: NOAA National Centers for Environmental Information (NCEI), developed with WMO Regional Specialized Meteorological Centres and other agencies.
+- Exact product: International Best Track Archive for Climate Stewardship, Version 4.01.
+- Product page: https://www.ncei.noaa.gov/products/international-best-track-archive
+- DOI: https://doi.org/10.25921/82ty-9e16
+- Global historical coverage from the 1840s to present; generally 3-hourly records, with agency-dependent detail.
+- Formats: NetCDF-4, CSV and shapefile.
+- Fields include positions and intensity measures; some agencies provide additional storm structure information.
+- Caveats: IBTrACS harmonises agency best-track records but does not erase differences in wind averaging periods, analysis practices or historical observation quality. Preserve agency-specific fields and conventions. Do not treat all intensity columns as directly comparable.
+
+For Haiyan, retain both JMA/RSMC Tokyo and JTWC best-track information where available, documenting wind averaging period and agency. A single headline wind number is not a sufficient validation target.
+
+### 3.4 Terrain and bathymetry
+
+**Copernicus DEM GLO-30 / GLO-90**
+
+- Provider: European Space Agency / Copernicus, based primarily on TanDEM-X observations acquired 2011–2015.
+- Official product description: https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM
+- GLO-30 and GLO-90 are global products; 30 m and 90 m nominal grid spacing.
+- Important classification: this is a Digital Surface Model (DSM), including buildings, infrastructure and vegetation, not a bare-earth terrain model.
+- GLO-30 and GLO-90 are described by Copernicus as freely accessible under a free licence; registration is required for access. Citation and attribution obligations apply.
+- DOI cited by the Copernicus Data Space: https://doi.org/10.5270/ESA-c5d3d65
+- Caveat: DSM elevations are not automatically suitable as bare-earth flood-routing elevations. Vertical datum, water masking, void filling and source lineage must be checked.
+
+**GEBCO_2025 Grid**
+
+- Provider: General Bathymetric Chart of the Oceans (GEBCO), developed through the Nippon Foundation-GEBCO Seabed 2030 Project.
+- Exact product: GEBCO_2025 Grid.
+- Official product page: https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2025-grid
+- Published August 2025; global land elevation and ocean bathymetry; 15 arc-second interval; 43,200 × 86,400 cells.
+- A Type Identifier (TID) grid accompanies the elevation/bathymetry grid and indicates source-data types.
+- Data are available globally or by user-defined area; use is subject to GEBCO Terms of Use.
+- Caveat: source resolution and quality vary spatially. A 15 arc-second output grid does not mean every cell is measured at that resolution. Use the TID grid and source-quality information; coastal and nearshore bathymetry may be especially consequential for surge/tsunami modelling.
+
+### 3.5 Hydrology
+
+**Copernicus GloFAS historical river discharge and related data, Version 5.0**
+
+- Provider: Copernicus Emergency Management Service (CEMS), distributed via the Copernicus Climate Data Store / EWDS.
+- Exact current product: *River discharge and related historical data from the Global Flood Awareness System (GloFAS)*.
+- Catalogue: https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical
+- V5.0 release date stated in catalogue: 30 July 2026.
+- Coverage: global except Antarctica; V5 historical series begins 1 January 1980.
+- Grid: 0.05°; daily time steps.
+- Variables include river discharge, runoff water equivalent, snow depth water equivalent and soil wetness index.
+- Formats: GRIB2 and NetCDF-4.
+- Important distinction: intermediate data use ERA5T forcing; consolidated data use ERA5 forcing and are updated monthly with an approximately three-month delay. Use consolidated data for retrospective validation when available.
+- Caveat: GloFAS is a hydrological model output, not direct measurement at every grid cell. It should not be confused with a high-resolution local hydraulic inundation model.
+
+### 3.6 Ocean state and sea level
+
+**Copernicus Marine GLORYS12V1 global ocean physics reanalysis**
+
+- Provider: Copernicus Marine Service.
+- Exact product: Global Ocean Physics Reanalysis (GLORYS12V1), product family GLOBAL_MULTIYEAR_PHY_001_030.
+- Product page: https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description
+- DOI: https://doi.org/10.48670/moi-00021
+- Coverage: 1993 onwards.
+- Grid: 1/12° (approximately 8 km), 50 vertical levels.
+- Daily and monthly fields include temperature, salinity, currents, sea level, mixed layer depth and ice parameters.
+- Caveat: daily/monthly means cannot resolve the hourly evolution of a cyclone's storm surge. Useful as background ocean state, not as a stand-alone surge hindcast.
+
+**Storm surge modelling evidence — NOAA SLOSH**
+
+- NOAA description/FAQ: https://vlab.noaa.gov/web/mdl/faq-storm-surge
+- SLOSH is a process-specific storm surge model and useful reference for coastal basin modelling concepts.
+- NOAA notes limitations: SLOSH does not model wave impacts, does not explicitly model astronomical tide, and does not model normal river flow or rain.
+- This is a useful warning against treating surge as synonymous with total coastal flood water level. Tide, waves, river flow, rainfall and local drainage may need separate treatment/coupling.
+- It is not proposed as an SDS dependency.
+
+### 3.7 Tsunami event evidence
+
+**NOAA NCEI/WDS Global Historical Tsunami Database**
+
+- Provider: NOAA National Centers for Environmental Information / World Data Service for Geophysics.
+- Official page: https://www.ncei.noaa.gov/products/natural-hazards/tsunamis-earthquakes-volcanoes/tsunamis/global-historical-data
+- DOI: https://doi.org/10.7289/V5PN93H7
+- Historical documented source events from approximately 2000 BCE to present, with source-event and observed-runup records.
+- Caveat: this is an event and observation catalogue, not a gridded tsunami propagation/inundation field. It is biased toward events documented in historical and instrumental records; events inferred only from geological or archaeological deposits may be absent.
+
+## 4. Haiyan (2013) as a candidate integrated validation case
+
+The existing V3.0.8 branch work includes Haiyan-related validation. It is a strong candidate because it can test several distinct processes and data types.
+
+Candidate evidence:
+- IBTrACS v4.01 for agency best-track positions and intensity.
+- ERA5 pressure-level and single-level fields for broad atmospheric evolution.
+- NASA TRMM event observations for rainfall structure on 8 November 2013.
+- IMERG V07 retrospective precipitation estimates, noting their algorithmic and satellite-derived nature.
+- JMA/RSMC and JTWC historical best-track reports for agency-specific intensity series.
+- Joint post-event engineering survey material for coastal water levels and inundation evidence.
+- Tide-gauge observations and published hindcast studies where accessible and their datum/measurement limitations are explicit.
+
+Useful sources:
+- NASA TRMM event page: https://gpm.nasa.gov/applications/weather/super-typhoon-haiyan-hits-philippines
+- JTWC 2013 Annual Tropical Cyclone Report: https://www.metoc.navy.mil/jtwc/products/atcr/2013atcr.pdf
+- Japan Society of Civil Engineers / PICE Haiyan survey: https://coastal.jp/english/haiyan/
+- Peer-reviewed air-sea/environmental analysis: https://doi.org/10.1029/2017JD028139
+- Peer-reviewed storm surge study: https://doi.org/10.1175/BAMS-D-14-00245.1
+
+Validation should be decomposed:
+1. Track position and translation.
+2. Intensity evolution, preserving agency and wind averaging-period differences.
+3. Broad atmospheric fields and pressure gradients.
+4. Rainfall distribution and accumulation.
+5. Coastal water-level change and surge.
+6. Inundation footprint and duration, where adequate observations exist.
+
+Do not use a single event to tune all model components simultaneously. Keep separate observations for calibration and independent evaluation where the available evidence permits.
+
+## 5. Dataset harmonisation requirements
+
+Any future import pipeline should preserve, at minimum:
+
+- Provider, product name, product version and DOI/official identifier.
+- Official catalogue URL and actual download/access endpoint.
+- Retrieval date, query/subset parameters and access method.
+- Licence/terms version and attribution obligations.
+- Variable short name, long name, units, physical meaning and vertical reference.
+- CRS, coordinate reference, grid spacing, grid registration, bounds and cell-centre/cell-edge convention.
+- Time coordinate, calendar, time zone, timestamp meaning and accumulation interval.
+- Missing-value encoding, land/sea masks, quality flags and uncertainty fields.
+- Original file checksum and unmodified source file.
+- Every transformation: subset, regrid, resample, unit conversion, interpolation, aggregation and masking.
+- Software/library versions used for processing.
+
+Do not silently:
+- interpolate across missing observations;
+- treat accumulated precipitation as an instantaneous rate;
+- mix wind speeds with different averaging periods;
+- mix vertical datums;
+- conflate DSM with bare-earth DTM;
+- equate ocean reanalysis sea level with storm surge;
+- infer local accuracy from nominal grid spacing;
+- treat multiple products sharing the same forcing or assimilated observations as independent validation.
+
+## 6. Candidate historical validation cases
+
+1. **Haiyan (2013):** tropical cyclone track, intensity, rainfall, storm surge and coastal inundation; strong initial priority because related branch work exists and several independent sources are available.
+2. **Katrina (2005):** potential additional cyclone/surge/flood case with extensive US observations and established modelling literature. Selection and data inventory still required.
+3. **Harvey (2017):** potential rainfall and inland flood case; useful to separate extreme precipitation from coastal surge.
+4. **A major European river flood:** potential GloFAS/hydrology benchmark with gauge and discharge records; choose only after region and observation coverage review.
+5. **A documented tsunami:** select from NOAA catalogue and geological/instrumental datasets; do not select solely because it is famous.
+6. **A volcanic event:** Tambora (1815) is a useful longer causal-chain benchmark, but its climate and social consequences require uncertainty-aware, staged validation. It is not a near-term storm implementation requirement.
+
+## 7. Open questions and decisions required
+
+The following are recorded for later owner decisions. Research can continue without resolving them.
+
+### Q1 — Initial V3.0.8 storm scope
+Should the first integrated slice focus on tropical cyclone track/forcing and rainfall, or include coastal surge and flood coupling immediately?
+**Working research assumption:** keep the physical mechanisms separate and stage validation; do not make surge/flood mandatory for the first cyclone slice without an explicit decision.
+
+### Q2 — Primary validation event
+Should Haiyan remain the primary first integrated case, given existing branch work?
+**Working research assumption:** continue preparing Haiyan evidence while retaining other events as independent later validation cases.
+
+### Q3 — Common spatial representation
+What target representation should receive raster, vector, network and point observations? What is the canonical spatial reference and cell/patch identity?
+**Working research assumption:** no single target resolution is approved. Preserve native source grids and provenance; defer harmonisation decisions until process requirements are known.
+
+### Q4 — Spatial resolution policy
+Should the simulator support nested/multi-resolution grids or a single chosen simulation resolution with scale-aware aggregation?
+**Working research assumption:** research both; do not resample every source to the finest available grid.
+
+### Q5 — Time coupling
+How should hourly, 30-minute, daily and longer-term environmental sources couple to the simulator's integer tick and half-open interval conventions?
+**Working research assumption:** preserve native timestamps and intervals in imported data; define explicit, tested aggregation/interpolation adapters later. Avoid silently smoothing extremes.
+
+### Q6 — Physical modelling fidelity
+Which hazards require internal process models, which can use calibrated reduced-order models, and which may use precomputed external event footprints?
+**Working research assumption:** choose per hazard and scientific question; do not assume a universal high-fidelity solver is necessary.
+
+### Q7 — Storm surge and coastal flood boundary
+Should tide, wave setup/run-up, surge, rainfall drainage and river discharge be distinct coupled components?
+**Working research assumption:** yes, they are physically distinct contributions; their eventual coupling and scope remain undecided.
+
+### Q8 — Terrain source
+Is Copernicus GLO-30 DSM acceptable for initial global terrain scenarios, or is a bare-earth terrain model required for specific flood processes?
+**Working research assumption:** Copernicus DSM is a candidate for broad terrain context, not automatically suitable as flood-routing ground elevation.
+
+### Q9 — Licensing and distribution
+Which source products can be redistributed with scenario bundles, and which must be fetched by users under their own account/terms?
+**Working research assumption:** do not bundle or redistribute data until each product's licence and provider terms have been checked. Record attribution and access restrictions per asset.
+
+### Q10 — Validation independence
+How should we avoid circular validation when a reanalysis or hydrological model uses related forcing/observations?
+**Working research assumption:** prefer independent gauges, satellite instruments, best-track agency series, surveys and published observations where available; document shared inputs.
+
+### Q11 — Environmental uncertainty
+What uncertainty representation is required for reconstructed historical climate, hazard intensity, event frequency and spatial footprints?
+**Working research assumption:** retain source uncertainty/quality information and support ensembles where uncertainty materially affects conclusions.
+
+### Q12 — Data acquisition and storage
+Should research snapshots be committed, stored as external artifacts, or fetched through reproducible scripts at run time?
+**Working research assumption:** do not commit large raw scientific datasets to Git. Keep small test fixtures where licensing permits; store provenance, checksums, exact queries and reproducible acquisition instructions.
+
+## 8. Immediate research tasks that do not depend on decisions
+
+1. Complete exact product identifiers, DOI and variable-level inventories for the selected ERA5 single-level and pressure-level requests.
+2. Produce a reproducible Haiyan data manifest: date/time windows, geographic bounds, product versions, variables and source links.
+3. Compare JMA/RSMC and JTWC track/intensity conventions and define a validation table that does not mix wind averaging periods.
+4. Locate independent rainfall, tide-gauge, surge and inundation observations for Haiyan, documenting quality and datum.
+5. Review Copernicus DEM and GEBCO vertical references, masks and source-quality metadata.
+6. Compare GloFAS historical output with available gauge/discharge observations for a candidate catchment.
+7. Prepare a source-to-model variable mapping without prescribing a software API.
+8. Develop a resolution/time-step compatibility matrix and identify where aggregation would destroy event peaks.
+9. Create a hazard-specific validation protocol and uncertainty checklist.
+10. Keep the research record separate from implementation changes; no dependencies or model parameters are approved by this note.
+
+## 9. Official sources checked
+
+- ECMWF/Copernicus ERA5 pressure levels: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels
+- ECMWF/Copernicus ERA5 single levels: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels
+- ECMWF ERA5 single-level Product User Guide: https://confluence.ecmwf.int/pages/viewpage.action?pageId=576394630
+- NASA IMERG V07 technical documentation: https://gpm.nasa.gov/resources/documents/imerg-v07-technical-documentation
+- NASA GPM data directory: https://gpm.nasa.gov/data/directory
+- NOAA IBTrACS: https://www.ncei.noaa.gov/products/international-best-track-archive
+- Copernicus DEM product description: https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM
+- GEBCO_2025: https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2025-grid
+- Copernicus GloFAS historical: https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical
+- Copernicus Marine GLORYS12V1: https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description
+- NOAA SLOSH limitations: https://vlab.noaa.gov/web/mdl/faq-storm-surge
+- NOAA historical tsunami database: https://www.ncei.noaa.gov/products/natural-hazards/tsunamis-earthquakes-volcanoes/tsunamis/global-historical-data
+
+---
+**Decision status:** no new scientific or implementation decisions approved. The questions above are explicitly open. This document records research preparation only and is not an implementation specification.
