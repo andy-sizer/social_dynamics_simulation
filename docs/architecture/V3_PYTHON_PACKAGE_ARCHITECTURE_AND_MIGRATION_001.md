@@ -3,7 +3,7 @@
 **Document ID:** V3-PY-PKG-001  
 **Version:** 0.3  
 **Date:** 30 December 2026  
-**Status:** Canonical package migration implemented; removal of all flat top-level compatibility modules is now an explicit required cleanup before PR #113 integration
+**Status:** Canonical-only package migration implemented; final consistency audit and exact-head verification in progress
 
 ## 1. Purpose
 
@@ -366,3 +366,19 @@ The source migration and deletion work is now implemented on the PR branch:
 - Python CI's installed-wheel smoke test now checks canonical V2/V3 imports and representative absent top-level aliases. Ruff's explicit source/test targets have been reconciled with deleted modules and obsolete facade tests.
 
 The current test tree contains 95 Python test modules. At commit `a56df9e9b869358532527dd9e6ad92237fea4caa`, Python CI and Python Code Quality were queued by GitHub Actions. Implementation is complete, but the migration is **not yet verified**: both workflows, the coverage gate, compileall, wheel/sdist build and installed-wheel smoke test must pass on one exact final head before this PR is called review-ready.
+
+
+### 25.3 Post-removal consistency audit and PR readiness correction — 30 December 2026
+
+The historical sections above record decisions and intermediate states at the time they occurred. Statements in earlier sections that top-level compatibility facades remain required, are packaged, or are still present are superseded by sections 25.2–25.3 and the current source tree. They are retained as historical evidence, not current architecture requirements.
+
+The project owner correctly identified that PR #113 was opened before the migration's final cleanup and consistency audit had been completed. Opening the PR at that stage was premature. The PR is an existing review container only; its existence does not mean the branch was review-ready. No merge is authorised or implied.
+
+A static tree/configuration audit on branch head `3e0c9d694490c53b05573457ca633e6dd501e96b` confirmed:
+- 110 Python source files under the implementation source tree, with no top-level `.py` files in `src/`;
+- 95 Python test modules;
+- all 169 unique paths in the Ruff explicit target list existed, but eight entries were duplicated and the new top-level compatibility regression test was not in that list.
+
+The Ruff allow-list was then corrected in an additive commit: duplicate entries were removed and `test_no_top_level_compatibility_modules.py` was added. This is configuration cleanup only; it is not a test or lint pass. The AST guard's repository-root calculation was inspected and is correct for its location under `implementations/python/tests`.
+
+Remaining readiness work includes a broader repository-wide stale-reference audit (including documentation, dedicated workflows, packaging metadata, scripts and non-Python references), review that removed facade tests' behavioural coverage remains represented by canonical tests, verification of wheel and sdist contents (not only successful build), and full exact-head workflow results. The queued GitHub Actions runs are not verification evidence. PR #113 must not be called review-ready until these checks are completed and the relevant required workflows pass on the same final head.
