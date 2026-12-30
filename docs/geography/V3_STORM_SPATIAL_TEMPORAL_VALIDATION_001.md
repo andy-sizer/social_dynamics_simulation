@@ -139,3 +139,10 @@ The `randomError` mean in the window is 19.1618 mm/hr and its maximum is 101.5 m
 Detailed source metadata, extraction method, results and limits are recorded in `V3_HAIYAN_IMERG_GRANULE_VALIDATION_001.md`. This supersedes the earlier statement in section 16 that no actual granule had been ingested. The real-file inspection confirms the source layout and observation window; it does not yet prove that the radial model reproduces Haiyan. Geographic remapping to the SDS world, tick-duration alignment and a matched model-versus-observation comparison remain open. The full direct NOAA IBTrACS CSV has also not been archived or passed through the parser; the NCICS v04r01 record page supplies full-track context but is an unofficial mirror.
 
 The storm implementation source/test tree is unchanged from code candidate `18d2fc15ac22d67f5310a1af664b48412cee68e9`, for which Python CI run `52699471837` and Python Code Quality run `52699471844` both passed. This documentation-only update does not claim a new Python source verification run.
+
+
+## 18. IMERG quality-index interpretation — 30 December 2026
+
+NASA's V07 ATBD defines the half-hourly precipitation quality index as a unitless, correlation-based broad indicator of expected skill. Values below 0.5 are questionable, 0.5–0.75 fair, and above 0.75 good. In the extracted 400-cell Haiyan-centred window, 389 cells are fair, 11 good and none questionable. The mean is 0.6541; the maximum-rainfall cell is 0.649 (fair).
+
+NASA also documents limitations in the current half-hourly random-error estimation method. The `randomError` field is retained as an uncertainty diagnostic, not interpreted as a formal confidence interval. The rate-to-depth conversion assumes the half-hourly estimate represents the stated half-hour; it is not a continuous measurement or a direct time integral. See the detailed source interpretation and citations in `V3_HAIYAN_IMERG_GRANULE_VALIDATION_001.md`.
