@@ -1,5 +1,7 @@
 """Tests for Priority-Flood depression conditioning and D8 flat routing."""
 
+# ruff: noqa: I001
+
 import pytest
 
 from d8_hydrological_conditioning import priority_flood_condition_d8
