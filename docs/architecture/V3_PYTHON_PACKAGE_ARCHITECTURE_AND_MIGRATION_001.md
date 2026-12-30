@@ -285,3 +285,16 @@ This is an initial packaging increment, not a release or PR. No branch merge or 
 The first packaging CI attempt (`52672848933`, source candidate `882012a3edf5ee537cba5e9b92ac8f2e45c88bce`) stopped before the build because setuptools 77 rejects the legacy Trove licence classifier when a PEP 639 SPDX `license` expression is present. This was a metadata configuration error, not a source/test failure; the test and compile steps were consequently skipped.
 
 The obsolete `License :: OSI Approved :: Apache Software License` classifier has been removed in commit `adc664b7110ac6cd69d2e21fa26d4df1d7b26b98`. The SPDX `Apache-2.0` expression and packaged `LICENSE` file remain. A new Python CI run is required to verify wheel/sdist creation and installed import compatibility; no packaging pass is claimed yet.
+
+
+## 22. V3-to-V2 runtime dependency prohibition — 30 December 2026
+
+The architectural boundary is now explicit: **V3 runtime code must not import, call into, or otherwise require the frozen V2 implementation.** V2 is a legacy compatibility capability, not a foundation or dependency of V3. This is a critical invariant, not merely a packaging preference.
+
+A targeted source inspection found that the canonical V3 application and scheduler modules still imported several V3 components through historical top-level compatibility facades. Those imports did not by themselves establish a V2 dependency, because the facades re-export V3-owned implementations, but they obscured the boundary and unnecessarily tied canonical code to the compatibility layer. The affected imports were changed to direct canonical package imports in the terrain/environment application, model-history composition, storm scheduler events, scheduler adapters and scheduler runtime. The top-level compatibility facades remain available for existing callers.
+
+An automated AST-based test has been added at `implementations/python/tests/test_v3_legacy_dependency_boundary.py`. It scans all canonical package Python sources outside `legacy/`, and rejects imports of `social_dynamics_simulation.legacy.v2`, the V2 implementation modules (`social_dynamics`, `sensitivity_runner`, `targeted_interactions`), and literal dynamic imports of those names. It also asserts that the three frozen V2 implementation files remain inside the explicit legacy namespace. This test is intended to make a future V3-to-V2 import regression fail CI.
+
+The test and refactoring are committed, but the latest Python CI and Code Quality runs are still pending. The preceding quality run identified only import ordering in two touched scheduler adapters; that ordering has been corrected. Do not treat the boundary as CI-verified until the latest exact-SHA test and quality runs complete successfully. The AST guard covers source-level import edges; subsequent review must still consider runtime plugin registration, subprocess/entry-point loading and any indirect behavioural coupling that cannot be established by imports alone.
+
+The package's `legacy-v2` optional dependency group remains available for users who explicitly choose V2 functionality. It must never become a required dependency of the V3 core or its default runtime installation.
