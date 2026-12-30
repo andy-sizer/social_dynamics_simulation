@@ -103,3 +103,34 @@ def test_legacy_group_schedule_diagnostics_facade_reexports_canonical_objects():
         "party_roster_turnover",
     ):
         assert getattr(legacy, name) is getattr(canonical, name)
+
+
+def test_legacy_affiliation_experiment_facade_reexports_canonical_objects():
+    import social_affiliation_experiments as legacy
+    from social_dynamics_simulation.social.interactions import affiliation as canonical
+
+    for name in (
+        "EncounterOpportunity",
+        "AssociationObservation",
+        "PairEvidence",
+        "AffiliationAssessment",
+        "ExplicitMembershipBaseline",
+        "RecurrentAssociationPolicy",
+        "AffiliationExperiment",
+    ):
+        assert getattr(legacy, name) is getattr(canonical, name)
+
+
+def test_legacy_affiliation_scenario_facade_reexports_canonical_objects():
+    import social_affiliation_scenarios as legacy
+    from social_dynamics_simulation.social.interactions import (
+        affiliation_scenarios as canonical,
+    )
+
+    for name in (
+        "SyntheticPairScenario",
+        "SyntheticScenarioResult",
+        "counterexample_scenarios",
+        "run_counterexample_scenarios",
+    ):
+        assert getattr(legacy, name) is getattr(canonical, name)
