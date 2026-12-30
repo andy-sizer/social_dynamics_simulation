@@ -3,7 +3,7 @@
 **Document ID:** V3-PY-PKG-001  
 **Version:** 0.3  
 **Date:** 30 December 2026  
-**Status:** Approved architecture implemented across canonical source modules; compatibility, packaging and final verification remain in progress
+**Status:** Canonical package migration implemented; removal of all flat top-level compatibility modules is now an explicit required cleanup before PR #113 integration
 
 ## 1. Purpose
 
@@ -124,7 +124,7 @@ Do not combine unrelated scientific feature work with structural moves unless a 
 
 - Identify existing import paths before deciding whether any public compatibility period is needed.
 - Do not retain permanent duplicate modules or two competing implementations.
-- Any temporary compatibility shim must have a named removal condition and tests proving it delegates to one canonical implementation. **Exception:** existing frozen V2 public top-level import names are supported compatibility surfaces. If V2 modules move under `legacy/v2`, retain thin, tested top-level facades for those names; facades must delegate to one canonical implementation and must not duplicate V2 logic.
+- No top-level compatibility facades are required or permitted as a permanent package surface. All project-owned callers (V2 included) must migrate to canonical `social_dynamics_simulation.*` imports. Temporary shims, if needed during the migration, must be removed before this package migration is accepted. There is no external compatibility commitment: all current consumers are project-controlled.
 - Preserve runtime behaviour, deterministic results, checkpoint semantics, public contracts and scientific assumptions unless separately approved.
 - Preserve existing tests and their meaning. Test relocation is not an excuse to weaken or delete coverage.
 - Preserve Git history honestly. Do not rewrite, squash, rebase or force-push to make moves appear cleaner.
@@ -139,7 +139,7 @@ The reorganisation is complete only when:
 - test discovery works consistently in local and CI environments;
 - examples, benchmarks, UI launch paths and workflows use canonical package imports;
 - the full test suite, compile checks, Ruff and applicable H0 gates pass on the exact final integration SHA;
-- no stale flat source implementation or unexplained compatibility layer remains, except explicitly documented and tested frozen-V2 public import facades;
+- no flat top-level source modules, compatibility facades, or stale import paths remain;
 - developer documentation accurately describes the final structure.
 
 ## 9. Current scope and status
@@ -319,3 +319,14 @@ The V3/V2 AST guard is included in the successful suite. It now scans all canoni
 This establishes a CI-enforced source-import boundary and successful import/build behaviour on the Python 3.13 CI target. It is not a mathematical proof that no non-import behavioural coupling exists: dynamically constructed names, plugin/entry-point registration, subprocess invocation and indirect data/API coupling still require review. Nor does this run complete the optional-extra version matrix for Python 3.12–3.14 or the deferred geospatial native/transitive licence review. The V3 core still declares no mandatory third-party runtime dependencies; V2 and geospatial capabilities remain optional.
 
 No PR has been opened or merged as part of this verification record. The branch is ready for review against the current integration base; no history has been rewritten.
+
+
+## 25. Removal of top-level compatibility modules — 30 December 2026
+
+The project owner has confirmed that all current consumers are project-controlled. There is no external codebase or published downstream compatibility obligation that requires the historical flat import paths. The previous exception for frozen V2 top-level names was therefore unjustified and is withdrawn.
+
+The required package surface is the canonical `social_dynamics_simulation.*` namespace only. Remove all 77 historical top-level source facades and their `py-modules` packaging declarations, including the V2 aliases (`social_dynamics`, `sensitivity_runner`, and `targeted_interactions`). Update all project-owned imports, tests, examples, benchmarks, workflow commands, coverage targets and CLI invocations to canonical package paths before deleting the facades. Preserve the frozen V2 implementations under `social_dynamics_simulation.legacy.v2`; preserving V2 implementation and behaviour does not require preserving old import names.
+
+Do not weaken tests or reduce coverage to complete this cleanup. Add explicit negative packaging/import checks proving that the distribution contains the canonical package and no historical top-level modules. This is an internal structural cleanup, not a scientific model change. Git history must remain intact; record ordinary commits and any sequencing deviations honestly.
+
+The cleanup is in progress and is not complete until all flat modules are removed, all project-owned references are migrated, wheel/sdist installation succeeds, and the full Python CI and quality gates pass on the same exact SHA.
