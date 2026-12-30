@@ -45,7 +45,9 @@ def row(
 
 def test_reads_usa_series_with_agency_coordinates_and_si_conversions() -> None:
     tracks = read_ibtracs_tracks(
-        csv_text([row("2013-11-07 00:00:00"), row("2013-11-07 06:00:00", usa_wind="100")]),
+        csv_text(
+            [row("2013-11-07 00:00:00"), row("2013-11-07 06:00:00", usa_wind="100")]
+        ),
         agency_series="USA",
     )
     assert len(tracks) == 1
@@ -60,7 +62,9 @@ def test_reads_usa_series_with_agency_coordinates_and_si_conversions() -> None:
     assert observation.latitude_degrees == 11.6
     assert observation.longitude_degrees == 125.1
     assert observation.coordinate_source == "IBTrACS USA_LAT/USA_LON"
-    assert observation.maximum_sustained_wind_m_s == pytest.approx(120 * 0.5144444444444445)
+    assert observation.maximum_sustained_wind_m_s == pytest.approx(
+        120 * 0.5144444444444445
+    )
     assert observation.wind_averaging_period_seconds == 60
     assert observation.central_pressure_pa == 89000
     assert observation.radius_maximum_winds_m == 37040
@@ -77,24 +81,39 @@ def test_reads_wmo_series_and_preserves_agency_averaging_convention() -> None:
     assert observation.latitude_degrees == 11.5
     assert observation.longitude_degrees == 125.0
     assert observation.coordinate_source == "IBTrACS merged LAT/LON"
-    assert observation.maximum_sustained_wind_m_s == pytest.approx(100 * 0.5144444444444445)
+    assert observation.maximum_sustained_wind_m_s == pytest.approx(
+        100 * 0.5144444444444445
+    )
     assert observation.wind_averaging_period_seconds == 600
     assert observation.central_pressure_pa == 90000
 
 
 def test_partitions_track_when_reporting_agency_changes() -> None:
     tracks = read_ibtracs_tracks(
-        csv_text([row("2013-11-07 00:00:00", usa_agency="JTWC_WP"), row("2013-11-07 06:00:00", usa_agency="ATCF")]),
+        csv_text(
+            [
+                row("2013-11-07 00:00:00", usa_agency="JTWC_WP"),
+                row("2013-11-07 06:00:00", usa_agency="ATCF"),
+            ]
+        ),
         agency_series="USA",
     )
     assert len(tracks) == 2
-    assert {track.observations[0].source_agency for track in tracks} == {"JTWC_WP", "ATCF"}
+    assert {track.observations[0].source_agency for track in tracks} == {
+        "JTWC_WP",
+        "ATCF",
+    }
     assert all(track.storm_id == "2013306N07162" for track in tracks)
 
 
 def test_partitions_best_and_provisional_track_types() -> None:
     tracks = read_ibtracs_tracks(
-        csv_text([row("2013-11-07 00:00:00", current_track_type="MAIN"), row("2013-11-07 06:00:00", current_track_type="US-PROVISIONAL")]),
+        csv_text(
+            [
+                row("2013-11-07 00:00:00", current_track_type="MAIN"),
+                row("2013-11-07 06:00:00", current_track_type="US-PROVISIONAL"),
+            ]
+        ),
         agency_series="USA",
     )
     assert len(tracks) == 2
@@ -103,7 +122,12 @@ def test_partitions_best_and_provisional_track_types() -> None:
 
 def test_can_filter_to_one_exact_reporting_agency() -> None:
     tracks = read_ibtracs_tracks(
-        csv_text([row("2013-11-07 00:00:00", usa_agency="JTWC_WP"), row("2013-11-07 06:00:00", usa_agency="ATCF")]),
+        csv_text(
+            [
+                row("2013-11-07 00:00:00", usa_agency="JTWC_WP"),
+                row("2013-11-07 06:00:00", usa_agency="ATCF"),
+            ]
+        ),
         agency_series="USA",
         source_agency="ATCF",
     )
@@ -113,7 +137,12 @@ def test_can_filter_to_one_exact_reporting_agency() -> None:
 
 def test_can_filter_to_one_track_type() -> None:
     tracks = read_ibtracs_tracks(
-        csv_text([row("2013-11-07 00:00:00", current_track_type="MAIN"), row("2013-11-07 06:00:00", current_track_type="PROVISIONAL")]),
+        csv_text(
+            [
+                row("2013-11-07 00:00:00", current_track_type="MAIN"),
+                row("2013-11-07 06:00:00", current_track_type="PROVISIONAL"),
+            ]
+        ),
         agency_series="USA",
         track_type="MAIN",
     )
@@ -124,7 +153,16 @@ def test_can_filter_to_one_track_type() -> None:
 
 def test_missing_measurements_remain_none() -> None:
     tracks = read_ibtracs_tracks(
-        csv_text([row("2013-11-07 00:00:00", usa_wind="-9999", usa_pressure="-9999", rmw="-9999")]),
+        csv_text(
+            [
+                row(
+                    "2013-11-07 00:00:00",
+                    usa_wind="-9999",
+                    usa_pressure="-9999",
+                    rmw="-9999",
+                )
+            ]
+        ),
         agency_series="USA",
     )
     observation = tracks[0].observations[0]
@@ -136,12 +174,16 @@ def test_missing_measurements_remain_none() -> None:
 
 def test_rows_without_selected_series_coordinates_are_skipped() -> None:
     tracks = read_ibtracs_tracks(
-        csv_text([row("2013-11-07 00:00:00", usa_lat="-9999"), row("2013-11-07 06:00:00")]),
+        csv_text(
+            [row("2013-11-07 00:00:00", usa_lat="-9999"), row("2013-11-07 06:00:00")]
+        ),
         agency_series="USA",
     )
     assert len(tracks) == 1
     assert len(tracks[0].observations) == 1
-    assert tracks[0].observations[0].observed_at.isoformat() == "2013-11-07T06:00:00+00:00"
+    assert (
+        tracks[0].observations[0].observed_at.isoformat() == "2013-11-07T06:00:00+00:00"
+    )
 
 
 @pytest.mark.parametrize("agency_series", ["usa", "WMO ", "other", ""])
@@ -195,11 +237,7 @@ def test_unknown_wmo_averaging_period_is_not_invented() -> None:
 def test_ingests_real_haiyan_jtwc_observation_excerpt() -> None:
     from pathlib import Path
 
-    fixture = (
-        Path(__file__).parent
-        / "fixtures"
-        / "ibtracs_v04r01_haiyan_excerpt.csv"
-    )
+    fixture = Path(__file__).parent / "fixtures" / "ibtracs_v04r01_haiyan_excerpt.csv"
     tracks = read_ibtracs_tracks(
         fixture,
         agency_series="USA",
@@ -222,13 +260,9 @@ def test_ingests_real_haiyan_jtwc_observation_excerpt() -> None:
     assert first.source_agency == "jtwc_wp"
     assert first.latitude_degrees == pytest.approx(8.70)
     assert first.longitude_degrees == pytest.approx(132.70)
-    assert first.maximum_sustained_wind_m_s == pytest.approx(
-        155 * 0.5144444444444445
-    )
+    assert first.maximum_sustained_wind_m_s == pytest.approx(155 * 0.5144444444444445)
     assert first.central_pressure_pa == pytest.approx(90700.0)
     assert first.radius_maximum_winds_m == pytest.approx(15 * 1852.0)
-    assert peak.maximum_sustained_wind_m_s == pytest.approx(
-        170 * 0.5144444444444445
-    )
+    assert peak.maximum_sustained_wind_m_s == pytest.approx(170 * 0.5144444444444445)
     assert peak.central_pressure_pa == pytest.approx(89500.0)
     assert peak.radius_maximum_winds_m == pytest.approx(17 * 1852.0)
