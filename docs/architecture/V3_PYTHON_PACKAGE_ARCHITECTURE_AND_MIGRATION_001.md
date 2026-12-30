@@ -417,3 +417,10 @@ The subsequent full-file audit extended beyond changed lines and workflow path f
 The follow-up also corrected the V2.0.6 study's canonical model path and removed redundant path/compile/lint targets in affected workflows. These are forward commits; no history was rewritten.
 
 At candidate `6e973cff263a2ee642d6227859b48337d03c9f22`, the full Python CI, Python Code Quality and applicable V3 workflows were queued. The branch subsequently advanced, most recently with the V2.0.6 study path correction. The current latest head must receive fresh full-suite and quality checks before verification can be claimed. PR #113 remains open and unmerged; it is not yet review-ready.
+
+
+## 23. Final audit scope and current action state — 30 December 2026
+
+The canonical-only import guard has been extended to scan repository-level `scripts` and `tools` directories when present, in addition to package source, tests, examples, benchmarks and experiments. The V2.0.6 study's remaining model-file path was corrected to `implementations/python/src/social_dynamics_simulation/legacy/v2/social_dynamics.py`. Python CI now compiles the V2.0.6 study directory and includes a lightweight two-run/one-year entry-point smoke test; the workflow path filters include `experiments/v2_0_6/**` for push and pull-request runs.
+
+Scheduler Comparative Benchmark CI run `52682761533` completed its `ubuntu-24.04` matrix job successfully: lint, correctness/repeatability tests, comparative/scaling/RSS benchmark commands, medium stress run, compile checks, report generation and artifact upload all passed. The `ubuntu-latest` matrix job remains queued. Python CI run `52683310845` and Python Code Quality run `52683310850` are queued on the latest import-guard candidate `cd7c29f540cf2095d5dadcb51d6915529665895b`. Other dedicated V3 workflow jobs are also queued. Therefore the static migration audit is complete, but the full automated verification gate is not yet green and PR #113 must remain unreviewed/unmerged.
