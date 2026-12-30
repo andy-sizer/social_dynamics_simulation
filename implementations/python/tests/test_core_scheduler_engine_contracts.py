@@ -75,3 +75,15 @@ def test_legacy_portable_engine_facades_reexport_canonical_objects():
 
     assert legacy_engine.PortableEngineHybrid is canonical_engine.PortableEngineHybrid
     assert legacy_hybrid.PortableHybridABM is canonical_hybrid.PortableHybridABM
+
+
+def test_legacy_portable_mason_facade_reexports_canonical_object():
+    import portable_mason_scheduler as legacy
+    from social_dynamics_simulation.scheduling.engines import (
+        portable_mason_scheduler as canonical,
+    )
+
+    assert (
+        legacy.PortableMasonEventScheduler
+        is canonical.PortableMasonEventScheduler
+    )
