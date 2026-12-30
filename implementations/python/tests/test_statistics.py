@@ -1,19 +1,8 @@
-import importlib.util
-import sys
-from pathlib import Path
-
 import numpy as np
 import pytest
 
-ROOT = Path(__file__).parent
-MODEL_SPEC = importlib.util.spec_from_file_location("model_v203_tests", ROOT.parent / "src" / "social_dynamics_simulation" / "legacy" / "v2" / "social_dynamics.py")
-MODEL = importlib.util.module_from_spec(MODEL_SPEC)
-sys.modules[MODEL_SPEC.name] = MODEL
-MODEL_SPEC.loader.exec_module(MODEL)
-RUNNER_SPEC = importlib.util.spec_from_file_location("runner_v203_tests", ROOT.parent / "src" / "social_dynamics_simulation" / "legacy" / "v2" / "sensitivity_runner.py")
-RUNNER = importlib.util.module_from_spec(RUNNER_SPEC)
-sys.modules[RUNNER_SPEC.name] = RUNNER
-RUNNER_SPEC.loader.exec_module(RUNNER)
+from social_dynamics_simulation.legacy.v2 import sensitivity_runner as RUNNER
+from social_dynamics_simulation.legacy.v2 import social_dynamics as MODEL
 
 
 def test_overflow_stock_decays_and_cumulative_accounting_closes():
