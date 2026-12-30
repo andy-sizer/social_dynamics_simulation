@@ -25,7 +25,6 @@ from social_dynamics_simulation.geography.provenance import (
 )
 from social_dynamics_simulation.geography.world import GridSpec
 
-
 DOI = "https://doi.org/10.5067/GPM/IMERG/3B-HH/07"
 
 
