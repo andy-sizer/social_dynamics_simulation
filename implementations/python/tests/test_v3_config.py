@@ -9,7 +9,7 @@ from dataclasses import FrozenInstanceError
 import hypothesis
 import pytest
 
-from v3_config import (
+from social_dynamics_simulation.core.configuration.v3 import (
     V3_CONFIG_SCHEMA_VERSION,
     V3_MODEL_SCHEMA_VERSION,
     V3ConfigValidationError,
@@ -287,7 +287,7 @@ def test_parsed_configuration_is_detached_and_deeply_immutable():
 
 @pytest.mark.parametrize("value", [True, 1.0, 1.5, "1", None])
 def test_v3_integer_boundary_rejects_coercion(value):
-    from v3_config import V3ValueValidationError
+    from social_dynamics_simulation.core.configuration.v3 import V3ValueValidationError
 
     with pytest.raises(V3ValueValidationError) as captured:
         require_v3_integer(value, path="model.example_count")
@@ -306,7 +306,7 @@ def test_v3_integer_boundary_enforces_exact_inclusive_ranges():
 
 @pytest.mark.parametrize("value", [True, "1.2", None])
 def test_v3_number_boundary_rejects_bool_and_implicit_coercion(value):
-    from v3_config import V3ValueValidationError
+    from social_dynamics_simulation.core.configuration.v3 import V3ValueValidationError
 
     with pytest.raises(V3ValueValidationError) as captured:
         require_v3_number(value, path="model.example_rate")
@@ -315,7 +315,7 @@ def test_v3_number_boundary_rejects_bool_and_implicit_coercion(value):
 
 @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf])
 def test_v3_number_boundary_rejects_non_finite_values(value):
-    from v3_config import V3ValueValidationError
+    from social_dynamics_simulation.core.configuration.v3 import V3ValueValidationError
 
     with pytest.raises(V3ValueValidationError) as captured:
         require_v3_number(value, path="model.example_rate")
@@ -323,7 +323,7 @@ def test_v3_number_boundary_rejects_non_finite_values(value):
 
 
 def test_v3_number_boundary_rejects_integer_overflow():
-    from v3_config import V3ValueValidationError
+    from social_dynamics_simulation.core.configuration.v3 import V3ValueValidationError
 
     with pytest.raises(V3ValueValidationError) as captured:
         require_v3_number(10**10000, path="model.example_rate")
@@ -340,8 +340,8 @@ def test_v3_number_boundary_enforces_ranges_and_returns_canonical_float():
 
 
 def test_runtime_preflight_checks_all_five_scheduler_options_without_factories():
-    from scheduler_registry_factory import SUPPORTED_SCHEDULER_IDS
-    from scheduler_runtime import SchedulerRegistration, SchedulerRegistry
+    from social_dynamics_simulation.application.scheduler_registry import SUPPORTED_SCHEDULER_IDS
+    from social_dynamics_simulation.scheduling.runtime import SchedulerRegistration, SchedulerRegistry
 
     factory_calls = []
     registry = SchedulerRegistry(default_scheduler_id="fixed_step")
@@ -369,7 +369,7 @@ def test_runtime_preflight_checks_all_five_scheduler_options_without_factories()
 
 
 def test_runtime_preflight_reports_unknown_and_unresolved_scheduler():
-    from scheduler_runtime import SchedulerRegistration, SchedulerRegistry
+    from social_dynamics_simulation.scheduling.runtime import SchedulerRegistration, SchedulerRegistry
 
     registry = SchedulerRegistry()
     registry.register(
@@ -408,7 +408,7 @@ def test_v3_validation_and_preflight_have_no_execution_rng_or_filesystem_side_ef
 ):
     import numpy as np
 
-    from scheduler_runtime import (
+    from social_dynamics_simulation.scheduling.runtime import (
         SchedulerRegistration,
         SchedulerRegistry,
         SchedulerRuntime,
