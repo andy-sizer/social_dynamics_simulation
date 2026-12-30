@@ -9,9 +9,9 @@ alongside the interval-depth layer used for hydrological comparison.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-import math
 from pathlib import Path
 from typing import Literal
 

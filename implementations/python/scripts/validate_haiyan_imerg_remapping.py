@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import hashlib
-import importlib.metadata
 import json
 import math
 import pathlib
@@ -75,7 +74,7 @@ def _summary(values) -> dict[str, float | int | None]:
         "valid_cells": len(valid),
         "minimum": min(valid),
         "mean": statistics.mean(valid),
-        "median": statistics.statistics.median(valid),
+        "median": statistics.median(valid),
         "p90": _percentile(valid, 90.0),
         "p95": _percentile(valid, 95.0),
         "maximum": max(valid),
@@ -139,8 +138,11 @@ def main() -> None:
     parser.add_argument("--cell-size-m", type=float, default=10_000.0)
     args = parser.parse_args()
 
-    pyproj_version = importlib.metadata.version("pyproj")
-    shapely_version = importlib.metadata.version("shapely")
+    import pyproj
+    import shapely
+
+    pyproj_version = pyproj.__version__
+    shapely_version = shapely.__version__
 
     latitude_bounds = tuple(args.latitude_bounds)
     longitude_bounds = tuple(args.longitude_bounds)
@@ -228,7 +230,7 @@ def main() -> None:
         acquired_at=observation.interval_start.isoformat(),
         vertical_reference_status="not_applicable",
     )
-    nearest_provenance = dataclasses.dataclasses.replace(
+    nearest_provenance = dataclasses.replace(
         base_provenance,
         transformations=(rate_to_depth, nearest_transformation),
     )

@@ -146,7 +146,6 @@ jobs:
             "implementations/python/src/social_dynamics_simulation/environment/storms/track.py"
             "implementations/python/src/social_dynamics_simulation/environment/storms/ibtracs.py"
             "implementations/python/src/social_dynamics_simulation/environment/observations/__init__.py"
-            "implementations/python/src/social_dynamics_simulation/environment/observations/__init__.py"
             "implementations/python/src/social_dynamics_simulation/environment/observations/imerg.py"
             "implementations/python/tests/test_haiyan_imerg_remapping_script.py"
             "implementations/python/tests/test_imerg_observation_adapter.py"
