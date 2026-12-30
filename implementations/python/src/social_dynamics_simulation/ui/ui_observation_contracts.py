@@ -462,5 +462,3 @@ def _validate_json_object(value: str, label: str) -> None:
         json.dumps(decoded, allow_nan=False)
     except (json.JSONDecodeError, TypeError, ValueError) as exc:
         raise ValueError(f"{label} must be a finite JSON object") from exc
-
-
