@@ -326,3 +326,9 @@ The repository's recursive tree currently contains 110 Python source files under
 ## 4. Follow-up audit correction — 30 December 2026
 
 The later canonical-only migration review found additional stale workflow command targets that were not exposed by checking path filters alone. Focused CI workflows for social interaction evidence, observation evidence, relationship episodes, affiliation experiments/scenarios, collective-action H0 and group modelling were updated so coverage and compile checks target canonical package module paths. The scheduler transfer test and fixed-step MASON event-pump imports were also corrected. The Python quality allow-list includes the canonical-only import guard and the scheduler transfer test; this test was separately corrected to import canonical `RunHistory` and transfer types. These corrections are recorded in the package migration document. Exact-head CI remains pending; this inventory is not a claim of runtime verification.
+
+## 5. Full-file canonical import audit — 30 December 2026
+
+A subsequent full-file scan covered all 110 canonical source Python files and 100 changed Python files across tests, examples, benchmarks and experiments. It found residual top-level imports in several modules and tests that were not visible in the earlier changed-lines audit. The affected source, benchmark and test imports have been corrected to canonical `social_dynamics_simulation.*` paths. The scheduler comparative benchmark workflow also exposed an `engine_hybrid` import failure in the scenario harness; that was corrected. The canonical-only AST test is intended to enforce the boundary at runtime, but its success on the final candidate remains pending until Python CI completes.
+
+The exact candidate `f2acc93909169231d43f7736c2bca1292b83bf83` has Python CI and Python Code Quality runs queued. No all-green claim is made.
