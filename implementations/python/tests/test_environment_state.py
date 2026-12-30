@@ -180,9 +180,9 @@ def test_environmental_process_seasonal_forcing_survives_checkpoint_state_round_
         EnvironmentalProcessConfig,
         EnvironmentalStepProcess,
     )
-    from fixed_step_abm import StepContext
+    from social_dynamics_simulation.scheduling.engines.fixed_step_abm import StepContext
     from geography_world import build_demo_world
-    from storm_model import StormState
+    from social_dynamics_simulation.environment.storms.model import StormState
 
     world = build_demo_world()
     rows, columns = world.grid.rows, world.grid.columns
@@ -346,9 +346,9 @@ def test_environmental_process_applies_spatial_soil_properties() -> None:
         EnvironmentalProcessConfig,
         EnvironmentalStepProcess,
     )
-    from fixed_step_abm import StepContext
+    from social_dynamics_simulation.scheduling.engines.fixed_step_abm import StepContext
     from geography_world import build_demo_world
-    from storm_model import StormState
+    from social_dynamics_simulation.environment.storms.model import StormState
 
     world = build_demo_world()
     rows, columns = world.grid.rows, world.grid.columns
