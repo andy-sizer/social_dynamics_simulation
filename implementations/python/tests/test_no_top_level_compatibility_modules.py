@@ -145,8 +145,9 @@ def test_project_code_does_not_import_removed_top_level_modules() -> None:
                     rf"(?m)^\s*(?:from|import)\s+{re.escape(module_name)}(?:\b|$)"
                 )
                 dynamic_pattern = (
-                    rf"""(?:import_module|__import__)\(\s*["']"""
-                    rf"{re.escape(module_name)}(?:\.|["'])"
+                    r"(?:import_module|__import__)\(\s*['\"]"
+                    + re.escape(module_name)
+                    + r"(?:\.|['\"])"
                 )
                 path_patterns = (
                     f"implementations/python/src/{module_name}.py",
