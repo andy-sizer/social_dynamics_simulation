@@ -9,10 +9,11 @@ it is not asserted to be universal.
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+
+import math
 
 from social_dynamics_simulation.environment.storms.model import StormState
 from social_dynamics_simulation.geography.world import RasterLayer, World
@@ -214,6 +215,7 @@ def shear_asymmetric_rainfall_field(
     """
     if not isinstance(config, ShearRainfallConfig):
         raise TypeError("config must be a ShearRainfallConfig")
+    has_directional_shear = shear.magnitude_m_s > 1e-12
     peak_bearing = math.radians(shear.downshear_left_bearing_degrees)
     rows: list[tuple[float | None, ...]] = []
     for row_index in range(world.grid.rows):
@@ -226,7 +228,7 @@ def shear_asymmetric_rainfall_field(
             east = column_index - storm.centre_column
             distance = math.hypot(north, east)
             radial = max(0.0, 1.0 - distance / storm.radius_cells)
-            if distance == 0.0 or radial == 0.0:
+            if not has_directional_shear or distance == 0.0 or radial == 0.0:
                 angular = 1.0
             else:
                 bearing = math.atan2(east, north)
