@@ -367,9 +367,7 @@ class IMERGPrecipitationObservation:
         def regular_step(coordinates: tuple[float, ...], name: str) -> float:
             differences = tuple(
                 later - earlier
-                for earlier, later in zip(
-                    coordinates, coordinates[1:], strict=False
-                )
+                for earlier, later in zip(coordinates, coordinates[1:], strict=False)
             )
             step = differences[0]
             if any(
@@ -472,13 +470,9 @@ class IMERGPrecipitationObservation:
                         source_polygon = source_geometries[source_index]
                         overlap_area = source_polygon.intersection(target_cell).area
                         if overlap_area > 0.0:
-                            weighted_depth += (
-                                source_values[source_index] * overlap_area
-                            )
+                            weighted_depth += source_values[source_index] * overlap_area
                             valid_area += overlap_area
-                coverage_row.append(
-                    min(1.0, max(0.0, valid_area / target_cell_area))
-                )
+                coverage_row.append(min(1.0, max(0.0, valid_area / target_cell_area)))
                 rainfall_row.append(
                     weighted_depth / valid_area if valid_area > 0.0 else None
                 )
