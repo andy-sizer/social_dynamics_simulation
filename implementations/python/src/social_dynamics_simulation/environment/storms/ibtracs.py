@@ -1,4 +1,5 @@
 """CSV ingestion for agency-specific NOAA IBTrACS v04r01 best tracks."""
+
 from __future__ import annotations
 
 import csv
@@ -123,17 +124,14 @@ def read_ibtracs_tracks(
         missing = required.difference(reader.fieldnames)
         if missing:
             raise ValueError(
-                "IBTrACS CSV is missing required columns: "
-                + ", ".join(sorted(missing))
+                "IBTrACS CSV is missing required columns: " + ", ".join(sorted(missing))
             )
 
         next(reader, None)
-        grouped: dict[
-            tuple[str, str, str], list[TropicalCycloneObservation]
-        ] = defaultdict(list)
-        metadata: dict[
-            tuple[str, str, str], tuple[str | None, str | None]
-        ] = {}
+        grouped: dict[tuple[str, str, str], list[TropicalCycloneObservation]] = (
+            defaultdict(list)
+        )
+        metadata: dict[tuple[str, str, str], tuple[str | None, str | None]] = {}
 
         for row_number, row in enumerate(reader, start=3):
             storm_id = row.get("SID", "").strip()
@@ -142,9 +140,7 @@ def read_ibtracs_tracks(
             agency = _agency_name(row, agency_series)
             current_track_type = row.get("TRACK_TYPE", "").strip()
             if _missing(current_track_type):
-                raise ValueError(
-                    f"IBTrACS row {row_number} is missing TRACK_TYPE"
-                )
+                raise ValueError(f"IBTrACS row {row_number} is missing TRACK_TYPE")
             if source_agency is not None and agency != source_agency:
                 continue
             if track_type is not None and current_track_type != track_type:
@@ -159,9 +155,7 @@ def read_ibtracs_tracks(
             if wind_knots is not None and wind_knots < 0:
                 raise ValueError(f"IBTrACS row {row_number} has negative wind")
             if pressure_mb is not None and pressure_mb <= 0:
-                raise ValueError(
-                    f"IBTrACS row {row_number} has non-positive pressure"
-                )
+                raise ValueError(f"IBTrACS row {row_number} has non-positive pressure")
 
             if wind_knots is None:
                 averaging_period = None
@@ -211,9 +205,7 @@ def read_ibtracs_tracks(
         for (storm_id, agency, current_track_type), observations in sorted(
             grouped.items()
         ):
-            ordered = tuple(
-                sorted(observations, key=lambda item: item.observed_at)
-            )
+            ordered = tuple(sorted(observations, key=lambda item: item.observed_at))
             tracks.append(
                 TropicalCycloneTrack(
                     storm_id=storm_id,
