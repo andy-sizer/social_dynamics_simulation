@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 
-from logical_process_des import (
+from social_dynamics_simulation.scheduling.engines.logical_process_des import (
     LogicalProcessEnvironment,
     LogicalProcessFactoryRegistry,
 )
-from model_time import validate_tick
-from process_des import Environment
-from scheduler_runtime import (
+from social_dynamics_simulation.core.time import validate_tick
+from social_dynamics_simulation.scheduling.engines.process_des import Environment
+from social_dynamics_simulation.scheduling.runtime import (
     RunConfig,
     RunContext,
     SchedulerRegistration,
