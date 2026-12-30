@@ -1,5 +1,7 @@
 """Tests for the Rasterio-backed canonical GeoTIFF reader."""
 
+# ruff: noqa: I001
+
 import dataclasses
 import hashlib
 import math
