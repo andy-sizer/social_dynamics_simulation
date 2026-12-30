@@ -201,6 +201,7 @@ jobs:
             "implementations/python/src/geographic_data_provenance.py"
             "implementations/python/src/geographic_layer_import.py"
             "implementations/python/src/geographic_geotiff_reader.py"
+            "implementations/python/src/social_dynamics_simulation/geography/importers/geotiff.py"
             "implementations/python/src/hydrorivers_reference.py"
             "implementations/python/src/hydrorivers_d8_validation.py"
             "implementations/python/src/d8_hydrological_conditioning.py"
