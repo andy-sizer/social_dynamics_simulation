@@ -16,7 +16,7 @@ V204_BASELINE_COMMIT = "f3af834a0f46f137d572e22b5e9e8d96129ea994"
 @pytest.fixture(scope="module")
 def frozen_v204_model():
     repository_root = Path(__file__).resolve().parents[3]
-    source_path = "implementations/python/src/social_dynamics_simulation/legacy/v2/social_dynamics.py"
+    source_path = "implementations/python/src/social_dynamics.py"
     result = subprocess.run(
         ["git", "show", f"{V204_BASELINE_COMMIT}:{source_path}"],
         cwd=repository_root,
