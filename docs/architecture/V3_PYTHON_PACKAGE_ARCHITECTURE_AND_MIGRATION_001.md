@@ -1,9 +1,9 @@
 # Python Package Architecture and Migration Plan
 
 **Document ID:** V3-PY-PKG-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 30 December 2026  
-**Status:** Approved direction; package foundation and first core contract extractions implemented; broader migration in progress
+**Status:** Approved architecture implemented across canonical source modules; compatibility, packaging and final verification remain in progress
 
 ## 1. Purpose
 
@@ -204,3 +204,27 @@ The package root and `core` package now exist under `implementations/python/src/
 The environmental and river process modules now import the scheduler-neutral context directly from core rather than importing it through the fixed-step scheduler module. Observation history likewise imports its record types directly from core rather than through the UI contract module. UI-specific snapshot and selected-cell contracts remain in the UI module.
 
 The migration currently adds four package Python files while retaining 77 existing flat source modules. The test tree contains 93 modules. Python CI and Code Quality passed on commit `94962f8e020112972d5d991e8098a27172f87f4d` (1,508 tests, compileall, 100.00% configured line/branch coverage, one non-failing warning; Ruff lint and formatting passed). A subsequent direct-import cleanup is under verification on the newer branch head. The implementation-local packaging metadata and broad module moves remain outstanding.
+
+
+## 16. Canonical package migration — 30 December 2026
+
+The staged source relocation is now implemented on branch `v3.0.7-python-package-architecture`. The package tree contains **77 canonical non-`__init__` Python modules** and 33 package initialisers under `social_dynamics_simulation/`. The original 77 flat top-level module names remain as compatibility facades or shared compatibility exports; they are not intended as new canonical implementation locations. The test tree now contains 112 Python test modules.
+
+The canonical package areas now include:
+
+- `core`: process and observation contracts, configuration, validation, history, persistence, randomness and time;
+- `scheduling`: runtime, transfer/compatibility contracts, callback registry, scheduler engines, portable scheduler state, adapters and pair translators;
+- `geography`: canonical world/provenance, raster and GeoTIFF importers, hydrology/D8/Priority-Flood/outlet tools, river networks and catchment integration;
+- `environment`: state, storms and scheduler events, environmental steps, river/floodplain exchange and rainfall-to-river coupling;
+- `social`: groups, relationships, interaction/observation evidence, affiliation experiments and collective-action H0 records;
+- `application`, `experiments`, `data`, `ui` and `legacy/v2`: application composition/state/history, validation experiments, HydroRIVERS reference data, simulator UI and frozen V2 implementations.
+
+Each moved module retains its old top-level import path through a tested re-export facade. V2.0.4's `social_dynamics`, `sensitivity_runner` and `targeted_interactions` implementations now live together under `legacy/v2`; their top-level facades preserve the existing public names and command-line `main()` entry points. Path-based model loading in the V2 runners now resolves the canonical sibling model within that package. The V2 baseline benchmark hashes the canonical model source rather than the compatibility facade.
+
+Examples and scheduler/collective-action benchmarks have been updated to import canonical package modules. Dedicated workflow path filters and the Python quality allow-list have been extended for nested modules. The shared `input_validation` API is canonically owned by `core/validation`; V3 configuration is under `core/configuration`; model-state codec and registry-event adapters are under `application`.
+
+**Git-history note:** most moves were made as a distinct delete/add rename commit followed by a separate compatibility-facade commit, allowing GitHub rename detection to retain the canonical file's history. The three coupled water-process files (`river_floodplain_exchange.py`, `river_floodplain_process.py`, `rainfall_river_floodplain_process.py`) were instead moved and replaced with facades in the same tree commit. That sequence does not provide the same rename-detection continuity for those three canonical paths. This deviation is recorded rather than cosmetically rewritten; no destructive history manipulation has been performed.
+
+At the time of this update, V3 Python Prototype CI had passed on the current branch head, while Python CI and the scheduler comparative benchmark workflow were still running on newer commits. Therefore the full 112-module test tree and all dedicated workflows are **not yet claimed verified on one exact final SHA**. No PR has been opened and no merge to `v3.0.7` or `main` has occurred.
+
+Implementation-local packaging metadata and editable-install verification are still outstanding. The current root `pyproject.toml` remains Ruff tooling configuration only; a packaging backend and dependency-extra layout must be agreed before adding `implementations/python/pyproject.toml`.
