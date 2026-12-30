@@ -12,6 +12,7 @@ on:
       - "implementations/python/src/callback_registry.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
       - "implementations/python/src/portable_hybrid_abm.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/portable_hybrid_abm.py"
       - ".github/workflows/v3-mesa-hybrid-abm-prototype-ci.yml"
   push:
     branches: ["main", "v3.*", "v3/**"]
@@ -24,6 +25,7 @@ on:
       - "implementations/python/src/callback_registry.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
       - "implementations/python/src/portable_hybrid_abm.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/portable_hybrid_abm.py"
       - ".github/workflows/v3-mesa-hybrid-abm-prototype-ci.yml"
 
 permissions:
