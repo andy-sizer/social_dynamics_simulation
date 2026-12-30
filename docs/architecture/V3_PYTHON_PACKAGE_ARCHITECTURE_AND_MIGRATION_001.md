@@ -265,3 +265,16 @@ Packaging metadata has deliberately not yet been added. The current requirements
 Next packaging work is therefore a focused dependency/entry-point audit: map third-party imports to canonical modules and executable workflows, separate mandatory runtime dependencies from optional geospatial/analysis extras and development/test tools, then add implementation-local PEP 517/621 metadata and test editable installation in a clean Python 3.12–3.14 matrix (3.13 primary). The geospatial licensing audit remains deferred as previously decided; optional geospatial packaging must not imply that licensing review has been completed.
 
 No PR has been opened, no branch has been merged, and no Git history has been rewritten.
+
+
+## 20. Initial installable package metadata — 30 December 2026
+
+Implementation-local packaging metadata has been added at `implementations/python/pyproject.toml`. It uses the setuptools PEP 517 backend, declares Python `>=3.12,<3.15`, and sets the development version to `3.0.7.dev0`. The V3 canonical package is discovered under `src/social_dynamics_simulation`.
+
+The distribution explicitly includes all **77 historical top-level compatibility modules** as `py-modules`, as well as the canonical package. This is currently necessary: some canonical application composition modules still import through those compatibility names. Omitting them from the wheel would create an incomplete install despite successful package discovery. The wheel therefore preserves these import paths while new code is directed to canonical package imports.
+
+The V3 core has no mandatory third-party runtime dependency in the inspected modules. Optional groups have been declared for `legacy-v2` (NumPy, pandas, Matplotlib, SciPy), `geotiff` (NumPy, Rasterio), `geospatial-validation` (the candidate raster/vector/CRS stack, with GeoPandas only for validation convenience), and `test`/`quality` tooling. The Apache-2.0 licence file is included in the implementation directory for wheel/sdist metadata. GeoPandas is not made a core dependency. The optional dependency lists are not yet version-pinned; matrix testing and licence review remain release gates.
+
+The Python CI workflow now builds both wheel and source distributions, installs the wheel without dependency resolution into the existing full test environment, and smoke-tests canonical core, GeoTIFF and V2 imports plus legacy top-level compatibility imports. The workflow was triggered on packaging candidate `882012a3edf5ee537cba5e9b92ac8f2e45c88bce`; its result is pending at the time of this record. Packaging must not be described as verified until that build/install step and the complete Python CI pass.
+
+This is an initial packaging increment, not a release or PR. No branch merge or history rewrite has occurred.
