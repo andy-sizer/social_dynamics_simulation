@@ -2,12 +2,12 @@
 
 import pytest
 
-from engine_hybrid_scheduler_adapter import build_engine_hybrid_registration
-from fixed_step_scheduler_adapter import build_fixed_step_registration
-from mason_event_scheduler_adapter import build_mason_event_registration
-from mesa_hybrid_scheduler_adapter import build_mesa_hybrid_registration
-from scheduler_runtime import SchedulerRegistry, SchedulerRuntime
-from simpy_process_scheduler_adapter import build_simpy_process_registration
+from social_dynamics_simulation.scheduling.adapters.engine_hybrid_scheduler_adapter import build_engine_hybrid_registration
+from social_dynamics_simulation.scheduling.adapters.fixed_step_scheduler_adapter import build_fixed_step_registration
+from social_dynamics_simulation.scheduling.adapters.mason_event_scheduler_adapter import build_mason_event_registration
+from social_dynamics_simulation.scheduling.adapters.mesa_hybrid_scheduler_adapter import build_mesa_hybrid_registration
+from social_dynamics_simulation.scheduling.runtime import SchedulerRegistry, SchedulerRuntime
+from social_dynamics_simulation.scheduling.adapters.simpy_process_scheduler_adapter import build_simpy_process_registration
 
 
 @pytest.fixture
@@ -85,8 +85,8 @@ def test_all_five_scheduler_capabilities_are_visible_without_selecting_a_winner(
 def test_runtime_fails_closed_when_checkpointing_unsupported_schedulers(
     provider, builder, scheduler_id
 ):
-    from checkpointing import StateCodecRegistry
-    from scheduler_runtime import (
+    from social_dynamics_simulation.core.persistence.checkpointing import StateCodecRegistry
+    from social_dynamics_simulation.scheduling.runtime import (
         RunConfig,
         RuntimeErrorCode,
         RuntimeLifecycleError,
