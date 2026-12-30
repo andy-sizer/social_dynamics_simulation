@@ -23,5 +23,9 @@ def test_legacy_scheduler_contracts_facade_reexports_canonical_objects():
 
 
 def test_legacy_scheduler_scenarios_facade_reexports_canonical_objects():
-    for name in ("ScenarioRun", "run_same_time_ordering", "expected_same_time_ordering_trace"):
+    for name in (
+        "ScenarioRun",
+        "run_same_time_ordering",
+        "expected_same_time_ordering_trace",
+    ):
         assert getattr(legacy_scenarios, name) is getattr(canonical_scenarios, name)
