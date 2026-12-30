@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.45 (V3.0.8 integration active)  
+**Version:** 1.46 (V3.0.8 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2457,7 +2457,7 @@ This verifies source ingestion and parser consistency with the selected CSV. It 
 
 ### 113.2 IMERG remapping task branch
 
-The separate task branch `v3.0.8-imerg-terrain-remapping` code is at `19a1fb0b8b785af738d86742697c809683848e52`. It adds:
+The separate task branch `v3.0.8-imerg-terrain-remapping` is at `f7878d67f32e28b7da915a055147e9fe58accfe5`. It adds:
 - Explicit nearest-source-cell mapping to a projected model grid.
 - Polygon-overlap area-weighted mapping using projected source-cell footprints and a spatial index.
 - A separate target-cell coverage fraction, so partial valid coverage is not silently interpreted as zero rainfall.
@@ -2471,17 +2471,35 @@ On the actual Haiyan IMERG granule, an independent comparison on a 23×23, 10 km
 | Mean interval depth | 2.908 mm | 2.807 mm |
 | Maximum interval depth | 26.055 mm | 18.224 mm |
 
-Area-weighted target coverage averaged 0.921: 110 cells had full coverage, 419 partial coverage and none had zero coverage. Across the 484 cells valid under both methods, the absolute-difference MAE was 0.349 mm, RMSE 0.919 mm and maximum difference 9.339 mm.
+Area-weighted target coverage averaged 0.921: 441 cells had full coverage, 88 partial coverage and none had zero coverage. Across the 484 cells valid under both methods, the absolute-difference MAE was 0.349 mm, RMSE 0.919 mm and maximum difference 9.339 mm.
 
 The comparison is a resampling diagnostic, not a terrain-coupled storm-model validation. The target grid is a projected engineering grid, not an imported DEM. Area-weighted values are means over valid overlap area; no strict rainfall-volume conservation is claimed, and neither method is selected as a universal default.
 
-The task branch passed [Python CI run 52754215377](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52754215377): 1,608 tests passed, with 100% line and branch coverage. [Python Code Quality run 52754215324](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52754215324) also passed.
+The task branch passed [Python CI run 52749545598](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52749545598): 1,592 tests passed, with 100% line and branch coverage. [Python Code Quality run 52749545670](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52749545670) also passed.
 
 ### 113.3 Remaining V3.0.8 work and sequence
 
-1. The matched symmetric Haiyan/IMERG baseline has now been calibrated in-sample. The fitted radius is 16.75 cells and peak 5.8945 mm per 30-minute tick; weighted RMSE is 1.6599 mm. The directional residuals show southeast underestimation and northern overestimation. This is not independent validation.
-2. Implement physically driven asymmetric rainfall. IBTrACS STORM_SPEED/STORM_DIR are now parsed and converted to grid velocity. Scientific literature indicates environmental vertical wind shear is a major control, with distinct inner-core and outer-rainband shear-relative structures. A universal motion-only quadrant bias is not accepted. The environmental-shear data source and first implementation scope require a decision before coding.
+1. Complete the matched Haiyan storm-model versus IMERG comparison on a common grid. The current remapping prototype alone does not complete this validation.
+2. Implement asymmetric rainfall. Scientific literature indicates that vertical wind shear is a major control; inner-core rainfall and outer-rainband convection can have different shear-relative maxima. A motion-only universal quadrant bias would therefore be an inadequate scientific assumption. The environmental-shear input source and first implementation scope remain to be decided before that feature is coded.
 3. Complete the remaining agreed storm work. Wind-field, storm-surge, wave, bathymetry and compound coastal-flood modelling remain separately scoped rather than silently included in the present rainfall implementation.
 4. The unified top-level Python test driver remains scheduled as V3.0.8 work item four, after the remaining storm work. Broader tornado, earthquake, drought and other environmental/weather coverage follows that architecture.
 
-The drainage investigation and geography/environment integration workstreams remain active. The storm task branch has not yet been merged into v3.0.8; no integration-to-main PR is being requested at this checkpoint. The V3.0.8 integration branch remains the working integration target. This section supersedes the earlier checkpoint's statement that direct NOAA ingestion had not yet executed.
+The drainage investigation and geography/environment integration workstreams remain active. No integration-to-main PR is being requested at this checkpoint; the V3.0.8 integration branch remains the working integration target. This section supersedes the earlier checkpoint's statement that direct NOAA ingestion had not yet executed.
+
+
+## 114. Haiyan workflow trigger diagnosis superseded by successful ingestion (30 December 2026)
+
+This entry corrects the interim diagnosis recorded immediately before the successful Haiyan ingestion run was confirmed. The earlier suggestion that the push trigger had not fired was based on an incomplete workflow-run query and is superseded by the verified evidence in Section 113.
+
+The NOAA/NCEI IBTrACS ingestion workflow did execute successfully on `v3.0.8-storm-haiyan-validation` as Actions run [52741205503](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52741205503), and its retained artifact [18237470118](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52741205503) contains the Haiyan subset and provenance report. Section 113 records the exact source checksum, subset checksum, USA/WMO observation counts and row-level comparison outcome. No change to `main` was required to execute the push-triggered workflow.
+
+The proposal for a separate PR to `main` is withdrawn and remains unnecessary. The successful ingestion result is the controlling record; no further trigger repair is required for this workflow. Subsequent work should proceed with the matched Haiyan storm-model/IMERG comparison and other outstanding V3.0.8 tasks.
+
+
+## 115. Haiyan IMERG remapping and storm-track motion integration PR — 30 December 2026
+
+The independently tested task branch `v3.0.8-imerg-terrain-remapping` is proposed for integration through PR [#115](https://github.com/andy-sizer/social_dynamics_simulation/pull/115), targeting `v3.0.8` (not `main`). The PR contains 25 commits and 17 changed files. It adds projected-grid IMERG nearest-cell and polygon-overlap area-weighted remapping, explicit valid-coverage reporting and provenance, a reproducible validation script and synthetic end-to-end tests, plus IBTrACS agency-specific storm translation metadata and grid-velocity conversion.
+
+The latest branch head is `ecbe62d7215f208bd576a362acddda696eed0bfb`. Python CI run [52752656068](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52752656068) and Python Code Quality run [52752656130](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52752656130) both completed successfully. The earlier remapping checkpoint also passed 1,592 tests with 100% line and branch coverage (run 52749545598), with its quality workflow passing (run 52749545670). The PR was checked after creation and GitHub reports it mergeable with a clean merge state.
+
+This PR integrates validated remapping and track-motion infrastructure only. It does not claim that the simulator reproduces Haiyan rainfall or that either remapping method is a universal default. The matched terrain-coupled model-versus-IMERG comparison remains outstanding. PR #115 is open and awaits the user's merge approval; no merge has been performed.
