@@ -1,5 +1,7 @@
 """Versioned portable continuation state for Mesa-style hybrid ABM scheduling."""
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import heapq
