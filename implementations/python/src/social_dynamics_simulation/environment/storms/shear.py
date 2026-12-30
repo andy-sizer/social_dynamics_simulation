@@ -9,10 +9,9 @@ it is not asserted to be universal.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from datetime import datetime, timezone
-
-import math
 from pathlib import Path
 
 from social_dynamics_simulation.environment.storms.model import StormState
