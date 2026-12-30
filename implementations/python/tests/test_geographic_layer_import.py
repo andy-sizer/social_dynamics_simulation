@@ -2,9 +2,9 @@
 
 import pytest
 
-from geographic_data_provenance import GeographicSourceMetadata
-from geographic_layer_import import build_imported_raster_layer
-from geography_world import GridSpec
+from social_dynamics_simulation.geography.provenance import GeographicSourceMetadata
+from social_dynamics_simulation.geography.importers.raster import build_imported_raster_layer
+from social_dynamics_simulation.geography.world import GridSpec
 
 
 def _provenance(**overrides):
