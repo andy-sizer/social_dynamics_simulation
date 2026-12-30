@@ -2,10 +2,10 @@
 
 import pytest
 
-from mason_event_scheduler_adapter import build_mason_event_registration
-from scheduler_runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
-from storm_model import StormState
-from storm_scheduler_events import (
+from social_dynamics_simulation.scheduling.adapters.mason_event_scheduler_adapter import build_mason_event_registration
+from social_dynamics_simulation.scheduling.runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
+from social_dynamics_simulation.environment.storms.model import StormState
+from social_dynamics_simulation.environment.storms.scheduler_events import (
     StormLifecycleEvent,
     StormScenarioState,
     build_storm_callback_registry,
