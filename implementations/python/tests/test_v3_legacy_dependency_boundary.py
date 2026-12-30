@@ -43,7 +43,10 @@ def _imported_module_names(tree: ast.AST) -> set[str]:
                 relative_module = "." * node.level + (node.module or "")
                 names.add(relative_module)
             for alias in node.names:
-                if node.module == "social_dynamics_simulation" and alias.name == "legacy":
+                if (
+                    node.module == "social_dynamics_simulation"
+                    and alias.name == "legacy"
+                ):
                     names.add("social_dynamics_simulation.legacy")
                 if node.level and alias.name == "legacy":
                     names.add("." * node.level + "legacy")
