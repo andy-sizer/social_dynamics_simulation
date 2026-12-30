@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.45 (V3.0.8 integration active)  
+**Version:** 1.46 (V3.0.8 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2494,3 +2494,12 @@ This entry corrects the interim diagnosis recorded immediately before the succes
 The NOAA/NCEI IBTrACS ingestion workflow did execute successfully on `v3.0.8-storm-haiyan-validation` as Actions run [52741205503](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52741205503), and its retained artifact [18237470118](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52741205503) contains the Haiyan subset and provenance report. Section 113 records the exact source checksum, subset checksum, USA/WMO observation counts and row-level comparison outcome. No change to `main` was required to execute the push-triggered workflow.
 
 The proposal for a separate PR to `main` is withdrawn and remains unnecessary. The successful ingestion result is the controlling record; no further trigger repair is required for this workflow. Subsequent work should proceed with the matched Haiyan storm-model/IMERG comparison and other outstanding V3.0.8 tasks.
+
+
+## 115. Haiyan IMERG remapping and storm-track motion integration PR — 30 December 2026
+
+The independently tested task branch `v3.0.8-imerg-terrain-remapping` is proposed for integration through PR [#115](https://github.com/andy-sizer/social_dynamics_simulation/pull/115), targeting `v3.0.8` (not `main`). The PR contains 25 commits and 17 changed files. It adds projected-grid IMERG nearest-cell and polygon-overlap area-weighted remapping, explicit valid-coverage reporting and provenance, a reproducible validation script and synthetic end-to-end tests, plus IBTrACS agency-specific storm translation metadata and grid-velocity conversion.
+
+The latest branch head is `ecbe62d7215f208bd576a362acddda696eed0bfb`. Python CI run [52752656068](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52752656068) and Python Code Quality run [52752656130](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52752656130) both completed successfully. The earlier remapping checkpoint also passed 1,592 tests with 100% line and branch coverage (run 52749545598), with its quality workflow passing (run 52749545670). The PR was checked after creation and GitHub reports it mergeable with a clean merge state.
+
+This PR integrates validated remapping and track-motion infrastructure only. It does not claim that the simulator reproduces Haiyan rainfall or that either remapping method is a universal default. The matched terrain-coupled model-versus-IMERG comparison remains outstanding. PR #115 is open and awaits the user's merge approval; no merge has been performed.
