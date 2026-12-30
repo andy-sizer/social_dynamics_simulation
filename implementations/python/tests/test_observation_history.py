@@ -2,7 +2,7 @@
 
 import pytest
 
-from observation_history import HistoryRecord, ObservationHistory
+from social_dynamics_simulation.core.history.observations import HistoryRecord, ObservationHistory
 from social_dynamics_simulation.ui.ui_observation_contracts import EventObservation, ProcessObservation
 
 
