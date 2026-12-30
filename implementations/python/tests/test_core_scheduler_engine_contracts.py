@@ -37,5 +37,5 @@ def test_legacy_callback_registry_facade_reexports_canonical_objects():
 
 
 def test_legacy_event_scheduler_facade_reexports_canonical_objects():
-    for name in ("EventHandle", "EventScheduler"):
+    for name in ("EventHandle", "EventScheduler", "_Event"):
         assert getattr(legacy_events, name) is getattr(canonical_events, name)
