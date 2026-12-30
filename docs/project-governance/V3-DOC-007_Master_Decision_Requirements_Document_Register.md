@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.44 (V3.0.8 integration active)  
+**Version:** 1.45 (V3.0.8 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2485,3 +2485,10 @@ The task branch passed [Python CI run 52749545598](https://github.com/andy-sizer
 4. The unified top-level Python test driver remains scheduled as V3.0.8 work item four, after the remaining storm work. Broader tornado, earthquake, drought and other environmental/weather coverage follows that architecture.
 
 The drainage investigation and geography/environment integration workstreams remain active. No integration-to-main PR is being requested at this checkpoint; the V3.0.8 integration branch remains the working integration target. This section supersedes the earlier checkpoint's statement that direct NOAA ingestion had not yet executed.
+
+
+## 114. Haiyan workflow trigger diagnosis — no main-branch change authorised or required (30 December 2026)
+
+The proposal to make a separate PR to `main` solely to register the Haiyan ingestion workflow for manual dispatch is withdrawn. The task branch `v3.0.8-storm-haiyan-validation` already contains the workflow and a push trigger restricted to that branch. A push-triggered workflow should be eligible to run from the task branch when its event filters and workflow configuration match; the absence of a run is therefore a trigger/configuration diagnosis to resolve on the task branch, not evidence that the workflow must be merged to `main`.
+
+GitHub's default-branch requirement applies to making a `workflow_dispatch` workflow available for manual dispatch. It does not, by itself, explain a missing run for a matching `push` event. No direct change to `main`, separate registration PR, or merge of the task branch is authorised or planned for this purpose. Next action: inspect the exact workflow YAML, event filters, branch/ref, and Actions repository settings/permissions, then make any necessary correction on the appropriate V3.0.8 task branch and verify the resulting event/run. Do not claim source ingestion or parser validation unless a successful run and its artifact are confirmed.
