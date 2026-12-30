@@ -12,9 +12,9 @@ on:
       - "implementations/python/tests/test_scheduler_comparison_benchmark.py"
       - "implementations/python/tests/test_scheduler_scaling_benchmark.py"
       - "implementations/python/tests/test_scheduler_stress_benchmark.py"
-      - "implementations/python/src/scheduler_adapters.py"
       - "implementations/python/src/social_dynamics_simulation/experiments/scheduling/scenarios.py"
-      - "implementations/python/src/scheduler_experiment.py"
+      - "implementations/python/src/social_dynamics_simulation/experiments/scheduling/scenarios.py"
+      - "implementations/python/src/social_dynamics_simulation/experiments/scheduling/contracts.py"
       - "implementations/python/src/social_dynamics_simulation/experiments/scheduling/contracts.py"
       - ".github/workflows/v3-scheduler-comparative-benchmark-ci.yml"
   push:
@@ -28,9 +28,9 @@ on:
       - "implementations/python/tests/test_scheduler_comparison_benchmark.py"
       - "implementations/python/tests/test_scheduler_scaling_benchmark.py"
       - "implementations/python/tests/test_scheduler_stress_benchmark.py"
-      - "implementations/python/src/scheduler_adapters.py"
       - "implementations/python/src/social_dynamics_simulation/experiments/scheduling/scenarios.py"
-      - "implementations/python/src/scheduler_experiment.py"
+      - "implementations/python/src/social_dynamics_simulation/experiments/scheduling/scenarios.py"
+      - "implementations/python/src/social_dynamics_simulation/experiments/scheduling/contracts.py"
       - "implementations/python/src/social_dynamics_simulation/experiments/scheduling/contracts.py"
       - ".github/workflows/v3-scheduler-comparative-benchmark-ci.yml"
 
