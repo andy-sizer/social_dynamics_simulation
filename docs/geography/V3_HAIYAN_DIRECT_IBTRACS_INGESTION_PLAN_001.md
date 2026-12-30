@@ -1,8 +1,8 @@
 # Haiyan direct IBTrACS ingestion — V3.0.8 implementation note
 
 **Document ID:** V3-SCI-IBTRACS-001  
-**Version:** 0.1  
-**Status:** Official source identified; complete file ingestion and parser comparison outstanding  
+**Version:** 0.2  
+**Status:** Direct NOAA source ingestion and USA/WMO parser comparison completed; matched simulator validation remains open  
 **Date:** 30 December 2026  
 **Work branch:** `v3.0.8-storm-haiyan-validation`
 
@@ -71,3 +71,26 @@ The workflow is manual-only to avoid adding an automatic large download to ordin
 ## 7. One-off automated source-ingestion trigger enabled
 
 After the regional terrain comparison and the queued H0 run both completed, the workflow trigger was changed to permit a push-triggered run on `v3.0.8-storm-haiyan-validation`, while retaining manual dispatch for future controlled use. The trigger change is commit `d402f4a33e28c76a92addb9934e2e7ab9bb3b37c`. The first push did not yet appear in the commit-associated workflow-run query at read time; no download or parser outcome is claimed. The next branch push will cause the single controlled ingestion run. This is deliberately limited to the storm task branch and is not added to ordinary CI.
+
+
+## 8. Verified direct-source ingestion
+
+The controlled run of `.github/workflows/v3-haiyan-ibtracs-ingestion.yml` completed successfully on 30 December 2026:
+
+- Workflow run: [52741205503](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52741205503).
+- Work-branch head at execution: `7d42187986730e12ece181c6d4a89294589bcfd7`.
+- Official WP CSV size: 114,745,451 bytes.
+- Full source SHA-256: `39ab172fed56358977e8c41dcdaf15496a1941efb6c41c11064ecae9a8841571`.
+- Extracted Haiyan subset size: 39,951 bytes.
+- Subset SHA-256: `2a1d488ef05d69a8812a953571b19e4fd70092bc4e840bb4749f0c19c6cfe524`.
+- Haiyan SID: `2013306N07162`.
+- USA series: 73 observations; WMO series: 75 observations. Both series retained their agency-specific MAIN records and field families. All selected parsed observations matched their corresponding source rows under the documented unit conversions and missing-value rules.
+- Artifact `18237470118` contains the compact storm subset and JSON provenance report; it was uploaded successfully with 30-day retention.
+
+The source CSV is not committed. The artifact preserves the exact subset and validation report, while the source checksum identifies the downloaded basin file. This is ingestion/parser consistency evidence only; it is not evidence of model accuracy or a completed Haiyan rainfall comparison.
+
+The push-triggered one-off run is complete. Manual dispatch remains available for future controlled re-ingestion; the large source download is not part of ordinary CI.
+
+## 9. Current disposition
+
+The earlier statements in sections 5–7 that ingestion had not executed are retained as chronological checkpoints and are superseded by section 8. The direct NOAA ingestion task is complete and its branch has been integrated into `v3.0.8`. The next storm validation task is the matched IMERG-to-model comparison, followed by the agreed asymmetric-rainfall work.

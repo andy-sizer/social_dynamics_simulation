@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.43 (V3.0.8 integration active)  
+**Version:** 1.44 (V3.0.8 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2433,3 +2433,55 @@ The previously queued V3 Collective Action H0 job (Actions run [52734071223](htt
 On `v3.0.8-storm-haiyan-validation`, the NOAA/NCEI IBTrACS ingestion workflow was amended to retain manual dispatch and add a push trigger restricted to that task branch. Trigger change commit: `d402f4a33e28c76a92addb9934e2e7ab9bb3b37c`; the procedure note was updated at `7d42187986730e12ece181c6d4a89294589bcfd7`. The commit-associated workflow-run query returned no run for either commit at the time of this checkpoint. Therefore the official CSV download, checksum, Haiyan subset extraction and row-by-row parser comparison remain unexecuted and unverified. Do not claim empirical ingestion success; investigate the missing trigger/run before making another workflow change or submitting another push.
 
 The unified test-driver architecture remains scheduled as V3.0.8 work item four, after storm/Haiyan, drainage/hydrology and geography/environment integration. It is approved for scheduling but not implemented. Environmental/weather coverage expansion (including tornadoes, earthquakes and drought) follows the test-driver work. Scientific foundations and verification remain deferred to V4.
+
+
+## 113. V3.0.8 — Haiyan source ingestion verified; IMERG remapping prototype independently tested (30 December 2026)
+
+**Status:** NOAA IBTrACS source ingestion is complete and integrated into `v3.0.8`. IMERG nearest-cell and polygon-overlap area-weighted remapping are implemented and pass independent Python CI and Ruff quality checks on the task branch. Matched storm-model comparison and asymmetric-rainfall implementation remain open.
+
+### 113.1 NOAA/NCEI IBTrACS direct ingestion
+
+The completed task branch `v3.0.8-storm-haiyan-validation` (head `7d42187986730e12ece181c6d4a89294589bcfd7`) was integrated into `v3.0.8` by merge commit `e0f52966b98ccfbdfd8791ba9a76cda0200ed3f9`. The merge preserves the integration and task-branch histories as separate parents.
+
+The controlled GitHub Actions ingestion run [52741205503](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52741205503) completed successfully:
+
+- Official source: NOAA/NCEI IBTrACS v04r01 Western Pacific CSV.
+- Source size: 114,745,451 bytes.
+- Source SHA-256: `39ab172fed56358977e8c41dcdaf15496a1941efb6c41c11064ecae9a8841571`.
+- Haiyan SID: `2013306N07162`.
+- Extracted storm subset: 39,951 bytes; SHA-256 `2a1d488ef05d69a8812a953571b19e4fd70092bc4e840bb4749f0c19c6cfe524`.
+- The parser compared the USA and WMO series independently: 73 USA observations and 75 WMO observations. Both series contain MAIN track records. Agency-specific positions, winds, pressures, RMW and missing values remain separate; the row-level source comparisons passed.
+- Artifact `18237470118` retains the compact Haiyan subset and JSON provenance report for 30 days. The full 115 MB basin CSV is not committed to the repository.
+
+This verifies source ingestion and parser consistency with the selected CSV. It does not establish meteorological accuracy or reproduce the storm in the simulator.
+
+### 113.2 IMERG remapping task branch
+
+The separate task branch `v3.0.8-imerg-terrain-remapping` is at `f7878d67f32e28b7da915a055147e9fe58accfe5`. It adds:
+- Explicit nearest-source-cell mapping to a projected model grid.
+- Polygon-overlap area-weighted mapping using projected source-cell footprints and a spatial index.
+- A separate target-cell coverage fraction, so partial valid coverage is not silently interpreted as zero rainfall.
+- A reproducible validation-report script and an end-to-end synthetic-granule smoke test.
+
+On the actual Haiyan IMERG granule, an independent comparison on a 23×23, 10 km UTM 53N engineering grid produced:
+
+| Measure | Nearest source cell | Area weighted |
+|---|---:|---:|
+| Valid target cells | 484 | 529 |
+| Mean interval depth | 2.908 mm | 2.807 mm |
+| Maximum interval depth | 26.055 mm | 18.224 mm |
+
+Area-weighted target coverage averaged 0.921: 441 cells had full coverage, 88 partial coverage and none had zero coverage. Across the 484 cells valid under both methods, the absolute-difference MAE was 0.349 mm, RMSE 0.919 mm and maximum difference 9.339 mm.
+
+The comparison is a resampling diagnostic, not a terrain-coupled storm-model validation. The target grid is a projected engineering grid, not an imported DEM. Area-weighted values are means over valid overlap area; no strict rainfall-volume conservation is claimed, and neither method is selected as a universal default.
+
+The task branch passed [Python CI run 52749545598](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52749545598): 1,592 tests passed, with 100% line and branch coverage. [Python Code Quality run 52749545670](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52749545670) also passed.
+
+### 113.3 Remaining V3.0.8 work and sequence
+
+1. Complete the matched Haiyan storm-model versus IMERG comparison on a common grid. The current remapping prototype alone does not complete this validation.
+2. Implement asymmetric rainfall. Scientific literature indicates that vertical wind shear is a major control; inner-core rainfall and outer-rainband convection can have different shear-relative maxima. A motion-only universal quadrant bias would therefore be an inadequate scientific assumption. The environmental-shear input source and first implementation scope remain to be decided before that feature is coded.
+3. Complete the remaining agreed storm work. Wind-field, storm-surge, wave, bathymetry and compound coastal-flood modelling remain separately scoped rather than silently included in the present rainfall implementation.
+4. The unified top-level Python test driver remains scheduled as V3.0.8 work item four, after the remaining storm work. Broader tornado, earthquake, drought and other environmental/weather coverage follows that architecture.
+
+The drainage investigation and geography/environment integration workstreams remain active. No integration-to-main PR is being requested at this checkpoint; the V3.0.8 integration branch remains the working integration target. This section supersedes the earlier checkpoint's statement that direct NOAA ingestion had not yet executed.
