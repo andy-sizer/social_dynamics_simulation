@@ -52,3 +52,10 @@ def test_legacy_registry_event_adapter_facade_reexports_canonical_objects():
         "adapt_relationship_events",
     ):
         assert getattr(legacy, name) is getattr(canonical, name)
+
+
+def test_legacy_model_state_codec_facade_reexports_canonical_object():
+    import v3_model_state_codec as legacy
+    from social_dynamics_simulation.application import model_state_codec as canonical
+
+    assert legacy.V3ModelProviderStateCodec is canonical.V3ModelProviderStateCodec
