@@ -288,13 +288,9 @@ def test_ingests_real_haiyan_wmo_observation_excerpt() -> None:
     assert first.source_agency == "tokyo"
     assert first.latitude_degrees == pytest.approx(8.70)
     assert first.longitude_degrees == pytest.approx(132.80)
-    assert first.maximum_sustained_wind_m_s == pytest.approx(
-        115 * 0.5144444444444445
-    )
+    assert first.maximum_sustained_wind_m_s == pytest.approx(115 * 0.5144444444444445)
     assert first.wind_averaging_period_seconds == 600
     assert first.central_pressure_pa == pytest.approx(90500.0)
-    assert peak.maximum_sustained_wind_m_s == pytest.approx(
-        125 * 0.5144444444444445
-    )
+    assert peak.maximum_sustained_wind_m_s == pytest.approx(125 * 0.5144444444444445)
     assert peak.wind_averaging_period_seconds == 600
     assert peak.central_pressure_pa == pytest.approx(89500.0)
