@@ -2,14 +2,14 @@
 
 import pytest
 
-from environment_state import EnvironmentalState, advance_water_step
-from environment_step_process import (
+from social_dynamics_simulation.environment.state import EnvironmentalState, advance_water_step
+from social_dynamics_simulation.environment.processes.step import (
     EnvironmentalProcessConfig,
     EnvironmentalStepProcess,
 )
 from social_dynamics_simulation.scheduling.engines.fixed_step_abm import StepContext
 from social_dynamics_simulation.scheduling.adapters.fixed_step_scheduler_adapter import build_fixed_step_registration
-from geography_world import RasterLayer, build_demo_world
+from social_dynamics_simulation.geography.world import RasterLayer, build_demo_world
 from social_dynamics_simulation.scheduling.runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
 from social_dynamics_simulation.environment.storms.model import StormState, rainfall_field
 
