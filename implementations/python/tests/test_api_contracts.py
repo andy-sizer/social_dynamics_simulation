@@ -7,9 +7,9 @@ import pandas as pd
 import pytest
 from hypothesis import given, settings, strategies as st
 
-import sensitivity_runner as sensitivity
-import social_dynamics as model
-import targeted_interactions as targeted
+import social_dynamics_simulation.legacy.v2.sensitivity_runner as sensitivity
+import social_dynamics_simulation.legacy.v2.social_dynamics as model
+import social_dynamics_simulation.legacy.v2.targeted_interactions as targeted
 from benchmarks import run_baseline as benchmark
 
 
@@ -114,13 +114,13 @@ def test_gini_is_invariant_to_positive_rescaling(values, multiplier):
 
 @given(st.integers(min_value=0, max_value=10**9))
 def test_integer_validator_accepts_nonnegative_integer_domain(value):
-    from input_validation import require_integer
+    from social_dynamics_simulation.core.validation.input_validation import require_integer
     assert require_integer("generated_count", value) == value
 
 
 @given(st.integers(min_value=-10**6, max_value=-1))
 def test_integer_validator_rejects_negative_seed_domain(value):
-    from input_validation import require_integer
+    from social_dynamics_simulation.core.validation.input_validation import require_integer
     with pytest.raises(ValueError):
         require_integer("seed", value, minimum=0)
 
