@@ -12,8 +12,8 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 
-from callback_registry import CallbackRegistry
-from portable_mason_scheduler import PortableMasonEventScheduler
+from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry
+from social_dynamics_simulation.scheduling.engines.portable_mason_scheduler import PortableMasonEventScheduler
 from social_dynamics_simulation.scheduling.runtime import RunContext, SchedulerRegistration
 from social_dynamics_simulation.core.process_contracts import (
     RECURRING_PROCESS_PROTOCOL_VERSION,
@@ -127,7 +127,7 @@ def build_fixed_step_mason_event_pump_registration(
     max_events_per_tick: int = 100_000,
 ) -> SchedulerRegistration:
     """Build the fixed_step runtime registration for the restricted event pump."""
-    from fixed_step_scheduler_adapter import build_fixed_step_registration
+    from social_dynamics_simulation.scheduling.adapters.fixed_step_scheduler_adapter import build_fixed_step_registration
 
     provider = build_fixed_step_mason_event_process_provider(
         event_provider,
