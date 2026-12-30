@@ -4,19 +4,19 @@ on:
   pull_request:
     branches: ["main", "v3.*", "v3/**"]
     paths:
-      - "implementations/python/src/registry_event_adapters.py"
       - "implementations/python/src/social_dynamics_simulation/application/registry_event_adapters.py"
-      - "implementations/python/src/social_groups.py"
-      - "implementations/python/src/social_relationship_episodes.py"
+      - "implementations/python/src/social_dynamics_simulation/application/registry_event_adapters.py"
+      - "implementations/python/src/social_dynamics_simulation/social/groups/model.py"
+      - "implementations/python/src/social_dynamics_simulation/social/relationships/episodes.py"
       - "implementations/python/tests/test_registry_event_adapters.py"
       - ".github/workflows/v3-registry-event-adapters-ci.yml"
   push:
     branches: ["main", "v3.*", "v3/**"]
     paths:
-      - "implementations/python/src/registry_event_adapters.py"
       - "implementations/python/src/social_dynamics_simulation/application/registry_event_adapters.py"
-      - "implementations/python/src/social_groups.py"
-      - "implementations/python/src/social_relationship_episodes.py"
+      - "implementations/python/src/social_dynamics_simulation/application/registry_event_adapters.py"
+      - "implementations/python/src/social_dynamics_simulation/social/groups/model.py"
+      - "implementations/python/src/social_dynamics_simulation/social/relationships/episodes.py"
       - "implementations/python/tests/test_registry_event_adapters.py"
       - ".github/workflows/v3-registry-event-adapters-ci.yml"
 
@@ -37,13 +37,13 @@ jobs:
         run: python -m pip install pytest ruff==0.14.10
       - name: Lint and check formatting
         run: |
-          ruff check implementations/python/src/registry_event_adapters.py implementations/python/tests/test_registry_event_adapters.py
-          ruff format --check implementations/python/src/registry_event_adapters.py implementations/python/tests/test_registry_event_adapters.py
+          ruff check implementations/python/src/social_dynamics_simulation/application/registry_event_adapters.py implementations/python/tests/test_registry_event_adapters.py
+          ruff format --check implementations/python/src/social_dynamics_simulation/application/registry_event_adapters.py implementations/python/tests/test_registry_event_adapters.py
       - name: Run registry adapter contract tests
         env:
           PYTHONPATH: implementations/python/src
         run: python -m pytest -q implementations/python/tests/test_registry_event_adapters.py
       - name: Compile source and tests
         run: |
-          python -m compileall -q implementations/python/src/registry_event_adapters.py
+          python -m compileall -q implementations/python/src/social_dynamics_simulation/application/registry_event_adapters.py
           python -m compileall -q implementations/python/tests/test_registry_event_adapters.py
