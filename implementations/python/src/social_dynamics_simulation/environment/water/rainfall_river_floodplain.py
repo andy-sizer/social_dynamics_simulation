@@ -20,7 +20,10 @@ from social_dynamics_simulation.core.process_contracts import (
     SchedulerNeutralProcessContext as StepContext,
 )
 from social_dynamics_simulation.geography.world import RasterLayer
-from social_dynamics_simulation.geography.rivers.channel_response import RiverReachGeometry, RiverReachState
+from social_dynamics_simulation.geography.rivers.channel_response import (
+    RiverReachGeometry,
+    RiverReachState,
+)
 from .floodplain_exchange import (
     FloodplainStepResult,
     advance_floodplain_storage,
@@ -172,7 +175,8 @@ class RainfallRiverFloodplainStepProcess:
             )
         if len(reach_outflow_schedule_m3) != len(floodplain_drainage_schedule_m3):
             raise ValueError(
-                "river outflow and floodplain drainage schedules must have equal lengths"
+                "river outflow and floodplain drainage schedules must have "
+                "equal lengths"
             )
         self.reach_outflow_schedule_m3 = tuple(
             self._validate_outflows(entry, reach_ids, index)
