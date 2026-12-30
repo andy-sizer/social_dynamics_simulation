@@ -5,6 +5,7 @@
 from social_dynamics_simulation.scheduling.engines.event_scheduler import (
     EventHandle,
     EventScheduler,
+    _Event,
 )
 
 __all__ = ["EventHandle", "EventScheduler"]
