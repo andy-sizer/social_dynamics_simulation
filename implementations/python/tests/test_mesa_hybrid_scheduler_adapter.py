@@ -13,7 +13,7 @@ from social_dynamics_simulation.scheduling.adapters.mesa_hybrid_scheduler_adapte
     build_mesa_hybrid_scheduler_registry,
 )
 from social_dynamics_simulation.scheduling.engines.portable_hybrid_abm import PortableHybridABM
-from portable_scheduler_contracts import PortableEventRef
+from social_dynamics_simulation.scheduling.contracts import PortableEventRef
 from social_dynamics_simulation.scheduling.runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
 
 
