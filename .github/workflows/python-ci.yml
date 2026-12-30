@@ -31,6 +31,22 @@ jobs:
           cache-dependency-path: implementations/python/requirements.txt
       - name: Install dependencies
         run: python -m pip install -r implementations/python/requirements.txt
+      - name: Build and verify installable Python distributions
+        working-directory: implementations/python
+        run: |
+          python -m pip install build
+          python -m build
+          python -m pip install --no-deps --force-reinstall dist/*.whl
+          python - <<'PY'
+          import importlib
+          import social_dynamics_simulation
+          importlib.import_module("social_dynamics_simulation.core.process_contracts")
+          importlib.import_module("social_dynamics_simulation.geography.importers.geotiff")
+          importlib.import_module("social_dynamics_simulation.legacy.v2.social_dynamics")
+          importlib.import_module("social_dynamics")
+          importlib.import_module("input_validation")
+          print("Installed wheel: canonical package and compatibility imports passed")
+          PY
       - name: Run Python tests
         working-directory: implementations/python
         env:
