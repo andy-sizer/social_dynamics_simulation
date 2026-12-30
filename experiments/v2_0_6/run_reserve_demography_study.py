@@ -22,7 +22,7 @@ from scipy.stats import t as student_t
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "implementations" / "python" / "src"))
-import social_dynamics as model  # noqa: E402
+import social_dynamics_simulation.legacy.v2.social_dynamics as model  # noqa: E402
 
 TARGETS = (150, 200, 250)
 TRAJECTORY_METRICS = (
