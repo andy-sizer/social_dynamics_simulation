@@ -1,6 +1,8 @@
 """Guard against reintroducing removed top-level compatibility modules."""
 
 from importlib.util import find_spec
+import ast
+from pathlib import Path
 
 
 LEGACY_TOP_LEVEL_MODULES = [
@@ -88,3 +90,50 @@ def test_legacy_top_level_modules_are_not_importable() -> None:
     """All supported imports must use the canonical package namespace."""
     for module_name in LEGACY_TOP_LEVEL_MODULES:
         assert find_spec(module_name) is None, module_name
+
+
+def test_source_tree_has_no_top_level_python_modules() -> None:
+    """The source root must contain only the canonical package directory."""
+    source_root = Path(__file__).parents[1] / "src"
+    assert not list(source_root.glob("*.py"))
+
+
+def test_project_code_does_not_import_removed_top_level_modules() -> None:
+    """No project-owned Python file may retain an obsolete import path."""
+    project_root = Path(__file__).parents[3]
+    scan_roots = (
+        project_root / "implementations" / "python" / "src",
+        project_root / "implementations" / "python" / "tests",
+        project_root / "implementations" / "python" / "examples",
+        project_root / "implementations" / "python" / "benchmarks",
+        project_root / "experiments",
+    )
+    removed = set(LEGACY_TOP_LEVEL_MODULES)
+    violations = []
+    for root in scan_roots:
+        if not root.exists():
+            continue
+        for path in root.rglob("*.py"):
+            if path == Path(__file__):
+                continue
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            for node in ast.walk(tree):
+                imported = []
+                if isinstance(node, ast.Import):
+                    imported.extend(alias.name.split(".", 1)[0] for alias in node.names)
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    imported.append(node.module.split(".", 1)[0])
+                if isinstance(node, ast.Call) and node.args:
+                    function_name = (
+                        node.func.attr
+                        if isinstance(node.func, ast.Attribute)
+                        else node.func.id if isinstance(node.func, ast.Name) else ""
+                    )
+                    if function_name in {"import_module", "__import__"}:
+                        first = node.args[0]
+                        if isinstance(first, ast.Constant) and isinstance(first.value, str):
+                            imported.append(first.value.split(".", 1)[0])
+                for module_name in imported:
+                    if module_name in removed:
+                        violations.append(f"{path.relative_to(project_root)}: {module_name}")
+    assert not violations, "\n".join(sorted(violations))
