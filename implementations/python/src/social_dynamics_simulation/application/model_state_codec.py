@@ -8,19 +8,20 @@ restore or scheduler transfer. No Python object or executable code is stored.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping
 from dataclasses import asdict
 from math import isfinite
-from typing import Any
 
+from social_dynamics_simulation.application.model_history import (
+    V3ModelHistoryProducers,
+    V3ModelProviderState,
+)
 from social_dynamics_simulation.core.persistence import CheckpointError
-from social_dynamics_simulation.social.interactions.affiliation import AffiliationExperiment
-from social_dynamics_simulation.social.groups.model import GroupRegistry
 from social_dynamics_simulation.social.evidence.interaction import SocialInteractionEvidence
 from social_dynamics_simulation.social.evidence.observation import ObservationEvidenceLedger
+from social_dynamics_simulation.social.groups.model import GroupRegistry
+from social_dynamics_simulation.social.interactions.affiliation import AffiliationExperiment
 from social_dynamics_simulation.social.relationships.episodes import RelationshipEpisodeLedger
-from social_dynamics_simulation.application.model_history import V3ModelHistoryProducers, V3ModelProviderState
 
 
 def _json_value(value: object, path: str = "$") -> object:
