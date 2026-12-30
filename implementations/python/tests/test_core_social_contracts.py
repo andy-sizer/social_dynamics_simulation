@@ -140,5 +140,11 @@ def test_legacy_collective_action_h0_facade_reexports_canonical_objects():
     import collective_action_h0 as legacy
     from social_dynamics_simulation.social.collective_action import h0 as canonical
 
-    for name in ("H0Scenario", "H0Ledger", "H0Summary", "build_h0_ledger", "summarise_h0"):
+    for name in (
+        "H0Scenario",
+        "H0Ledger",
+        "H0Summary",
+        "build_h0_ledger",
+        "summarise_h0",
+    ):
         assert getattr(legacy, name) is getattr(canonical, name)
