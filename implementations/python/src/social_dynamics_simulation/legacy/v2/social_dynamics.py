@@ -32,7 +32,11 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from input_validation import validate_config, require_integer, require_number
+from social_dynamics_simulation.core.validation.input_validation import (
+    validate_config,
+    require_integer,
+    require_number,
+)
 
 
 @dataclass
