@@ -242,11 +242,11 @@ def test_reads_v07_hdf5_subset_and_maps_source_cells_to_model_grid(tmp_path):
     assert layer.values == ((5.0, 25.0), (45.0, None))
 
 
-def test_rejects_imerg_hdf5_window_without_source_cells(tmp_path):
-    with pytest.raises(ValueError, match="does not intersect"):
+def test_rejects_invalid_imerg_hdf5_window_before_file_access(tmp_path):
+    with pytest.raises(ValueError, match="latitude_bounds"):
         read_imerg_v07_hdf5(
             tmp_path / "missing.h5",
             run="Final",
-            latitude_bounds=(0.0, 1.0),
+            latitude_bounds=(1.0, 1.0),
             longitude_bounds=(100.0, 101.0),
         )
