@@ -95,7 +95,7 @@ def test_overflow_decay_rejects_non_numeric_and_non_finite_inputs():
 
 def test_sensitivity_cli_rejects_negative_seed_before_creating_output(tmp_path, monkeypatch):
     import sys
-    import sensitivity_runner
+    from social_dynamics_simulation.legacy.v2 import sensitivity_runner
     output = tmp_path / "must_not_exist"
     monkeypatch.setattr(sys, "argv", ["runner", "--seed", "-1", "--output", str(output)])
     with pytest.raises(SystemExit) as exc:
