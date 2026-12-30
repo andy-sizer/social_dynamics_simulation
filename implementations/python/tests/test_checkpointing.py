@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from checkpointing import (
+from social_dynamics_simulation.core.persistence.checkpointing import (
     AtomicCheckpointStore,
     CheckpointEnvelope,
     CheckpointError,
