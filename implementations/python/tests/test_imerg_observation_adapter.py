@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import h5py
 import pytest
+from pyproj import Transformer
 
 from social_dynamics_simulation.environment.observations.imerg import (
     IMERGPrecipitationObservation,
@@ -250,3 +251,57 @@ def test_rejects_invalid_imerg_hdf5_window_before_file_access(tmp_path):
             latitude_bounds=(1.0, 1.0),
             longitude_bounds=(100.0, 101.0),
         )
+
+
+def test_builds_nearest_source_map_from_projected_model_grid():
+    observation = _observation()
+    to_model = Transformer.from_crs("EPSG:4326", "EPSG:32651", always_xy=True)
+    x, y = to_model.transform(125.65, 9.85)
+    grid = GridSpec(
+        rows=1,
+        columns=2,
+        cell_size_m=100_000.0,
+        origin_x_m=x - 50_000.0,
+        origin_y_m=y - 50_000.0,
+    )
+
+    source_cells = observation.nearest_source_cell_index_map(
+        grid,
+        model_crs="EPSG:32651",
+    )
+
+    assert source_cells == (((1, 1), None),)
+    layer = observation.to_rainfall_layer(
+        grid,
+        _provenance(),
+        source_cell_indices=source_cells,
+    )
+    assert layer.values == ((2.5, None),)
+
+
+def test_projected_source_map_rejects_geographic_model_crs():
+    observation = _observation()
+    with pytest.raises(ValueError, match="projected CRS"):
+        observation.nearest_source_cell_index_map(
+            GridSpec(rows=1, columns=1, cell_size_m=1000.0),
+            model_crs="EPSG:4326",
+        )
+
+
+def test_projected_source_map_requires_source_coordinates():
+    observation = _observation(
+        latitude_centres_degrees=None,
+        longitude_centres_degrees=None,
+    )
+    with pytest.raises(ValueError, match="coordinates are required"):
+        observation.nearest_source_cell_index_map(
+            GridSpec(rows=1, columns=1, cell_size_m=1000.0),
+            model_crs="EPSG:32651",
+        )
+
+
+def test_source_coordinates_must_be_strictly_ascending():
+    with pytest.raises(ValueError, match="latitude centres must be strictly ascending"):
+        _observation(latitude_centres_degrees=(9.75, 9.95, 9.85))
+    with pytest.raises(ValueError, match="longitude centres must be strictly ascending"):
+        _observation(longitude_centres_degrees=(125.55, 125.75, 125.65))
