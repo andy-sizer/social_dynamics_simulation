@@ -19,7 +19,9 @@ from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 from social_dynamics_simulation.scheduling.runtime import RuntimeLifecycleError
-from social_dynamics_simulation.application.terrain_environment_simulation import TerrainEnvironmentSimulation
+from social_dynamics_simulation.application.terrain_environment_simulation import (
+    TerrainEnvironmentSimulation,
+)
 from social_dynamics_simulation.ui.ui_live_scenario import render_live_scenario_app
 
 _MAX_BODY_BYTES = 16_384
