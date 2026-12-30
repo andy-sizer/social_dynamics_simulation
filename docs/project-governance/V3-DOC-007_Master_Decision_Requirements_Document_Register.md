@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.40 (V3.0.8 integration active)  
+**Version:** 1.41 (V3.0.8 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2384,4 +2384,28 @@ The storm task branch `v3.0.8-storm-haiyan-validation` now includes `implementat
 ## 109. Haiyan ingestion code and initial CI checkpoint — 30 December 2026
 
 On `v3.0.8-storm-haiyan-validation`, the source comparison script was committed at `455ae53d4e35f2c48c48335f40e47c64e67a757e`, the manual ingestion workflow at `db835f1f0cd5f3f68590cc306f15936b9e20b330`, and the updated ingestion procedure note at `079d09cb0b33ec1d3d87f532a28a07306e9bf693`. Read-back verification confirmed the script, workflow and note exist on the task branch. Python CI was automatically triggered by the script push and is currently in progress as run [52729437529](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52729437529) on exact source SHA `455ae53d4e35f2c48c48335f40e47c64e67a757e`; dependency installation is still running. The separate manual NOAA ingestion workflow has not been dispatched. Do not report code verification or parser success until the relevant checks complete.
+
+
+
+## 110. V3.0.8 workstream execution checkpoint — 30 December 2026
+
+The V3.0.8 scope remains limited to storm/Haiyan empirical validation, terrain/drainage/hydrology, and integrated geography/environmental forcing. The user explicitly deferred scientific foundations and verification to V4; that workstream is excluded from V3.0.8.
+
+### Terrain/drainage implementation
+
+The task branch `v3.0.8-drainage-investigation` reproduced the suspected bounded Priority-Flood sink-merging defect using a synthetic 7×7 raster: two distinct local minima connected by a passable saddle were reduced to one reported depth-limited root. The red regression run reported 1,586 passed and one expected new regression failure. The implementation was corrected to seed one root per connected equal-height local-minimum plateau in a depth-limited remainder, while preserving the existing single-root treatment for genuinely closed no-data-separated components. Exact source commit `fec335ef20e2e0b64d7a0d3b91c70cd8c4e7969d` passed repository-pinned Ruff lint/format and full Python CI (**1,587 passed**, including package build/install, compile and V2.0.6 smoke checks). The correction is verified against synthetic tests only; it is not yet approved as a V3 default and issue #111 remains open pending regional comparison.
+
+The existing expanded Copernicus/HydroRIVERS workflow has been enabled for the drainage task branch and is running as [Actions run 52733831763](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733831763), triggered by commit `ce97b48712b5a77d300e93df9117d167d31f5b18`. Download of the available nine-tile Copernicus window and HydroRIVERS Asia archive has succeeded; the 660×660 500 m comparison step is still in progress. The workflow compares raw D8, unbounded Priority-Flood and bounded 25/50/100/250 m variants. No regional outcome is yet claimed.
+
+### Storm/Haiyan validation
+
+The task branch `v3.0.8-storm-haiyan-validation` contains the direct NOAA/NCEI IBTrACS source comparison script and a manual-only workflow. The script commit `455ae53d4e35f2c48c48335f40e47c64e67a757e` passed full Python CI. The large official Western Pacific CSV download and row-by-row USA/WMO comparison have not been executed. The connected GitHub toolset available in this session exposes workflow-run inspection but no workflow-dispatch operation; this is the current execution limitation. A push-triggered one-off run may be enabled on the storm task branch after the regional drainage workflow completes, to preserve serial Actions usage.
+
+### Integrated geography/environment forcing
+
+The task branch `v3.0.8-geography-environment-integration` contains the initial gap analysis only. The canonical `World` model, procedural builders and GeoTIFF importer already exist; the outstanding gap is a general runtime creation path for an arbitrary supplied world, with explicit storm/environment configuration and checkpoint-safe reconstruction. No production source implementation has yet been committed on this branch.
+
+### Integration status
+
+The three task branches remain separate; no PRs have been opened and no task branch has been merged into `v3.0.8`. The drainage branch is ahead of and behind the integration branch because integration-register commits were made after its branch point; preserve this divergence and use a transparent merge/PR rather than rewriting history. No V3.0.8 default algorithm change is approved. The next actions are to inspect the regional workflow result, then execute the Haiyan source workflow, and implement/test the arbitrary-world runtime path. General Ruff/format and full CI gates remain mandatory for Python changes.
 
