@@ -4,13 +4,13 @@ on:
   push:
     branches: ["main", "v3.*", "v3/**"]
     paths:
-      - "implementations/python/src/social_relationship_episodes.py"
+      - "implementations/python/src/social_dynamics_simulation/social/relationships/episodes.py"
       - "implementations/python/tests/test_social_relationship_episodes.py"
       - ".github/workflows/v3-relationship-episode-ci.yml"
   pull_request:
     branches: ["main", "v3.*", "v3/**"]
     paths:
-      - "implementations/python/src/social_relationship_episodes.py"
+      - "implementations/python/src/social_dynamics_simulation/social/relationships/episodes.py"
       - "implementations/python/tests/test_social_relationship_episodes.py"
       - ".github/workflows/v3-relationship-episode-ci.yml"
 
