@@ -18,7 +18,7 @@ on:
       - implementations/python/src/social_dynamics_simulation/data/hydrorivers/reference.py
       - implementations/python/src/social_dynamics_simulation/geography/world.py
       - implementations/python/src/social_dynamics_simulation/geography/provenance.py
-      - implementations/python/src/geographic_geotiff_reader.py
+      - implementations/python/src/social_dynamics_simulation/geography/importers/geotiff.py
       - implementations/python/tests/test_d8_hydrological_conditioning.py
 
 permissions:
@@ -107,15 +107,15 @@ jobs:
 
           sys.path.insert(0, str(Path("implementations/python/src").resolve()))
           from d8_hydrological_conditioning import priority_flood_condition_d8
-          from geographic_data_provenance import (
+          from social_dynamics_simulation.geography.provenance import (
               GeographicSourceMetadata,
               GeographicTransformation,
           )
-          from geographic_geotiff_reader import (
+          from social_dynamics_simulation.geography.importers.geotiff import (
               calculate_file_sha256,
               read_geotiff_raster_layer,
           )
-          from geography_world import GridSpec
+          from social_dynamics_simulation.geography.world import GridSpec
           from hydrorivers_d8_validation import (
               derive_d8_channel_candidates,
               derive_d8_downstream_cells,
