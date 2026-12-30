@@ -33,7 +33,9 @@ def make_track(observations=None, **overrides):
         "source_version": "v04r01",
         "observations": (
             make_observation(),
-            make_observation(observed_at=datetime(2013, 11, 7, 15, tzinfo=timezone.utc)),
+            make_observation(
+                observed_at=datetime(2013, 11, 7, 15, tzinfo=timezone.utc)
+            ),
         )
         if observations is None
         else observations,
@@ -116,7 +118,9 @@ def test_invalid_tracks_are_rejected(overrides) -> None:
 def test_track_requires_strictly_increasing_observation_times() -> None:
     first = make_observation()
     duplicate = make_observation()
-    earlier = make_observation(observed_at=datetime(2013, 11, 7, 9, tzinfo=timezone.utc))
+    earlier = make_observation(
+        observed_at=datetime(2013, 11, 7, 9, tzinfo=timezone.utc)
+    )
     with pytest.raises(ValueError, match="strictly time-ordered"):
         make_track(observations=(first, duplicate))
     with pytest.raises(ValueError, match="strictly time-ordered"):
@@ -128,7 +132,9 @@ def test_track_preserves_gaps_without_implicit_interpolation() -> None:
     later = make_observation(observed_at=datetime(2013, 11, 8, 12, tzinfo=timezone.utc))
     track = make_track(observations=(first, later))
     assert track.observations == (first, later)
-    assert track.observations[1].observed_at - track.observations[0].observed_at == timedelta(hours=24)
+    assert track.observations[1].observed_at - track.observations[
+        0
+    ].observed_at == timedelta(hours=24)
 
 
 def test_track_rejects_mixed_reporting_agencies() -> None:
