@@ -68,7 +68,7 @@ jobs:
         run: python -m pip install pytest ruff==0.14.10
       - name: Lint
         run: |
-          ruff check implementations/python/src/social_dynamics_simulation/experiments/scheduling/contracts.py implementations/python/src/social_dynamics_simulation/experiments/scheduling/contracts.py implementations/python/tests/test_scheduler_experiment.py implementations/python/src/social_dynamics_simulation/experiments/scheduling/scenarios.py implementations/python/src/social_dynamics_simulation/experiments/scheduling/scenarios.py implementations/python/tests/test_scheduler_adapters.py
+          ruff check implementations/python/src/social_dynamics_simulation/experiments/scheduling/contracts.py implementations/python/tests/test_scheduler_experiment.py implementations/python/src/social_dynamics_simulation/experiments/scheduling/scenarios.py implementations/python/tests/test_scheduler_adapters.py
       - name: Run common harness contract tests
         env:
           PYTHONPATH: implementations/python/src:prototypes/fixed-step/implementations/python/src:prototypes/mason-event/implementations/python/src:prototypes/simpy-process/implementations/python/src:prototypes/mesa-hybrid/implementations/python/src:prototypes/engine-hybrid/implementations/python/src
