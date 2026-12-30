@@ -190,3 +190,45 @@ def test_unknown_wmo_averaging_period_is_not_invented() -> None:
         agency_series="WMO",
     )
     assert tracks[0].observations[0].wind_averaging_period_seconds is None
+
+
+def test_ingests_real_haiyan_jtwc_observation_excerpt() -> None:
+    from pathlib import Path
+
+    fixture = (
+        Path(__file__).parent
+        / "fixtures"
+        / "ibtracs_v04r01_haiyan_excerpt.csv"
+    )
+    tracks = read_ibtracs_tracks(
+        fixture,
+        agency_series="USA",
+        source_agency="jtwc_wp",
+        track_type="main",
+    )
+
+    assert len(tracks) == 1
+    track = tracks[0]
+    assert track.storm_id == "2013306N07162"
+    assert track.storm_name == "HAIYAN"
+    assert track.source_version == "v04r01"
+    assert track.source_series == "USA"
+    assert track.track_type == "main"
+    assert [item.observed_at.isoformat() for item in track.observations] == [
+        "2013-11-07T00:00:00+00:00",
+        "2013-11-07T12:00:00+00:00",
+    ]
+    first, peak = track.observations
+    assert first.source_agency == "jtwc_wp"
+    assert first.latitude_degrees == pytest.approx(8.70)
+    assert first.longitude_degrees == pytest.approx(132.70)
+    assert first.maximum_sustained_wind_m_s == pytest.approx(
+        155 * 0.5144444444444445
+    )
+    assert first.central_pressure_pa == pytest.approx(90700.0)
+    assert first.radius_maximum_winds_m == pytest.approx(15 * 1852.0)
+    assert peak.maximum_sustained_wind_m_s == pytest.approx(
+        170 * 0.5144444444444445
+    )
+    assert peak.central_pressure_pa == pytest.approx(89500.0)
+    assert peak.radius_maximum_winds_m == pytest.approx(17 * 1852.0)
