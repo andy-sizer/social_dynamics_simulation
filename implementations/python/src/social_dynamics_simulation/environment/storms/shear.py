@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from social_dynamics_simulation.environment.storms.model import StormState
@@ -39,8 +39,13 @@ class ERA5WindField:
     v_850_m_s: Grid
 
     def __post_init__(self) -> None:
-        if not isinstance(self.valid_time, datetime) or self.valid_time.tzinfo is None:
+        if (
+            not isinstance(self.valid_time, datetime)
+            or self.valid_time.tzinfo is None
+            or self.valid_time.utcoffset() is None
+        ):
             raise ValueError("valid_time must be a timezone-aware datetime")
+        object.__setattr__(self, "valid_time", self.valid_time.astimezone(timezone.utc))
         if not self.latitudes_degrees or not self.longitudes_degrees:
             raise ValueError("ERA5 latitude and longitude coordinates cannot be empty")
         if any(not math.isfinite(value) or not -90 <= value <= 90 for value in self.latitudes_degrees):
@@ -270,7 +275,8 @@ def read_era5_pressure_level_winds(
         ) from exc
 
     with xr.open_dataset(path) as dataset:
-        selected = dataset.sel({time_name: valid_time})
+        utc_valid_time = valid_time.astimezone(timezone.utc).replace(tzinfo=None)
+        selected = dataset.sel({time_name: utc_valid_time})
         levels = selected.sel({level_name: [200, 850]})
         latitudes = tuple(float(value) for value in levels[latitude_name].values)
         longitudes = tuple(float(value) for value in levels[longitude_name].values)
