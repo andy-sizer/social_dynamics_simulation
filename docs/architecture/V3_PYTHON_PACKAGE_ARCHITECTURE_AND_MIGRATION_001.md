@@ -298,3 +298,10 @@ An automated AST-based test has been added at `implementations/python/tests/test
 The test and refactoring are committed, but the latest Python CI and Code Quality runs are still pending. The preceding quality run identified only import ordering in two touched scheduler adapters; that ordering has been corrected. Do not treat the boundary as CI-verified until the latest exact-SHA test and quality runs complete successfully. The AST guard covers source-level import edges; subsequent review must still consider runtime plugin registration, subprocess/entry-point loading and any indirect behavioural coupling that cannot be established by imports alone.
 
 The package's `legacy-v2` optional dependency group remains available for users who explicitly choose V2 functionality. It must never become a required dependency of the V3 core or its default runtime installation.
+
+
+## 23. Dependency guard hardening and current verification state — 30 December 2026
+
+The AST guard was strengthened to reject imports of the whole `social_dynamics_simulation.legacy` namespace (not only the `legacy.v2` leaf), relative imports traversing a legacy namespace, and `from social_dynamics_simulation import legacy` forms. This prevents a V3 module from reaching V2 through a package-level namespace alias and makes the prohibition more robust against import spelling changes.
+
+The strengthened guard is committed as `5f8ba38db6131347dbf6fb41b46468b0cbbaf327`. Its Python CI run was queued at the time of this update; no passing test result is claimed. The latest preceding quality run exposed import sorting in one adapter, which was corrected in `9af791de01725e1a7604ea2a7d1b7352e16893ef`; its quality rerun was still in progress when this record was written. Verification must be confirmed on the latest source SHA before this boundary is marked CI-passing.
