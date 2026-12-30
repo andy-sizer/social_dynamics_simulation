@@ -6,8 +6,8 @@ on:
     paths:
       - "implementations/python/src/engine_hybrid.py"
       - "implementations/python/src/engine_hybrid_scheduler_adapter.py"
-      - "implementations/python/src/callback_registry.py
-      - implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
+      - "implementations/python/src/callback_registry.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
       - "implementations/python/src/portable_engine_hybrid.py"
       - "implementations/python/tests/test_portable_engine_hybrid.py"
       - "implementations/python/src/scheduler_registry_factory.py"
@@ -21,6 +21,7 @@ on:
       - "implementations/python/src/engine_hybrid.py"
       - "implementations/python/src/engine_hybrid_scheduler_adapter.py"
       - "implementations/python/src/callback_registry.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
       - "implementations/python/src/portable_engine_hybrid.py"
       - "implementations/python/tests/test_portable_engine_hybrid.py"
       - "implementations/python/src/scheduler_registry_factory.py"
