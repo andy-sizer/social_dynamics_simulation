@@ -1,7 +1,7 @@
 """Social Dynamics Simulation Python implementation.
 
-The package is being introduced incrementally. Existing top-level modules remain
-available as compatibility entry points during the migration.
+This is the canonical package root. Project code must import maintained modules
+through this package; no top-level compatibility modules are supported.
 """
 
 __all__: list[str] = []
