@@ -75,7 +75,7 @@ jobs:
         run: python -m pytest -q implementations/python/tests/test_scheduler_experiment.py implementations/python/tests/test_scheduler_adapters.py
       - name: Compile source and tests
         run: |
-          python -m compileall -q implementations/python/src/social_dynamics_simulation/experiments/scheduling/contracts.py implementations/python/src/social_dynamics_simulation/experiments/scheduling/contracts.py
+          python -m compileall -q implementations/python/src/social_dynamics_simulation/experiments/scheduling/contracts.py
           python -m compileall -q implementations/python/tests/test_scheduler_experiment.py
-          python -m compileall -q implementations/python/src/social_dynamics_simulation/experiments/scheduling/scenarios.py implementations/python/src/social_dynamics_simulation/experiments/scheduling/scenarios.py
+          python -m compileall -q implementations/python/src/social_dynamics_simulation/experiments/scheduling/scenarios.py
           python -m compileall -q implementations/python/tests/test_scheduler_adapters.py
