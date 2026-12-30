@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from river_channel_response import (
+from social_dynamics_simulation.geography.rivers.channel_response import (
     RiverReachGeometry,
     RiverReachState,
     advance_river_reach,
