@@ -135,6 +135,7 @@ jobs:
             "implementations/python/src/social_dynamics_simulation/core/randomness/__init__.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/contracts.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/transfer.py"
+            "implementations/python/src/social_dynamics_simulation/scheduling/translators.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/compatibility.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/runtime.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/engines/__init__.py"
