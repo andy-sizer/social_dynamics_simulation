@@ -3,7 +3,7 @@
 **Document ID:** V3-PY-PKG-AUDIT-001  
 **Version:** 0.6  
 **Date:** 30 December 2026  
-**Status:** Canonical package migration implemented; compatibility and final dependency/packaging verification in progress  
+**Status:** Canonical-only package migration implemented; final stale-reference, coverage-preservation and packaging verification in progress  
 **Baseline:** Branch `v3.0.7-python-package-architecture`, source baseline commit `31ede18e4de5eda9510b089f5aead705d658efb5`
 
 ## 1. Scope and method
@@ -303,3 +303,12 @@ The boundary test scans canonical package sources outside `social_dynamics_simul
 The evidence supports the following scoped conclusion: no prohibited V2 import edge was found in the scanned canonical V3 source, and the package's CI test/import checks pass with this guard active. It does not establish absence of every possible indirect behavioural dependency (for example dynamically assembled import names, subprocesses, plugin/entry-point loading or data/API coupling). Those remain audit considerations. Python 3.13 is the tested CI target for this candidate; the full optional-dependency matrix for 3.12–3.14 and the deferred geospatial licensing audit are not complete. Do not describe those remaining items as verified.
 
 The implementation branch is review-ready; no PR has yet been opened or merged at the time of this documentation update. Git history is preserved.
+
+
+## 22. Canonical-only cleanup reconciliation — 30 December 2026
+
+Earlier sections in this inventory document the migration baseline and intermediate compatibility strategy. Their references to retained top-level facades, top-level V2 compatibility imports, and a wheel containing 77 `py-modules` are historical snapshots and are superseded by the canonical-only decision in V3-PY-PKG-001 section 25 and the current implementation state. They must not be read as current requirements.
+
+A recursive tree inspection of branch head `3e0c9d694490c53b05573457ca633e6dd501e96b` found 110 Python source files under `implementations/python/src`, no top-level Python modules in that source root, and 95 Python test modules. The Ruff explicit target list contained no missing paths, but had eight duplicates and omitted the newly added negative compatibility-import test. Those configuration defects have since been corrected by an additive commit. The correction has not yet been validated by a successful Ruff run.
+
+This reconciliation does not close the broader audit. Remaining work is to scan all repository-owned text/code/configuration for stale top-level imports and obsolete packaging claims; review each removed facade-identity test against canonical behavioural coverage; inspect all dedicated workflows and executable scripts; and verify actual wheel/sdist contents and installed behaviour. No full verification claim is made until the relevant checks pass on one exact final commit.
