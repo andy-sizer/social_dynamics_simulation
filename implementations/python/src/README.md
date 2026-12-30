@@ -1,11 +1,15 @@
 # Python Source Package
 
-The maintained Python implementation is being organised as the `social_dynamics_simulation` package under:
+The canonical Python implementation lives in:
 
 ```text
 src/social_dynamics_simulation/
 ```
 
-The package currently contains `core/process_contracts.py` and `core/observability.py`. The 77 pre-existing flat source modules remain in place while the dependency/public-API audit and staged migration proceed. Existing compatibility imports are retained and tested. Do not add new top-level modules to perpetuate the flat layout; new canonical source should follow the approved package direction.
+It currently contains 77 non-initialiser Python modules and 33 package initialisers. Domain ownership is separated into core, scheduling, geography, environment, social, application, experiments, data, UI and legacy/V2 areas.
 
-See [V3 Python package architecture and migration plan](../../../docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md).
+The historical 77 flat modules under `src/` remain as compatibility facades/re-exports. They preserve existing top-level imports while delegating to one canonical implementation. Do not add new top-level implementation modules. New code and internal package imports should use `social_dynamics_simulation.*` canonical paths.
+
+Frozen V2 model/experiment modules are under `legacy/v2`. Their top-level facades preserve existing imports and CLI entry points. Shared validation is canonically owned by `core/validation`.
+
+See the [Python package architecture and migration plan](../../../docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md) and the [source module inventory/dependency audit](../../../docs/architecture/V3_PYTHON_SOURCE_MODULE_INVENTORY_AND_DEPENDENCY_AUDIT_001.md).
