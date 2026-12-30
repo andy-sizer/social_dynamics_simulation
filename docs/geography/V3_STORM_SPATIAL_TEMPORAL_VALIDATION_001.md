@@ -92,3 +92,18 @@ GitHub verification:
 - The one-time exception to local Ruff pre-flight was limited to this increment; no local lint/format pass is asserted.
 
 This closes the canonical code-port and synthetic moving-storm coupling regression gate. It does not close empirical validation. No raw Haiyan observations have yet been ingested; no comparison of agency-specific best-track series has been made; and no IMERG V07 precipitation granule has yet been adapted or compared. Keep these as separate empirical work items. The old divergent storm branch remains unchanged and is not a merge candidate.
+
+
+## 15. Haiyan record excerpt and IMERG V07 adapter implementation — 30 December 2026
+
+The parser is now exercised against a provenance-labelled two-observation Haiyan excerpt for IBTrACS SID `2013306N07162`, stored at `implementations/python/tests/fixtures/ibtracs_v04r01_haiyan_excerpt.csv`. The adjacent fixture README records its source and limits. The records are transcribed from the public Digital Typhoon IBTrACS v04r01 record view, which identifies NOAA IBTrACS as its source; this is not a complete direct download of the NOAA CSV.
+
+The tests select the USA series from `jtwc_wp` and the WMO series from `tokyo`, both with `TRACK_TYPE=main`. The two selected timestamps are 7 November 2013 00Z and 12Z. At those times, the JTWC USA series reports 155 kt and 170 kt, with USA coordinates 8.70N/132.70E and 10.20N/129.00E; the Tokyo WMO series reports 115 kt and 125 kt, with merged coordinates 8.70N/132.80E and 10.20N/129.10E. The JTWC one-minute and Tokyo ten-minute wind averaging periods are retained and must not be compared as if they were the same measurement convention. Pressure and coordinate values are tested separately. This is a parser/record-ingestion regression, not yet a full-track model validation.
+
+The IMERG V07 adapter now supports decoded half-hour records and an optional HDF5 reader. It reads the V07 `Grid/precipitation` field (mm/hr), `Grid/randomError`, `Grid/precipitationQualityIndex`, source latitude/longitude coordinates and `Grid/time_bnds`; the reader crops to an explicit geographic window and normalises the array orientation to latitude rows by longitude columns. The half-hour rate is converted to depth by multiplying by 0.5 hours. Missing values remain no-data. Random error and quality fields remain available alongside the derived depth.
+
+The adapter's model-grid boundary requires either already-remapped arrays or an explicit target-cell/source-cell index mapping for nearest-cell selection. It performs no implicit coordinate reprojection or interpolation. The source grid and mapping method must be recorded in provenance. HDF5 support is optional through the `imerg` extra (`h5py`); core package imports do not require h5py.
+
+Synthetic HDF5 adapter tests cover the source field paths, time bounds, time × longitude × latitude source ordering, axis transposition, fill values, quality/error preservation, half-hour conversion and explicit mapping. No actual IMERG Final Run granule has yet been ingested. Empirical rainfall comparison is therefore still open.
+
+At code candidate `18d2fc15ac22d67f5310a1af664b48412cee68e9`, GitHub Code Quality run `52699471844` passed Ruff lint and formatting. Python CI run `52699471837` was still in progress at the time of this record; it must pass before this adapter increment is treated as verified. Official product reference: NASA GPM IMERG V07 Final half-hour product, DOI https://doi.org/10.5067/GPM/IMERG/3B-HH/07.
