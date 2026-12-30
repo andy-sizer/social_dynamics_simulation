@@ -2251,3 +2251,17 @@ The task branch remains separate. Python Code Quality passed on `3afe85f387476c0
 | V3.0.7-BASELINE-001 | `docs/project-governance/V3.0.7_INTEGRATION_BASELINE_001.md` | UPDATED WITH PR #113 | Target branch and review state recorded. |
 
 The owner confirmed `v3.0.7` as the integration target. PR [#113](https://github.com/andy-sizer/social_dynamics_simulation/pull/113) is open from `v3.0.7-python-package-architecture`; comparison shows 293 commits ahead and zero behind. It contains 260 changed files and the complete accumulated branch history. It is not merged. Python CI and Code Quality passed on code SHA `dbfa18a`; the branch head subsequently advanced to `ad25a16` with documentation-only commits. Current-head PR checks remain to be confirmed. No history rewrite or merge has occurred.
+
+
+
+## 98. Canonical-only Python package migration and final audit status — 30 December 2026
+
+| Document ID | Document | Current status | Control / next action |
+|---|---|---|---|
+| V3-PY-PKG-001 | `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md` | Canonical-only package surface implemented; final audit in progress | Historical compatibility-facade statements are superseded by section 25. Complete final source/test/documentation review and exact-head CI before review. |
+| V3-PY-PKG-AUDIT-001 | `docs/architecture/V3_PYTHON_SOURCE_MODULE_INVENTORY_AND_DEPENDENCY_AUDIT_001.md` | 27 workflow files audited; canonical paths corrected | Complete changed-file stale-reference and behavioural coverage review; verify wheel/sdist archive checks and required workflows. |
+| V3.0.7-BASELINE-001 | `docs/project-governance/V3.0.7_INTEGRATION_BASELINE_001.md` | PR #113 open, unmerged; readiness correction recorded | PR was opened prematurely. Do not treat as review-ready until all gates pass on the same exact head. |
+
+The canonical-only decision removes all 77 historical top-level source modules and their packaging declaration while preserving frozen V2 implementation under `social_dynamics_simulation.legacy.v2`. The current source tree has 110 Python files under `src`, no top-level source modules and 95 test modules. All 27 workflow YAML files have been checked for missing source paths and embedded imports from the removed top-level namespace; identified references have been corrected. Ruff targets were deduplicated and the negative canonical-only import test added. Wheel and sdist content assertions are now in Python CI.
+
+PR #113 was created before the final cleanup audit was completed; this was premature. It remains open and unmerged. Current-head Python CI and Code Quality are queued, not passed. No review-ready or full-verification claim is made.
