@@ -5,6 +5,7 @@ on:
     branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/registry_event_adapters.py"
+      - "implementations/python/src/social_dynamics_simulation/application/registry_event_adapters.py"
       - "implementations/python/src/social_groups.py"
       - "implementations/python/src/social_relationship_episodes.py"
       - "implementations/python/tests/test_registry_event_adapters.py"
@@ -13,6 +14,7 @@ on:
     branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/registry_event_adapters.py"
+      - "implementations/python/src/social_dynamics_simulation/application/registry_event_adapters.py"
       - "implementations/python/src/social_groups.py"
       - "implementations/python/src/social_relationship_episodes.py"
       - "implementations/python/tests/test_registry_event_adapters.py"
