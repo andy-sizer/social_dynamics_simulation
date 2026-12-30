@@ -31,12 +31,12 @@ from social_dynamics_simulation.core.randomness import (
     RNGDescriptor,
     RunRandomStreams,
 )
-from scheduler_transfer import (
+from social_dynamics_simulation.scheduling.transfer import (
     SchedulerTransferEnvelope,
     SchedulerTransferProfileRegistry,
     SchedulerTransferError,
 )
-from scheduler_switch_compatibility import (
+from social_dynamics_simulation.scheduling.compatibility import (
     CompatibilityMatrixError,
     SwitchCompatibilityMatrix,
 )
