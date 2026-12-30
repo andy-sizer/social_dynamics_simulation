@@ -32,7 +32,11 @@ import pandas as pd
 from scipy.stats import t as student_t
 import matplotlib.pyplot as plt
 
-from input_validation import require_integer, require_number, validate_config
+from social_dynamics_simulation.core.validation.input_validation import (
+    require_integer,
+    require_number,
+    validate_config,
+)
 
 MODEL_FILE = Path(__file__).with_name("social_dynamics.py")
 SPEC = importlib.util.spec_from_file_location("v2_0_4_model", MODEL_FILE)
