@@ -253,7 +253,9 @@ def read_imerg_v07_hdf5(
     HDF5 support is optional and requires the h5py extra. IMERG V07 stores
     half-hourly fields as time × longitude × latitude; this reader returns
     latitude-row × longitude-column arrays with coordinates in ascending order.
-    It does not reproject or resample the source grid.
+    Longitude bounds use the -180 to 180 convention. The reader does not reproject
+    or resample the source grid; use an explicit source-cell map for model-grid
+    nearest-cell selection and record that transformation in source provenance.
     """
     try:
         import h5py
