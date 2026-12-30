@@ -12,8 +12,8 @@ import json
 import math
 from dataclasses import asdict, dataclass
 
-from environment_state import EnvironmentalState
-from geography_world import GeographicFeature, RasterLayer, World
+from social_dynamics_simulation.environment.state import EnvironmentalState
+from social_dynamics_simulation.geography.world import GeographicFeature, RasterLayer, World
 
 from social_dynamics_simulation.core.observability import (
     EventObservation,
