@@ -105,7 +105,9 @@ class IMERGPrecipitationObservation:
         start = _normalise_timestamp(self.interval_start, "interval_start")
         end = _normalise_timestamp(self.interval_end, "interval_end")
         if start.minute not in (0, 30) or start.second or start.microsecond:
-            raise ValueError("IMERG V07 intervals must begin on a UTC half-hour boundary")
+            raise ValueError(
+                "IMERG V07 intervals must begin on a UTC half-hour boundary"
+            )
         if end - start != _HALF_HOUR:
             raise ValueError(
                 "IMERG V07 observation interval must be exactly 30 minutes"
