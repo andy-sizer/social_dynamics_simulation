@@ -14,8 +14,8 @@ import heapq
 import math
 from dataclasses import dataclass
 
-from geographic_data_provenance import GeographicTransformation
-from geography_world import Cell, GridSpec, RasterLayer
+from social_dynamics_simulation.geography.provenance import GeographicTransformation
+from social_dynamics_simulation.geography.world import Cell, GridSpec, RasterLayer
 
 
 @dataclass(frozen=True, slots=True)

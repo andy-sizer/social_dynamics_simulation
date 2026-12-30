@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from geography_world import Cell, GridSpec, RasterLayer
+from social_dynamics_simulation.geography.world import Cell, GridSpec, RasterLayer
 
 
 def derive_ocean_adjacent_outlet_cells(
