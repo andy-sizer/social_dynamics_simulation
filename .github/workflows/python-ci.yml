@@ -112,7 +112,7 @@ jobs:
           print(f"LINE COVERAGE: {lines:.2f}%")
           print(f"BRANCH COVERAGE: {branches:.2f}%")
           if lines < 100.0 or branches < 100.0:
-              raise SystemExit("V2.0.5 requires 100% line and branch coverage")
+              raise SystemExit("Frozen V2 and shared validation coverage must remain at 100% line and branch coverage")
           PY
       - name: Compile Python source and tests
         working-directory: implementations/python
@@ -126,7 +126,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: v2-0-5-python-coverage
+          name: v3-python-coverage
           path: |
             implementations/python/coverage.xml
             implementations/python/coverage.json
