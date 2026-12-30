@@ -79,9 +79,10 @@ def priority_flood_condition_d8(
     otherwise the parent link provides a deterministic flat route.
 
     ``maximum_fill_depth_m`` optionally prevents cells from being raised by
-    more than the supplied depth. Blocked depressions are retained as sinks
-    and reported in ``depth_limited_root_cells``; they are not silently
-    breached or connected to an uphill parent. ``None`` preserves unbounded
+    more than the supplied depth. Blocked depressions are retained as sinks. Each connected local-minimum
+    plateau in a depth-limited remainder is seeded separately and reported in
+    ``depth_limited_root_cells``; sinks are not silently breached or connected
+    to an uphill parent. ``None`` preserves unbounded
     Priority-Flood behaviour.
 
     This is a single-flow D8 conditioning method. It is not a breach algorithm
@@ -212,7 +213,57 @@ def priority_flood_condition_d8(
                         continue
                     component_seen.add(neighbour)
                     component.append(neighbour)
-        seed(root, closed=not depth_limited, depth_limited=depth_limited)
+        if not depth_limited:
+            seed(root, closed=True)
+            continue
+
+        # A fill-depth cap can leave several local minima connected by a
+        # saddle that is passable from one minimum but not fillable from the
+        # external boundary. Seeding only the globally lowest cell lets its
+        # second flood swallow the other minima. Seed one root per connected
+        # equal-height local-minimum plateau instead.
+        component_cells = component_seen
+        unclassified = set(component_cells)
+        local_minimum_roots: list[Cell] = []
+        while unclassified:
+            plateau_start = min(unclassified)
+            plateau_height = float(
+                elevation.values[plateau_start[0]][plateau_start[1]]
+            )
+            plateau = [plateau_start]
+            plateau_cells = {plateau_start}
+            unclassified.remove(plateau_start)
+            has_lower_neighbour = False
+            while plateau:
+                plateau_cell = plateau.pop()
+                plateau_row, plateau_column = plateau_cell
+                for neighbour_row in range(
+                    max(0, plateau_row - 1), min(rows, plateau_row + 2)
+                ):
+                    for neighbour_column in range(
+                        max(0, plateau_column - 1),
+                        min(columns, plateau_column + 2),
+                    ):
+                        neighbour = (neighbour_row, neighbour_column)
+                        if neighbour not in component_cells or neighbour == plateau_cell:
+                            continue
+                        neighbour_height = float(
+                            elevation.values[neighbour_row][neighbour_column]
+                        )
+                        if neighbour_height < plateau_height:
+                            has_lower_neighbour = True
+                        elif (
+                            neighbour_height == plateau_height
+                            and neighbour in unclassified
+                        ):
+                            unclassified.remove(neighbour)
+                            plateau_cells.add(neighbour)
+                            plateau.append(neighbour)
+            if not has_lower_neighbour:
+                local_minimum_roots.append(min(plateau_cells))
+
+        for minimum_root in sorted(local_minimum_roots):
+            seed(minimum_root, closed=False, depth_limited=True)
 
     downstream: list[list[Cell | None]] = [
         [None for _ in range(columns)] for _ in range(rows)
