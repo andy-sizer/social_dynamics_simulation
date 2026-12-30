@@ -44,15 +44,11 @@ def build_era5_pressure_level_request(
     if len(area) != 4:
         raise ValueError("area must contain north, west, south and east")
     if any(
-        isinstance(value, bool) or not isinstance(value, (int, float))
-        for value in area
+        isinstance(value, bool) or not isinstance(value, (int, float)) for value in area
     ):
         raise ValueError("area coordinates must be numeric")
     north, west, south, east = (float(value) for value in area)
-    if (
-        not -90.0 <= south < north <= 90.0
-        or not -180.0 <= west < east <= 360.0
-    ):
+    if not -90.0 <= south < north <= 90.0 or not -180.0 <= west < east <= 360.0:
         raise ValueError("area must be a valid non-wrapping geographic bounding box")
 
     if not times or len(set(times)) != len(times):
@@ -112,8 +108,12 @@ def download_era5_pressure_level_data(
 def main(argv: list[str] | None = None) -> int:
     """Print a request by default; submit only when --submit is explicit."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--start-date", type=date.fromisoformat, default=date(2013, 11, 7))
-    parser.add_argument("--end-date", type=date.fromisoformat, default=date(2013, 11, 7))
+    parser.add_argument(
+        "--start-date", type=date.fromisoformat, default=date(2013, 11, 7)
+    )
+    parser.add_argument(
+        "--end-date", type=date.fromisoformat, default=date(2013, 11, 7)
+    )
     parser.add_argument("--area", type=float, nargs=4, default=DEFAULT_AREA)
     parser.add_argument("--time", dest="times", action="append")
     parser.add_argument("--all-hours", action="store_true")
