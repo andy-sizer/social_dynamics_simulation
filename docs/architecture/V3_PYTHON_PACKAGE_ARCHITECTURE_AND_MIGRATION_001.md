@@ -228,3 +228,15 @@ Examples and scheduler/collective-action benchmarks have been updated to import 
 At the time of this update, Python CI was still running on source/test candidate `525392c1801ff5f8c2bb31eb52c7db1a05365ed2`; Python Code Quality was queued on the later head `64d74b12bf9d3ec98287dbf17a374007111dbe72` after the Ruff exclusion was adjusted to keep frozen V2 implementation files unchanged. Scheduler comparative benchmark CI passed on `e9f9d420a249b9d0b73ed46614de5ca78b1f7302`; V3 Python Prototype CI passed on an earlier candidate. A single-SHA full-verification claim is still pending. Therefore the full 112-module test tree and all dedicated workflows are **not yet claimed verified on one exact final SHA**. No PR has been opened and no merge to `v3.0.7` or `main` has occurred.
 
 Implementation-local packaging metadata and editable-install verification are still outstanding. The current root `pyproject.toml` remains Ruff tooling configuration only; a packaging backend and dependency-extra layout must be agreed before adding `implementations/python/pyproject.toml`.
+
+
+## 17. V2 compatibility verification correction — 30 December 2026
+
+A Python CI run on intermediate source candidate `3afe85f387476c0677e3049ddecfa271b7fb8ac3` failed: 1,549 tests passed and 19 failed. The failures exposed two migration-test issues around the frozen V2 package:
+
+- `tests/test_statistics.py` loaded canonical package modules by file path under artificial top-level names. This bypassed the package import contract and caused the loaded modules to be observed without their expected public attributes.
+- The targeted-interaction CLI smoke test executed the canonical package file directly with `runpy.run_path`, which is not a package-context invocation. The intermediate canonical module also used a relative import in that execution path.
+
+The test suite was corrected in commit `a0bfce4d97ecaa314ee5bc0b2734282b68c75054`: the statistics tests now import the frozen V2 model and sensitivity runner through their canonical package paths. The current canonical targeted-interaction module uses an absolute package import for its sensitivity-runner dependency, avoiding the relative-import failure when the CLI smoke test executes the file.
+
+This correction preserves the tests and their behavioural assertions; it does not exclude V2 tests or weaken coverage. The commit is present on `v3.0.7-python-package-architecture`. No workflow run was returned for that commit when checked, so the correction is **not yet verified by CI**. The complete Python suite and quality checks must pass on one exact later SHA before the package migration is review-ready.
