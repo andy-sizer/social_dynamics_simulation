@@ -1,13 +1,13 @@
 # V3 Storm Spatial and Temporal Validation
 
 **Document ID:** V3-STORM-VALIDATION-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 30 December 2026  
-**Status:** Implemented test increment; synthetic invariant checks only
+**Status:** NOAA track ingestion, track-motion mapping and in-sample Haiyan symmetric-baseline comparison implemented; physical asymmetry driver remains open
 
 ## 1. Purpose
 
-This document records a focused validation extension for the deterministic radial storm-forcing model in `implementations/python/src/storm_model.py`.
+This document records a focused validation extension for the deterministic radial storm-forcing model in `implementations/python/src/social_dynamics_simulation/environment/storms/model.py`.
 
 The increment tests storm movement and rainfall-field geometry across multiple directions, radii, intensity multipliers and translated positions. It is intended to catch coordinate, temporal-update and spatial-profile regressions before the simplified forcing is used in broader coupled scenarios.
 
@@ -169,9 +169,19 @@ The separate IMERG task branch implements nearest-source-cell and polygon-overla
 
 The 10 km UTM 53N grid is an engineering comparison grid, not a DEM. The observed area-weighted maximum is approximately 38 km southeast of the selected JTWC centre and nearly opposite the IBTrACS translation direction at the interval start. This motivates a matched symmetric-model baseline and subsequent asymmetric-rainfall work, but does not identify the physical cause of the observed displacement.
 
-The immediate next steps are:
-1. Compare the existing symmetric rainfall field against the area-weighted IMERG layer on the same grid, with any fitted parameters explicitly identified as in-sample calibration.
-2. Extend the track-to-model path to use the IBTrACS translation speed and bearing fields, while keeping those common track-motion fields distinct from agency-specific intensity estimates.
-3. Implement the agreed asymmetric-rainfall capability after its physical driver and data source are specified.
+The matched symmetric baseline is now available through compare_haiyan_model_to_imerg.py. The fitted result and its in-sample limitations are recorded in V3_HAIYAN_IMERG_GRANULE_VALIDATION_001.md, section 12.
 
-The unified Python test driver remains scheduled as V3.0.8 work item four, after the remaining storm work. Broader tornado, earthquake, drought and other environmental/weather coverage follows that architecture.
+The IBTrACS parser now preserves the common STORM_SPEED and STORM_DIR fields (converted to metres per second and degrees clockwise from north). These fields are distinct from agency-specific wind and pressure estimates. translation_velocity_cells_per_tick converts them into the model grid's row/column velocity convention. The Haiyan 17 kt / 290° record maps to +0.5384 rows and -1.4793 columns per 30-minute tick on the 10 km comparison grid.
+
+The remaining storm priority is an asymmetric rainfall representation. The observed Haiyan residual is strongly southeast-weighted, but the physical driver must not be inferred from one rainfall interval. Environmental vertical wind shear is a leading candidate; a motion-only universal quadrant bias is not accepted as a scientific default. The shear data source and implementation scope require a project decision before implementation.
+
+The unified Python test driver remains scheduled as V3.0.8 work item four, after the remaining storm work. Broader tornado, earthquake, drought and other environmental/weather coverage follows that architecture. The current task branch passed 1,608 Python tests with 100% line and branch coverage and passed the repository Python Code Quality workflow.
+
+
+## 21. Matched baseline and remaining physical driver
+
+The first coverage-weighted symmetric-model calibration against the actual Haiyan IMERG interval is recorded in V3_HAIYAN_IMERG_GRANULE_VALIDATION_001.md, section 12. The result shows systematic quadrant residuals: underestimation southeast of the centre and overestimation to the north. It is an in-sample calibration and not an independent test of predictive skill.
+
+The IBTrACS parser now retains STORM_SPEED and STORM_DIR as common track-motion fields, independently of the USA/WMO agency-specific intensity series. The model helper converts these values to row/column cells per tick. For the selected 00Z Haiyan record, the 10 km / 30-minute conversion is +0.5384 rows and -1.4793 columns per tick.
+
+The next storm-model task is to add a physically defensible asymmetric rainfall representation. Literature indicates that environmental vertical wind shear can dominate rainfall asymmetry and that inner-core and outer-rainband structures can have different shear-relative maxima. The data source and initial shear-driven implementation scope remain a decision point. The current instantaneous radial field is still symmetric; the translation vector is available for state advancement but is not yet a rainfall-asymmetry driver.

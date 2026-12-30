@@ -1,7 +1,7 @@
 # Haiyan 2013: IMERG V07 observation and track-context validation
 
 **Document ID:** V3-SCI-IMERG-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Status:** Actual IMERG granule ingested; nearest and area-weighted projected-grid remapping prototypes implemented; matched model comparison remains open  
 **Date:** 30 December 2026
 
@@ -150,7 +150,7 @@ The actual granule was remapped to a 23×23 engineering grid at 10 km resolution
 | Median interval depth | 2.423 mm | 2.321 mm |
 | Maximum interval depth | 26.055 mm | 18.224 mm |
 
-Area-weighted coverage averaged 0.921: 441 cells had full coverage, 88 partial coverage and none had zero coverage. Across the 484 cells valid under both methods, absolute-difference MAE was 0.349 mm, RMSE 0.919 mm and maximum absolute difference 9.339 mm.
+Area-weighted coverage averaged 0.921: 110 cells had full coverage, 419 partial coverage and none had zero coverage. Across the 484 cells valid under both methods, absolute-difference MAE was 0.349 mm, RMSE 0.919 mm and maximum absolute difference 9.339 mm.
 
 The maximum area-weighted target-cell depth was located at approximately 8.5562°N, 133.0093°E. The selected JTWC track position at the beginning of the IMERG interval was 8.70°N, 132.70°E. The maximum cell was approximately 38 km southeast of that centre, bearing about 115°. The IBTrACS merged translation fields for that record report 17 kt toward 290° (west-northwest), placing the rainfall maximum nearly behind the direction of travel. This is a spatial observation, not a causal attribution; the comparison does not contain environmental wind-shear analysis.
 
@@ -164,6 +164,56 @@ The maximum area-weighted target-cell depth was located at approximately 8.5562�
 
 ### 11.4 Reproducibility and test evidence
 
-The task branch `v3.0.8-imerg-terrain-remapping` contains `validate_haiyan_imerg_remapping.py`, the exported `IMERGAreaWeightedRemapping` result type, and an end-to-end synthetic-HDF5 CLI smoke test. The branch passed Python CI run [52750941235](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52750941235): 1,592 tests passed with 100% line and branch coverage. Python Code Quality run [52750941262](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52750941262) passed.
+The task branch contains validate_haiyan_imerg_remapping.py, compare_haiyan_model_to_imerg.py, the IMERGAreaWeightedRemapping result type, the IBTrACS translation-vector conversion helper, and synthetic-HDF5 end-to-end CLI smoke tests. It passed Python CI run [52754215377](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52754215377): 1,608 tests passed with 100% line and branch coverage. Python Code Quality run [52754215324](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52754215324) passed.
 
-The next validation step is to compare the existing symmetric storm rainfall field against the area-weighted IMERG layer on this common grid. That comparison must be labelled as calibration if its rainfall peak and radius are fitted to this same granule; it must not be presented as independent validation.
+The first matched symmetric-model calibration is recorded in section 12. It is explicitly in-sample and does not constitute independent validation.
+
+
+## 12. Matched symmetric storm-model baseline (30 December 2026)
+
+### 12.1 Method
+
+A coverage-weighted least-squares fit was made between the area-weighted IMERG interval-depth field and the existing deterministic radial rainfall field. The radius was searched from 1 to 20 model cells in 0.25-cell increments; for each radius, the peak rainfall was solved analytically. The track centre was aligned to the IMERG interval start. The 10 km UTM 53N comparison grid and the actual Haiyan track subset were used.
+
+The fit uses the same IMERG granule to estimate its parameters. It is therefore an **in-sample calibration**, not an independent validation. The repository CLI compare_haiyan_model_to_imerg.py now captures this workflow and has a synthetic-HDF5 end-to-end test. The numerical results below were reproduced locally against the supplied actual granule and track subset using the same area-weighted geometry and radial-field equations; a separate actual-file execution of the repository CLI remains a reproducibility check.
+
+### 12.2 Fitted result
+
+| Measure | Result |
+|---|---:|
+| Fitted radius | 16.75 cells (167.5 km) |
+| Fitted peak rainfall | 5.8945 mm per 30-minute tick |
+| Coverage-weighted MAE | 1.1526 mm |
+| Coverage-weighted RMSE | 1.6599 mm |
+| Model-minus-observed bias | +0.0045 mm |
+| Weighted correlation | 0.5589 |
+
+The observed maximum was 18.2239 mm at approximately 8.5562°N, 133.0093°E. The fitted symmetric model's maximum was approximately 5.6990 mm near 8.7354°N, 132.7357°E.
+
+### 12.3 Directional residuals
+
+Residuals below are observed minus model; positive values indicate model underestimation.
+
+| Quadrant relative to track centre | Mean residual |
+|---|---:|
+| Northeast | -0.716 mm |
+| Northwest | -0.917 mm |
+| Southeast | +1.544 mm |
+| Southwest | +0.086 mm |
+
+The symmetric model overestimates the northeast and northwest quadrants while substantially underestimating the southeast quadrant. This is consistent with the observed rainfall maximum lying southeast of the track centre, but does not identify the physical cause.
+
+### 12.4 Track translation
+
+The selected JTWC record at 00:00 UTC reports IBTrACS track translation of 17 kt toward 290°. This is 8.7456 m/s. Over a 30-minute tick, the corresponding displacement is approximately 15.742 km: 5.384 km north and 14.793 km west. On the 10 km grid this is +0.5384 rows and -1.4793 columns per tick.
+
+The parser now preserves the common IBTrACS STORM_SPEED and STORM_DIR fields separately from agency-specific intensity fields. The model helper converts the SI speed and clockwise-from-north bearing into grid row/column velocity. The current instantaneous radial rainfall field remains centred on the track fix; the velocity is available for state advancement and does not itself generate rainfall asymmetry.
+
+### 12.5 Interpretation and limits
+
+- The large fitted radius and low fitted peak show the compromise made by a symmetric radial field when fitted to a strongly asymmetric observation.
+- The southeast residual is the clearest directional mismatch.
+- No environmental vertical wind-shear vector was included.
+- No terrain, bathymetry, storm surge, waves or hydrological response was included.
+- These fitted parameters must not be reused as independently validated Haiyan parameters.
+- The next scientific implementation step is an asymmetric rainfall representation with an explicitly chosen physical driver. A universal motion-only quadrant bias is not justified by this single interval.

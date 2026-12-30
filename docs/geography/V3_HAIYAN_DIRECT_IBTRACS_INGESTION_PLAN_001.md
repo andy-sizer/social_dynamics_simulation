@@ -1,8 +1,8 @@
 # Haiyan direct IBTrACS ingestion — V3.0.8 implementation note
 
 **Document ID:** V3-SCI-IBTRACS-001  
-**Version:** 0.2  
-**Status:** Direct NOAA source ingestion and USA/WMO parser comparison completed; matched simulator validation remains open  
+**Version:** 0.3  
+**Status:** Direct NOAA ingestion completed; translation fields added and excerpt-tested; matched symmetric baseline calibrated in-sample; independent validation remains open  
 **Date:** 30 December 2026  
 **Work branch:** `v3.0.8-storm-haiyan-validation`
 
@@ -87,10 +87,10 @@ The controlled run of `.github/workflows/v3-haiyan-ibtracs-ingestion.yml` comple
 - USA series: 73 observations; WMO series: 75 observations. Both series retained their agency-specific MAIN records and field families. All selected parsed observations matched their corresponding source rows under the documented unit conversions and missing-value rules.
 - Artifact `18237470118` contains the compact storm subset and JSON provenance report; it was uploaded successfully with 30-day retention.
 
-The source CSV is not committed. The artifact preserves the exact subset and validation report, while the source checksum identifies the downloaded basin file. This is ingestion/parser consistency evidence only; it is not evidence of model accuracy or a completed Haiyan rainfall comparison.
+The source CSV is not committed. The artifact preserves the exact subset and validation report, while the source checksum identifies the downloaded basin file. The full-source workflow run predates the later addition of the common STORM_SPEED and STORM_DIR parser fields. Those fields were subsequently added, converted to SI speed and clockwise-from-north bearing, and checked against the real Haiyan excerpt by the synthetic-source CLI smoke test; the 115 MB full-source workflow has not been repeated after that parser extension. This is ingestion/parser consistency evidence only; it is not evidence of model accuracy.
 
 The push-triggered one-off run is complete. Manual dispatch remains available for future controlled re-ingestion; the large source download is not part of ordinary CI.
 
 ## 9. Current disposition
 
-The earlier statements in sections 5–7 that ingestion had not executed are retained as chronological checkpoints and are superseded by section 8. The direct NOAA ingestion task is complete and its branch has been integrated into `v3.0.8`. The next storm validation task is the matched IMERG-to-model comparison, followed by the agreed asymmetric-rainfall work.
+The earlier statements in sections 5–7 that ingestion had not executed are retained as chronological checkpoints and are superseded by section 8. The direct NOAA ingestion task is complete and its branch has been integrated into v3.0.8. Common track translation speed and bearing are now available to the model as grid velocity. The matched symmetric Haiyan/IMERG baseline has been calibrated in-sample; independent validation remains open. The next storm task is the physically driven asymmetric-rainfall implementation, subject to selection of an environmental-shear data source and scope.
