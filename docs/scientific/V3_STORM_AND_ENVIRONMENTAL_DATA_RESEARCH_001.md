@@ -164,6 +164,22 @@ For Haiyan, retain both JMA/RSMC Tokyo and JTWC best-track information where ava
 - Historical documented source events from approximately 2000 BCE to present, with source-event and observed-runup records.
 - Caveat: this is an event and observation catalogue, not a gridded tsunami propagation/inundation field. It is biased toward events documented in historical and instrumental records; events inferred only from geological or archaeological deposits may be absent.
 
+## 3.8 Uploaded ERA5 test snapshot — metadata inspected
+
+The uploaded NetCDF file was inspected directly using its HDF5/NetCDF structure. Its internal metadata confirms:
+
+- Institution/centre: European Centre for Medium-Range Weather Forecasts (ECMWF), GRIB centre `ecmf`.
+- Valid time: 2013-11-07 00:00 UTC (Unix timestamp 1383782400).
+- Variables: `u` (eastward wind) and `v` (northward wind), in m s-1.
+- Pressure levels: 850 hPa and 200 hPa only.
+- Grid: regular latitude/longitude, 0.25° increments; 721 latitude points from 90°N to 90°S and 1,440 longitude points from 0° to 359.75°E.
+- Dimensions: one valid time × two pressure levels × 721 × 1,440.
+- Encoding/history records GRIB-to-NetCDF conversion using cfgrib 0.9.15.1 and ecCodes 2.48.2.
+
+This confirms that the uploaded file is an ERA5 pressure-level wind snapshot. It is not a surface-wind, precipitation, pressure-at-sea-level or complete storm-observation dataset. It contains two atmospheric wind levels at one instant and is suitable as an initial file-ingestion/coordinate test, not by itself as a storm simulation or validation dataset. The timestamp is roughly 44 hours before NASA's reported Haiyan landfall time of 8 November 2013 20:45 UTC; this makes it a pre-landfall atmospheric snapshot, not a representation of landfall conditions.
+
+The uploaded file remains an input artifact; no source file has been altered.
+
 ## 4. Haiyan (2013) as a candidate integrated validation case
 
 The existing V3.0.8 branch work includes Haiyan-related validation. It is a strong candidate because it can test several distinct processes and data types.
