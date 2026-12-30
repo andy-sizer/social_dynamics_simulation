@@ -10,7 +10,7 @@ from event_scheduler import EventScheduler
 from fixed_step_abm import FixedStepABM, StepContext
 from hybrid_abm import HybridABM, HybridContext
 from process_des import Environment
-from scheduler_experiment import TraceRecord, TraceRecorder
+from .contracts import TraceRecord, TraceRecorder
 
 
 @dataclass(frozen=True, slots=True)
