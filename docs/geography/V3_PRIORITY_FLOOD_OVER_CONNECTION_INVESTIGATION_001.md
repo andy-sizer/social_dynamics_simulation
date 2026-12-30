@@ -119,3 +119,15 @@ Breaching and hybrid conditioning remain comparison candidates only. They must b
 **Next action:** add explicit synthetic diagnostics for multi-minimum depth-limited components and compare the current parent-tree fallback with a conservative alternative that preserves distinct local sinks. Do not alter the production/default algorithm until those tests clarify the intended semantics and the regional comparison can be rerun reproducibly.
 
 No Python source has been changed in this initial investigation note. No tests have been run in this environment. No GitHub Actions workflow has been dispatched.
+
+
+## 9. First multi-minimum regression case added
+
+Two focused regression tests have been appended to `implementations/python/tests/test_d8_hydrological_conditioning.py`:
+
+- two distinct low minima within one 8-connected depth-limited remainder must remain two separately reported sink roots;
+- one connected flat minimum plateau must remain one deterministic sink rather than producing one root per cell.
+
+The two-minimum case is specifically designed so the boundary-to-interior fill required is greater than the 2 m cap, leaving the connected interior remainder for fallback handling. The two minima are separated by a higher saddle within that remainder. The expected two-root assertion is intended to fail against the current single-lowest-root fallback and thereby demonstrate the suspected defect. This is a regression specification, not a completed algorithm correction.
+
+Repository-pinned Ruff lint and format CI passed for the changed test file in run [52732805371](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52732805371). Full Python CI is still running in run [52732805421](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52732805421); the test result is not yet available. No production source change has been made.
