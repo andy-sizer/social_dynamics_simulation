@@ -254,7 +254,15 @@ def test_rejects_invalid_imerg_hdf5_window_before_file_access(tmp_path):
 
 
 def test_builds_nearest_source_map_from_projected_model_grid():
-    observation = _observation()
+    observation = _observation(
+        precipitation_rate_mm_per_hour=(
+            (1.0, 2.0, 3.0),
+            (4.0, 5.0, 6.0),
+            (7.0, 8.0, 9.0),
+        ),
+        latitude_centres_degrees=(9.75, 9.85, 9.95),
+        longitude_centres_degrees=(125.55, 125.65, 125.75),
+    )
     to_model = Transformer.from_crs("EPSG:4326", "EPSG:32651", always_xy=True)
     x, y = to_model.transform(125.65, 9.85)
     grid = GridSpec(
@@ -280,7 +288,10 @@ def test_builds_nearest_source_map_from_projected_model_grid():
 
 
 def test_projected_source_map_rejects_geographic_model_crs():
-    observation = _observation()
+    observation = _observation(
+        latitude_centres_degrees=(9.75, 9.85),
+        longitude_centres_degrees=(125.55, 125.65),
+    )
     with pytest.raises(ValueError, match="projected CRS"):
         observation.nearest_source_cell_index_map(
             GridSpec(rows=1, columns=1, cell_size_m=1000.0),
@@ -301,7 +312,20 @@ def test_projected_source_map_requires_source_coordinates():
 
 
 def test_source_coordinates_must_be_strictly_ascending():
-    with pytest.raises(ValueError, match="latitude centres must be strictly ascending"):
-        _observation(latitude_centres_degrees=(9.75, 9.95, 9.85))
-    with pytest.raises(ValueError, match="longitude centres must be strictly ascending"):
-        _observation(longitude_centres_degrees=(125.55, 125.75, 125.65))
+    rates = ((1.0, 2.0, 3.0), (4.0, 5.0, 6.0), (7.0, 8.0, 9.0))
+    with pytest.raises(
+        ValueError, match="latitude centres must be strictly ascending"
+    ):
+        _observation(
+            precipitation_rate_mm_per_hour=rates,
+            latitude_centres_degrees=(9.75, 9.95, 9.85),
+            longitude_centres_degrees=(125.55, 125.65, 125.75),
+        )
+    with pytest.raises(
+        ValueError, match="longitude centres must be strictly ascending"
+    ):
+        _observation(
+            precipitation_rate_mm_per_hour=rates,
+            latitude_centres_degrees=(9.75, 9.85, 9.95),
+            longitude_centres_degrees=(125.55, 125.75, 125.65),
+        )

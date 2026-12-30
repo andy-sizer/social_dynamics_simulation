@@ -148,6 +148,7 @@ jobs:
             "implementations/python/src/social_dynamics_simulation/environment/observations/__init__.py"
             "implementations/python/src/social_dynamics_simulation/environment/observations/imerg.py"
             "implementations/python/tests/test_imerg_observation_adapter.py"
+            "implementations/python/scripts/validate_haiyan_imerg_remapping.py"
             "implementations/python/tests/test_tropical_cyclone_track.py"
             "implementations/python/tests/test_ibtracs.py"
             "implementations/python/src/social_dynamics_simulation/environment/storms/model.py"
@@ -242,7 +243,8 @@ jobs:
           fi
           mapfile -t files < <(git diff --name-only "$base" "$HEAD_SHA" -- \
             'implementations/python/src/**/*.py' \
-            'implementations/python/tests/*.py')
+            'implementations/python/tests/*.py' \
+            'implementations/python/scripts/*.py')
           if [ "${#files[@]}" -eq 0 ]; then
             echo "No V3 Python files changed; skipping formatting check."
             exit 0

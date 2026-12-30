@@ -122,17 +122,17 @@ def main() -> None:
         "--latitude-bounds",
         nargs=2,
         type=float,
-        default=(9.0, 12.0),
+        default=(7.7, 9.7),
         metavar=("SOUTH", "NORTH"),
     )
     parser.add_argument(
         "--longitude-bounds",
         nargs=2,
         type=float,
-        default=(124.5, 126.5),
+        default=(131.7, 133.7),
         metavar=("WEST", "EAST"),
     )
-    parser.add_argument("--model-crs", default="EPSG:32651")
+    parser.add_argument("--model-crs", default="EPSG:32653")
     parser.add_argument("--cell-size-m", type=float, default=10_000.0)
     args = parser.parse_args()
 

@@ -245,19 +245,13 @@ class IMERGPrecipitationObservation:
         ):
             raise ValueError("model_crs must use metres on both horizontal axes")
         try:
-            transformer = Transformer.from_crs(
-                source_crs, "EPSG:4326", always_xy=True
-            )
+            transformer = Transformer.from_crs(source_crs, "EPSG:4326", always_xy=True)
         except Exception as error:
             raise ValueError("model_crs cannot be transformed to EPSG:4326") from error
 
         def nearest_index(coordinates: tuple[float, ...], value: float) -> int | None:
-            lower_edge = coordinates[0] - (
-                coordinates[1] - coordinates[0]
-            ) / 2.0
-            upper_edge = coordinates[-1] + (
-                coordinates[-1] - coordinates[-2]
-            ) / 2.0
+            lower_edge = coordinates[0] - (coordinates[1] - coordinates[0]) / 2.0
+            upper_edge = coordinates[-1] + (coordinates[-1] - coordinates[-2]) / 2.0
             if value < lower_edge or value > upper_edge:
                 return None
             insertion = bisect_left(coordinates, value)
