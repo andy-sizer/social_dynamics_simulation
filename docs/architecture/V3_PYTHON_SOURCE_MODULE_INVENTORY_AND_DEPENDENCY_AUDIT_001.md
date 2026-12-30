@@ -1,9 +1,9 @@
 # V3 Python Source Module Inventory and First-Pass Dependency Audit
 
 **Document ID:** V3-PY-PKG-AUDIT-001  
-**Version:** 0.5  
+**Version:** 0.6  
 **Date:** 30 December 2026  
-**Status:** Initial inventory complete; first core contract extractions implemented; deeper dependency and public-interface audit in progress  
+**Status:** Canonical package migration implemented; compatibility and final dependency/packaging verification in progress  
 **Baseline:** Branch `v3.0.7-python-package-architecture`, source baseline commit `31ede18e4de5eda9510b089f5aead705d658efb5`
 
 ## 1. Scope and method
@@ -242,3 +242,16 @@ Repository searches identified active path-based V2 model loading in `sensitivit
 ## 16. Remaining audit and packaging work
 
 The complete source dependency graph and all public import surfaces still need a final pass, including tests, examples, benchmarks and dedicated workflows. The V2 public facade strategy and `input_validation.py` ownership remain to be resolved before the V2 migration unit moves. Packaging metadata is not yet present under `implementations/python`; the root `pyproject.toml` remains tooling configuration only. The implementation-local packaging decision must account for Python 3.12–3.14 support, 3.15 experimental status, the V2/V3 dependency set and optional geospatial dependencies before an editable-install workflow is introduced.
+
+
+## 17. Package migration and updated inventory — 30 December 2026
+
+The canonical package tree now contains 77 non-initialiser Python modules and 33 package initialisers. The original 77 flat source-module paths remain as compatibility facades/re-exports (including the shared validation API and composite portable-scheduler compatibility exports). There are 112 Python test modules, four example scripts and eight benchmark scripts.
+
+The package migration has established canonical owners for core contracts/configuration/validation/history/persistence/randomness/time; scheduler runtime, engines, adapters and translators; geography, terrain importers, hydrology and rivers; environmental state, storms, water and floodplain processes; social group/relationship/evidence/affiliation/collective-action domains; application composition and model-state/history adapters; experiments, data and UI. Frozen V2.0.4 modules are grouped under `legacy/v2`, with top-level facades preserving public imports and CLI entry points.
+
+All examples and scheduler/collective-action benchmarks now use canonical package imports where they exercise V3 package functionality. The V2 baseline benchmark explicitly uses the canonical frozen model source for its source checksum. Dedicated workflow path filters and the Ruff explicit file allow-list have been extended for nested package paths. Compatibility identity tests have been added for migrated modules and V2 facades.
+
+Most module moves use separate rename and facade commits. Three coupled water-process modules were copied into their canonical package paths while the old paths were replaced with facades in the same tree commit; their rename-detection history is therefore not equivalent to the other moves. This is an acknowledged historical deviation and will not be hidden or rewritten.
+
+The latest source head before this documentation update was `4b6e7160a1499b5ec6549299d689dbcf32aa409d`. V3 Python Prototype CI passed on that SHA; Python CI was still in progress. Python Code Quality passed on an earlier candidate after the core/scheduler/social/V2 source changes, but the latest full Python CI and scheduler comparative benchmark runs were not yet complete. No single-SHA full-verification claim is made. Implementation-local packaging metadata and editable-install verification remain open; the root `pyproject.toml` is still tooling configuration, not package metadata.
