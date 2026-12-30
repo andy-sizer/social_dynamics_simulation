@@ -1,7 +1,5 @@
 """Runtime adapter for the Mesa-style hybrid ABM scheduler prototype."""
 
-from __future__ import annotations
-
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
