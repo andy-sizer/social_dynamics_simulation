@@ -4,13 +4,13 @@ on:
   push:
     branches: ["main", "v3.*", "v3/**"]
     paths:
-      - "implementations/python/src/social_observation_evidence.py"
+      - "implementations/python/src/social_dynamics_simulation/social/evidence/observation.py"
       - "implementations/python/tests/test_social_observation_evidence.py"
       - ".github/workflows/v3-observation-measurement-ci.yml"
   pull_request:
     branches: ["main", "v3.*", "v3/**"]
     paths:
-      - "implementations/python/src/social_observation_evidence.py"
+      - "implementations/python/src/social_dynamics_simulation/social/evidence/observation.py"
       - "implementations/python/tests/test_social_observation_evidence.py"
       - ".github/workflows/v3-observation-measurement-ci.yml"
 
