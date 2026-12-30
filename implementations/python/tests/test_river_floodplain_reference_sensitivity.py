@@ -7,14 +7,14 @@ forecast or infer a discharge law.
 
 import pytest
 
-from geography_world import RasterLayer
-from river_channel_response import RiverReachGeometry, RiverReachState
-from river_floodplain_exchange import (
+from social_dynamics_simulation.geography.world import RasterLayer
+from social_dynamics_simulation.geography.rivers.channel_response import RiverReachGeometry, RiverReachState
+from social_dynamics_simulation.environment.water.floodplain_exchange import (
     advance_floodplain_storage,
     partition_channel_overbank,
 )
-from river_network_integration import integrate_river_accounting
-from river_reach_network import RiverReachLink
+from social_dynamics_simulation.geography.rivers.network_integration import integrate_river_accounting
+from social_dynamics_simulation.geography.rivers.reach_network import RiverReachLink
 
 
 def _reach_geometry(reach_id: str, *, width_m: float = 4.0) -> RiverReachGeometry:
