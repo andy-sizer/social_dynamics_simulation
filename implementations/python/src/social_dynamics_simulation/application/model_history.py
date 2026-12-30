@@ -16,11 +16,19 @@ from typing import TypeVar
 
 from social_dynamics_simulation.scheduling.runtime import RunContext
 
-from social_dynamics_simulation.social.interactions.affiliation import AffiliationExperiment
+from social_dynamics_simulation.social.interactions.affiliation import (
+    AffiliationExperiment,
+)
 from social_dynamics_simulation.social.groups.model import GroupRegistry
-from social_dynamics_simulation.social.evidence.interaction import SocialInteractionEvidence
-from social_dynamics_simulation.social.evidence.observation import ObservationEvidenceLedger
-from social_dynamics_simulation.social.relationships.episodes import RelationshipEpisodeLedger
+from social_dynamics_simulation.social.evidence.interaction import (
+    SocialInteractionEvidence,
+)
+from social_dynamics_simulation.social.evidence.observation import (
+    ObservationEvidenceLedger,
+)
+from social_dynamics_simulation.social.relationships.episodes import (
+    RelationshipEpisodeLedger,
+)
 
 
 @dataclass(frozen=True, slots=True)
