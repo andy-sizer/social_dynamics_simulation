@@ -10,7 +10,6 @@ alongside the interval-depth layer used for hydrological comparison.
 from __future__ import annotations
 
 import math
-from bisect import bisect_left
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -283,7 +282,15 @@ class IMERGPrecipitationObservation:
             upper_edge = coordinates[-1] + (coordinates[-1] - coordinates[-2]) / 2.0
             if value < lower_edge or value > upper_edge:
                 return None
-            insertion = bisect_left(coordinates, value)
+            lower = 0
+            upper = len(coordinates)
+            while lower < upper:
+                middle = (lower + upper) // 2
+                if coordinates[middle] < value:
+                    lower = middle + 1
+                else:
+                    upper = middle
+            insertion = lower
             if insertion == 0:
                 return 0
             if insertion == len(coordinates):
@@ -382,6 +389,7 @@ class IMERGPrecipitationObservation:
         try:
             from shapely.geometry import Polygon, box
             from shapely.ops import transform as transform_geometry
+            from shapely.strtree import STRtree
         except ImportError as error:
             raise RuntimeError(
                 "Area-weighted IMERG remapping requires the optional shapely dependency"
@@ -403,7 +411,8 @@ class IMERGPrecipitationObservation:
         )
 
         source_depths = self.interval_depth_mm
-        source_polygons = []
+        source_geometries = []
+        source_values = []
         edge_segments = 4
         for row_index, latitude in enumerate(latitudes):
             south = latitude - latitude_step / 2.0
@@ -433,9 +442,9 @@ class IMERGPrecipitationObservation:
                 )
                 if source_polygon.is_empty or not source_polygon.is_valid:
                     raise ValueError("an IMERG source cell produced invalid geometry")
-                source_polygons.append(
-                    (source_polygon, float(depth), source_polygon.bounds)
-                )
+                source_geometries.append(source_polygon)
+                source_values.append(float(depth))
+        spatial_index = STRtree(source_geometries) if source_geometries else None
 
         rainfall_rows = []
         coverage_rows = []
@@ -451,19 +460,16 @@ class IMERGPrecipitationObservation:
                 target_cell = box(west, south, east, north)
                 weighted_depth = 0.0
                 valid_area = 0.0
-                for source_polygon, depth, bounds in source_polygons:
-                    source_west, source_south, source_east, source_north = bounds
-                    if (
-                        source_east <= west
-                        or source_west >= east
-                        or source_north <= south
-                        or source_south >= north
-                    ):
-                        continue
-                    overlap_area = source_polygon.intersection(target_cell).area
-                    if overlap_area > 0.0:
-                        weighted_depth += depth * overlap_area
-                        valid_area += overlap_area
+                if spatial_index is not None:
+                    for source_index in spatial_index.query(target_cell):
+                        source_index = int(source_index)
+                        source_polygon = source_geometries[source_index]
+                        overlap_area = source_polygon.intersection(target_cell).area
+                        if overlap_area > 0.0:
+                            weighted_depth += (
+                                source_values[source_index] * overlap_area
+                            )
+                            valid_area += overlap_area
                 coverage_row.append(
                     min(1.0, max(0.0, valid_area / target_cell_area))
                 )

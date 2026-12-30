@@ -6,6 +6,9 @@ import h5py
 import pytest
 from pyproj import Transformer
 
+from social_dynamics_simulation.environment.observations import (
+    IMERGAreaWeightedRemapping,
+)
 from social_dynamics_simulation.environment.observations.imerg import (
     IMERGPrecipitationObservation,
     read_imerg_v07_hdf5,
@@ -346,6 +349,7 @@ def test_area_weighted_remapping_reports_coverage_and_preserves_no_data():
         model_crs="EPSG:32651",
     )
 
+    assert isinstance(result, IMERGAreaWeightedRemapping)
     assert result.rainfall_layer.values[0][0] == pytest.approx(1.25, rel=0.02)
     assert 0.0 < result.coverage_fraction[0][0] < 1.0
     assert result.rainfall_layer.values[0][1] is None

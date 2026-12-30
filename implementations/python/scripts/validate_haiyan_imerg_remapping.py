@@ -2,17 +2,19 @@
 
 This validation utility does not download source data. Supply a previously
 retrieved NASA GPM IMERG HDF5 granule and retain its checksum with the report.
+Install the optional imerg and geospatial-validation extras before running.
 """
 
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
+import importlib.metadata
 import json
 import math
-from dataclasses import replace
-from pathlib import Path
-from statistics import mean, median
+import pathlib
+import statistics
 
 from social_dynamics_simulation.environment.observations.imerg import (
     read_imerg_v07_hdf5,
@@ -27,7 +29,7 @@ from social_dynamics_simulation.geography.world import GridSpec
 DOI = "https://doi.org/10.5067/GPM/IMERG/3B-HH/07"
 
 
-def _sha256(path: Path) -> str:
+def _sha256(path: pathlib.Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as source:
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
@@ -72,8 +74,8 @@ def _summary(values) -> dict[str, float | int | None]:
     return {
         "valid_cells": len(valid),
         "minimum": min(valid),
-        "mean": mean(valid),
-        "median": median(valid),
+        "mean": statistics.mean(valid),
+        "median": statistics.median(valid),
         "p90": _percentile(valid, 90.0),
         "p95": _percentile(valid, 95.0),
         "maximum": max(valid),
@@ -89,9 +91,11 @@ def _target_grid(
 ) -> GridSpec:
     if not math.isfinite(cell_size_m) or cell_size_m <= 0:
         raise ValueError("cell_size_m must be finite and positive")
-    from pyproj import Transformer
+    import pyproj
 
-    transformer = Transformer.from_crs("EPSG:4326", model_crs, always_xy=True)
+    transformer = pyproj.Transformer.from_crs(
+        "EPSG:4326", model_crs, always_xy=True
+    )
     corners = [
         transformer.transform(longitude, latitude, errcheck=True)
         for longitude in longitude_bounds
@@ -114,7 +118,7 @@ def _target_grid(
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--source", type=pathlib.Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--run", choices=("Early", "Late", "Final"), default="Final")
     parser.add_argument(
@@ -135,8 +139,8 @@ def main() -> None:
     parser.add_argument("--cell-size-m", type=float, default=10_000.0)
     args = parser.parse_args()
 
-    from pyproj import __version__ as pyproj_version
-    import shapely
+    pyproj_version = importlib.metadata.version("pyproj")
+    shapely_version = importlib.metadata.version("shapely")
 
     latitude_bounds = tuple(args.latitude_bounds)
     longitude_bounds = tuple(args.longitude_bounds)
@@ -180,7 +184,7 @@ def main() -> None:
     area_weighted_transformation = GeographicTransformation(
         operation="projected polygon-overlap area-weighted remapping",
         software="Shapely/pyproj",
-        software_version=f"{shapely.__version__}/{pyproj_version}",
+        software_version=f"{shapely_version}/{pyproj_version}",
         parameters=(
             ("model_crs", args.model_crs),
             ("method", "polygon intersection area-weighted mean"),
@@ -208,7 +212,7 @@ def main() -> None:
             latitude_bounds[1],
         ),
         source_resolution=(
-            median(
+            statistics.median(
                 later - earlier
                 for earlier, later in zip(longitudes, longitudes[1:], strict=False)
             ),
@@ -223,7 +227,7 @@ def main() -> None:
         acquired_at=observation.interval_start.isoformat(),
         vertical_reference_status="not_applicable",
     )
-    nearest_provenance = replace(
+    nearest_provenance = dataclasses.replace(
         base_provenance,
         transformations=(rate_to_depth, nearest_transformation),
     )
@@ -265,9 +269,9 @@ def main() -> None:
         if not values:
             return None
         maximum = max(values)
-        from pyproj import Transformer
+        import pyproj
 
-        inverse = Transformer.from_crs(
+        inverse = pyproj.Transformer.from_crs(
             args.model_crs, "EPSG:4326", always_xy=True
         )
         for row_index, row in enumerate(layer.values):
@@ -330,7 +334,10 @@ def main() -> None:
             },
             "area_weighted": {
                 "valid_cells": len(area_weighted_values),
-                "coverage_fraction_mean": mean(coverage_values),
+                "coverage_fraction_mean": statistics.mean(coverage_values),
+                "coverage_fraction_summary": _summary(
+                    area_result.coverage_fraction
+                ),
                 "full_coverage_cells": full_coverage_cells,
                 "partial_coverage_cells": partial_coverage_cells,
                 "no_coverage_cells": no_coverage_cells,
