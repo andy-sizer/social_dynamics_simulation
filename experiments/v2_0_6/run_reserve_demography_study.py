@@ -322,7 +322,7 @@ def main() -> None:
     trajectory_summary.to_csv(args.output / "annual_trajectory_ci95.csv", index=False)
     correlations.to_csv(args.output / "late_period_correlations.csv", index=False)
 
-    model_path = ROOT / "implementations" / "python" / "src" / "social_dynamics.py"
+    model_path = ROOT / "implementations" / "python" / "src" / "social_dynamics_simulation" / "legacy" / "v2" / "social_dynamics.py"
     manifest = {
         "study": "V2.0.6 replicated reserve and demographic transition study",
         "status": "complete",
