@@ -5,7 +5,7 @@ Python is the initial implementation language for Social Dynamics Simulation.
 ## Layout
 
 - `src/social_dynamics_simulation/` — canonical Python package and maintained implementation.
-- `src/*.py` — compatibility facades preserving historical top-level imports; new implementation code belongs in the canonical package.
+- `src/` contains only the canonical `social_dynamics_simulation/` package; top-level compatibility modules are being removed.
 - `tests/` — automated tests, including legacy API, package identity and behavioural contracts.
 - `examples/` — runnable examples and demonstration scenarios.
 - `benchmarks/` — performance, scaling and reference workloads.
@@ -30,7 +30,7 @@ The package architecture and migration acceptance criteria are defined in [V3 Py
 
 ## Migration status
 
-Canonical implementations have been relocated into the package: 77 non-initialiser modules and 33 package initialisers. The 77 historical flat module names remain as compatibility facades/re-exports. V2.0.4's model, sensitivity runner and targeted-interaction modules are grouped under `legacy/v2`; top-level facades preserve their public imports and command-line entry points. The test tree currently contains 112 Python test modules.
+Canonical implementations have been relocated into the package: 77 non-initialiser modules and 33 package initialisers. All historical top-level facades, including the V2 model/runner aliases, are being removed because every current consumer is project-controlled. V2.0.4's model, sensitivity runner and targeted-interaction modules remain under `legacy/v2`; all internal tests, runners, benchmarks and entry points must use those canonical paths. The test tree currently contains 112 Python test modules.
 
 Most source moves use separate rename commits followed by facade commits. Three coupled water-process moves were made in a single tree commit with facades, so those three canonical paths do not have the same rename-detection history as the other moved modules. This is documented in the architecture record; history will not be rewritten.
 
@@ -55,8 +55,8 @@ python -m pip install -e '.[test,quality]'
 
 `legacy-v2` supplies NumPy, pandas, Matplotlib and SciPy for the frozen V2 model and experiment runners. `geotiff` supplies NumPy and Rasterio for the GeoTIFF importer. `geospatial-validation` supplies the candidate Rasterio/Shapely/pyproj/Pyogrio stack and optional GeoPandas used by the compatibility checks; GeoPandas is not a core runtime requirement. These extras are not a licence clearance: the separately deferred native/transitive geospatial licence audit remains outstanding. The optional dependency declarations are initially unpinned and must be validated against the supported Python matrix before release pins are selected.
 
-The 77 historical top-level module names are included as compatibility modules in the distribution as well as the canonical `social_dynamics_simulation` package. This is necessary because some canonical application composition modules still use those compatibility import paths. The canonical package is the preferred import surface for new code.
+The distribution will include only the canonical `social_dynamics_simulation` package. Any remaining internal imports through historical top-level module names must be migrated before those modules are deleted and removed from packaging metadata.
 
 ## Development
 
-For the existing full CI environment, use `python -m pip install -r requirements-dev.txt`. The Python CI workflow additionally builds both wheel and source distributions, installs the wheel, and checks canonical and compatibility imports. Structural changes must preserve model behaviour, deterministic results, checkpoint semantics and existing test meaning. Run applicable full verification gates against the exact integrated candidate before proposing a review PR.
+For the existing full CI environment, use `python -m pip install -r requirements-dev.txt`. The Python CI workflow additionally builds both wheel and source distributions, installs the wheel, and checks canonical package imports. Structural changes must preserve model behaviour, deterministic results, checkpoint semantics and existing test meaning. Run applicable full verification gates against the exact integrated candidate before proposing a review PR.
