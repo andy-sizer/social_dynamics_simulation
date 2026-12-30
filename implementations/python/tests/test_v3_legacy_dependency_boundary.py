@@ -31,6 +31,12 @@ def _imported_module_names(tree: ast.AST) -> set[str]:
             names.update(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module:
             names.add(node.module)
+            if node.module == "social_dynamics_simulation":
+                names.update(
+                    "social_dynamics_simulation.legacy"
+                    for alias in node.names
+                    if alias.name == "legacy"
+                )
         elif isinstance(node, ast.Call):
             # Also catch literal importlib.import_module("...") and __import__ calls.
             if (
@@ -60,8 +66,10 @@ def test_v3_runtime_has_no_import_dependency_on_v2() -> None:
         for name in _imported_module_names(tree):
             root = name.split(".", 1)[0]
             if (
-                name == "social_dynamics_simulation.legacy.v2"
-                or name.startswith("social_dynamics_simulation.legacy.v2.")
+                name == "social_dynamics_simulation.legacy"
+                or name.startswith("social_dynamics_simulation.legacy.")
+                or ".legacy" in name
+                or name in {".legacy", "..legacy", "...legacy"}
                 or root in V2_MODULE_NAMES
             ):
                 violations.append(f"{path.relative_to(SOURCE_ROOT)}: {name}")
