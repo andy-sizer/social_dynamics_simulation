@@ -1,9 +1,10 @@
 """Provider-specific adapter for decoded GPM IMERG V07 half-hourly data.
 
-This module accepts arrays decoded from an IMERG granule and already remapped
-onto the canonical model grid. It does not download files or perform spatial
-interpolation. The original rate and uncertainty remain available alongside
-the interval-depth layer used for hydrological comparison.
+This module decodes IMERG granules, converts half-hourly rates to interval
+depths, and supports explicit nearest-source-cell mapping to projected model
+grids. It does not download files or perform interpolating/conservative
+resampling. Original rates and uncertainty remain available alongside the
+interval-depth layer used for hydrological comparison.
 """
 
 from __future__ import annotations
