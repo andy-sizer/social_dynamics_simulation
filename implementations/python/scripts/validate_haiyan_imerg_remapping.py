@@ -37,12 +37,7 @@ def _sha256(path: pathlib.Path) -> str:
 
 
 def _valid_values(values) -> list[float]:
-    return [
-        float(value)
-        for row in values
-        for value in row
-        if value is not None
-    ]
+    return [float(value) for row in values for value in row if value is not None]
 
 
 def _percentile(values: list[float], percentile: float) -> float | None:
@@ -92,9 +87,7 @@ def _target_grid(
         raise ValueError("cell_size_m must be finite and positive")
     pyproj = importlib.import_module("pyproj")
 
-    transformer = pyproj.Transformer.from_crs(
-        "EPSG:4326", model_crs, always_xy=True
-    )
+    transformer = pyproj.Transformer.from_crs("EPSG:4326", model_crs, always_xy=True)
     corners = [
         transformer.transform(longitude, latitude, errcheck=True)
         for longitude in longitude_bounds
@@ -258,9 +251,7 @@ def main() -> None:
             abs(nearest_value - area_value)
             if nearest_value is not None and area_value is not None
             else None
-            for nearest_value, area_value in zip(
-                nearest_row, area_row, strict=True
-            )
+            for nearest_value, area_value in zip(nearest_row, area_row, strict=True)
         )
         for nearest_row, area_row in zip(
             nearest_layer.values, area_result.rainfall_layer.values, strict=True
@@ -295,9 +286,7 @@ def main() -> None:
         value >= 0.999999 for row in area_result.coverage_fraction for value in row
     )
     partial_coverage_cells = sum(
-        0.0 < value < 0.999999
-        for row in area_result.coverage_fraction
-        for value in row
+        0.0 < value < 0.999999 for row in area_result.coverage_fraction for value in row
     )
     no_coverage_cells = sum(
         value == 0.0 for row in area_result.coverage_fraction for value in row
@@ -338,9 +327,7 @@ def main() -> None:
             "area_weighted": {
                 "valid_cells": len(area_weighted_values),
                 "coverage_fraction_mean": statistics.mean(coverage_values),
-                "coverage_fraction_summary": _summary(
-                    area_result.coverage_fraction
-                ),
+                "coverage_fraction_summary": _summary(area_result.coverage_fraction),
                 "full_coverage_cells": full_coverage_cells,
                 "partial_coverage_cells": partial_coverage_cells,
                 "no_coverage_cells": no_coverage_cells,
@@ -354,9 +341,7 @@ def main() -> None:
         "source_random_error_rate_mm_per_hour": _summary(
             observation.random_error_mm_per_hour
         ),
-        "source_quality_index": _summary(
-            observation.precipitation_quality_index
-        ),
+        "source_quality_index": _summary(observation.precipitation_quality_index),
         "nearest_remapped_interval_depth_mm": _summary(nearest_layer.values),
         "area_weighted_remapped_interval_depth_mm": _summary(
             area_result.rainfall_layer.values
