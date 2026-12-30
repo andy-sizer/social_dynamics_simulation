@@ -11,9 +11,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from pathlib import Path
 
 import math
+from pathlib import Path
 
 from social_dynamics_simulation.environment.storms.model import StormState
 from social_dynamics_simulation.geography.world import RasterLayer, World
@@ -49,9 +49,15 @@ class ERA5WindField:
         object.__setattr__(self, "valid_time", self.valid_time.astimezone(timezone.utc))
         if not self.latitudes_degrees or not self.longitudes_degrees:
             raise ValueError("ERA5 latitude and longitude coordinates cannot be empty")
-        if any(not math.isfinite(value) or not -90 <= value <= 90 for value in self.latitudes_degrees):
+        if any(
+            not math.isfinite(value) or not -90 <= value <= 90
+            for value in self.latitudes_degrees
+        ):
             raise ValueError("ERA5 latitudes must be finite and in [-90, 90]")
-        if any(not math.isfinite(value) or not -180 <= value <= 360 for value in self.longitudes_degrees):
+        if any(
+            not math.isfinite(value) or not -180 <= value <= 360
+            for value in self.longitudes_degrees
+        ):
             raise ValueError("ERA5 longitudes must be finite and in [-180, 360]")
         shape = (len(self.latitudes_degrees), len(self.longitudes_degrees))
         for name in ("u_200_m_s", "v_200_m_s", "u_850_m_s", "v_850_m_s"):
@@ -65,7 +71,9 @@ class ERA5WindField:
                         or not isinstance(value, (int, float))
                         or not math.isfinite(value)
                     ):
-                        raise ValueError(f"{name} values must be finite numbers or None")
+                        raise ValueError(
+                            f"{name} values must be finite numbers or None"
+                        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,7 +87,10 @@ class VerticalWindShear:
     outer_radius_km: float
 
     def __post_init__(self) -> None:
-        for name, value in (("u_east_m_s", self.u_east_m_s), ("v_north_m_s", self.v_north_m_s)):
+        for name, value in (
+            ("u_east_m_s", self.u_east_m_s),
+            ("v_north_m_s", self.v_north_m_s),
+        ):
             if not math.isfinite(value):
                 raise ValueError(f"{name} must be finite")
         if type(self.sample_count) is not int or self.sample_count <= 0:
@@ -286,7 +297,10 @@ def read_era5_pressure_level_winds(
         def grid(variable: str, level: int) -> Grid:
             values = levels[variable].sel({level_name: level}).values.tolist()
             return tuple(
-                tuple(None if not math.isfinite(float(value)) else float(value) for value in row)
+                tuple(
+                    None if not math.isfinite(float(value)) else float(value)
+                    for value in row
+                )
                 for row in values
             )
 
