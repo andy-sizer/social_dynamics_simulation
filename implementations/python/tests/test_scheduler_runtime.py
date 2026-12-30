@@ -5,9 +5,9 @@ from threading import Event, Thread
 
 import pytest
 
-from checkpointing import StateCodecRegistry
-from run_history import RunHistory
-from scheduler_runtime import (
+from social_dynamics_simulation.core.persistence.checkpointing import StateCodecRegistry
+from social_dynamics_simulation.core.history.records import RunHistory
+from social_dynamics_simulation.scheduling.runtime import (
     RunConfig,
     RuntimeErrorCode,
     RuntimeLifecycleError,
