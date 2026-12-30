@@ -75,7 +75,7 @@ def _summary(values) -> dict[str, float | int | None]:
         "valid_cells": len(valid),
         "minimum": min(valid),
         "mean": statistics.mean(valid),
-        "median": statistics.median(valid),
+        "median": statistics.statistics.median(valid),
         "p90": _percentile(valid, 90.0),
         "p95": _percentile(valid, 95.0),
         "maximum": max(valid),
@@ -119,7 +119,7 @@ def _target_grid(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=pathlib.Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=pathlib.Path, required=True)
     parser.add_argument("--run", choices=("Early", "Late", "Final"), default="Final")
     parser.add_argument(
         "--latitude-bounds",
@@ -190,6 +190,7 @@ def main() -> None:
             ("method", "polygon intersection area-weighted mean"),
             ("target_cell_size_m", str(args.cell_size_m)),
             ("partial_coverage", "reported separately; not treated as zero"),
+            ("source_cell_edge_segments", "4"),
         ),
     )
     checksum = _sha256(args.source)
@@ -212,11 +213,11 @@ def main() -> None:
             latitude_bounds[1],
         ),
         source_resolution=(
-            statistics.median(
+            statistics.statistics.median(
                 later - earlier
                 for earlier, later in zip(longitudes, longitudes[1:], strict=False)
             ),
-            median(
+            statistics.median(
                 later - earlier
                 for earlier, later in zip(latitudes, latitudes[1:], strict=False)
             ),
@@ -227,11 +228,11 @@ def main() -> None:
         acquired_at=observation.interval_start.isoformat(),
         vertical_reference_status="not_applicable",
     )
-    nearest_provenance = dataclasses.replace(
+    nearest_provenance = dataclasses.dataclasses.replace(
         base_provenance,
         transformations=(rate_to_depth, nearest_transformation),
     )
-    area_weighted_provenance = replace(
+    area_weighted_provenance = dataclasses.replace(
         base_provenance,
         transformations=(rate_to_depth, area_weighted_transformation),
     )
@@ -364,6 +365,9 @@ def main() -> None:
             "Rates are multiplied by 0.5 hours to produce half-hour interval depth.",
             "Target cell centres are transformed from the declared projected metre CRS to EPSG:4326.",
             "Nearest-source-cell sampling is not area-conservative and does not preserve rainfall volume.",
+            "Nearest-source-cell and polygon-overlap area-weighted remaps are reported separately.",
+            "Area-weighted values average valid source depth over overlapping polygon area; target-cell coverage fractions identify partial coverage.",
+            "Neither method is asserted to conserve rainfall volume; the comparison is a preliminary resampling assessment.",
             "No terrain DEM is implied by this target GridSpec; terrain coupling requires an independently sourced and validated elevation grid.",
             "One granule is an observation slice, not a complete Haiyan rainfall validation.",
         ],
