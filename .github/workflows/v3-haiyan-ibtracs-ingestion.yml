@@ -1,0 +1,50 @@
+name: Haiyan Direct NOAA IBTrACS Ingestion Validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ingest-and-compare:
+    name: Extract Haiyan and compare both agency series with source rows
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install SDS Python package
+        run: python -m pip install ./implementations/python
+
+      - name: Download official NOAA/NCEI Western Pacific IBTrACS CSV
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p validation-output/haiyan
+          url="https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.WP.list.v04r01.csv"
+          curl --fail --location --retry 4 --retry-delay 3 --output validation-output/haiyan/ibtracs.WP.list.v04r01.csv "$url"
+          test -s validation-output/haiyan/ibtracs.WP.list.v04r01.csv
+          stat --format="source_bytes=%s" validation-output/haiyan/ibtracs.WP.list.v04r01.csv
+          sha256sum validation-output/haiyan/ibtracs.WP.list.v04r01.csv
+
+      - name: Extract Haiyan and verify parser output against every selected source row
+        run: |
+          python implementations/python/scripts/validate_haiyan_ibtracs_source.py             --source validation-output/haiyan/ibtracs.WP.list.v04r01.csv             --output validation-output/haiyan
+
+      - name: Retain source provenance, Haiyan subset and comparison report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: haiyan-direct-noaa-ibtracs-v04r01
+          path: |
+            validation-output/haiyan/haiyan_ibtracs_v04r01_wp.csv
+            validation-output/haiyan/haiyan_ibtracs_ingestion_report.json
+          if-no-files-found: warn
+          retention-days: 30
