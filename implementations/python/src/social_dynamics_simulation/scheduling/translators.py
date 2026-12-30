@@ -19,8 +19,12 @@ from social_dynamics_simulation.scheduling.adapters.fixed_step_mason_event_pump 
     EVENT_PUMP_STAGE,
     EVENT_PUMP_STATE_SCHEMA,
 )
-from social_dynamics_simulation.scheduling.engines.portable_hybrid_abm import PortableHybridABM
-from social_dynamics_simulation.scheduling.engines.portable_mason_scheduler import PortableMasonEventScheduler
+from social_dynamics_simulation.scheduling.engines.portable_hybrid_abm import (
+    PortableHybridABM,
+)
+from social_dynamics_simulation.scheduling.engines.portable_mason_scheduler import (
+    PortableMasonEventScheduler,
+)
 from social_dynamics_simulation.core.process_contracts import (
     RECURRING_PROCESS_PROTOCOL_VERSION,
 )
