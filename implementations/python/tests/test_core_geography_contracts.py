@@ -15,7 +15,13 @@ from social_dynamics_simulation.geography.hydrology import (
 )
 import hydrorivers_d8_validation as legacy_d8_validation
 import geographic_geotiff_reader as legacy_geotiff
+import coastal_outlet_mask as legacy_coastal_outlets
+import d8_hydrological_conditioning as legacy_priority_flood
 from social_dynamics_simulation.geography.importers import geotiff as canonical_geotiff
+from social_dynamics_simulation.geography.hydrology import (
+    coastal_outlets as canonical_coastal_outlets,
+    priority_flood as canonical_priority_flood,
+)
 
 
 def test_legacy_geography_facades_reexport_canonical_objects():
@@ -78,3 +84,17 @@ def test_legacy_geography_facades_reexport_canonical_objects():
 def test_legacy_geotiff_facade_reexports_canonical_objects():
     for name in ("calculate_file_sha256", "read_geotiff_raster_layer"):
         assert getattr(legacy_geotiff, name) is getattr(canonical_geotiff, name)
+
+
+def test_legacy_coastal_outlet_facade_reexports_canonical_objects():
+    assert (
+        legacy_coastal_outlets.derive_ocean_adjacent_outlet_cells
+        is canonical_coastal_outlets.derive_ocean_adjacent_outlet_cells
+    )
+
+
+def test_legacy_priority_flood_facade_reexports_canonical_objects():
+    for name in ("PriorityFloodConditioningResult", "priority_flood_condition_d8"):
+        assert getattr(legacy_priority_flood, name) is getattr(
+            canonical_priority_flood, name
+        )
