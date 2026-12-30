@@ -1,10 +1,10 @@
-"""Compatibility facade for frozen V2 sensitivity runner implementation."""
+"""Stable top-level module alias for the frozen V2 sensitivity runner implementation."""
 
-# ruff: noqa: F403,I001
+import sys as _sys
 
-from social_dynamics_simulation.legacy.v2.sensitivity_runner import *
+from social_dynamics_simulation.legacy.v2 import sensitivity_runner as _canonical
 
-__all__ = [name for name in globals() if not name.startswith("_")]
+_sys.modules[__name__] = _canonical
 
 if __name__ == "__main__":
-    main()
+    _canonical.main()
