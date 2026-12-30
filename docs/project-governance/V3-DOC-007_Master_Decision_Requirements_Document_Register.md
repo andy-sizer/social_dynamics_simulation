@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.42 (V3.0.8 integration active)  
+**Version:** 1.43 (V3.0.8 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2422,3 +2422,14 @@ Ruff lint and format remain separate repository-pinned quality gates, run on cha
 After the four work items are complete, V3.0.8 will extend environmental/weather-event feature coverage, initially including tornadoes, earthquakes and drought, followed by other justified event types. Each new feature must register its tests in the central driver. This plan does not itself approve particular physical hazard models, event-frequency assumptions, calibration claims or scientific foundations; those require their own scoped design and evidence. Scientific foundations and verification remain deferred to V4.
 
 Status: approved for scheduling; not yet implemented. No test-driver source, test-suite migration, workflow change, or feature implementation is claimed in this entry.
+
+
+## 112. Regional drainage comparison and Haiyan workflow execution checkpoint — 30 December 2026
+
+The expanded regional Copernicus/HydroRIVERS workflow completed successfully as Actions run [52733831763](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733831763) on `v3.0.8-drainage-investigation` at `ce97b48712b5a77d300e93df9117d167d31f5b18`. Six Copernicus GLO-30 tiles were available from the requested 3×3 window; three nominal tiles were unavailable. The report artifact was retained. Across the report's analysis windows, raw D8 maximum contributing area was 130.25 km², bounded Priority-Flood maxima were 45,920.75–57,684.25 km², and unbounded Priority-Flood reached 62,365.25 km². Candidate counts remained highly method/window dependent and exceeded 150,000 in some conditioned report strata. The run confirms that bounded filling does not eliminate the regional network-expansion warning. It does not establish hydrological accuracy or identify a single cause; HydroRIVERS is derived reference data and Copernicus GLO-30 is a DSM. Issue #111 remains open; no Priority-Flood default or fill-depth choice is approved. The drainage investigation note now records the result and limitations.
+
+The previously queued V3 Collective Action H0 job (Actions run [52734071223](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52734071223)) also completed successfully. These two completed runs were checked before attempting the large Haiyan source ingestion.
+
+On `v3.0.8-storm-haiyan-validation`, the NOAA/NCEI IBTrACS ingestion workflow was amended to retain manual dispatch and add a push trigger restricted to that task branch. Trigger change commit: `d402f4a33e28c76a92addb9934e2e7ab9bb3b37c`; the procedure note was updated at `7d42187986730e12ece181c6d4a89294589bcfd7`. The commit-associated workflow-run query returned no run for either commit at the time of this checkpoint. Therefore the official CSV download, checksum, Haiyan subset extraction and row-by-row parser comparison remain unexecuted and unverified. Do not claim empirical ingestion success; investigate the missing trigger/run before making another workflow change or submitting another push.
+
+The unified test-driver architecture remains scheduled as V3.0.8 work item four, after storm/Haiyan, drainage/hydrology and geography/environment integration. It is approved for scheduling but not implemented. Environmental/weather coverage expansion (including tornadoes, earthquakes and drought) follows the test-driver work. Scientific foundations and verification remain deferred to V4.
