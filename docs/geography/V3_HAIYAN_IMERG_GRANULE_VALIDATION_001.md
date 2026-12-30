@@ -107,3 +107,17 @@ The source granule remains a user-supplied local input and is not committed. Rep
 - NASA GPM IMERG V07 Final half-hour product, DOI https://doi.org/10.5067/GPM/IMERG/3B-HH/07
 - NOAA/NCEI IBTrACS v04r01, DOI https://doi.org/10.25921/82ty-9e16
 - NCICS IBTrACS v04r01 Haiyan record, https://ncics.org/ibtracs/index.php?name=v04r01-2013306N07162
+
+
+## 9. NASA product interpretation notes — 30 December 2026
+
+The file prefix `3B-HHR` identifies the half-hourly Final Run (rather than Early or Late); the product field `Grid/precipitation` is the gauge-calibrated multi-satellite estimate recommended for general use. NASA's V07 ATBD documents the half-hourly quality index as a dimensionless, correlation-based broad skill indicator: values from 0.5 to 0.75 are classed as fair, while values above 0.75 are good and values below 0.5 are questionable. The extracted-window mean QI of 0.6541 and maximum-cell QI of 0.649 therefore fall in NASA's fair category, not a high-confidence category.
+
+The `randomError` field is the random-error estimate for the gauge-calibrated precipitation field, in mm/hr. NASA's V07 ATBD notes that the current fine-scale error estimates use a downscaled monthly scheme and explicitly identifies half-hourly error estimation as an area needing improvement. The values are therefore retained as an uncertainty diagnostic, not interpreted as a formal confidence interval or hard error bound. The maximum-cell random-error value (101.5 mm/hr) exceeding its precipitation rate (52.11 mm/hr) is a reason to avoid over-weighting that single cell.
+
+IMERG half-hourly rates are snapshot/representative estimates for the stated half-hour, not a continuously sampled time series. Converting rate to a half-hour depth by multiplying by 0.5 hours follows NASA's stated use guidance; it is an estimated interval accumulation, not a measured time-integral.
+
+References:
+- NASA GPM IMERG V07 Algorithm Theoretical Basis Document, sections 3.11–3.13 and 9.2–9.3: https://gpm.nasa.gov/sites/default/files/2023-07/IMERG_V07_ATBD_final_230712.pdf
+- NASA IMERG V07 Applications Users FAQ: https://gpm.nasa.gov/sites/default/files/2025-02/FAQ%20for%20IMERG%20V07%20Applications%20Users_202502.pdf
+- NASA Earthdata discussion of half-hour snapshot/rate interpretation: https://forum.earthdata.nasa.gov/viewtopic.php?t=6779
