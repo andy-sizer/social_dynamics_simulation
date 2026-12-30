@@ -9,7 +9,6 @@ on:
     paths:
       - .github/workflows/hydrorivers-reference-validation.yml
       - implementations/python/src/social_dynamics_simulation/data/hydrorivers/reference.py
-      - implementations/python/src/social_dynamics_simulation/data/hydrorivers/reference.py
       - implementations/python/src/social_dynamics_simulation/geography/world.py
       - implementations/python/src/social_dynamics_simulation/geography/provenance.py
       - implementations/python/tests/test_hydrorivers_reference.py
