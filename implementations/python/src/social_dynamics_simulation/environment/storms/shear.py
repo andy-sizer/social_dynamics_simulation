@@ -9,6 +9,8 @@ it is not asserted to be universal.
 
 from __future__ import annotations
 
+# ruff: noqa: I001
+
 import math
 from dataclasses import dataclass
 from datetime import datetime, timezone
