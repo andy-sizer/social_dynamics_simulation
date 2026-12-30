@@ -23,10 +23,10 @@ PYTHON_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = PYTHON_ROOT / "src"
 sys.path.insert(0, str(SOURCE_ROOT))
 
-from social_dynamics import Config, run_one  # noqa: E402
-from input_validation import require_integer  # noqa: E402
+from social_dynamics_simulation.core.validation.input_validation import require_integer  # noqa: E402
+from social_dynamics_simulation.legacy.v2.social_dynamics import Config, run_one  # noqa: E402
 
-MODEL_PATH = SOURCE_ROOT / "social_dynamics.py"
+MODEL_PATH = SOURCE_ROOT / "social_dynamics_simulation" / "legacy" / "v2" / "social_dynamics.py"
 HORIZONS = (10, 100, 1_000)
 
 
