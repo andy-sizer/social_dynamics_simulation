@@ -108,9 +108,7 @@ def test_checkpoint_round_trip_and_payload_integrity(tmp_path):
         RUNNER._load_checkpoint(path, "fingerprint", "OA00", 0, 123, 2)
 
 
-def test_runner_completes_and_rebuilds_outputs_from_checkpoints(
-    tmp_path, monkeypatch
-):
+def test_runner_completes_and_rebuilds_outputs_from_checkpoints(tmp_path, monkeypatch):
     import sys
 
     # Plot rendering is covered by the standalone CLI smoke run; keep this test focused on data/recovery.
@@ -142,6 +140,7 @@ def test_runner_completes_and_rebuilds_outputs_from_checkpoints(
 
     def should_not_run(*args, **kwargs):
         raise AssertionError("completed checkpoint should be reused")
+
     monkeypatch.setattr(RUNNER.V2, "run_one", should_not_run)
     monkeypatch.setattr(
         sys,
@@ -182,6 +181,7 @@ def test_runner_records_failure_continues_and_resumes_missing_run(
         if calls["n"] == 1:
             raise RuntimeError("deliberate test failure")
         return original(cfg, seed)
+
     monkeypatch.setattr(RUNNER.V2, "run_one", fail_once)
     monkeypatch.setattr(
         sys,
