@@ -91,11 +91,11 @@ jobs:
               read_geotiff_raster_layer,
           )
           from social_dynamics_simulation.geography.world import GridSpec
-          from hydrorivers_d8_validation import (
+          from social_dynamics_simulation.geography.hydrology.d8_validation import (
               derive_d8_channel_candidates,
               derive_d8_downstream_cells,
           )
-          from hydrorivers_reference import (
+          from social_dynamics_simulation.data.hydrorivers.reference import (
               HydroRiversReach,
               compare_hydrorivers_with_d8_candidates,
               map_hydrorivers_reaches_to_grid,
