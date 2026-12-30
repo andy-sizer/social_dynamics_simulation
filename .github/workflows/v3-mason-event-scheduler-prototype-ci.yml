@@ -12,6 +12,7 @@ on:
       - "implementations/python/src/callback_registry.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
       - "implementations/python/src/portable_mason_scheduler.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/portable_mason_scheduler.py"
       - "implementations/python/tests/test_portable_mason_scheduler.py"
       - ".github/workflows/v3-mason-event-scheduler-prototype-ci.yml"
   push:
@@ -25,6 +26,7 @@ on:
       - "implementations/python/src/callback_registry.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
       - "implementations/python/src/portable_mason_scheduler.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/portable_mason_scheduler.py"
       - "implementations/python/tests/test_portable_mason_scheduler.py"
       - ".github/workflows/v3-mason-event-scheduler-prototype-ci.yml"
 
