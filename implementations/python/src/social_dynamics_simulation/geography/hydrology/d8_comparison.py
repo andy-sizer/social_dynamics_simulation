@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from geography_world import Cell, GridSpec
+from social_dynamics_simulation.geography.world import Cell, GridSpec
 
 
 @dataclass(frozen=True, slots=True)

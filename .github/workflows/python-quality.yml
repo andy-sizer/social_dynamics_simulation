@@ -234,6 +234,7 @@ jobs:
             "implementations/python/tests/test_surface_runoff_routing.py"
             "implementations/python/tests/test_multi_terrain_hydrology_validation.py"
             "implementations/python/src/real_terrain_hydrology_validation.py"
+            "implementations/python/src/social_dynamics_simulation/experiments/validation/real_terrain_hydrology.py"
             "implementations/python/tests/test_real_terrain_hydrology_validation.py"
             "implementations/python/tests/test_multi_terrain_river_floodplain_coupling.py"
             "implementations/python/src/river_channel_response.py"
