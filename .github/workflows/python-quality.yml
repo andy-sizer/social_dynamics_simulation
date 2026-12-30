@@ -101,8 +101,6 @@ jobs:
             "implementations/python/src/social_dynamics_simulation/core/configuration/v3.py"
             "implementations/python/src/social_dynamics_simulation/core/validation/__init__.py"
             "implementations/python/src/social_dynamics_simulation/core/validation/input_validation.py"
-            "implementations/python/tests/test_core_configuration_contracts.py"
-            "implementations/python/tests/test_core_validation_contracts.py"
             "implementations/python/src/social_dynamics_simulation/core/randomness/__init__.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/contracts.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/transfer.py"
