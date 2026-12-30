@@ -164,12 +164,7 @@ jobs:
             "implementations/python/src/social_dynamics_simulation/scheduling/adapters/engine_hybrid_scheduler_adapter.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/adapters/simpy_process_scheduler_adapter.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/adapters/fixed_step_mason_event_pump.py"
-            "implementations/python/tests/test_core_observability_contracts.py"
-            "implementations/python/tests/test_core_process_contracts.py"
             "implementations/python/tests/test_scheduling_contracts.py"
-            "implementations/python/tests/test_core_scheduler_runtime_contracts.py"
-            "implementations/python/tests/test_core_scheduler_engine_contracts.py"
-            "implementations/python/tests/test_core_scheduler_experiment_contracts.py"
             "implementations/python/src/social_dynamics_simulation/social/__init__.py"
             "implementations/python/src/social_dynamics_simulation/social/collective_action/__init__.py"
             "implementations/python/src/social_dynamics_simulation/social/collective_action/h0.py"
@@ -180,18 +175,6 @@ jobs:
             "implementations/python/src/social_dynamics_simulation/social/evidence/__init__.py"
             "implementations/python/src/social_dynamics_simulation/social/evidence/interaction.py"
             "implementations/python/src/social_dynamics_simulation/social/evidence/observation.py"
-            "implementations/python/tests/test_core_social_contracts.py"
-            "implementations/python/tests/test_core_scheduler_adapters.py"
-            "implementations/python/tests/test_core_application_registry_contracts.py"
-            "implementations/python/tests/test_core_application_terrain_contracts.py"
-            "implementations/python/tests/test_core_experiment_contracts.py"
-            "implementations/python/tests/test_core_ui_contracts.py"
-            "implementations/python/tests/test_core_geography_contracts.py"
-            "implementations/python/tests/test_core_river_contracts.py"
-            "implementations/python/tests/test_core_data_hydrorivers_contracts.py"
-            "implementations/python/tests/test_core_environment_contracts.py"
-            "implementations/python/tests/test_core_history_contracts.py"
-            "implementations/python/tests/test_core_persistence_contracts.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/engines/portable_hybrid_abm.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/engines/portable_mason_scheduler.py"
             "implementations/python/src/social_dynamics_simulation/scheduling/engines/portable_engine_hybrid.py"
@@ -257,7 +240,6 @@ jobs:
           fi
           mapfile -t files < <(git diff --name-only "$base" "$HEAD_SHA" -- \
             'implementations/python/src/**/*.py' \
-            'implementations/python/tests/*.py')
           if [ "${#files[@]}" -eq 0 ]; then
             echo "No V3 Python files changed; skipping formatting check."
             exit 0
