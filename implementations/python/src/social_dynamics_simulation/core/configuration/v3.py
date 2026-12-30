@@ -464,7 +464,7 @@ def preflight_v3_runtime_config(
     declares capability requirements. The current schema requests only a
     scheduler identifier.
     """
-    from scheduler_runtime import SchedulerRegistry
+    from social_dynamics_simulation.scheduling.runtime import SchedulerRegistry
 
     if not isinstance(config, V3RunConfig):
         raise TypeError("config must be a V3RunConfig")
@@ -534,7 +534,7 @@ def canonical_config_json(config: V3RunConfig) -> str:
 
 def build_scheduler_run_config(config: V3RunConfig):
     """Translate validated V3 runtime settings into the scheduler runtime API."""
-    from scheduler_runtime import RunConfig
+    from social_dynamics_simulation.scheduling.runtime import RunConfig
 
     if not isinstance(config, V3RunConfig):
         raise TypeError("config must be a V3RunConfig")
