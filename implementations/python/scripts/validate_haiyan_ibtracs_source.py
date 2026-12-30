@@ -142,7 +142,9 @@ def main() -> None:
                 "pressure_pa": None if pressure is None else pressure * 100.0,
                 "rmw_m": None if rmw is None else rmw * 1852.0,
                 "translation_speed_m_s": (
-                    None if translation_speed is None else translation_speed * KNOTS_TO_M_S
+                    None
+                    if translation_speed is None
+                    else translation_speed * KNOTS_TO_M_S
                 ),
                 "translation_bearing_degrees": translation_bearing,
             }

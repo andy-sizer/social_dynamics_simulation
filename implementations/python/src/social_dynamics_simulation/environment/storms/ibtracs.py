@@ -172,13 +172,9 @@ def read_ibtracs_tracks(
             translation_speed_knots = _number(row, "STORM_SPEED")
             translation_bearing = _number(row, "STORM_DIR")
             if translation_speed_knots is not None and translation_speed_knots < 0:
-                raise ValueError(
-                    f"IBTrACS row {row_number} has negative STORM_SPEED"
-                )
+                raise ValueError(f"IBTrACS row {row_number} has negative STORM_SPEED")
             if translation_bearing is not None and not 0 <= translation_bearing <= 360:
-                raise ValueError(
-                    f"IBTrACS row {row_number} has invalid STORM_DIR"
-                )
+                raise ValueError(f"IBTrACS row {row_number} has invalid STORM_DIR")
             if translation_bearing is not None:
                 translation_bearing %= 360.0
 

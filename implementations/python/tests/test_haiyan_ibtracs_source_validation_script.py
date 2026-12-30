@@ -6,13 +6,9 @@ import runpy
 import sys
 
 
-def test_haiyan_ibtracs_validation_script_checks_real_excerpt(
-    tmp_path, monkeypatch
-):
+def test_haiyan_ibtracs_validation_script_checks_real_excerpt(tmp_path, monkeypatch):
     fixture = (
-        pathlib.Path(__file__).parent
-        / "fixtures"
-        / "ibtracs_v04r01_haiyan_excerpt.csv"
+        pathlib.Path(__file__).parent / "fixtures" / "ibtracs_v04r01_haiyan_excerpt.csv"
     )
     output = tmp_path / "report"
     script_path = (
@@ -36,9 +32,7 @@ def test_haiyan_ibtracs_validation_script_checks_real_excerpt(
     namespace["main"]()
 
     report = json.loads(
-        (output / "haiyan_ibtracs_ingestion_report.json").read_text(
-            encoding="utf-8"
-        )
+        (output / "haiyan_ibtracs_ingestion_report.json").read_text(encoding="utf-8")
     )
     assert report["status"] == "passed"
     assert report["series"]["USA"]["observation_count"] == 2

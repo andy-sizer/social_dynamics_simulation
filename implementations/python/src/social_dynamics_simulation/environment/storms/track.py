@@ -98,9 +98,7 @@ class TropicalCycloneObservation:
             or not math.isfinite(self.translation_speed_m_s)
             or self.translation_speed_m_s < 0
         ):
-            raise ValueError(
-                "translation_speed_m_s must be finite and non-negative"
-            )
+            raise ValueError("translation_speed_m_s must be finite and non-negative")
         if self.translation_bearing_degrees is not None and (
             isinstance(self.translation_bearing_degrees, bool)
             or not isinstance(self.translation_bearing_degrees, (int, float))

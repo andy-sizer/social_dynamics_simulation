@@ -72,9 +72,7 @@ def test_reads_usa_series_with_agency_coordinates_and_si_conversions() -> None:
     assert observation.wind_averaging_period_seconds == 60
     assert observation.central_pressure_pa == 89000
     assert observation.radius_maximum_winds_m == 37040
-    assert observation.translation_speed_m_s == pytest.approx(
-        17 * 0.5144444444444445
-    )
+    assert observation.translation_speed_m_s == pytest.approx(17 * 0.5144444444444445)
     assert observation.translation_bearing_degrees == 290
 
 
@@ -329,9 +327,7 @@ def test_rejects_negative_translation_speed(storm_speed: str) -> None:
 def test_rejects_invalid_translation_bearing(storm_direction: str) -> None:
     with pytest.raises(ValueError, match="invalid STORM_DIR"):
         read_ibtracs_tracks(
-            csv_text(
-                [row("2013-11-07 00:00:00", storm_direction=storm_direction)]
-            ),
+            csv_text([row("2013-11-07 00:00:00", storm_direction=storm_direction)]),
             agency_series="USA",
         )
 
