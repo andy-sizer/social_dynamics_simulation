@@ -107,3 +107,22 @@ The adapter's model-grid boundary requires either already-remapped arrays or an 
 Synthetic HDF5 adapter tests cover the source field paths, time bounds, time × longitude × latitude source ordering, axis transposition, fill values, quality/error preservation, half-hour conversion and explicit mapping. No actual IMERG Final Run granule has yet been ingested. Empirical rainfall comparison is therefore still open.
 
 At code candidate `18d2fc15ac22d67f5310a1af664b48412cee68e9`, GitHub Code Quality run `52699471844` passed Ruff lint and formatting. Python CI run `52699471837` was still in progress at the time of this record; it must pass before this adapter increment is treated as verified. Official product reference: NASA GPM IMERG V07 Final half-hour product, DOI https://doi.org/10.5067/GPM/IMERG/3B-HH/07.
+
+
+## 16. IMERG V07 HDF5 reader verified; empirical rainfall comparison remains open — 30 December 2026
+
+The canonical storm/observation implementation has passed GitHub verification on code candidate `18d2fc15ac22d67f5310a1af664b48412cee68e9`:
+- Python CI run `52699471837`: **success**, 1,585 tests passed with one non-failing warning; distribution build/install, editable install, compile and V2.0.6 study smoke checks passed; configured line/branch coverage remained 100.00%.
+- Python Code Quality run `52699471844`: **success**, Ruff lint and formatting passed.
+
+The HDF5 test creates a small synthetic file using the V07 `Grid` hierarchy, documented field names and `time,lon,lat` dimension order. It confirms geographic-window selection, array orientation, UTC time-bound decoding, fill-value preservation, random-error and quality-field retention, half-hour accumulation conversion and explicit nearest-cell mapping. This verifies the adapter implementation, not a real IMERG granule.
+
+The Haiyan parser test fixture includes two source-record excerpts for both JTWC USA and Tokyo WMO series. It preserves their distinct wind averaging periods (60 seconds and 600 seconds). The fixture is not a complete NOAA download; it is transcribed from the public IBTrACS v04r01 record mirror and documented accordingly.
+
+Outstanding empirical work:
+- ingest a checksum-verified direct NOAA IBTrACS v04r01 Haiyan subset/full source and compare the complete agency-specific best-track series;
+- ingest an actual GPM IMERG V07 Final Run half-hour granule covering the Haiyan period, with checksum and source metadata;
+- document and apply geographic remapping from the 0.1-degree IMERG grid to the SDS grid, then compare observed precipitation with model-generated rainfall as separate series;
+- evaluate nearest-cell mapping against area-weighted remapping at the selected model resolution.
+
+The optional HDF5 reader is available through the `imerg` extra and does not add a mandatory dependency to the core package. It does not silently reproject or interpolate. The next empirical validation step requires an actual granule file; no such file has yet been ingested. No PR or merge is pending.
