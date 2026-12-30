@@ -124,7 +124,7 @@ def test_project_code_does_not_import_removed_top_level_modules() -> None:
                 imported = []
                 if isinstance(node, ast.Import):
                     imported.extend(alias.name.split(".", 1)[0] for alias in node.names)
-                elif isinstance(node, ast.ImportFrom) and node.module:
+                elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
                     imported.append(node.module.split(".", 1)[0])
                 if isinstance(node, ast.Call) and node.args:
                     function_name = (
