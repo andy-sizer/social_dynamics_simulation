@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from run_history import RunHistory, RunHistoryError
+from social_dynamics_simulation.core.history.records import RunHistory, RunHistoryError
 
 
 def test_history_spans_multiple_scheduler_segments_without_changing_run_id():
