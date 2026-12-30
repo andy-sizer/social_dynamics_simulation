@@ -92,9 +92,7 @@ def test_reads_wmo_series_and_preserves_agency_averaging_convention() -> None:
     )
     assert observation.wind_averaging_period_seconds == 600
     assert observation.central_pressure_pa == 90000
-    assert observation.translation_speed_m_s == pytest.approx(
-        17 * 0.5144444444444445
-    )
+    assert observation.translation_speed_m_s == pytest.approx(17 * 0.5144444444444445)
     assert observation.translation_bearing_degrees == 290
 
 
