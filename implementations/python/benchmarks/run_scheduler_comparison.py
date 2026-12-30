@@ -24,7 +24,7 @@ PYTHON_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = PYTHON_ROOT / "src"
 sys.path.insert(0, str(SOURCE_ROOT))
 
-from scheduler_adapters import (  # noqa: E402
+from social_dynamics_simulation.experiments.scheduling.scenarios import (  # noqa: E402
     expected_cancellation_rescheduling_trace,
     expected_equal_tie_breaking_trace,
     expected_irregular_event_timing_trace,
@@ -150,7 +150,7 @@ def verify_case(scenario_id: str, scheduler_id: str) -> str:
         )
     if expected_factory is not None:
         expected = expected_factory()
-        from scheduler_experiment import assert_trace_equal
+        from social_dynamics_simulation.experiments.scheduling.contracts import assert_trace_equal
         assert_trace_equal(expected, first.trace)
     if first.scheduler_id != scheduler_id or first.scenario_id != scenario_id:
         raise AssertionError(f"{scenario_id}/{scheduler_id}: adapter identity mismatch")
