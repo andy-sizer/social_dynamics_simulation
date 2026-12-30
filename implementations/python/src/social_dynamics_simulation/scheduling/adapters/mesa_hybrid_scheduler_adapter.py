@@ -1,4 +1,4 @@
-""""Runtime adapter for the Mesa-style hybrid ABM scheduler prototype."""
+"""Runtime adapter for the Mesa-style hybrid ABM scheduler prototype."""
 
 from __future__ import annotations
 
