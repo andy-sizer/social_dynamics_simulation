@@ -107,6 +107,8 @@ def test_project_code_does_not_import_removed_top_level_modules() -> None:
         project_root / "implementations" / "python" / "examples",
         project_root / "implementations" / "python" / "benchmarks",
         project_root / "experiments",
+        project_root / "scripts",
+        project_root / "tools",
     )
     removed = set(LEGACY_TOP_LEVEL_MODULES)
     violations = []
