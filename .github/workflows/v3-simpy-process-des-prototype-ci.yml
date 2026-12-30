@@ -4,7 +4,6 @@ on:
     branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py"
-      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/process_des.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/adapters/simpy_process_scheduler_adapter.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/engines/logical_process_des.py"
