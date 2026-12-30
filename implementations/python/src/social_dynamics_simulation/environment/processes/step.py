@@ -19,7 +19,10 @@ from social_dynamics_simulation.core.process_contracts import (
 )
 from ...geography.world import RasterLayer, World
 from ..storms.model import StormState, advance_storm, rainfall_field
-from ...geography.hydrology.surface_runoff import SurfaceRunoffRoutingResult, route_surface_runoff
+from ...geography.hydrology.surface_runoff import (
+    SurfaceRunoffRoutingResult,
+    route_surface_runoff,
+)
 
 
 @dataclass(frozen=True, slots=True)
