@@ -35,10 +35,18 @@ def test_legacy_ui_facades_reexport_canonical_objects():
         "process_observation_payload",
         "selected_cell_inspection_payload",
     ):
-        assert getattr(legacy_observations, name) is getattr(canonical_observations, name)
+        assert getattr(legacy_observations, name) is getattr(
+            canonical_observations, name
+        )
 
     for name in ("RuntimeControlService", "create_local_server", "serve_local_ui"):
         assert getattr(legacy_runtime, name) is getattr(canonical_runtime, name)
 
-    assert legacy_timeline.render_scenario_timeline is canonical_timeline.render_scenario_timeline
-    assert legacy_static.render_static_terrain_explorer is canonical_static.render_static_terrain_explorer
+    assert (
+        legacy_timeline.render_scenario_timeline
+        is canonical_timeline.render_scenario_timeline
+    )
+    assert (
+        legacy_static.render_static_terrain_explorer
+        is canonical_static.render_static_terrain_explorer
+    )
