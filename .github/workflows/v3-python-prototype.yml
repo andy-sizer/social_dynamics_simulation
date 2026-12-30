@@ -4,12 +4,12 @@ on:
   push:
     branches: ["main", "v3.*", "v3/**"]
     paths:
-      - "implementations/python/src/social_groups.py"
-      - "implementations/python/src/social_group_diagnostics.py"
+      - "implementations/python/src/social_dynamics_simulation/social/groups/model.py"
       - "implementations/python/src/social_dynamics_simulation/social/groups/diagnostics.py"
-      - "implementations/python/src/social_group_scenarios.py"
+      - "implementations/python/src/social_dynamics_simulation/social/groups/diagnostics.py"
       - "implementations/python/src/social_dynamics_simulation/social/groups/scenarios.py"
-      - "implementations/python/src/social_group_schedule_diagnostics.py"
+      - "implementations/python/src/social_dynamics_simulation/social/groups/scenarios.py"
+      - "implementations/python/src/social_dynamics_simulation/social/groups/schedule_diagnostics.py"
       - "implementations/python/src/social_dynamics_simulation/social/groups/schedule_diagnostics.py"
       - "implementations/python/tests/test_social_groups.py"
       - "implementations/python/tests/test_social_group_diagnostics.py"
@@ -19,12 +19,12 @@ on:
   pull_request:
     branches: ["main", "v3.*", "v3/**"]
     paths:
-      - "implementations/python/src/social_groups.py"
-      - "implementations/python/src/social_group_diagnostics.py"
+      - "implementations/python/src/social_dynamics_simulation/social/groups/model.py"
       - "implementations/python/src/social_dynamics_simulation/social/groups/diagnostics.py"
-      - "implementations/python/src/social_group_scenarios.py"
+      - "implementations/python/src/social_dynamics_simulation/social/groups/diagnostics.py"
       - "implementations/python/src/social_dynamics_simulation/social/groups/scenarios.py"
-      - "implementations/python/src/social_group_schedule_diagnostics.py"
+      - "implementations/python/src/social_dynamics_simulation/social/groups/scenarios.py"
+      - "implementations/python/src/social_dynamics_simulation/social/groups/schedule_diagnostics.py"
       - "implementations/python/src/social_dynamics_simulation/social/groups/schedule_diagnostics.py"
       - "implementations/python/tests/test_social_groups.py"
       - "implementations/python/tests/test_social_group_diagnostics.py"
@@ -54,7 +54,7 @@ jobs:
           python -m pytest -q --cov=social_groups --cov=social_group_diagnostics --cov=social_group_scenarios --cov=social_group_schedule_diagnostics --cov-branch --cov-fail-under=100 --cov-report=term-missing implementations/python/tests/test_social_groups.py implementations/python/tests/test_social_group_diagnostics.py implementations/python/tests/test_social_group_scenarios.py
       - name: Compile prototype and tests
         run: |
-          python -m compileall -q implementations/python/src/social_groups.py implementations/python/src/social_group_diagnostics.py implementations/python/src/social_group_scenarios.py implementations/python/src/social_group_schedule_diagnostics.py
+          python -m compileall -q implementations/python/src/social_dynamics_simulation/social/groups/model.py implementations/python/src/social_dynamics_simulation/social/groups/diagnostics.py implementations/python/src/social_dynamics_simulation/social/groups/scenarios.py implementations/python/src/social_dynamics_simulation/social/groups/schedule_diagnostics.py
           python -m compileall -q implementations/python/tests/test_social_groups.py implementations/python/tests/test_social_group_diagnostics.py implementations/python/tests/test_social_group_scenarios.py
           python -m compileall -q implementations/python/examples
       - name: Run deterministic example probe
