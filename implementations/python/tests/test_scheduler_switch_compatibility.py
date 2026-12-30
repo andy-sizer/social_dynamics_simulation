@@ -2,7 +2,7 @@
 
 import pytest
 
-from scheduler_switch_compatibility import (
+from social_dynamics_simulation.scheduling.compatibility import (
     CompatibilityMatrixError,
     SwitchCompatibilityMatrix,
 )
