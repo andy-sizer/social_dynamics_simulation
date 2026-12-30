@@ -4,8 +4,8 @@ from copy import deepcopy
 
 import pytest
 
-from event_scheduler import EventScheduler
-from scheduler_pair_translators import (
+from social_dynamics_simulation.scheduling.engines.event_scheduler import EventScheduler
+from social_dynamics_simulation.scheduling.translators import (
     SchedulerPairTranslationError,
     fixed_step_event_pump_to_mason,
     mason_event_to_fixed_step_event_pump,
