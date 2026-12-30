@@ -124,9 +124,11 @@ client.retrieve(
 The example deliberately uses the full hourly gridded product and the bounding box above. Review the generated request and the CDS catalogue's current format choices before submitting; the NetCDF4 option is currently marked experimental.
 
 
-The repository also provides a guarded command-line request builder:
+The repository also provides a guarded command-line request builder. From the repository root, install its optional dependencies and run it from the Python implementation directory:
 
 ```bash
+cd implementations/python
+python -m pip install -e ".[era5]"
 python -m social_dynamics_simulation.environment.storms.era5_download
 ```
 
