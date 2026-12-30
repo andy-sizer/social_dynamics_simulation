@@ -133,9 +133,7 @@ jobs:
         run: python -m compileall -q src tests ../../experiments/v2_0_6
       - name: Smoke test the migrated V2.0.6 study entry point
         run: |
-          python experiments/v2_0_6/run_reserve_demography_study.py \\
-            --runs 2 --years 1 --population 40 --seed 20261230 \\
-            --output artifacts/v2_0_6_package_smoke
+          python experiments/v2_0_6/run_reserve_demography_study.py --runs 2 --years 1 --population 40 --seed 20261230 --output artifacts/v2_0_6_package_smoke
       - name: Upload coverage reports
         if: always()
         uses: actions/upload-artifact@v4
