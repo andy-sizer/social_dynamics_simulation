@@ -6,7 +6,6 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
 from social_dynamics_simulation.core.time import validate_tick
-
 from social_dynamics_simulation.scheduling.callback_registry import CallbackRegistry
 from social_dynamics_simulation.scheduling.engines.hybrid_abm import HybridABM
 from social_dynamics_simulation.scheduling.engines.portable_hybrid_abm import PortableHybridABM
