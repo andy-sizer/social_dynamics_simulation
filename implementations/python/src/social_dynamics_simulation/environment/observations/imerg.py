@@ -139,9 +139,10 @@ class IMERGPrecipitationObservation:
                 "source latitude and longitude coordinates must be supplied together"
             )
         if self.latitude_centres_degrees is not None:
-            if len(self.latitude_centres_degrees) != shape[0] or len(
-                self.longitude_centres_degrees
-            ) != shape[1]:
+            if (
+                len(self.latitude_centres_degrees) != shape[0]
+                or len(self.longitude_centres_degrees) != shape[1]
+            ):
                 raise ValueError(
                     "source coordinate lengths must match precipitation raster"
                 )
@@ -179,7 +180,8 @@ class IMERGPrecipitationObservation:
         grid: GridSpec,
         provenance: GeographicSourceMetadata,
         *,
-        source_cell_indices: tuple[tuple[tuple[int, int] | None, ...], ...] | None = None,
+        source_cell_indices: tuple[tuple[tuple[int, int] | None, ...], ...]
+        | None = None,
         layer_id: str | None = None,
     ) -> RasterLayer:
         """Build a provenance-bearing rainfall-depth layer on the model grid.
@@ -201,14 +203,17 @@ class IMERGPrecipitationObservation:
                 raise ValueError("remapped IMERG raster shape must match model grid")
             values = source_depth
         else:
-            if not isinstance(source_cell_indices, tuple) or len(
-                source_cell_indices
-            ) != grid.rows:
+            if (
+                not isinstance(source_cell_indices, tuple)
+                or len(source_cell_indices) != grid.rows
+            ):
                 raise ValueError("source_cell_indices must match model grid rows")
             remapped_rows = []
             for row in source_cell_indices:
                 if not isinstance(row, tuple) or len(row) != grid.columns:
-                    raise ValueError("source_cell_indices must match model grid columns")
+                    raise ValueError(
+                        "source_cell_indices must match model grid columns"
+                    )
                 remapped_row = []
                 for source_cell in row:
                     if source_cell is None:
@@ -300,7 +305,9 @@ def read_imerg_v07_hdf5(
             key=lambda index: longitudes[index],
         )
         if not lat_indices or not lon_indices:
-            raise ValueError("requested geographic window does not intersect IMERG grid")
+            raise ValueError(
+                "requested geographic window does not intersect IMERG grid"
+            )
 
         bounds = grid["time_bnds"][:]
         if bounds.shape != (1, 2):
