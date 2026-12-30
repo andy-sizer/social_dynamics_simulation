@@ -70,3 +70,56 @@ def test_legacy_storm_scheduler_facade_reexports_canonical_objects():
         assert getattr(legacy_storm_events, name) is getattr(
             canonical_storm_events, name
         )
+
+
+def test_legacy_floodplain_facades_reexport_canonical_objects():
+    import river_floodplain_exchange as legacy_exchange
+    import river_floodplain_process as legacy_process
+    import rainfall_river_floodplain_process as legacy_coupling
+    from social_dynamics_simulation.environment.water import (
+        floodplain_exchange as canonical_exchange,
+        rainfall_river_floodplain as canonical_coupling,
+        river_floodplain as canonical_process,
+    )
+
+    for name in (
+        "ChannelFloodplainPartition",
+        "FloodplainStepResult",
+        "RasterLayer",
+        "RiverReachGeometry",
+        "RiverReachState",
+        "advance_floodplain_storage",
+        "bankfull_storage_volume_m3",
+        "partition_channel_overbank",
+    ):
+        assert getattr(legacy_exchange, name) is getattr(canonical_exchange, name)
+
+    for name in (
+        "FloodplainStepResult",
+        "RasterLayer",
+        "RiverFloodplainStepProcess",
+        "RiverReachGeometry",
+        "RiverReachState",
+        "StepContext",
+        "advance_floodplain_storage",
+        "advance_river_reach",
+        "partition_channel_overbank",
+    ):
+        assert getattr(legacy_process, name) is getattr(canonical_process, name)
+
+    for name in (
+        "EnvironmentalStepProcess",
+        "FloodplainStepResult",
+        "IntegratedRiverAccountingResult",
+        "RasterLayer",
+        "RainfallRiverFloodplainStepProcess",
+        "RiverNetworkContinuationState",
+        "RiverReachGeometry",
+        "RiverReachLink",
+        "RiverReachState",
+        "StepContext",
+        "advance_floodplain_storage",
+        "integrate_river_accounting",
+        "partition_channel_overbank",
+    ):
+        assert getattr(legacy_coupling, name) is getattr(canonical_coupling, name)

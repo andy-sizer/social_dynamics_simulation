@@ -29,7 +29,7 @@ from geography_world import (
     build_demo_river_floodplain_world,
     build_demo_world,
 )
-from rainfall_river_floodplain_process import RainfallRiverFloodplainStepProcess
+from social_dynamics_simulation.environment.water.rainfall_river_floodplain import RainfallRiverFloodplainStepProcess
 from river_channel_response import RiverReachGeometry, RiverReachState
 from river_reach_network import RiverReachLink
 from social_dynamics_simulation.core.history import HistoryPage, ObservationHistory
