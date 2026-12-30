@@ -9,9 +9,9 @@ from urllib.request import Request, urlopen
 
 import pytest
 
-from ui_observation_contracts import EventObservation
-from ui_runtime_control import RuntimeControlService, create_local_server
-from ui_live_scenario import render_live_scenario_app
+from social_dynamics_simulation.ui.ui_observation_contracts import EventObservation
+from social_dynamics_simulation.ui.ui_runtime_control import RuntimeControlService, create_local_server
+from social_dynamics_simulation.ui.ui_live_scenario import render_live_scenario_app
 
 
 def create_payload(request_id: str = "create-1") -> dict[str, object]:
