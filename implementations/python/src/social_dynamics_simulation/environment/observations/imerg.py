@@ -9,6 +9,7 @@ alongside the interval-depth layer used for hydrological comparison.
 
 from __future__ import annotations
 
+import importlib
 import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -381,22 +382,26 @@ class IMERGPrecipitationObservation:
         longitude_step = regular_step(longitudes, "longitude")
 
         try:
-            from pyproj import CRS, Transformer
+            pyproj = importlib.import_module("pyproj")
         except ImportError as error:
             raise RuntimeError(
                 "Area-weighted IMERG remapping requires the optional pyproj dependency"
             ) from error
         try:
-            from shapely.geometry import Polygon, box
-            from shapely.ops import transform as transform_geometry
-            from shapely.strtree import STRtree
+            shapely_geometry = importlib.import_module("shapely.geometry")
+            shapely_ops = importlib.import_module("shapely.ops")
+            shapely_strtree = importlib.import_module("shapely.strtree")
         except ImportError as error:
             raise RuntimeError(
                 "Area-weighted IMERG remapping requires the optional shapely dependency"
             ) from error
 
+        Polygon = shapely_geometry.Polygon
+        box = shapely_geometry.box
+        transform_geometry = shapely_ops.transform
+        STRtree = shapely_strtree.STRtree
         try:
-            target_crs = CRS.from_user_input(model_crs)
+            target_crs = pyproj.CRS.from_user_input(model_crs)
         except Exception as error:
             raise ValueError("model_crs is not a valid coordinate reference") from error
         if not target_crs.is_projected or len(target_crs.axis_info) < 2:
@@ -406,7 +411,7 @@ class IMERGPrecipitationObservation:
             for axis in target_crs.axis_info[:2]
         ):
             raise ValueError("model_crs must use metres on both horizontal axes")
-        transformer = Transformer.from_crs(
+        transformer = pyproj.Transformer.from_crs(
             "EPSG:4326", target_crs, always_xy=True
         )
 

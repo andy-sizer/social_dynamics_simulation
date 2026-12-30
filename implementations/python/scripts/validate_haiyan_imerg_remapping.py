@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import hashlib
+import importlib
 import json
 import math
 import pathlib
@@ -90,7 +91,7 @@ def _target_grid(
 ) -> GridSpec:
     if not math.isfinite(cell_size_m) or cell_size_m <= 0:
         raise ValueError("cell_size_m must be finite and positive")
-    import pyproj
+    pyproj = importlib.import_module("pyproj")
 
     transformer = pyproj.Transformer.from_crs(
         "EPSG:4326", model_crs, always_xy=True
@@ -138,8 +139,8 @@ def main() -> None:
     parser.add_argument("--cell-size-m", type=float, default=10_000.0)
     args = parser.parse_args()
 
-    import pyproj
-    import shapely
+    pyproj = importlib.import_module("pyproj")
+    shapely = importlib.import_module("shapely")
 
     pyproj_version = pyproj.__version__
     shapely_version = shapely.__version__
@@ -215,7 +216,7 @@ def main() -> None:
             latitude_bounds[1],
         ),
         source_resolution=(
-            statistics.statistics.median(
+            statistics.median(
                 later - earlier
                 for earlier, later in zip(longitudes, longitudes[1:], strict=False)
             ),
@@ -272,7 +273,7 @@ def main() -> None:
         if not values:
             return None
         maximum = max(values)
-        import pyproj
+        pyproj = importlib.import_module("pyproj")
 
         inverse = pyproj.Transformer.from_crs(
             args.model_crs, "EPSG:4326", always_xy=True
