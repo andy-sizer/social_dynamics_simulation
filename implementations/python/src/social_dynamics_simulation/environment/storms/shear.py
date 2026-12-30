@@ -13,7 +13,6 @@ import math
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Sequence
 
 from social_dynamics_simulation.environment.storms.model import StormState
 from social_dynamics_simulation.geography.world import RasterLayer, World
