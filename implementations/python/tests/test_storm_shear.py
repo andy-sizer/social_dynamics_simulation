@@ -1,0 +1,159 @@
+"""Tests for ERA5 environmental shear estimation and storm rainfall asymmetry."""
+
+from datetime import datetime, timezone
+
+import pytest
+
+from social_dynamics_simulation.environment.storms.model import StormState, rainfall_field
+from social_dynamics_simulation.environment.storms.shear import (
+    ERA5WindField,
+    ShearRainfallConfig,
+    VerticalWindShear,
+    estimate_environmental_vertical_wind_shear,
+    shear_asymmetric_rainfall_field,
+)
+from social_dynamics_simulation.geography.world import build_demo_world
+
+
+def _wind_field(*, eastward_shear: float = 10.0, northward_shear: float = 0.0):
+    latitudes = (-1.0, 0.0, 1.0)
+    longitudes = (-1.0, 0.0, 1.0)
+    shape = ((0.0, 0.0, 0.0),) * 3
+    u200 = tuple((eastward_shear,) * 3 for _ in range(3))
+    v200 = tuple((northward_shear,) * 3 for _ in range(3))
+    return ERA5WindField(
+        valid_time=datetime(2013, 11, 7, tzinfo=timezone.utc),
+        latitudes_degrees=latitudes,
+        longitudes_degrees=longitudes,
+        u_200_m_s=u200,
+        v_200_m_s=v200,
+        u_850_m_s=shape,
+        v_850_m_s=shape,
+    )
+
+
+def test_estimates_area_weighted_200_850_hpa_shear_vector():
+    shear = estimate_environmental_vertical_wind_shear(
+        _wind_field(),
+        cyclone_latitude_degrees=0.0,
+        cyclone_longitude_degrees=0.0,
+        inner_radius_km=50.0,
+        outer_radius_km=200.0,
+    )
+
+    assert shear.sample_count == 8
+    assert shear.u_east_m_s == pytest.approx(10.0)
+    assert shear.v_north_m_s == pytest.approx(0.0)
+    assert shear.magnitude_m_s == pytest.approx(10.0)
+    assert shear.bearing_degrees == pytest.approx(90.0)
+    assert shear.downshear_left_bearing_degrees == pytest.approx(0.0)
+
+
+def test_shear_estimator_excludes_cells_with_any_missing_wind_component():
+    field = _wind_field()
+    u200 = tuple(
+        tuple(None if (row, column) == (0, 0) else value for column, value in enumerate(values))
+        for row, values in enumerate(field.u_200_m_s)
+    )
+    field = ERA5WindField(
+        valid_time=field.valid_time,
+        latitudes_degrees=field.latitudes_degrees,
+        longitudes_degrees=field.longitudes_degrees,
+        u_200_m_s=u200,
+        v_200_m_s=field.v_200_m_s,
+        u_850_m_s=field.u_850_m_s,
+        v_850_m_s=field.v_850_m_s,
+    )
+
+    shear = estimate_environmental_vertical_wind_shear(
+        field,
+        cyclone_latitude_degrees=0.0,
+        cyclone_longitude_degrees=0.0,
+        inner_radius_km=50.0,
+        outer_radius_km=200.0,
+    )
+
+    assert shear.sample_count == 7
+    assert shear.u_east_m_s == pytest.approx(10.0)
+
+
+def test_shear_estimator_rejects_empty_annulus():
+    with pytest.raises(ValueError, match="no complete ERA5 wind cells"):
+        estimate_environmental_vertical_wind_shear(
+            _wind_field(),
+            cyclone_latitude_degrees=0.0,
+            cyclone_longitude_degrees=0.0,
+            inner_radius_km=500.0,
+            outer_radius_km=600.0,
+        )
+
+
+def test_shear_asymmetry_has_downshear_left_maximum_in_northern_hemisphere():
+    world = build_demo_world()
+    storm = StormState("shear-test", 4.0, 4.0, 3.0, 10.0)
+    shear = VerticalWindShear(
+        u_east_m_s=10.0,
+        v_north_m_s=0.0,
+        sample_count=8,
+        inner_radius_km=500.0,
+        outer_radius_km=750.0,
+    )
+
+    rainfall = shear_asymmetric_rainfall_field(world, storm, shear)
+
+    assert rainfall.sample((5, 4)) > rainfall.sample((3, 4))
+    assert rainfall.sample((4, 5)) == pytest.approx(rainfall.sample((4, 3)))
+
+
+def test_zero_shear_asymmetry_strength_recovers_symmetric_baseline():
+    world = build_demo_world()
+    storm = StormState("shear-test", 4.0, 4.0, 3.0, 10.0)
+    shear = VerticalWindShear(
+        u_east_m_s=10.0,
+        v_north_m_s=0.0,
+        sample_count=8,
+        inner_radius_km=500.0,
+        outer_radius_km=750.0,
+    )
+
+    symmetric = rainfall_field(world, storm)
+    disabled = shear_asymmetric_rainfall_field(
+        world, storm, shear, ShearRainfallConfig(strength=0.0)
+    )
+
+    assert disabled.values == symmetric.values
+
+
+@pytest.mark.parametrize("strength", [-0.1, 1.1, float("nan")])
+def test_invalid_shear_asymmetry_strength_is_rejected(strength):
+    with pytest.raises(ValueError, match="strength"):
+        ShearRainfallConfig(strength=strength)
+
+
+def test_shear_asymmetry_preserves_geographic_no_data():
+    world = build_demo_world()
+    storm = StormState("shear-test", 4.0, 4.0, 3.0, 10.0)
+    shear = VerticalWindShear(
+        u_east_m_s=10.0,
+        v_north_m_s=0.0,
+        sample_count=8,
+        inner_radius_km=500.0,
+        outer_radius_km=750.0,
+    )
+    from social_dynamics_simulation.geography.world import RasterLayer, World
+
+    elevation = world.elevation
+    masked = RasterLayer(
+        elevation.layer_id,
+        elevation.semantic,
+        elevation.unit,
+        tuple(
+            tuple(None if (row, column) == (4, 4) else value for column, value in enumerate(values))
+            for row, values in enumerate(elevation.values)
+        ),
+    )
+    masked_world = World(world.world_id, world.grid, masked, world.features)
+
+    rainfall = shear_asymmetric_rainfall_field(masked_world, storm, shear)
+
+    assert rainfall.sample((4, 4)) is None
