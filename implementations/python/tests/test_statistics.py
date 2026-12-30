@@ -4,6 +4,7 @@ import pytest
 from social_dynamics_simulation.legacy.v2 import sensitivity_runner as RUNNER
 from social_dynamics_simulation.legacy.v2 import social_dynamics as MODEL
 
+
 def test_overflow_stock_decays_and_cumulative_accounting_closes():
     cfg = MODEL.Config(
         population=20,
@@ -25,11 +26,13 @@ def test_overflow_stock_decays_and_cumulative_accounting_closes():
     assert pop.overflow_stock == pytest.approx(64.0)
     assert pop.overflow_stock + pop.overflow_spoiled_total == pytest.approx(100.0)
 
+
 def test_overflow_decay_rate_validation():
     cfg = MODEL.Config(population=4, households=2, camps=1)
     pop = MODEL.Population(cfg, np.random.default_rng(1))
     with pytest.raises(ValueError):
         pop.decay_overflow(1.01)
+
 
 def test_orthogonal_array_is_pairwise_balanced_for_all_12_factors():
     design = RUNNER.orthogonal_array(12)
@@ -38,14 +41,17 @@ def test_orthogonal_array_is_pairwise_balanced_for_all_12_factors():
     for i in range(12):
         assert set(design[:, i]) == {0, 1, 2}
 
+
 def test_design_rejects_more_than_13_factors():
     with pytest.raises(ValueError):
         RUNNER.orthogonal_array(14)
+
 
 def test_all_design_level_values_are_three_distinct_levels():
     for factor, values in RUNNER.FACTORS.items():
         assert len(values) == 3
         assert len(set(values)) == 3
+
 
 def test_model_reports_overflow_stock_decay_accounting_over_time():
     cfg = MODEL.Config(
@@ -68,11 +74,13 @@ def test_model_reports_overflow_stock_decay_accounting_over_time():
     )
     assert result["overflow_stock"].max() > 0
 
+
 def test_runner_uses_middle_levels_for_the_all_middle_baseline_row():
     design = RUNNER.orthogonal_array(len(RUNNER.FACTORS))
     assert np.all(design[0] == 1)
     for factor, value in zip(RUNNER.FACTORS, design[0]):
         assert RUNNER.FACTORS[factor][value] == RUNNER.FACTORS[factor][1]
+
 
 def test_model_is_reproducible_for_a_fixed_seed():
     cfg = MODEL.Config(
@@ -81,10 +89,13 @@ def test_model_is_reproducible_for_a_fixed_seed():
     first = MODEL.run_one(cfg, seed=98765)
     second = MODEL.run_one(cfg, seed=98765)
     import pandas as pd
+
     pd.testing.assert_frame_equal(first, second)
+
 
 def test_checkpoint_round_trip_and_payload_integrity(tmp_path):
     import pandas as pd
+
     frame = pd.DataFrame({"year": [1, 2], "value": [1.25, 2.5]})
     path = tmp_path / "run.json"
     RUNNER._save_checkpoint(path, frame, "fingerprint", "OA00", 0, 123)
@@ -96,10 +107,12 @@ def test_checkpoint_round_trip_and_payload_integrity(tmp_path):
     with pytest.raises(ValueError, match="payload hash mismatch"):
         RUNNER._load_checkpoint(path, "fingerprint", "OA00", 0, 123, 2)
 
+
 def test_runner_completes_and_rebuilds_outputs_from_checkpoints(
     tmp_path, monkeypatch
 ):
     import sys
+
     # Plot rendering is covered by the standalone CLI smoke run; keep this test focused on data/recovery.
     monkeypatch.setattr(RUNNER, "make_plots", lambda main_effects, out: None)
     out = tmp_path / "study"
@@ -126,6 +139,7 @@ def test_runner_completes_and_rebuilds_outputs_from_checkpoints(
     assert (out / "annual_run_results.csv").exists()
     # Resume is a deterministic rebuild from verified checkpoints; no model reruns needed.
     original = RUNNER.V2.run_one
+
     def should_not_run(*args, **kwargs):
         raise AssertionError("completed checkpoint should be reused")
     monkeypatch.setattr(RUNNER.V2, "run_one", should_not_run)
@@ -152,14 +166,17 @@ def test_runner_completes_and_rebuilds_outputs_from_checkpoints(
     )
     monkeypatch.setattr(RUNNER.V2, "run_one", original)
 
+
 def test_runner_records_failure_continues_and_resumes_missing_run(
     tmp_path, monkeypatch
 ):
     import sys
+
     monkeypatch.setattr(RUNNER, "make_plots", lambda main_effects, out: None)
     out = tmp_path / "recoverable_study"
     original = RUNNER.V2.run_one
     calls = {"n": 0}
+
     def fail_once(cfg, seed):
         calls["n"] += 1
         if calls["n"] == 1:
@@ -216,8 +233,10 @@ def test_runner_records_failure_continues_and_resumes_missing_run(
     assert manifest["completed_simulations"] == 54
     assert manifest["failure_history_count"] == 1
 
+
 def test_resume_rejects_changed_experiment_settings(tmp_path, monkeypatch):
     import sys
+
     monkeypatch.setattr(RUNNER, "make_plots", lambda main_effects, out: None)
     out = tmp_path / "fingerprint_study"
     args = [
@@ -243,8 +262,10 @@ def test_resume_rejects_changed_experiment_settings(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         RUNNER.main()
 
+
 def test_paired_block_contrasts_use_seed_blocks_not_design_rows():
     import pandas as pd
+
     factors = ["resource_abundance_multiplier"]
     rows = []
     # Two independent seed blocks; deliberately make within-block high-low
@@ -278,14 +299,17 @@ def test_paired_block_contrasts_use_seed_blocks_not_design_rows():
     assert row.paired_sd == pytest.approx(2**0.5)
     assert row.inference_unit == "common_random_number_seed_block"
 
+
 def test_interaction_output_is_explicitly_exploratory():
     # The code's explicit interpretation label is a guard against presenting
     # aliased OA interaction diagnostics as confirmatory estimates.
     import pandas as pd
+
     frame = pd.DataFrame(
         [{"interpretation": "exploratory_screening_only_aliasing_not_resolved"}]
     )
     assert frame.iloc[0]["interpretation"].startswith("exploratory_screening_only")
+
 
 def test_reserve_distribution_metrics_distinguish_household_and_person_weights():
     cfg = MODEL.Config(
@@ -311,6 +335,7 @@ def test_reserve_distribution_metrics_distinguish_household_and_person_weights()
     )
     assert metrics["household_reserve_gini"] != metrics["person_reserve_gini"]
 
+
 def test_reserve_distribution_metrics_empty_population_are_zero():
     cfg = MODEL.Config(
         population=2, households=1, camps=1, years=1, target_population=2
@@ -326,6 +351,7 @@ def test_reserve_distribution_metrics_empty_population_are_zero():
     assert metrics["person_reserve_gini"] == 0.0
     assert metrics["household_total_reserve_gini"] == 0.0
     assert metrics["population_weighted_mean_reserve_per_person"] == 0.0
+
 
 def test_demographic_diagnostics_separate_natural_change_from_regulator_additions():
     cfg = MODEL.Config(
@@ -351,6 +377,7 @@ def test_demographic_diagnostics_separate_natural_change_from_regulator_addition
     assert flows["demographic_population_after"] == 25
     assert flows["demographic_household_extinctions_natural"] == 0
 
+
 def test_demographic_diagnostics_record_natural_extinction_and_regulator_replacement():
     cfg = MODEL.Config(
         population=20,
@@ -373,6 +400,7 @@ def test_demographic_diagnostics_record_natural_extinction_and_regulator_replace
     assert flows["demographic_population_after"] == 20
     assert flows["demographic_regulator_households_created"] == 1
     assert flows["demographic_households_after"] == 1
+
 
 def test_run_one_labels_demographic_flows_as_following_transition():
     cfg = MODEL.Config(
