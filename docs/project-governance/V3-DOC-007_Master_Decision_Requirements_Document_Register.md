@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.36 (V3.0.8 integration active)  
+**Version:** 1.37 (V3.0.8 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2348,4 +2348,14 @@ The user confirmed that scientific foundations and verification are deferred to 
 Initial source inspection identified a plausible mechanism in `priority_flood_condition_d8`: after fill-depth-limited propagation stops, the remaining 8-connected valid component is seeded from one lowest cell and routed using a parent tree. This may merge multiple internal minima into one basin where the component was isolated by the fill cap rather than by no-data. This is a hypothesis, not a demonstrated cause of the regional results. Existing tests cover a single blocked pit/floor but not multiple minima within one depth-limited remainder.
 
 No production source was changed, no algorithm/default was altered, no tests were run, and no GitHub Actions workflow was dispatched in this initial investigation increment. Next step is controlled synthetic graph diagnostics before proposing a routing change. The storm/Haiyan and integrated geography workstreams remain open and are not represented as completed.
+
+
+
+## 105. V3.0.8 storm/Haiyan source ingestion work commenced — 30 December 2026
+
+A separate task branch, `v3.0.8-storm-haiyan-validation`, has been created from the current integration baseline. New controlled note `docs/geography/V3_HAIYAN_DIRECT_IBTRACS_INGESTION_PLAN_001.md` (V3-SCI-IBTRACS-001 v0.1) records the official NOAA/NCEI v04r01 CSV directory, the Western Pacific basin file appropriate for Haiyan, the published file size/date, the current parser contract, and the required source checksum, storm-only extraction and row-level comparison procedure. The official WP CSV is approximately 115 MB; direct retrieval attempts in this environment failed. No checksum, full-track parse or empirical parser validation is claimed. Next step is a single manually dispatched GitHub Actions ingestion workflow, subject to checking the current job queue first.
+
+## 106. V3.0.8 common geography/environment runtime gap identified — 30 December 2026
+
+A separate task branch, `v3.0.8-geography-environment-integration`, has been created from the current integration baseline. New controlled note `docs/geography/V3.0.8_GEOGRAPHY_ENVIRONMENT_RUNTIME_GAP_ANALYSIS_001.md` (V3-GEO-ENV-GAP-001 v0.1) records that the canonical `World` representation, procedural demo-world builders and optional GeoTIFF-to-`GridSpec` importer already exist. The missing integration is a general runtime entry point for a supplied `World`: the current facade creates only fixed demo scenarios, and the river/floodplain configuration uses hard-coded demo cell locations and schedules. The next implementation increment is an explicit-world runtime creation path with declared storm/environment configuration and optional validated river topology. No production source changes or tests are claimed in this gap-analysis increment.
 
