@@ -1,0 +1,21 @@
+name: Ruff Import Fix Preview
+on:
+  push:
+    branches:
+      - ruff-preview
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned Ruff
+        run: python -m pip install ruff==0.14.10
+      - name: Apply Ruff's import fixes and print diff
+        run: |
+          ruff check --fix implementations/python/src/social_dynamics_simulation/environment/observations/imerg.py implementations/python/scripts/validate_haiyan_imerg_remapping.py || true
+          git diff -- implementations/python/src/social_dynamics_simulation/environment/observations/imerg.py implementations/python/scripts/validate_haiyan_imerg_remapping.py
