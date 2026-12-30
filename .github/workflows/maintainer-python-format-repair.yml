@@ -50,9 +50,9 @@ jobs:
           replace_once(
               "implementations/python/benchmarks/run_baseline.py",
               "from social_dynamics_simulation.core.validation.input_validation import require_integer  # noqa: E402",
-              "from social_dynamics_simulation.core.validation.input_validation import (\n"
+              "from social_dynamics_simulation.core.validation.input_validation import (  # noqa: E402\n"
               "    require_integer,\n"
-              ")  # noqa: E402",
+              ")",
           )
           replace_once(
               "implementations/python/tests/test_checkpoint_scheduler_capabilities.py",
