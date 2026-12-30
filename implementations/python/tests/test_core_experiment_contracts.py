@@ -21,3 +21,16 @@ def test_legacy_scenario_runner_facade_reexports_canonical_objects():
     assert LegacyScenarioFrame is ScenarioFrame
     assert LegacyScenarioResult is ScenarioResult
     assert legacy_run_deterministic_demo_scenario is run_deterministic_demo_scenario
+
+
+def test_legacy_real_terrain_validation_facade_reexports_canonical_objects():
+    import real_terrain_hydrology_validation as legacy_validation
+    from social_dynamics_simulation.experiments.validation import (
+        real_terrain_hydrology as canonical_validation,
+    )
+
+    for name in (
+        "RealTerrainHydrologyResult",
+        "run_real_terrain_hydrology_validation",
+    ):
+        assert getattr(legacy_validation, name) is getattr(canonical_validation, name)

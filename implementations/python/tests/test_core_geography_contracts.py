@@ -17,10 +17,12 @@ import hydrorivers_d8_validation as legacy_d8_validation
 import geographic_geotiff_reader as legacy_geotiff
 import coastal_outlet_mask as legacy_coastal_outlets
 import d8_hydrological_conditioning as legacy_priority_flood
+import d8_network_comparison as legacy_d8_comparison
 from social_dynamics_simulation.geography.importers import geotiff as canonical_geotiff
 from social_dynamics_simulation.geography.hydrology import (
     coastal_outlets as canonical_coastal_outlets,
     priority_flood as canonical_priority_flood,
+    d8_comparison as canonical_d8_comparison,
 )
 
 
@@ -97,4 +99,11 @@ def test_legacy_priority_flood_facade_reexports_canonical_objects():
     for name in ("PriorityFloodConditioningResult", "priority_flood_condition_d8"):
         assert getattr(legacy_priority_flood, name) is getattr(
             canonical_priority_flood, name
+        )
+
+
+def test_legacy_d8_comparison_facade_reexports_canonical_objects():
+    for name in ("D8NetworkComparison", "compare_d8_downstream_graphs"):
+        assert getattr(legacy_d8_comparison, name) is getattr(
+            canonical_d8_comparison, name
         )
