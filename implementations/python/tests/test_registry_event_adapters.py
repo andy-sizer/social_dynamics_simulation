@@ -4,13 +4,13 @@ from dataclasses import FrozenInstanceError, replace
 
 import pytest
 
-from registry_event_adapters import (
+from social_dynamics_simulation.application.registry_event_adapters import (
     EventEntityReference,
     adapt_group_registry_events,
     adapt_relationship_events,
 )
-from social_groups import GroupRegistry
-from social_relationship_episodes import RelationshipEpisodeLedger
+from social_dynamics_simulation.social.groups.model import GroupRegistry
+from social_dynamics_simulation.social.relationships.episodes import RelationshipEpisodeLedger
 
 
 def test_group_adapter_maps_all_registry_event_types_and_preserves_sequence():
