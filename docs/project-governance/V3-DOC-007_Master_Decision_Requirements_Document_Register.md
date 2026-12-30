@@ -2246,9 +2246,9 @@ The task branch remains separate. Python Code Quality passed on `3afe85f387476c0
 
 | Document ID | Document | Status | Control / next action |
 |---|---|---|---|
-| V3-PY-PKG-001 | `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md` | IMPLEMENTED ON TASK BRANCH; PR #113 OPEN | Review the full accumulated change against `v3.0.7`; preserve Git history; complete current-head CI and review before integration. |
+| V3-PY-PKG-001 | `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md` | MERGED INTO v3.0.7 BY PR #113 | Review the full accumulated change against `v3.0.7`; preserve Git history; complete current-head CI and review before integration. |
 | V3-PY-PKG-AUDIT-001 | `docs/architecture/V3_PYTHON_SOURCE_MODULE_INVENTORY_AND_DEPENDENCY_AUDIT_001.md` | PACKAGE / STATIC V3-V2 BOUNDARY EVIDENCE RECORDED | Retain the distinction between static source-import verification and broader runtime-coupling assurance; complete outstanding optional-dependency and deferred licensing checks. |
-| V3.0.7-BASELINE-001 | `docs/project-governance/V3.0.7_INTEGRATION_BASELINE_001.md` | UPDATED WITH PR #113 | Target branch and review state recorded. |
+| V3.0.7-BASELINE-001 | `docs/project-governance/V3.0.7_INTEGRATION_BASELINE_001.md` | MIGRATION MERGED VIA PR #113 | Target branch and review state recorded. |
 
 The owner confirmed `v3.0.7` as the integration target. PR [#113](https://github.com/andy-sizer/social_dynamics_simulation/pull/113) is open from `v3.0.7-python-package-architecture`; comparison shows 293 commits ahead and zero behind. It contains 260 changed files and the complete accumulated branch history. It is not merged. Python CI and Code Quality passed on code SHA `dbfa18a`; the branch head subsequently advanced to `ad25a16` with documentation-only commits. Current-head PR checks remain to be confirmed. No history rewrite or merge has occurred.
 
@@ -2260,11 +2260,11 @@ The owner confirmed `v3.0.7` as the integration target. PR [#113](https://github
 |---|---|---|---|
 | V3-PY-PKG-001 | `docs/architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md` | Canonical-only package surface implemented; final audit in progress | Historical compatibility-facade statements are superseded by section 25. Complete final source/test/documentation review and exact-head CI before review. |
 | V3-PY-PKG-AUDIT-001 | `docs/architecture/V3_PYTHON_SOURCE_MODULE_INVENTORY_AND_DEPENDENCY_AUDIT_001.md` | 27 workflow files audited; canonical paths corrected | Complete changed-file stale-reference and behavioural coverage review; verify wheel/sdist archive checks and required workflows. |
-| V3.0.7-BASELINE-001 | `docs/project-governance/V3.0.7_INTEGRATION_BASELINE_001.md` | PR #113 open, unmerged; readiness correction recorded | PR was opened prematurely. Do not treat as review-ready until all gates pass on the same exact head. |
+| V3.0.7-BASELINE-001 | `docs/project-governance/V3.0.7_INTEGRATION_BASELINE_001.md` | PR #113 merged into v3.0.7 at 4aa5497; readiness correction superseded | PR was opened prematurely. Do not treat as review-ready until all gates pass on the same exact head. |
 
 The canonical-only decision removes all 77 historical top-level source modules and their packaging declaration while preserving frozen V2 implementation under `social_dynamics_simulation.legacy.v2`. The current source tree has 110 Python files under `src`, no top-level source modules and 95 test modules. All 27 workflow YAML files have been checked for missing source paths and embedded imports from the removed top-level namespace; identified references have been corrected. Ruff targets were deduplicated and the negative canonical-only import test added. Wheel and sdist content assertions are now in Python CI.
 
-PR #113 was created before the final cleanup audit was completed; this was premature. It remains open and unmerged. Current-head Python CI and Code Quality are queued, not passed. No review-ready or full-verification claim is made.
+PR #113 was created before the final cleanup audit was completed; this was premature. The PR was subsequently merged into v3.0.7 at 4aa5497e3bc2a978b58acb8765f8c1e923f81e19. Its 18 applicable merge-head check runs completed successfully. The earlier premature-PR warning is retained as a historical process note; the PR is no longer open.
 
 
 
@@ -2272,7 +2272,7 @@ PR #113 was created before the final cleanup audit was completed; this was prema
 
 The package migration's full-file audit has now inspected all 110 canonical package source files and all 100 changed Python test/example/benchmark/experiment files. Stale flat-module imports found in V3 configuration, scheduler scenarios/adapters, group diagnostics, UI observation contracts, scheduler stress benchmarking and associated tests were corrected. A Scheduler Comparative Benchmark CI collection failure caused by stale `engine_hybrid` imports was traced to the scheduler scenario harness and corrected. The V2.0.6 study's canonical model path and affected workflow coverage/compile targets were also corrected. Duplicate scheduler workflow targets were removed.
 
-The latest recorded branch/PR head is `f3b97a26f4c7e5ed4fe6539f91bb585c25bca807`. Eighteen applicable PR workflow runs, including Python CI and Python Code Quality, are queued on that exact head. No successful exact-head verification is yet available. PR #113 remains open and unmerged, and was opened prematurely before the final audit was complete. Do not describe it as review-ready until all required gates pass on the same final head.
+The final package-migration merge head is `4aa5497e3bc2a978b58acb8765f8c1e923f81e19`. All 18 applicable check runs on that exact merge head completed successfully, including Python CI and Python Code Quality. PR #113 is merged into v3.0.7. The subsequent storm work is recorded in the newer V3-STORM-VALIDATION-001 and V3-SCI-IMERG-001 records.
 
 
 ## 100. Haiyan IMERG observation validation record — 30 December 2026
