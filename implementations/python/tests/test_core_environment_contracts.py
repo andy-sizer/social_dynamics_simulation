@@ -21,9 +21,7 @@ def test_legacy_environment_state_facade_reexports_canonical_objects():
         "WaterStepResult",
         "advance_water_step",
     ):
-        assert getattr(legacy_environment, name) is getattr(
-            canonical_environment, name
-        )
+        assert getattr(legacy_environment, name) is getattr(canonical_environment, name)
 
 
 def test_legacy_storm_facade_reexports_canonical_objects():
