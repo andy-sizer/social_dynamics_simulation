@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from social_groups import GroupRegistry
+from social_dynamics_simulation.social.groups.model import GroupRegistry
 
 
 @dataclass(frozen=True)

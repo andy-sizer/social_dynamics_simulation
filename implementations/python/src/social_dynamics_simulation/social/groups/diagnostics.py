@@ -9,7 +9,7 @@ from __future__ import annotations
 from itertools import combinations
 from typing import Iterable
 
-from social_groups import GroupRegistry
+from social_dynamics_simulation.social.groups.model import GroupRegistry
 
 
 def _tick(value: int) -> int:
