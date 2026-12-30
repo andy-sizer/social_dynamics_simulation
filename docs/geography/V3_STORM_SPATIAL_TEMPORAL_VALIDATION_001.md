@@ -126,3 +126,16 @@ Outstanding empirical work:
 - evaluate nearest-cell mapping against area-weighted remapping at the selected model resolution.
 
 The optional HDF5 reader is available through the `imerg` extra and does not add a mandatory dependency to the core package. It does not silently reproject or interpolate. The next empirical validation step requires an actual granule file; no such file has yet been ingested. No PR or merge is pending.
+
+
+## 17. Actual Haiyan-period IMERG granule inspected — 30 December 2026
+
+The user-supplied NASA GPM IMERG V07B granule `3B-HHR.MS.MRG.3IMERG.20131107-S000000-E002959.0000.V07B.HDF5` has now been read and inspected. Its SHA-256 is `5f12d2ad0c8e920d1600479a8d674e03719031244e27cc76a967b94a2e272043`. The file covers 2013-11-07 00:00–00:30 UTC, contains the global 0.1-degree grid, and exposes the expected `Grid/precipitation`, `Grid/randomError`, `Grid/precipitationQualityIndex`, coordinate and time-bound datasets.
+
+A 20 × 20 cell window centred on the contemporaneous Haiyan position (7.7–9.7°N, 131.7–133.7°E) contains valid precipitation in all 400 cells. Rate statistics are min 1.07, mean 5.8334, median 4.83 and max 52.11 mm/hr. The equivalent half-hour depths are 0.535, 2.9167, 2.415 and 26.055 mm respectively. The maximum is at 8.55°N, 133.05°E, about 41.9 km from the JTWC 00Z centre (8.70°N, 132.70°E). The nearest source cell to that centre (8.65°N, 132.65°E) reports 8.78 mm/hr, or 4.39 mm over the half-hour.
+
+The `randomError` mean in the window is 19.1618 mm/hr and its maximum is 101.5 mm/hr; the quality-index mean is 0.6541. At the maximum-rainfall cell the random-error estimate exceeds the precipitation rate. These fields are retained as uncertainty/quality context; the maximum cell is not treated as a precise deterministic observation.
+
+Detailed source metadata, extraction method, results and limits are recorded in `V3_HAIYAN_IMERG_GRANULE_VALIDATION_001.md`. This supersedes the earlier statement in section 16 that no actual granule had been ingested. The real-file inspection confirms the source layout and observation window; it does not yet prove that the radial model reproduces Haiyan. Geographic remapping to the SDS world, tick-duration alignment and a matched model-versus-observation comparison remain open. The full direct NOAA IBTrACS CSV has also not been archived or passed through the parser; the NCICS v04r01 record page supplies full-track context but is an unofficial mirror.
+
+The storm implementation source/test tree is unchanged from code candidate `18d2fc15ac22d67f5310a1af664b48412cee68e9`, for which Python CI run `52699471837` and Python Code Quality run `52699471844` both passed. This documentation-only update does not claim a new Python source verification run.
