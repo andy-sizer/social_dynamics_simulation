@@ -5,7 +5,7 @@ line-length = 88
 src = ["implementations/python/src"]
 force-exclude = true
 exclude = [
-    "implementations/python/src/social_dynamics.py",
+    "implementations/python/src/social_dynamics_simulation/legacy/v2/",
 ]
 
 [tool.ruff.lint]
