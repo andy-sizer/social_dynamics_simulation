@@ -12,7 +12,7 @@ from social_dynamics_simulation.scheduling.adapters.engine_hybrid_scheduler_adap
     build_engine_hybrid_registration,
 )
 from social_dynamics_simulation.scheduling.engines.portable_engine_hybrid import PortableEngineHybrid
-from portable_scheduler_contracts import PortableEventRef
+from social_dynamics_simulation.scheduling.contracts import PortableEventRef
 from social_dynamics_simulation.scheduling.runtime import RunConfig, SchedulerRegistry, SchedulerRuntime
 
 
