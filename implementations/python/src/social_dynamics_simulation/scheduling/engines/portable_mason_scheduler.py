@@ -4,6 +4,8 @@ Only registered callback IDs and JSON payloads cross the checkpoint boundary.
 The native heap is reconstructed from validated logical event records.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import heapq
