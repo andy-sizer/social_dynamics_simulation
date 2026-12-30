@@ -1,5 +1,7 @@
 """Controlled real-terrain hydrology orchestration tests on synthetic surfaces."""
 
+# ruff: noqa: I001
+
 import pytest
 
 from geography_world import GridSpec, RasterLayer
