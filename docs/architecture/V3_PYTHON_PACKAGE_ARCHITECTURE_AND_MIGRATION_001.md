@@ -330,3 +330,10 @@ The required package surface is the canonical `social_dynamics_simulation.*` nam
 Do not weaken tests or reduce coverage to complete this cleanup. Add explicit negative packaging/import checks proving that the distribution contains the canonical package and no historical top-level modules. This is an internal structural cleanup, not a scientific model change. Git history must remain intact; record ordinary commits and any sequencing deviations honestly.
 
 The cleanup is in progress and is not complete until all flat modules are removed, all project-owned references are migrated, wheel/sdist installation succeeds, and the full Python CI and quality gates pass on the same exact SHA.
+
+
+### 25.1 Initial removal work — 30 December 2026
+
+The canonical-only decision has been applied to the architecture record, Python source README, implementation README and package-root documentation. The PR description now marks top-level compatibility removal as a pre-merge requirement. The V2 facade-identity test has been replaced with canonical-namespace import checks, and the three frozen V2 implementation modules now import shared validation and one another through canonical package paths.
+
+This is only the first bounded cleanup increment. The 77 top-level facade files, `py-modules` packaging list, remaining tests and any workflow/benchmark/CLI references have not yet all been removed or migrated. The cleanup is therefore **incomplete and not verified**. No compatibility-removal completion claim is made; continue by migrating all project-owned callers, then delete the flat modules and packaging declarations and run the full verification gates.
