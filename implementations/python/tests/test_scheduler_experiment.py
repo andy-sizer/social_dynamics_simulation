@@ -4,7 +4,7 @@
 
 import pytest
 
-from scheduler_experiment import (
+from social_dynamics_simulation.experiments.scheduling.contracts import (
     Capability,
     SCENARIOS,
     SCHEDULER_PROFILES,
