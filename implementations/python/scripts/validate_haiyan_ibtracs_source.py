@@ -124,6 +124,14 @@ def main() -> None:
                 number(row.get(pressure_column)),
             )
             rmw = number(row.get("USA_RMW")) if series == "USA" else None
+            translation_speed = number(row.get("STORM_SPEED"))
+            translation_bearing = number(row.get("STORM_DIR"))
+            if translation_speed is not None and translation_speed < 0:
+                raise AssertionError("source contains negative STORM_SPEED")
+            if translation_bearing is not None and not 0 <= translation_bearing <= 360:
+                raise AssertionError("source contains invalid STORM_DIR")
+            if translation_bearing is not None:
+                translation_bearing %= 360.0
             key = (timestamp, agency, track_type)
             if key in expected_by_series[series]:
                 raise AssertionError(f"duplicate source record key: {series} {key}")
@@ -133,6 +141,10 @@ def main() -> None:
                 "wind_m_s": None if wind is None else wind * KNOTS_TO_M_S,
                 "pressure_pa": None if pressure is None else pressure * 100.0,
                 "rmw_m": None if rmw is None else rmw * 1852.0,
+                "translation_speed_m_s": (
+                    None if translation_speed is None else translation_speed * KNOTS_TO_M_S
+                ),
+                "translation_bearing_degrees": translation_bearing,
             }
 
     series_reports = {}
@@ -185,6 +197,16 @@ def main() -> None:
                 source["rmw_m"],
                 f"{series} {key} RMW",
             )
+            close(
+                observation.translation_speed_m_s,
+                source["translation_speed_m_s"],
+                f"{series} {key} translation speed",
+            )
+            close(
+                observation.translation_bearing_degrees,
+                source["translation_bearing_degrees"],
+                f"{series} {key} translation bearing",
+            )
             if observation.wind_averaging_period_seconds is not None:
                 expected_period = (
                     60 if series == "USA" else WMO_PERIODS.get(key[1].lower())
@@ -223,6 +245,7 @@ def main() -> None:
         "interpretation": [
             "USA and WMO series are parsed and compared independently.",
             "Wind values retain agency-specific averaging-period metadata.",
+            "STORM_SPEED and STORM_DIR are retained as common track-motion fields, separate from agency-specific wind estimates.",
             "Missing measurements remain missing; rows without selected-series coordinates are excluded by the parser.",
             "This verifies ingestion consistency with this source file, not meteorological accuracy or model reproduction.",
         ],

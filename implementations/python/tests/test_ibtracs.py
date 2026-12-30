@@ -8,11 +8,12 @@ from social_dynamics_simulation.environment.storms.ibtracs import read_ibtracs_t
 
 HEADER = (
     "SID,NAME,BASIN,ISO_TIME,TRACK_TYPE,LAT,LON,WMO_WIND,WMO_PRES,"
-    "WMO_AGENCY,USA_AGENCY,USA_LAT,USA_LON,USA_WIND,USA_PRES,USA_RMW"
+    "WMO_AGENCY,USA_AGENCY,USA_LAT,USA_LON,USA_WIND,USA_PRES,USA_RMW,"
+    "STORM_SPEED,STORM_DIR"
 )
 UNITS = (
     ",,,(YYYY-MM-DD HH:mm:ss),,degrees_north,degrees_east,knots,mb,,,"
-    "degrees_north,degrees_east,knots,mb,nautical_miles"
+    "degrees_north,degrees_east,knots,mb,nautical_miles,knots,degrees"
 )
 
 
@@ -35,11 +36,14 @@ def row(
     wmo_pressure: str = "900",
     usa_pressure: str = "890",
     rmw: str = "20",
+    storm_speed: str = "17",
+    storm_direction: str = "290",
 ) -> str:
     return (
         f"2013306N07162,Haiyan,WP,{timestamp},{current_track_type},"
         f"{lat},{lon},{wmo_wind},{wmo_pressure},{wmo_agency},"
-        f"{usa_agency},{usa_lat},{usa_lon},{usa_wind},{usa_pressure},{rmw}"
+        f"{usa_agency},{usa_lat},{usa_lon},{usa_wind},{usa_pressure},{rmw},"
+        f"{storm_speed},{storm_direction}"
     )
 
 
@@ -68,6 +72,10 @@ def test_reads_usa_series_with_agency_coordinates_and_si_conversions() -> None:
     assert observation.wind_averaging_period_seconds == 60
     assert observation.central_pressure_pa == 89000
     assert observation.radius_maximum_winds_m == 37040
+    assert observation.translation_speed_m_s == pytest.approx(
+        17 * 0.5144444444444445
+    )
+    assert observation.translation_bearing_degrees == 290
 
 
 def test_reads_wmo_series_and_preserves_agency_averaging_convention() -> None:
@@ -86,6 +94,10 @@ def test_reads_wmo_series_and_preserves_agency_averaging_convention() -> None:
     )
     assert observation.wind_averaging_period_seconds == 600
     assert observation.central_pressure_pa == 90000
+    assert observation.translation_speed_m_s == pytest.approx(
+        17 * 0.5144444444444445
+    )
+    assert observation.translation_bearing_degrees == 290
 
 
 def test_partitions_track_when_reporting_agency_changes() -> None:
@@ -160,6 +172,8 @@ def test_missing_measurements_remain_none() -> None:
                     usa_wind="-9999",
                     usa_pressure="-9999",
                     rmw="-9999",
+                    storm_speed="-9999",
+                    storm_direction="-9999",
                 )
             ]
         ),
@@ -170,6 +184,8 @@ def test_missing_measurements_remain_none() -> None:
     assert observation.wind_averaging_period_seconds is None
     assert observation.central_pressure_pa is None
     assert observation.radius_maximum_winds_m is None
+    assert observation.translation_speed_m_s is None
+    assert observation.translation_bearing_degrees is None
 
 
 def test_rows_without_selected_series_coordinates_are_skipped() -> None:
@@ -263,9 +279,13 @@ def test_ingests_real_haiyan_jtwc_observation_excerpt() -> None:
     assert first.maximum_sustained_wind_m_s == pytest.approx(155 * 0.5144444444444445)
     assert first.central_pressure_pa == pytest.approx(90700.0)
     assert first.radius_maximum_winds_m == pytest.approx(15 * 1852.0)
+    assert first.translation_speed_m_s == pytest.approx(17 * 0.5144444444444445)
+    assert first.translation_bearing_degrees == pytest.approx(290.0)
     assert peak.maximum_sustained_wind_m_s == pytest.approx(170 * 0.5144444444444445)
     assert peak.central_pressure_pa == pytest.approx(89500.0)
     assert peak.radius_maximum_winds_m == pytest.approx(17 * 1852.0)
+    assert peak.translation_speed_m_s == pytest.approx(22 * 0.5144444444444445)
+    assert peak.translation_bearing_degrees == pytest.approx(290.0)
 
 
 def test_ingests_real_haiyan_wmo_observation_excerpt() -> None:
@@ -294,3 +314,31 @@ def test_ingests_real_haiyan_wmo_observation_excerpt() -> None:
     assert peak.maximum_sustained_wind_m_s == pytest.approx(125 * 0.5144444444444445)
     assert peak.wind_averaging_period_seconds == 600
     assert peak.central_pressure_pa == pytest.approx(89500.0)
+
+
+@pytest.mark.parametrize("storm_speed", ["-1"])
+def test_rejects_negative_translation_speed(storm_speed: str) -> None:
+    with pytest.raises(ValueError, match="negative STORM_SPEED"):
+        read_ibtracs_tracks(
+            csv_text([row("2013-11-07 00:00:00", storm_speed=storm_speed)]),
+            agency_series="USA",
+        )
+
+
+@pytest.mark.parametrize("storm_direction", ["-1", "361"])
+def test_rejects_invalid_translation_bearing(storm_direction: str) -> None:
+    with pytest.raises(ValueError, match="invalid STORM_DIR"):
+        read_ibtracs_tracks(
+            csv_text(
+                [row("2013-11-07 00:00:00", storm_direction=storm_direction)]
+            ),
+            agency_series="USA",
+        )
+
+
+def test_normalizes_360_degree_translation_bearing_to_north() -> None:
+    tracks = read_ibtracs_tracks(
+        csv_text([row("2013-11-07 00:00:00", storm_direction="360")]),
+        agency_series="USA",
+    )
+    assert tracks[0].observations[0].translation_bearing_degrees == 0.0
