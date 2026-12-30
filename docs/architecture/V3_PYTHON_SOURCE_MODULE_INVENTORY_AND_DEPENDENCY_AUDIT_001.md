@@ -321,3 +321,8 @@ All 27 GitHub Actions workflow YAML files were inspected. Stale source paths and
 Python CI now checks the built wheel and source distribution for the absence of top-level Python modules and the presence of the canonical package. These archive assertions are newly implemented and remain unverified until the current-head CI run completes successfully.
 
 The repository's recursive tree currently contains 110 Python source files under `implementations/python/src`, zero top-level source modules, and 95 test modules. The comparison with `v3.0.7` reports 77 source renames, 41 additions and 126 modifications, with no net deleted files. The remaining audit must cover non-workflow documentation and executable references, and map the removed facade-only intermediate tests against canonical behavioural coverage. Full exact-head verification remains outstanding.
+
+
+## 4. Follow-up audit correction — 30 December 2026
+
+The later canonical-only migration review found additional stale workflow command targets that were not exposed by checking path filters alone. Focused CI workflows for social interaction evidence, observation evidence, relationship episodes, affiliation experiments/scenarios, collective-action H0 and group modelling were updated so coverage and compile checks target canonical package module paths. The scheduler transfer test and fixed-step MASON event-pump imports were also corrected. The Python quality allow-list includes the canonical-only import guard and the scheduler transfer test; this test was separately corrected to import canonical `RunHistory` and transfer types. These corrections are recorded in the package migration document. Exact-head CI remains pending; this inventory is not a claim of runtime verification.
