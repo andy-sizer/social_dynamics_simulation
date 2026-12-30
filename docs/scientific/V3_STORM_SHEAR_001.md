@@ -67,3 +67,26 @@ Record ERA5 product name, CDS request, retrieval date, file SHA-256, valid time,
 - Hersbach et al. (2020), The ERA5 global reanalysis, *Quarterly Journal of the Royal Meteorological Society*, DOI: https://doi.org/10.1002/qj.3803
 - Copernicus Climate Change Service, ERA5 hourly data on pressure levels: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels
 - NASA GPM IMERG V07 product documentation: https://gpm.nasa.gov/resources/documents/imerg-v07-technical-documentation
+
+
+## ERA5 retrieval specification
+
+The selected source is the full **ERA5 hourly data on pressure levels** catalogue entry, rather than the separate pressure-level time-series subset. The full product provides hourly fields on a regular 0.25-degree latitude/longitude grid and includes both 200 hPa and 850 hPa. The time-series subset is only six-hourly and is not the preferred source for matching hourly storm evolution.
+
+For the Haiyan retrospective, the initial CDS request should select:
+
+- Variables: U component of wind and V component of wind.
+- Pressure levels: 200 hPa and 850 hPa.
+- Product type: reanalysis.
+- Time: hourly, 2013-11-02 through 2013-11-11 UTC.
+- Area: an initial bounding box covering the storm track and environmental annulus (north 25°, south -5°, west 110°, east 160°).
+- Format: NetCDF4 where available, unarchived, to use the current xarray/NetCDF reader. The catalogue currently labels NetCDF4 as experimental; if this proves unreliable, add and validate a GRIB/cfgrib reader rather than silently changing the source format.
+
+The full ERA5 pressure-level dataset has DOI https://doi.org/10.24381/cds.bd0915c6 and is distributed under CC-BY-4.0. CDS API retrieval requires a CDS account, acceptance of the dataset Terms of Use on the catalogue page, and a personal API token configured locally. Credentials must never be committed to this repository or included in logs. The project does not currently have access to a CDS token, and no ERA5 file has been retrieved. The retrieval workflow therefore remains an explicit external-data dependency, not a completed validation step.
+
+Official access guidance:
+- Dataset description and resolution: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels
+- CDS API setup: https://cds.climate.copernicus.eu/en/how-to-api
+- Dataset DOI: https://doi.org/10.24381/cds.bd0915c6
+
+The initial bounding box is a retrieval convenience, not a fixed scientific domain. After downloading, the estimator still selects cells by great-circle distance from each cyclone centre and the configured annulus. The request should be expanded if the full track or outer annulus approaches its edge.
