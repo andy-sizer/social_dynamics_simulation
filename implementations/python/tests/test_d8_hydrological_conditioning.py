@@ -282,7 +282,7 @@ def test_priority_flood_depth_limit_preserves_two_distinct_internal_minima():
     values = [[20.0 for _ in range(7)] for _ in range(7)]
     for row in range(1, 6):
         for column in range(1, 6):
-            values[row][column] = 5.0
+            values[row][column] = 1.0
     values[2][2] = 0.0
     values[4][4] = 0.0
     elevation = RasterLayer(
