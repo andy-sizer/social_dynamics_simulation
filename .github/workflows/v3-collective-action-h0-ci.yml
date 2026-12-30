@@ -50,7 +50,7 @@ jobs:
         env:
           PYTHONPATH: implementations/python/src
         run: |
-          python -m pytest -q --cov=collective_action_h0 --cov-branch --cov-fail-under=85 --cov-report=term-missing implementations/python/tests/test_collective_action_h0.py
+          python -m pytest -q --cov=social_dynamics_simulation.social.collective_action.h0 --cov-branch --cov-fail-under=85 --cov-report=term-missing implementations/python/tests/test_collective_action_h0.py
       - name: Run non-gating H0 scale benchmark
         env:
           PYTHONPATH: implementations/python/src
