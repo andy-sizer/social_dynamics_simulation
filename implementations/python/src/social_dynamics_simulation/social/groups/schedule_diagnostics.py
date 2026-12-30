@@ -74,7 +74,7 @@ def party_roster_turnover(
     Similarity is None only when both consecutive rosters are empty. A value
     of 0.0 means no shared participants; 1.0 means identical non-empty sets.
     """
-    from social_group_diagnostics import party_members_at
+    from social_dynamics_simulation.social.groups.diagnostics import party_members_at
 
     sampled_ticks = _ticks(ticks)
     rosters = [
