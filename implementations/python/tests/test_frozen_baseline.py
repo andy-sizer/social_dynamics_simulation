@@ -7,7 +7,7 @@ import sys
 import pandas as pd
 import pytest
 
-import social_dynamics as current_model
+import social_dynamics_simulation.legacy.v2.social_dynamics as current_model
 
 
 V204_BASELINE_COMMIT = "f3af834a0f46f137d572e22b5e9e8d96129ea994"
