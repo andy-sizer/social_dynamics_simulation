@@ -37,6 +37,37 @@ jobs:
             echo "No changed Python files found."
             exit 0
           fi
+          python - <<'PY'
+          from pathlib import Path
+
+          def replace_once(path: str, old: str, new: str) -> None:
+              file = Path(path)
+              source = file.read_text(encoding="utf-8")
+              if source.count(old) != 1:
+                  raise SystemExit(f"Expected one exact repair target in {path}")
+              file.write_text(source.replace(old, new), encoding="utf-8")
+
+          replace_once(
+              "implementations/python/benchmarks/run_baseline.py",
+              "from social_dynamics_simulation.core.validation.input_validation import require_integer  # noqa: E402",
+              "from social_dynamics_simulation.core.validation.input_validation import (\n"
+              "    require_integer,\n"
+              ")  # noqa: E402",
+          )
+          replace_once(
+              "implementations/python/tests/test_checkpoint_scheduler_capabilities.py",
+              "    runtime = SchedulerRuntime(registry)",
+              "    SchedulerRuntime(registry)",
+          )
+          replace_once(
+              "implementations/python/tests/test_input_validation.py",
+              '    canonical = lambda value: json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=True)',
+              '    def canonical(value):\n'
+              '        return json.dumps(\n'
+              '            value, sort_keys=True, separators=(",", ":"), allow_nan=True\n'
+              '        )',
+          )
+          PY
           ruff check --fix "${files[@]}"
           ruff format "${files[@]}"
           ruff check "${files[@]}"
