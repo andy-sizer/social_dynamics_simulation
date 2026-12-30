@@ -14,7 +14,7 @@ import importlib.util, sys
 HERE=Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location('v2model', HERE/'social_dynamics.py')
 V2=importlib.util.module_from_spec(spec); sys.modules[spec.name]=V2; spec.loader.exec_module(V2)
-import sensitivity_runner as sr
+from . import sensitivity_runner as sr
 PAIRS=[('resource_abundance_multiplier','storage_capacity_per_adult'),('annual_mortality','storage_capacity_per_adult'),('concentration','cooperation')]
 BACKGROUNDS={
  'central': {},
