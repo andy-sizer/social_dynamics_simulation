@@ -88,3 +88,18 @@ def test_legacy_group_scenarios_facade_reexports_canonical_objects():
         "build_scenario",
     ):
         assert getattr(legacy, name) is getattr(canonical, name)
+
+
+def test_legacy_group_schedule_diagnostics_facade_reexports_canonical_objects():
+    import social_group_schedule_diagnostics as legacy
+    from social_dynamics_simulation.social.groups import (
+        schedule_diagnostics as canonical,
+    )
+
+    for name in (
+        "RosterTurnover",
+        "party_size_series",
+        "individual_party_presence",
+        "party_roster_turnover",
+    ):
+        assert getattr(legacy, name) is getattr(canonical, name)
