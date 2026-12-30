@@ -106,8 +106,8 @@ request = {
     "pressure_level": ["200", "850"],
     "year": ["2013"],
     "month": ["11"],
-    "day": [f"{day:02d}" for day in range(2, 12)],
-    "time": [f"{hour:02d}:00" for hour in range(24)],
+    "day": ["07"],
+    "time": ["00:00"],
     "area": [30, 100, -5, 170],
     "data_format": "netcdf",
     "download_format": "unarchived",
@@ -122,3 +122,12 @@ client.retrieve(
 ```
 
 The example deliberately uses the full hourly gridded product and the bounding box above. Review the generated request and the CDS catalogue's current format choices before submitting; the NetCDF4 option is currently marked experimental.
+
+
+The repository also provides a guarded command-line request builder:
+
+```bash
+python -m social_dynamics_simulation.environment.storms.era5_download
+```
+
+This prints the minimal 7 November 00Z request without submitting it. To submit after accepting the CDS terms and configuring `~/.cdsapirc`, add `--submit`. Use `--all-hours` and a date range within November 2013 for the hourly event subset. The command refuses to overwrite an existing output file and never stores credentials in the repository.
