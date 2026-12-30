@@ -45,7 +45,7 @@ jobs:
         env:
           PYTHONPATH: implementations/python/src
         run: |
-          python -m pytest -q --cov=social_groups --cov=social_group_diagnostics --cov=social_group_scenarios --cov=social_group_schedule_diagnostics --cov-branch --cov-fail-under=100 --cov-report=term-missing implementations/python/tests/test_social_groups.py implementations/python/tests/test_social_group_diagnostics.py implementations/python/tests/test_social_group_scenarios.py
+          python -m pytest -q --cov=social_dynamics_simulation.social.groups.model --cov=social_dynamics_simulation.social.groups.diagnostics --cov=social_dynamics_simulation.social.groups.scenarios --cov=social_dynamics_simulation.social.groups.schedule_diagnostics --cov-branch --cov-fail-under=100 --cov-report=term-missing implementations/python/tests/test_social_groups.py implementations/python/tests/test_social_group_diagnostics.py implementations/python/tests/test_social_group_scenarios.py
       - name: Compile prototype and tests
         run: |
           python -m compileall -q implementations/python/src/social_dynamics_simulation/social/groups/model.py implementations/python/src/social_dynamics_simulation/social/groups/diagnostics.py implementations/python/src/social_dynamics_simulation/social/groups/scenarios.py implementations/python/src/social_dynamics_simulation/social/groups/schedule_diagnostics.py
