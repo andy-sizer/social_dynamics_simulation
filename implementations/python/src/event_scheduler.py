@@ -8,4 +8,4 @@ from social_dynamics_simulation.scheduling.engines.event_scheduler import (
     _Event,
 )
 
-__all__ = ["EventHandle", "EventScheduler"]
+__all__ = ["EventHandle", "EventScheduler", "_Event"]
