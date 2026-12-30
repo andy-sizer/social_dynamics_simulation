@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - "implementations/python/src/run_rng.py"
-      - "implementations/python/src/scheduler_runtime.py"
-      - "implementations/python/src/v3_config.py"
+      - "implementations/python/src/social_dynamics_simulation/core/randomness/__init__.py"
+      - "implementations/python/src/social_dynamics_simulation/scheduling/runtime.py"
+      - "implementations/python/src/social_dynamics_simulation/core/configuration/v3.py"
       - "implementations/python/benchmarks/benchmark_run_rng.py"
       - "implementations/python/tests/test_benchmark_run_rng.py"
 
