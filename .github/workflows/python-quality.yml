@@ -240,6 +240,7 @@ jobs:
           fi
           mapfile -t files < <(git diff --name-only "$base" "$HEAD_SHA" -- \
             'implementations/python/src/**/*.py' \
+            'implementations/python/tests/*.py')
           if [ "${#files[@]}" -eq 0 ]; then
             echo "No V3 Python files changed; skipping formatting check."
             exit 0
