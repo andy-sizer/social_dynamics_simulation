@@ -5,11 +5,8 @@ on:
     branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/social_dynamics_simulation/scheduling/engines/engine_hybrid.py"
-      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/engine_hybrid.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/adapters/engine_hybrid_scheduler_adapter.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
-      - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
-      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/portable_engine_hybrid.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/engines/portable_engine_hybrid.py"
       - "implementations/python/tests/test_portable_engine_hybrid.py"
       - "implementations/python/src/social_dynamics_simulation/application/scheduler_registry.py"
@@ -21,11 +18,8 @@ on:
     branches: ["main", "v3.*", "v3/**"]
     paths:
       - "implementations/python/src/social_dynamics_simulation/scheduling/engines/engine_hybrid.py"
-      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/engine_hybrid.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/adapters/engine_hybrid_scheduler_adapter.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
-      - "implementations/python/src/social_dynamics_simulation/scheduling/callback_registry.py"
-      - "implementations/python/src/social_dynamics_simulation/scheduling/engines/portable_engine_hybrid.py"
       - "implementations/python/src/social_dynamics_simulation/scheduling/engines/portable_engine_hybrid.py"
       - "implementations/python/tests/test_portable_engine_hybrid.py"
       - "implementations/python/src/social_dynamics_simulation/application/scheduler_registry.py"
