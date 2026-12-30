@@ -74,9 +74,7 @@ def test_normalises_interval_bounds_to_utc():
     assert observation.interval_start == datetime(
         2013, 11, 7, 0, 0, tzinfo=timezone.utc
     )
-    assert observation.interval_end == datetime(
-        2013, 11, 7, 0, 30, tzinfo=timezone.utc
-    )
+    assert observation.interval_end == datetime(2013, 11, 7, 0, 30, tzinfo=timezone.utc)
 
 
 def test_builds_provenance_bearing_rainfall_depth_layer_on_model_grid():
