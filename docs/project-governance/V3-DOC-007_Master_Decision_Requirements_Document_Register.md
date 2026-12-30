@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation  
 **Document ID:** V3-DOC-007  
 **Title:** Master Decision, Requirements and Document-Control Register  
-**Version:** 1.34 (V3.0.8 integration active)  
+**Version:** 1.35 (V3.0.8 integration active)  
 **Status:** Controlled working baseline; confirmed decisions are authoritative records, while unverified material is explicitly marked  
 **Issue date:** 30 December 2026  
 **Authority:** Project-level control document for V3  
@@ -2324,14 +2324,18 @@ Acceptance boundary: empirical rainfall validation is not complete until a geogr
 4. Establish the interfaces needed to represent and propagate rare consequential hazards, including typhoons, floods, tsunamis and volcanic events, while separating physical event occurrence/propagation from exposure, vulnerability, social response and recovery.
 5. Do not imply that hazard frequencies, magnitudes, calibrated inundation or compound coastal processes are already approved or validated. These require explicit evidence and model contracts.
 
-### Priority 4 — scientific foundations and verification
+### Priority 4 — scientific foundations and verification (deferred to V4)
 
-1. Continue resolving the scientific scoping dependencies that precede a canonical social-science provider: group identity and continuity; membership and overlapping affiliation; kinship; household/family regulation; demographic and reproductive foundations; fission, merger, dissolution and reconstitution; and outcome measurement.
-2. Keep reproductive strategy and paired gifting/trading as research hypotheses unless separately specified and approved. Keep disease/war occurrence distinct from social response.
-3. Preserve the distinction between proposed hypotheses, accepted decisions, implemented mechanisms, synthetic software tests and empirical validation.
-4. Maintain Python package boundaries and optional-dependency isolation. Run repository-pinned Ruff lint and format checks on changed Python files before commits; use GitHub Actions for broader exact-head verification.
-5. Keep V1/V2 frozen, preserve Git history, avoid redundant PRs and CI dispatches, and integrate task branches into `v3.0.8` only after independent verification.
+The user has explicitly deferred this entire workstream to V4. It is **out of scope for V3.0.8** and must not be treated as an active V3.0.8 task. The scientific questions listed here remain research context only; no V3.0.8 implementation, design expansion or verification activity is authorised by this programme.
+
+The general engineering controls that apply to all V3.0.8 work remain in force: preserve package boundaries and optional-dependency isolation; run repository-pinned Ruff lint and format checks on changed Python files before commits; use GitHub Actions for broader exact-head verification; keep V1/V2 frozen; preserve Git history; avoid redundant PRs and CI dispatches; and integrate task branches into `v3.0.8` only after independent verification.
 
 ### Planning status
 
 The only explicitly open GitHub issue located for this programme is [#111, Priority-Flood drainage over-connection](https://github.com/andy-sizer/social_dynamics_simulation/issues/111). The remaining items above are carried-forward work identified in the storm validation, Haiyan observation and scientific/environmental scoping records; they are not represented as pre-existing GitHub issues or as completed tasks. No new feature-tracking issues are created by this planning record.
+
+
+## 103. V3.0.8 scope confirmation — 30 December 2026
+
+The user confirmed that the scientific foundations and verification workstream previously listed as Priority 4 in section 102 is deferred to V4. It is excluded from V3.0.8 scope. V3.0.8 continues with the three remaining workstreams only: (1) storm/Haiyan empirical validation; (2) terrain, drainage and hydrology, including issue #111; and (3) integrated geography and environmental forcing. General engineering quality controls remain applicable to all three. No V4 scientific-foundations work is to be pulled into V3.0.8 under the heading of verification.
+
