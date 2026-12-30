@@ -332,3 +332,10 @@ The later canonical-only migration review found additional stale workflow comman
 A subsequent full-file scan covered all 110 canonical source Python files and 100 changed Python files across tests, examples, benchmarks and experiments. It found residual top-level imports in several modules and tests that were not visible in the earlier changed-lines audit. The affected source, benchmark and test imports have been corrected to canonical `social_dynamics_simulation.*` paths. The scheduler comparative benchmark workflow also exposed an `engine_hybrid` import failure in the scenario harness; that was corrected. The canonical-only AST test is intended to enforce the boundary at runtime, but its success on the final candidate remains pending until Python CI completes.
 
 The exact candidate `f2acc93909169231d43f7736c2bca1292b83bf83` has Python CI and Python Code Quality runs queued. No all-green claim is made.
+
+
+### 22.2 Full-file stale-import audit and CI correction — 30 December 2026
+
+The follow-up audit inspected all 110 canonical package source files and all 100 changed Python test/example/benchmark/experiment files, not only changed lines. It found stale flat-module imports in V3 configuration, scheduler scenarios/adapters, group diagnostics, UI observation contracts, scheduler stress benchmarking and associated tests. These were migrated to canonical package imports. A Scheduler Comparative Benchmark CI test-collection failure caused by a stale `engine_hybrid` import was traced to the scheduler scenario harness and corrected. The V2.0.6 study's model path was also corrected to the canonical V2 package path.
+
+These corrections are ordinary forward commits. Python CI, Python Code Quality and applicable V3 workflows were queued on candidate `6e973cff263a2ee642d6227859b48337d03c9f22`; the branch advanced after that candidate. Therefore no successful exact-final-head verification is claimed. The PR remains open and unmerged.
