@@ -2457,7 +2457,7 @@ This verifies source ingestion and parser consistency with the selected CSV. It 
 
 ### 113.2 IMERG remapping task branch
 
-The separate task branch `v3.0.8-imerg-terrain-remapping` is at `f7878d67f32e28b7da915a055147e9fe58accfe5`. It adds:
+The separate task branch `v3.0.8-imerg-terrain-remapping` is at `d32482bd147603e9d8ca806c46d98bfde453acd5`. It adds:
 - Explicit nearest-source-cell mapping to a projected model grid.
 - Polygon-overlap area-weighted mapping using projected source-cell footprints and a spatial index.
 - A separate target-cell coverage fraction, so partial valid coverage is not silently interpreted as zero rainfall.
@@ -2475,7 +2475,7 @@ Area-weighted target coverage averaged 0.921: 441 cells had full coverage, 88 pa
 
 The comparison is a resampling diagnostic, not a terrain-coupled storm-model validation. The target grid is a projected engineering grid, not an imported DEM. Area-weighted values are means over valid overlap area; no strict rainfall-volume conservation is claimed, and neither method is selected as a universal default.
 
-The task branch passed [Python CI run 52749545598](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52749545598): 1,592 tests passed, with 100% line and branch coverage. [Python Code Quality run 52749545670](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52749545670) also passed.
+The task branch passed [Python CI run 52750941235](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52749545598): 1,592 tests passed, with 100% line and branch coverage. [Python Code Quality run 52750941262](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52749545670) also passed.
 
 ### 113.3 Remaining V3.0.8 work and sequence
 

@@ -1,8 +1,8 @@
 # Haiyan 2013: IMERG V07 observation and track-context validation
 
 **Document ID:** V3-SCI-IMERG-001  
-**Version:** 0.1  
-**Status:** Actual IMERG granule inspected; observation ingestion evidence recorded; coupled model validation remains open  
+**Version:** 0.2  
+**Status:** Actual IMERG granule ingested; nearest and area-weighted projected-grid remapping prototypes implemented; matched model comparison remains open  
 **Date:** 30 December 2026
 
 ## 1. Purpose
@@ -126,3 +126,44 @@ References:
 ### 10. Quality-index distribution in the extracted window
 
 Of the 400 valid cells, 389 (97.25%) have QIh values in NASA's fair range (0.5–0.75), 11 (2.75%) are in the good range (>0.75), and none are below 0.5. The maximum-rainfall cell is in the fair range. This distribution supports using the field as an observation with per-cell quality context, not treating every cell as equally reliable.
+
+
+## 11. Projected-grid remapping comparison (30 December 2026)
+
+### 11.1 Implemented methods
+
+The IMERG observation adapter now supports two explicit mappings to a projected model grid:
+
+1. **Nearest source cell:** each target-cell centre is transformed to geographic coordinates and mapped to the nearest valid source-cell centre. This is a nearest-cell selection, not interpolation.
+2. **Area-weighted overlap:** source-cell footprints are constructed from the latitude/longitude cell boundaries, edge-densified, transformed into the target CRS, and intersected with target cells using a Shapely spatial index. Each target value is the overlap-area-weighted mean over valid source data.
+
+The area-weighted result includes a separate coverage fraction (valid source overlap area divided by target-cell area). Partial coverage is therefore visible and is not silently interpreted as zero rainfall. Source-cell edges are densified using four segments per edge before projection.
+
+### 11.2 Haiyan granule comparison
+
+The actual granule was remapped to a 23×23 engineering grid at 10 km resolution in UTM zone 53N (EPSG:32653). The target grid is a projected comparison grid, not a terrain-derived grid.
+
+| Measure | Nearest source cell | Area weighted |
+|---|---:|---:|
+| Valid target cells | 484 | 529 |
+| Mean interval depth | 2.908 mm | 2.807 mm |
+| Median interval depth | 2.423 mm | 2.321 mm |
+| Maximum interval depth | 26.055 mm | 18.224 mm |
+
+Area-weighted coverage averaged 0.921: 441 cells had full coverage, 88 partial coverage and none had zero coverage. Across the 484 cells valid under both methods, absolute-difference MAE was 0.349 mm, RMSE 0.919 mm and maximum absolute difference 9.339 mm.
+
+The maximum area-weighted target-cell depth was located at approximately 8.5562°N, 133.0093°E. The selected JTWC track position at the beginning of the IMERG interval was 8.70°N, 132.70°E. The maximum cell was approximately 38 km southeast of that centre, bearing about 115°. The IBTrACS merged translation fields for that record report 17 kt toward 290° (west-northwest), placing the rainfall maximum nearly behind the direction of travel. This is a spatial observation, not a causal attribution; the comparison does not contain environmental wind-shear analysis.
+
+### 11.3 Interpretation and limitations
+
+- Area weighting reduces the local peak relative to nearest-cell selection and provides valid coverage for target cells whose centres fall outside the source footprint.
+- The difference between methods is material enough that the remapping method must remain explicit in provenance and reports.
+- Neither result is asserted to conserve rainfall volume. The area-weighted value is a mean over valid overlap area, and its coverage fraction is reported separately.
+- No DEM, bathymetry, storm-model output or hydrological response is included in this comparison. It is a source-to-grid remapping diagnostic, not a coupled Haiyan model validation.
+- No universal default remapping method is selected by this single-granule comparison.
+
+### 11.4 Reproducibility and test evidence
+
+The task branch `v3.0.8-imerg-terrain-remapping` contains `validate_haiyan_imerg_remapping.py`, the exported `IMERGAreaWeightedRemapping` result type, and an end-to-end synthetic-HDF5 CLI smoke test. The branch passed Python CI run [52750941235](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52750941235): 1,592 tests passed with 100% line and branch coverage. Python Code Quality run [52750941262](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52750941262) passed.
+
+The next validation step is to compare the existing symmetric storm rainfall field against the area-weighted IMERG layer on this common grid. That comparison must be labelled as calibration if its rainfall peak and radius are fitted to this same granule; it must not be presented as independent validation.
