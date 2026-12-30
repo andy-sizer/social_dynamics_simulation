@@ -1,4 +1,8 @@
-"""Extract and validate Haiyan from the official NOAA IBTrACS WP CSV."""
+"""Extract and validate Haiyan from the official NOAA IBTrACS WP CSV.
+
+The report records source and subset checksums, agency-specific track counts,
+and row-level comparisons without merging USA and WMO values.
+"""
 
 from __future__ import annotations
 
