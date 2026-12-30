@@ -278,3 +278,10 @@ The V3 core has no mandatory third-party runtime dependency in the inspected mod
 The Python CI workflow now builds both wheel and source distributions, installs the wheel without dependency resolution into the existing full test environment, and smoke-tests canonical core, GeoTIFF and V2 imports plus legacy top-level compatibility imports. The workflow was triggered on packaging candidate `882012a3edf5ee537cba5e9b92ac8f2e45c88bce`; its result is pending at the time of this record. Packaging must not be described as verified until that build/install step and the complete Python CI pass.
 
 This is an initial packaging increment, not a release or PR. No branch merge or history rewrite has occurred.
+
+
+## 21. First distribution-build correction — 30 December 2026
+
+The first packaging CI attempt (`52672848933`, source candidate `882012a3edf5ee537cba5e9b92ac8f2e45c88bce`) stopped before the build because setuptools 77 rejects the legacy Trove licence classifier when a PEP 639 SPDX `license` expression is present. This was a metadata configuration error, not a source/test failure; the test and compile steps were consequently skipped.
+
+The obsolete `License :: OSI Approved :: Apache Software License` classifier has been removed in commit `adc664b7110ac6cd69d2e21fa26d4df1d7b26b98`. The SPDX `Apache-2.0` expression and packaged `LICENSE` file remain. A new Python CI run is required to verify wheel/sdist creation and installed import compatibility; no packaging pass is claimed yet.
