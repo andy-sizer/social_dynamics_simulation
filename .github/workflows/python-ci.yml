@@ -96,6 +96,20 @@ jobs:
                   raise SystemExit(f"Unexpected top-level compatibility module: {name}")
           print("Installed wheel: canonical imports passed; legacy top-level modules absent")
           PY
+      - name: Verify editable installation
+        working-directory: implementations/python
+        run: |
+          python -m pip install --no-deps --force-reinstall -e .
+          python - <<'PY'
+          from pathlib import Path
+          import social_dynamics_simulation
+
+          package_file = Path(social_dynamics_simulation.__file__).resolve()
+          source_package = (Path.cwd() / "src" / "social_dynamics_simulation").resolve()
+          if source_package not in package_file.parents:
+              raise SystemExit(f"Editable install did not resolve to source package: {package_file}")
+          print(f"Editable install resolves to {package_file}")
+          PY
       - name: Run Python tests
         working-directory: implementations/python
         env:
