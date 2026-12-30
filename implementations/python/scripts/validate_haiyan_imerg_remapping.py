@@ -1,0 +1,302 @@
+"""Remap one IMERG V07 granule to an explicit projected model grid.
+
+This validation utility does not download source data. Supply a previously
+retrieved NASA GPM IMERG HDF5 granule and retain its checksum with the report.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+from statistics import mean, median
+
+import pyproj
+
+from social_dynamics_simulation.environment.observations.imerg import (
+    read_imerg_v07_hdf5,
+)
+from social_dynamics_simulation.geography.provenance import (
+    GeographicSourceMetadata,
+    GeographicTransformation,
+)
+from social_dynamics_simulation.geography.world import GridSpec
+
+
+DOI = "https://doi.org/10.5067/GPM/IMERG/3B-HH/07"
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _valid_values(values) -> list[float]:
+    return [
+        float(value)
+        for row in values
+        for value in row
+        if value is not None
+    ]
+
+
+def _percentile(values: list[float], percentile: float) -> float | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    position = (len(ordered) - 1) * percentile / 100.0
+    lower = math.floor(position)
+    upper = math.ceil(position)
+    if lower == upper:
+        return ordered[lower]
+    fraction = position - lower
+    return ordered[lower] * (1.0 - fraction) + ordered[upper] * fraction
+
+
+def _summary(values) -> dict[str, float | int | None]:
+    valid = _valid_values(values)
+    if not valid:
+        return {
+            "valid_cells": 0,
+            "minimum": None,
+            "mean": None,
+            "median": None,
+            "p90": None,
+            "p95": None,
+            "maximum": None,
+        }
+    return {
+        "valid_cells": len(valid),
+        "minimum": min(valid),
+        "mean": mean(valid),
+        "median": median(valid),
+        "p90": _percentile(valid, 90.0),
+        "p95": _percentile(valid, 95.0),
+        "maximum": max(valid),
+    }
+
+
+def _target_grid(
+    latitude_bounds: tuple[float, float],
+    longitude_bounds: tuple[float, float],
+    *,
+    model_crs: str,
+    cell_size_m: float,
+) -> GridSpec:
+    if not math.isfinite(cell_size_m) or cell_size_m <= 0:
+        raise ValueError("cell_size_m must be finite and positive")
+    transformer = pyproj.Transformer.from_crs(
+        "EPSG:4326", model_crs, always_xy=True
+    )
+    corners = [
+        transformer.transform(longitude, latitude, errcheck=True)
+        for longitude in longitude_bounds
+        for latitude in latitude_bounds
+    ]
+    min_x = min(point[0] for point in corners)
+    max_x = max(point[0] for point in corners)
+    min_y = min(point[1] for point in corners)
+    max_y = max(point[1] for point in corners)
+    columns = math.ceil((max_x - min_x) / cell_size_m)
+    rows = math.ceil((max_y - min_y) / cell_size_m)
+    return GridSpec(
+        rows=rows,
+        columns=columns,
+        cell_size_m=cell_size_m,
+        origin_x_m=min_x,
+        origin_y_m=min_y,
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--run", choices=("Early", "Late", "Final"), default="Final")
+    parser.add_argument(
+        "--latitude-bounds",
+        nargs=2,
+        type=float,
+        default=(9.0, 12.0),
+        metavar=("SOUTH", "NORTH"),
+    )
+    parser.add_argument(
+        "--longitude-bounds",
+        nargs=2,
+        type=float,
+        default=(124.5, 126.5),
+        metavar=("WEST", "EAST"),
+    )
+    parser.add_argument("--model-crs", default="EPSG:32651")
+    parser.add_argument("--cell-size-m", type=float, default=10_000.0)
+    args = parser.parse_args()
+
+    latitude_bounds = tuple(args.latitude_bounds)
+    longitude_bounds = tuple(args.longitude_bounds)
+    observation = read_imerg_v07_hdf5(
+        args.source,
+        run=args.run,
+        latitude_bounds=latitude_bounds,
+        longitude_bounds=longitude_bounds,
+    )
+    grid = _target_grid(
+        latitude_bounds,
+        longitude_bounds,
+        model_crs=args.model_crs,
+        cell_size_m=args.cell_size_m,
+    )
+    source_map = observation.nearest_source_cell_index_map(
+        grid,
+        model_crs=args.model_crs,
+    )
+    transformations = (
+        GeographicTransformation(
+            operation="half-hour rate-to-depth conversion",
+            software="SDS IMERG adapter",
+            software_version="V3.0.8",
+            parameters=(
+                ("source_units", "mm/hr"),
+                ("target_units", "mm"),
+                ("interval_hours", "0.5"),
+            ),
+        ),
+        GeographicTransformation(
+            operation="projected-grid nearest-source-cell remapping",
+            software="pyproj",
+            software_version=pyproj.__version__,
+            parameters=(
+                ("model_crs", args.model_crs),
+                ("method", "nearest-neighbour"),
+                ("target_cell_size_m", str(args.cell_size_m)),
+                ("outside_source_coverage", "no-data"),
+            ),
+        ),
+    )
+    checksum = _sha256(args.source)
+    latitudes = observation.latitude_centres_degrees
+    longitudes = observation.longitude_centres_degrees
+    provenance = GeographicSourceMetadata(
+        source_id=observation.granule_id,
+        provider="NASA GPM",
+        dataset=f"IMERG {args.run} Run half-hourly precipitation",
+        product_version="V07",
+        source_reference=DOI,
+        licence_id="NASA Earthdata data policy",
+        attribution="NASA GPM IMERG",
+        source_checksum_sha256=checksum,
+        source_crs="EPSG:4326",
+        source_extent=(
+            longitude_bounds[0],
+            latitude_bounds[0],
+            longitude_bounds[1],
+            latitude_bounds[1],
+        ),
+        source_resolution=(
+            median(
+                later - earlier
+                for earlier, later in zip(longitudes, longitudes[1:], strict=False)
+            ),
+            median(
+                later - earlier
+                for earlier, later in zip(latitudes, latitudes[1:], strict=False)
+            ),
+        ),
+        source_nodata_encoding="-9999.9",
+        source_semantic="rainfall",
+        representation_kind="precipitation_rate",
+        acquired_at=observation.interval_start.isoformat(),
+        vertical_reference_status="not_applicable",
+        transformations=transformations,
+    )
+    layer = observation.to_rainfall_layer(
+        grid,
+        provenance,
+        source_cell_indices=source_map,
+        layer_id=f"imerg-depth:{observation.granule_id}",
+    )
+    mapped_values = _valid_values(layer.values)
+    total_cells = grid.rows * grid.columns
+    maximum_location = None
+    if mapped_values:
+        maximum = max(mapped_values)
+        for row_index, row in enumerate(layer.values):
+            for column_index, value in enumerate(row):
+                if value == maximum:
+                    x, y = grid.cell_centre((row_index, column_index))
+                    longitude, latitude = pyproj.Transformer.from_crs(
+                        args.model_crs, "EPSG:4326", always_xy=True
+                    ).transform(x, y)
+                    maximum_location = {
+                        "latitude_degrees": latitude,
+                        "longitude_degrees": longitude,
+                        "row": row_index,
+                        "column": column_index,
+                    }
+                    break
+            if maximum_location is not None:
+                break
+
+    report = {
+        "status": "completed",
+        "source": {
+            "filename": args.source.name,
+            "size_bytes": args.source.stat().st_size,
+            "sha256": checksum,
+            "doi": DOI,
+            "variable": "Grid/precipitation",
+            "units": "mm/hr",
+            "interval_start_utc": observation.interval_start.isoformat(),
+            "interval_end_utc": observation.interval_end.isoformat(),
+            "product_version": "V07B file / V07 product family",
+            "latitude_bounds_degrees": latitude_bounds,
+            "longitude_bounds_degrees": longitude_bounds,
+            "source_grid_shape": [
+                len(observation.latitude_centres_degrees),
+                len(observation.longitude_centres_degrees),
+            ],
+        },
+        "target_grid": {
+            "crs": args.model_crs,
+            "rows": grid.rows,
+            "columns": grid.columns,
+            "cell_size_m": grid.cell_size_m,
+            "origin_x_m": grid.origin_x_m,
+            "origin_y_m": grid.origin_y_m,
+            "resampling": "nearest source cell centre",
+            "valid_cells": len(mapped_values),
+            "total_cells": total_cells,
+            "coverage_fraction": len(mapped_values) / total_cells,
+            "maximum_depth_cell": maximum_location,
+        },
+        "source_precipitation_rate_mm_per_hour": _summary(
+            observation.precipitation_rate_mm_per_hour
+        ),
+        "source_interval_depth_mm": _summary(observation.interval_depth_mm),
+        "source_random_error_rate_mm_per_hour": _summary(
+            observation.random_error_mm_per_hour
+        ),
+        "source_quality_index": _summary(
+            observation.precipitation_quality_index
+        ),
+        "remapped_interval_depth_mm": _summary(layer.values),
+        "interpretation": [
+            "IMERG V07 precipitation is read from Grid/precipitation in mm/hr.",
+            "Rates are multiplied by 0.5 hours to produce half-hour interval depth.",
+            "Target cell centres are transformed from the declared projected metre CRS to EPSG:4326.",
+            "Nearest-source-cell sampling is not area-conservative and does not preserve rainfall volume.",
+            "No terrain DEM is implied by this target GridSpec; terrain coupling requires an independently sourced and validated elevation grid.",
+            "One granule is an observation slice, not a complete Haiyan rainfall validation.",
+        ],
+    }
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(report, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
