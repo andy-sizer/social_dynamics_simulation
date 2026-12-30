@@ -9,6 +9,7 @@ the interval-depth layer used for hydrological comparison.
 from __future__ import annotations
 
 import math
+from bisect import bisect_left
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -156,6 +157,24 @@ class IMERGPrecipitationObservation:
                     raise ValueError(
                         "source longitudes must be finite degrees in [-180, 180]"
                     )
+            if any(
+                later <= earlier
+                for earlier, later in zip(
+                    self.latitude_centres_degrees,
+                    self.latitude_centres_degrees[1:],
+                    strict=False,
+                )
+            ):
+                raise ValueError("source latitude centres must be strictly ascending")
+            if any(
+                later <= earlier
+                for earlier, later in zip(
+                    self.longitude_centres_degrees,
+                    self.longitude_centres_degrees[1:],
+                    strict=False,
+                )
+            ):
+                raise ValueError("source longitude centres must be strictly ascending")
 
     @property
     def interval_depth_mm(self) -> RasterValues:
@@ -174,6 +193,109 @@ class IMERGPrecipitationObservation:
             tuple(None if rate is None else rate * 0.5 for rate in row)
             for row in self.random_error_mm_per_hour
         )
+
+    def nearest_source_cell_index_map(
+        self,
+        grid: GridSpec,
+        *,
+        model_crs: str,
+    ) -> tuple[tuple[tuple[int, int] | None, ...], ...]:
+        """Map model-grid cell centres to nearest IMERG source cells.
+
+        The model grid is expressed in metres in an explicitly supplied
+        projected CRS. Cell centres are transformed to EPSG:4326, then sampled
+        at the nearest source-cell centre. Cells outside the source grid's
+        inferred outer cell bounds map to None. This is nearest-neighbour
+        sampling, not area-conservative remapping or bilinear interpolation.
+        """
+        if not isinstance(grid, GridSpec):
+            raise TypeError("grid must be a GridSpec")
+        if not isinstance(model_crs, str) or not model_crs.strip():
+            raise ValueError("model_crs must be a non-empty projected CRS")
+        if (
+            self.latitude_centres_degrees is None
+            or self.longitude_centres_degrees is None
+        ):
+            raise ValueError("source latitude and longitude coordinates are required")
+
+        latitudes = self.latitude_centres_degrees
+        longitudes = self.longitude_centres_degrees
+        if len(latitudes) < 2 or len(longitudes) < 2:
+            raise ValueError(
+                "at least two source centres are required on each coordinate axis"
+            )
+
+        try:
+            from pyproj import CRS, Transformer
+        except ImportError as error:
+            raise RuntimeError(
+                "Projected IMERG remapping requires the optional pyproj dependency"
+            ) from error
+
+        try:
+            source_crs = CRS.from_user_input(model_crs)
+        except Exception as error:
+            raise ValueError("model_crs is not a valid coordinate reference") from error
+        if not source_crs.is_projected or len(source_crs.axis_info) < 2:
+            raise ValueError("model_crs must be a projected CRS with metre units")
+        if any(
+            not math.isclose(axis.unit_conversion_factor, 1.0, abs_tol=1e-12)
+            for axis in source_crs.axis_info[:2]
+        ):
+            raise ValueError("model_crs must use metres on both horizontal axes")
+        try:
+            transformer = Transformer.from_crs(
+                source_crs, "EPSG:4326", always_xy=True
+            )
+        except Exception as error:
+            raise ValueError("model_crs cannot be transformed to EPSG:4326") from error
+
+        def nearest_index(coordinates: tuple[float, ...], value: float) -> int | None:
+            lower_edge = coordinates[0] - (
+                coordinates[1] - coordinates[0]
+            ) / 2.0
+            upper_edge = coordinates[-1] + (
+                coordinates[-1] - coordinates[-2]
+            ) / 2.0
+            if value < lower_edge or value > upper_edge:
+                return None
+            insertion = bisect_left(coordinates, value)
+            if insertion == 0:
+                return 0
+            if insertion == len(coordinates):
+                return len(coordinates) - 1
+            before = insertion - 1
+            if value - coordinates[before] <= coordinates[insertion] - value:
+                return before
+            return insertion
+
+        mapped_rows = []
+        for row_index in range(grid.rows):
+            mapped_row = []
+            for column_index in range(grid.columns):
+                x, y = grid.cell_centre((row_index, column_index))
+                try:
+                    longitude, latitude = transformer.transform(x, y, errcheck=True)
+                except Exception as error:
+                    raise ValueError(
+                        "model-grid cell centre could not be transformed to EPSG:4326"
+                    ) from error
+                if (
+                    not math.isfinite(longitude)
+                    or not math.isfinite(latitude)
+                    or not -180.0 <= longitude <= 180.0
+                    or not -90.0 <= latitude <= 90.0
+                ):
+                    mapped_row.append(None)
+                    continue
+                source_row = nearest_index(latitudes, latitude)
+                source_column = nearest_index(longitudes, longitude)
+                if source_row is None or source_column is None:
+                    mapped_row.append(None)
+                else:
+                    mapped_row.append((source_row, source_column))
+            mapped_rows.append(tuple(mapped_row))
+        return tuple(mapped_rows)
 
     def to_rainfall_layer(
         self,
