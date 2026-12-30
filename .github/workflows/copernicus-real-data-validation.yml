@@ -76,12 +76,12 @@ jobs:
           from rasterio.warp import transform
 
           sys.path.insert(0, str(Path("implementations/python/src").resolve()))
-          from geographic_data_provenance import GeographicSourceMetadata
-          from geographic_geotiff_reader import (
+          from social_dynamics_simulation.geography.provenance import GeographicSourceMetadata
+          from social_dynamics_simulation.geography.importers.geotiff import (
               calculate_file_sha256,
               read_geotiff_raster_layer,
           )
-          from geography_world import GridSpec
+          from social_dynamics_simulation.geography.world import GridSpec
           from real_terrain_hydrology_validation import (
               run_real_terrain_hydrology_validation,
           )
