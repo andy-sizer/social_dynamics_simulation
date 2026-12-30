@@ -81,12 +81,12 @@ jobs:
           from shapely.geometry import box
 
           sys.path.insert(0, str(Path("implementations/python/src").resolve()))
-          from geographic_data_provenance import (
+          from social_dynamics_simulation.geography.provenance import (
               GeographicSourceMetadata,
               GeographicTransformation,
           )
-          from geography_world import GridSpec
-          from geographic_geotiff_reader import calculate_file_sha256
+          from social_dynamics_simulation.geography.world import GridSpec
+          from social_dynamics_simulation.geography.importers.geotiff import calculate_file_sha256
           from hydrorivers_reference import (
               HydroRiversReach,
               map_hydrorivers_reaches_to_grid,
