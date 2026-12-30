@@ -131,3 +131,10 @@ Two focused regression tests have been appended to `implementations/python/tests
 The two-minimum case is specifically designed so the boundary-to-interior fill required is greater than the 2 m cap, leaving the connected interior remainder for fallback handling. The two minima are separated by a higher saddle within that remainder. The expected two-root assertion is intended to fail against the current single-lowest-root fallback and thereby demonstrate the suspected defect. This is a regression specification, not a completed algorithm correction.
 
 Repository-pinned Ruff lint and format CI passed for the changed test file in run [52732805371](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52732805371). Full Python CI is still running in run [52732805421](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52732805421); the test result is not yet available. No production source change has been made.
+
+
+## 10. Regression-fixture refinement after first full CI pass
+
+The first synthetic two-pit fixture used a 5 m saddle with a 2 m fill-depth cap. Full Python CI passed, showing that this fixture did **not** expose the suspected merge: the first seeded flood could not fill across the saddle to the second minimum, so the second minimum remained independently unvisited and was later seeded as its own root. This is useful evidence that the initial test geometry was insufficient, not evidence that the fallback is generally safe.
+
+The fixture has now been tightened to a 1 m saddle with the same 2 m cap. The saddle can be traversed by the second flood, while the two 0 m minima remain distinct local lows in the original terrain. This configuration is intended to test whether the first root's fill swallows the second minimum. The revised test is running in exact-head Python CI run [52733112851](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733112851); the matching Ruff lint/format run is [52733112869](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733112869). No production code has yet changed.
