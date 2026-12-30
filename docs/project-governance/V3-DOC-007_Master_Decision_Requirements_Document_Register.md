@@ -2280,6 +2280,6 @@ The latest recorded branch/PR head is `f3b97a26f4c7e5ed4fe6539f91bb585c25bca807`
 | Document ID | Document | Status | Control / next action |
 |---|---|---|---|
 | V3-SCI-IMERG-001 | `docs/geography/V3_HAIYAN_IMERG_GRANULE_VALIDATION_001.md` | Actual NASA GPM IMERG V07B granule inspected; source checksum and storm-centred statistics recorded | Use as observation-ingestion evidence only; complete geographic remapping and matched model comparison before claiming empirical rainfall validation. |
-| V3-SCI-ENV-HAIYAN-001 | `docs/geography/V3_STORM_SPATIAL_TEMPORAL_VALIDATION_001.md` | Storm coupling, cyclone parser and IMERG adapter status reconciled with actual granule evidence | Retain synthetic invariants separately from empirical observations; direct NOAA CSV ingestion remains outstanding. |
+| V3-STORM-VALIDATION-001 | `docs/geography/V3_STORM_SPATIAL_TEMPORAL_VALIDATION_001.md` | Storm coupling, cyclone parser and IMERG adapter status reconciled with actual granule evidence | Retain synthetic invariants separately from empirical observations; direct NOAA CSV ingestion remains outstanding. |
 
 The real IMERG source file is user-supplied and is not copied into the repository. The source checksum is recorded in V3-SCI-IMERG-001. Python CI and Code Quality passed on the unchanged source/test candidate recorded there; the observation report and status-register updates are documentation-only.
