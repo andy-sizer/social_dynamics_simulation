@@ -312,3 +312,12 @@ Earlier sections in this inventory document the migration baseline and intermedi
 A recursive tree inspection of branch head `3e0c9d694490c53b05573457ca633e6dd501e96b` found 110 Python source files under `implementations/python/src`, no top-level Python modules in that source root, and 95 Python test modules. The Ruff explicit target list contained no missing paths, but had eight duplicates and omitted the newly added negative compatibility-import test. Those configuration defects have since been corrected by an additive commit. The correction has not yet been validated by a successful Ruff run.
 
 This reconciliation does not close the broader audit. Remaining work is to scan all repository-owned text/code/configuration for stale top-level imports and obsolete packaging claims; review each removed facade-identity test against canonical behavioural coverage; inspect all dedicated workflows and executable scripts; and verify actual wheel/sdist contents and installed behaviour. No full verification claim is made until the relevant checks pass on one exact final commit.
+
+
+### 22.1 Dedicated workflow and distribution audit — 30 December 2026
+
+All 27 GitHub Actions workflow YAML files were inspected. Stale source paths and embedded imports from the removed flat namespace were found in geography/hydrology validation workflows, scheduler prototype workflows, social-model workflows and the V2.0.6 study workflow. They have been migrated to canonical package paths. A second pass found no remaining missing literal source paths in workflow YAML and no remaining embedded Python import statements using the removed top-level module names.
+
+Python CI now checks the built wheel and source distribution for the absence of top-level Python modules and the presence of the canonical package. These archive assertions are newly implemented and remain unverified until the current-head CI run completes successfully.
+
+The repository's recursive tree currently contains 110 Python source files under `implementations/python/src`, zero top-level source modules, and 95 test modules. The comparison with `v3.0.7` reports 77 source renames, 41 additions and 126 modifications, with no net deleted files. The remaining audit must cover non-workflow documentation and executable references, and map the removed facade-only intermediate tests against canonical behavioural coverage. Full exact-head verification remains outstanding.
