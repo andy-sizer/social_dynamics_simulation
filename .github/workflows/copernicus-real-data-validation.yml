@@ -82,7 +82,7 @@ jobs:
               read_geotiff_raster_layer,
           )
           from social_dynamics_simulation.geography.world import GridSpec
-          from real_terrain_hydrology_validation import (
+          from social_dynamics_simulation.experiments.validation.real_terrain_hydrology import (
               run_real_terrain_hydrology_validation,
           )
 
