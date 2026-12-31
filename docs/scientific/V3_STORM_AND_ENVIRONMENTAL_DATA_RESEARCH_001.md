@@ -180,6 +180,44 @@ This confirms that the uploaded file is an ERA5 pressure-level wind snapshot. It
 
 The uploaded file remains an input artifact; no source file has been altered.
 
+## 3.9 Acquisition shortlist for initial Haiyan data package (31 December 2026)
+
+This section supersedes older references in this research note to GEBCO_2025: the current GEBCO release is **GEBCO_2026**.
+
+The initial request to the data retriever is deliberately limited to manageable regional/time subsets. Do not download global multi-gigabyte files unless a regional subset cannot be obtained. Use the official dataset landing/download page rather than third-party mirrors.
+
+**Common event window:** 5–12 November 2013 inclusive (UTC).  
+**Atmospheric/rainfall regional subset:** 110°E–140°E, 0°N–25°N.  
+**Coastal terrain/bathymetry focus:** 123°E–127°E, 9°N–13°N (Leyte Gulf and nearby coasts; enlarge only if a documented model domain requires it).
+
+Priority 1 — request these first:
+
+1. **ERA5 hourly single levels**, product `reanalysis-era5-single-levels`, reanalysis product type. Request 2013-11-05 through 2013-11-12, all 24 hours, area north=25, west=110, south=0, east=140. Variables: 10m u wind, 10m v wind, 10m wind gust, mean sea-level pressure, surface pressure, 2m temperature, 2m dewpoint temperature, total precipitation, sea-surface temperature, significant height of combined wind waves and swell, mean wave direction and mean wave period. Prefer NetCDF if the form offers it; otherwise retain GRIB. Catalogue/download form: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels . DOI 10.24381/cds.adbb2d47. If selecting every wave field makes the request too large, split wave variables into a second request.
+
+2. **ERA5 hourly pressure levels**, product `reanalysis-era5-pressure-levels`, reanalysis product type. Same dates, hours and area. Variables: U wind, V wind, temperature, specific humidity, geopotential, vertical velocity. Pressure levels: 1000, 925, 850, 700, 500, 300, 250 and 200 hPa (if the CDS form permits); otherwise use the available levels closest to these and report them. NetCDF preferred, GRIB acceptable. Catalogue/download form: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-pressure-levels . DOI 10.24381/cds.bd0915c6. The previously supplied file is only one timestamp and two levels (850 and 200 hPa), so it does not replace this event subset.
+
+3. **NASA GPM IMERG Final, half-hourly, V07**. Exact GES DISC collection: `GPM_3IMERGHH_07` (Final Run; do not select Early `HHE` or Late `HHL`). Request 2013-11-05 through 2013-11-12 and the same regional bounds if subsetting is offered. Retain the precipitationCal field and quality/uncertainty fields documented for the product. NetCDF or HDF5 preferred. Dataset page: https://disc.gsfc.nasa.gov/datasets/GPM_3IMERGHH_07/summary . NASA instructions: https://gpm.nasa.gov/node/3328 . NASA Earthdata login may be required. Half-hourly, 0.1°; retrospective Final Run. Do not use the similarly named Early/Late collections.
+
+4. **NOAA IBTrACS v04r01 / v4.01**, NetCDF, Western Pacific basin subset if the download page offers it; otherwise download the global NetCDF file. This is a relatively small file. Dataset page and download links: https://www.ncei.noaa.gov/products/international-best-track-archive . Metadata: https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc%3AC01552 . DOI 10.25921/82ty-9e16. Preserve agency-specific wind and pressure columns; do not collapse JMA and JTWC intensity series into one value.
+
+5. **GEBCO_2026 Grid and matching TID Grid**, user-defined regional subset 123°E–127°E, 9°N–13°N. Select the primary land/ice-surface elevation grid (not the under-ice alternative) and its matching Type Identifier grid. NetCDF preferred; GeoTIFF also acceptable. Use the official subset application https://download.gebco.net and product description https://www.gebco.net/data-products-gridded-bathymetry-data/gebco2026-grid . GEBCO_2026 DOI 10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa. Do not download the global 7 GB grid or 3.5 GB TID global file. TID is important to distinguish direct measurements from interpolated/unknown-source areas.
+
+Priority 2 — useful follow-on data, not required before initial inspection:
+
+6. **Copernicus DEM GLO-30**, regional land tiles covering Leyte and Samar (include neighbouring islands only if the selected model domain requires them). Product page/access guidance: https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM . Select GLO-30, not EEA-10 and not global GLO-90. This is a DSM, not bare-earth terrain. Access requires a Copernicus Data Space account and eligibility/terms; if download access is awkward, defer rather than spend time on mobile.
+
+7. **Copernicus Marine GLORYS12V1 daily ocean physics reanalysis**, product `GLOBAL_MULTIYEAR_PHY_001_030`, dataset ID `cmems_mod_glo_phy_my_0.083deg_P1D-m`. Request 2013-11-05 through 2013-11-12, regional ocean subset around 110°E–140°E, 0°N–25°N, surface/upper-ocean fields: sea surface height, eastward and northward sea-water velocity, temperature and salinity (retain the surface/upper layers; exact depth selection depends on the subset form). Product page: https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description . Data access explanation: https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/services . NetCDF. This is daily ocean reanalysis, not an hourly storm-surge hindcast.
+
+8. **GloFAS historical v5.0** is a later hydrology dataset, not an urgent Haiyan download. If requested later, select consolidated historical data (ERA5 forcing), not intermediate ERA5T; product page: https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical . Global product is daily and modelled at 0.05°. The daily temporal resolution is insufficient to resolve the peak evolution of a storm surge or flash flood.
+
+**Important correction on tide-gauge lead:** the PSMSL Tacloban station page reports a monthly mean record with only 35% completeness and historical station data ending in 1976. It is not a source for Haiyan's 2013 storm-surge peak and should not be requested for that purpose. A separate search for event-time high-frequency tide-gauge, pressure-sensor and surveyed high-water-mark evidence is required.
+
+### Mobile retrieval instructions
+
+For CDS and GES DISC, the user may need to create/sign into an account and accept dataset terms. On a phone, avoid manually selecting a large number of hourly values if the form is difficult. Use the exact catalogue entry above, select only the stated dates/area/variables, and inspect the generated request summary before submitting. If a form becomes difficult on mobile, stop and report which page/step is blocking; do not substitute a different product or download a global archive.
+
+When sharing each result, retain the original filename and provide the file unchanged. Also report the product/version, selected dates/area/variables/levels and any warning shown by the provider. Do not rename or re-encode source data before first inspection.
+
 ## 4. Haiyan (2013) as a candidate integrated validation case
 
 The existing V3.0.8 branch work includes Haiyan-related validation. It is a strong candidate because it can test several distinct processes and data types.
