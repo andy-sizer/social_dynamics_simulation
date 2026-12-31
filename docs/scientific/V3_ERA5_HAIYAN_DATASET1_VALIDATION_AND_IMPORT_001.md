@@ -1,9 +1,9 @@
 # ERA5 Haiyan Dataset 1 Validation and Import
 
 **Document ID:** V3-ERA5-HAIYAN-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Date:** 1 January 2027  
-**Status:** NPZ observation adapter implemented; real dataset decoded and mapped in an isolated integration exercise; full repository CI pending
+**Status:** PR-ready; real dataset decoded and mapped; full Python CI and pinned Ruff checks passed
 
 ## 1. Scope
 
@@ -89,14 +89,35 @@ The sampled source values were:
 
 This exercise demonstrates decoding, time selection, projected-grid mapping and typed raster extraction from the real dataset. The one-cell test grid is a software integration probe, not a recommended production scenario grid and not a meteorological validation target.
 
-## 7. Tests and outstanding validation
+## 7. Storm-centred evolution diagnostic
+
+A separate storm-centred diagnostic was derived from the 192-hour archive. The first reliable in-domain centre seed was taken at 2013-11-06 00:00 UTC, where the regional MSLP minimum was 7.25°N, 139.50°E. At each subsequent hourly step, the lowest MSLP grid cell within 220 km of the preceding centre was selected. Tracking stops when the selected centre reaches the western longitude boundary. This produces 97 hourly centres from 6 November 00:00 through 10 November 00:00 UTC.
+
+This is a reproducible pressure-minimum tracking heuristic, not an official best track. It avoids the unrelated regional pressure minimum present at the beginning of the dataset and avoids following unrelated pressure minima after Haiyan reaches the western data boundary. The 220 km search radius is a continuity constraint, not a physical storm-speed estimate.
+
+Key storm-centred results:
+
+| Diagnostic | Result |
+|---|---|
+| Lowest tracked MSLP | 971.84 hPa at 16.25°N, 110.50°E, 9 Nov 22:00 UTC |
+| Highest 10 m wind within 250 km of tracked centre | 28.93 m/s at 11.25°N, 126.25°E, 7 Nov 22:00 UTC |
+| Centre position at that wind maximum | 11.00°N, 125.50°E |
+| Distance from centre to that wind maximum | 86.5 km |
+| Maximum hourly centre displacement | 61.7 km/h |
+| Largest mean MSLP contrast between centre and 150–250 km annulus | 26.80 hPa at 9 Nov 22:00 UTC |
+
+At the 7 November 22:00 UTC local wind maximum, the wind vector decomposed relative to the centre-to-cell bearing into approximately 11.24 m/s inward radial flow and 26.66 m/s counter-clockwise tangential flow. The sign convention is positive outward radial and positive clockwise tangential. This is a grid-scale vector decomposition, not a full vortex or gradient-wind diagnosis.
+
+A 97-row CSV records the hourly centre, pressure, local wind maximum, its location and radius, mean wind within 250 km, annular pressure contrast, and radial/tangential components at the local wind maximum. It is retained as a derived analysis artefact rather than committed as a large source-data substitute.
+
+## 8. Tests and validation status
 
 The new adapter tests cover NPZ/manifest checksums, coordinate and timestamp validation, missing-data policy, wind-speed derivation, projected mapping, unit conversion, provenance semantics, invalid source indices, and initialisation of the canonical environmental state.
 
-The focused tests were executed in an isolated harness against faithful stubs of the existing grid, raster, provenance and environmental-state contracts. They passed 17 tests. This is useful adapter-level evidence but is not a substitute for running the repository's full Python CI, installed-package checks, or pinned Ruff 0.14.10 checks. Those repository checks remain the PR gate.
+The focused adapter tests passed 17 tests in an isolated harness against faithful stubs of the existing grid, raster, provenance and environmental-state contracts. The repository's full Python CI then passed: package build and install checks, the full test suite (1,625 passed), source compilation, and the migrated V2.0.6 study smoke test. The pinned Ruff 0.14.10 lint and formatting workflow also passed for the new adapter and tests.
 
 The next meteorological-model increment should define first-class environmental storage and process contracts for wind and pressure, then validate them independently. No physical wind-stress, pressure-response, storm-surge or atmospheric evolution model is introduced here.
 
-## 8. Data citation and attribution
+## 9. Data citation and attribution
 
 ERA5 is produced by the European Centre for Medium-Range Weather Forecasts as part of the Copernicus Climate Change Service. Cite the ERA5 dataset using the applicable Copernicus Climate Data Store citation and retain the source request, retrieval date, original NetCDF checksum and transformation manifest with any derived data product. The original request and licence terms remain authoritative for redistribution.
