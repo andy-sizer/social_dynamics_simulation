@@ -37,6 +37,10 @@ geotiff = [
 imerg = [
   "h5py",
 ]
+era5 = [
+  "numpy",
+  "pyproj",
+]
 geospatial-validation = [
   "numpy",
   "rasterio",
