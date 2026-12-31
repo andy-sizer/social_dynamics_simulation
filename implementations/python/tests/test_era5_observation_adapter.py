@@ -152,9 +152,7 @@ def test_rejects_invalid_latitude_axes(tmp_path, latitudes):
 
 
 def test_rejects_irregular_longitude_axis(tmp_path):
-    path = _write_archive(
-        tmp_path / "bad.npz", longitudes=[128.5, 128.75, 129.1]
-    )
+    path = _write_archive(tmp_path / "bad.npz", longitudes=[128.5, 128.75, 129.1])
     with pytest.raises(ValueError, match="regularly spaced"):
         read_era5_npz(path)
 
