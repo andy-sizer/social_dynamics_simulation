@@ -54,6 +54,8 @@ test = [
   "pytest-cov",
   "hypothesis",
   "h5py",
+  "numpy",
+  "pyproj",
 ]
 quality = [
   "ruff==0.14.10",
