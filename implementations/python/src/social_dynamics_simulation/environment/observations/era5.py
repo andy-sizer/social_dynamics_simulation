@@ -234,7 +234,9 @@ class ERA5Observation:
                     or len(cell) != 2
                     or any(type(index) is not int for index in cell)
                 ):
-                    raise ValueError("source cell indices must be integer pairs or None")
+                    raise ValueError(
+                        "source cell indices must be integer pairs or None"
+                    )
                 source_row, source_column = cell
                 if not (
                     0 <= source_row < len(self.latitude_degrees_north)
@@ -304,7 +306,9 @@ class ERA5Dataset:
                 self.timestamps_utc, self.timestamps_utc[1:], strict=False
             )
         ):
-            raise ValueError("ERA5 timestamps must be strictly hourly and continuous")
+            raise ValueError(
+                    "ERA5 timestamps must be strictly hourly and continuous"
+                )
         np = _numpy()
         expected_shape = (
             len(self.timestamps_utc),
@@ -367,20 +371,23 @@ def read_era5_npz(
             raise FileNotFoundError(manifest_file)
         manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
         if manifest.get("derived_sha256") != digest:
-            raise ValueError("ERA5 manifest derived checksum does not match NPZ archive")
+            raise ValueError(
+                "ERA5 manifest derived checksum does not match NPZ archive"
+            )
         if (
             manifest.get("provider") != "ECMWF ERA5"
             or manifest.get("stream") != "oper"
             or manifest.get("step_type") != "instant"
         ):
-            raise ValueError("ERA5 manifest does not describe instantaneous ERA5 fields")
+            raise ValueError(
+                "ERA5 manifest does not describe instantaneous ERA5 fields"
+            )
         source_digest = manifest.get("source_sha256", "")
         if (
             not isinstance(source_digest, str)
             or len(source_digest) != 64
             or any(
-                character not in "0123456789abcdefABCDEF"
-                for character in source_digest
+                character not in "0123456789abcdefABCDEF" for character in source_digest
             )
         ):
             raise ValueError("ERA5 manifest has no valid original source SHA-256")
