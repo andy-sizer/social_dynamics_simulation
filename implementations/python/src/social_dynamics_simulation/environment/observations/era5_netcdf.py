@@ -2,19 +2,14 @@
 
 from __future__ import annotations
 
+import datetime
 import hashlib
-from datetime import datetime, timezone
-from pathlib import Path
+import pathlib
 
-from social_dynamics_simulation.environment.observations.era5 import (
-    _FIELD_CONTRACT,
-    _numpy,
-    _validate_axis,
-    ERA5Dataset,
-)
+import social_dynamics_simulation.environment.observations.era5 as era5
 
 
-def _sha256(path: Path) -> str:
+def _sha256(path: pathlib.Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
@@ -22,7 +17,7 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def read_era5_netcdf(path: str | Path) -> ERA5Dataset:
+def read_era5_netcdf(path: str | pathlib.Path) -> ERA5Dataset:
     """Read seven hourly ERA5 instantaneous fields directly from NetCDF.
 
     Supports CF time coordinates and an optional singleton expver dimension.
@@ -30,8 +25,8 @@ def read_era5_netcdf(path: str | Path) -> ERA5Dataset:
     values are retained as NaN (notably SST over land). The original NetCDF
     checksum is attached to the returned dataset.
     """
-    np = _numpy()
-    source = Path(path)
+    np = era5._numpy()
+    source = pathlib.Path(path)
     if not source.is_file():
         raise FileNotFoundError(source)
     try:
@@ -75,7 +70,7 @@ def read_era5_netcdf(path: str | Path) -> ERA5Dataset:
                 only_use_python_datetimes=True,
             )
             timestamps = tuple(
-                datetime(
+                datetime.datetime(
                     value.year,
                     value.month,
                     value.day,
@@ -83,7 +78,7 @@ def read_era5_netcdf(path: str | Path) -> ERA5Dataset:
                     value.minute,
                     value.second,
                     value.microsecond,
-                    tzinfo=timezone.utc,
+                    tzinfo=datetime.timezone.utc,
                 )
                 for value in decoded_times
             )
@@ -100,7 +95,7 @@ def read_era5_netcdf(path: str | Path) -> ERA5Dataset:
             latitude_dimension = latitude_variable.dimensions[0]
             longitude_dimension = longitude_variable.dimensions[0]
             time_dimension = time_variable.dimensions[0]
-            latitudes = _validate_axis(
+            latitudes = era5._validate_axis(
                 latitude_variable[:],
                 name="latitude_degrees_north",
                 lower=-90.0,
@@ -114,7 +109,7 @@ def read_era5_netcdf(path: str | Path) -> ERA5Dataset:
             )
 
             fields = {}
-            for name in _FIELD_CONTRACT:
+            for name in era5._FIELD_CONTRACT:
                 if name not in variables:
                     raise ValueError(f"ERA5 NetCDF is missing required field {name}")
                 variable = variables[name]
@@ -159,7 +154,7 @@ def read_era5_netcdf(path: str | Path) -> ERA5Dataset:
             raise
         raise ValueError("file is not a readable ERA5 NetCDF dataset") from error
 
-    return ERA5Dataset(
+    return era5.ERA5Dataset(
         timestamps_utc=timestamps,
         latitude_degrees_north=latitudes,
         longitude_degrees_east=longitudes,
