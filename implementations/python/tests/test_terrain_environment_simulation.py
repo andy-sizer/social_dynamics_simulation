@@ -21,6 +21,10 @@ from social_dynamics_simulation.environment.storms.scheduler_events import (
 from social_dynamics_simulation.environment.water.river_floodplain_config import (
     RiverFloodplainConfiguration,
 )
+from social_dynamics_simulation.geography.provenance import (
+    GeographicSourceMetadata,
+    GeographicTransformation,
+)
 from social_dynamics_simulation.geography.rivers.channel_response import (
     RiverReachGeometry,
     RiverReachState,
@@ -604,20 +608,133 @@ def test_explicit_world_runtime_does_not_enable_demo_river_floodplain_topology()
     assert state.scenario_id == "custom_world"
 
 
-def test_explicit_world_checkpoint_fails_clearly_until_world_codec_exists():
+def test_explicit_world_checkpoint_round_trip_without_hydrology():
     world = _small_non_square_world()
-    simulation = TerrainEnvironmentSimulation()
-    created = simulation.create_world_run(
+    source = TerrainEnvironmentSimulation()
+    created = source.create_world_run(
         world,
         _environment_for(world),
         StormState("custom-storm", 1.0, 3.0, 2.0, 6.0),
         EnvironmentalProcessConfig(2.0, 5.0, 3.0),
         _explicit_storm_plan(),
+        rng_seed=991,
     )
-    with pytest.raises(
-        ValueError, match="portable world and process-configuration encoding"
-    ):
-        simulation.checkpoint_run(created.run_id)
+    source.start_run(created.run_id)
+    source.advance_run(created.run_id, 2)
+    checkpoint = source.checkpoint_run(created.run_id)
+
+    from social_dynamics_simulation.core.persistence.checkpointing import (
+        CheckpointEnvelope,
+    )
+
+    portable = CheckpointEnvelope.from_json(checkpoint.to_json())
+    restored = TerrainEnvironmentSimulation()
+    snapshot = restored.restore_checkpoint(portable)
+    assert snapshot.run_id == created.run_id
+    assert snapshot.tick == 2
+    assert restored._states[snapshot.run_id].world == world
+    restored.resume_run(snapshot.run_id)
+
+    _, expected = source.advance_run(created.run_id, 6)
+    _, actual = restored.advance_run(snapshot.run_id, 6)
+    assert actual.environment == expected.environment
+    assert actual.history.records == expected.history.records
+
+
+def test_explicit_world_checkpoint_preserves_crs_provenance_and_hydrology():
+    base = _small_non_square_world()
+    metadata = GeographicSourceMetadata(
+        source_id="synthetic-dem-01",
+        provider="SDS test fixture",
+        dataset="synthetic elevation",
+        product_version="1",
+        source_reference="https://example.invalid/dem",
+        licence_id="CC0-1.0",
+        attribution="Synthetic test data",
+        source_checksum_sha256="a" * 64,
+        source_crs="EPSG:32648",
+        source_extent=(500000.0, 1800000.0, 501250.0, 1800750.0),
+        source_resolution=(250.0, 250.0),
+        source_nodata_encoding="null",
+        source_semantic="elevation",
+        representation_kind="raster",
+        acquired_at="2027-01-01T00:00:00+00:00",
+        vertical_reference_status="unknown",
+        transformations=(
+            GeographicTransformation(
+                "reproject", "SDS test", "1", (("target_crs", "EPSG:32648"),)
+            ),
+        ),
+    )
+    world = replace(
+        base,
+        grid=replace(base.grid, crs="EPSG:32648"),
+        elevation=replace(base.elevation, provenance=metadata),
+    )
+    soil_metadata = replace(
+        metadata, source_id="synthetic-soil-01", source_semantic="soil_moisture"
+    )
+    surface_metadata = replace(
+        metadata, source_id="synthetic-surface-01", source_semantic="surface_water"
+    )
+    initial_environment = _environment_for(world)
+    environment = replace(
+        initial_environment,
+        soil_moisture_mm=replace(
+            initial_environment.soil_moisture_mm, provenance=soil_metadata
+        ),
+        surface_water_mm=replace(
+            initial_environment.surface_water_mm, provenance=surface_metadata
+        ),
+    )
+    source = TerrainEnvironmentSimulation()
+    created = source.create_world_run(
+        world,
+        environment,
+        StormState(
+            "portable-hydrology-storm",
+            1.0,
+            1.0,
+            2.0,
+            6.0,
+            velocity_columns_per_tick=0.1,
+        ),
+        EnvironmentalProcessConfig(2.0, 5.0, 3.0),
+        _explicit_storm_plan(),
+        river_floodplain=_explicit_hydrology_config(world),
+        rng_seed=314159,
+    )
+    source.start_run(created.run_id)
+    source.advance_run(created.run_id, 2)
+    checkpoint = source.checkpoint_run(created.run_id)
+
+    from social_dynamics_simulation.core.persistence.checkpointing import (
+        CheckpointEnvelope,
+    )
+
+    portable = CheckpointEnvelope.from_json(checkpoint.to_json())
+    restored = TerrainEnvironmentSimulation()
+    snapshot = restored.restore_checkpoint(portable)
+    restored_state = restored._states[snapshot.run_id]
+    assert restored_state.world == world
+    assert restored_state.world.grid.crs == "EPSG:32648"
+    assert restored_state.world.elevation.provenance == metadata
+    assert (
+        restored_state.process.environmental_state.soil_moisture_mm.provenance
+        == soil_metadata
+    )
+    assert (
+        restored_state.process.environmental_state.surface_water_mm.provenance
+        == surface_metadata
+    )
+    assert restored_state.river_floodplain_process is not None
+    assert restored_state.river_floodplain_process.reach_cells == (("main", ((1, 1),)),)
+    restored.resume_run(snapshot.run_id)
+
+    _, expected = source.advance_run(created.run_id, 6)
+    _, actual = restored.advance_run(snapshot.run_id, 6)
+    assert actual.environment == expected.environment
+    assert actual.history.records == expected.history.records
 
 
 def _explicit_hydrology_config(world):
