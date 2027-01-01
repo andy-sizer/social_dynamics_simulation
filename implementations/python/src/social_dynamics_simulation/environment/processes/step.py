@@ -410,9 +410,9 @@ class EnvironmentalStepProcess:
                 raise ValueError("checkpoint rainfall schedule length changed")
             restored_rainfall = tuple(
                 RasterLayer(
-                    restored.layer_id,
-                    restored.semantic,
-                    restored.unit,
+                    original.layer_id,
+                    original.semantic,
+                    original.unit,
                     restored.values,
                     original.provenance,
                 )
