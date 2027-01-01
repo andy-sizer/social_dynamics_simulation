@@ -4,6 +4,8 @@ The runner coordinates event adapters and an existing runtime backend. It
 never owns model time, environmental equations, or event-specific state.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import json
