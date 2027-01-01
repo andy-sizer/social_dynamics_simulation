@@ -17,11 +17,13 @@ from social_dynamics_simulation.experiments.terrain_environment_event_backend im
     TerrainEnvironmentEventBackend,
 )
 
+
 def storm_event(event_id, tick, action, intensity_multiplier=None):
     payload = {"action": action}
     if intensity_multiplier is not None:
         payload["intensity_multiplier"] = intensity_multiplier
     return EnvironmentalEvent.create(event_id, "storm_lifecycle", tick, payload)
+
 
 def test_event_runner_executes_storm_only_through_existing_runtime():
     plan = EnvironmentalEventPlan(
@@ -51,6 +53,7 @@ def test_event_runner_executes_storm_only_through_existing_runtime():
         "storm_intensity_changed",
         "storm_ended",
     ]
+
 
 def test_event_runner_executes_storm_with_coupled_river_floodplain_process():
     plan = EnvironmentalEventPlan(
@@ -82,11 +85,13 @@ def test_event_runner_executes_storm_with_coupled_river_floodplain_process():
     )
     assert json.loads(river.diagnostics_json)["river_balance_error_m3"] == 0.0
 
+
 def test_backend_rejects_event_type_without_a_physical_adapter():
     backend = TerrainEnvironmentEventBackend()
     event = EnvironmentalEvent.create("rain", "rainfall", 0, {"amount_mm": 10})
     with pytest.raises(ValueError, match="no terrain/environment handler"):
         backend.schedule(event)
+
 
 def test_backend_rejects_invalid_storm_payload_before_runtime_creation():
     backend = TerrainEnvironmentEventBackend()
@@ -96,12 +101,14 @@ def test_backend_rejects_invalid_storm_payload_before_runtime_creation():
     with pytest.raises(ValueError, match="payload fields"):
         backend.schedule(event)
 
+
 def test_handler_registry_rejects_duplicate_and_unknown_event_types():
     registry = EnvironmentalEventHandlerRegistry((StormLifecycleEventHandler(),))
     with pytest.raises(ValueError, match="already registered"):
         registry.register(StormLifecycleEventHandler())
     with pytest.raises(ValueError, match="no terrain/environment handler"):
         registry.resolve("flood")
+
 
 def test_same_tick_storm_handlers_keep_explicit_plan_order():
     plan = EnvironmentalEventPlan(
@@ -128,6 +135,7 @@ def test_same_tick_storm_handlers_keep_explicit_plan_order():
         "storm_intensity_changed",
         "storm_ended",
     ]
+
 
 def test_backend_returns_complete_paginated_history_for_long_runs():
     plan = EnvironmentalEventPlan(
