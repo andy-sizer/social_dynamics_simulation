@@ -11,6 +11,7 @@ on:
       - v3.0.8-drainage-investigation
       - v3.0.8-priority-flood-diagnostics
       - v3.0.8-shared-breaching-search
+      - v3.0.8-shared-breaching-pr
     paths:
       - .github/workflows/expanded-terrain-conditioning.yml
       - implementations/python/src/social_dynamics_simulation/geography/hydrology/priority_flood.py
@@ -490,6 +491,7 @@ jobs:
                   "search_visited_cell_count": breached.search_visited_cell_count,
                   "elapsed_seconds": breaching_elapsed_seconds,
                   "path_cost": "cumulative positive elevation gain; diagnostic heuristic",
+                  "paths_materialized": breached.paths_included,
               },
               "conditioning": {
                   "method": "Priority-Flood depression filling and parent-tree flat routing",
@@ -541,7 +543,7 @@ jobs:
                   "unbounded Priority-Flood filled elevations with deterministic parent-tree flat routing",
                   "unbounded Priority-Flood seeded from each individual raster edge as outlet-placement sensitivity diagnostics; not candidate defaults",
                   "bounded Priority-Flood variants with explicit maximum fill-depth limits of 25, 50, 100 and 250 m",
-                  "experimental least-cost breaching using one shared reverse multi-source Dijkstra search",
+                  "experimental least-cost breaching using one shared reverse multi-source Dijkstra search and successor-forest cut propagation",
               ],
               "thresholds_km2": [1.0, 5.0, 9.0, 10.0, 25.0, 50.0, 100.0],
               "tolerances_m": [250.0, 500.0, 750.0],

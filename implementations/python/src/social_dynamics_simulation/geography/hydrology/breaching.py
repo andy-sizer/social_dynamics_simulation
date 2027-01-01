@@ -209,12 +209,8 @@ def breach_depressions_d8(
             successor = successors[cell]
             if successor is None:
                 continue
-            distance_factor = math.hypot(
-                successor[0] - cell[0], successor[1] - cell[1]
-            )
-            successor_height = cast(
-                float, elevation.values[successor[0]][successor[1]]
-            )
+            distance_factor = math.hypot(successor[0] - cell[0], successor[1] - cell[1])
+            successor_height = cast(float, elevation.values[successor[0]][successor[1]])
             next_target = min(
                 successor_height,
                 target_height - float(minimum_drop_m) * distance_factor,
@@ -223,7 +219,9 @@ def breach_depressions_d8(
             if previous_target is None or next_target < previous_target:
                 required_targets[successor] = next_target
         for (row, column), target in required_targets.items():
-            conditioned[row][column] = min(cast(float, conditioned[row][column]), target)
+            conditioned[row][column] = min(
+                cast(float, conditioned[row][column]), target
+            )
         reachable_roots = tuple(root for root in roots if root in successors)
         breached_path_count = len(reachable_roots)
         if include_paths:

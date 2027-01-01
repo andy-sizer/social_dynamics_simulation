@@ -118,8 +118,14 @@ def test_shared_search_handles_multiple_sink_plateaus_in_one_grid_pass():
     )
     elevation = RasterLayer("dem", "elevation", "m", values)
     result = breach_depressions_d8(elevation, grid)
+    reference = breach_depressions_d8(
+        elevation, grid, maximum_cut_depth_m=1_000_000.0, include_paths=False
+    )
     assert result.sink_cells_before == ((2, 2), (4, 4))
     assert len(result.breached_paths) == 2
+    assert result.breached_path_count == 2
+    assert result.conditioned_elevation.values == reference.conditioned_elevation.values
+    assert result.cut_depth_m.values == reference.cut_depth_m.values
     # One shared search settles each valid cell once, not once per sink.
     assert result.search_visited_cell_count == 49
 
