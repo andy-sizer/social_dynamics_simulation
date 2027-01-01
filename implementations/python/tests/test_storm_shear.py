@@ -20,6 +20,7 @@ from social_dynamics_simulation.environment.storms.shear import (
 )
 from social_dynamics_simulation.geography.world import build_demo_world
 
+
 def _wind_field(
     *,
     eastward_shear: float = 10.0,
@@ -40,6 +41,7 @@ def _wind_field(
         v_850_m_s=shape,
     )
 
+
 def test_estimates_area_weighted_200_850_hpa_shear_vector():
     shear = estimate_environmental_vertical_wind_shear(
         _wind_field(),
@@ -55,6 +57,7 @@ def test_estimates_area_weighted_200_850_hpa_shear_vector():
     assert shear.magnitude_m_s == pytest.approx(10.0)
     assert shear.bearing_degrees == pytest.approx(90.0)
     assert shear.downshear_left_bearing_degrees == pytest.approx(0.0)
+
 
 def test_shear_estimator_excludes_cells_with_any_missing_wind_component():
     field = _wind_field()
@@ -86,6 +89,7 @@ def test_shear_estimator_excludes_cells_with_any_missing_wind_component():
     assert shear.sample_count == 7
     assert shear.u_east_m_s == pytest.approx(10.0)
 
+
 def test_shear_estimator_rejects_empty_annulus():
     with pytest.raises(ValueError, match="no complete ERA5 wind cells"):
         estimate_environmental_vertical_wind_shear(
@@ -95,6 +99,7 @@ def test_shear_estimator_rejects_empty_annulus():
             inner_radius_km=500.0,
             outer_radius_km=600.0,
         )
+
 
 def test_shear_asymmetry_has_downshear_left_maximum_in_northern_hemisphere():
     world = build_demo_world()
@@ -111,6 +116,7 @@ def test_shear_asymmetry_has_downshear_left_maximum_in_northern_hemisphere():
 
     assert rainfall.sample((5, 4)) > rainfall.sample((3, 4))
     assert rainfall.sample((4, 5)) == pytest.approx(rainfall.sample((4, 3)))
+
 
 def test_zero_shear_asymmetry_strength_recovers_symmetric_baseline():
     world = build_demo_world()
@@ -130,15 +136,18 @@ def test_zero_shear_asymmetry_strength_recovers_symmetric_baseline():
 
     assert disabled.values == symmetric.values
 
+
 @pytest.mark.parametrize("strength", [-0.1, 1.1, float("nan")])
 def test_invalid_shear_asymmetry_strength_is_rejected(strength):
     with pytest.raises(ValueError, match="strength"):
         ShearRainfallConfig(strength=strength)
 
+
 @pytest.mark.parametrize("reference_shear", [0.0, -1.0, float("nan")])
 def test_invalid_reference_shear_is_rejected(reference_shear):
     with pytest.raises(ValueError, match="reference_shear_m_s"):
         ShearRainfallConfig(reference_shear_m_s=reference_shear)
+
 
 @pytest.mark.parametrize(
     ("shear_speed", "expected_factor"),
@@ -160,6 +169,7 @@ def test_asymmetry_strength_scales_with_shear_magnitude(shear_speed, expected_fa
     assert rainfall.sample((5, 4)) == pytest.approx(
         rainfall_field(world, storm).sample((5, 4)) * expected_factor
     )
+
 
 def test_shear_asymmetry_preserves_geographic_no_data():
     world = build_demo_world()
@@ -192,6 +202,7 @@ def test_shear_asymmetry_preserves_geographic_no_data():
 
     assert rainfall.sample((4, 4)) is None
 
+
 def test_zero_magnitude_shear_does_not_create_an_arbitrary_directional_bias():
     world = build_demo_world()
     storm = StormState("calm-shear", 4.0, 4.0, 3.0, 10.0)
@@ -208,6 +219,7 @@ def test_zero_magnitude_shear_does_not_create_an_arbitrary_directional_bias():
 
     assert asymmetric.values == symmetric.values
 
+
 def test_default_shear_annulus_is_200_to_800_km():
     field = _wind_field(
         latitudes=(-2.0, 0.0, 2.0),
@@ -223,6 +235,7 @@ def test_default_shear_annulus_is_200_to_800_km():
     assert shear.inner_radius_km == 200.0
     assert shear.outer_radius_km == 800.0
     assert shear.sample_count == 8
+
 
 @pytest.mark.parametrize(
     ("u_east", "v_north", "bearing", "downshear_left"),
@@ -247,6 +260,7 @@ def test_shear_bearing_uses_clockwise_from_north_convention(
     assert shear.bearing_degrees == pytest.approx(bearing)
     assert shear.downshear_left_bearing_degrees == pytest.approx(downshear_left)
 
+
 def test_southern_hemisphere_inner_core_peak_mirrors_northern_hemisphere():
     world = build_demo_world()
     storm = StormState("southern-shear", 4.0, 5.0, 3.0, 10.0)
@@ -262,6 +276,7 @@ def test_southern_hemisphere_inner_core_peak_mirrors_northern_hemisphere():
     assert north.sample((5, 5)) > north.sample((3, 5))
     assert south.sample((3, 5)) > south.sample((5, 5))
 
+
 def test_inner_core_and_outer_rainband_use_opposite_shear_modes():
     world = build_demo_world()
     storm = StormState("two-mode-shear", 4.0, 5.0, 3.0, 10.0)
@@ -273,6 +288,7 @@ def test_inner_core_and_outer_rainband_use_opposite_shear_modes():
     assert rainfall.sample((5, 5)) > rainfall.sample((3, 5))
     # Near the outer edge, the outer-rainband mode is on the opposite side.
     assert rainfall.sample((2, 5)) > rainfall.sample((6, 5))
+
 
 def test_storm_motion_is_a_separate_optional_secondary_asymmetry():
     world = build_demo_world()
@@ -301,6 +317,7 @@ def test_storm_motion_is_a_separate_optional_secondary_asymmetry():
     assert all(
         value is None or value >= 0.0 for row in rainfall.values for value in row
     )
+
 
 def test_storm_motion_strength_is_capped_by_reference_translation_speed():
     world = build_demo_world()
@@ -332,9 +349,11 @@ def test_storm_motion_strength_is_capped_by_reference_translation_speed():
 
     assert capped.values == reference.values
 
+
 def test_combined_shear_and_motion_amplitudes_cannot_exceed_one():
     with pytest.raises(ValueError, match="combined shear and motion strengths"):
         ShearRainfallConfig(strength=0.8, motion_strength=0.3)
+
 
 def test_era5_pressure_level_series_reads_exact_times_and_normalises_grid_order(
     tmp_path,
@@ -385,6 +404,7 @@ def test_era5_pressure_level_series_reads_exact_times_and_normalises_grid_order(
     assert series[0].u_200_m_s[0][0] == pytest.approx(10.0)
     assert series[1].u_200_m_s[0][0] == pytest.approx(22.0)
 
+
 def test_era5_pressure_level_series_rejects_unsorted_or_duplicate_times(tmp_path):
     first_time = datetime(2013, 11, 7, tzinfo=timezone.utc)
     with pytest.raises(ValueError, match="strictly increasing"):
@@ -393,12 +413,14 @@ def test_era5_pressure_level_series_rejects_unsorted_or_duplicate_times(tmp_path
             valid_times=(first_time, first_time),
         )
 
+
 def test_era5_pressure_level_series_requires_timezone_aware_times(tmp_path):
     with pytest.raises(ValueError, match="timezone-aware"):
         read_era5_pressure_level_wind_series(
             tmp_path / "not-opened.nc",
             valid_times=(datetime(2013, 11, 7),),
         )
+
 
 def test_track_aligned_shear_schedule_uses_hourly_track_positions_and_motion():
     from social_dynamics_simulation.environment.storms.track import (
