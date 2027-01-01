@@ -852,3 +852,100 @@ def test_explicit_hydrology_rejects_schedule_with_missing_reach():
 
     with pytest.raises(ValueError, match="invalid reach IDs"):
         config.validate_for_world(world)
+
+
+def _explicit_rainfall_schedule(world, hours=6):
+    valid_mask = world.elevation.values
+    return tuple(
+        RasterLayer(
+            f"observed-rainfall-{tick}",
+            "rainfall",
+            "mm",
+            tuple(
+                tuple(
+                    None if value is None else float(tick + 1)
+                    for value in row
+                )
+                for row in valid_mask
+            ),
+        )
+        for tick in range(hours)
+    )
+
+
+def test_explicit_world_runtime_consumes_observed_rainfall_schedule():
+    world = _small_non_square_world()
+    schedule = _explicit_rainfall_schedule(world)
+    simulation = TerrainEnvironmentSimulation()
+    created = simulation.create_world_run(
+        world,
+        _environment_for(world),
+        StormState(
+            "external-rainfall-storm",
+            1.0,
+            3.0,
+            2.0,
+            99.0,
+        ),
+        EnvironmentalProcessConfig(2.0, 5.0, 3.0),
+        _explicit_storm_plan(),
+        rainfall_schedule_mm=schedule,
+    )
+    simulation.start_run(created.run_id)
+    simulation.advance_run(created.run_id, 2)
+
+    process = simulation._states[created.run_id].process
+    assert process.last_result is not None
+    assert process.last_result.rainfall_input_mm == schedule[1].values
+    assert process.last_result.rainfall_input_mm[0][0] == pytest.approx(2.0)
+    assert process.last_result.rainfall_input_mm[0][2] is None
+
+
+def test_explicit_world_rainfall_schedule_must_preserve_world_no_data():
+    world = _small_non_square_world()
+    valid = _explicit_rainfall_schedule(world)[0]
+    values = [list(row) for row in valid.values]
+    values[0][2] = 0.0
+    invalid = RasterLayer(
+        "invalid-rainfall",
+        "rainfall",
+        "mm",
+        tuple(tuple(row) for row in values),
+    )
+    with pytest.raises(ValueError, match="preserve world no-data mask"):
+        TerrainEnvironmentSimulation().create_world_run(
+            world,
+            _environment_for(world),
+            StormState("external-rainfall-storm", 1.0, 3.0, 2.0, 0.0),
+            EnvironmentalProcessConfig(2.0, 5.0, 3.0),
+            _explicit_storm_plan(),
+            rainfall_schedule_mm=(invalid,),
+        )
+
+
+def test_explicit_world_checkpoint_preserves_rainfall_schedule():
+    world = _small_non_square_world()
+    schedule = _explicit_rainfall_schedule(world)
+    source = TerrainEnvironmentSimulation()
+    created = source.create_world_run(
+        world,
+        _environment_for(world),
+        StormState("external-rainfall-storm", 1.0, 3.0, 2.0, 0.0),
+        EnvironmentalProcessConfig(2.0, 5.0, 3.0),
+        _explicit_storm_plan(),
+        rainfall_schedule_mm=schedule,
+        rng_seed=2201,
+    )
+    source.start_run(created.run_id)
+    source.advance_run(created.run_id, 2)
+    checkpoint = source.checkpoint_run(created.run_id)
+
+    restored = TerrainEnvironmentSimulation()
+    snapshot = restored.restore_checkpoint(checkpoint)
+    restored.resume_run(snapshot.run_id)
+    _, expected = source.advance_run(created.run_id, 5)
+    _, actual = restored.advance_run(snapshot.run_id, 5)
+
+    assert actual.environment.rasters == expected.environment.rasters
+    assert actual.history.records == expected.history.records
+    assert restored._states[snapshot.run_id].process.rainfall_schedule_mm == schedule
