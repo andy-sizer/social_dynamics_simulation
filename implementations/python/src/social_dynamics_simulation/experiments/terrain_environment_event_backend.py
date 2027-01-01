@@ -1,12 +1,13 @@
-"""Concrete event-runner adapter for the existing terrain/environment runtime.
+"""Concrete environmental event handlers over the terrain runtime facade.
 
-This first adapter connects storm lifecycle events to the existing storm,
-rainfall, water and optional river/floodplain processes. It deliberately
-rejects event types that do not yet have a physical process adapter.
+Storm lifecycle and rainfall pulse events are translated into existing
+storm/rainfall process inputs. The backend owns no simulation clock or
+environmental process equations.
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable
 from dataclasses import replace
 from typing import Protocol, runtime_checkable
@@ -15,25 +16,35 @@ from social_dynamics_simulation.application.terrain_environment_simulation impor
     TerrainEnvironmentObservation,
     TerrainEnvironmentSimulation,
 )
+from social_dynamics_simulation.environment.storms.model import (
+    StormState,
+    advance_storm,
+    rainfall_field,
+)
 from social_dynamics_simulation.environment.storms.scheduler_events import (
     StormLifecycleEvent,
 )
-from social_dynamics_simulation.experiments.environment_event_runner import (
-    EnvironmentalEvent,
+from social_dynamics_simulation.geography.world import (
+    RasterLayer,
+    build_demo_river_floodplain_world,
+    build_demo_world,
 )
+from social_dynamics_simulation.ui.ui_observation_contracts import EventObservation
+
+from .environment_event_runner import EnvironmentalEvent
 
 
 @runtime_checkable
 class EnvironmentalEventHandler(Protocol):
-    """Translate one portable event into a runtime-owned event value."""
+    """Translate a portable event into validated handler input."""
 
     event_type: str
 
-    def translate(self, event: EnvironmentalEvent) -> StormLifecycleEvent: ...
+    def translate(self, event: EnvironmentalEvent) -> object: ...
 
 
 class StormLifecycleEventHandler:
-    """Validate and translate the storm lifecycle event payload."""
+    """Validate and translate storm start, intensity-change and end events."""
 
     event_type = "storm_lifecycle"
 
@@ -56,6 +67,30 @@ class StormLifecycleEventHandler:
         return StormLifecycleEvent(
             event.tick, action, payload.get("intensity_multiplier")
         )
+
+
+class RainfallPulseEventHandler:
+    """Validate a uniform, explicit rainfall pulse in millimetres per tick."""
+
+    event_type = "rainfall_pulse"
+
+    def translate(self, event: EnvironmentalEvent) -> float:
+        if not isinstance(event, EnvironmentalEvent):
+            raise TypeError("event must be an EnvironmentalEvent")
+        if event.event_type != self.event_type:
+            raise ValueError("event type does not match the rainfall handler")
+        payload = dict(event.payload)
+        if set(payload) != {"rainfall_mm"}:
+            raise ValueError("rainfall_pulse payload requires exactly rainfall_mm")
+        amount = payload["rainfall_mm"]
+        if (
+            isinstance(amount, bool)
+            or not isinstance(amount, (int, float))
+            or not math.isfinite(amount)
+            or amount < 0
+        ):
+            raise ValueError("rainfall_mm must be finite and non-negative")
+        return float(amount)
 
 
 class EnvironmentalEventHandlerRegistry:
@@ -85,11 +120,14 @@ class EnvironmentalEventHandlerRegistry:
 
 
 class TerrainEnvironmentEventBackend:
-    """Execute storm lifecycle plans through TerrainEnvironmentSimulation."""
+    """Execute storm and rainfall events through TerrainEnvironmentSimulation."""
+
+    MAX_HORIZON = 500
 
     def __init__(
         self,
         *,
+        horizon_exclusive: int = 20,
         scenario_id: str = "valley_storm",
         rng_seed: int = 42,
         route_runoff: bool = False,
@@ -97,6 +135,8 @@ class TerrainEnvironmentEventBackend:
         simulation: TerrainEnvironmentSimulation | None = None,
         handlers: EnvironmentalEventHandlerRegistry | None = None,
     ) -> None:
+        if type(horizon_exclusive) is not int or not 0 < horizon_exclusive <= self.MAX_HORIZON:
+            raise ValueError("horizon_exclusive must be an integer from 1 to 500")
         if scenario_id not in {"valley_storm", "river_floodplain", "spatial_soil"}:
             raise ValueError("unsupported terrain/environment scenario_id")
         if type(rng_seed) is not int or not 0 <= rng_seed < (1 << 128):
@@ -109,52 +149,178 @@ class TerrainEnvironmentEventBackend:
             simulation, TerrainEnvironmentSimulation
         ):
             raise TypeError("simulation must be a TerrainEnvironmentSimulation")
+        if handlers is not None and not isinstance(
+            handlers, EnvironmentalEventHandlerRegistry
+        ):
+            raise TypeError("handlers must be an EnvironmentalEventHandlerRegistry")
+        self._horizon = horizon_exclusive
         self._scenario_id = scenario_id
         self._rng_seed = rng_seed
         self._route_runoff = route_runoff
         self._boundary_cells_are_outlets = boundary_cells_are_outlets
         self._simulation = simulation or TerrainEnvironmentSimulation()
-        if handlers is not None and not isinstance(handlers, EnvironmentalEventHandlerRegistry):
-            raise TypeError("handlers must be an EnvironmentalEventHandlerRegistry")
         self._handlers = handlers or EnvironmentalEventHandlerRegistry(
-            (StormLifecycleEventHandler(),)
+            (StormLifecycleEventHandler(), RainfallPulseEventHandler())
         )
-        self._events: list[tuple[EnvironmentalEvent, StormLifecycleEvent]] = []
+        self._events: list[tuple[EnvironmentalEvent, object]] = []
         self._run_id: str | None = None
+        self._recorded_rainfall_ids: set[str] = set()
+
+    @property
+    def run_id(self) -> str:
+        if self._run_id is None:
+            raise RuntimeError("backend has not started")
+        return self._run_id
 
     def schedule(self, event: EnvironmentalEvent) -> None:
         if self._run_id is not None:
             raise RuntimeError("events cannot be scheduled after the run starts")
         if not isinstance(event, EnvironmentalEvent):
             raise TypeError("event must be an EnvironmentalEvent")
-        handler = self._handlers.resolve(event.event_type)
-        lifecycle = handler.translate(event)
+        if event.tick >= self._horizon:
+            raise ValueError("event tick must be before the configured horizon")
+        translated = self._handlers.resolve(event.event_type).translate(event)
         if self._events and event.tick < self._events[-1][0].tick:
             raise ValueError("events must be scheduled in non-decreasing tick order")
-        self._events.append((event, lifecycle))
+        self._events.append((event, translated))
+
+    def _rainfall_schedule(
+        self,
+        storm_events: tuple[StormLifecycleEvent, ...],
+        pulses: dict[int, float],
+    ) -> tuple[RasterLayer, ...]:
+        world = (
+            build_demo_river_floodplain_world()
+            if self._scenario_id == "river_floodplain"
+            else build_demo_world()
+        )
+        storm = StormState(
+            storm_id="demo-storm",
+            centre_row=4.0,
+            centre_column=5.0,
+            radius_cells=3.0,
+            peak_rainfall_mm_per_tick=8.0,
+            velocity_columns_per_tick=0.5,
+        )
+        events_by_tick: dict[int, list[StormLifecycleEvent]] = {}
+        for event in storm_events:
+            events_by_tick.setdefault(event.tick, []).append(event)
+
+        active = False
+        intensity = storm.intensity_multiplier
+        layers: list[RasterLayer] = []
+        for tick in range(self.MAX_HORIZON):
+            for event in events_by_tick.get(tick, []):
+                if event.action == "start":
+                    if active:
+                        raise ValueError("storm cannot start while already active")
+                    active = True
+                elif event.action == "intensity_change":
+                    if not active:
+                        raise ValueError("storm intensity cannot change while inactive")
+                    intensity = float(event.intensity_multiplier)
+                else:
+                    if not active:
+                        raise ValueError("storm cannot end while inactive")
+                    active = False
+
+            storm_layer = rainfall_field(
+                world,
+                replace(storm, intensity_multiplier=intensity if active else 0.0),
+            )
+            pulse = pulses.get(tick, 0.0)
+            layers.append(
+                RasterLayer(
+                    f"environmental-event-rainfall-{tick}",
+                    "rainfall",
+                    "mm",
+                    tuple(
+                        tuple(None if value is None else value + pulse for value in row)
+                        for row in storm_layer.values
+                    ),
+                )
+            )
+            storm = advance_storm(storm)
+        return tuple(layers)
 
     def start(self) -> None:
         if self._run_id is not None:
             raise RuntimeError("backend has already started")
         if not self._events:
-            raise ValueError("at least one storm lifecycle event is required")
-        lifecycle = tuple(item[1] for item in self._events)
+            raise ValueError("at least one environmental event is required")
+
+        storm_events = tuple(
+            translated
+            for event, translated in self._events
+            if event.event_type == "storm_lifecycle"
+        )
+        rainfall_events = tuple(
+            (event, float(translated))
+            for event, translated in self._events
+            if event.event_type == "rainfall_pulse"
+        )
+        if not storm_events:
+            # Keep a rainfall-only run's synthetic storm inactive.
+            storm_events = (
+                StormLifecycleEvent(0, "start"),
+                StormLifecycleEvent(0, "end"),
+            )
+        if sum(item.action == "start" for item in storm_events) != 1:
+            raise ValueError("storm lifecycle requires exactly one start event")
+        if sum(item.action == "end" for item in storm_events) != 1:
+            raise ValueError("storm lifecycle requires exactly one end event")
+
+        rainfall_schedule: tuple[RasterLayer, ...] = ()
+        if rainfall_events:
+            pulses: dict[int, float] = {}
+            for event, amount in rainfall_events:
+                pulses[event.tick] = pulses.get(event.tick, 0.0) + amount
+            rainfall_schedule = self._rainfall_schedule(storm_events, pulses)
+
         created = self._simulation.create_event_run(
-            lifecycle,
+            tuple(sorted(storm_events, key=lambda item: item.tick)),
             rng_seed=self._rng_seed,
             scenario_id=self._scenario_id,
             route_runoff=self._route_runoff,
             boundary_cells_are_outlets=self._boundary_cells_are_outlets,
+            rainfall_schedule_mm=rainfall_schedule,
         )
+        self._simulation.start_run(created.run_id)
         self._run_id = created.run_id
-        self._simulation.start_run(self._run_id)
 
     def advance_to(self, exclusive_tick: int) -> TerrainEnvironmentObservation:
         if self._run_id is None:
             raise RuntimeError("backend has not started")
-        if type(exclusive_tick) is not int or exclusive_tick < 0:
-            raise ValueError("exclusive_tick must be a non-negative integer")
+        if type(exclusive_tick) is not int or not 0 < exclusive_tick <= self._horizon:
+            raise ValueError("exclusive_tick must be within the configured horizon")
         _, observation = self._simulation.advance_run(self._run_id, exclusive_tick)
+        for event, translated in self._events:
+            if (
+                event.event_type == "rainfall_pulse"
+                and event.tick < exclusive_tick
+                and event.event_id not in self._recorded_rainfall_ids
+            ):
+                self._simulation.record_event(
+                    self._run_id,
+                    EventObservation(
+                        schema_version="sds-event-observation-v1",
+                        event_id=event.event_id,
+                        run_id=self._run_id,
+                        tick=observation.run.tick,
+                        event_type="rainfall_pulse_applied",
+                        label=f"Rainfall pulse applied at model tick {event.tick}",
+                        source_subsystem="environmental_event_handler",
+                        data_schema_version="rainfall-pulse-v1",
+                        data_json=(
+                            '{"event_tick":'
+                            + str(event.tick)
+                            + ',"rainfall_mm":'
+                            + repr(float(translated))
+                            + "}"
+                        ),
+                    ),
+                )
+                self._recorded_rainfall_ids.add(event.event_id)
         return observation
 
     def observe(self) -> TerrainEnvironmentObservation:
