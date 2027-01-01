@@ -40,6 +40,7 @@ imerg = [
 era5 = [
   "numpy",
   "pyproj",
+  "netCDF4",
 ]
 geospatial-validation = [
   "numpy",
@@ -56,6 +57,7 @@ test = [
   "h5py",
   "numpy",
   "pyproj",
+  "netCDF4",
 ]
 quality = [
   "ruff==0.14.10",

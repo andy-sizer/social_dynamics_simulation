@@ -3,7 +3,7 @@
 **Document ID:** V3-ERA5-HAIYAN-001  
 **Version:** 0.2  
 **Date:** 1 January 2027  
-**Status:** PR-ready; real dataset decoded and mapped; full Python CI and pinned Ruff checks passed
+**Status:** Merged into V3.0.8; real dataset decoded and mapped; multi-hour forcing follow-on documented separately
 
 ## 1. Scope
 
