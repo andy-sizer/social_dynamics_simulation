@@ -1,9 +1,9 @@
 # ERA5 environmental shear and asymmetric cyclone rainfall
 
 **Document ID:** V3-STORM-SHEAR-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** Initial implementation candidate; empirical and independent validation open  
-**Date:** 30 December 2026
+**Date:** 2 January 2027
 
 ## Purpose
 
@@ -219,3 +219,8 @@ quality context, and all parameter choices retained. The downshear-left/right,
 outer-rainband and storm-motion terms remain explicit hypotheses pending that
 assessment.
 
+
+
+## Exact-time comparison correction — 2 January 2027
+
+The Haiyan comparison now interpolates the selected agency track to the exact IMERG interval start before fitting the symmetric baseline. The optional shear-aware field uses that same observation, so a difference between the two rainfall fields is not confounded by different cyclone-centre positions. The nearest underlying agency-fix offset is retained in the report; extrapolation remains prohibited. This improves the fairness of the in-sample comparison but does not change its status into independent validation.
