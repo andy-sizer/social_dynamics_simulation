@@ -1,5 +1,7 @@
 """Integration tests for generic event plans on the terrain runtime."""
 
+# ruff: noqa: I001
+
 import json
 
 import pytest
