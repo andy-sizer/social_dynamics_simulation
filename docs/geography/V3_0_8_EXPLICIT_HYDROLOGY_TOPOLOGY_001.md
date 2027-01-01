@@ -1,7 +1,7 @@
 # V3.0.8 explicit-world river and floodplain topology
 
 **Document ID:** V3-GEO-HYDRO-TOPOLOGY-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** Implemented; Python CI and pinned Ruff validation passed  
 **Date:** 1 January 2027  
 **Work branch:** `v3.0.8-explicit-hydrology-topology`  
@@ -37,7 +37,7 @@ At attachment time the configuration is checked against the target world's canon
 
 This exposes existing explicit-input accounting components; it does not add a calibrated hydrological or hydraulic model. Per-reach outflows and floodplain drainage remain caller-supplied. D8 routing, catchment attribution, channel storage/stage response and bathtub-style floodplain storage retain their existing stated assumptions. No discharge law, travel time, bank erosion, barriers, momentum, or calibrated inundation is inferred.
 
-The configuration is not yet included in portable explicit-world checkpoints. That remains the separate checkpoint/restore task in issue #120. Until then, explicit-world checkpoint requests continue to fail explicitly rather than silently rebuilding demo state.
+The topology is included in the portable explicit-world checkpoint codec. Reach/floodplain configuration and current continuation state are serialized together; restored topology is validated against the restored world's grid and no-data mask. See V3-GEO-CHECKPOINT-001.
 
 ## 5. Validation results
 
