@@ -168,6 +168,13 @@ def test_backend_returns_complete_paginated_history_for_long_runs():
     assert result.final_observation.history.next_cursor is None
 
 
+def test_environmental_event_rejects_non_finite_rainfall_payload():
+    with pytest.raises(ValueError, match="portable JSON"):
+        EnvironmentalEvent.create(
+            "rain", "rainfall_pulse", 0, {"rainfall_mm": float("inf")}
+        )
+
+
 @pytest.mark.parametrize("amount", [-1, True, "heavy", 10**1000])
 def test_rainfall_handler_rejects_invalid_pulse_amount(amount):
     handler = RainfallPulseEventHandler()
