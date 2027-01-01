@@ -692,7 +692,11 @@ def test_explicit_world_checkpoint_preserves_crs_provenance_and_hydrology():
         world,
         environment,
         StormState(
-            "portable-hydrology-storm", 1.0, 1.0, 2.0, 6.0,
+            "portable-hydrology-storm",
+            1.0,
+            1.0,
+            2.0,
+            6.0,
             velocity_columns_per_tick=0.1,
         ),
         EnvironmentalProcessConfig(2.0, 5.0, 3.0),
@@ -724,9 +728,7 @@ def test_explicit_world_checkpoint_preserves_crs_provenance_and_hydrology():
         == surface_metadata
     )
     assert restored_state.river_floodplain_process is not None
-    assert restored_state.river_floodplain_process.reach_cells == (
-        ("main", ((1, 1),)),
-    )
+    assert restored_state.river_floodplain_process.reach_cells == (("main", ((1, 1),)),)
     restored.resume_run(snapshot.run_id)
 
     _, expected = source.advance_run(created.run_id, 6)
