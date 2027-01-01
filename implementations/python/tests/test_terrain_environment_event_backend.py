@@ -17,6 +17,7 @@ from social_dynamics_simulation.experiments.environment_event_runner import (
 from social_dynamics_simulation.experiments.terrain_environment_event_backend import (
     EnvironmentalEventHandlerRegistry,
     RainfallPulseEventHandler,
+    SpatialRainfallPulseEventHandler,
     StormLifecycleEventHandler,
     TerrainEnvironmentEventBackend,
 )
@@ -449,3 +450,115 @@ def test_backend_provenance_fingerprint_changes_with_used_handler_version():
         revised_backend.schedule(item)
 
     assert default_backend.plan_fingerprint != revised_backend.plan_fingerprint
+
+
+def test_spatial_rainfall_handler_validates_rectangular_non_negative_grid():
+    handler = SpatialRainfallPulseEventHandler()
+    event = EnvironmentalEvent.create(
+        "spatial-rain",
+        "spatial_rainfall_pulse",
+        0,
+        {"rainfall_mm_grid": [[0.0, 1.5], [None, 3.0]]},
+    )
+
+    assert handler.translate(event) == ((0.0, 1.5), (None, 3.0))
+
+    for grid in ([], [[1.0], [1.0, 2.0]], [[-1.0]], [[True]], [["heavy"]]):
+        invalid = EnvironmentalEvent.create(
+            "invalid-spatial-rain",
+            "spatial_rainfall_pulse",
+            0,
+            {"rainfall_mm_grid": grid},
+        )
+        with pytest.raises(ValueError):
+            handler.translate(invalid)
+
+
+def test_spatial_rainfall_pulse_is_grid_aligned_and_additive_with_uniform_pulse():
+    grid = [[0.0 for _ in range(12)] for _ in range(9)]
+    grid[4][5] = 5.0
+    simulation = TerrainEnvironmentSimulation()
+    backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=2,
+        simulation=simulation,
+    )
+    backend.schedule(
+        EnvironmentalEvent.create(
+            "spatial-rain",
+            "spatial_rainfall_pulse",
+            0,
+            {"rainfall_mm_grid": grid},
+        )
+    )
+    backend.schedule(
+        EnvironmentalEvent.create(
+            "uniform-rain",
+            "rainfall_pulse",
+            0,
+            {"rainfall_mm": 2.0},
+        )
+    )
+    created = backend.prepare()
+    state = simulation._states[created.run_id]
+    rainfall = state.process.rainfall_schedule_mm
+
+    assert rainfall[0].values[4][5] == 7.0
+    assert rainfall[0].values[0][0] == 2.0
+    assert rainfall[1].values[4][5] == 0.0
+
+
+@pytest.mark.parametrize(
+    ("bad_cell", "message"),
+    [
+        ((0, 0), "no-data mask"),
+        ((8, 11), "no-data mask"),
+    ],
+)
+def test_spatial_rainfall_pulse_rejects_grid_no_data_mismatch(bad_cell, message):
+    grid = [[0.0 for _ in range(12)] for _ in range(9)]
+    grid[bad_cell[0]][bad_cell[1]] = None
+    backend = TerrainEnvironmentEventBackend(horizon_exclusive=2)
+    backend.schedule(
+        EnvironmentalEvent.create(
+            "bad-spatial-rain",
+            "spatial_rainfall_pulse",
+            0,
+            {"rainfall_mm_grid": grid},
+        )
+    )
+
+    with pytest.raises(ValueError, match=message):
+        backend.prepare()
+
+
+def test_spatial_rainfall_pulse_is_recorded_with_grid_digest_and_summary():
+    grid = [[0.0 for _ in range(12)] for _ in range(9)]
+    grid[4][5] = 6.0
+    plan = EnvironmentalEventPlan(
+        (
+            EnvironmentalEvent.create(
+                "spatial-rain",
+                "spatial_rainfall_pulse",
+                0,
+                {"rainfall_mm_grid": grid},
+            ),
+        ),
+        2,
+        "single",
+    )
+    result = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(horizon_exclusive=2),
+    )
+    recorded = next(
+        record.observation
+        for record in result.final_observation.history.records
+        if record.kind == "event"
+        and record.observation.event_type == "spatial_rainfall_pulse_applied"
+    )
+    data = json.loads(recorded.data_json)
+
+    assert recorded.event_id == "spatial-rain"
+    assert data["valid_cell_count"] == 108
+    assert data["max_rainfall_mm"] == 6.0
+    assert len(data["grid_sha256"]) == 64
