@@ -122,7 +122,7 @@ class VerticalWindShear:
 
     def downshear_peak_bearing_degrees(
         self, hemisphere: Literal["north", "south"]
-    )
+    ) -> float:
         """Return the hemisphere-relative inner-core peak hypothesis."""
         if hemisphere == "north":
             return self.downshear_left_bearing_degrees
