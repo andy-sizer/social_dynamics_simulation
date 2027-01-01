@@ -3,7 +3,7 @@
 **Document ID:** V3-STORM-VALIDATION-001  
 **Version:** 0.3  
 **Date:** 30 December 2026  
-**Status:** NOAA track ingestion, track-motion mapping and in-sample Haiyan symmetric-baseline comparison implemented; physical asymmetry driver remains open
+**Status:** NOAA track ingestion, track-motion mapping, shear-aware rainfall implementation and optional in-sample IMERG comparison implemented; independent empirical shear validation remains open
 
 ## 1. Purpose
 
@@ -185,3 +185,31 @@ The first coverage-weighted symmetric-model calibration against the actual Haiya
 The IBTrACS parser now retains STORM_SPEED and STORM_DIR as common track-motion fields, independently of the USA/WMO agency-specific intensity series. The model helper converts these values to row/column cells per tick. For the selected 00Z Haiyan record, the 10 km / 30-minute conversion is +0.5384 rows and -1.4793 columns per tick.
 
 The next storm-model task is to add a physically defensible asymmetric rainfall representation. Literature indicates that environmental vertical wind shear can dominate rainfall asymmetry and that inner-core and outer-rainband structures can have different shear-relative maxima. The data source and initial shear-driven implementation scope remain a decision point. The current instantaneous radial field is still symmetric; the translation vector is available for state advancement but is not yet a rainfall-asymmetry driver.
+
+
+## 13. Six-item storm work package — 2 January 2027
+
+The V3.0.8 storm continuation is being developed as one coherent change set,
+not as multiple feature PRs. It extends the existing canonical storm model
+rather than replacing the symmetric baseline.
+
+The six items are:
+
+1. Hemisphere-aware inner-core shear orientation.
+2. Distinct inner-core and outer-rainband asymmetry modes with a smooth radial
+   transition.
+3. Optional, separately weighted storm-motion asymmetry.
+4. Exact multi-time ERA5 200/850 hPa wind ingestion.
+5. Great-circle interpolation of track fixes and construction of
+   time-aligned, track-relative shear rainfall schedules.
+6. Optional shear-aware comparison with IMERG, reporting coverage-weighted
+   error metrics alongside the symmetric baseline.
+
+Synthetic tests exercise the software contracts and deterministic behaviour.
+They do not establish meteorological realism. The IMERG comparison currently
+uses a symmetric baseline fitted to the same granule and is explicitly
+in-sample. Real shear-driven Haiyan validation remains dependent on the
+time-matched ERA5 pressure-level wind file; the existing committed single-level
+ERA5 and total-precipitation files do not contain the required 200/850 hPa
+wind fields. The one-granule comparison must not be represented as independent
+validation.
