@@ -7,10 +7,10 @@ never owns model time, environmental equations, or event-specific state.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping, Protocol
+from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Literal, runtime_checkable
+from typing import Literal, Protocol, runtime_checkable
 
 
 ExecutionMode = Literal["single", "concurrent", "sequential"]
