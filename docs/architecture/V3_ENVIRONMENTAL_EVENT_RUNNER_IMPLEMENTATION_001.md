@@ -131,7 +131,7 @@ The earlier storm-only integration baseline passed GitHub Actions on commit `17e
 
 1. **Richer process composition:** extend beyond the two current handlers to explicit activation/deactivation of independent process instances, declared dependencies and domain-specific causal ordering. Do not imply that every environmental process is already independently runnable.
 2. **Additional event families:** add wave/coastal, drought and other hazard handlers only when their physical forcing semantics and process contracts are explicit. Do not reinterpret river outflow as external inflow; the existing outflow schedule is a channel outflow input, not an observed discharge series.
-3. **Handler provenance:** add explicit handler-version and event-plan fingerprints to run manifests; original user event IDs are now preserved for both storm lifecycle and rainfall pulse observations.
+3. **Handler provenance:** original user event IDs are preserved for both storm lifecycle and rainfall pulse observations. The event plan now exposes a canonical SHA-256 fingerprint, and the terrain backend fingerprints the event plan together with scenario/runtime options and registered handler-version declarations; this fingerprint is persisted as the run manifest's `source_config_fingerprint`. The manifest retains the digest, while the canonical plan and handler-version inputs remain reproducible from the supplied plan and registered handlers.
 4. **Replay/live UX:** keep replay and live-control pages distinct, and ensure live views distinguish current runtime observations from historical frames; replay controls must never mutate a live run.
 5. **Independent physical validation:** keep synthetic software-invariant tests separate from Haiyan, Mangkhut, observed discharge and coastal inundation validation.
 
@@ -142,3 +142,12 @@ This work is ready for review when users can create a run through the supported 
 ## 8. Scope control
 
 This work does not claim complete physical models for every hazard family. Storms, rainfall, river/floodplain, waves/coastal processes, drought, volcanic processes and other hazards require explicit handlers backed by appropriate model processes and validation. No physical interaction is to be represented as simple additive effects where the underlying processes are coupled.
+
+
+## Event-plan provenance fingerprint — 2 January 2027
+
+The event runner now exposes a deterministic SHA-256 fingerprint over the canonical event-plan schema, execution mode, exclusive horizon, ordered event identities/types/ticks and canonical payloads. The concrete terrain backend adds its scenario identifier, RNG seed, runoff options and sorted handler-version declarations to its own canonical provenance input. That backend fingerprint is passed through `TerrainEnvironmentSimulation.create_event_run` as `RunConfig.source_config_fingerprint`, where it is captured in the runtime run manifest and consequently retained in checkpoints.
+
+Built-in storm lifecycle and rainfall pulse handlers declare version `1`. Custom handlers without an explicit version are marked `unversioned` in the fingerprint input rather than silently receiving an assumed version. Tests cover stable fingerprints for equivalent plans, sensitivity to changed plan content, and persistence of the backend fingerprint in a checkpoint's run manifest.
+
+The manifest stores the SHA-256 digest, not the full event plan or handler-version map. The original event plan remains a caller-supplied checkpoint continuation input; a future manifest-schema enhancement may store structured provenance fields directly if the project chooses to extend the core run-manifest contract.
