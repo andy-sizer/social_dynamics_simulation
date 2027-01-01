@@ -27,9 +27,7 @@ def _grid_for_bounds(
     min_lon, min_lat, max_lon, max_lat = bounds
     if not 0 < cell_size_m or not math.isfinite(cell_size_m):
         raise ValueError("cell_size_m must be finite and positive")
-    transformer = Transformer.from_crs(
-        "EPSG:4326", model_crs, always_xy=True
-    )
+    transformer = Transformer.from_crs("EPSG:4326", model_crs, always_xy=True)
     projected = tuple(
         transformer.transform(longitude, latitude)
         for longitude, latitude in (
