@@ -7,10 +7,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from social_dynamics_simulation.environment.observations.era5 import (
+    ERA5Dataset,
     _FIELD_CONTRACT,
     _numpy,
     _validate_axis,
-    ERA5Dataset,
 )
 
 
