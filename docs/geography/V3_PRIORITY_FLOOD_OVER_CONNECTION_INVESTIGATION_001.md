@@ -179,3 +179,14 @@ The regional result therefore confirms that limiting fill depth does not remove 
 The report records 94 HydroRIVERS reach parts and 459 unique reference grid cells in its selected reference domain. It also records that HydroRIVERS is a derived product rather than ground truth, that the selected input is Copernicus GLO-30 DSM rather than a hydrologically conditioned bare-earth DTM, and that the reported nearest-cell coverage is not hydrological accuracy, precision/recall, flow-direction agreement or validated catchment performance. Three requested nominal Copernicus tiles were missing, so the available mosaic is not a complete 3×3 source window.
 
 **Disposition:** keep issue #111 open. Do not promote Priority-Flood or choose a fill-depth default. Next work should explicitly separate boundary/outlet semantics from fill/flat-routing effects and terrain-domain limitations, then evaluate a specified breaching or hybrid alternative against the same reproducible diagnostics. The regional run is evidence of the continuing discrepancy, not a final diagnosis or model validation.
+
+
+## 16. Explicit boundary-outlet sensitivity control
+
+The current algorithm seeds every valid outer-boundary cell as an outlet. This is a strong domain-edge assumption: it treats all valid cells on the raster perimeter as drainage exits, including upstream edges where the source terrain may have been clipped. The regional comparison has not yet isolated the effect of that assumption.
+
+A non-default, explicit `boundary_outlet_cells` mask has therefore been added as an experiment control. When omitted, behaviour is unchanged: every valid outer-boundary cell is seeded. When supplied, only the listed valid boundary cells are seeded; interior outlet selection remains separately controlled by `additional_outlet_cells`. The returned `outlet_cells` now reports the actual selected boundary and explicit interior outlets, rather than every boundary cell that was eventually reached by routing.
+
+This is a parameterisation for sensitivity analysis, not a new default or a claim that a restricted outlet mask is more realistic. The next experiment should compare the existing all-boundary baseline against carefully defined outlet subsets on synthetic terrain with known drainage, then on the regional grid while holding fill depth and routing method constant. No regional outlet mask should be chosen without terrain-domain evidence.
+
+The new tests cover unchanged all-boundary default behaviour, explicit single-outlet routing, and invalid masks. Full CI and Ruff checks are still required on the current branch head.
