@@ -57,6 +57,11 @@ def test_event_runner_executes_storm_only_through_existing_runtime():
         "storm_intensity_changed",
         "storm_ended",
     ]
+    assert [record.observation.event_id for record in events] == [
+        "start",
+        "intensify",
+        "end",
+    ]
 
 
 def test_event_runner_executes_storm_with_coupled_river_floodplain_process():
