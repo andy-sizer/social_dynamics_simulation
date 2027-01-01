@@ -10,6 +10,15 @@ from social_dynamics_simulation.application.terrain_environment_simulation impor
 )
 from social_dynamics_simulation.core.history.observations import ObservationHistory
 from social_dynamics_simulation.core.observability import EventObservation
+from social_dynamics_simulation.environment.processes.step import (
+    EnvironmentalProcessConfig,
+)
+from social_dynamics_simulation.environment.state import EnvironmentalState
+from social_dynamics_simulation.environment.storms.model import StormState
+from social_dynamics_simulation.environment.storms.scheduler_events import (
+    StormLifecycleEvent,
+)
+from social_dynamics_simulation.geography.world import GridSpec, RasterLayer, World
 
 
 def test_runtime_advance_publishes_same_run_and_boundary_tick_snapshot():
@@ -455,3 +464,149 @@ def test_spatial_soil_scenario_checkpoint_reconstructs_spatial_properties():
 
     assert continued.environment.rasters == uninterrupted.environment.rasters
     assert continued.history.records == uninterrupted.history.records
+
+
+def _small_non_square_world():
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        (
+            (10.0, 9.0, None, 7.0, 8.0),
+            (9.0, 8.0, None, 6.0, 7.0),
+            (8.0, 7.0, None, 5.0, 6.0),
+        ),
+    )
+    return World("imported-test-world", GridSpec(3, 5, 250.0), elevation, ())
+
+
+def _environment_for(world):
+    mask = world.elevation.values
+    return EnvironmentalState(
+        temperature_c=RasterLayer(
+            "temperature",
+            "temperature",
+            "degC",
+            tuple(
+                tuple(None if value is None else 19.0 for value in row) for row in mask
+            ),
+        ),
+        soil_moisture_mm=RasterLayer(
+            "soil_moisture",
+            "soil_moisture",
+            "mm",
+            tuple(
+                tuple(None if value is None else 0.0 for value in row) for row in mask
+            ),
+        ),
+        surface_water_mm=RasterLayer(
+            "surface_water",
+            "surface_water",
+            "mm",
+            tuple(
+                tuple(None if value is None else 0.0 for value in row) for row in mask
+            ),
+        ),
+    )
+
+
+def _explicit_storm_plan():
+    return (
+        StormLifecycleEvent(0, "start"),
+        StormLifecycleEvent(2, "intensity_change", 1.25),
+        StormLifecycleEvent(4, "end"),
+    )
+
+
+def test_explicit_world_runtime_uses_non_square_world_and_preserves_no_data():
+    world = _small_non_square_world()
+    simulation = TerrainEnvironmentSimulation()
+    created = simulation.create_world_run(
+        world,
+        _environment_for(world),
+        StormState(
+            "custom-storm",
+            centre_row=1.0,
+            centre_column=3.0,
+            radius_cells=2.0,
+            peak_rainfall_mm_per_tick=6.0,
+            velocity_columns_per_tick=-0.25,
+        ),
+        EnvironmentalProcessConfig(2.0, 5.0, 3.0),
+        _explicit_storm_plan(),
+        rng_seed=991,
+    )
+    simulation.start_run(created.run_id)
+    _, observed = simulation.advance_run(created.run_id, 3)
+
+    assert observed.environment.rasters[0].values == world.elevation.values
+    assert len(observed.environment.rasters[0].values) == 3
+    assert len(observed.environment.rasters[0].values[0]) == 5
+    assert observed.environment.rasters[0].values[0][2] is None
+    process_record = next(
+        record.observation
+        for record in observed.history.records
+        if record.kind == "process"
+    )
+    diagnostics = json.loads(process_record.diagnostics_json)
+    assert diagnostics["storm_centre_before"] == {"row": 1.0, "column": 3.0}
+    assert diagnostics["storm_centre_after"] == {"row": 1.0, "column": 2.75}
+    assert diagnostics["lifecycle_event_ids"] == [
+        "storm-lifecycle:custom-storm:0:start"
+    ]
+
+
+def test_explicit_world_runtime_rejects_environment_that_fills_world_no_data():
+    world = _small_non_square_world()
+    environment = _environment_for(world)
+    invalid_soil = RasterLayer(
+        "soil_moisture",
+        "soil_moisture",
+        "mm",
+        tuple(tuple(0.0 for _ in row) for row in world.elevation.values),
+    )
+    invalid = EnvironmentalState(
+        environment.temperature_c,
+        invalid_soil,
+        environment.surface_water_mm,
+    )
+    with pytest.raises(ValueError, match="preserve the world's no-data mask"):
+        TerrainEnvironmentSimulation().create_world_run(
+            world,
+            invalid,
+            StormState("custom-storm", 1.0, 3.0, 2.0, 6.0),
+            EnvironmentalProcessConfig(2.0, 5.0, 3.0),
+            _explicit_storm_plan(),
+        )
+
+
+def test_explicit_world_runtime_does_not_enable_demo_river_floodplain_topology():
+    world = _small_non_square_world()
+    simulation = TerrainEnvironmentSimulation()
+    created = simulation.create_world_run(
+        world,
+        _environment_for(world),
+        StormState("custom-storm", 1.0, 3.0, 2.0, 6.0),
+        EnvironmentalProcessConfig(2.0, 5.0, 3.0),
+        _explicit_storm_plan(),
+    )
+    state = simulation._states[created.run_id]
+    assert state.world is world
+    assert state.river_floodplain_process is None
+    assert state.scenario_id == "custom_world"
+
+
+def test_explicit_world_checkpoint_fails_clearly_until_world_codec_exists():
+    world = _small_non_square_world()
+    simulation = TerrainEnvironmentSimulation()
+    created = simulation.create_world_run(
+        world,
+        _environment_for(world),
+        StormState("custom-storm", 1.0, 3.0, 2.0, 6.0),
+        EnvironmentalProcessConfig(2.0, 5.0, 3.0),
+        _explicit_storm_plan(),
+    )
+    with pytest.raises(
+        ValueError, match="portable world and process-configuration encoding"
+    ):
+        simulation.checkpoint_run(created.run_id)
