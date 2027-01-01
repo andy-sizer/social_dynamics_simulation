@@ -381,10 +381,7 @@ def test_track_interpolation_returns_exact_observation_without_rewriting_it() ->
     )[0]
     observation = track.observations[0]
 
-    assert (
-        interpolate_track_observation(track, observation.observed_at)
-        is observation
-    )
+    assert interpolate_track_observation(track, observation.observed_at) is observation
 
 
 def test_track_interpolation_rejects_extrapolation() -> None:
