@@ -58,7 +58,9 @@ class StormLifecycleEventHandler:
         payload = dict(event.payload)
         action = payload.get("action")
         if action not in {"start", "intensity_change", "end"}:
-            raise ValueError("storm_lifecycle action must be start, intensity_change or end")
+            raise ValueError(
+                "storm_lifecycle action must be start, intensity_change or end"
+            )
         expected = (
             {"action", "intensity_multiplier"}
             if action == "intensity_change"
@@ -82,9 +84,7 @@ class StormLifecycleEventHandler:
             ):
                 raise ValueError("intensity_multiplier must be finite and non-negative")
             multiplier = numeric_multiplier
-        return StormLifecycleEvent(
-            event.tick, action, multiplier, event.event_id
-        )
+        return StormLifecycleEvent(event.tick, action, multiplier, event.event_id)
 
 
 class RainfallPulseEventHandler:
@@ -164,11 +164,20 @@ class TerrainEnvironmentEventBackend:
             raise ValueError("horizon_exclusive must be an integer from 1 to 10000")
         if scenario_id not in {"valley_storm", "river_floodplain", "spatial_soil"}:
             raise ValueError("unsupported terrain/environment scenario_id")
-        if scenario_id == "river_floodplain" and horizon_exclusive is not None and horizon_exclusive > 500:
-            raise ValueError("river_floodplain demo forcing is configured for at most 500 ticks")
+        if (
+            scenario_id == "river_floodplain"
+            and horizon_exclusive is not None
+            and horizon_exclusive > 500
+        ):
+            raise ValueError(
+                "river_floodplain demo forcing is configured for at most 500 ticks"
+            )
         if type(rng_seed) is not int or not 0 <= rng_seed < (1 << 128):
             raise ValueError("rng_seed must be an unsigned 128-bit integer")
-        if type(route_runoff) is not bool or type(boundary_cells_are_outlets) is not bool:
+        if (
+            type(route_runoff) is not bool
+            or type(boundary_cells_are_outlets) is not bool
+        ):
             raise ValueError("runoff options must be booleans")
         if boundary_cells_are_outlets and not route_runoff:
             raise ValueError("boundary outlets require runoff routing")
@@ -198,12 +207,17 @@ class TerrainEnvironmentEventBackend:
         """Adopt the plan horizon before any events are scheduled."""
         if self._run_id is not None or self._events:
             raise RuntimeError("the backend horizon cannot change after scheduling")
-        if type(horizon_exclusive) is not int or not 0 < horizon_exclusive <= self.MAX_HORIZON:
+        if (
+            type(horizon_exclusive) is not int
+            or not 0 < horizon_exclusive <= self.MAX_HORIZON
+        ):
             raise ValueError("plan horizon must be an integer from 1 to 10000")
         if self._horizon_explicit and horizon_exclusive > self._horizon:
             raise ValueError("plan horizon exceeds the backend's configured horizon")
         if self._scenario_id == "river_floodplain" and horizon_exclusive > 500:
-            raise ValueError("river_floodplain demo forcing is configured for at most 500 ticks")
+            raise ValueError(
+                "river_floodplain demo forcing is configured for at most 500 ticks"
+            )
         if not self._horizon_explicit:
             self._horizon = horizon_exclusive
 
