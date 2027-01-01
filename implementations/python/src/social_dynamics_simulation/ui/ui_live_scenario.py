@@ -73,7 +73,7 @@ li { margin: .3rem 0; }
 <button id="pause" type="button" disabled>Pause</button>
 <button id="resume" type="button" disabled>Resume</button>
 <label for="target-tick">Advance to exclusive tick boundary</label>
-<input id="target-tick" type="number" min="0" step="1" value="1" style="width:6rem" disabled>
+<input id="target-tick" type="number" min="0" max="500" step="1" value="1" style="width:6rem" disabled>
 <button id="advance" type="button" disabled>Advance</button>
 <button id="stop" type="button" disabled>Stop</button>
 <button id="refresh" type="button" disabled>Refresh</button>
