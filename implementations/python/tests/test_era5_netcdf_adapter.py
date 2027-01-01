@@ -5,7 +5,8 @@ from datetime import datetime, timezone
 
 import numpy as np
 import pytest
-from netCDF4 import Dataset
+netCDF4 = pytest.importorskip("netCDF4")
+Dataset = netCDF4.Dataset
 
 from social_dynamics_simulation.environment.observations.era5_netcdf import (
     read_era5_netcdf,
