@@ -6,7 +6,7 @@ from io import StringIO
 import pytest
 
 from social_dynamics_simulation.environment.storms.ibtracs import read_ibtracs_tracks
-from social_dynamics_simulation.environment.storms.track import interpolate_track_observation
+from social_dynamics_simulation.environment.storms.track import (\n    interpolate_track_observation,\n)
 
 HEADER = (
     "SID,NAME,BASIN,ISO_TIME,TRACK_TYPE,LAT,LON,WMO_WIND,WMO_PRES,"
