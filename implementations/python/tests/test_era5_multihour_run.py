@@ -27,13 +27,11 @@ def _dataset(tmp_path):
         longitude_degrees_east=np.asarray([128.75, 129.0]),
         u10=np.full(shape, 3.0, dtype=np.float32),
         v10=np.full(shape, 4.0, dtype=np.float32),
-        msl=np.asarray([98000.0, 97900.0, 97800.0], dtype=np.float32)[
-            :, None, None
-        ] * np.ones(shape, dtype=np.float32),
+        msl=np.asarray([98000.0, 97900.0, 97800.0], dtype=np.float32)[:, None, None]
+        * np.ones(shape, dtype=np.float32),
         sp=np.full(shape, 100000.0, dtype=np.float32),
-        t2m=np.asarray([300.0, 301.0, 302.0], dtype=np.float32)[
-            :, None, None
-        ] * np.ones(shape, dtype=np.float32),
+        t2m=np.asarray([300.0, 301.0, 302.0], dtype=np.float32)[:, None, None]
+        * np.ones(shape, dtype=np.float32),
         d2m=np.full(shape, 295.0, dtype=np.float32),
         sst=np.full(shape, 302.0, dtype=np.float32),
     )
@@ -55,9 +53,7 @@ def _dataset(tmp_path):
 
 
 def _grid():
-    transformer = Transformer.from_crs(
-        "EPSG:4326", "EPSG:32652", always_xy=True
-    )
+    transformer = Transformer.from_crs("EPSG:4326", "EPSG:32652", always_xy=True)
     x, y = transformer.transform(129.0, 10.0)
     return GridSpec(
         rows=1,
@@ -99,8 +95,7 @@ def test_replays_consecutive_hours_through_fixed_step_runtime(tmp_path):
         datetime(2013, 11, 5, 2, tzinfo=timezone.utc),
     )
     assert tuple(
-        frame.environmental_state.temperature_c.values[0][0]
-        for frame in result.frames
+        frame.environmental_state.temperature_c.values[0][0] for frame in result.frames
     ) == pytest.approx((26.85, 27.85, 28.85))
     assert result.final_frame.layer("wind_speed_10m").values == ((5.0,),)
     assert result.final_frame.layer("mean_sea_level_pressure").values == ((97800.0,),)
