@@ -172,7 +172,13 @@ class EnvironmentalEventRunner:
         frames: list[EnvironmentalEventFrame] = []
         for boundary in plan.boundaries:
             backend.advance_to(boundary)
-            frames.append(EnvironmentalEventFrame(boundary, backend.observe()))
+            observation = backend.observe()
+            observed_tick = getattr(getattr(observation, "run", None), "tick", None)
+            if observed_tick is not None and observed_tick != boundary:
+                raise ValueError(
+                    "event boundary observation does not match its requested tick"
+                )
+            frames.append(EnvironmentalEventFrame(boundary, observation))
 
         if frames[-1].tick < plan.horizon_exclusive:
             backend.advance_to(plan.horizon_exclusive)
