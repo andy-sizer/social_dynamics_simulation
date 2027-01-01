@@ -133,3 +133,26 @@ def test_same_tick_storm_handlers_keep_explicit_plan_order():
         "storm_intensity_changed",
         "storm_ended",
     ]
+
+
+
+def test_backend_returns_complete_paginated_history_for_long_runs():
+    plan = EnvironmentalEventPlan(
+        (
+            storm_event("start", 0, "start"),
+            storm_event("end", 505, "end"),
+        ),
+        506,
+        "single",
+    )
+
+    result = EnvironmentalEventRunner().run(
+        plan, TerrainEnvironmentEventBackend(scenario_id="valley_storm")
+    )
+
+    assert result.final_observation.history.snapshot_count > 500
+    assert len(result.final_observation.history.records) == (
+        result.final_observation.history.snapshot_count
+    )
+    assert result.final_observation.history.has_more is False
+    assert result.final_observation.history.next_cursor is None
