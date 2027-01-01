@@ -58,6 +58,8 @@ def test_event_payload_is_canonical_json_and_read_only():
         {"event_id": "x", "event_type": "storm", "tick": -1},
     ],
 )
+
+
 def test_event_rejects_invalid_identity_or_time(kwargs):
     with pytest.raises(ValueError):
         EnvironmentalEvent.create(**kwargs)
@@ -126,7 +128,6 @@ def test_runner_rejects_backend_without_required_runtime_contract():
         EnvironmentalEventRunner().run(plan, object())
 
 
-
 def test_single_mode_allows_multiple_occurrences_of_one_handler_type():
     plan = EnvironmentalEventPlan(
         (
@@ -154,7 +155,6 @@ def test_concurrent_mode_requires_distinct_handler_types_at_same_tick():
             2,
             "concurrent",
         )
-
 
 
 def test_runner_rejects_truncated_backend_history():
