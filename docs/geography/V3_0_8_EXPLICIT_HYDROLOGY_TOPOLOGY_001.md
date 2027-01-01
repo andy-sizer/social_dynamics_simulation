@@ -41,7 +41,7 @@ The configuration is not yet included in portable explicit-world checkpoints. Th
 
 ## 5. Validation results
 
-- Python CI run [53102519667](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53102519667) passed: **1,648 tests**, 100% configured line and branch coverage, wheel/source-distribution build and install, editable install, source compilation, and V2.0.6 smoke test. This run tested the complete implementation; the subsequent source change to the branch head was formatting-only.
+- Python CI run [53102566871](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53102566871) passed: **1,648 tests**, 100% configured line and branch coverage, wheel/source-distribution build and install, editable install, source compilation, and V2.0.6 smoke test. This run tested the complete implementation; the subsequent source change to the branch head was formatting-only.
 - Pinned Ruff 0.14.10 run [53102566831](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53102566831) passed on final branch head `918b0b4c702c03fed5820646412f732e631b0d3e`, including lint and changed-file formatting.
 
 ## 6. Validation coverage
