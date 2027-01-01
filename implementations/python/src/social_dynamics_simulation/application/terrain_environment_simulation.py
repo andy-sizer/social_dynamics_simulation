@@ -1351,10 +1351,6 @@ class TerrainEnvironmentSimulation:
                 raise ValueError(
                     "decoded custom-world geography or temperature is invalid"
                 )
-            mask = world.elevation.values
-            zeros = tuple(
-                tuple(None if value is None else 0.0 for value in row) for row in mask
-            )
             environmental = EnvironmentalState(
                 temperature, component["soil_moisture"], component["surface_water"]
             )
