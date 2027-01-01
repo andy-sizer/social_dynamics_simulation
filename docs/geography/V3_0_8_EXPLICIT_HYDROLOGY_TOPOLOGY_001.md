@@ -2,7 +2,7 @@
 
 **Document ID:** V3-GEO-HYDRO-TOPOLOGY-001  
 **Version:** 0.1  
-**Status:** Implementation candidate; validation pending  
+**Status:** Implemented; Python CI and pinned Ruff validation passed  
 **Date:** 1 January 2027  
 **Work branch:** `v3.0.8-explicit-hydrology-topology`  
 **Related:** Issue #120; V3-GEO-RUNTIME-002
@@ -39,7 +39,12 @@ This exposes existing explicit-input accounting components; it does not add a ca
 
 The configuration is not yet included in portable explicit-world checkpoints. That remains the separate checkpoint/restore task in issue #120. Until then, explicit-world checkpoint requests continue to fail explicitly rather than silently rebuilding demo state.
 
-## 5. Validation targets
+## 5. Validation results
+
+- Python CI run [53102519667](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53102519667) passed: **1,648 tests**, 100% configured line and branch coverage, wheel/source-distribution build and install, editable install, source compilation, and V2.0.6 smoke test. This run tested the complete implementation; the subsequent source change to the branch head was formatting-only.
+- Pinned Ruff 0.14.10 run [53102566831](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53102566831) passed on final branch head `918b0b4c702c03fed5820646412f732e631b0d3e`, including lint and changed-file formatting.
+
+## 6. Validation coverage
 
 - Non-square imported-style world with an internal no-data column.
 - Successful attachment and one-tick execution using non-demo reach/floodplain cells.
