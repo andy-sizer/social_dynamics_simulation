@@ -18,6 +18,7 @@ The Git repository is the authoritative, version-controlled home for current pro
 - [Documentation governance](project-governance/DOCUMENTATION_GOVERNANCE.md)
 - [Project structure and document control](project-governance/PROJECT_STRUCTURE_AND_DOCUMENT_CONTROL.md)
 - [Mandatory Git branch synchronisation policy](project-governance/GIT_BRANCH_SYNCHRONISATION_POLICY.md)
+- [V3.0.8 branch inventory and disposition](project-governance/V3.0.8_BRANCH_INVENTORY_AND_DISPOSITION.md)
 - [V3.0.6 integration baseline](project-governance/V3.0.6_INTEGRATION_BASELINE_001.md)
 - [V3.0.7 integration baseline](project-governance/V3.0.7_INTEGRATION_BASELINE_001.md)
 - [V3 master document register](project-governance/V3-DOC-007_Master_Decision_Requirements_Document_Register.md)
@@ -34,6 +35,7 @@ Historical migration inventories, asset audits, and archived snapshots are retai
 - [V3 foundational environmental and geographical systems](scientific/V3_FOUNDATIONAL_ENVIRONMENTAL_AND_GEOGRAPHICAL_SYSTEMS_001.md)
 - [V3 geography, geology, terrain and hydrology review](scientific/V3_GEOGRAPHY_GEOLOGY_TERRAIN_HYDROLOGY_REVIEW_001.md)
 - [V3 environmental hazards and extreme events review](scientific/V3_ENVIRONMENTAL_HAZARDS_AND_EXTREME_EVENTS_REVIEW_001.md)
+- [Haiyan ERA5 total-precipitation forcing](scientific/V3_HAIYAN_ERA5_PRECIPITATION_FORCING_001.md)
 - [V3 scientific model specification 001](scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md)
 - [V3 social group taxonomy review 001](scientific/V3_SOCIAL_GROUP_TAXONOMY_REVIEW_001.md)
 - [V3 social group terminology matrix 001](scientific/V3_SOCIAL_GROUP_TERMINOLOGY_MATRIX_001.md)
@@ -74,6 +76,8 @@ Scientific specifications, architecture, API contracts, testing, experiments, an
 ## Geography and environment
 - [V3.0.5 geographic data sources and import provenance](geography/V3.0.5_GEOGRAPHIC_DATA_SOURCES_AND_IMPORT_PROVENANCE_001.md)
 - [V3 storm spatial and temporal validation](geography/V3_STORM_SPATIAL_TEMPORAL_VALIDATION_001.md)
+- [V3.0.8 geography and environment runtime gap analysis](geography/V3.0.8_GEOGRAPHY_ENVIRONMENT_RUNTIME_GAP_ANALYSIS_001.md)
+- [V3 Priority-Flood regional comparison](geography/V3_PRIORITY_FLOOD_REGIONAL_COMPARISON_001.md)
 
 - [Geography and environment architecture](geography/V3_GEOGRAPHY_ENVIRONMENT_ARCHITECTURE_DESIGN_001.md)
 - [River–floodplain storage exchange implementation](geography/V3_RIVER_FLOODPLAIN_STORAGE_EXCHANGE_001.md)

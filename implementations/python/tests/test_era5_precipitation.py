@@ -72,7 +72,9 @@ def test_reader_preserves_hourly_forecast_accumulation_metadata_and_values(tmp_p
         ({"data_type": "an"}, "dataType"),
     ],
 )
-def test_reader_rejects_incompatible_grib_temporal_metadata(tmp_path, metadata, message):
+def test_reader_rejects_incompatible_grib_temporal_metadata(
+    tmp_path, metadata, message
+):
     path = tmp_path / "tp.nc"
     _write_tp(path, **metadata)
 

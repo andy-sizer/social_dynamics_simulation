@@ -862,10 +862,7 @@ def _explicit_rainfall_schedule(world, hours=6):
             "rainfall",
             "mm",
             tuple(
-                tuple(
-                    None if value is None else float(tick + 1)
-                    for value in row
-                )
+                tuple(None if value is None else float(tick + 1) for value in row)
                 for row in valid_mask
             ),
         )
@@ -926,6 +923,35 @@ def test_explicit_world_rainfall_schedule_must_preserve_world_no_data():
 def test_explicit_world_checkpoint_preserves_rainfall_schedule():
     world = _small_non_square_world()
     schedule = _explicit_rainfall_schedule(world)
+    provenance = GeographicSourceMetadata(
+        source_id="era5-test",
+        provider="ECMWF",
+        dataset="ERA5 test rainfall",
+        product_version="test",
+        source_reference="https://doi.org/10.24381/cds.adbb2d47",
+        licence_id="CC-BY-4.0",
+        attribution="Contains modified Copernicus Climate Change Service information",
+        source_checksum_sha256="d" * 64,
+        source_crs="EPSG:4326",
+        source_extent=(121.0, 5.0, 125.0, 9.0),
+        source_resolution=(2.0, 2.0),
+        source_nodata_encoding="None",
+        source_semantic="rainfall",
+        representation_kind="test-raster",
+        acquired_at="2027-01-01T00:00:00+00:00",
+        vertical_reference_status="not_applicable",
+        transformations=(
+            GeographicTransformation(
+                "test transform", "SDS tests", "1", (("unit", "mm"),)
+            ),
+        ),
+    )
+    schedule = tuple(
+        RasterLayer(
+            layer.layer_id, layer.semantic, layer.unit, layer.values, provenance
+        )
+        for layer in schedule
+    )
     source = TerrainEnvironmentSimulation()
     created = source.create_world_run(
         world,
@@ -948,4 +974,6 @@ def test_explicit_world_checkpoint_preserves_rainfall_schedule():
 
     assert actual.environment.rasters == expected.environment.rasters
     assert actual.history.records == expected.history.records
-    assert restored._states[snapshot.run_id].process.rainfall_schedule_mm == schedule
+    restored_schedule = restored._states[snapshot.run_id].process.rainfall_schedule_mm
+    assert restored_schedule == schedule
+    assert restored_schedule[0].provenance == provenance

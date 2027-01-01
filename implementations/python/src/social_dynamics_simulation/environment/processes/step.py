@@ -132,8 +132,12 @@ class EnvironmentalStepProcess:
         for layer in self.rainfall_schedule_mm:
             for row in range(world.grid.rows):
                 for column in range(world.grid.columns):
-                    if (world.elevation.values[row][column] is None) != (layer.values[row][column] is None):
-                        raise ValueError("rainfall schedule must preserve world no-data mask")
+                    if (world.elevation.values[row][column] is None) != (
+                        layer.values[row][column] is None
+                    ):
+                        raise ValueError(
+                            "rainfall schedule must preserve world no-data mask"
+                        )
         self.evapotranspiration_schedule_mm = self._validate_schedule(
             evapotranspiration_schedule_mm,
             "evapotranspiration",
@@ -241,7 +245,11 @@ class EnvironmentalStepProcess:
             if self.deep_percolation_schedule_mm
             else None
         )
-        rainfall = self.rainfall_schedule_mm[context.tick] if self.rainfall_schedule_mm else rainfall_field(self.world, self.storm)
+        rainfall = (
+            self.rainfall_schedule_mm[context.tick]
+            if self.rainfall_schedule_mm
+            else rainfall_field(self.world, self.storm)
+        )
         result = advance_water_step(
             self.environmental_state,
             rainfall,
@@ -323,7 +331,9 @@ class EnvironmentalStepProcess:
             },
             "soil_moisture_mm": self.environmental_state.soil_moisture_mm.values,
             "surface_water_mm": self.environmental_state.surface_water_mm.values,
-            "rainfall_schedule_mm": [layer.values for layer in self.rainfall_schedule_mm],
+            "rainfall_schedule_mm": [
+                layer.values for layer in self.rainfall_schedule_mm
+            ],
             "evapotranspiration_schedule_mm": [
                 layer.values for layer in self.evapotranspiration_schedule_mm
             ],
@@ -389,17 +399,37 @@ class EnvironmentalStepProcess:
             surface, (list, tuple)
         ):
             raise ValueError("environment raster state must be a sequence of rows")
-        self.rainfall_schedule_mm = self._restore_schedule(
+        restored_rainfall = self._restore_schedule(
             state.get("rainfall_schedule_mm", ()),
             "rainfall",
             "rainfall",
             (self.world.grid.rows, self.world.grid.columns),
         )
+        if self.rainfall_schedule_mm:
+            if len(restored_rainfall) != len(self.rainfall_schedule_mm):
+                raise ValueError("checkpoint rainfall schedule length changed")
+            restored_rainfall = tuple(
+                RasterLayer(
+                    restored.layer_id,
+                    restored.semantic,
+                    restored.unit,
+                    restored.values,
+                    original.provenance,
+                )
+                for restored, original in zip(
+                    restored_rainfall, self.rainfall_schedule_mm, strict=True
+                )
+            )
+        self.rainfall_schedule_mm = restored_rainfall
         for layer in self.rainfall_schedule_mm:
             for row in range(self.world.grid.rows):
                 for column in range(self.world.grid.columns):
-                    if (self.world.elevation.values[row][column] is None) != (layer.values[row][column] is None):
-                        raise ValueError("rainfall schedule must preserve world no-data mask")
+                    if (self.world.elevation.values[row][column] is None) != (
+                        layer.values[row][column] is None
+                    ):
+                        raise ValueError(
+                            "rainfall schedule must preserve world no-data mask"
+                        )
         self.evapotranspiration_schedule_mm = self._restore_schedule(
             state.get("evapotranspiration_schedule_mm", ()),
             "evapotranspiration",

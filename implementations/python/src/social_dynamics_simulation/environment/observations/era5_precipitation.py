@@ -71,10 +71,14 @@ class ERA5PrecipitationDataset:
             later - earlier != timedelta(hours=1)
             for earlier, later in zip(timestamps, timestamps[1:])
         ):
-            raise ValueError("precipitation valid times must be consecutive hourly records")
+            raise ValueError(
+                "precipitation valid times must be consecutive hourly records"
+            )
         object.__setattr__(self, "timestamps_utc", timestamps)
         if self.source_stream != "oper":
-            raise ValueError("ERA5 precipitation requires HRES atmospheric stream 'oper'")
+            raise ValueError(
+                "ERA5 precipitation requires HRES atmospheric stream 'oper'"
+            )
         if self.step_type != "accum" or self.step_units != 1 or self.data_type != "fc":
             raise ValueError("tp metadata must identify hourly forecast accumulations")
         if (
@@ -116,7 +120,9 @@ class ERA5PrecipitationDataset:
         try:
             from pyproj import CRS, Transformer
         except ImportError as error:
-            raise RuntimeError("ERA5 precipitation remapping requires pyproj") from error
+            raise RuntimeError(
+                "ERA5 precipitation remapping requires pyproj"
+            ) from error
         crs = CRS.from_user_input(model_crs)
         if not crs.is_projected or len(crs.axis_info) < 2:
             raise ValueError("model_crs must be a projected CRS")
@@ -145,7 +151,8 @@ class ERA5PrecipitationDataset:
                 source_row = nearest(self.latitude_degrees_north, latitude)
                 source_column = nearest(self.longitude_degrees_east, longitude)
                 mapped.append(
-                    None if source_row is None or source_column is None
+                    None
+                    if source_row is None or source_column is None
                     else (source_row, source_column)
                 )
             rows.append(tuple(mapped))
@@ -160,18 +167,19 @@ class ERA5PrecipitationDataset:
         model_crs: str,
     ) -> tuple[RasterLayer, ...]:
         """Return mm rainfall layers for [start,start+duration), using end-time tp."""
-        if (
-            interval_start_utc.tzinfo is None
-            or interval_start_utc.utcoffset() is None
-        ):
+        if interval_start_utc.tzinfo is None or interval_start_utc.utcoffset() is None:
             raise ValueError("interval_start_utc must be timezone-aware")
         start = interval_start_utc.astimezone(datetime.timezone.utc)
         if type(duration_hours) is not int or duration_hours < 1:
             raise ValueError("duration_hours must be a positive integer")
-        indices = {timestamp: index for index, timestamp in enumerate(self.timestamps_utc)}
+        indices = {
+            timestamp: index for index, timestamp in enumerate(self.timestamps_utc)
+        }
         source_cells = self.source_cell_index_map(grid, model_crs=model_crs)
         if any(cell is None for row in source_cells for cell in row):
-            raise ValueError("model grid extends beyond the precipitation source extent")
+            raise ValueError(
+                "model grid extends beyond the precipitation source extent"
+            )
         provenance = GeographicSourceMetadata(
             source_id="era5-haiyan-total-precipitation",
             provider="ECMWF / Copernicus Climate Change Service",
@@ -207,8 +215,12 @@ class ERA5PrecipitationDataset:
                         ("step_type", self.step_type),
                         ("step_units", str(self.step_units)),
                         ("data_type", self.data_type),
+                        ("source_acquisition_timestamp", "not present in compact NetCDF metadata"),
                         ("interval_convention", "(valid_time - 1 hour, valid_time]"),
-                        ("model_interval_convention", "[tick_start, tick_start + 1 hour)"),
+                        (
+                            "model_interval_convention",
+                            "[tick_start, tick_start + 1 hour)",
+                        ),
                     ),
                 ),
             ),
@@ -227,7 +239,9 @@ class ERA5PrecipitationDataset:
                 mapped_row = []
                 for cell in row:
                     source_row, source_column = cell
-                    value = float(self.precipitation_m[source_index, source_row, source_column])
+                    value = float(
+                        self.precipitation_m[source_index, source_row, source_column]
+                    )
                     mapped_row.append(None if math.isnan(value) else value * 1000.0)
                 values.append(tuple(mapped_row))
             schedule.append(
@@ -267,9 +281,13 @@ def read_era5_total_precipitation_netcdf(
             units = str(getattr(variable, "units", "")).strip().lower()
             if units not in {"m", "metre", "metres", "meter", "meters"}:
                 raise ValueError(f"tp units must be metres, found {units!r}")
-            step_type = str(_metadata_value(nc, variable, "GRIB_stepType", "stepType") or "")
+            step_type = str(
+                _metadata_value(nc, variable, "GRIB_stepType", "stepType") or ""
+            )
             step_units = _metadata_value(nc, variable, "GRIB_stepUnits", "stepUnits")
-            data_type = str(_metadata_value(nc, variable, "GRIB_dataType", "dataType") or "")
+            data_type = str(
+                _metadata_value(nc, variable, "GRIB_dataType", "dataType") or ""
+            )
             parameter_id = _metadata_value(nc, variable, "GRIB_paramId", "paramId")
             if step_type != "accum":
                 raise ValueError("tp GRIB_stepType must be 'accum'")
@@ -292,8 +310,12 @@ def read_era5_total_precipitation_netcdf(
             if not all((time_name, latitude_name, longitude_name)):
                 raise ValueError("tp NetCDF must provide time, latitude and longitude")
             time_variable = nc.variables[time_name]
-            if len(time_variable.dimensions) != 1 or not hasattr(time_variable, "units"):
-                raise ValueError("tp valid_time must be a one-dimensional CF time coordinate")
+            if len(time_variable.dimensions) != 1 or not hasattr(
+                time_variable, "units"
+            ):
+                raise ValueError(
+                    "tp valid_time must be a one-dimensional CF time coordinate"
+                )
             calendar = getattr(time_variable, "calendar", "standard")
             decoded = num2date(
                 time_variable[:],
@@ -304,8 +326,14 @@ def read_era5_total_precipitation_netcdf(
             )
             timestamps = tuple(
                 datetime.datetime(
-                    value.year, value.month, value.day, value.hour, value.minute,
-                    value.second, value.microsecond, tzinfo=datetime.timezone.utc
+                    value.year,
+                    value.month,
+                    value.day,
+                    value.hour,
+                    value.minute,
+                    value.second,
+                    value.microsecond,
+                    tzinfo=datetime.timezone.utc
                 )
                 for value in decoded
             )
