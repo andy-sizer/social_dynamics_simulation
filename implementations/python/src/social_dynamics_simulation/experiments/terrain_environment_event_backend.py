@@ -435,18 +435,14 @@ class TerrainEnvironmentEventBackend:
                 combined: list[float | None] = []
                 for column_index, value in enumerate(row):
                     spatial_value = (
-                        spatial[row_index][column_index]
-                        if spatial is not None
-                        else 0.0
+                        spatial[row_index][column_index] if spatial is not None else 0.0
                     )
                     if (value is None) != (spatial_value is None):
                         raise ValueError(
                             "spatial rainfall grid must preserve the world's no-data mask"
                         )
                     combined.append(
-                        None
-                        if value is None
-                        else value + pulse + float(spatial_value)
+                        None if value is None else value + pulse + float(spatial_value)
                     )
                 combined_rows.append(tuple(combined))
             layers.append(
@@ -526,9 +522,7 @@ class TerrainEnvironmentEventBackend:
             pulses: dict[int, float] = {}
             for event, amount in rainfall_events:
                 pulses[event.tick] = pulses.get(event.tick, 0.0) + amount
-            spatial_pulses: dict[
-                int, tuple[tuple[float | None, ...], ...]
-            ] = {}
+            spatial_pulses: dict[int, tuple[tuple[float | None, ...], ...]] = {}
             for event, grid in spatial_rainfall_events:
                 previous = spatial_pulses.get(event.tick)
                 if previous is None:
@@ -548,9 +542,7 @@ class TerrainEnvironmentEventBackend:
                             raise ValueError(
                                 "same-tick spatial rainfall pulses must share no-data masks"
                             )
-                        row_values.append(
-                            None if left is None else left + float(right)
-                        )
+                        row_values.append(None if left is None else left + float(right))
                     combined.append(tuple(row_values))
                 spatial_pulses[event.tick] = tuple(combined)
             rainfall_schedule = self._rainfall_schedule(
@@ -636,9 +628,7 @@ class TerrainEnvironmentEventBackend:
                     ).encode("utf-8")
                     event_type = "spatial_rainfall_pulse_applied"
                     data_schema_version = "spatial-rainfall-pulse-v1"
-                    label = (
-                        f"Spatial rainfall pulse applied at model tick {pulse_tick}"
-                    )
+                    label = f"Spatial rainfall pulse applied at model tick {pulse_tick}"
                     data_json = json.dumps(
                         {
                             "event_tick": pulse_tick,
