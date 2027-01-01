@@ -256,3 +256,94 @@ def test_shear_bearing_uses_clockwise_from_north_convention(
 
     assert shear.bearing_degrees == pytest.approx(bearing)
     assert shear.downshear_left_bearing_degrees == pytest.approx(downshear_left)
+
+
+
+def test_southern_hemisphere_inner_core_peak_mirrors_northern_hemisphere():
+    world = build_demo_world()
+    storm = StormState("southern-shear", 4.0, 5.0, 3.0, 10.0)
+    shear = VerticalWindShear(10.0, 0.0, 8, 200.0, 800.0)
+
+    north = shear_asymmetric_rainfall_field(
+        world, storm, shear, ShearRainfallConfig(hemisphere="north")
+    )
+    south = shear_asymmetric_rainfall_field(
+        world, storm, shear, ShearRainfallConfig(hemisphere="south")
+    )
+
+    assert north.sample((5, 5)) > north.sample((3, 5))
+    assert south.sample((3, 5)) > south.sample((5, 5))
+
+
+def test_inner_core_and_outer_rainband_use_opposite_shear_modes():
+    world = build_demo_world()
+    storm = StormState("two-mode-shear", 4.0, 5.0, 3.0, 10.0)
+    shear = VerticalWindShear(10.0, 0.0, 8, 200.0, 800.0)
+
+    rainfall = shear_asymmetric_rainfall_field(world, storm, shear)
+
+    # At one cell from the centre, the NH inner-core maximum is downshear-left.
+    assert rainfall.sample((5, 5)) > rainfall.sample((3, 5))
+    # Near the outer edge, the outer-rainband mode is on the opposite side.
+    assert rainfall.sample((2, 5)) > rainfall.sample((6, 5))
+
+
+def test_storm_motion_is_a_separate_optional_secondary_asymmetry():
+    world = build_demo_world()
+    storm = StormState("motion-asymmetry", 4.0, 5.0, 3.0, 10.0)
+    zero_shear = VerticalWindShear(0.0, 0.0, 8, 200.0, 800.0)
+    config = ShearRainfallConfig(
+        strength=0.0,
+        outer_rainband_strength=0.0,
+        motion_strength=0.3,
+    )
+
+    with pytest.raises(ValueError, match="storm motion bearing and speed are required"):
+        shear_asymmetric_rainfall_field(world, storm, zero_shear, config)
+
+    rainfall = shear_asymmetric_rainfall_field(
+        world,
+        storm,
+        zero_shear,
+        config,
+        storm_motion_bearing_degrees=90.0,
+        storm_motion_speed_m_s=10.0,
+    )
+
+    # NH right-of-motion is the secondary maximum for eastward translation.
+    assert rainfall.sample((3, 5)) > rainfall.sample((5, 5))
+    assert all(
+        value is None or value >= 0.0
+        for row in rainfall.values
+        for value in row
+    )
+
+
+def test_storm_motion_strength_is_capped_by_reference_translation_speed():
+    world = build_demo_world()
+    storm = StormState("motion-cap", 4.0, 5.0, 3.0, 10.0)
+    zero_shear = VerticalWindShear(0.0, 0.0, 8, 200.0, 800.0)
+    config = ShearRainfallConfig(
+        strength=0.0,
+        outer_rainband_strength=0.0,
+        motion_strength=0.3,
+        reference_motion_m_s=10.0,
+    )
+
+    capped = shear_asymmetric_rainfall_field(
+        world, storm, zero_shear, config,
+        storm_motion_bearing_degrees=90.0,
+        storm_motion_speed_m_s=20.0,
+    )
+    reference = shear_asymmetric_rainfall_field(
+        world, storm, zero_shear, config,
+        storm_motion_bearing_degrees=90.0,
+        storm_motion_speed_m_s=10.0,
+    )
+
+    assert capped.values == reference.values
+
+
+def test_combined_shear_and_motion_amplitudes_cannot_exceed_one():
+    with pytest.raises(ValueError, match="combined shear and motion strengths"):
+        ShearRainfallConfig(strength=0.8, motion_strength=0.3)
