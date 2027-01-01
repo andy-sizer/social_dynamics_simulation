@@ -9,6 +9,8 @@ environmental process equations.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 from collections.abc import Iterable
 from dataclasses import replace
@@ -49,6 +51,7 @@ class StormLifecycleEventHandler:
     """Validate and translate storm start, intensity-change and end events."""
 
     event_type = "storm_lifecycle"
+    handler_version = "1"
 
     def translate(self, event: EnvironmentalEvent) -> StormLifecycleEvent:
         if not isinstance(event, EnvironmentalEvent):
@@ -91,6 +94,7 @@ class RainfallPulseEventHandler:
     """Validate a uniform, explicit rainfall pulse in millimetres per tick."""
 
     event_type = "rainfall_pulse"
+    handler_version = "1"
 
     def translate(self, event: EnvironmentalEvent) -> float:
         if not isinstance(event, EnvironmentalEvent):
@@ -131,6 +135,14 @@ class EnvironmentalEventHandlerRegistry:
         if handler.event_type in self._handlers:
             raise ValueError(f"handler already registered: {handler.event_type}")
         self._handlers[handler.event_type] = handler
+
+    @property
+    def versions(self) -> dict[str, str]:
+        """Return stable handler-version declarations for run provenance."""
+        return {
+            event_type: str(getattr(handler, "handler_version", "unversioned"))
+            for event_type, handler in sorted(self._handlers.items())
+        }
 
     def resolve(self, event_type: str) -> EnvironmentalEventHandler:
         try:
@@ -202,6 +214,35 @@ class TerrainEnvironmentEventBackend:
         self._events: list[tuple[EnvironmentalEvent, object]] = []
         self._run_id: str | None = None
         self._recorded_rainfall_ids: set[str] = set()
+        self._plan_fingerprint: str | None = None
+
+    @property
+    def plan_fingerprint(self) -> str:
+        """Return the canonical event/configuration SHA-256 fingerprint."""
+        if self._plan_fingerprint is None:
+            canonical = {
+                "schema_version": "sds-environmental-event-plan-v1",
+                "horizon_exclusive": self._horizon,
+                "scenario_id": self._scenario_id,
+                "rng_seed": self._rng_seed,
+                "route_runoff": self._route_runoff,
+                "boundary_cells_are_outlets": self._boundary_cells_are_outlets,
+                "handlers": self._handlers.versions,
+                "events": [
+                    {
+                        "event_id": event.event_id,
+                        "event_type": event.event_type,
+                        "tick": event.tick,
+                        "payload": dict(event.payload),
+                    }
+                    for event, _ in self._events
+                ],
+            }
+            encoded = json.dumps(
+                canonical, sort_keys=True, separators=(",", ":"), allow_nan=False
+            ).encode("utf-8")
+            self._plan_fingerprint = hashlib.sha256(encoded).hexdigest()
+        return self._plan_fingerprint
 
     def configure_horizon(self, horizon_exclusive: int) -> None:
         """Adopt the plan horizon before any events are scheduled."""
@@ -369,6 +410,7 @@ class TerrainEnvironmentEventBackend:
             route_runoff=self._route_runoff,
             boundary_cells_are_outlets=self._boundary_cells_are_outlets,
             rainfall_schedule_mm=rainfall_schedule,
+            source_config_fingerprint=self.plan_fingerprint,
         )
         self._run_id = created.run_id
         return created
