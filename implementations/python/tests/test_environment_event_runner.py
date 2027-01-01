@@ -122,3 +122,33 @@ def test_runner_rejects_backend_without_required_runtime_contract():
     plan = EnvironmentalEventPlan((event("one", "storm", 0),), 2, "single")
     with pytest.raises(TypeError, match="backend must implement"):
         EnvironmentalEventRunner().run(plan, object())
+
+
+
+def test_single_mode_allows_multiple_occurrences_of_one_handler_type():
+    plan = EnvironmentalEventPlan(
+        (
+            event("storm-start", "storm_lifecycle", 0, {"action": "start"}),
+            event(
+                "storm-end",
+                "storm_lifecycle",
+                5,
+                {"action": "end"},
+            ),
+        ),
+        7,
+        "single",
+    )
+    assert plan.boundaries == (1, 6)
+
+
+def test_concurrent_mode_requires_distinct_handler_types_at_same_tick():
+    with pytest.raises(ValueError, match="different event types"):
+        EnvironmentalEventPlan(
+            (
+                event("storm-a", "storm_lifecycle", 0),
+                event("storm-b", "storm_lifecycle", 0),
+            ),
+            2,
+            "concurrent",
+        )
