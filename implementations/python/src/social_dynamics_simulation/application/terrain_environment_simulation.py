@@ -1246,6 +1246,42 @@ class TerrainEnvironmentSimulation:
             self._states[created.run_id] = state
             return created
 
+    def create_event_run(
+        self,
+        event_plan: tuple[StormLifecycleEvent, ...],
+        *,
+        rng_seed: int = 42,
+        scenario_id: str = "valley_storm",
+        route_runoff: bool = False,
+        boundary_cells_are_outlets: bool = False,
+    ) -> RunSnapshot:
+        """Create a demo-world run with a caller-defined storm lifecycle.
+
+        The event runner supplies validated lifecycle events; this facade
+        constructs the model state and keeps execution in SchedulerRuntime.
+        """
+        if not isinstance(event_plan, tuple) or not all(
+            isinstance(event, StormLifecycleEvent) for event in event_plan
+        ):
+            raise TypeError("event_plan must be a tuple of StormLifecycleEvent values")
+        if not event_plan:
+            raise ValueError("event_plan must not be empty")
+        if type(rng_seed) is not int or not 0 <= rng_seed < (1 << 128):
+            raise ValueError("rng_seed must be an unsigned 128-bit integer")
+        state = self._demo_state(
+            route_runoff=route_runoff,
+            boundary_cells_are_outlets=boundary_cells_are_outlets,
+            scenario_id=scenario_id,
+        )
+        state.storm_lifecycle = StormScenarioState(state.process.storm, event_plan)
+        with self._lock:
+            created = self._runtime.create_run(
+                RunConfig(scheduler_id="fixed_step", rng_seed=rng_seed),
+                initial_state=state,
+            )
+            self._states[created.run_id] = state
+            return created
+
     def start_run(self, run_id: str) -> RunSnapshot:
         with self._lock:
             return self._runtime.start_run(run_id)
