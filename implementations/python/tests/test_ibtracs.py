@@ -342,7 +342,6 @@ def test_normalizes_360_degree_translation_bearing_to_north() -> None:
     assert tracks[0].observations[0].translation_bearing_degrees == 0.0
 
 
-
 def test_interpolates_track_position_and_motion_between_agency_fixes() -> None:
     track = read_ibtracs_tracks(
         csv_text(
