@@ -100,10 +100,17 @@ class EnvironmentalEventPlan:
         if self.execution_mode not in {"single", "concurrent", "sequential"}:
             raise ValueError("unsupported event execution mode")
         ticks = [event.tick for event in self.events]
-        if self.execution_mode == "single" and len(self.events) != 1:
-            raise ValueError("single mode requires exactly one event")
-        if self.execution_mode == "concurrent" and len(set(ticks)) == len(ticks):
-            raise ValueError("concurrent mode requires at least two events at one tick")
+        event_types = {event.event_type for event in self.events}
+        if self.execution_mode == "single" and len(event_types) != 1:
+            raise ValueError("single mode requires one event type")
+        if self.execution_mode == "concurrent":
+            types_by_tick: dict[int, set[str]] = {}
+            for event in self.events:
+                types_by_tick.setdefault(event.tick, set()).add(event.event_type)
+            if not any(len(types) > 1 for types in types_by_tick.values()):
+                raise ValueError(
+                    "concurrent mode requires different event types at the same tick"
+                )
         if self.execution_mode == "sequential" and len(set(ticks)) != len(ticks):
             raise ValueError("sequential mode requires distinct event ticks")
 
@@ -170,4 +177,13 @@ class EnvironmentalEventRunner:
         if frames[-1].tick < plan.horizon_exclusive:
             backend.advance_to(plan.horizon_exclusive)
         final_observation = backend.observe()
+        final_tick = getattr(getattr(final_observation, "run", None), "tick", None)
+        if final_tick is not None and final_tick != plan.horizon_exclusive:
+            raise ValueError("backend final observation does not match the exclusive horizon")
+        history = getattr(final_observation, "history", None)
+        if history is not None and (
+            getattr(history, "has_more", False)
+            or getattr(history, "next_cursor", None) is not None
+        ):
+            raise ValueError("backend returned truncated event/process history")
         return EnvironmentalEventResult(plan, tuple(frames), final_observation)
