@@ -444,3 +444,32 @@ Do not infer calibrated discharge from rainfall totals, nor claim flood-depth/ex
 3. Build the discharge/flood observation manifest for a selected Haiyan catchment; only then decide whether the current reduced-order reach coupling is sufficient or requires additional hydraulics.
 
 **Current decision:** no model parameters, rainfall-response coefficients, hydraulic defaults or storm-case acceptance thresholds are approved by this update. The results above are dataset inspection and preliminary diagnostics only.
+
+
+## 11. Independent storm and flood-observation source review (2 January 2027)
+
+### 11.1 Mangkhut (2018) — candidate strengthened
+
+Mangkhut is a suitable second western-Pacific transferability case. The IBTrACS v04r01 storm record identifies storm `2018250N12170`, with best-track coverage from 2018-09-06 12Z through 2018-09-17 18Z; the record reports a peak of 155 kt and 896 hPa at 2018-09-12 06Z, and landfalls on 14 and 16 September. See the [IBTrACS storm record](https://www.ncics.org/ibtracs/index.php?name=v04r01-2018250N12170) and the [JTWC 2018 Annual Tropical Cyclone Report](https://www.metoc.navy.mil/jtwc/products/atcr/2018atcr.pdf).
+
+NASA's GPM mission documented Mangkhut overpasses on 11 and 13 September 2018, including precipitation-radar observations, and NASA's IMERG event analysis covers 11–17 September. Sources: [NASA GPM overpass analysis](https://gpm.nasa.gov/applications/weather/gpm-observes-dangerous-super-typhoon-heading-toward-philippines) and [NASA IMERG storm-total analysis](https://gpm.nasa.gov/applications/weather/gpm-imerg-adds-heavy-rainfall-typhoon-mangkhut). A peer-reviewed study also identifies JTWC, JMA and CMA best-track sources and CCMP Version 2 surface winds as candidate comparison datasets: [Zhang et al. (2022)](https://doi.org/10.1029/2022JC018432).
+
+Acquisition request to prepare: IBTrACS v04r01 full track; ERA5 hourly pressure-level and single-level fields for 2018-09-06 through 2018-09-18; IMERG Final V07 half-hourly precipitation for at least 2018-09-11 through 2018-09-17; and available independent gauge/radar rainfall. Spatial subset must follow the track from the western Pacific through the Philippines to southern China (initial envelope 0–30°N, 105–175°E; refine after track inspection). Keep agency wind series separate and document differing averaging periods. Mangkhut remains a candidate until data completeness and independent observations are checked.
+
+### 11.2 Haiyan observed coastal inundation evidence
+
+The flood-validation evidence search identified a useful coastal-water-level dataset class that was not explicit in the initial file inventory: the JSCE/PICE and related post-event field surveys. A peer-reviewed NHESS paper reports field measurements and a detailed inundation map for Tacloban and surrounding areas, with survey-point data appended to the publication. It describes observed inundation and run-up heights across Leyte and Samar and distinguishes wave-dominated and surge-dominated locations. Source: [Mas et al. (2015), Natural Hazards and Earth System Sciences](https://nhess.copernicus.org/articles/15/805/2015/nhess-15-805-2015.html). A separate 2024 study compares mapped inundation limits with the JSCE/PICE survey and highlights the omission of compound flooding in its own model: [Zerrudo and Arruejo (2024)](https://www.sciencedirect.com/science/article/pii/S2225603224000559).
+
+These survey points can support a coastal surge/run-up/inundation comparison after coordinates, vertical datum, measurement type, survey uncertainty and time interpretation are recovered. They are not river-discharge observations and must not be used as a substitute for catchment runoff validation.
+
+### 11.3 Potential observed streamflow source
+
+The Philippines Department of Public Works and Highways (DPWH) states that historical streamflow data available from the department can be accessed through its [public streamflow station portal](https://apps.dpwh.gov.ph/streams_public/station_public.aspx); the associated [Leyte Province FOI response](https://www.foi.gov.ph/agencies/dpwh/historical-streamflow-river-discharge-in-leyte-province/) directs requesters to that portal. This is a promising lead, not proof that suitable 2013 hourly/daily discharge data exists for a Haiyan-affected catchment.
+
+Next step is to inventory station coordinates, river/catchment, record period, temporal resolution, units, rating-curve/datum metadata and missingness. Only stations with a verified record overlapping the event and a defensible catchment connection should be considered for calibration or validation. If records are unavailable or too coarse, report that limitation rather than substitute modelled GloFAS discharge as observed truth.
+
+### 11.4 Updated status of the three workstreams
+
+- **Haiyan atmospheric/rainfall validation:** partially enabled by supplied ERA5 surface/wave/precipitation files, but blocked from time-varying shear and independent event-wide rainfall evaluation by missing pressure-level time series and additional IMERG granules.
+- **Second storm:** Mangkhut now has a documented source inventory and event window; no raw event dataset has yet been acquired or run through the simulator.
+- **Discharge/flood validation:** coastal high-water/inundation survey evidence is identifiable; observed river discharge remains unverified. DPWH streamflow portal is the next source to inspect. Coastal surge/run-up and riverine rainfall flooding must remain separate validation targets.
