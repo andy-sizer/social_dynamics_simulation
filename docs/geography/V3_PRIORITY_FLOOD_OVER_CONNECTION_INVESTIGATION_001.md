@@ -1,0 +1,207 @@
+# V3 Priority-Flood drainage over-connection investigation 001
+
+**Document ID:** V3-SCI-PF-INV-001  
+**Version:** 0.1  
+**Status:** Initial source inspection; hypotheses and experiment design only  
+**Date:** 30 December 2026  
+**Work branch:** `v3.0.8-priority-flood-diagnostics`  
+**Related issue:** [#111 — Investigate Priority-Flood drainage over-connection under bounded filling](https://github.com/andy-sizer/social_dynamics_simulation/issues/111)
+
+## 1. Purpose and limits
+
+This note begins the investigation requested by issue #111. It records code-level observations and a controlled experiment plan. It does not claim that a cause has been demonstrated, that a replacement routing method is selected, or that Priority-Flood should become a V3 default.
+
+The regional evidence and its limits remain those stated in issue #111: the Copernicus GLO-30 input is a digital surface model; HydroRIVERS is a derived reference product rather than ground truth; nearest-cell proximity is not hydrological accuracy; and no fill-depth default is authorised by the existing comparisons.
+
+## 2. Source inspected
+
+The implementation inspected is:
+
+- `implementations/python/src/social_dynamics_simulation/geography/hydrology/priority_flood.py`
+- Existing focused tests: `implementations/python/tests/test_d8_hydrological_conditioning.py`
+- Existing real-terrain workflow: `.github/workflows/expanded-terrain-conditioning.yml`
+
+The function under review is `priority_flood_condition_d8`.
+
+## 3. Initial code-level observations
+
+The current algorithm:
+
+1. Seeds every valid outer-boundary cell and any explicit interior outlets.
+2. Propagates Priority-Flood through 8-neighbour cells, raising a cell to the current spill height when necessary.
+3. If a cell would exceed `maximum_fill_depth_m`, it is left unvisited and recorded in `depth_limited_cells`.
+4. After the priority queue empties, it scans the remaining valid cells and finds an 8-connected component of cells that were not visited.
+5. It chooses the lowest-elevation cell in that remaining component as one root, marks it as a depth-limited root if the component touches a blocked cell, and seeds a second flood from that root.
+6. The downstream graph uses the steepest strictly lower conditioned neighbour where one exists; otherwise it uses the Priority-Flood parent link.
+
+This fallback means that an entire remaining 8-connected component can be routed toward one selected root. That is consistent with a single closed-basin interpretation, but it may merge multiple internally distinct depressions or drainage sub-basins when the component exists because a fill-depth limit blocked propagation from the outer boundary. The distinction between a genuinely closed component (separated by no-data) and a component isolated only by the configured fill-depth cap therefore needs explicit testing.
+
+This is a plausible mechanism for artificial contributing-area expansion, not yet a demonstrated explanation of the regional results.
+
+## 4. Existing test coverage and gap
+
+The focused tests cover:
+
+- filling a single closed pit;
+- deterministic routing across a flat;
+- a valid component disconnected from the outer boundary by no-data;
+- an explicit interior outlet;
+- a single deep pit retained under a fill-depth limit;
+- one unreached floor cell behind blocked cells;
+- a zero-depth fill limit and invalid parameter rejection.
+
+The blocked-floor tests use a single-cell sink. They do not currently distinguish:
+
+- one broad flat depression from two depressions separated by a saddle;
+- multiple local minima within one depth-limited 8-connected remainder;
+- multiple plausible outlets from a single remainder;
+- a depth-limited barrier versus a no-data-separated closed component;
+- sensitivity to 4-neighbour versus 8-neighbour component connectivity;
+- whether the parent-tree fallback introduces long-distance basin mergers.
+
+The current assertions that a blocked interior cell drains to one root document existing behaviour; they do not independently establish that this behaviour is appropriate for all terrain configurations.
+
+## 5. Controlled synthetic experiment matrix
+
+The first diagnostic increment should preserve the current algorithm and make its graph behaviour observable. Use small hand-checkable rasters with explicit elevations and no-data masks:
+
+| Case | Geometry | Diagnostic question |
+|---|---|---|
+| PF-SYN-01 | One enclosed pit, one spill saddle | Does one sink and its catchment remain correctly represented? |
+| PF-SYN-02 | Two pits separated by a higher saddle | Are distinct minima merged into one sink under a depth cap? |
+| PF-SYN-03 | Two pits connected by a low saddle | Does the result change at the known spill elevation? |
+| PF-SYN-04 | Broad flat with one lower outlet | Does flat routing reach the outlet without artificial cycles? |
+| PF-SYN-05 | Broad flat with two lower outlets | Are outlet assignments deterministic and topographically defensible? |
+| PF-SYN-06 | Two valid components separated by no-data | Are genuinely disconnected components kept distinct? |
+| PF-SYN-07 | One component connected to boundary only through a deep barrier | Does the depth cap create a synthetic closed component? |
+| PF-SYN-08 | Same terrain with 4- and 8-neighbour connectivity diagnostics | Is diagonal connectivity responsible for basin merging? |
+| PF-SYN-09 | Boundary outlets selectively masked or explicitly assigned | How sensitive are contributing areas to outlet semantics? |
+| PF-SYN-10 | Small elevation perturbations and alternate resolutions | Are graph and basin assignments stable under plausible terrain variation? |
+
+For every case, retain source and conditioned elevation, fill-depth raster, downstream links, all sinks, all outlets, parent-tree roots, depth-limited cells, contributing-area distribution, basin labels and exact link changes.
+
+## 6. Metrics required beyond nearest-cell proximity
+
+The investigation should report, per method and parameter setting:
+
+- valid-cell count and no-data component count;
+- number and locations of sinks, roots and outlets;
+- number of cells assigned to each sink/outlet;
+- contributing-area distribution (including maximum and selected quantiles);
+- number and size of basins;
+- directed-edge count and exact link changes against raw D8;
+- graph acyclicity and termination checks;
+- fraction of cells routed to boundary outlets versus interior sinks;
+- sensitivity to fill limit, outlet mask, neighbourhood and terrain perturbation.
+
+HydroRIVERS comparisons may be retained as one independent spatial-reference diagnostic, but must remain labelled as proximity coverage and interpreted in light of its source criteria and non-ground-truth status. No single metric is to be treated as a validated drainage score.
+
+## 7. Candidate explanations to discriminate
+
+The investigation should test rather than assume the relative contribution of:
+
+1. depression filling and spill-height propagation;
+2. parent-tree flat resolution;
+3. fallback treatment of depth-limited remainder components;
+4. 8-neighbour component connectivity and diagonal links;
+5. outer-boundary outlet assumptions and missing upstream terrain;
+6. no-data barriers and raster extent;
+7. D8 tie-breaking and grid anisotropy;
+8. terrain source quality, DSM surface objects and resolution;
+9. comparison thresholds and reference-network inclusion rules.
+
+Breaching and hybrid conditioning remain comparison candidates only. They must be specified and tested against the same synthetic and regional baselines before any preference is proposed.
+
+## 8. Initial status and next action
+
+**Initial finding:** the fallback handling of unvisited depth-limited components is a credible code-level mechanism for merging multiple minima into one internally routed basin. It is not yet established as the dominant cause of issue #111's regional network expansion.
+
+**Next action:** add explicit synthetic diagnostics for multi-minimum depth-limited components and compare the current parent-tree fallback with a conservative alternative that preserves distinct local sinks. Do not alter the production/default algorithm until those tests clarify the intended semantics and the regional comparison can be rerun reproducibly.
+
+No Python source has been changed in this initial investigation note. No tests have been run in this environment. No GitHub Actions workflow has been dispatched.
+
+
+## 9. First multi-minimum regression case added
+
+Two focused regression tests have been appended to `implementations/python/tests/test_d8_hydrological_conditioning.py`:
+
+- two distinct low minima within one 8-connected depth-limited remainder must remain two separately reported sink roots;
+- one connected flat minimum plateau must remain one deterministic sink rather than producing one root per cell.
+
+The two-minimum case is specifically designed so the boundary-to-interior fill required is greater than the 2 m cap, leaving the connected interior remainder for fallback handling. The two minima are separated by a higher saddle within that remainder. The expected two-root assertion is intended to fail against the current single-lowest-root fallback and thereby demonstrate the suspected defect. This is a regression specification, not a completed algorithm correction.
+
+Repository-pinned Ruff lint and format CI passed for the changed test file in run [52732805371](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52732805371). Full Python CI is still running in run [52732805421](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52732805421); the test result is not yet available. No production source change has been made.
+
+
+## 10. Regression-fixture refinement after first full CI pass
+
+The first synthetic two-pit fixture used a 5 m saddle with a 2 m fill-depth cap. Full Python CI passed, showing that this fixture did **not** expose the suspected merge: the first seeded flood could not fill across the saddle to the second minimum, so the second minimum remained independently unvisited and was later seeded as its own root. This is useful evidence that the initial test geometry was insufficient, not evidence that the fallback is generally safe.
+
+The fixture has now been tightened to a 1 m saddle with the same 2 m cap. The saddle can be traversed by the second flood, while the two 0 m minima remain distinct local lows in the original terrain. This configuration is intended to test whether the first root's fill swallows the second minimum. The revised test is running in exact-head Python CI run [52733112851](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733112851); the matching Ruff lint/format run is [52733112869](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733112869). No production code has yet changed.
+
+
+## 11. Multi-minimum over-connection reproduced and correction committed
+
+The refined synthetic case reproduced the suspected defect in exact-head Python CI run [52733112851](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733112851): **1 failed, 1,586 passed**. The failing assertion showed that two distinct 0 m minima connected by a 1 m saddle under a 2 m fill-depth cap were reported as only one depth-limited root, `((2, 2),)`, rather than two. The first root's second flood had swallowed the second minimum. This demonstrates the mechanism on a controlled synthetic raster; it does not yet establish that this is the sole or dominant cause of the regional HydroRIVERS proximity expansion in issue #111.
+
+A production correction was committed at `4f7d17b1e7d85f759f44309d46935b5f9e2292cd`. For a depth-limited unvisited component, the algorithm now identifies connected equal-height local-minimum plateaus and seeds one deterministic root per plateau before resuming Priority-Flood. Genuinely closed no-data-separated components retain the existing single-lowest-root treatment. The two-minimum regression and one-flat-plateau regression remain in place.
+
+Verification is pending on exact source SHA `4f7d17b1e7d85f759f44309d46935b5f9e2292cd`: Python CI run [52733434586](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733434586) and Ruff/format run [52733434545](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733434545). The correction must not be treated as verified until both checks pass. Regional 660×660 sensitivity experiments and the comparisons required by issue #111 remain outstanding.
+
+
+## 12. Formatting correction and current exact-head checks
+
+The first correction commit `4f7d17b1e7d85f759f44309d46935b5f9e2292cd` passed Ruff lint but failed the repository-pinned formatting check on two line-wrapping differences. These were corrected without changing algorithm semantics in commit `fec335ef20e2e0b64d7a0d3b91c70cd8c4e7969d`. New exact-head checks are queued/running for `fec335ef20e2e0b64d7a0d3b91c70cd8c4e7969d`: Python CI [52733511079](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733511079) and Ruff/format [52733511089](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733511089). The Python CI on the preceding unformatted commit [52733434586](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733434586) is also still running. No claim of verified correction is made until exact-head checks complete.
+
+
+## 13. Synthetic correction verification passed — 30 December 2026
+
+The formatted source commit `fec335ef20e2e0b64d7a0d3b91c70cd8c4e7969d` passed both repository-pinned Ruff lint/format CI [52733511089](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733511089) and full Python CI [52733511079](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733511079). The Python job reports **1,587 passed**, including the two-minimum bounded-fill regression and the flat-plateau single-root regression, plus package build, editable install, compile and V2.0.6 smoke checks. The production correction is therefore verified against the synthetic test suite at that exact source commit.
+
+This does not close issue #111: the regional 660×660 experiment has not yet been rerun, the comparison with raw D8/bounded/unbounded PF and alternative conditioning remains outstanding, and the HydroRIVERS proximity measure remains non-ground-truth. The next drainage step is the regional sensitivity experiment, not selection of a V3 default.
+
+
+## 14. Regional 660×660 rerun enabled and queued
+
+The existing `.github/workflows/expanded-terrain-conditioning.yml` was extended to include `v3.0.8-drainage-investigation` in its branch filter. This makes the existing reproducible real-terrain experiment run automatically when the workflow definition is updated on this branch, without requiring a manual dispatch. The workflow is now queued as run [52733831763](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733831763) on commit `ce97b48712b5a77d300e93df9117d167d31f5b18`.
+
+The run downloads the adjacent Copernicus GLO-30 tiles and HydroRIVERS Asia archive, reconstructs the 660×660 500 m EPSG:32649 comparison grid, and compares raw D8, unbounded Priority-Flood and bounded 25/50/100/250 m variants over the existing area thresholds and proximity tolerances. Its report includes bounded-root counts and fill-depth percentiles, allowing the corrected multi-root treatment to be compared with the prior regional evidence. The workflow is queued; no regional result is yet claimed.
+
+
+## 15. Expanded regional comparison completed — 30 December 2026
+
+The expanded terrain workflow completed successfully on commit `ce97b48712b5a77d300e93df9117d167d31f5b18` (Actions run [52733831763](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/52733831763)). The job downloaded six available Copernicus GLO-30 tiles from the requested 3×3 window; three nominal tiles were unavailable. The available tiles were mosaicked and resampled to the 500 m analysis grid. The workflow downloaded the official HydroRIVERS Asia archive and retained `expanded-terrain-conditioning-report` as an artifact.
+
+The report compares raw steepest-lower D8, unbounded Priority-Flood and bounded 25/50/100/250 m Priority-Flood variants. Across the report's analysis windows, the raw D8 maximum contributing area is 130.25 km²; bounded Priority-Flood maxima are 45,920.75–57,684.25 km²; and unbounded Priority-Flood reaches 62,365.25 km². Candidate counts vary substantially by analysis window and method, from small raw-D8 sets to conditioned sets exceeding 150,000 in some report strata. These are method-dependent candidate counts, not observed channel counts or accuracy scores.
+
+The regional result therefore confirms that limiting fill depth does not remove the large contributing-area/network expansion. The synthetic two-minimum correction is a valid targeted fix for the reproduced depth-limited root-merging defect, but it does not resolve the broader regional concern. The experiment does not isolate whether the remaining expansion is principally caused by outlet/boundary semantics, depression filling, flat routing, terrain-domain effects, DSM artefacts, or their interaction.
+
+The report records 94 HydroRIVERS reach parts and 459 unique reference grid cells in its selected reference domain. It also records that HydroRIVERS is a derived product rather than ground truth, that the selected input is Copernicus GLO-30 DSM rather than a hydrologically conditioned bare-earth DTM, and that the reported nearest-cell coverage is not hydrological accuracy, precision/recall, flow-direction agreement or validated catchment performance. Three requested nominal Copernicus tiles were missing, so the available mosaic is not a complete 3×3 source window.
+
+**Disposition:** keep issue #111 open. Do not promote Priority-Flood or choose a fill-depth default. Next work should explicitly separate boundary/outlet semantics from fill/flat-routing effects and terrain-domain limitations, then evaluate a specified breaching or hybrid alternative against the same reproducible diagnostics. The regional run is evidence of the continuing discrepancy, not a final diagnosis or model validation.
+
+
+## 17. Carry-forward to the current V3.0.8 integration head
+
+The verified two-minimum depth-limited sink correction, its synthetic regressions and the completed regional baseline comparison have been carried forward onto the current `v3.0.8` integration head in branch `v3.0.8-priority-flood-diagnostics`. This avoids basing new work on the older, divergent investigation branch. The prior exact-head synthetic verification remains evidence for the unchanged correction; it does not validate the newly added boundary-outlet sensitivity control.
+
+The boundary-outlet control adds no new default. Omitted masks retain all valid perimeter cells as outlets. An explicit mask is restricted to valid perimeter cells; interior outlets remain separately represented. New synthetic tests check default compatibility, restricted-outlet routing and invalid-mask rejection.
+
+**Current verification status:** the carried-forward branch has passed full Python CI and pinned Ruff checks after the downstream-graph correction. The regional outlet-sensitivity experiment is pending. No Priority-Flood production default or fill-depth setting is changed by this work.
+
+
+## 18. Regional boundary-outlet sensitivity experiment
+
+The expanded-terrain workflow attempts four additional unbounded Priority-Flood variants on the same Copernicus mosaic: north-edge-only, south-edge-only, west-edge-only and east-edge-only outlet masks. An edge variant is run only when its edge contains valid DEM cells; the original all-valid-boundary unbounded run and bounded-fill variants remain unchanged. The edge-only variants are intentionally extreme diagnostic cases, not proposed hydrological configurations.
+
+For each available edge-only variant, the workflow records the number of selected outlets, fill diagnostics and root counts, and includes its channel-candidate counts, maximum contributing area and HydroRIVERS proximity comparisons at the existing thresholds and tolerances. This holds the terrain, grid, routing algorithm, and fill-depth setting constant while changing only the boundary outlet assumption. The results must be interpreted as sensitivity to the raster-domain edge condition, not as validation against HydroRIVERS or evidence that any particular edge is the true downstream boundary.
+
+The fresh all-boundary regional baseline completed successfully in run **53082344019**, producing artifact **18378733308**. It used six available Copernicus GLO-30 tiles, a 660×660 grid at 500 m, 281,981 valid DEM cells and 459 mapped HydroRIVERS reference cells. The unbounded run filled 17,914 cells with a maximum fill depth of 838.38 m; bounded 25/50/100/250 m variants were also recorded. This baseline still uses the previously documented 1°×1° HydroRIVERS reference window, so its reference-coverage metrics are domain-limited.
+
+The updated edge-only outlet-sensitivity workflow completed successfully on commit `21e716af9bc8305bfcd519e9794c5033710b518c` (Actions run **53082703420**, artifact **18379555225**). The available mosaic had valid cells on the north and south edges, but no valid cells on the west or east edges; consequently, only north-only and south-only outlet variants were executed. The report records 516 north-edge outlets and 212 south-edge outlets, with no depth-limited or closed-component roots in either run. Both variants filled 17,914 and 19,041 cells respectively, and both had a maximum fill depth of 838.38 m.
+
+At the 10 km² contributing-area threshold, the all-boundary run produced 126,968 channel candidates and a maximum contributing area of 62,365.25 km². North-only produced 127,142 candidates and 62,418.25 km²; south-only produced 127,032 candidates and 70,442.5 km². At 500 m proximity tolerance, all three variants matched 232 of 459 HydroRIVERS reference cells (50.54% reference coverage). The same equality in reference coverage holds across all reported thresholds; this is not evidence of equivalent flow paths, because the comparison is nearest-cell proximity and the reference domain is restricted to the previously documented 1°×1° window.
+
+The result indicates that changing between the all-boundary, north-only and south-only outlet assumptions changes contributing-area maxima and candidate counts, but does not materially change the reported HydroRIVERS proximity coverage in this restricted reference window. It does not establish that the boundary assumption is the dominant cause of regional network expansion. West/east sensitivity remains untested because those raster edges are entirely no-data in the available mosaic. No edge mask is selected as a production setting, and issue #111 remains open.
+
+**Validation record:** run **53082703420** completed with conclusion `success`; its sole job completed successfully. Artifact SHA-256: `4fd5f427670b264e52848d68c598541737e0d804db99725aed144ffca97d8daf`. The regional workflow is diagnostic evidence only; the HydroRIVERS domain mismatch and DSM/reference limitations above remain unresolved.

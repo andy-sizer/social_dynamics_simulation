@@ -66,11 +66,15 @@ def priority_flood_condition_d8(
     grid: GridSpec,
     *,
     additional_outlet_cells: frozenset[Cell] = frozenset(),
+    boundary_outlet_cells: frozenset[Cell] | None = None,
     maximum_fill_depth_m: float | None = None,
 ) -> PriorityFloodConditioningResult:
     """Fill depressions and resolve flats using a deterministic Priority-Flood.
 
-    The algorithm seeds all valid outer-boundary cells. A valid component that
+    By default, the algorithm seeds all valid outer-boundary cells. Supplying
+    ``boundary_outlet_cells`` replaces that default with an explicit subset of
+    valid boundary cells, allowing outlet-placement sensitivity experiments.
+    A valid component that
     cannot reach the outer boundary because of no-data barriers is seeded at
     its lowest cell and reported as a closed-component root. Each newly visited
     cell records the already-visited cell from which it was reached. The
@@ -79,9 +83,11 @@ def priority_flood_condition_d8(
     otherwise the parent link provides a deterministic flat route.
 
     ``maximum_fill_depth_m`` optionally prevents cells from being raised by
-    more than the supplied depth. Blocked depressions are retained as sinks
-    and reported in ``depth_limited_root_cells``; they are not silently
-    breached or connected to an uphill parent. ``None`` preserves unbounded
+    more than the supplied depth. Blocked depressions are retained as sinks.
+    Each connected local-minimum plateau in a depth-limited remainder is
+    seeded separately and reported in
+    ``depth_limited_root_cells``; sinks are not silently breached or connected
+    to an uphill parent. ``None`` preserves unbounded
     Priority-Flood behaviour.
 
     This is a single-flow D8 conditioning method. It is not a breach algorithm
@@ -105,6 +111,10 @@ def priority_flood_condition_d8(
         raise ValueError("maximum_fill_depth_m must be finite and non-negative")
     if not isinstance(additional_outlet_cells, frozenset):
         raise TypeError("additional_outlet_cells must be a frozenset")
+    if boundary_outlet_cells is not None and not isinstance(
+        boundary_outlet_cells, frozenset
+    ):
+        raise TypeError("boundary_outlet_cells must be a frozenset or None")
     for cell in additional_outlet_cells:
         if (
             not isinstance(cell, tuple)
@@ -116,6 +126,19 @@ def priority_flood_condition_d8(
         if elevation.values[cell[0]][cell[1]] is None:
             raise ValueError("additional outlet cells must reference valid elevation")
 
+    rows, columns = grid.rows, grid.columns
+    for cell in boundary_outlet_cells or ():
+        if (
+            not isinstance(cell, tuple)
+            or len(cell) != 2
+            or any(type(index) is not int for index in cell)
+            or not grid.contains(cell)
+            or cell[0] not in (0, rows - 1)
+            and cell[1] not in (0, columns - 1)
+        ):
+            raise ValueError("boundary outlet cells must be in-grid boundary cells")
+        if elevation.values[cell[0]][cell[1]] is None:
+            raise ValueError("boundary outlet cells must reference valid elevation")
     rows, columns = grid.rows, grid.columns
     conditioned: list[list[float | None]] = [list(row) for row in elevation.values]
     parent: dict[Cell, Cell | None] = {}
@@ -144,10 +167,19 @@ def priority_flood_condition_d8(
         if depth_limited:
             depth_limited_roots.append(cell)
 
-    for row in range(rows):
-        for column in range(columns):
-            if row in (0, rows - 1) or column in (0, columns - 1):
-                seed((row, column), closed=False)
+    selected_boundary_outlets = (
+        {
+            (row, column)
+            for row in range(rows)
+            for column in range(columns)
+            if row in (0, rows - 1) or column in (0, columns - 1)
+            if elevation.values[row][column] is not None
+        }
+        if boundary_outlet_cells is None
+        else set(boundary_outlet_cells)
+    )
+    for cell in sorted(selected_boundary_outlets):
+        seed(cell, closed=False)
     for cell in sorted(additional_outlet_cells):
         seed(cell, closed=False)
 
@@ -212,7 +244,58 @@ def priority_flood_condition_d8(
                         continue
                     component_seen.add(neighbour)
                     component.append(neighbour)
-        seed(root, closed=not depth_limited, depth_limited=depth_limited)
+        if not depth_limited:
+            seed(root, closed=True)
+            continue
+
+        # A fill-depth cap can leave several local minima connected by a
+        # saddle that is passable from one minimum but not fillable from the
+        # external boundary. Seeding only the globally lowest cell lets its
+        # second flood swallow the other minima. Seed one root per connected
+        # equal-height local-minimum plateau instead.
+        component_cells = component_seen
+        unclassified = set(component_cells)
+        local_minimum_roots: list[Cell] = []
+        while unclassified:
+            plateau_start = min(unclassified)
+            plateau_height = float(elevation.values[plateau_start[0]][plateau_start[1]])
+            plateau = [plateau_start]
+            plateau_cells = {plateau_start}
+            unclassified.remove(plateau_start)
+            has_lower_neighbour = False
+            while plateau:
+                plateau_cell = plateau.pop()
+                plateau_row, plateau_column = plateau_cell
+                for neighbour_row in range(
+                    max(0, plateau_row - 1), min(rows, plateau_row + 2)
+                ):
+                    for neighbour_column in range(
+                        max(0, plateau_column - 1),
+                        min(columns, plateau_column + 2),
+                    ):
+                        neighbour = (neighbour_row, neighbour_column)
+                        if (
+                            neighbour not in component_cells
+                            or neighbour == plateau_cell
+                        ):
+                            continue
+                        neighbour_height = float(
+                            elevation.values[neighbour_row][neighbour_column]
+                        )
+                        if neighbour_height < plateau_height:
+                            has_lower_neighbour = True
+                        elif (
+                            neighbour_height == plateau_height
+                            and neighbour in unclassified
+                        ):
+                            unclassified.remove(neighbour)
+                            plateau_cells.add(neighbour)
+                            plateau.append(neighbour)
+            if not has_lower_neighbour:
+                local_minimum_roots.append(min(plateau_cells))
+
+        for minimum_root in sorted(local_minimum_roots):
+            seed(minimum_root, closed=False, depth_limited=True)
 
     downstream: list[list[Cell | None]] = [
         [None for _ in range(columns)] for _ in range(rows)
@@ -221,10 +304,7 @@ def priority_flood_condition_d8(
         row, column = cell
         height = conditioned[row][column]
         if (
-            row == 0
-            or column == 0
-            or row == rows - 1
-            or column == columns - 1
+            cell in selected_boundary_outlets
             or cell in additional_outlet_cells
             or parent[cell] is None
         ):
@@ -271,7 +351,13 @@ def priority_flood_condition_d8(
             parameters=(
                 ("neighbourhood", "D8"),
                 ("flat_resolution", "priority-flood-parent-tree"),
-                ("outer_boundary", "valid-cells-are-outlets"),
+                (
+                    "outer_boundary",
+                    "all-valid-cells-are-outlets"
+                    if boundary_outlet_cells is None
+                    else "explicit-boundary-outlet-mask",
+                ),
+                ("boundary_outlet_cells_count", str(len(selected_boundary_outlets))),
                 ("nodata_disconnected_components", "lowest-cell-closed-root"),
                 (
                     "additional_outlet_cells_count",
@@ -306,13 +392,8 @@ def priority_flood_condition_d8(
         values=tuple(tuple(row) for row in fill_depth),
         provenance=provenance,
     )
-    boundary_outlets = {
-        cell
-        for cell in visited
-        if cell[0] in (0, rows - 1) or cell[1] in (0, columns - 1)
-    }
     explicit_outlets = tuple(sorted(additional_outlet_cells))
-    outlets = tuple(sorted(boundary_outlets | set(explicit_outlets)))
+    outlets = tuple(sorted(selected_boundary_outlets | set(explicit_outlets)))
     return PriorityFloodConditioningResult(
         conditioned_elevation=conditioned_layer,
         fill_depth_m=fill_layer,

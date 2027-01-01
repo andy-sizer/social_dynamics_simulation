@@ -8,6 +8,8 @@ on:
       - v3.0.5-copernicus-mosaic-report-correction
       - v3.0.5-bounded-priority-flood
       - v3.0.5
+      - v3.0.8-drainage-investigation
+      - v3.0.8-priority-flood-diagnostics
     paths:
       - .github/workflows/expanded-terrain-conditioning.yml
       - implementations/python/src/social_dynamics_simulation/geography/hydrology/priority_flood.py
@@ -283,6 +285,31 @@ jobs:
 
           raw_downstream = derive_d8_downstream_cells(elevation, grid)
           conditioned = priority_flood_condition_d8(elevation, grid)
+          boundary_masks = {
+              "north": frozenset(
+                  (0, column) for column in range(columns)
+                  if elevation.values[0][column] is not None
+              ),
+              "south": frozenset(
+                  (rows - 1, column) for column in range(columns)
+                  if elevation.values[rows - 1][column] is not None
+              ),
+              "west": frozenset(
+                  (row, 0) for row in range(rows)
+                  if elevation.values[row][0] is not None
+              ),
+              "east": frozenset(
+                  (row, columns - 1) for row in range(rows)
+                  if elevation.values[row][columns - 1] is not None
+              ),
+          }
+          boundary_conditioning = {
+              edge: priority_flood_condition_d8(
+                  elevation, grid, boundary_outlet_cells=outlets
+              )
+              for edge, outlets in boundary_masks.items()
+              if outlets
+          }
 
           projected = source.to_crs("EPSG:32649")
           decoded = []
@@ -364,6 +391,10 @@ jobs:
           methods = {
               "raw_steepest_lower": raw_downstream,
               "priority_flood_conditioned": conditioned.downstream_cells,
+              **{
+                  f"priority_flood_boundary_{edge}_only": result.downstream_cells
+                  for edge, result in boundary_conditioning.items()
+              },
               **{
                   f"priority_flood_max_fill_{int(limit)}m": result.downstream_cells
                   for limit, result in bounded_conditioning.items()
@@ -477,9 +508,20 @@ jobs:
                   }
                   for limit, result in bounded_conditioning.items()
               },
+              "boundary_outlet_sensitivity": {
+                  edge: {
+                      "selected_boundary_outlet_count": len(result.outlet_cells),
+                      "filled_cell_count": result.filled_cell_count,
+                      "maximum_fill_depth_m": result.maximum_fill_depth_m,
+                      "depth_limited_root_count": len(result.depth_limited_root_cells),
+                      "closed_component_root_count": len(result.closed_component_root_cells),
+                  }
+                  for edge, result in boundary_conditioning.items()
+              },
               "d8_methods": [
                   "raw steepest strictly lower valid D8 neighbour",
                   "unbounded Priority-Flood filled elevations with deterministic parent-tree flat routing",
+                  "unbounded Priority-Flood seeded from each individual raster edge as outlet-placement sensitivity diagnostics; not candidate defaults",
                   "bounded Priority-Flood variants with explicit maximum fill-depth limits of 25, 50, 100 and 250 m",
               ],
               "thresholds_km2": [1.0, 5.0, 9.0, 10.0, 25.0, 50.0, 100.0],
