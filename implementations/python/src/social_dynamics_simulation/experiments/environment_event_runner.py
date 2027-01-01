@@ -1,0 +1,165 @@
+"""Generic deterministic orchestration for environmental-event scenarios.
+
+The runner coordinates event adapters and an existing runtime backend. It
+never owns model time, environmental equations, or event-specific state.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping, Protocol
+from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Literal
+
+
+ExecutionMode = Literal["single", "concurrent", "sequential"]
+
+
+@dataclass(frozen=True, slots=True)
+class EnvironmentalEvent:
+    """Portable event occurrence with an absolute integer model tick."""
+
+    event_id: str
+    event_type: str
+    tick: int
+    payload_json: str = "{}"
+
+    @classmethod
+    def create(
+        cls,
+        event_id: str,
+        event_type: str,
+        tick: int,
+        payload: Mapping[str, object] | None = None,
+    ) -> "EnvironmentalEvent":
+        if not isinstance(event_id, str) or not event_id.strip():
+            raise ValueError("event_id must be a non-empty string")
+        if not isinstance(event_type, str) or not event_type.strip():
+            raise ValueError("event_type must be a non-empty string")
+        if type(tick) is not int or tick < 0:
+            raise ValueError("event tick must be a non-negative integer")
+        if payload is None:
+            payload = {}
+        if not isinstance(payload, Mapping):
+            raise TypeError("event payload must be a mapping")
+        try:
+            encoded = json.dumps(
+                dict(payload), sort_keys=True, separators=(",", ":"), allow_nan=False
+            )
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"event payload must be portable JSON: {exc}") from exc
+        return cls(event_id, event_type, tick, encoded)
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.event_id, str) or not self.event_id.strip():
+            raise ValueError("event_id must be a non-empty string")
+        if not isinstance(self.event_type, str) or not self.event_type.strip():
+            raise ValueError("event_type must be a non-empty string")
+        if type(self.tick) is not int or self.tick < 0:
+            raise ValueError("event tick must be a non-negative integer")
+        try:
+            value = json.loads(self.payload_json)
+        except (TypeError, json.JSONDecodeError) as exc:
+            raise ValueError("payload_json must contain valid JSON") from exc
+        if not isinstance(value, dict):
+            raise ValueError("event payload JSON must be an object")
+        if json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False) != self.payload_json:
+            raise ValueError("event payload JSON must use canonical encoding")
+
+    @property
+    def payload(self) -> Mapping[str, object]:
+        """Return a detached read-only payload mapping."""
+        return MappingProxyType(json.loads(self.payload_json))
+
+
+@dataclass(frozen=True, slots=True)
+class EnvironmentalEventPlan:
+    """Validated event timeline and exclusive run horizon."""
+
+    events: tuple[EnvironmentalEvent, ...]
+    horizon_exclusive: int
+    execution_mode: ExecutionMode
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.events, tuple) or not self.events:
+            raise ValueError("events must be a non-empty tuple")
+        if not all(isinstance(event, EnvironmentalEvent) for event in self.events):
+            raise TypeError("events must contain EnvironmentalEvent values")
+        if len({event.event_id for event in self.events}) != len(self.events):
+            raise ValueError("event IDs must be unique within a plan")
+        if type(self.horizon_exclusive) is not int or self.horizon_exclusive <= 0:
+            raise ValueError("horizon_exclusive must be a positive integer")
+        if any(event.tick >= self.horizon_exclusive for event in self.events):
+            raise ValueError("every event tick must be before the exclusive horizon")
+        if self.execution_mode not in {"single", "concurrent", "sequential"}:
+            raise ValueError("unsupported event execution mode")
+        ticks = [event.tick for event in self.events]
+        if self.execution_mode == "single" and len(self.events) != 1:
+            raise ValueError("single mode requires exactly one event")
+        if self.execution_mode == "concurrent" and len(set(ticks)) == len(ticks):
+            raise ValueError("concurrent mode requires at least two events at one tick")
+        if self.execution_mode == "sequential" and len(set(ticks)) != len(ticks):
+            raise ValueError("sequential mode requires distinct event ticks")
+
+    @property
+    def boundaries(self) -> tuple[int, ...]:
+        """Exclusive boundaries immediately after each event tick."""
+        return tuple(sorted({event.tick + 1 for event in self.events}))
+
+
+class EnvironmentalEventBackend(Protocol):
+    """Adapter over an existing runtime and event-specific registration layer."""
+
+    def schedule(self, event: EnvironmentalEvent) -> None: ...
+    def start(self) -> None: ...
+    def advance_to(self, exclusive_tick: int) -> object: ...
+    def observe(self) -> object: ...
+
+
+@dataclass(frozen=True, slots=True)
+class EnvironmentalEventFrame:
+    """Observation captured immediately after one or more same-tick events."""
+
+    tick: int
+    observation: object
+
+
+@dataclass(frozen=True, slots=True)
+class EnvironmentalEventResult:
+    """Immutable orchestration result; runtime state remains backend-owned."""
+
+    plan: EnvironmentalEventPlan
+    frames: tuple[EnvironmentalEventFrame, ...]
+    final_observation: object
+
+
+class EnvironmentalEventRunner:
+    """Schedule and execute a portable event plan through a runtime adapter."""
+
+    def run(
+        self,
+        plan: EnvironmentalEventPlan,
+        backend: EnvironmentalEventBackend,
+    ) -> EnvironmentalEventResult:
+        if not isinstance(plan, EnvironmentalEventPlan):
+            raise TypeError("plan must be an EnvironmentalEventPlan")
+        if not isinstance(backend, EnvironmentalEventBackend):
+            raise TypeError(
+                "backend must implement schedule(), start(), advance_to() and observe()"
+            )
+
+        # Stable ordering makes same-tick dispatch deterministic across replays.
+        for event in sorted(plan.events, key=lambda item: (item.tick, item.event_id)):
+            backend.schedule(event)
+        backend.start()
+
+        frames: list[EnvironmentalEventFrame] = []
+        for boundary in plan.boundaries:
+            backend.advance_to(boundary)
+            frames.append(EnvironmentalEventFrame(boundary, backend.observe()))
+
+        if frames[-1].tick < plan.horizon_exclusive:
+            backend.advance_to(plan.horizon_exclusive)
+        final_observation = backend.observe()
+        return EnvironmentalEventResult(plan, tuple(frames), final_observation)
