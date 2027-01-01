@@ -346,8 +346,20 @@ class EnvironmentalStepProcess:
             "deep_percolation_schedule_mm",
         }
         previous_expected = expected - {"rainfall_schedule_mm"}
-        legacy_expected = previous_expected - {"evapotranspiration_schedule_mm", "deep_percolation_schedule_mm"}
-        if not isinstance(state, Mapping) or frozenset(state) not in {frozenset(expected), frozenset(previous_expected), frozenset(legacy_expected)}:
+        legacy_expected = previous_expected - {
+            "evapotranspiration_schedule_mm",
+            "deep_percolation_schedule_mm",
+        }
+        rainfall_only_expected = expected - {
+            "evapotranspiration_schedule_mm",
+            "deep_percolation_schedule_mm",
+        }
+        if not isinstance(state, Mapping) or frozenset(state) not in {
+            frozenset(expected),
+            frozenset(previous_expected),
+            frozenset(legacy_expected),
+            frozenset(rainfall_only_expected),
+        }:
             raise ValueError("environmental process state fields are invalid")
         last_tick = state["last_tick"]
         steps = state["steps_completed"]
