@@ -153,3 +153,69 @@ Historical verification on the source experiment branch:
 These historical runs predate the selective salvage commit and are not substitutes for CI on the current development branch. The new tests have been carried across; current-branch CI is required before merge.
 
 This remains synthetic/software verification only. No ERA5 pressure-level file has yet been retrieved or read by the new reader, and no shear vector has been calculated from actual Haiyan atmospheric observations. The CDS request builder has been tested without submitting a request. The optional `era5` dependency now includes xarray and cdsapi as well as NetCDF support. The empirical gate remains an actual ERA5 pressure-level snapshot matched to the IMERG interval and IBTrACS position. The data user must accept dataset terms and configure local CDS credentials; no credentials are held by the project.
+
+
+## Implementation continuation — V3.0.8 storm work package (2 January 2027)
+
+The following six connected implementation items are being delivered together on
+the V3.0.8 development branch and will be presented in one integration PR:
+
+1. **Hemisphere-aware shear orientation.** The inner-core downshear-side
+   hypothesis is mirrored between Northern and Southern Hemispheres. The
+   hemisphere is explicit in configuration; the default remains Northern
+   Hemisphere for compatibility with the Haiyan experiment.
+2. **Separate inner-core and outer-rainband modes.** The inner-core peak follows
+   the hemisphere-relative downshear-left/right hypothesis. The outer-rainband
+   peak is on the opposite side. A smooth radial transition avoids an abrupt
+   discontinuity. Both amplitudes remain configurable and are not calibrated
+   constants.
+3. **Secondary storm-motion influence.** Translation-relative asymmetry is a
+   separate optional term. It is disabled by default, scales with translation
+   speed against an explicit reference speed, and requires a complete track
+   motion vector when enabled. Combined modulation amplitudes are bounded to
+   avoid negative rainfall.
+4. **Exact multi-time ERA5 pressure-level ingestion.** The new series reader
+   opens a NetCDF once and selects an ordered set of exact valid times at 200
+   and 850 hPa. It does not interpolate, extrapolate, or silently fill missing
+   times. Coordinate dimension order is normalised explicitly.
+5. **Time-aligned track and forcing construction.** Track fixes can be
+   interpolated along a spherical great-circle segment between bracketing
+   agency observations. Extrapolation is rejected. A schedule builder pairs
+   each ERA5 snapshot with the track at that exact time, estimates the local
+   environmental shear vector, transforms the cyclone centre into the
+   projected model grid, and creates one rainfall layer per snapshot. The
+   resulting layers can be supplied as the runtime's explicit rainfall
+   schedule.
+6. **Haiyan shear-aware IMERG comparison.** The existing comparison script can
+   optionally ingest an ERA5 pressure-level NetCDF, estimate shear at the
+   IMERG interval start, construct the asymmetric rainfall field, and report
+   coverage-weighted MAE, RMSE and bias alongside the symmetric baseline. The
+   asymmetric field inherits the symmetric fit's radius and peak from the same
+   IMERG granule. This is an in-sample diagnostic comparison, not independent
+   validation or a forecast-skill claim.
+
+The implementation is accompanied by synthetic tests for hemispheric
+orientation, opposite radial modes, optional motion influence, exact multi-time
+ERA5 selection, track interpolation, track-boundary rejection, and the
+track-aligned rainfall schedule. The Haiyan comparison test exercises the
+optional pressure-level input path with synthetic NetCDF and IMERG fixtures.
+
+### Empirical validation status and limits
+
+The software path is implemented, but real-data validation of shear-driven
+rainfall remains open until a time-matched ERA5 pressure-level wind file
+containing 200 and 850 hPa U/V fields is available for the Haiyan window.
+The committed Haiyan Dataset 1 file is a single-level product and cannot
+substitute for that pressure-level input. The committed total-precipitation
+file supplies a separate rainfall forcing and is not a pressure-level wind
+source. The IMERG granule used by the existing comparison is a user-supplied
+local input and is not committed.
+
+The current one-granule comparison fits the symmetric baseline to that same
+granule. Its asymmetric comparison therefore cannot be presented as
+out-of-sample validation. A defensible independent assessment still requires
+separate calibration and held-out intervals or storms, with source checksums,
+quality context, and all parameter choices retained. The downshear-left/right,
+outer-rainband and storm-motion terms remain explicit hypotheses pending that
+assessment.
+
