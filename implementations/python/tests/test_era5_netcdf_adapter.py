@@ -98,7 +98,6 @@ def test_rejects_missing_required_field(tmp_path):
     path = tmp_path / "missing.nc"
     _write_netcdf(path)
     with Dataset(path, "a") as nc:
-        nc.delncattr("unused") if "unused" in nc.ncattrs() else None
         nc.renameVariable("sst", "sst_missing")
     with pytest.raises(ValueError, match="missing required field sst"):
         read_era5_netcdf(path)
