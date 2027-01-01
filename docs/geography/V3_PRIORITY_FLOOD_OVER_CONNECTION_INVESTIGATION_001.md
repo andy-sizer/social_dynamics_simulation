@@ -4,7 +4,7 @@
 **Version:** 0.1  
 **Status:** Initial source inspection; hypotheses and experiment design only  
 **Date:** 30 December 2026  
-**Work branch:** `v3.0.8-drainage-investigation`  
+**Work branch:** `v3.0.8-priority-flood-diagnostics`  
 **Related issue:** [#111 — Investigate Priority-Flood drainage over-connection under bounded filling](https://github.com/andy-sizer/social_dynamics_simulation/issues/111)
 
 ## 1. Purpose and limits
@@ -190,3 +190,12 @@ A non-default, explicit `boundary_outlet_cells` mask has therefore been added as
 This is a parameterisation for sensitivity analysis, not a new default or a claim that a restricted outlet mask is more realistic. The next experiment should compare the existing all-boundary baseline against carefully defined outlet subsets on synthetic terrain with known drainage, then on the regional grid while holding fill depth and routing method constant. No regional outlet mask should be chosen without terrain-domain evidence.
 
 The new tests cover unchanged all-boundary default behaviour, explicit single-outlet routing, and invalid masks. Full CI and Ruff checks are still required on the current branch head.
+
+
+## 17. Carry-forward to the current V3.0.8 integration head
+
+The verified two-minimum depth-limited sink correction, its synthetic regressions and the completed regional baseline comparison have been carried forward onto the current `v3.0.8` integration head in branch `v3.0.8-priority-flood-diagnostics`. This avoids basing new work on the older, divergent investigation branch. The prior exact-head synthetic verification remains evidence for the unchanged correction; it does not validate the newly added boundary-outlet sensitivity control.
+
+The boundary-outlet control adds no new default. Omitted masks retain all valid perimeter cells as outlets. An explicit mask is restricted to valid perimeter cells and is recorded in transformation provenance; interior outlets remain separately represented. New synthetic tests check default compatibility, restricted-outlet routing and invalid-mask rejection.
+
+**Current verification status:** the carried-forward branch and new sensitivity-control commit have not yet completed fresh CI on the current V3.0.8 base. The next validation step is the full Python suite and pinned Ruff checks, followed by the regional outlet-sensitivity experiment. No Priority-Flood production default or fill-depth setting is changed by this work.

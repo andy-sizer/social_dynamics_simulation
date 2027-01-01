@@ -83,8 +83,9 @@ def priority_flood_condition_d8(
     otherwise the parent link provides a deterministic flat route.
 
     ``maximum_fill_depth_m`` optionally prevents cells from being raised by
-    more than the supplied depth. Blocked depressions are retained as sinks. Each connected local-minimum
-    plateau in a depth-limited remainder is seeded separately and reported in
+    more than the supplied depth. Blocked depressions are retained as sinks.
+    Each connected local-minimum plateau in a depth-limited remainder is
+    seeded separately and reported in
     ``depth_limited_root_cells``; sinks are not silently breached or connected
     to an uphill parent. ``None`` preserves unbounded
     Priority-Flood behaviour.
@@ -132,7 +133,10 @@ def priority_flood_condition_d8(
             or len(cell) != 2
             or any(type(index) is not int for index in cell)
             or not grid.contains(cell)
-            or cell[0] not in (0, rows - 1) and cell[1] not in (0, columns - 1)
+            or (
+                cell[0] not in (0, rows - 1)
+                and cell[1] not in (0, columns - 1)
+            )
         ):
             raise ValueError("boundary outlet cells must be in-grid boundary cells")
         if elevation.values[cell[0]][cell[1]] is None:

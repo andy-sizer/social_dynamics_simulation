@@ -355,7 +355,10 @@ def test_priority_flood_allows_explicit_boundary_outlet_subset():
 def test_priority_flood_rejects_invalid_boundary_outlet_masks():
     grid = GridSpec(rows=3, columns=3, cell_size_m=100.0)
     elevation = RasterLayer(
-        "elevation", "elevation", "m", ((5.0, 5.0, 5.0), (5.0, 5.0, 5.0), (5.0, 5.0, 5.0))
+        "elevation",
+        "elevation",
+        "m",
+        ((5.0, 5.0, 5.0), (5.0, 5.0, 5.0), (5.0, 5.0, 5.0)),
     )
 
     with pytest.raises(TypeError, match="boundary_outlet_cells"):
@@ -371,7 +374,10 @@ def test_priority_flood_rejects_invalid_boundary_outlet_masks():
     with pytest.raises(ValueError, match="valid elevation"):
         priority_flood_condition_d8(
             RasterLayer(
-                "elevation", "elevation", "m", ((None, 5.0, 5.0), (5.0, 5.0, 5.0), (5.0, 5.0, 5.0))
+                "elevation",
+                "elevation",
+                "m",
+                ((None, 5.0, 5.0), (5.0, 5.0, 5.0), (5.0, 5.0, 5.0)),
             ),
             grid,
             boundary_outlet_cells=frozenset({(0, 0)}),
