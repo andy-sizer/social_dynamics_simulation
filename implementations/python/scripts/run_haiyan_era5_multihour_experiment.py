@@ -11,6 +11,9 @@ from pathlib import Path
 from pyproj import Transformer
 
 from social_dynamics_simulation.environment.observations.era5 import read_era5_npz
+from social_dynamics_simulation.environment.observations.era5_netcdf import (
+    read_era5_netcdf,
+)
 from social_dynamics_simulation.experiments.era5_multihour_run import (
     ERA5MultiHourPlan,
     run_era5_multihour_experiment,
@@ -61,8 +64,14 @@ def _finite_values(layer) -> list[float]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", type=Path, required=True)
-    parser.add_argument("--manifest", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--netcdf", type=Path)
+    source.add_argument("--archive", type=Path)
+    parser.add_argument(
+        "--manifest",
+        type=Path,
+        help="Required only with --archive; validates the prepared NPZ and source hash.",
+    )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--start-index", type=int, default=24)
     parser.add_argument("--duration-hours", type=int, default=97)
@@ -70,7 +79,15 @@ def main() -> int:
     parser.add_argument("--cell-size-m", type=float, default=25_000.0)
     args = parser.parse_args()
 
-    dataset = read_era5_npz(args.archive, manifest_path=args.manifest)
+    if args.netcdf is not None:
+        if args.manifest is not None:
+            parser.error("--manifest can only be used with --archive")
+        dataset = read_era5_netcdf(args.netcdf)
+        source_format = "NetCDF"
+    else:
+        dataset = read_era5_npz(args.archive, manifest_path=args.manifest)
+        source_format = "prepared NPZ"
+
     grid = _grid_for_bounds(
         (122.0, 6.0, 134.0, 18.0),
         model_crs=args.model_crs,
@@ -122,6 +139,8 @@ def main() -> int:
 
     summary = {
         "run_id": result.run_id,
+        "source_format": source_format,
+        "source_sha256": dataset.source_sha256,
         "hours": len(result.frames),
         "start_utc": result.frames[0].timestamp_utc.isoformat(),
         "end_utc": result.final_frame.timestamp_utc.isoformat(),
