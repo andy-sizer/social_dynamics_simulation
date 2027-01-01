@@ -52,16 +52,16 @@ Added `experiments/terrain_environment_event_backend.py`:
 - `EnvironmentalEventHandler` protocol;
 - `EnvironmentalEventHandlerRegistry`, which rejects duplicate registrations and fails closed for unknown event types;
 - `StormLifecycleEventHandler`, which validates and translates portable storm lifecycle payloads into the existing `StormLifecycleEvent` contract;
-- `RainfallPulseEventHandler`, which validates a finite, non-negative uniform rainfall pulse in millimetres per model tick;
+- `RainfallPulseEventHandler`, which validates a finite, non-negative uniform rainfall pulse in millimetres per model tick;\n- `SpatialRainfallPulseEventHandler`, which validates a rectangular per-cell rainfall grid, finite non-negative values and explicit no-data cells;
 - `TerrainEnvironmentEventBackend`, which composes the event handlers with `TerrainEnvironmentSimulation`, prepares a run for live control, and can reattach handler bookkeeping to a checkpoint-restored run.
 
-Both `storm_lifecycle` and `rainfall_pulse` are registered by default. The rainfall schedule is precomputed against the same storm trajectory and lifecycle so a pulse is additive to storm rainfall, not a replacement. Event input observations are recorded at their actual model tick before the recurring process interval. Unknown event types fail closed. The current rainfall pulse is spatially uniform over valid terrain cells; spatially varying forcing remains a later extension.
+`storm_lifecycle`, `rainfall_pulse` and `spatial_rainfall_pulse` are registered by default. The rainfall schedule is precomputed against the same storm trajectory and lifecycle so a pulse is additive to storm rainfall, not a replacement. Event input observations are recorded at their actual model tick before the recurring process interval. Unknown event types fail closed. Uniform rainfall pulses remain supported. Spatial rainfall pulses accept a per-cell millimetre grid, require exact world-grid dimensions and matching no-data masks, and combine additively with uniform pulses and storm rainfall at the same tick.
 
 ### 3.3 Runtime-facade and live UI integration
 
 The live run-creation API now accepts an optional `event_plan` JSON array. Each entry contains `event_id`, `event_type`, `tick` and `payload`. The service validates unique IDs, non-decreasing integer ticks and each handler payload before creating the runtime run. Invalid or unregistered event types are rejected before a run is created.
 
-The live UI includes an optional environmental event-handler JSON editor. Leaving it blank retains the existing built-in scenario. It accepts `storm_lifecycle` and `rainfall_pulse` entries; the selected scenario determines whether rainfall proceeds through the valley water process or the existing rainfall/river/floodplain coupling. The service prepares the run through the concrete backend, while start/pause/resume/advance/stop remain commands to the existing runtime. Rainfall events are recorded at their model tick before the process interval, and the complete history remains available through the existing paginated runtime view.
+The live UI includes an optional environmental event-handler JSON editor. Leaving it blank retains the existing built-in scenario. It accepts `storm_lifecycle`, `rainfall_pulse` and `spatial_rainfall_pulse` entries; the selected scenario determines whether rainfall proceeds through the valley water process or the existing rainfall/river/floodplain coupling. The service prepares the run through the concrete backend, while start/pause/resume/advance/stop remain commands to the existing runtime. Rainfall events are recorded at their model tick before the process interval, and the complete history remains available through the existing paginated runtime view.
 
 The generic runner can also execute the same backend directly. It configures the backend with the plan's exclusive horizon, advances at event boundaries, and rejects truncated history or observations at incorrect ticks.
 
@@ -104,7 +104,7 @@ Example custom plan for the live UI editor, combining a storm intensity change a
 
 All event times are absolute integer model ticks. The run horizon is exclusive. An event at tick `t` is observed after advancement to at least `t + 1`. Same-tick events preserve the input plan order. The runtime remains authoritative for dispatch and process ordering. `single` means one handler/event type may have multiple lifecycle transitions; `concurrent` requires different handler types at the same tick; `sequential` requires distinct event ticks.
 
-The storm handler translates to the existing storm lifecycle model. That model currently requires exactly one start and one end event in a run. A custom plan may include intensity changes between them. This is a single storm lifecycle, not support for multiple independent simultaneous storms. Rainfall pulses add a uniform amount to the storm rainfall field for their tick and then use the existing infiltration, runoff and (when selected) river/floodplain processes. The rainfall event retains its supplied event ID and source tick in history. The storm lifecycle observation contract still generates its own lifecycle observation IDs.
+The storm handler translates to the existing storm lifecycle model. That model currently requires exactly one start and one end event in a run. A custom plan may include intensity changes between them. This is a single storm lifecycle, not support for multiple independent simultaneous storms. Uniform and spatial rainfall pulses add to the storm rainfall field for their tick and then use the existing infiltration, runoff and (when selected) river/floodplain processes. The rainfall event retains its supplied event ID and source tick in history. The storm lifecycle observation contract still generates its own lifecycle observation IDs.
 
 ## 5. Verification
 
@@ -123,7 +123,7 @@ Focused tests now cover:
 - storm execution with the existing rainfall/river/floodplain process and its water-balance diagnostic;
 - live runtime-facade creation from a custom event plan;
 - rejection of malformed plans and unsupported event types;
-- live UI exposure of the custom event-plan editor.
+- live UI exposure of the custom event-plan editor;\n- spatial rainfall grid shape, finite-value and no-data-mask validation;\n- additive same-tick uniform and spatial rainfall forcing;\n- spatial rainfall event history with a grid digest and aggregate diagnostics.
 
 The earlier storm-only integration baseline passed GitHub Actions on commit `17e2ebf97d205ce06e04b68694f9e2cf87b7342f` (1,745 Python tests; 23 warnings) and Python Code Quality. The current branch adds rainfall handlers, live API integration, event-before-process history ordering and checkpoint continuation after that baseline. Fresh GitHub Actions passed on implementation commit `b6cf408b2436cde9cb4538068f4bc0aea6e71838`: 1,756 Python tests passed with 23 warnings, package build/editable install/compile/smoke checks passed, and Python Code Quality passed. No empirical storm calibration or independent flood validation is implied by software tests.
 
@@ -166,7 +166,7 @@ This section makes the unfinished implementation work visible as a checklist. It
 ### Event-runner and storm-specific gaps
 
 - [ ] **Multiple independent storm instances:** remove the current one-start/one-end-per-run limitation and support separately identified storm lifecycles in one run, including overlapping storms where the physical/process contract permits them.
-- [ ] **Spatially varying rainfall forcing:** extend beyond the current spatially uniform rainfall pulse to accept a validated spatial field/grid with explicit units, time support, grid alignment, no-data handling and provenance.
+- [x] **Spatially varying rainfall forcing:** implemented as `spatial_rainfall_pulse` with millimetre-per-tick grid values, exact grid alignment, no-data-mask validation, additive same-tick composition, event-history digest/summary and plan fingerprint provenance.
 - [ ] **Richer storm/process composition:** support explicit activation and deactivation of independent process instances, declared dependencies and domain-specific causal ordering; do not assume all processes can be combined by simple additive forcing.
 - [ ] **Additional event families:** implement wave/coastal event handlers and drought handlers only alongside explicit physical forcing semantics and process contracts. Volcanic and other hazard families remain separate future extensions unless specifically brought into scope.
 - [ ] **Handler and plan provenance:** include handler identity/version and stable event-plan fingerprints in run manifests, alongside the preserved user event IDs.
