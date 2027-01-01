@@ -528,6 +528,8 @@ def test_live_ui_exposes_custom_event_handler_plan_editor():
     page = render_live_scenario_app()
     assert 'id="event-plan"' in page
     assert "Optional environmental event-handler plan" in page
+    assert "rainfall_pulse" in page
+    assert 'id="target-tick" type="number" min="0" max="500"' in page
     assert 'payload.event_plan = JSON.parse(eventPlanText)' in page
 
 
