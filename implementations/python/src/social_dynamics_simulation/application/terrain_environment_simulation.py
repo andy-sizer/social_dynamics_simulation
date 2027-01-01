@@ -567,7 +567,11 @@ class _CustomWorldTerrainEnvironmentStateCodec:
     @staticmethod
     def _raster_from_payload(payload: object) -> RasterLayer:
         if not isinstance(payload, dict) or set(payload) != {
-            "layer_id", "semantic", "unit", "values", "provenance"
+            "layer_id",
+            "semantic",
+            "unit",
+            "values",
+            "provenance",
         }:
             raise ValueError("checkpoint raster fields are invalid")
         raw_values = payload["values"]
@@ -577,24 +581,41 @@ class _CustomWorldTerrainEnvironmentStateCodec:
         raw_source = payload["provenance"]
         if raw_source is not None:
             source_fields = {
-                "source_id", "provider", "dataset", "product_version",
-                "source_reference", "licence_id", "attribution",
-                "source_checksum_sha256", "source_crs", "source_extent",
-                "source_resolution", "source_nodata_encoding", "source_semantic",
-                "representation_kind", "acquired_at", "vertical_reference_status",
-                "vertical_datum", "transformations",
+                "source_id",
+                "provider",
+                "dataset",
+                "product_version",
+                "source_reference",
+                "licence_id",
+                "attribution",
+                "source_checksum_sha256",
+                "source_crs",
+                "source_extent",
+                "source_resolution",
+                "source_nodata_encoding",
+                "source_semantic",
+                "representation_kind",
+                "acquired_at",
+                "vertical_reference_status",
+                "vertical_datum",
+                "transformations",
             }
             if not isinstance(raw_source, dict) or set(raw_source) != source_fields:
                 raise ValueError("checkpoint geographic provenance fields are invalid")
             transformations = []
             for item in raw_source["transformations"]:
                 if not isinstance(item, dict) or set(item) != {
-                    "operation", "software", "software_version", "parameters"
+                    "operation",
+                    "software",
+                    "software_version",
+                    "parameters",
                 }:
                     raise ValueError("checkpoint transformation fields are invalid")
                 transformations.append(
                     GeographicTransformation(
-                        item["operation"], item["software"], item["software_version"],
+                        item["operation"],
+                        item["software"],
+                        item["software_version"],
                         tuple(tuple(pair) for pair in item["parameters"]),
                     )
                 )
@@ -619,8 +640,11 @@ class _CustomWorldTerrainEnvironmentStateCodec:
                 transformations=tuple(transformations),
             )
         return RasterLayer(
-            payload["layer_id"], payload["semantic"], payload["unit"],
-            tuple(tuple(row) for row in raw_values), provenance,
+            payload["layer_id"],
+            payload["semantic"],
+            payload["unit"],
+            tuple(tuple(row) for row in raw_values),
+            provenance,
         )
 
     @classmethod
@@ -649,30 +673,43 @@ class _CustomWorldTerrainEnvironmentStateCodec:
     @classmethod
     def _world_from_payload(cls, payload: object) -> World:
         if not isinstance(payload, dict) or set(payload) != {
-            "world_id", "grid", "elevation", "features"
+            "world_id",
+            "grid",
+            "elevation",
+            "features",
         }:
             raise ValueError("checkpoint world fields are invalid")
         grid_data = payload["grid"]
         if not isinstance(grid_data, dict) or set(grid_data) != {
-            "rows", "columns", "cell_size_m", "origin_x_m", "origin_y_m", "crs"
+            "rows",
+            "columns",
+            "cell_size_m",
+            "origin_x_m",
+            "origin_y_m",
+            "crs",
         }:
             raise ValueError("checkpoint grid fields are invalid")
         grid = GridSpec(**grid_data)
         features = tuple(
             GeographicFeature(
-                item["feature_id"], item["feature_type"],
+                item["feature_id"],
+                item["feature_type"],
                 tuple(tuple(cell) for cell in item["cells"]),
             )
             for item in payload["features"]
         )
         return World(
-            payload["world_id"], grid, cls._raster_from_payload(payload["elevation"]),
+            payload["world_id"],
+            grid,
+            cls._raster_from_payload(payload["elevation"]),
             features,
         )
 
     def encode(self, state: object) -> dict[str, object]:
         if not isinstance(state, TerrainEnvironmentRunState):
-            raise TypeError("custom-world checkpoint requires terrain environment state")
+            raise TypeError(
+                "custom-world checkpoint requires terrain environment state"
+            )
         if state.scenario_id != "custom_world":
             raise ValueError("custom-world codec cannot encode a demo scenario")
         process = state.process
@@ -689,8 +726,13 @@ class _CustomWorldTerrainEnvironmentStateCodec:
                     [item.reach_id, item.downstream_reach_id] for item in river.reaches
                 ],
                 "geometries": [
-                    [item.reach_id, item.length_m, item.bottom_width_m,
-                     item.side_slope_hv, item.bankfull_depth_m]
+                    [
+                        item.reach_id,
+                        item.length_m,
+                        item.bottom_width_m,
+                        item.side_slope_hv,
+                        item.bankfull_depth_m,
+                    ]
                     for item in river.geometries
                 ],
                 "initial_reach_states": [
@@ -711,7 +753,9 @@ class _CustomWorldTerrainEnvironmentStateCodec:
             }
         return {
             "world": self._world_payload(state.world),
-            "temperature": self._raster_payload(process.environmental_state.temperature_c),
+            "temperature": self._raster_payload(
+                process.environmental_state.temperature_c
+            ),
             "process_config": {
                 "infiltration_capacity_mm": config.infiltration_capacity_mm,
                 "soil_capacity_mm": config.soil_capacity_mm,
@@ -719,11 +763,13 @@ class _CustomWorldTerrainEnvironmentStateCodec:
                 "route_runoff": config.route_runoff,
                 "boundary_cells_are_outlets": config.boundary_cells_are_outlets,
                 "infiltration_capacity_by_cell_mm": (
-                    None if config.infiltration_capacity_by_cell_mm is None
+                    None
+                    if config.infiltration_capacity_by_cell_mm is None
                     else self._raster_payload(config.infiltration_capacity_by_cell_mm)
                 ),
                 "soil_capacity_by_cell_mm": (
-                    None if config.soil_capacity_by_cell_mm is None
+                    None
+                    if config.soil_capacity_by_cell_mm is None
                     else self._raster_payload(config.soil_capacity_by_cell_mm)
                 ),
             },
@@ -746,7 +792,11 @@ class _CustomWorldTerrainEnvironmentStateCodec:
 
     def decode(self, payload: object) -> dict[str, object]:
         if not isinstance(payload, dict) or set(payload) != {
-            "world", "temperature", "process_config", "storm", "event_plan",
+            "world",
+            "temperature",
+            "process_config",
+            "storm",
+            "event_plan",
             "river_floodplain",
         }:
             raise ValueError("custom-world checkpoint fields are invalid")
@@ -756,19 +806,31 @@ class _CustomWorldTerrainEnvironmentStateCodec:
             raise ValueError("checkpoint temperature grid does not match world")
         raw_config = payload["process_config"]
         expected_config = {
-            "infiltration_capacity_mm", "soil_capacity_mm", "surface_water_capacity_mm",
-            "route_runoff", "boundary_cells_are_outlets",
-            "infiltration_capacity_by_cell_mm", "soil_capacity_by_cell_mm",
+            "infiltration_capacity_mm",
+            "soil_capacity_mm",
+            "surface_water_capacity_mm",
+            "route_runoff",
+            "boundary_cells_are_outlets",
+            "infiltration_capacity_by_cell_mm",
+            "soil_capacity_by_cell_mm",
         }
         if not isinstance(raw_config, dict) or set(raw_config) != expected_config:
-            raise ValueError("checkpoint environmental process configuration is invalid")
+            raise ValueError(
+                "checkpoint environmental process configuration is invalid"
+            )
         config = EnvironmentalProcessConfig(
-            raw_config["infiltration_capacity_mm"], raw_config["soil_capacity_mm"],
-            raw_config["surface_water_capacity_mm"], raw_config["route_runoff"],
+            raw_config["infiltration_capacity_mm"],
+            raw_config["soil_capacity_mm"],
+            raw_config["surface_water_capacity_mm"],
+            raw_config["route_runoff"],
             raw_config["boundary_cells_are_outlets"],
-            None if raw_config["infiltration_capacity_by_cell_mm"] is None
-            else self._raster_from_payload(raw_config["infiltration_capacity_by_cell_mm"]),
-            None if raw_config["soil_capacity_by_cell_mm"] is None
+            None
+            if raw_config["infiltration_capacity_by_cell_mm"] is None
+            else self._raster_from_payload(
+                raw_config["infiltration_capacity_by_cell_mm"]
+            ),
+            None
+            if raw_config["soil_capacity_by_cell_mm"] is None
             else self._raster_from_payload(raw_config["soil_capacity_by_cell_mm"]),
         )
         storm = StormState(**payload["storm"])
@@ -784,13 +846,22 @@ class _CustomWorldTerrainEnvironmentStateCodec:
                     (item[0], tuple(tuple(cell) for cell in item[1]))
                     for item in topology_payload["reach_cells"]
                 ),
-                reaches=tuple(RiverReachLink(*item) for item in topology_payload["reaches"]),
-                geometries=tuple(RiverReachGeometry(*item) for item in topology_payload["geometries"]),
-                initial_reach_states=tuple(
-                    RiverReachState(*item) for item in topology_payload["initial_reach_states"]
+                reaches=tuple(
+                    RiverReachLink(*item) for item in topology_payload["reaches"]
                 ),
-                floodplain_state=self._raster_from_payload(topology_payload["floodplain_state"]),
-                floodplain_cells=tuple(tuple(cell) for cell in topology_payload["floodplain_cells"]),
+                geometries=tuple(
+                    RiverReachGeometry(*item) for item in topology_payload["geometries"]
+                ),
+                initial_reach_states=tuple(
+                    RiverReachState(*item)
+                    for item in topology_payload["initial_reach_states"]
+                ),
+                floodplain_state=self._raster_from_payload(
+                    topology_payload["floodplain_state"]
+                ),
+                floodplain_cells=tuple(
+                    tuple(cell) for cell in topology_payload["floodplain_cells"]
+                ),
                 reach_outflow_schedule_m3=tuple(
                     tuple(tuple(item) for item in schedule)
                     for schedule in topology_payload["reach_outflow_schedule_m3"]
@@ -798,8 +869,12 @@ class _CustomWorldTerrainEnvironmentStateCodec:
                 floodplain_drainage_schedule_m3=tuple(
                     topology_payload["floodplain_drainage_schedule_m3"]
                 ),
-                minimum_inundation_depth_m=topology_payload["minimum_inundation_depth_m"],
-                boundary_cells_are_outlets=topology_payload["boundary_cells_are_outlets"],
+                minimum_inundation_depth_m=topology_payload[
+                    "minimum_inundation_depth_m"
+                ],
+                boundary_cells_are_outlets=topology_payload[
+                    "boundary_cells_are_outlets"
+                ],
             )
             topology.validate_for_world(world)
         return {
@@ -1254,8 +1329,12 @@ class TerrainEnvironmentSimulation:
             storm = component["storm"]
             process_config = component["config"]
             event_plan = component["event_plan"]
-            if not isinstance(world, World) or not isinstance(temperature, RasterLayer):
-                raise ValueError("decoded custom-world geography or temperature is invalid")
+            if not isinstance(world, World) or not isinstance(
+                temperature, RasterLayer
+            ):
+                raise ValueError(
+                    "decoded custom-world geography or temperature is invalid"
+                )
             mask = world.elevation.values
             zeros = tuple(
                 tuple(None if value is None else 0.0 for value in row) for row in mask
@@ -1265,12 +1344,19 @@ class TerrainEnvironmentSimulation:
                 RasterLayer("soil_moisture", "soil_moisture", "mm", zeros),
                 RasterLayer("surface_water", "surface_water", "mm", zeros),
             )
-            process = EnvironmentalStepProcess(world, environmental, storm, process_config)
+            process = EnvironmentalStepProcess(
+                world, environmental, storm, process_config
+            )
             topology = component["river_floodplain"]
-            river_process = topology.build_process(process) if topology is not None else None
+            river_process = (
+                topology.build_process(process) if topology is not None else None
+            )
             restored_state = TerrainEnvironmentRunState(
-                world, process, StormScenarioState(storm, event_plan),
-                "custom_world", river_process,
+                world,
+                process,
+                StormScenarioState(storm, event_plan),
+                "custom_world",
+                river_process,
             )
             return restored_state
 
