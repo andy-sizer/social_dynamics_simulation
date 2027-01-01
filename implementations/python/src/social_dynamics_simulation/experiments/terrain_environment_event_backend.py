@@ -215,13 +215,35 @@ class TerrainEnvironmentEventBackend:
         self._run_id: str | None = None
         self._recorded_rainfall_ids: set[str] = set()
         self._plan_fingerprint: str | None = None
+        self._declared_plan_fingerprint: str | None = None
+        self._execution_mode: str | None = None
+
+    def configure_plan_fingerprint(
+        self, plan_fingerprint: str, execution_mode: str
+    ) -> None:
+        """Bind generic plan identity/mode before any events are scheduled."""
+        if self._run_id is not None or self._events:
+            raise RuntimeError("the event plan cannot change after scheduling")
+        if (
+            not isinstance(plan_fingerprint, str)
+            or len(plan_fingerprint) != 64
+            or any(char not in "0123456789abcdef" for char in plan_fingerprint)
+        ):
+            raise ValueError("plan_fingerprint must be a lowercase SHA-256 digest")
+        if execution_mode not in {"single", "concurrent", "sequential"}:
+            raise ValueError("unsupported event execution mode")
+        self._declared_plan_fingerprint = plan_fingerprint
+        self._execution_mode = execution_mode
+        self._plan_fingerprint = None
 
     @property
     def plan_fingerprint(self) -> str:
         """Return the canonical event/configuration SHA-256 fingerprint."""
         if self._plan_fingerprint is None:
             canonical = {
-                "schema_version": "sds-environmental-event-plan-v1",
+                "schema_version": "sds-environmental-event-backend-config-v1",
+                "event_plan_fingerprint": self._declared_plan_fingerprint,
+                "execution_mode": self._execution_mode,
                 "horizon_exclusive": self._horizon,
                 "scenario_id": self._scenario_id,
                 "rng_seed": self._rng_seed,
