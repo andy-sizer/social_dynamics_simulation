@@ -46,6 +46,7 @@ def _write_granule(path: pathlib.Path) -> None:
 
 
 def _write_pressure_level_winds(path: pathlib.Path) -> None:
+    pytest.importorskip("xarray")
     netCDF4 = pytest.importorskip("netCDF4")
     valid_time = datetime.datetime(
         2013, 11, 7, 0, 0, tzinfo=datetime.timezone.utc
