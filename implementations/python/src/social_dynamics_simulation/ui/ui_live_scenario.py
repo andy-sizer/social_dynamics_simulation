@@ -381,8 +381,8 @@ byId("resume").addEventListener("click", () => sendCommand("resume"));
 byId("stop").addEventListener("click", () => sendCommand("stop"));
 byId("advance").addEventListener("click", () => {
   const target = Number(byId("target-tick").value);
-  if (!Number.isSafeInteger(target) || target < currentView.run.tick) {
-    setMessage("Enter a whole-number target tick at or after the current tick.");
+  if (!Number.isSafeInteger(target) || target < currentView.run.tick || target > 500) {
+    setMessage("Enter a whole-number target tick from the current tick through the 500-tick demo horizon.");
     return;
   }
   sendCommand("advance_to_tick", { target_tick: target });
