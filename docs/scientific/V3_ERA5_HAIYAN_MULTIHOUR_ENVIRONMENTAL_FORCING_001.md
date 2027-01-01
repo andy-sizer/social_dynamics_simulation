@@ -73,7 +73,7 @@ The resulting mapped-grid diagnostics were:
 
 These are diagnostics on the specified remapped experiment grid. They are not official cyclone intensity estimates or a validation of atmospheric dynamics. The mapped-grid minimum pressure differs from the full source-domain minimum because this experiment uses a geographically bounded subregion.
 
-The package-level runner has also been executed from a clean GitHub checkout using the committed NetCDF. The real-data workflow passed at code commit `a10e61c71cbcfa0f4b2c37a3e01d25655e0d? `. Full Python CI passed at the same code commit: **1,636 tests passed**, package build/install, editable installation, source compilation and the V2.0.6 smoke test all passed; configured line and branch coverage were **100.00%**. Pinned Ruff 0.14.10 lint and changed-file formatting also passed. The subsequent branch-head update was documentation-only.
+The package-level runner has also been executed from a clean GitHub checkout using the committed NetCDF. The real-data workflow passed at code commit `a10e61c71cbcfa0f4b2c37a3e01d25655a9e0bec `. Full Python CI passed at the same code commit: **1,636 tests passed**, package build/install, editable installation, source compilation and the V2.0.6 smoke test all passed; configured line and branch coverage were **100.00%**. Pinned Ruff 0.14.10 lint and changed-file formatting also passed. The subsequent branch-head update was documentation-only.
 
 ## 7. Reproduction
 
@@ -96,7 +96,7 @@ The original NetCDF is committed unchanged in ordinary Git history at:
 
 `experiments/haiyan_era5/input/data_stream-oper_stepType-instant_haiyan_region.nc`
 
-The dedicated GitHub Actions workflow completed successfully at code commit `a10e61c71cbcfa0f4b2c37a3e01d25655e0d?`:
+The dedicated GitHub Actions workflow completed successfully at code commit `a10e61c71cbcfa0f4b2c37a3e01d25655a9e0bec`:
 
 - Workflow run: **53081268353**, job `replay`.
 - Package run ID: `6a895594-5a98-425f-abd2-8a2c3bc11557`.
