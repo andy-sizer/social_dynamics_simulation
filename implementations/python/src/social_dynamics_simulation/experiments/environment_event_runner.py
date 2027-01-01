@@ -202,6 +202,9 @@ class EnvironmentalEventRunner:
         configure_horizon = getattr(backend, "configure_horizon", None)
         if callable(configure_horizon):
             configure_horizon(plan.horizon_exclusive)
+        configure_plan = getattr(backend, "configure_plan_fingerprint", None)
+        if callable(configure_plan):
+            configure_plan(plan.fingerprint, plan.execution_mode)
 
         # Stable ordering makes same-tick dispatch deterministic across replays.
         # Python sorting is stable: same-tick events retain the explicit plan
