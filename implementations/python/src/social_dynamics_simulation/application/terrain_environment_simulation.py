@@ -219,6 +219,26 @@ class _ObservationRecordingProcess:
             )
         diagnostics = {
             "water_balance_error_mm": result.water_balance_error_mm,
+            "rainfall_input_mm": sum(
+                value
+                for row in result.rainfall_input_mm
+                for value in row
+                if value is not None
+            ),
+            "infiltration_mm": sum(
+                value
+                for row in result.infiltration_mm
+                for value in row
+                if value is not None
+            ),
+            "runoff_mm": sum(
+                value for row in result.runoff_mm for value in row if value is not None
+            ),
+            "rainfall_forcing": (
+                "external_schedule"
+                if self._delegate.rainfall_schedule_mm
+                else "synthetic_storm"
+            ),
             "actual_evapotranspiration_mm": sum(
                 value
                 for row in result.evapotranspiration_mm
@@ -762,6 +782,9 @@ class _CustomWorldTerrainEnvironmentStateCodec:
             "surface_water": self._raster_payload(
                 process.environmental_state.surface_water_mm
             ),
+            "rainfall_schedule_mm": [
+                self._raster_payload(layer) for layer in process.rainfall_schedule_mm
+            ],
             "process_config": {
                 "infiltration_capacity_mm": config.infiltration_capacity_mm,
                 "soil_capacity_mm": config.soil_capacity_mm,
@@ -797,7 +820,7 @@ class _CustomWorldTerrainEnvironmentStateCodec:
         }
 
     def decode(self, payload: object) -> dict[str, object]:
-        if not isinstance(payload, dict) or set(payload) != {
+        legacy_fields = {
             "world",
             "temperature",
             "soil_moisture",
@@ -806,12 +829,21 @@ class _CustomWorldTerrainEnvironmentStateCodec:
             "storm",
             "event_plan",
             "river_floodplain",
+        }
+        expected_fields = legacy_fields | {"rainfall_schedule_mm"}
+        if not isinstance(payload, dict) or frozenset(payload) not in {
+            frozenset(legacy_fields),
+            frozenset(expected_fields),
         }:
             raise ValueError("custom-world checkpoint fields are invalid")
         world = self._world_from_payload(payload["world"])
         temperature = self._raster_from_payload(payload["temperature"])
         soil_moisture = self._raster_from_payload(payload["soil_moisture"])
         surface_water = self._raster_from_payload(payload["surface_water"])
+        rainfall_schedule = tuple(
+            self._raster_from_payload(item)
+            for item in payload.get("rainfall_schedule_mm", [])
+        )
         expected_shape = (world.grid.rows, world.grid.columns)
         environmental_layers = (temperature, soil_moisture, surface_water)
         if any(layer.shape != expected_shape for layer in environmental_layers):
@@ -825,6 +857,8 @@ class _CustomWorldTerrainEnvironmentStateCodec:
                         raise ValueError(
                             "checkpoint environmental rasters must preserve the world's no-data mask"
                         )
+        if any(layer.shape != expected_shape for layer in rainfall_schedule):
+            raise ValueError("checkpoint rainfall rasters do not match world grid")
         raw_config = payload["process_config"]
         expected_config = {
             "infiltration_capacity_mm",
@@ -903,6 +937,7 @@ class _CustomWorldTerrainEnvironmentStateCodec:
             "temperature": temperature,
             "soil_moisture": soil_moisture,
             "surface_water": surface_water,
+            "rainfall_schedule_mm": rainfall_schedule,
             "config": config,
             "storm": storm,
             "event_plan": event_plan,
@@ -1115,6 +1150,7 @@ class TerrainEnvironmentSimulation:
         event_plan: tuple[StormLifecycleEvent, ...],
         *,
         rng_seed: int = 42,
+        rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
         river_floodplain: RiverFloodplainConfiguration | None = None,
     ) -> RunSnapshot:
         """Create a run from an explicit world and forcing configuration.
@@ -1153,7 +1189,13 @@ class TerrainEnvironmentSimulation:
                             "environmental rasters must preserve the world's no-data mask"
                         )
         lifecycle = StormScenarioState(storm, event_plan)
-        process = EnvironmentalStepProcess(world, environmental_state, storm, config)
+        process = EnvironmentalStepProcess(
+            world,
+            environmental_state,
+            storm,
+            config,
+            rainfall_schedule_mm=rainfall_schedule_mm,
+        )
         if river_floodplain is not None and not isinstance(
             river_floodplain, RiverFloodplainConfiguration
         ):
@@ -1352,6 +1394,7 @@ class TerrainEnvironmentSimulation:
             temperature = component["temperature"]
             storm = component["storm"]
             process_config = component["config"]
+            rainfall_schedule = component["rainfall_schedule_mm"]
             event_plan = component["event_plan"]
             if not isinstance(world, World) or not isinstance(temperature, RasterLayer):
                 raise ValueError(
@@ -1361,7 +1404,11 @@ class TerrainEnvironmentSimulation:
                 temperature, component["soil_moisture"], component["surface_water"]
             )
             process = EnvironmentalStepProcess(
-                world, environmental, storm, process_config
+                world,
+                environmental,
+                storm,
+                process_config,
+                rainfall_schedule_mm=rainfall_schedule,
             )
             topology = component["river_floodplain"]
             river_process = (
