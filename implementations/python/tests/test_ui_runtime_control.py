@@ -425,7 +425,6 @@ def test_create_run_can_select_spatial_soil_properties_scenario():
     )
 
 
-
 def test_create_run_accepts_custom_storm_event_handler_plan():
     service = RuntimeControlService()
     status, created = service.create_run(
@@ -530,7 +529,7 @@ def test_live_ui_exposes_custom_event_handler_plan_editor():
     assert "Optional environmental event-handler plan" in page
     assert "rainfall_pulse" in page
     assert 'id="target-tick" type="number" min="0" max="500"' in page
-    assert 'payload.event_plan = JSON.parse(eventPlanText)' in page
+    assert "payload.event_plan = JSON.parse(eventPlanText)" in page
 
 
 def test_live_runtime_api_accepts_and_executes_rainfall_pulse_handler():
