@@ -253,6 +253,7 @@ class ERA5MultiHourForcingProcess:
                 ),
             ),
         )
+        self._initial_environmental_state = self.environmental_state
         self.last_tick: int | None = None
         self.current_frame: ERA5MultiHourFrame | None = None
 
@@ -304,8 +305,14 @@ class ERA5MultiHourForcingProcess:
             or not 0 <= last_tick < len(self.dataset.timestamps_utc) - self.start_index
         ):
             raise ValueError("ERA5 forcing checkpoint tick is outside the dataset")
-        self.last_tick = last_tick
+        self.environmental_state = self._initial_environmental_state
+        self.last_tick = None
         self.current_frame = None
+        if last_tick is not None:
+            for tick in range(last_tick + 1):
+                self.step(
+                    SchedulerNeutralProcessContext(tick=tick, step_index=tick)
+                )
 
 
 def run_era5_multihour_experiment(
