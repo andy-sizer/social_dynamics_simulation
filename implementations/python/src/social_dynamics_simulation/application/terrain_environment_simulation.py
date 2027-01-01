@@ -505,7 +505,7 @@ class _TerrainEnvironmentStateCodec:
                 state.process.config.boundary_cells_are_outlets
             ),
             "event_plan": [
-                [event.tick, event.action, event.intensity_multiplier]
+                [event.tick, event.action, event.intensity_multiplier, event.event_id]
                 for event in state.storm_lifecycle.event_plan
             ],
         }
@@ -551,9 +551,14 @@ class _TerrainEnvironmentStateCodec:
                 raise ValueError("checkpoint storm event plan must be a list")
             try:
                 decoded["event_plan"] = tuple(
-                    StormLifecycleEvent(item[0], item[1], item[2])
+                    StormLifecycleEvent(
+                        item[0],
+                        item[1],
+                        item[2],
+                        item[3] if len(item) == 4 else None,
+                    )
                     for item in raw_plan
-                    if isinstance(item, list) and len(item) == 3
+                    if isinstance(item, list) and len(item) in {3, 4}
                 )
             except (TypeError, ValueError, IndexError) as exc:
                 raise ValueError("checkpoint storm event plan is invalid") from exc
@@ -915,9 +920,17 @@ class _CustomWorldTerrainEnvironmentStateCodec:
         )
         storm = StormState(**payload["storm"])
         event_plan = tuple(
-            StormLifecycleEvent(item[0], item[1], item[2])
+            StormLifecycleEvent(
+                item[0],
+                item[1],
+                item[2],
+                item[3] if len(item) == 4 else None,
+            )
             for item in payload["event_plan"]
+            if isinstance(item, list) and len(item) in {3, 4}
         )
+        if len(event_plan) != len(payload["event_plan"]):
+            raise ValueError("checkpoint storm event plan is invalid")
         topology_payload = payload["river_floodplain"]
         topology = None
         if topology_payload is not None:
