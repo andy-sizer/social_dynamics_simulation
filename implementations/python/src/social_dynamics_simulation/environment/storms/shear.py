@@ -576,3 +576,118 @@ def read_era5_pressure_level_wind_series(
                 )
             )
     return tuple(snapshots)
+
+
+def build_track_aligned_shear_rainfall_schedule(
+    world: World,
+    storm: StormState,
+    wind_series: tuple[ERA5WindField, ...],
+    track,
+    *,
+    model_crs: str,
+    config: ShearRainfallConfig = ShearRainfallConfig(),
+    inner_radius_km: float = 200.0,
+    outer_radius_km: float = 800.0,
+) -> tuple[RasterLayer, ...]:
+    """Build one shear-aware rainfall layer per exact ERA5 valid time.
+
+    Cyclone positions are interpolated only between bracketing agency fixes.
+    Each ERA5 snapshot is paired with the track at its exact valid time, the
+    environmental shear is estimated around that position, and the resulting
+    rainfall layer is mapped to the same projected World grid. The returned
+    tuple can be supplied directly as an explicit runtime rainfall schedule.
+    """
+    from social_dynamics_simulation.environment.storms.track import (
+        TropicalCycloneTrack,
+        interpolate_track_observation,
+    )
+
+    if not isinstance(world, World):
+        raise TypeError("world must be a World")
+    if not isinstance(storm, StormState):
+        raise TypeError("storm must be a StormState")
+    if not isinstance(track, TropicalCycloneTrack):
+        raise TypeError("track must be a TropicalCycloneTrack")
+    if not isinstance(wind_series, tuple) or not wind_series:
+        raise ValueError("wind_series must be a non-empty tuple")
+    if any(not isinstance(item, ERA5WindField) for item in wind_series):
+        raise TypeError("wind_series must contain ERA5WindField values")
+    times = tuple(item.valid_time for item in wind_series)
+    if any(later <= earlier for earlier, later in zip(times, times[1:])):
+        raise ValueError("ERA5 wind series must be strictly time-ordered")
+    if not isinstance(model_crs, str) or not model_crs.strip():
+        raise ValueError("model_crs must be a non-empty projected CRS")
+    if world.grid.crs is not None and world.grid.crs != model_crs:
+        raise ValueError("model_crs must match the World grid CRS")
+
+    try:
+        from pyproj import CRS, Transformer
+    except ImportError as exc:  # pragma: no cover - optional dependency
+        raise RuntimeError(
+            "Track-aligned storm forcing requires the optional pyproj dependency"
+        ) from exc
+    crs = CRS.from_user_input(model_crs)
+    if not crs.is_projected or len(crs.axis_info) < 2 or any(
+        not math.isclose(axis.unit_conversion_factor, 1.0, abs_tol=1e-12)
+        for axis in crs.axis_info[:2]
+    ):
+        raise ValueError("model_crs must be projected with metre horizontal units")
+    transformer = Transformer.from_crs(
+        "EPSG:4326", crs, always_xy=True
+    )
+
+    schedule = []
+    for wind_field in wind_series:
+        observation = interpolate_track_observation(track, wind_field.valid_time)
+        centre_x, centre_y = transformer.transform(
+            observation.longitude_degrees,
+            observation.latitude_degrees,
+            errcheck=True,
+        )
+        centre_column = (
+            centre_x - world.grid.origin_x_m
+        ) / world.grid.cell_size_m - 0.5
+        centre_row = (
+            centre_y - world.grid.origin_y_m
+        ) / world.grid.cell_size_m - 0.5
+        positioned_storm = StormState(
+            storm_id=storm.storm_id,
+            centre_row=centre_row,
+            centre_column=centre_column,
+            radius_cells=storm.radius_cells,
+            peak_rainfall_mm_per_tick=storm.peak_rainfall_mm_per_tick,
+            intensity_multiplier=storm.intensity_multiplier,
+        )
+        shear = estimate_environmental_vertical_wind_shear(
+            wind_field,
+            cyclone_latitude_degrees=observation.latitude_degrees,
+            cyclone_longitude_degrees=observation.longitude_degrees,
+            inner_radius_km=inner_radius_km,
+            outer_radius_km=outer_radius_km,
+        )
+        motion_arguments = {}
+        if config.motion_strength > 0.0:
+            if (
+                observation.translation_speed_m_s is None
+                or observation.translation_bearing_degrees is None
+            ):
+                raise ValueError(
+                    "track observation lacks translation speed or bearing "
+                    "required by storm-motion asymmetry"
+                )
+            motion_arguments = {
+                "storm_motion_bearing_degrees": (
+                    observation.translation_bearing_degrees
+                ),
+                "storm_motion_speed_m_s": observation.translation_speed_m_s,
+            }
+        schedule.append(
+            shear_asymmetric_rainfall_field(
+                world,
+                positioned_storm,
+                shear,
+                config,
+                **motion_arguments,
+            )
+        )
+    return tuple(schedule)
