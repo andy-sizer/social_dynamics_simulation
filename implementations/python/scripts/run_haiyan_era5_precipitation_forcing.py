@@ -5,6 +5,7 @@ capacities. It proves that observed hourly precipitation enters the V3
 environmental process without synthetic storm rainfall being added. It does
 not validate runoff routing, river discharge, floodplain exchange or inundation.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -212,7 +213,8 @@ def main() -> int:
         "grid_rows": grid.rows,
         "grid_columns": grid.columns,
         "cell_size_m": grid.cell_size_m,
-        "mean_hourly_rainfall_mm_per_cell": rainfall_total / (cell_count * len(schedule)),
+        "mean_hourly_rainfall_mm_per_cell": rainfall_total
+        / (cell_count * len(schedule)),
         "maximum_hourly_cell_rainfall_mm": _maximum_hourly_cell_depth(schedule),
         "rainfall_cell_depth_sum_mm": rainfall_total,
         "runoff_cell_depth_sum_mm": runoff_total,
