@@ -73,7 +73,7 @@ The resulting mapped-grid diagnostics were:
 
 These are diagnostics on the specified remapped experiment grid. They are not official cyclone intensity estimates or a validation of atmospheric dynamics. The mapped-grid minimum pressure differs from the full source-domain minimum because this experiment uses a geographically bounded subregion.
 
-The independent numerical probe validates the intended grid geometry and data coverage. Separately, the dedicated GitHub Actions workflow has executed the package-level runner from a clean checkout using the committed NetCDF, validating all 97 hourly output rows and the expected first and last timestamps. The earlier Python CI result at code commit `c916e27651b49c2097ab3b53fed45cdad897b1c7` (1,632 tests, package build/install, source compilation and V2.0.6 smoke test; 100.00% configured line and branch coverage) predates the direct NetCDF reader changes and is not evidence for the current head. The latest full Python CI and Ruff checks are therefore being rerun; their results will determine review readiness.
+The package-level runner has also been executed from a clean GitHub checkout using the committed NetCDF. The real-data workflow passed at code commit `a10e61c71cbcfa0f4b2c37a3e01d25655e0d? `. Full Python CI passed at the same code commit: **1,636 tests passed**, package build/install, editable installation, source compilation and the V2.0.6 smoke test all passed; configured line and branch coverage were **100.00%**. Pinned Ruff 0.14.10 lint and changed-file formatting also passed. The subsequent branch-head update was documentation-only.
 
 ## 7. Reproduction
 
@@ -96,18 +96,37 @@ The original NetCDF is committed unchanged in ordinary Git history at:
 
 `experiments/haiyan_era5/input/data_stream-oper_stepType-instant_haiyan_region.nc`
 
-The dedicated GitHub Actions workflow completed successfully (run **53080759920**, job `replay`). From a clean GitHub-hosted checkout it:
+The dedicated GitHub Actions workflow completed successfully at code commit `a10e61c71cbcfa0f4b2c37a3e01d25655e0d?`:
+
+- Workflow run: **53081268353**, job `replay`.
+- Package run ID: `6a895594-5a98-425f-abd2-8a2c3bc11557`.
+- Workflow artifact: `haiyan-era5-97-hour-replay`, artifact ID **18378456929**.
+
+From a clean GitHub-hosted checkout, the workflow:
 
 1. verified the exact 23,903,121-byte file size;
 2. verified SHA-256 `9d1f7ca153e1dc782e60cbe1d30b0543ced7447ccbbf0bd48c58bc8b811e4a65`;
-3. passed the direct NetCDF reader tests, including time decoding, dimension order, missing SST values and invalid expver dimensions;
+3. passed the direct NetCDF reader tests (11 passed), including time decoding, dimension order, missing SST values and invalid expver dimensions;
 4. executed the package-level 97-hour experiment directly from the committed NetCDF;
-5. validated that the output contains 97 hourly rows with the expected first and last timestamps and source checksum; and
-6. uploaded the hourly CSV as the `haiyan-era5-97-hour-replay` workflow artifact (artifact ID 18377058935).
+5. validated the output contains 97 hourly rows with the expected first and last timestamps and source checksum; and
+6. uploaded the hourly CSV as the workflow artifact.
 
-This confirms repository-contained real-data reproduction; neither the prepared NPZ nor a Library copy is required. The NPZ remains a derived compatibility input only.
+The package run used the 54 × 54 projected grid at 25 km cell size, covering 6 November 2013 00:00 UTC through 10 November 2013 00:00 UTC inclusive. Dataset 1 contains no precipitation, so water stores were carried forward unchanged and no rainfall or flood response was inferred.
 
-The first full Python CI attempt exposed that the general test requirements omitted `netCDF4`, even though the new NetCDF reader tests require it. The requirement has now been added. Ruff also reported an import-order issue in the new reader; the import block has been corrected. Fresh Python CI, Ruff and real-data workflow runs are in progress against the latest branch head (`c639fdce1c88e0d5c60a5f17fd69fbaba5da0362` is the code commit currently under validation). PR approval remains gated on those checks passing.
+The full Python CI workflow passed at the same code commit:
+
+- Workflow run: **53081268354**, test job **164371328961**.
+- **1,636 tests passed**, with 23 warnings.
+- Package build and distribution checks passed.
+- Editable installation, source compilation and the V2.0.6 smoke test passed.
+- Configured line and branch coverage both remained at **100.00%**.
+
+Pinned Ruff 0.14.10 checks also passed:
+
+- Workflow run: **53081268362**, Ruff job **164371328957**.
+- Lint and changed-file formatting checks passed.
+
+This confirms repository-contained real-data reproduction. Neither the prepared NPZ nor a Library copy is required. The NPZ remains a derived compatibility input only. No code changed after the validated code commit; subsequent branch-head commits updated documentation only.
 
 ## 9. Acceptance criteria
 
