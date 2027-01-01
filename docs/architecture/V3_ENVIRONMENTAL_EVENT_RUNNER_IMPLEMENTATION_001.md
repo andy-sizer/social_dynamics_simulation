@@ -181,6 +181,6 @@ This section makes the unfinished implementation work visible as a checklist. It
 
 ### Tracking and scope rules
 
-The event-code items above are currently recorded in this implementation document rather than as separate GitHub issues. The scientific/data-validation items are also recorded in the storm research document and branch governance checkpoint. Do not create one issue per checklist line merely to duplicate this record. Create or update an issue when a discrete item is selected for active implementation, has a concrete acceptance contract, or needs independent discussion.
+The complete storm/event implementation and scientific-validation backlog is also tracked in open GitHub issue [#131 — Track remaining storm event, forcing and validation work](https://github.com/andy-sizer/social_dynamics_simulation/issues/131). This issue is the durable cross-session reminder; this document remains the detailed technical checklist and the storm research document remains the evidence inventory. Update both the issue and the relevant document when status changes.
 
 Before starting further V3.0.8 work, review this checklist against the release scope and mark items as: implemented, explicitly deferred, or selected for the current increment. Do not silently treat a documented V3.0.8+ continuation item as a V3.0.8 release commitment.
