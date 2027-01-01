@@ -183,7 +183,6 @@ def test_runner_rejects_final_observation_at_wrong_tick():
         EnvironmentalEventRunner().run(plan, WrongTickBackend())
 
 
-
 def test_runner_rejects_observation_at_wrong_event_boundary():
     class WrongBoundaryBackend(RecordingBackend):
         def observe(self):
