@@ -5,6 +5,7 @@ minimising cumulative positive elevation gain. The path is lowered to create
 a descending route. This is a diagnostic alternative, not a calibrated
 geomorphic incision model or a production default.
 """
+
 from __future__ import annotations
 
 import heapq
@@ -193,8 +194,10 @@ def breach_depressions_d8(
     for row in range(grid.rows):
         for column in range(grid.columns):
             height = conditioned[row][column]
-            if height is None or row in (0, grid.rows - 1) or column in (
-                0, grid.columns - 1
+            if (
+                height is None
+                or row in (0, grid.rows - 1)
+                or column in (0, grid.columns - 1)
             ):
                 continue
             best_gradient = 0.0
@@ -214,7 +217,8 @@ def breach_depressions_d8(
 
     cut_depth = tuple(
         tuple(
-            None if elevation.values[r][c] is None
+            None
+            if elevation.values[r][c] is None
             else float(elevation.values[r][c]) - float(conditioned[r][c])
             for c in range(grid.columns)
         )
@@ -226,15 +230,21 @@ def breach_depressions_d8(
     cell_area = grid.cell_size_m * grid.cell_size_m
     return BreachConditioningResult(
         conditioned_elevation=RasterLayer(
-            f"{elevation.layer_id}-breached", "elevation", "m",
-            tuple(tuple(row) for row in conditioned), provenance=elevation.provenance,
+            f"{elevation.layer_id}-breached",
+            "elevation",
+            "m",
+            tuple(tuple(row) for row in conditioned),
+            provenance=elevation.provenance,
         ),
         downstream_cells=tuple(tuple(row) for row in downstream),
         sink_cells_before=roots,
         breached_paths=tuple(paths),
         cut_depth_m=RasterLayer(
-            f"{elevation.layer_id}-breach-cut-depth", "breach_cut_depth", "m",
-            cut_depth, provenance=elevation.provenance,
+            f"{elevation.layer_id}-breach-cut-depth",
+            "breach_cut_depth",
+            "m",
+            cut_depth,
+            provenance=elevation.provenance,
         ),
         breached_cell_count=len(positive),
         maximum_cut_depth_m=max(positive, default=0.0),

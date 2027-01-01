@@ -11,7 +11,7 @@ from social_dynamics_simulation.geography.world import GridSpec, RasterLayer
 def _pit():
     grid = GridSpec(rows=5, columns=5, cell_size_m=100.0)
     elevation = RasterLayer(
-        "dem", "elevation", "m",
+        "dem",\n        "elevation",\n        "m",
         (
             (10.0, 10.0, 10.0, 10.0, 10.0),
             (10.0, 8.0, 8.0, 8.0, 10.0),
