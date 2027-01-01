@@ -410,6 +410,7 @@ def test_rainfall_pulse_can_run_through_river_floodplain_process():
 def test_rainfall_event_handler_continues_after_checkpoint_restore():
     original = TerrainEnvironmentSimulation()
     events = (
+        storm_event("storm-start-checkpoint", 0, "start"),
         EnvironmentalEvent.create(
             "rain-before-checkpoint",
             "rainfall_pulse",
@@ -422,6 +423,7 @@ def test_rainfall_event_handler_continues_after_checkpoint_restore():
             2,
             {"rainfall_mm": 6.0},
         ),
+        storm_event("storm-end-checkpoint", 3, "end"),
     )
     backend = TerrainEnvironmentEventBackend(
         horizon_exclusive=4,
@@ -454,4 +456,11 @@ def test_rainfall_event_handler_continues_after_checkpoint_restore():
         "rain-before-checkpoint",
         "rain-after-checkpoint",
     ]
+    storm_ids = [
+        record.observation.event_id
+        for record in observation.history.records
+        if record.kind == "event"
+        and record.observation.event_type in {"storm_started", "storm_ended"}
+    ]
+    assert storm_ids == ["storm-start-checkpoint", "storm-end-checkpoint"]
     assert observation.run.tick == 4
