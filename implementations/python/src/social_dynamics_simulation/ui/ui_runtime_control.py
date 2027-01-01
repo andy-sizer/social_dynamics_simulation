@@ -144,14 +144,19 @@ class RuntimeControlService:
                 previous_tick = -1
                 for index, raw_event in enumerate(event_plan):
                     if not isinstance(raw_event, dict) or set(raw_event) != {
-                        "event_id", "event_type", "tick", "payload"
+                        "event_id",
+                        "event_type",
+                        "tick",
+                        "payload",
                     }:
                         raise ValueError(
                             f"event_plan[{index}] must contain event_id, event_type, tick and payload"
                         )
                     event_id = raw_event["event_id"]
                     if not isinstance(event_id, str) or not event_id.strip():
-                        raise ValueError(f"event_plan[{index}].event_id must be non-empty")
+                        raise ValueError(
+                            f"event_plan[{index}].event_id must be non-empty"
+                        )
                     if event_id in event_ids:
                         raise ValueError("event_plan event IDs must be unique")
                     event_ids.add(event_id)
@@ -162,7 +167,9 @@ class RuntimeControlService:
                         )
                     previous_tick = tick
                     if not isinstance(raw_event["event_type"], str):
-                        raise ValueError(f"event_plan[{index}].event_type must be a string")
+                        raise ValueError(
+                            f"event_plan[{index}].event_type must be a string"
+                        )
                     event = EnvironmentalEvent.create(
                         event_id,
                         raw_event["event_type"],
