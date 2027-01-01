@@ -671,10 +671,26 @@ def test_explicit_world_checkpoint_preserves_crs_provenance_and_hydrology():
         grid=replace(base.grid, crs="EPSG:32648"),
         elevation=replace(base.elevation, provenance=metadata),
     )
+    soil_metadata = replace(
+        metadata, source_id="synthetic-soil-01", source_semantic="soil_moisture"
+    )
+    surface_metadata = replace(
+        metadata, source_id="synthetic-surface-01", source_semantic="surface_water"
+    )
+    initial_environment = _environment_for(world)
+    environment = replace(
+        initial_environment,
+        soil_moisture_mm=replace(
+            initial_environment.soil_moisture_mm, provenance=soil_metadata
+        ),
+        surface_water_mm=replace(
+            initial_environment.surface_water_mm, provenance=surface_metadata
+        ),
+    )
     source = TerrainEnvironmentSimulation()
     created = source.create_world_run(
         world,
-        _environment_for(world),
+        environment,
         StormState(
             "portable-hydrology-storm", 1.0, 1.0, 2.0, 6.0,
             velocity_columns_per_tick=0.1,
@@ -699,6 +715,14 @@ def test_explicit_world_checkpoint_preserves_crs_provenance_and_hydrology():
     assert restored_state.world == world
     assert restored_state.world.grid.crs == "EPSG:32648"
     assert restored_state.world.elevation.provenance == metadata
+    assert (
+        restored_state.process.environmental_state.soil_moisture_mm.provenance
+        == soil_metadata
+    )
+    assert (
+        restored_state.process.environmental_state.surface_water_mm.provenance
+        == surface_metadata
+    )
     assert restored_state.river_floodplain_process is not None
     assert restored_state.river_floodplain_process.reach_cells == (
         ("main", ((1, 1),)),
