@@ -1,8 +1,8 @@
 # V3.0.8 general-world environmental runtime
 
 **Document ID:** V3-GEO-RUNTIME-002  
-**Version:** 0.3  
-**Status:** Explicit-world runtime, configurable hydrology topology and portable checkpoints implemented; validation pending  
+**Version:** 0.4  
+**Status:** Explicit-world runtime, configurable hydrology topology and portable checkpoints implemented and validated  
 **Date:** 1 January 2027  
 **Work branch:** `v3.0.8-general-world-runtime`
 
@@ -53,3 +53,8 @@ The explicit topology increment adds caller-supplied channel/floodplain configur
 ## 8. Remaining work
 
 Portable checkpoint/restore is implemented on this branch. The implementation embeds the complete world and construction inputs and relies on the shared runtime export for dynamic process/scheduler state. Deterministic continuation and full compatibility validation are required before the follow-up issue can be closed.
+
+
+## 9. Portable checkpoint validation
+
+Python CI [run 53111635784](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53111635784) passed **1,649 tests**, 100% configured line and branch coverage, package build/install, source compilation and V2.0.6 smoke checks. Pinned Ruff 0.14.10 [run 53111635739](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53111635739) passed. The deterministic continuation tests cover both explicit worlds without hydrology and explicit worlds with caller-supplied river/floodplain topology.
