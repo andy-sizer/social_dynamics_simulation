@@ -224,3 +224,8 @@ assessment.
 ## Exact-time comparison correction — 2 January 2027
 
 The Haiyan comparison now interpolates the selected agency track to the exact IMERG interval start before fitting the symmetric baseline. The optional shear-aware field uses that same observation, so a difference between the two rainfall fields is not confounded by different cyclone-centre positions. The nearest underlying agency-fix offset is retained in the report; extrapolation remains prohibited. This improves the fairness of the in-sample comparison but does not change its status into independent validation.
+
+
+## Verification checkpoint — 2 January 2027
+
+The full Python CI suite passed with **1,717 tests passed and 23 warnings** on the storm implementation (`v3.0.8-development`, commit `7db566fff7afb1d409c8d218e6ed30f010b21b7f`; Actions run [53178266161](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53178266161)). The subsequent exact-head CI and Ruff/format checks passed on `36d8646cbaf723a8daf8caf810552dd0fece0a82` (Actions runs [53178508008](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53178508008) and [53178508021](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53178508021)). The latter commit includes the formatting correction for the comparison metric expressions. No production calibration or independent meteorological validation is implied by these software checks.
