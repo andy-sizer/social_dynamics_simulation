@@ -188,9 +188,7 @@ class RiverFloodplainConfiguration:
                     raise ValueError(
                         f"outflow schedule entry {index} has invalid reach IDs"
                     )
-                values[reach_id] = _finite_nonnegative(
-                    volume, "reach outflow volume"
-                )
+                values[reach_id] = _finite_nonnegative(volume, "reach outflow volume")
             if set(values) != set(reach_ids):
                 raise ValueError(
                     f"outflow schedule entry {index} must cover every reach"
