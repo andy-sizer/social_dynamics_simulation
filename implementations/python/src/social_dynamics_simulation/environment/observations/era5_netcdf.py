@@ -101,7 +101,7 @@ def read_era5_netcdf(path: str | pathlib.Path) -> era5.ERA5Dataset:
                 lower=-90.0,
                 upper=90.0,
             )
-            longitudes = _validate_axis(
+            longitudes = era5._validate_axis(
                 longitude_variable[:],
                 name="longitude_degrees_east",
                 lower=-180.0,
