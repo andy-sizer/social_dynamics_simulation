@@ -181,3 +181,14 @@ def test_runner_rejects_final_observation_at_wrong_tick():
     plan = EnvironmentalEventPlan((event("one", "storm", 0),), 2, "single")
     with pytest.raises(ValueError, match="exclusive horizon"):
         EnvironmentalEventRunner().run(plan, WrongTickBackend())
+
+
+
+def test_runner_rejects_observation_at_wrong_event_boundary():
+    class WrongBoundaryBackend(RecordingBackend):
+        def observe(self):
+            return SimpleNamespace(run=SimpleNamespace(tick=self.tick + 1))
+
+    plan = EnvironmentalEventPlan((event("one", "storm", 0),), 2, "single")
+    with pytest.raises(ValueError, match="event boundary observation"):
+        EnvironmentalEventRunner().run(plan, WrongBoundaryBackend())
