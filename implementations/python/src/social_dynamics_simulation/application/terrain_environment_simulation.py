@@ -756,6 +756,12 @@ class _CustomWorldTerrainEnvironmentStateCodec:
             "temperature": self._raster_payload(
                 process.environmental_state.temperature_c
             ),
+            "soil_moisture": self._raster_payload(
+                process.environmental_state.soil_moisture_mm
+            ),
+            "surface_water": self._raster_payload(
+                process.environmental_state.surface_water_mm
+            ),
             "process_config": {
                 "infiltration_capacity_mm": config.infiltration_capacity_mm,
                 "soil_capacity_mm": config.soil_capacity_mm,
@@ -794,6 +800,8 @@ class _CustomWorldTerrainEnvironmentStateCodec:
         if not isinstance(payload, dict) or set(payload) != {
             "world",
             "temperature",
+            "soil_moisture",
+            "surface_water",
             "process_config",
             "storm",
             "event_plan",
@@ -802,8 +810,14 @@ class _CustomWorldTerrainEnvironmentStateCodec:
             raise ValueError("custom-world checkpoint fields are invalid")
         world = self._world_from_payload(payload["world"])
         temperature = self._raster_from_payload(payload["temperature"])
-        if temperature.shape != (world.grid.rows, world.grid.columns):
-            raise ValueError("checkpoint temperature grid does not match world")
+        soil_moisture = self._raster_from_payload(payload["soil_moisture"])
+        surface_water = self._raster_from_payload(payload["surface_water"])
+        expected_shape = (world.grid.rows, world.grid.columns)
+        if any(
+            layer.shape != expected_shape
+            for layer in (temperature, soil_moisture, surface_water)
+        ):
+            raise ValueError("checkpoint environmental raster grids do not match world")
         raw_config = payload["process_config"]
         expected_config = {
             "infiltration_capacity_mm",
@@ -880,6 +894,8 @@ class _CustomWorldTerrainEnvironmentStateCodec:
         return {
             "world": world,
             "temperature": temperature,
+            "soil_moisture": soil_moisture,
+            "surface_water": surface_water,
             "config": config,
             "storm": storm,
             "event_plan": event_plan,
@@ -1340,9 +1356,7 @@ class TerrainEnvironmentSimulation:
                 tuple(None if value is None else 0.0 for value in row) for row in mask
             )
             environmental = EnvironmentalState(
-                temperature,
-                RasterLayer("soil_moisture", "soil_moisture", "mm", zeros),
-                RasterLayer("surface_water", "surface_water", "mm", zeros),
+                temperature, component["soil_moisture"], component["surface_water"]
             )
             process = EnvironmentalStepProcess(
                 world, environmental, storm, process_config
