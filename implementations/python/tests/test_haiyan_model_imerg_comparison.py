@@ -136,6 +136,8 @@ def test_haiyan_model_imerg_comparison_writes_calibration_report(tmp_path, monke
     assert report["symmetric_model_fit"]["fit_cells"] > 0
     assert report["symmetric_model_fit"]["weighted_rmse_mm"] >= 0
     assert report["shear_source"]["sha256"]
-    assert report["asymmetric_model_comparison"]["shear"][\n        "magnitude_m_s"\n    ] == pytest.approx(10.0)
+    assert report["asymmetric_model_comparison"]["shear"][
+        "magnitude_m_s"
+    ] == pytest.approx(10.0)
     assert report["asymmetric_model_comparison"]["metrics"]["comparison_cells"] > 0
     assert "not independent validation" in " ".join(report["interpretation"])
