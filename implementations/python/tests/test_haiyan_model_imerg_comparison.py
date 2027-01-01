@@ -5,6 +5,7 @@ import json
 import pathlib
 import runpy
 import sys
+from types import SimpleNamespace
 
 import h5py
 import numpy as np
@@ -131,6 +132,7 @@ def test_haiyan_model_imerg_comparison_writes_calibration_report(tmp_path, monke
     assert report["comparison_type"].startswith("in-sample calibration")
     assert report["track"]["source_agency"] == "jtwc_wp"
     assert report["track"]["translation_bearing_degrees"] == 290.0
+    assert report["track"]["coordinate_source"] == "IBTrACS USA_LAT/USA_LON"
     assert report["track"]["velocity_rows_per_tick"] == pytest.approx(0.5384081096)
     assert report["track"]["velocity_columns_per_tick"] == pytest.approx(-1.4792641236)
     assert report["symmetric_model_fit"]["fit_cells"] > 0
@@ -141,3 +143,36 @@ def test_haiyan_model_imerg_comparison_writes_calibration_report(tmp_path, monke
     ] == pytest.approx(10.0)
     assert report["asymmetric_model_comparison"]["metrics"]["comparison_cells"] > 0
     assert "not independent validation" in " ".join(report["interpretation"])
+
+
+def test_comparison_selects_exact_interpolated_track_position_for_both_models():
+    script = (
+        pathlib.Path(__file__).parents[1]
+        / "scripts"
+        / "compare_haiyan_model_to_imerg.py"
+    )
+    namespace = runpy.run_path(str(script))
+    track_source = (
+        pathlib.Path(__file__).parent / "fixtures" / "ibtracs_v04r01_haiyan_excerpt.csv"
+    )
+    tracks = namespace["read_ibtracs_tracks"](track_source, agency_series="USA")
+    target_time = datetime.datetime(
+        2013, 11, 7, 1, 30, tzinfo=datetime.timezone.utc
+    )
+    args = SimpleNamespace(
+        storm_id="2013306N07162",
+        agency_series="USA",
+        track_type="MAIN",
+        source_agency="jtwc_wp",
+        maximum_track_offset_hours=3.0,
+    )
+
+    track, observation, nearest_offset = namespace["select_track"](
+        tracks, args, target_time
+    )
+
+    assert track.storm_id == "2013306N07162"
+    assert observation.observed_at == target_time
+    assert observation.coordinate_source == "great_circle_interpolation"
+    assert nearest_offset == 90 * 60
+    assert observation.translation_speed_m_s > 0.0
