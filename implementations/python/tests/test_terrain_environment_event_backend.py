@@ -213,9 +213,7 @@ def test_rainfall_only_run_is_executed_and_recorded():
         item for item in events if item.event_type == "rainfall_pulse_applied"
     ]
     assert [item.event_id for item in rainfall_events] == ["rain-a", "rain-b"]
-    assert [
-        json.loads(item.data_json) for item in rainfall_events
-    ] == [
+    assert [json.loads(item.data_json) for item in rainfall_events] == [
         {"event_tick": 0, "rainfall_mm": 5.0},
         {"event_tick": 2, "rainfall_mm": 3.0},
     ]
