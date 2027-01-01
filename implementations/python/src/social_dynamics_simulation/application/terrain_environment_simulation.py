@@ -165,7 +165,10 @@ class _ObservationRecordingProcess:
                 ),
                 "end": ("storm_ended", "Storm ended"),
             }[event.action]
-            event_id = f"storm-lifecycle:{self._lifecycle.storm.storm_id}:{event.tick}:{event.action}"
+            event_id = event.event_id or (
+                f"storm-lifecycle:{self._lifecycle.storm.storm_id}:"
+                f"{event.tick}:{event.action}"
+            )
             event_data = {
                 "storm_id": self._lifecycle.storm.storm_id,
                 "active": self._lifecycle.active,
