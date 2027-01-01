@@ -1,8 +1,8 @@
-"""Validated, provenance-preserving tropical-cyclone track observations.
+"""Validated, provenance-preserving tropical-cyclone tracks and interpolation.
 
-This module defines an input contract only. It does not interpolate tracks,
-estimate wind fields, or simulate cyclone dynamics. Physical quantities use
-SI units while retaining source agency and wind averaging-period metadata.
+This module defines the track input contract and bounded interpolation. It
+does not estimate wind fields or simulate cyclone dynamics. Physical quantities
+use SI units while retaining source agency and wind averaging-period metadata.
 """
 
 from __future__ import annotations
@@ -152,6 +152,7 @@ class TropicalCycloneTrack:
         if any(later <= earlier for earlier, later in zip(times, times[1:])):
             raise ValueError("observations must be strictly time-ordered")
 
+
 def _great_circle_distance_and_bearing(
     latitude_a: float,
     longitude_a: float,
@@ -163,21 +164,16 @@ def _great_circle_distance_and_bearing(
     phi_a = math.radians(latitude_a)
     phi_b = math.radians(latitude_b)
     delta_phi = phi_b - phi_a
-    delta_lambda = math.radians(
-        (longitude_b - longitude_a + 180.0) % 360.0 - 180.0
-    )
+    delta_lambda = math.radians((longitude_b - longitude_a + 180.0) % 360.0 - 180.0)
     haversine = (
         math.sin(delta_phi / 2.0) ** 2
-        + math.cos(phi_a)
-        * math.cos(phi_b)
-        * math.sin(delta_lambda / 2.0) ** 2
+        + math.cos(phi_a) * math.cos(phi_b) * math.sin(delta_lambda / 2.0) ** 2
     )
     distance = 2.0 * radius_m * math.asin(min(1.0, math.sqrt(haversine)))
     y = math.sin(delta_lambda) * math.cos(phi_b)
-    x = (
-        math.cos(phi_a) * math.sin(phi_b)
-        - math.sin(phi_a) * math.cos(phi_b) * math.cos(delta_lambda)
-    )
+    x = math.cos(phi_a) * math.sin(phi_b) - math.sin(phi_a) * math.cos(
+        phi_b
+    ) * math.cos(delta_lambda)
     bearing = math.degrees(math.atan2(y, x)) % 360.0
     return distance, bearing
 
@@ -246,9 +242,10 @@ def interpolate_track_observation(
             )
             omega = math.acos(dot)
             if omega < 1e-12:
-                latitude = first.latitude_degrees + (
-                    second.latitude_degrees - first.latitude_degrees
-                ) * fraction
+                latitude = (
+                    first.latitude_degrees
+                    + (second.latitude_degrees - first.latitude_degrees) * fraction
+                )
                 longitude_delta = (
                     second.longitude_degrees - first.longitude_degrees + 180.0
                 ) % 360.0 - 180.0
@@ -260,8 +257,7 @@ def interpolate_track_observation(
                 weight_a = math.sin((1.0 - fraction) * omega) / denominator
                 weight_b = math.sin(fraction * omega) / denominator
                 vector = tuple(
-                    weight_a * a + weight_b * b
-                    for a, b in zip(vector_a, vector_b)
+                    weight_a * a + weight_b * b for a, b in zip(vector_a, vector_b)
                 )
                 latitude = math.degrees(
                     math.atan2(vector[2], math.hypot(vector[0], vector[1]))
