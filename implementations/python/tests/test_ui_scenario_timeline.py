@@ -138,7 +138,6 @@ def test_timeline_rejects_inconsistent_raster_layer_sets():
         render_scenario_timeline(invalid)
 
 
-
 def test_timeline_renders_custom_environment_event_runner_result():
     plan = EnvironmentalEventPlan(
         (
