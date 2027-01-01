@@ -79,7 +79,7 @@ def test_reader_rejects_incompatible_grib_temporal_metadata(
     _write_tp(path, **metadata)
 
     with pytest.raises(ValueError, match=message):
-        read_era5_total_precipitation_netcdf(path)
+        read_era5_total_precipitation_netcdf(path, source_stream="oper")
 
 
 def test_dataset_rejects_non_hourly_valid_time_sequence():
