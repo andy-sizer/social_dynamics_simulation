@@ -12,6 +12,7 @@ import heapq
 import math
 from collections import deque
 from dataclasses import dataclass
+from typing import cast
 
 from social_dynamics_simulation.geography.world import Cell, GridSpec, RasterLayer
 
@@ -28,6 +29,9 @@ class BreachConditioningResult:
     breached_cell_count: int
     maximum_cut_depth_m: float
     total_cut_volume_m3: float
+    search_visited_cell_count: int
+    breached_path_count: int
+    paths_included: bool
 
 
 def _neighbours(cell: Cell, grid: GridSpec) -> tuple[Cell, ...]:
@@ -51,8 +55,11 @@ def _minimum_plateau_roots(
     }
     unvisited = set(valid)
     roots: list[Cell] = []
-    while unvisited:
-        start = min(unvisited)
+    # Sorting once preserves the previous deterministic min(unvisited) order
+    # without rescanning the remaining set for every distinct plateau.
+    for start in sorted(valid):
+        if start not in unvisited:
+            continue
         height = float(values[start[0]][start[1]])
         queue = deque([start])
         plateau = {start}
@@ -75,43 +82,68 @@ def _minimum_plateau_roots(
     return tuple(sorted(roots))
 
 
-def _least_uphill_path(
-    values: tuple[tuple[float | None, ...], ...],
-    grid: GridSpec,
-    source: Cell,
-) -> tuple[Cell, ...] | None:
-    """Find a deterministic path minimising cumulative positive ascent."""
-    costs = {source: 0.0}
-    parents: dict[Cell, Cell | None] = {source: None}
-    queue: list[tuple[float, int, int]] = [(0.0, source[0], source[1])]
-    destination: Cell | None = None
+def _least_uphill_successors(
+    values: tuple[tuple[float | None, ...], ...], grid: GridSpec
+) -> tuple[dict[Cell, Cell | None], tuple[Cell, ...], int]:
+    """Build least-uphill paths to any boundary with one reverse Dijkstra pass.
+
+    For an original forward edge u -> v, the cost is positive ascent
+    max(0, z(v) - z(u)). Starting at all valid boundary cells and relaxing
+    reverse edges therefore computes the exact same least-ascent cost from
+    every reachable cell to its cheapest boundary outlet in one search.
+    """
+    costs: dict[Cell, float] = {}
+    successors: dict[Cell, Cell | None] = {}
+    queue: list[tuple[float, int, int]] = []
+    for row in range(grid.rows):
+        for column in range(grid.columns):
+            if (
+                row in (0, grid.rows - 1) or column in (0, grid.columns - 1)
+            ) and values[row][column] is not None:
+                cell = (row, column)
+                costs[cell] = 0.0
+                successors[cell] = None
+                heapq.heappush(queue, (0.0, row, column))
+
+    settled_count = 0
+    settled_order: list[Cell] = []
     while queue:
         cost, row, column = heapq.heappop(queue)
         cell = (row, column)
         if cost != costs.get(cell):
             continue
-        if row in (0, grid.rows - 1) or column in (0, grid.columns - 1):
-            destination = cell
-            break
+        settled_count += 1
+        settled_order.append(cell)
         current_height = float(values[row][column])
-        for neighbour in _neighbours(cell, grid):
-            neighbour_height = values[neighbour[0]][neighbour[1]]
-            if neighbour_height is None:
+        for predecessor in _neighbours(cell, grid):
+            predecessor_height = values[predecessor[0]][predecessor[1]]
+            if predecessor_height is None:
                 continue
-            candidate = cost + max(0.0, float(neighbour_height) - current_height)
-            previous = costs.get(neighbour)
+            candidate = cost + max(0.0, current_height - float(predecessor_height))
+            previous = costs.get(predecessor)
             if previous is None or candidate < previous:
-                costs[neighbour] = candidate
-                parents[neighbour] = cell
-                heapq.heappush(queue, (candidate, neighbour[0], neighbour[1]))
-    if destination is None:
+                costs[predecessor] = candidate
+                successors[predecessor] = cell
+                heapq.heappush(queue, (candidate, predecessor[0], predecessor[1]))
+    return successors, tuple(settled_order), settled_count
+
+
+def _path_to_boundary(
+    source: Cell, successors: dict[Cell, Cell | None]
+) -> tuple[Cell, ...] | None:
+    """Reconstruct a deterministic source-to-boundary path."""
+    if source not in successors:
         return None
-    path: list[Cell] = []
-    current: Cell | None = destination
-    while current is not None:
+    path = [source]
+    visited = {source}
+    current = source
+    while successors[current] is not None:
+        current = successors[current]
+        if current in visited:
+            return None
         path.append(current)
-        current = parents[current]
-    return tuple(reversed(path))
+        visited.add(current)
+    return tuple(path)
 
 
 def breach_depressions_d8(
@@ -120,6 +152,7 @@ def breach_depressions_d8(
     *,
     minimum_drop_m: float = 0.01,
     maximum_cut_depth_m: float | None = None,
+    include_paths: bool = True,
 ) -> BreachConditioningResult:
     """Carve least-uphill-cost paths from interior sink plateaus to the edge.
 
@@ -144,6 +177,8 @@ def breach_depressions_d8(
         or minimum_drop_m <= 0
     ):
         raise ValueError("minimum_drop_m must be finite and positive")
+    if not isinstance(include_paths, bool):
+        raise ValueError("include_paths must be a boolean")
     if maximum_cut_depth_m is not None and (
         isinstance(maximum_cut_depth_m, bool)
         or not isinstance(maximum_cut_depth_m, (int, float))
@@ -154,40 +189,88 @@ def breach_depressions_d8(
 
     conditioned = [list(row) for row in elevation.values]
     roots = _minimum_plateau_roots(elevation.values, grid)
+    successors, settled_order, search_visited_cell_count = _least_uphill_successors(
+        elevation.values, grid
+    )
     paths: list[tuple[Cell, ...]] = []
-    for root in roots:
-        path = _least_uphill_path(elevation.values, grid, root)
-        if path is None:
-            continue
-        proposed: list[tuple[Cell, float]] = []
-        previous_cell = root
-        previous_height = float(conditioned[root[0]][root[1]])
-        for cell in path[1:]:
-            row, column = cell
-            distance_factor = math.hypot(
-                cell[0] - previous_cell[0], cell[1] - previous_cell[1]
+    breached_path_count = 0
+    if maximum_cut_depth_m is None:
+        # The successor graph is a forest directed from each cell towards an
+        # outlet. Reverse Dijkstra settlement order is therefore a topological
+        # order from sink roots towards the boundary. Propagating the lowest
+        # required elevation once per cell is equivalent to cutting every root
+        # path in sequence, without reconstructing and storing all paths.
+        required_targets = {
+            root: cast(float, elevation.values[root[0]][root[1]])
+            for root in roots
+            if root in successors
+        }
+        for cell in reversed(settled_order):
+            target_height = required_targets.get(cell)
+            if target_height is None:
+                continue
+            successor = successors[cell]
+            if successor is None:
+                continue
+            distance_factor = math.hypot(successor[0] - cell[0], successor[1] - cell[1])
+            successor_height = cast(float, elevation.values[successor[0]][successor[1]])
+            next_target = min(
+                successor_height,
+                target_height - float(minimum_drop_m) * distance_factor,
             )
-            target = min(
-                float(conditioned[row][column]),
-                previous_height - float(minimum_drop_m) * distance_factor,
+            previous_target = required_targets.get(successor)
+            if previous_target is None or next_target < previous_target:
+                required_targets[successor] = next_target
+        for (row, column), target in required_targets.items():
+            conditioned[row][column] = min(
+                cast(float, conditioned[row][column]), target
             )
-            proposed.append((cell, target))
-            previous_cell = cell
-            previous_height = target
-        required_cut = max(
-            (
-                float(conditioned[cell[0]][cell[1]]) - target
-                for cell, target in proposed
-            ),
-            default=0.0,
-        )
-        if maximum_cut_depth_m is not None and required_cut > maximum_cut_depth_m:
-            continue
-        for (row, column), target in proposed:
-            conditioned[row][column] = target
-        if proposed:
-            paths.append(path)
-
+        reachable_roots = tuple(root for root in roots if root in successors)
+        breached_path_count = len(reachable_roots)
+        if include_paths:
+            paths.extend(
+                path
+                for root in reachable_roots
+                if (path := _path_to_boundary(root, successors)) is not None
+            )
+    else:
+        # With a cut-depth cap, each complete root path must be evaluated
+        # before it is accepted or rejected. Keep the explicit per-path
+        # calculation for that less-common diagnostic mode.
+        for root in roots:
+            path = _path_to_boundary(root, successors)
+            if path is None:
+                continue
+            proposed: list[tuple[Cell, float]] = []
+            previous_cell = root
+            previous_height = float(conditioned[root[0]][root[1]])
+            for cell in path[1:]:
+                row, column = cell
+                distance_factor = math.hypot(
+                    cell[0] - previous_cell[0], cell[1] - previous_cell[1]
+                )
+                target = min(
+                    float(conditioned[row][column]),
+                    previous_height - float(minimum_drop_m) * distance_factor,
+                )
+                proposed.append((cell, target))
+                previous_cell = cell
+                previous_height = target
+            required_cut = max(
+                (
+                    float(conditioned[cell[0]][cell[1]]) - target
+                    for cell, target in proposed
+                ),
+                default=0.0,
+            )
+            if required_cut > maximum_cut_depth_m:
+                continue
+            for (row, column), target in proposed:
+                conditioned[row][column] = target
+            if proposed:
+                breached_path_count += 1
+                if include_paths:
+                    paths.append(path)
     downstream: list[list[Cell | None]] = [
         [None for _ in range(grid.columns)] for _ in range(grid.rows)
     ]
@@ -249,4 +332,7 @@ def breach_depressions_d8(
         breached_cell_count=len(positive),
         maximum_cut_depth_m=max(positive, default=0.0),
         total_cut_volume_m3=sum(positive) * cell_area,
+        search_visited_cell_count=search_visited_cell_count,
+        breached_path_count=breached_path_count,
+        paths_included=include_paths,
     )
