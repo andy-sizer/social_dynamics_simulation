@@ -464,3 +464,11 @@ def test_rainfall_event_handler_continues_after_checkpoint_restore():
     ]
     assert storm_ids == ["storm-start-checkpoint", "storm-end-checkpoint"]
     assert observation.run.tick == 4
+
+
+def test_river_floodplain_backend_rejects_horizon_beyond_configured_forcing():
+    with pytest.raises(ValueError, match="at most 500 ticks"):
+        TerrainEnvironmentEventBackend(
+            horizon_exclusive=501,
+            scenario_id="river_floodplain",
+        )
