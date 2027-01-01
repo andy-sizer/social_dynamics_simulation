@@ -3,7 +3,7 @@
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
 **Version:** 0.2  
 **Date:** 2 January 2027  
-**Status:** Storm event-handler path integrated through the runtime facade; broader multi-hazard composition remains in progress  
+**Status:** Storm event-handler path, live runtime creation and replay integration implemented and verified; second concrete event-handler type requires a forcing-semantics decision  
 **Integration branch:** `v3.0.8`  
 **Development branch:** `v3.0.8-development`
 
@@ -113,11 +113,11 @@ Focused tests now cover:
 - rejection of malformed plans and unsupported event types;
 - live UI exposure of the custom event-plan editor.
 
-The exact GitHub Actions results must be checked on the latest development-branch commit before claiming this increment passes. No empirical storm calibration or independent flood validation is implied by these software tests.
+GitHub Actions passed on implementation commit `17e2ebf97d205ce06e04b68694f9e2cf87b7342f`: 1,745 Python tests passed (23 warnings), and Python Code Quality passed. The subsequent commit changed documentation only. No empirical storm calibration or independent flood validation is implied by these software tests.
 
 ## 6. Remaining implementation increments
 
-1. **Generalise handlers beyond storm lifecycle:** add rainfall forcing, river/flood event, wave/coastal and other process-specific handlers only where a corresponding model process and state contract exist.
+1. **Select and implement the second concrete handler:** choose either a rainfall pulse (additional meteorological forcing) or an explicit river outflow/floodplain pulse (externally supplied interval volume). The existing river/floodplain process accepts explicit reach-outflow schedules, but these are scenario forcing, not observed discharge or a calibrated rainfall-runoff model. This choice determines how standalone flood and true cross-handler concurrent/sequential runs are represented. After this is resolved, extend the registry and concrete backend beyond storm lifecycle.
 2. **Process composition:** let plans activate/deactivate process instances, declare dependencies and enforce same-tick causal order. Concurrent mode must demonstrate real coupling, not merely co-scheduled independent labels.
 3. **Standalone event runs:** provide and test an event-only storm run and an independently runnable flood/runoff event scenario. Current custom plan support is storm lifecycle only.
 4. **Concurrent scenarios:** demonstrate storm rainfall interacting with river/floodplain or wave/coastal processes, with conservation/accounting diagnostics.
