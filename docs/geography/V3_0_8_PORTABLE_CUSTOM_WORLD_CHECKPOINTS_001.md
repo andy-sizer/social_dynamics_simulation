@@ -1,8 +1,8 @@
 # V3.0.8 portable checkpoints for explicit-world environmental runs
 
 **Document ID:** V3-GEO-CHECKPOINT-001  
-**Version:** 0.1  
-**Status:** Implementation candidate; validation pending  
+**Version:** 0.2  
+**Status:** Implementation complete; final validation pending  
 **Date:** 1 January 2027  
 **Related:** V3-GEO-RUNTIME-002; V3-GEO-HYDRO-TOPOLOGY-001; issue #120
 
@@ -19,12 +19,12 @@ Explicit-world model state uses component schema terrain-environment-custom-worl
 The custom-world codec stores:
 - World identity, grid dimensions, cell size, local origin, optional canonical CRS, elevation values and no-data mask.
 - Ordered geographic features and their cell memberships.
-- Elevation and temperature raster metadata, including complete geographic source provenance and transformation history when supplied.
+- Elevation, temperature, soil-moisture and surface-water raster metadata, including complete geographic source provenance and transformation history when supplied.
 - Environmental process capacities, routing flags and optional spatial capacity rasters.
 - Storm identity, current position and movement parameters, intensity baseline, and the complete ordered lifecycle event plan.
 - Optional river/floodplain topology: reach-cell mappings, directed links, reach geometry, continuation storage, floodplain depth raster/cells, explicit outflow/drainage schedules, threshold and boundary-outlet policy.
 
-Current soil-moisture and surface-water stores, environmental process counters and storm process state are preserved by the recurring process state export. River/floodplain continuation storage and water depth are preserved by its process state export. Observation history, scheduler tick/state, RNG snapshot, run manifest and checkpoint envelope integrity hash remain handled by the shared runtime checkpoint contract.
+Current soil-moisture and surface-water stores, environmental process counters and storm process state are preserved by the recurring process state export. Provenance metadata is carried through water updates and process-state restoration. River/floodplain continuation storage and water depth are preserved by its process state export. Observation history, scheduler tick/state, RNG snapshot, run manifest and checkpoint envelope integrity hash remain handled by the shared runtime checkpoint contract.
 
 ## 4. Restore and continuation
 
