@@ -1,7 +1,7 @@
 # V3 Environmental Event Handler and Runner — Implementation Record 001
 
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 2 January 2027  
 **Status:** Storm lifecycle and rainfall-pulse handlers integrated with the runtime facade and live UI; standalone, concurrent, sequential and checkpoint-continuation tests added; current branch verification pending  
 **Integration branch:** `v3.0.8`  
@@ -65,7 +65,7 @@ The live UI includes an optional environmental event-handler JSON editor. Leavin
 
 The generic runner can also execute the same backend directly. It configures the backend with the plan's exclusive horizon, advances at event boundaries, and rejects truncated history or observations at incorrect ticks.
 
-Example custom plan for the live UI editor:
+Example custom plan for the live UI editor, combining a storm intensity change and an additional rainfall pulse:
 
 ```json
 [
@@ -80,6 +80,12 @@ Example custom plan for the live UI editor:
     "event_type": "storm_lifecycle",
     "tick": 3,
     "payload": {"action": "intensity_change", "intensity_multiplier": 1.5}
+  },
+  {
+    "event_id": "rain-pulse",
+    "event_type": "rainfall_pulse",
+    "tick": 4,
+    "payload": {"rainfall_mm": 8.0}
   },
   {
     "event_id": "storm-end",
@@ -119,19 +125,19 @@ Focused tests now cover:
 - rejection of malformed plans and unsupported event types;
 - live UI exposure of the custom event-plan editor.
 
-GitHub Actions passed on implementation commit `17e2ebf97d205ce06e04b68694f9e2cf87b7342f`: 1,745 Python tests passed (23 warnings), and Python Code Quality passed. The subsequent commit changed documentation only. No empirical storm calibration or independent flood validation is implied by these software tests.
+The earlier storm-only integration baseline passed GitHub Actions on commit `17e2ebf97d205ce06e04b68694f9e2cf87b7342f` (1,745 Python tests; 23 warnings) and Python Code Quality. The current branch adds rainfall handlers, live API integration, event-before-process history ordering and checkpoint continuation after that baseline. Those new changes have not yet received a fresh CI run; current-branch verification is therefore pending. No empirical storm calibration or independent flood validation is implied by software tests.
 
 ## 6. Remaining implementation increments
 
 1. **Richer process composition:** extend beyond the two current handlers to explicit activation/deactivation of independent process instances, declared dependencies and domain-specific causal ordering. Do not imply that every environmental process is already independently runnable.
 2. **Additional event families:** add wave/coastal, drought and other hazard handlers only when their physical forcing semantics and process contracts are explicit. Do not reinterpret river outflow as external inflow; the existing outflow schedule is a channel outflow input, not an observed discharge series.
-3. **Handler provenance:** add explicit handler-version and event-plan fingerprints to run manifests, and preserve original user event IDs for every handler type.
+3. **Handler provenance:** add explicit handler-version and event-plan fingerprints to run manifests, and preserve original user event IDs for storm lifecycle observations as well as rainfall pulses.
 4. **Replay/live UX:** keep replay and live-control pages distinct, and ensure live views distinguish current runtime observations from historical frames; replay controls must never mutate a live run.
 5. **Independent physical validation:** keep synthetic software-invariant tests separate from Haiyan, Mangkhut, observed discharge and coastal inundation validation.
 
 ## 7. Acceptance criteria
 
-This work is ready for review when users can create a run through the supported runtime facade, supply and validate a custom event-handler plan, execute it with deterministic runtime ordering, inspect event and process history, navigate recorded replay frames, and obtain a live runtime view without confusing the two. The current two-handler increment is reviewable when standalone, concurrent and sequential scenarios are demonstrated across storm and rainfall handlers, the live API/UI can create and control them, history is complete, and checkpoint continuation is covered. Broader environmental-event capability remains incomplete until additional process families, handler provenance and independent physical validation are added.
+This work is ready for review when users can create a run through the supported runtime facade, supply and validate a custom event-handler plan, execute it with deterministic runtime ordering, inspect event and process history, navigate recorded replay frames, and obtain a live runtime view without confusing the two. The current two-handler increment is reviewable when standalone, concurrent and sequential scenarios are demonstrated across storm and rainfall handlers, the live API/UI can create and control them, history is complete, and checkpoint continuation is covered. The code and tests now implement those capabilities; the current branch still requires fresh GitHub CI and quality checks before a PR is review-ready. Broader environmental-event capability remains incomplete until additional process families, complete handler provenance and independent physical validation are added.
 
 ## 8. Scope control
 
