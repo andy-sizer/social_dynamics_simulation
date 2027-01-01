@@ -103,7 +103,7 @@ Before this experiment can be accepted as reproducible or PR #117 approved:
 5. Run the package-level 97-hour experiment from a clean repository checkout using only the committed LFS object and manifest; retain and inspect the resulting CSV.
 6. Record the exact commit, input hashes and run result in this document.
 
-The project Library copy is a recovery source for completing this gate, not the final experiment dependency. A Git LFS pointer without a successfully uploaded LFS object does not satisfy the gate.
+The project Library copy is a recovery source for completing this gate, not the final experiment dependency. A Git LFS pointer without a successfully uploaded LFS object does not satisfy the gate. A verified ordinary Git blob does satisfy the data-preservation requirement.
 
 ## 9. Acceptance criteria
 
