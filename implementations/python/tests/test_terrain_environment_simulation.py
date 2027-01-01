@@ -18,6 +18,14 @@ from social_dynamics_simulation.environment.storms.model import StormState
 from social_dynamics_simulation.environment.storms.scheduler_events import (
     StormLifecycleEvent,
 )
+from social_dynamics_simulation.environment.water.river_floodplain_config import (
+    RiverFloodplainConfiguration,
+)
+from social_dynamics_simulation.geography.rivers.channel_response import (
+    RiverReachGeometry,
+    RiverReachState,
+)
+from social_dynamics_simulation.geography.rivers.reach_network import RiverReachLink
 from social_dynamics_simulation.geography.world import GridSpec, RasterLayer, World
 
 
@@ -610,3 +618,120 @@ def test_explicit_world_checkpoint_fails_clearly_until_world_codec_exists():
         ValueError, match="portable world and process-configuration encoding"
     ):
         simulation.checkpoint_run(created.run_id)
+
+
+def _explicit_hydrology_config(world):
+    floodplain_cells = ((1, 3),)
+    floodplain_state = RasterLayer(
+        "floodplain_water_depth",
+        "floodplain_water_depth",
+        "m",
+        tuple(
+            tuple(
+                0.0 if (row, column) in floodplain_cells else None
+                for column in range(world.grid.columns)
+            )
+            for row in range(world.grid.rows)
+        ),
+    )
+    return RiverFloodplainConfiguration(
+        reach_cells=(("main", ((1, 1),)),),
+        reaches=(RiverReachLink("main"),),
+        geometries=(RiverReachGeometry("main", 200.0, 2.0, 1.0, 0.75),),
+        initial_reach_states=(RiverReachState("main", 0.0),),
+        floodplain_state=floodplain_state,
+        floodplain_cells=floodplain_cells,
+        reach_outflow_schedule_m3=((("main", 0.0),),) * 8,
+        floodplain_drainage_schedule_m3=(0.0,) * 8,
+    )
+
+
+def test_explicit_world_runtime_accepts_and_runs_caller_hydrology_topology():
+    world = _small_non_square_world()
+    config = _explicit_hydrology_config(world)
+    simulation = TerrainEnvironmentSimulation()
+    created = simulation.create_world_run(
+        world,
+        _environment_for(world),
+        StormState("custom-storm", 1.0, 1.0, 2.0, 6.0),
+        EnvironmentalProcessConfig(2.0, 5.0, 3.0),
+        _explicit_storm_plan(),
+        river_floodplain=config,
+    )
+
+    state = simulation._states[created.run_id]
+    assert state.river_floodplain_process is not None
+    assert state.river_floodplain_process.reach_cells == config.reach_cells
+    assert state.river_floodplain_process.floodplain_cells == config.floodplain_cells
+    assert {
+        layer.layer_id
+        for layer in simulation.observe(created.run_id).environment.rasters
+    } >= {"floodplain_water_depth", "floodplain_inundation_extent"}
+
+    simulation.start_run(created.run_id)
+    _, observed = simulation.advance_run(created.run_id, 1)
+    assert observed.run.tick == 1
+    assert state.river_floodplain_process.steps_completed == 1
+
+
+def test_explicit_hydrology_rejects_reach_cells_on_world_no_data():
+    world = _small_non_square_world()
+    config = replace(
+        _explicit_hydrology_config(world),
+        reach_cells=(("main", ((1, 2),)),),
+    )
+
+    with pytest.raises(ValueError, match="cannot occupy elevation no-data"):
+        config.validate_for_world(world)
+
+
+def test_explicit_hydrology_rejects_out_of_bounds_reach_cells():
+    world = _small_non_square_world()
+    config = replace(
+        _explicit_hydrology_config(world),
+        reach_cells=(("main", ((3, 5),)),),
+    )
+
+    with pytest.raises(ValueError, match="in-bounds integer pairs"):
+        config.validate_for_world(world)
+
+
+def test_explicit_hydrology_rejects_misaligned_floodplain_grid():
+    world = _small_non_square_world()
+    config = _explicit_hydrology_config(world)
+    misaligned = RasterLayer(
+        "floodplain_water_depth",
+        "floodplain_water_depth",
+        "m",
+        ((0.0, None, None, None, None), (None, None, None, None, None)),
+    )
+
+    with pytest.raises(ValueError, match="grid-aligned"):
+        replace(config, floodplain_state=misaligned).validate_for_world(world)
+
+
+def test_explicit_hydrology_rejects_floodplain_values_outside_declared_cells():
+    world = _small_non_square_world()
+    config = _explicit_hydrology_config(world)
+    values = [list(row) for row in config.floodplain_state.values]
+    values[0][0] = 0.0
+    invalid_state = RasterLayer(
+        "floodplain_water_depth",
+        "floodplain_water_depth",
+        "m",
+        tuple(tuple(row) for row in values),
+    )
+
+    with pytest.raises(ValueError, match="outside mapped cells must be no-data"):
+        replace(config, floodplain_state=invalid_state).validate_for_world(world)
+
+
+def test_explicit_hydrology_rejects_schedule_with_missing_reach():
+    world = _small_non_square_world()
+    config = replace(
+        _explicit_hydrology_config(world),
+        reach_outflow_schedule_m3=((("other", 0.0),),) * 8,
+    )
+
+    with pytest.raises(ValueError, match="invalid reach IDs"):
+        config.validate_for_world(world)

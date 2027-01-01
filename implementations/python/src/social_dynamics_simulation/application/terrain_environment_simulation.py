@@ -32,6 +32,9 @@ from social_dynamics_simulation.geography.world import (
 from social_dynamics_simulation.environment.water.rainfall_river_floodplain import (
     RainfallRiverFloodplainStepProcess,
 )
+from social_dynamics_simulation.environment.water.river_floodplain_config import (
+    RiverFloodplainConfiguration,
+)
 from social_dynamics_simulation.geography.rivers.channel_response import (
     RiverReachGeometry,
     RiverReachState,
@@ -710,13 +713,12 @@ class TerrainEnvironmentSimulation:
         event_plan: tuple[StormLifecycleEvent, ...],
         *,
         rng_seed: int = 42,
+        river_floodplain: RiverFloodplainConfiguration | None = None,
     ) -> RunSnapshot:
         """Create a run from an explicit world and forcing configuration.
 
-        Unlike create_demo_run, this entry point never substitutes demo terrain,
-        environmental rasters, storm coordinates or lifecycle events. River and
-        floodplain coupling is intentionally absent unless a later explicit
-        topology configuration is supplied.
+        The optional river_floodplain configuration attaches caller-supplied
+        channel and floodplain topology. No demo topology is substituted.
         """
         if not isinstance(world, World):
             raise TypeError("world must be a World")
@@ -750,11 +752,23 @@ class TerrainEnvironmentSimulation:
                         )
         lifecycle = StormScenarioState(storm, event_plan)
         process = EnvironmentalStepProcess(world, environmental_state, storm, config)
+        if river_floodplain is not None and not isinstance(
+            river_floodplain, RiverFloodplainConfiguration
+        ):
+            raise TypeError(
+                "river_floodplain must be a RiverFloodplainConfiguration or None"
+            )
+        river_floodplain_process = (
+            river_floodplain.build_process(process)
+            if river_floodplain is not None
+            else None
+        )
         state = TerrainEnvironmentRunState(
             world=world,
             process=process,
             storm_lifecycle=lifecycle,
             scenario_id="custom_world",
+            river_floodplain_process=river_floodplain_process,
         )
         with self._lock:
             created = self._runtime.create_run(
