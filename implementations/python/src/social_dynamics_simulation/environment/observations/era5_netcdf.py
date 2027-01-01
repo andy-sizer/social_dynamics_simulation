@@ -8,9 +8,9 @@ from pathlib import Path
 
 from social_dynamics_simulation.environment.observations.era5 import (
     _FIELD_CONTRACT,
+    ERA5Dataset,
     _numpy,
     _validate_axis,
-    ERA5Dataset,
 )
 
 
