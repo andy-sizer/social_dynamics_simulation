@@ -438,6 +438,47 @@ def shear_asymmetric_rainfall_field(
     )
 
 
+def _wind_field_from_dataset_selection(
+    selected,
+    *,
+    valid_time: datetime,
+    level_name: str,
+    latitude_name: str,
+    longitude_name: str,
+    u_name: str,
+    v_name: str,
+) -> ERA5WindField:
+    """Build a validated snapshot from one exact xarray time selection."""
+    levels = selected.sel({level_name: [200, 850]})
+    latitudes = tuple(float(value) for value in levels[latitude_name].values)
+    longitudes = tuple(float(value) for value in levels[longitude_name].values)
+
+    def grid(variable: str, level: int) -> Grid:
+        values = (
+            levels[variable]
+            .sel({level_name: level})
+            .transpose(latitude_name, longitude_name)
+            .values.tolist()
+        )
+        return tuple(
+            tuple(
+                None if not math.isfinite(float(value)) else float(value)
+                for value in row
+            )
+            for row in values
+        )
+
+    return ERA5WindField(
+        valid_time=valid_time,
+        latitudes_degrees=latitudes,
+        longitudes_degrees=longitudes,
+        u_200_m_s=grid(u_name, 200),
+        v_200_m_s=grid(v_name, 200),
+        u_850_m_s=grid(u_name, 850),
+        v_850_m_s=grid(v_name, 850),
+    )
+
+
 def read_era5_pressure_level_winds(
     path: str | Path,
     *,
@@ -466,9 +507,15 @@ def read_era5_pressure_level_winds(
     with xr.open_dataset(path) as dataset:
         utc_valid_time = valid_time.astimezone(timezone.utc).replace(tzinfo=None)
         selected = dataset.sel({time_name: utc_valid_time})
-        levels = selected.sel({level_name: [200, 850]})
-        latitudes = tuple(float(value) for value in levels[latitude_name].values)
-        longitudes = tuple(float(value) for value in levels[longitude_name].values)
+        return _wind_field_from_dataset_selection(
+            selected,
+            valid_time=valid_time,
+            level_name=level_name,
+            latitude_name=latitude_name,
+            longitude_name=longitude_name,
+            u_name=u_name,
+            v_name=v_name,
+        )
 
         def grid(variable: str, level: int) -> Grid:
             values = levels[variable].sel({level_name: level}).values.tolist()
@@ -489,3 +536,65 @@ def read_era5_pressure_level_winds(
             u_850_m_s=grid(u_name, 850),
             v_850_m_s=grid(v_name, 850),
         )
+
+
+
+def read_era5_pressure_level_wind_series(
+    path: str | Path,
+    *,
+    valid_times: tuple[datetime, ...],
+    time_name: str = "valid_time",
+    level_name: str = "pressure_level",
+    latitude_name: str = "latitude",
+    longitude_name: str = "longitude",
+    u_name: str = "u",
+    v_name: str = "v",
+) -> tuple[ERA5WindField, ...]:
+    """Read an ordered series of exact ERA5 200/850 hPa wind snapshots.
+
+    The file is opened once. Requested times must be timezone-aware, unique
+    and strictly increasing; every timestamp must exist exactly in the source.
+    No temporal interpolation, extrapolation or missing-time substitution is
+    performed.
+    """
+    if not isinstance(valid_times, tuple) or not valid_times:
+        raise ValueError("valid_times must be a non-empty tuple")
+    normalised_times = []
+    for value in valid_times:
+        if (
+            not isinstance(value, datetime)
+            or value.tzinfo is None
+            or value.utcoffset() is None
+        ):
+            raise ValueError("every requested valid time must be timezone-aware")
+        normalised_times.append(value.astimezone(timezone.utc))
+    if any(
+        later <= earlier
+        for earlier, later in zip(normalised_times, normalised_times[1:])
+    ):
+        raise ValueError("requested ERA5 valid times must be strictly increasing")
+
+    try:
+        import xarray as xr
+    except ImportError as exc:  # pragma: no cover - exercised without the extra
+        raise ImportError(
+            "ERA5 NetCDF reading requires the optional 'era5' dependencies"
+        ) from exc
+
+    snapshots = []
+    with xr.open_dataset(path) as dataset:
+        for valid_time in normalised_times:
+            source_time = valid_time.replace(tzinfo=None)
+            selected = dataset.sel({time_name: source_time})
+            snapshots.append(
+                _wind_field_from_dataset_selection(
+                    selected,
+                    valid_time=valid_time,
+                    level_name=level_name,
+                    latitude_name=latitude_name,
+                    longitude_name=longitude_name,
+                    u_name=u_name,
+                    v_name=v_name,
+                )
+            )
+    return tuple(snapshots)
