@@ -1,79 +1,108 @@
-# V3 Environmental Event Runner — Implementation Record 001
+# V3 Environmental Event Handler and Runner — Implementation Record 001
 
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Date:** 2 January 2027  
-**Status:** Initial orchestration contract implemented; runtime adapters and end-to-end environmental execution remain in progress  
+**Status:** Storm event-handler path integrated through the runtime facade; broader multi-hazard composition remains in progress  
 **Integration branch:** `v3.0.8`  
 **Development branch:** `v3.0.8-development`
 
 ## 1. Purpose
 
-Provide a general, reproducible execution path for environmental events without requiring a user to construct a special-purpose scenario runner for each hazard. The runner must eventually support:
+Deliver the event-handler work in the context of the existing deterministic scenario runner and live runtime controls. The work is not a replacement scheduler or a second simulation clock. It must make discrete environmental events controllable, observable and reproducible while leaving time advancement, process execution and state ownership with `SchedulerRuntime` and `TerrainEnvironmentSimulation`.
 
-- one environmental event in isolation;
-- multiple events active at the same time;
-- distinct events in sequence;
-- overlapping events with different start/end times;
-- event-specific process adapters using the existing scheduler/runtime;
-- deterministic replay, observation, diagnostics and checkpoint/restart;
-- execution without requiring the full social/demographic simulation.
+The longer-term environmental-event capability must support:
 
-The orchestration layer must not own a second clock, duplicate process equations, or silently combine effects additively where physical interactions require coupled processes.
+- individual environmental processes/events;
+- simultaneous events and genuinely coupled process interactions;
+- sequential events operating on the state left by earlier events;
+- event-specific handlers with validated payloads and declared process dependencies;
+- deterministic replay, live observation, diagnostics, checkpoint/restart and provenance;
+- running environmental scenarios without requiring a full social/demographic simulation.
 
-## 2. Existing capability and gap
+## 2. Existing event-handler work carried forward
 
-The existing `experiments/terrain_environment_scenario_runner.py` runs a deterministic, predefined terrain/storm demonstration through `TerrainEnvironmentSimulation`. It is useful as a regression fixture but is not a general environmental-event runner: the scenario construction, lifecycle and process composition are fixed to that demonstration.
+The following work was already implemented before this increment and remains part of the acceptance baseline:
 
-The scheduler runtime already owns run lifecycle, integer-tick advancement, RNG provenance and history. Storm lifecycle events have a portable scheduler adapter. Terrain/environment processes and rainfall/river/floodplain coupling exist, but there is not yet a common scenario-level interface that composes these mechanisms into arbitrary standalone, concurrent and sequential event runs.
+1. **Deterministic multi-boundary scenario execution** through `terrain_environment_scenario_runner.py`, with immutable observations at requested exclusive tick boundaries.
+2. **Ordered event/process timeline** based on the authoritative append-only runtime history, including explicit event-before-process ordering.
+3. **Replay navigation** through `ui_scenario_timeline.py`. Playback and frame navigation are presentation-only and do not mutate or advance the simulator.
+4. **Live runtime control** through `ui_runtime_control.py` and `ui_live_scenario.py`, including create/start/pause/resume/advance/stop, run selection, refresh, stale-command rejection, idempotent requests and paginated history.
+5. **Scheduler compatibility**: SW-D15 restricted MASON/fixed-step event-only compatibility was assessed and promoted in PR #97. It is not reopened by this work.
 
-## 3. Initial implementation
+The remaining gap was that the live runtime command facade created only the predefined storm lifecycle plan. Users could not supply their own storm event-handler schedule through the application interface, and there was no common event-plan/backend boundary for environmental orchestration.
 
-Added `experiments/environment_event_runner.py` with:
+## 3. New implementation
+
+### 3.1 Generic orchestration contract
+
+Added `experiments/environment_event_runner.py`:
 
 - `EnvironmentalEvent`: stable event ID/type, absolute non-negative integer tick and canonical JSON payload;
-- `EnvironmentalEventPlan`: non-empty event set, unique IDs, exclusive run horizon and explicit single/concurrent/sequential mode;
-- `EnvironmentalEventBackend`: protocol boundary for scheduling events, starting a runtime, advancing to an exclusive tick and observing state;
-- `EnvironmentalEventRunner`: stable same-tick event ordering, schedule-before-start behaviour, advancement to post-event boundaries and immutable result/frame records.
+- `EnvironmentalEventPlan`: unique IDs, exclusive run horizon and single/concurrent/sequential plan modes;
+- `EnvironmentalEventBackend`: protocol for schedule, start, advance and observe;
+- `EnvironmentalEventRunner`: schedules before start, advances through event boundaries and returns immutable observation frames.
 
-The runner is intentionally backend-neutral. It does not claim that storm, rainfall, flood, wave or other event types are already connected to this interface. The existing runtime remains authoritative for time advancement and event dispatch.
+Events are sorted by tick using a stable sort. Same-tick event order is therefore the order supplied in the plan, preserving explicit insertion/causal ordering rather than sorting by event ID.
 
-## 4. Tick and ordering contract
+### 3.2 Event-handler registry and runtime adapter
 
-All event times are absolute integer model ticks. The plan horizon is exclusive. An event at tick `t` must be dispatched during advancement to at least `t + 1`; the runner records an observation at that post-event boundary. Multiple events at one tick are scheduled in deterministic `(tick, event_id)` order. Distinct-tick sequential events are advanced in increasing boundary order.
+Added `experiments/terrain_environment_event_backend.py`:
 
-This first contract is deliberately aligned with the existing runtime's exclusive-horizon convention. Adapter tests must prove exact dispatch behaviour against the real runtime before the contract is treated as integrated.
+- `EnvironmentalEventHandler` protocol;
+- `EnvironmentalEventHandlerRegistry`, which rejects duplicate registrations and fails closed for unknown event types;
+- `StormLifecycleEventHandler`, which validates and translates portable storm lifecycle payloads into the existing `StormLifecycleEvent` contract;
+- `TerrainEnvironmentEventBackend`, which constructs and controls a `TerrainEnvironmentSimulation` run through the existing facade.
 
-## 5. Current verification status
+Only `storm_lifecycle` is registered by default. This is an explicit capability boundary: rainfall, flood, wave, drought and other event handlers are not claimed to be implemented merely because the generic registry can accept them.
 
-A focused test module has been added for:
+### 3.3 Runtime-facade and live UI integration
+
+The live run-creation API now accepts an optional `event_plan` JSON array. Each entry contains `event_id`, `event_type`, `tick` and `payload`. The service validates unique IDs, non-decreasing integer ticks and each handler payload before creating the runtime run. Invalid or unregistered event types are rejected before a run is created.
+
+The live UI now includes an optional custom storm event-handler JSON editor. Leaving it blank retains the existing built-in scenario. The selected scenario controls which existing environmental processes respond to the storm, including the rainfall/river/floodplain coupling fixture.
+
+This supplies a user-facing path for custom storm lifecycle schedules without adding a second clock or browser-side simulation logic.
+
+## 4. Tick, ordering and state contract
+
+All event times are absolute integer model ticks. The run horizon is exclusive. An event at tick `t` is observed after advancement to at least `t + 1`. Same-tick events preserve the input plan order. The runtime remains authoritative for dispatch and process ordering.
+
+The storm handler translates to the existing storm lifecycle model. That model currently requires exactly one start and one end event in a run. A custom plan may include intensity changes between them. This is a single storm lifecycle, not support for multiple independent simultaneous storms.
+
+## 5. Verification
+
+Focused tests now cover:
 
 - event identity/time and portable payload validation;
-- unique event IDs and exclusive horizon validation;
-- single, concurrent and sequential plan distinctions;
-- stable same-tick scheduling;
-- event-boundary observations and final-horizon advancement;
-- rejection of an object that does not implement the backend protocol.
+- unique IDs, exclusive horizon and plan mode validation;
+- stable same-tick ordering;
+- event-handler registration, duplicate registration and unknown handler rejection;
+- concrete runtime execution for a custom storm lifecycle;
+- storm execution with the existing rainfall/river/floodplain process and its water-balance diagnostic;
+- live runtime-facade creation from a custom event plan;
+- rejection of malformed plans and unsupported event types;
+- live UI exposure of the custom event-plan editor.
 
-GitHub Actions Python CI and Python Code Quality were triggered by the implementation commits. Their results must be checked against the exact tested commit before this increment is described as verified. No local test result is claimed in this record.
+The exact GitHub Actions results must be checked on the latest development-branch commit before claiming this increment passes. No empirical storm calibration or independent flood validation is implied by these software tests.
 
-## 6. Required next implementation increments
+## 6. Remaining implementation increments
 
-1. **Runtime backend adapter:** implement a concrete adapter that creates a scheduler-runtime run, registers portable event callbacks before start, advances via the runtime's exclusive tick API, and returns detached observations.
-2. **Generic event registration:** replace storm-specific orchestration assumptions with a registry of event-type adapters. Each adapter must validate its payload, register its process/event callbacks and declare required capabilities.
-3. **Process composition:** allow event plans to activate and deactivate process instances, not merely dispatch labels. Define dependency ordering and same-tick causal ordering.
-4. **Standalone event scenarios:** run at least one storm-only scenario and one flood/runoff scenario through the same public runner.
-5. **Concurrent scenarios:** run storm rainfall with a second compatible environmental process and demonstrate an actual coupled interaction, not merely two independent effects added together.
-6. **Sequential scenarios:** run an event followed by a later event against the state left by the first event.
-7. **Diagnostics and accounting:** publish per-process outputs, water/energy accounting where applicable, event traces, provenance and machine-readable result manifests.
-8. **Checkpoint/restart:** prove that event queue, process state, RNG and event history continue equivalently after checkpoint restoration.
-9. **User-facing execution:** provide a documented command/API and scenario examples so users can run individual and combined environmental events without writing Python integration code.
-10. **Validation separation:** distinguish synthetic software-invariant tests from calibration and independent empirical validation (Haiyan, Mangkhut and observed discharge/flood evidence).
+1. **Generalise handlers beyond storm lifecycle:** add rainfall forcing, river/flood event, wave/coastal and other process-specific handlers only where a corresponding model process and state contract exist.
+2. **Process composition:** let plans activate/deactivate process instances, declare dependencies and enforce same-tick causal order. Concurrent mode must demonstrate real coupling, not merely co-scheduled independent labels.
+3. **Standalone event runs:** provide and test an event-only storm run and an independently runnable flood/runoff event scenario. Current custom plan support is storm lifecycle only.
+4. **Concurrent scenarios:** demonstrate storm rainfall interacting with river/floodplain or wave/coastal processes, with conservation/accounting diagnostics.
+5. **Sequential scenarios:** demonstrate a later environmental event acting on state produced by an earlier event.
+6. **Timeline integration:** expose the general event-plan timeline in replay and ensure live views distinguish current runtime observations from historical frames. The existing replay and live-control pages remain separate and must not imply replay controls mutate a live run.
+7. **Checkpoint/restart:** prove event queue, handler state, process state, RNG and event history continue equivalently after checkpoint restoration.
+8. **Diagnostics and manifests:** include event-plan provenance, handler versions, process outputs, accounting, run seed and machine-readable result manifests.
+9. **User documentation:** document custom event-plan JSON, supported handler types, scenario selection and limitations.
+10. **Empirical validation:** keep synthetic software-invariant tests separate from Haiyan, Mangkhut, observed discharge and coastal inundation validation.
 
 ## 7. Acceptance criteria
 
-The runner is not complete until a user can select or supply an event scenario, execute one or more event types alone or together, inspect the resulting timeline and diagnostics, and reproduce the run from its configuration and seed. Tests must demonstrate correct temporal ordering, coupled process behaviour, conservation/accounting invariants, failure handling and checkpoint/restart continuity. Empirical validation claims require separate evidence and must not be inferred from successful software tests.
+This work is ready for review when users can create a run through the supported runtime facade, supply and validate a custom event-handler plan, execute it with deterministic runtime ordering, inspect event and process history, navigate recorded replay frames, and obtain a live runtime view without confusing the two. The broader environmental-event runner is complete only when standalone, concurrent and sequential scenarios are demonstrated across the supported environmental process handlers, with checkpoint/restart and accounting tests.
 
 ## 8. Scope control
 
-This work is an environmental execution foundation, not a commitment to implement complete physical models for every hazard family in one increment. Storms, floods, drought, waves/coastal processes, volcanic processes and other hazards can be added through explicit adapters in staged work. Each process must state its physical simplifications and validation status.
+This work does not claim complete physical models for every hazard family. Storms, rainfall, river/floodplain, waves/coastal processes, drought, volcanic processes and other hazards require explicit handlers backed by appropriate model processes and validation. No physical interaction is to be represented as simple additive effects where the underlying processes are coupled.
