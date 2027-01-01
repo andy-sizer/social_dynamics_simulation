@@ -206,20 +206,17 @@ def score_layer(layer, observed_layer, coverage):
     return {
         "comparison_cells": len(samples),
         "weighted_mae_mm": sum(
-            weight * abs(error)
-            for weight, error in zip(weights, errors, strict=True)
+            weight * abs(error) for weight, error in zip(weights, errors, strict=True)
         )
         / weight_sum,
         "weighted_rmse_mm": math.sqrt(
             sum(
-                weight * error**2
-                for weight, error in zip(weights, errors, strict=True)
+                weight * error**2 for weight, error in zip(weights, errors, strict=True)
             )
             / weight_sum
         ),
         "weighted_bias_model_minus_observed_mm": sum(
-            weight * error
-            for weight, error in zip(weights, errors, strict=True)
+            weight * error for weight, error in zip(weights, errors, strict=True)
         )
         / weight_sum,
     }
