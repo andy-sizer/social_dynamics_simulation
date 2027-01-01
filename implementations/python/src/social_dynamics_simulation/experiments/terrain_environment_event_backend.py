@@ -212,6 +212,7 @@ class TerrainEnvironmentEventBackend:
             (StormLifecycleEventHandler(), RainfallPulseEventHandler())
         )
         self._events: list[tuple[EnvironmentalEvent, object]] = []
+        self._handler_versions_used: dict[str, str] = {}
         self._run_id: str | None = None
         self._recorded_rainfall_ids: set[str] = set()
         self._plan_fingerprint: str | None = None
@@ -253,7 +254,7 @@ class TerrainEnvironmentEventBackend:
                 "rng_seed": self._rng_seed,
                 "route_runoff": self._route_runoff,
                 "boundary_cells_are_outlets": self._boundary_cells_are_outlets,
-                "handlers": self._handlers.versions,
+                "handlers": dict(sorted(self._handler_versions_used.items())),
                 "events": [
                     {
                         "event_id": event.event_id,
@@ -304,10 +305,15 @@ class TerrainEnvironmentEventBackend:
             raise ValueError("event tick must be before the configured horizon")
         if any(existing.event_id == event.event_id for existing, _ in self._events):
             raise ValueError("event IDs must be unique within a backend run")
-        translated = self._handlers.resolve(event.event_type).translate(event)
+        handler = self._handlers.resolve(event.event_type)
+        translated = handler.translate(event)
+        handler_version = getattr(handler, "handler_version", "unversioned")
+        if not isinstance(handler_version, str) or not handler_version.strip():
+            raise ValueError("handler_version must be a non-empty string")
         if self._events and event.tick < self._events[-1][0].tick:
             raise ValueError("events must be scheduled in non-decreasing tick order")
         self._events.append((event, translated))
+        self._handler_versions_used[event.event_type] = handler_version
         self._plan_fingerprint = None
 
     def _rainfall_schedule(
