@@ -195,7 +195,7 @@ class ERA5PrecipitationDataset:
             source_nodata_encoding="NetCDF masked/fill values",
             source_semantic="rainfall",
             representation_kind="regular_latitude_longitude_hourly_accumulation",
-            acquired_at="unknown",
+            acquired_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
             vertical_reference_status="not_applicable",
             transformations=(
                 GeographicTransformation(
