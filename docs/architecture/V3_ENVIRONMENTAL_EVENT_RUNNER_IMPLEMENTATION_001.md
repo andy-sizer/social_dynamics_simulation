@@ -60,15 +60,15 @@ Only `storm_lifecycle` is registered by default. This is an explicit capability 
 
 The live run-creation API now accepts an optional `event_plan` JSON array. Each entry contains `event_id`, `event_type`, `tick` and `payload`. The service validates unique IDs, non-decreasing integer ticks and each handler payload before creating the runtime run. Invalid or unregistered event types are rejected before a run is created.
 
-The live UI now includes an optional custom storm event-handler JSON editor. Leaving it blank retains the existing built-in scenario. The selected scenario controls which existing environmental processes respond to the storm, including the rainfall/river/floodplain coupling fixture.
+The live UI now includes an optional custom storm event-handler JSON editor. Leaving it blank retains the existing built-in scenario. The selected scenario controls which existing environmental processes respond to the storm, including the rainfall/river/floodplain coupling fixture. The generic backend reads all history pages against one pinned snapshot and returns a complete timeline; the orchestration layer rejects truncated history or a final observation that does not match the exclusive horizon.
 
 This supplies a user-facing path for custom storm lifecycle schedules without adding a second clock or browser-side simulation logic.
 
 ## 4. Tick, ordering and state contract
 
-All event times are absolute integer model ticks. The run horizon is exclusive. An event at tick `t` is observed after advancement to at least `t + 1`. Same-tick events preserve the input plan order. The runtime remains authoritative for dispatch and process ordering.
+All event times are absolute integer model ticks. The run horizon is exclusive. An event at tick `t` is observed after advancement to at least `t + 1`. Same-tick events preserve the input plan order. The runtime remains authoritative for dispatch and process ordering. `single` means one handler/event type may have multiple lifecycle transitions; `concurrent` requires different handler types at the same tick; `sequential` requires distinct event ticks.
 
-The storm handler translates to the existing storm lifecycle model. That model currently requires exactly one start and one end event in a run. A custom plan may include intensity changes between them. This is a single storm lifecycle, not support for multiple independent simultaneous storms.
+The storm handler translates to the existing storm lifecycle model. That model currently requires exactly one start and one end event in a run. A custom plan may include intensity changes between them. This is a single storm lifecycle, not support for multiple independent simultaneous storms. The custom event IDs are validated for uniqueness at the application boundary; the current storm observation contract still generates its own lifecycle observation IDs.
 
 ## 5. Verification
 
