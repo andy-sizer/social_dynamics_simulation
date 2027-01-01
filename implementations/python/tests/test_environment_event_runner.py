@@ -195,3 +195,25 @@ def test_runner_rejects_observation_at_wrong_event_boundary():
     plan = EnvironmentalEventPlan((event("one", "storm", 0),), 2, "single")
     with pytest.raises(ValueError, match="event boundary observation"):
         EnvironmentalEventRunner().run(plan, WrongBoundaryBackend())
+
+
+def test_event_plan_fingerprint_is_stable_and_sensitive_to_plan_content():
+    first = EnvironmentalEventPlan(
+        (event("storm-start", "storm_lifecycle", 0, {"action": "start"}),),
+        3,
+        "single",
+    )
+    equivalent = EnvironmentalEventPlan(
+        (event("storm-start", "storm_lifecycle", 0, {"action": "start"}),),
+        3,
+        "single",
+    )
+    changed = EnvironmentalEventPlan(
+        (event("storm-start", "storm_lifecycle", 1, {"action": "start"}),),
+        3,
+        "single",
+    )
+
+    assert first.fingerprint == equivalent.fingerprint
+    assert first.fingerprint != changed.fingerprint
+    assert len(first.fingerprint) == 64

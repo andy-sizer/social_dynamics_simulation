@@ -8,6 +8,7 @@ never owns model time, environmental equations, or event-specific state.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -115,6 +116,28 @@ class EnvironmentalEventPlan:
             raise ValueError("sequential mode requires distinct event ticks")
 
     @property
+    def fingerprint(self) -> str:
+        """Return a stable SHA-256 fingerprint of this portable event plan."""
+        canonical = {
+            "schema_version": "sds-environmental-event-plan-v1",
+            "horizon_exclusive": self.horizon_exclusive,
+            "execution_mode": self.execution_mode,
+            "events": [
+                {
+                    "event_id": event.event_id,
+                    "event_type": event.event_type,
+                    "tick": event.tick,
+                    "payload": dict(event.payload),
+                }
+                for event in self.events
+            ],
+        }
+        encoded = json.dumps(
+            canonical, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
+
+    @property
     def boundaries(self) -> tuple[int, ...]:
         """Exclusive boundaries immediately after each event tick."""
         return tuple(sorted({event.tick + 1 for event in self.events}))
@@ -179,6 +202,9 @@ class EnvironmentalEventRunner:
         configure_horizon = getattr(backend, "configure_horizon", None)
         if callable(configure_horizon):
             configure_horizon(plan.horizon_exclusive)
+        configure_plan = getattr(backend, "configure_plan_fingerprint", None)
+        if callable(configure_plan):
+            configure_plan(plan.fingerprint, plan.execution_mode)
 
         # Stable ordering makes same-tick dispatch deterministic across replays.
         # Python sorting is stable: same-tick events retain the explicit plan

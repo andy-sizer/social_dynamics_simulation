@@ -1,9 +1,9 @@
 # V3 Environmental Event Handler and Runner — Implementation Record 001
 
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
-**Version:** 0.4  
+**Version:** 0.5  
 **Date:** 2 January 2027  
-**Status:** Storm lifecycle and rainfall-pulse handlers integrated with the runtime facade and live UI; standalone, concurrent, sequential and checkpoint-continuation tests pass. GitHub Python CI and Python Code Quality passed on implementation commit `b6cf408b2436cde9cb4538068f4bc0aea6e71838`.  
+**Status:** Storm lifecycle and rainfall-pulse handlers integrated with the runtime facade and live UI. Deterministic event-plan and handler-aware backend provenance fingerprints are implemented and verified; 1,761 Python tests and Python Code Quality passed on development commit `8feebd9d26697baa3206ad3449dc961cf703e8de`.  
 **Integration branch:** `v3.0.8`  
 **Development branch:** `v3.0.8-development`
 
@@ -131,7 +131,7 @@ The earlier storm-only integration baseline passed GitHub Actions on commit `17e
 
 1. **Richer process composition:** extend beyond the two current handlers to explicit activation/deactivation of independent process instances, declared dependencies and domain-specific causal ordering. Do not imply that every environmental process is already independently runnable.
 2. **Additional event families:** add wave/coastal, drought and other hazard handlers only when their physical forcing semantics and process contracts are explicit. Do not reinterpret river outflow as external inflow; the existing outflow schedule is a channel outflow input, not an observed discharge series.
-3. **Handler provenance:** add explicit handler-version and event-plan fingerprints to run manifests; original user event IDs are now preserved for both storm lifecycle and rainfall pulse observations.
+3. **Handler provenance:** original user event IDs are preserved for both storm lifecycle and rainfall pulse observations. Deterministic event-plan and handler-aware backend fingerprints are now persisted through the runtime manifest's `source_config_fingerprint`; the manifest still stores a digest rather than a readable handler-version map.
 4. **Replay/live UX:** keep replay and live-control pages distinct, and ensure live views distinguish current runtime observations from historical frames; replay controls must never mutate a live run.
 5. **Independent physical validation:** keep synthetic software-invariant tests separate from Haiyan, Mangkhut, observed discharge and coastal inundation validation.
 
@@ -184,3 +184,21 @@ This section makes the unfinished implementation work visible as a checklist. It
 The complete storm/event implementation and scientific-validation backlog is also tracked in open GitHub issue [#131 — Track remaining storm event, forcing and validation work](https://github.com/andy-sizer/social_dynamics_simulation/issues/131). This issue is the durable cross-session reminder; this document remains the detailed technical checklist and the storm research document remains the evidence inventory. Update both the issue and the relevant document when status changes.
 
 Before starting further V3.0.8 work, review this checklist against the release scope and mark items as: implemented, explicitly deferred, or selected for the current increment. Do not silently treat a documented V3.0.8+ continuation item as a V3.0.8 release commitment.
+
+## Event-plan provenance fingerprint — 2 January 2027
+
+The event runner now exposes a deterministic SHA-256 fingerprint over the canonical event-plan schema, execution mode, exclusive horizon, ordered event identities/types/ticks and canonical payloads. The concrete terrain backend adds its scenario identifier, RNG seed, runoff options and sorted handler-version declarations to its own canonical provenance input. That backend fingerprint is passed through `TerrainEnvironmentSimulation.create_event_run` as `RunConfig.source_config_fingerprint`, where it is captured in the runtime run manifest and consequently retained in checkpoints.
+
+Built-in storm lifecycle and rainfall pulse handlers declare version `1`. Custom handlers without an explicit version are marked `unversioned` in the fingerprint input rather than silently receiving an assumed version. Tests cover stable fingerprints for equivalent plans, sensitivity to changed plan content, inclusion of execution mode in the backend provenance digest, and persistence of the backend fingerprint through checkpoint creation and restoration.
+
+The manifest stores the SHA-256 digest, not the full event plan or handler-version map. The original event plan remains a caller-supplied checkpoint continuation input; a future manifest-schema enhancement may store structured provenance fields directly if the project chooses to extend the core run-manifest contract.
+
+
+## Provenance increment verification — 2 January 2027
+
+The event-plan fingerprint, backend/handler-aware fingerprint, run-manifest persistence and checkpoint restoration tests passed on commit `8feebd9d26697baa3206ad3449dc961cf703e8de`.
+
+- Python CI: **1,761 passed, 23 warnings**; build, wheel install, editable install, compile and V2.0.6 smoke checks passed. Workflow run [53189662974](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53189662974).
+- Python Code Quality (Ruff lint and formatting): passed. Workflow run [53189662929](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53189662929).
+
+This is a software provenance/reproducibility improvement. It does not add new physical hazard models or claim empirical storm/flood validation. The run manifest currently stores the backend provenance digest in `source_config_fingerprint`; the human-readable handler-version map is not yet a structured manifest field and remains tracked in issue [#131](https://github.com/andy-sizer/social_dynamics_simulation/issues/131).
