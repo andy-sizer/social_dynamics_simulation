@@ -82,7 +82,9 @@ class StormLifecycleEventHandler:
             ):
                 raise ValueError("intensity_multiplier must be finite and non-negative")
             multiplier = numeric_multiplier
-        return StormLifecycleEvent(event.tick, action, multiplier)
+        return StormLifecycleEvent(
+            event.tick, action, multiplier, event.event_id
+        )
 
 
 class RainfallPulseEventHandler:
