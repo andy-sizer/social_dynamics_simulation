@@ -441,7 +441,7 @@ def main() -> None:
                 "inherited_from": "symmetric baseline fit to this same IMERG granule",
             },
             "shear": {
-                "valid_time_utc": shear.valid_time.isoformat(),
+                "valid_time_utc": shear_field.valid_time.isoformat(),
                 "u_east_m_s": shear.u_east_m_s,
                 "v_north_m_s": shear.v_north_m_s,
                 "magnitude_m_s": shear.magnitude_m_s,
