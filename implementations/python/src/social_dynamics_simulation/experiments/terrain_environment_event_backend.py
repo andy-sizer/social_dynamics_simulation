@@ -397,41 +397,51 @@ class TerrainEnvironmentEventBackend:
 
         result = None
         observation = self._simulation.observe(self._run_id, history_limit=1)
-        while current_tick < exclusive_tick:
+        pulse_events = [
+            (event, translated)
+            for event, translated in self._events
+            if event.event_type == "rainfall_pulse"
+            and current_tick <= event.tick < exclusive_tick
+            and event.event_id not in self._recorded_rainfall_ids
+        ]
+        pulse_ticks = sorted({event.tick for event, _ in pulse_events})
+        for pulse_tick in pulse_ticks:
+            if current_tick < pulse_tick:
+                result, observation = self._simulation.advance_run(
+                    self._run_id, pulse_tick
+                )
+                current_tick = pulse_tick
             # Record forcing at its actual model tick before the recurring
             # environmental process runs, preserving event-before-process order.
-            for event, translated in self._events:
-                if (
-                    event.event_type == "rainfall_pulse"
-                    and event.tick == current_tick
-                    and event.event_id not in self._recorded_rainfall_ids
-                ):
-                    self._simulation.record_event(
-                        self._run_id,
-                        EventObservation(
-                            schema_version="sds-event-observation-v1",
-                            event_id=event.event_id,
-                            run_id=self._run_id,
-                            tick=current_tick,
-                            event_type="rainfall_pulse_applied",
-                            label=f"Rainfall pulse applied at model tick {current_tick}",
-                            source_subsystem="environmental_event_handler",
-                            data_schema_version="rainfall-pulse-v1",
-                            data_json=(
-                                '{"event_tick":'
-                                + str(current_tick)
-                                + ',"rainfall_mm":'
-                                + repr(float(translated))
-                                + "}"
-                            ),
+            for event, translated in pulse_events:
+                if event.tick != pulse_tick:
+                    continue
+                self._simulation.record_event(
+                    self._run_id,
+                    EventObservation(
+                        schema_version="sds-event-observation-v1",
+                        event_id=event.event_id,
+                        run_id=self._run_id,
+                        tick=pulse_tick,
+                        event_type="rainfall_pulse_applied",
+                        label=f"Rainfall pulse applied at model tick {pulse_tick}",
+                        source_subsystem="environmental_event_handler",
+                        data_schema_version="rainfall-pulse-v1",
+                        data_json=(
+                            '{"event_tick":'
+                            + str(pulse_tick)
+                            + ',"rainfall_mm":'
+                            + repr(float(translated))
+                            + "}"
                         ),
-                    )
-                    self._recorded_rainfall_ids.add(event.event_id)
-            result, observation = self._simulation.advance_run(
-                self._run_id, current_tick + 1
-            )
-            current_tick += 1
+                    ),
+                )
+                self._recorded_rainfall_ids.add(event.event_id)
 
+        if current_tick < exclusive_tick:
+            result, observation = self._simulation.advance_run(
+                self._run_id, exclusive_tick
+            )
         if result is None:
             result, observation = self._simulation.advance_run(
                 self._run_id, exclusive_tick
