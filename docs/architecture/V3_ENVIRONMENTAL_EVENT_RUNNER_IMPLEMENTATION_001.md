@@ -64,6 +64,35 @@ The live UI now includes an optional custom storm event-handler JSON editor. Lea
 
 This supplies a user-facing path for custom storm lifecycle schedules without adding a second clock or browser-side simulation logic.
 
+Example custom plan for the live UI editor:
+
+```json
+[
+  {
+    "event_id": "storm-start",
+    "event_type": "storm_lifecycle",
+    "tick": 0,
+    "payload": {"action": "start"}
+  },
+  {
+    "event_id": "storm-intensify",
+    "event_type": "storm_lifecycle",
+    "tick": 3,
+    "payload": {"action": "intensity_change", "intensity_multiplier": 1.5}
+  },
+  {
+    "event_id": "storm-end",
+    "event_type": "storm_lifecycle",
+    "tick": 7,
+    "payload": {"action": "end"}
+  }
+]
+```
+
+### 3.4 Replay integration
+
+`EnvironmentalEventResult` now exposes its runtime run ID and event-boundary ticks to the existing `ui_scenario_timeline.py` renderer. Both the original deterministic scenario result and a generic event-runner result can therefore use the same immutable replay timeline. Replay remains read-only; live start/pause/resume/advance/stop commands remain in the separate runtime-control interface. The event runner captures frames at event boundaries and the final exclusive horizon, while the complete ordered event/process history is available to the timeline.
+
 ## 4. Tick, ordering and state contract
 
 All event times are absolute integer model ticks. The run horizon is exclusive. An event at tick `t` is observed after advancement to at least `t + 1`. Same-tick events preserve the input plan order. The runtime remains authoritative for dispatch and process ordering. `single` means one handler/event type may have multiple lifecycle transitions; `concurrent` requires different handler types at the same tick; `sequential` requires distinct event ticks.
@@ -93,7 +122,7 @@ The exact GitHub Actions results must be checked on the latest development-branc
 3. **Standalone event runs:** provide and test an event-only storm run and an independently runnable flood/runoff event scenario. Current custom plan support is storm lifecycle only.
 4. **Concurrent scenarios:** demonstrate storm rainfall interacting with river/floodplain or wave/coastal processes, with conservation/accounting diagnostics.
 5. **Sequential scenarios:** demonstrate a later environmental event acting on state produced by an earlier event.
-6. **Timeline integration:** expose the general event-plan timeline in replay and ensure live views distinguish current runtime observations from historical frames. The existing replay and live-control pages remain separate and must not imply replay controls mutate a live run.
+6. **Timeline integration:** generic event-runner results now render in the existing replay timeline. Keep replay and live-control pages distinct, and ensure live views distinguish current runtime observations from historical frames; replay controls must never mutate a live run.
 7. **Checkpoint/restart:** prove event queue, handler state, process state, RNG and event history continue equivalently after checkpoint restoration.
 8. **Diagnostics and manifests:** include event-plan provenance, handler versions, process outputs, accounting, run seed and machine-readable result manifests.
 9. **User documentation:** document custom event-plan JSON, supported handler types, scenario selection and limitations.
