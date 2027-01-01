@@ -13,6 +13,7 @@ from social_dynamics_simulation.experiments.environment_event_runner import (
 )
 from social_dynamics_simulation.experiments.terrain_environment_event_backend import (
     EnvironmentalEventHandlerRegistry,
+    RainfallPulseEventHandler,
     StormLifecycleEventHandler,
     TerrainEnvironmentEventBackend,
 )
@@ -157,3 +158,116 @@ def test_backend_returns_complete_paginated_history_for_long_runs():
     )
     assert result.final_observation.history.has_more is False
     assert result.final_observation.history.next_cursor is None
+
+
+@pytest.mark.parametrize("amount", [-1, True, float("inf"), "heavy"])
+def test_rainfall_handler_rejects_invalid_pulse_amount(amount):
+    handler = RainfallPulseEventHandler()
+    pulse = EnvironmentalEvent.create(
+        "rain", "rainfall_pulse", 0, {"rainfall_mm": amount}
+    )
+    with pytest.raises(ValueError, match="finite and non-negative"):
+        handler.translate(pulse)
+
+
+def test_rainfall_only_run_is_executed_and_recorded():
+    plan = EnvironmentalEventPlan(
+        (
+            EnvironmentalEvent.create(
+                "rain-a", "rainfall_pulse", 0, {"rainfall_mm": 5.0}
+            ),
+            EnvironmentalEvent.create(
+                "rain-b", "rainfall_pulse", 2, {"rainfall_mm": 3.0}
+            ),
+        ),
+        4,
+        "single",
+    )
+    result = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(horizon_exclusive=4),
+    )
+
+    assert result.final_observation.run.tick == 4
+    events = [
+        record.observation
+        for record in result.final_observation.history.records
+        if record.kind == "event"
+    ]
+    rainfall_events = [
+        item for item in events if item.event_type == "rainfall_pulse_applied"
+    ]
+    assert [item.event_id for item in rainfall_events] == ["rain-a", "rain-b"]
+    assert [
+        json.loads(item.data_json) for item in rainfall_events
+    ] == [
+        {"event_tick": 0, "rainfall_mm": 5.0},
+        {"event_tick": 2, "rainfall_mm": 3.0},
+    ]
+
+
+def test_concurrent_storm_and_rainfall_pulse_are_additive():
+    plan = EnvironmentalEventPlan(
+        (
+            storm_event("storm-start", 0, "start"),
+            EnvironmentalEvent.create(
+                "rain", "rainfall_pulse", 0, {"rainfall_mm": 4.0}
+            ),
+            storm_event("storm-end", 3, "end"),
+        ),
+        4,
+        "concurrent",
+    )
+    result = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(horizon_exclusive=4),
+    )
+
+    process = next(
+        record.observation
+        for record in result.final_observation.history.records
+        if record.kind == "process"
+        and record.observation.process_name == "environmental_water_step"
+    )
+    diagnostics = json.loads(process.diagnostics_json)
+    assert diagnostics["rainfall_input_mm"] > 4.0
+    event_types = {
+        record.observation.event_type
+        for record in result.final_observation.history.records
+        if record.kind == "event"
+    }
+    assert {
+        "storm_started",
+        "storm_ended",
+        "rainfall_pulse_applied",
+    } <= event_types
+
+
+def test_rainfall_pulse_can_run_through_river_floodplain_process():
+    plan = EnvironmentalEventPlan(
+        (
+            EnvironmentalEvent.create(
+                "catchment-rain",
+                "rainfall_pulse",
+                0,
+                {"rainfall_mm": 12.0},
+            ),
+        ),
+        2,
+        "single",
+    )
+    result = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(
+            horizon_exclusive=2,
+            scenario_id="river_floodplain",
+        ),
+    )
+
+    river = next(
+        record.observation
+        for record in result.final_observation.history.records
+        if record.kind == "process"
+        and record.observation.process_name == "rainfall_river_floodplain_coupling"
+    )
+    assert json.loads(river.diagnostics_json)["river_balance_error_m3"] == 0.0
