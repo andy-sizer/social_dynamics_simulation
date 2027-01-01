@@ -14,6 +14,7 @@ from social_dynamics_simulation.environment.storms.shear import (
     VerticalWindShear,
     estimate_environmental_vertical_wind_shear,
     shear_asymmetric_rainfall_field,
+    read_era5_pressure_level_wind_series,
 )
 from social_dynamics_simulation.geography.world import build_demo_world
 
@@ -347,3 +348,73 @@ def test_storm_motion_strength_is_capped_by_reference_translation_speed():
 def test_combined_shear_and_motion_amplitudes_cannot_exceed_one():
     with pytest.raises(ValueError, match="combined shear and motion strengths"):
         ShearRainfallConfig(strength=0.8, motion_strength=0.3)
+
+
+
+def test_era5_pressure_level_series_reads_exact_times_and_normalises_grid_order(
+    tmp_path,
+):
+    netCDF4 = pytest.importorskip("netCDF4")
+    pytest.importorskip("xarray")
+    from datetime import timedelta
+
+    path = tmp_path / "pressure-level-winds.nc"
+    with netCDF4.Dataset(path, "w") as dataset:
+        dataset.createDimension("valid_time", 2)
+        dataset.createDimension("pressure_level", 2)
+        dataset.createDimension("latitude", 2)
+        dataset.createDimension("longitude", 3)
+        times = dataset.createVariable("valid_time", "i8", ("valid_time",))
+        times.units = "hours since 2013-11-07 00:00:00"
+        times.calendar = "standard"
+        times[:] = [0, 1]
+        levels = dataset.createVariable(
+            "pressure_level", "i4", ("pressure_level",)
+        )
+        levels[:] = [200, 850]
+        latitude = dataset.createVariable("latitude", "f4", ("latitude",))
+        latitude[:] = [10.0, 11.0]
+        longitude = dataset.createVariable("longitude", "f4", ("longitude",))
+        longitude[:] = [120.0, 121.0, 122.0]
+        # Deliberately store longitude before latitude to test dimension handling.
+        shape = (2, 2, 3, 2)
+        for name, base in (("u", 10.0), ("v", 20.0)):
+            variable = dataset.createVariable(
+                name,
+                "f4",
+                ("valid_time", "pressure_level", "longitude", "latitude"),
+            )
+            variable[:] = np.arange(np.prod(shape), dtype=np.float32).reshape(
+                shape
+            ) + base
+
+    first_time = datetime(2013, 11, 7, tzinfo=timezone.utc)
+    series = read_era5_pressure_level_wind_series(
+        path,
+        valid_times=(first_time, first_time + timedelta(hours=1)),
+    )
+
+    assert len(series) == 2
+    assert series[0].valid_time == first_time
+    assert series[1].valid_time == first_time + timedelta(hours=1)
+    assert len(series[0].u_200_m_s) == 2
+    assert len(series[0].u_200_m_s[0]) == 3
+    assert series[0].u_200_m_s[0][0] == pytest.approx(12.0)
+    assert series[1].u_200_m_s[0][0] == pytest.approx(24.0)
+
+
+def test_era5_pressure_level_series_rejects_unsorted_or_duplicate_times(tmp_path):
+    first_time = datetime(2013, 11, 7, tzinfo=timezone.utc)
+    with pytest.raises(ValueError, match="strictly increasing"):
+        read_era5_pressure_level_wind_series(
+            tmp_path / "not-opened.nc",
+            valid_times=(first_time, first_time),
+        )
+
+
+def test_era5_pressure_level_series_requires_timezone_aware_times(tmp_path):
+    with pytest.raises(ValueError, match="timezone-aware"):
+        read_era5_pressure_level_wind_series(
+            tmp_path / "not-opened.nc",
+            valid_times=(datetime(2013, 11, 7),),
+        )
