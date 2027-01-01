@@ -74,7 +74,7 @@ The resulting mapped-grid diagnostics were:
 
 These are diagnostics on the specified remapped experiment grid. They are not official cyclone intensity estimates or a validation of atmospheric dynamics. The mapped-grid minimum pressure differs from the full source-domain minimum because this experiment uses a geographically bounded subregion.
 
-The independent numerical probe validates the intended grid geometry and data coverage. The package-level runner is covered by synthetic multi-hour tests. Exact-head Python CI passed 1,632 tests, compile/install checks and the V2.0.6 smoke test; configured line and branch coverage remained at 100.00%. Pinned Ruff 0.14.10 lint and changed-file formatting also passed. The package script has not yet been run end-to-end against the real NPZ from within the repository checkout; the numerical results above are from an independent mapping probe of that archive.
+The independent numerical probe validates the intended grid geometry and data coverage. The package-level runner is covered by synthetic multi-hour tests. Python CI passed at code commit `c916e27651b49c2097ab3b53fed45cdad897b1c7`: 1,632 tests, package build/install, source compilation and the V2.0.6 smoke test all passed; configured line and branch coverage remained at 100.00%. Pinned Ruff 0.14.10 lint and changed-file formatting passed at the same code commit. The subsequent commit `b8dc60019689af1d2b00ad362adfebe66f0583e3` changed only this scientific note and the PR description; no Python code changed after the verified commit. The package script has not yet been run end-to-end against the real NPZ from within the repository checkout; the numerical results above are from an independent mapping probe of that archive.
 
 ## 7. Reproduction
 
