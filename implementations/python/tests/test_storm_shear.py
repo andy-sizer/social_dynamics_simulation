@@ -16,6 +16,7 @@ from social_dynamics_simulation.environment.storms.shear import (
     estimate_environmental_vertical_wind_shear,
     shear_asymmetric_rainfall_field,
     read_era5_pressure_level_wind_series,
+    build_track_aligned_shear_rainfall_schedule,
 )
 from social_dynamics_simulation.geography.world import build_demo_world
 
@@ -419,3 +420,75 @@ def test_era5_pressure_level_series_requires_timezone_aware_times(tmp_path):
             tmp_path / "not-opened.nc",
             valid_times=(datetime(2013, 11, 7),),
         )
+
+
+
+def test_track_aligned_shear_schedule_uses_hourly_track_positions_and_motion():
+    from social_dynamics_simulation.environment.storms.track import (
+        TropicalCycloneObservation,
+        TropicalCycloneTrack,
+    )
+    from social_dynamics_simulation.geography.world import GridSpec, RasterLayer, World
+    from datetime import timedelta
+
+    start = datetime(2013, 11, 7, tzinfo=timezone.utc)
+    track = TropicalCycloneTrack(
+        storm_id="2013306N07162",
+        source_dataset="synthetic IBTrACS",
+        source_version="test",
+        source_series="USA",
+        track_type="MAIN",
+        observations=(
+            TropicalCycloneObservation(
+                start, 0.0, 0.0, "JTWC_WP", coordinate_source="test"
+            ),
+            TropicalCycloneObservation(
+                start + timedelta(hours=3),
+                0.0,
+                0.3,
+                "JTWC_WP",
+                coordinate_source="test",
+            ),
+        ),
+    )
+    coordinates = tuple(float(value) for value in range(-4, 5))
+    rows = tuple((0.0,) * 9 for _ in range(9))
+    winds = ERA5WindField(
+        valid_time=start + timedelta(hours=1),
+        latitudes_degrees=coordinates,
+        longitudes_degrees=coordinates,
+        u_200_m_s=tuple((10.0,) * 9 for _ in range(9)),
+        v_200_m_s=rows,
+        u_850_m_s=rows,
+        v_850_m_s=rows,
+    )
+    winds_later = ERA5WindField(
+        valid_time=start + timedelta(hours=2),
+        latitudes_degrees=coordinates,
+        longitudes_degrees=coordinates,
+        u_200_m_s=tuple((10.0,) * 9 for _ in range(9)),
+        v_200_m_s=rows,
+        u_850_m_s=rows,
+        v_850_m_s=rows,
+    )
+    grid = GridSpec(10, 10, 100_000.0, -500_000.0, -500_000.0, "EPSG:3857")
+    elevation = RasterLayer(
+        "elevation", "elevation", "m", tuple((0.0,) * 10 for _ in range(10))
+    )
+    world = World("large-synthetic-world", grid, elevation, ())
+    storm = StormState("haiyan", 4.5, 4.5, 3.0, 10.0)
+    config = ShearRainfallConfig(motion_strength=0.2)
+
+    schedule = build_track_aligned_shear_rainfall_schedule(
+        world,
+        storm,
+        (winds, winds_later),
+        track,
+        model_crs="EPSG:3857",
+        config=config,
+    )
+
+    assert len(schedule) == 2
+    assert all(layer.semantic == "rainfall" for layer in schedule)
+    assert schedule[0].shape == (10, 10)
+    assert schedule[0].values != schedule[1].values
