@@ -198,7 +198,7 @@ def breach_depressions_d8(
         # required elevation once per cell is equivalent to cutting every root
         # path in sequence, without reconstructing and storing all paths.
         required_targets = {
-            root: float(elevation.values[root[0]][root[1]])
+            root: cast(float, elevation.values[root[0]][root[1]])
             for root in roots
             if root in successors
         }
@@ -212,8 +212,8 @@ def breach_depressions_d8(
             distance_factor = math.hypot(
                 successor[0] - cell[0], successor[1] - cell[1]
             )
-            successor_height = float(
-                elevation.values[successor[0]][successor[1]]
+            successor_height = cast(
+                float, elevation.values[successor[0]][successor[1]]
             )
             next_target = min(
                 successor_height,
