@@ -21,15 +21,15 @@ from social_dynamics_simulation.environment.storms.scheduler_events import (
 from social_dynamics_simulation.environment.water.river_floodplain_config import (
     RiverFloodplainConfiguration,
 )
+from social_dynamics_simulation.geography.provenance import (
+    GeographicSourceMetadata,
+    GeographicTransformation,
+)
 from social_dynamics_simulation.geography.rivers.channel_response import (
     RiverReachGeometry,
     RiverReachState,
 )
 from social_dynamics_simulation.geography.rivers.reach_network import RiverReachLink
-from social_dynamics_simulation.geography.provenance import (
-    GeographicSourceMetadata,
-    GeographicTransformation,
-)
 from social_dynamics_simulation.geography.world import GridSpec, RasterLayer, World
 
 
