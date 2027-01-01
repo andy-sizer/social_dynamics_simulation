@@ -92,8 +92,7 @@ def _least_uphill_successors(
     for row in range(grid.rows):
         for column in range(grid.columns):
             if (
-                row in (0, grid.rows - 1)
-                or column in (0, grid.columns - 1)
+                row in (0, grid.rows - 1) or column in (0, grid.columns - 1)
             ) and values[row][column] is not None:
                 cell = (row, column)
                 costs[cell] = 0.0
@@ -112,16 +111,12 @@ def _least_uphill_successors(
             predecessor_height = values[predecessor[0]][predecessor[1]]
             if predecessor_height is None:
                 continue
-            candidate = cost + max(
-                0.0, current_height - float(predecessor_height)
-            )
+            candidate = cost + max(0.0, current_height - float(predecessor_height))
             previous = costs.get(predecessor)
             if previous is None or candidate < previous:
                 costs[predecessor] = candidate
                 successors[predecessor] = cell
-                heapq.heappush(
-                    queue, (candidate, predecessor[0], predecessor[1])
-                )
+                heapq.heappush(queue, (candidate, predecessor[0], predecessor[1]))
     return successors, settled_count
 
 

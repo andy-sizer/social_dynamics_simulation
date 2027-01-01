@@ -107,8 +107,10 @@ def test_shared_search_handles_multiple_sink_plateaus_in_one_grid_pass():
     grid = GridSpec(rows=7, columns=7, cell_size_m=100.0)
     values = tuple(
         tuple(
-            20.0 if row in (0, 6) or column in (0, 6)
-            else 0.0 if (row, column) in {(2, 2), (4, 4)}
+            20.0
+            if row in (0, 6) or column in (0, 6)
+            else 0.0
+            if (row, column) in {(2, 2), (4, 4)}
             else 10.0
             for column in range(7)
         )

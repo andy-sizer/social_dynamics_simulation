@@ -23,7 +23,7 @@ The minimum drop and optional cut-depth cap are explicit experiment parameters. 
 
 ## Validation plan
 
-Synthetic tests cover an enclosed pit, a rejected path under a zero cut limit, no-data separation, deterministic output, multiple sink plateaus sharing one search, and parameter validation. The expanded regional terrain workflow now runs this method on the same terrain grid as raw D8 and Priority-Flood, reporting graph, cut and elapsed-time diagnostics. HydroRIVERS proximity continues to be described as a limited spatial comparison, not hydrological accuracy. Regional HydroRIVERS proximity must continue to be described as a limited spatial comparison, not hydrological accuracy.
+Synthetic tests cover an enclosed pit, a rejected path under a zero cut limit, no-data separation, deterministic output, multiple sink plateaus sharing one search, and parameter validation. The expanded regional terrain workflow now runs this method on the same terrain grid as raw D8 and Priority-Flood, reporting graph, cut and elapsed-time diagnostics. HydroRIVERS proximity continues to be described as a limited spatial comparison, not hydrological accuracy.
 
 ## Current verification
 
