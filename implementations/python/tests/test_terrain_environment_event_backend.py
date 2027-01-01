@@ -482,6 +482,8 @@ def test_spatial_rainfall_pulse_is_grid_aligned_and_additive_with_uniform_pulse(
         horizon_exclusive=2,
         simulation=simulation,
     )
+    backend.schedule(storm_event("storm-start", 0, "start"))
+    backend.schedule(storm_event("storm-end", 1, "end"))
     backend.schedule(
         EnvironmentalEvent.create(
             "spatial-rain",
@@ -512,7 +514,7 @@ def test_spatial_rainfall_pulse_is_grid_aligned_and_additive_with_uniform_pulse(
     state = simulation._states[created.run_id]
     rainfall = state.process.rainfall_schedule_mm
 
-    assert rainfall[0].values[4][5] == 10.0
+    assert rainfall[0].values[4][5] == 18.0
     assert rainfall[0].values[0][0] == 2.0
     assert rainfall[1].values[4][5] == 0.0
 
