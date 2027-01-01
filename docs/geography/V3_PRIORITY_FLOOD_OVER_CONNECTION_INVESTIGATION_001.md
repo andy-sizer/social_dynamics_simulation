@@ -179,3 +179,12 @@ The regional result therefore confirms that limiting fill depth does not remove 
 The report records 94 HydroRIVERS reach parts and 459 unique reference grid cells in its selected reference domain. It also records that HydroRIVERS is a derived product rather than ground truth, that the selected input is Copernicus GLO-30 DSM rather than a hydrologically conditioned bare-earth DTM, and that the reported nearest-cell coverage is not hydrological accuracy, precision/recall, flow-direction agreement or validated catchment performance. Three requested nominal Copernicus tiles were missing, so the available mosaic is not a complete 3×3 source window.
 
 **Disposition:** keep issue #111 open. Do not promote Priority-Flood or choose a fill-depth default. Next work should explicitly separate boundary/outlet semantics from fill/flat-routing effects and terrain-domain limitations, then evaluate a specified breaching or hybrid alternative against the same reproducible diagnostics. The regional run is evidence of the continuing discrepancy, not a final diagnosis or model validation.
+
+
+## 18. Regional boundary-outlet sensitivity experiment
+
+The expanded-terrain workflow now runs four additional unbounded Priority-Flood variants on the same Copernicus mosaic: north-edge-only, south-edge-only, west-edge-only and east-edge-only outlet masks. The original all-valid-boundary unbounded run and the bounded-fill variants remain unchanged. The edge-only variants are intentionally extreme diagnostic cases, not proposed hydrological configurations.
+
+For each edge-only variant, the workflow records the number of selected outlets, fill diagnostics and root counts, and includes its channel-candidate counts, maximum contributing area and HydroRIVERS proximity comparisons at the existing thresholds and tolerances. This holds the terrain, grid, routing algorithm, and fill-depth setting constant while changing only the boundary outlet assumption. The results must be interpreted as sensitivity to the raster-domain edge condition, not as validation against HydroRIVERS or evidence that any particular edge is the true downstream boundary.
+
+The updated regional workflow has been committed but its exact-head run is pending. No edge mask is selected as a production setting.
