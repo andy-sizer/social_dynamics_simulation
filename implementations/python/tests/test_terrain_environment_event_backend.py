@@ -364,3 +364,38 @@ def test_river_floodplain_backend_rejects_horizon_beyond_configured_forcing():
             horizon_exclusive=501,
             scenario_id="river_floodplain",
         )
+
+
+def test_event_plan_fingerprint_is_stable_and_changes_with_plan_content():
+    first = TerrainEnvironmentEventBackend(horizon_exclusive=4)
+    second = TerrainEnvironmentEventBackend(horizon_exclusive=4)
+    changed = TerrainEnvironmentEventBackend(horizon_exclusive=4)
+    events = (
+        storm_event("storm-start", 0, "start"),
+        storm_event("storm-end", 3, "end"),
+    )
+    for event in events:
+        first.schedule(event)
+        second.schedule(event)
+    changed.schedule(events[0])
+    changed.schedule(storm_event("storm-end", 2, "end"))
+
+    assert first.plan_fingerprint == second.plan_fingerprint
+    assert first.plan_fingerprint != changed.plan_fingerprint
+    assert len(first.plan_fingerprint) == 64
+
+
+def test_event_plan_fingerprint_is_persisted_in_runtime_checkpoint_manifest():
+    simulation = TerrainEnvironmentSimulation()
+    backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=4,
+        simulation=simulation,
+    )
+    backend.schedule(storm_event("storm-start", 0, "start"))
+    backend.schedule(storm_event("storm-end", 3, "end"))
+    backend.start()
+
+    checkpoint = simulation.checkpoint_run(backend.run_id)
+    manifest = json.loads(checkpoint.run_manifest)
+
+    assert manifest["source_config_fingerprint"] == backend.plan_fingerprint
