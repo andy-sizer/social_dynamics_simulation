@@ -154,7 +154,9 @@ class EnvironmentalEventRunner:
             )
 
         # Stable ordering makes same-tick dispatch deterministic across replays.
-        for event in sorted(plan.events, key=lambda item: (item.tick, item.event_id)):
+        # Python sorting is stable: same-tick events retain the explicit plan
+        # order, matching scheduler priority/insertion-order semantics.
+        for event in sorted(plan.events, key=lambda item: item.tick):
             backend.schedule(event)
         backend.start()
 
