@@ -3,7 +3,7 @@
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
 **Version:** 0.4  
 **Date:** 2 January 2027  
-**Status:** Storm lifecycle and rainfall-pulse handlers integrated with the runtime facade and live UI; standalone, concurrent, sequential and checkpoint-continuation tests added; current branch verification pending  
+**Status:** Storm lifecycle and rainfall-pulse handlers integrated with the runtime facade and live UI; standalone, concurrent, sequential and checkpoint-continuation tests pass. GitHub Python CI and Python Code Quality passed on implementation commit `b6cf408b2436cde9cb4538068f4bc0aea6e71838`.  
 **Integration branch:** `v3.0.8`  
 **Development branch:** `v3.0.8-development`
 
@@ -125,7 +125,7 @@ Focused tests now cover:
 - rejection of malformed plans and unsupported event types;
 - live UI exposure of the custom event-plan editor.
 
-The earlier storm-only integration baseline passed GitHub Actions on commit `17e2ebf97d205ce06e04b68694f9e2cf87b7342f` (1,745 Python tests; 23 warnings) and Python Code Quality. The current branch adds rainfall handlers, live API integration, event-before-process history ordering and checkpoint continuation after that baseline. Those new changes have not yet received a fresh CI run; current-branch verification is therefore pending. No empirical storm calibration or independent flood validation is implied by software tests.
+The earlier storm-only integration baseline passed GitHub Actions on commit `17e2ebf97d205ce06e04b68694f9e2cf87b7342f` (1,745 Python tests; 23 warnings) and Python Code Quality. The current branch adds rainfall handlers, live API integration, event-before-process history ordering and checkpoint continuation after that baseline. Fresh GitHub Actions passed on implementation commit `b6cf408b2436cde9cb4538068f4bc0aea6e71838`: 1,756 Python tests passed with 23 warnings, package build/editable install/compile/smoke checks passed, and Python Code Quality passed. No empirical storm calibration or independent flood validation is implied by software tests.
 
 ## 6. Remaining implementation increments
 
@@ -137,7 +137,7 @@ The earlier storm-only integration baseline passed GitHub Actions on commit `17e
 
 ## 7. Acceptance criteria
 
-This work is ready for review when users can create a run through the supported runtime facade, supply and validate a custom event-handler plan, execute it with deterministic runtime ordering, inspect event and process history, navigate recorded replay frames, and obtain a live runtime view without confusing the two. The current two-handler increment is reviewable when standalone, concurrent and sequential scenarios are demonstrated across storm and rainfall handlers, the live API/UI can create and control them, history is complete, and checkpoint continuation is covered. The code and tests now implement those capabilities; the current branch still requires fresh GitHub CI and quality checks before a PR is review-ready. Broader environmental-event capability remains incomplete until additional process families, complete handler provenance and independent physical validation are added.
+This work is ready for review when users can create a run through the supported runtime facade, supply and validate a custom event-handler plan, execute it with deterministic runtime ordering, inspect event and process history, navigate recorded replay frames, and obtain a live runtime view without confusing the two. The current two-handler increment meets its review criteria: standalone, concurrent and sequential scenarios are demonstrated across storm and rainfall handlers, the live API/UI can create and control them, history is complete, and checkpoint continuation is covered. Fresh GitHub CI and quality checks have passed. Broader environmental-event capability remains incomplete until additional process families, complete handler provenance and independent physical validation are added. Broader environmental-event capability remains incomplete until additional process families, complete handler provenance and independent physical validation are added.
 
 ## 8. Scope control
 
