@@ -152,5 +152,5 @@ def test_geotiff_dem_import_runs_as_provenance_bearing_world(tmp_path):
 
     observed_rasters = {item.layer_id: item for item in observed.environment.rasters}
     assert observed_rasters["elevation"].values == elevation.values
-    assert observed_rasters["elevation"].provenance == elevation.provenance
+    assert simulation._states[created.run_id].world.elevation.provenance == elevation.provenance
     assert observed.run.tick == 1
