@@ -100,7 +100,6 @@ def test_backend_rejects_invalid_storm_payload_before_runtime_creation():
         backend.schedule(event)
 
 
-
 def test_handler_registry_rejects_duplicate_and_unknown_event_types():
     registry = EnvironmentalEventHandlerRegistry((StormLifecycleEventHandler(),))
     with pytest.raises(ValueError, match="already registered"):
