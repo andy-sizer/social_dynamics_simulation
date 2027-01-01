@@ -490,6 +490,16 @@ def test_spatial_rainfall_pulse_is_grid_aligned_and_additive_with_uniform_pulse(
             {"rainfall_mm_grid": grid},
         )
     )
+    second_grid = [[0.0 for _ in range(12)] for _ in range(9)]
+    second_grid[4][5] = 3.0
+    backend.schedule(
+        EnvironmentalEvent.create(
+            "spatial-rain-2",
+            "spatial_rainfall_pulse",
+            0,
+            {"rainfall_mm_grid": second_grid},
+        )
+    )
     backend.schedule(
         EnvironmentalEvent.create(
             "uniform-rain",
@@ -502,7 +512,7 @@ def test_spatial_rainfall_pulse_is_grid_aligned_and_additive_with_uniform_pulse(
     state = simulation._states[created.run_id]
     rainfall = state.process.rainfall_schedule_mm
 
-    assert rainfall[0].values[4][5] == 7.0
+    assert rainfall[0].values[4][5] == 10.0
     assert rainfall[0].values[0][0] == 2.0
     assert rainfall[1].values[4][5] == 0.0
 
@@ -562,3 +572,18 @@ def test_spatial_rainfall_pulse_is_recorded_with_grid_digest_and_summary():
     assert data["valid_cell_count"] == 108
     assert data["max_rainfall_mm"] == 6.0
     assert len(data["grid_sha256"]) == 64
+
+
+def test_spatial_rainfall_pulse_rejects_world_grid_dimension_mismatch():
+    backend = TerrainEnvironmentEventBackend(horizon_exclusive=2)
+    backend.schedule(
+        EnvironmentalEvent.create(
+            "wrong-grid",
+            "spatial_rainfall_pulse",
+            0,
+            {"rainfall_mm_grid": [[1.0, 2.0], [3.0, 4.0]]},
+        )
+    )
+
+    with pytest.raises(ValueError, match="must match the world grid"):
+        backend.prepare()
