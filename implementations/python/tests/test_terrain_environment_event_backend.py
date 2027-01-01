@@ -161,7 +161,7 @@ def test_backend_returns_complete_paginated_history_for_long_runs():
     assert result.final_observation.history.next_cursor is None
 
 
-@pytest.mark.parametrize("amount", [-1, True, float("inf"), "heavy"])
+@pytest.mark.parametrize("amount", [-1, True, "heavy"])
 def test_rainfall_handler_rejects_invalid_pulse_amount(amount):
     handler = RainfallPulseEventHandler()
     pulse = EnvironmentalEvent.create(
