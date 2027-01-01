@@ -1188,14 +1188,14 @@ class TerrainEnvironmentSimulation:
             state = self._states.get(run_id)
             if state is None:
                 raise KeyError(f"unknown terrain/environment run: {run_id}")
-            if state.scenario_id == "custom_world":
-                raise ValueError(
-                    "checkpointing explicit-world runs is not yet supported; "
-                    "portable world and process-configuration encoding is required"
-                )
+            codecs = (
+                _CUSTOM_WORLD_CODECS
+                if state.scenario_id == "custom_world"
+                else _TERRAIN_ENVIRONMENT_CODECS
+            )
             return self._runtime.checkpoint_run(
                 run_id,
-                state_codecs=_TERRAIN_ENVIRONMENT_CODECS,
+                state_codecs=codecs,
                 model_components={"terrain_environment": state},
             )
 
@@ -1221,6 +1221,19 @@ class TerrainEnvironmentSimulation:
         except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
             raise ValueError("checkpoint run manifest is invalid") from exc
 
+        component_record = checkpoint.model_state.get("terrain_environment")
+        if not isinstance(component_record, dict):
+            raise ValueError("checkpoint terrain environment component is missing")
+        codec_version = component_record.get("schema_version")
+        if codec_version == _CUSTOM_WORLD_CODECS._codecs["terrain_environment"].schema_version:
+            codecs = _CUSTOM_WORLD_CODECS
+            custom_world = True
+        elif codec_version == _TERRAIN_ENVIRONMENT_CODECS._codecs["terrain_environment"].schema_version:
+            codecs = _TERRAIN_ENVIRONMENT_CODECS
+            custom_world = False
+        else:
+            raise ValueError("unsupported terrain environment checkpoint codec")
+
         restored_state: TerrainEnvironmentRunState | None = None
 
         def build_state(decoded: dict[str, object]) -> TerrainEnvironmentRunState:
@@ -1228,10 +1241,36 @@ class TerrainEnvironmentSimulation:
             component = decoded["terrain_environment"]
             if not isinstance(component, dict):
                 raise ValueError("decoded terrain environment state is invalid")
-            restored_state = self._demo_state(
-                route_runoff=component["route_runoff"],
-                boundary_cells_are_outlets=component["boundary_cells_are_outlets"],
-                scenario_id=component["scenario_id"],
+            if not custom_world:
+                restored_state = self._demo_state(
+                    route_runoff=component["route_runoff"],
+                    boundary_cells_are_outlets=component["boundary_cells_are_outlets"],
+                    scenario_id=component["scenario_id"],
+                )
+                return restored_state
+
+            world = component["world"]
+            temperature = component["temperature"]
+            storm = component["storm"]
+            process_config = component["config"]
+            event_plan = component["event_plan"]
+            if not isinstance(world, World) or not isinstance(temperature, RasterLayer):
+                raise ValueError("decoded custom-world geography or temperature is invalid")
+            mask = world.elevation.values
+            zeros = tuple(
+                tuple(None if value is None else 0.0 for value in row) for row in mask
+            )
+            environmental = EnvironmentalState(
+                temperature,
+                RasterLayer("soil_moisture", "soil_moisture", "mm", zeros),
+                RasterLayer("surface_water", "surface_water", "mm", zeros),
+            )
+            process = EnvironmentalStepProcess(world, environmental, storm, process_config)
+            topology = component["river_floodplain"]
+            river_process = topology.build_process(process) if topology is not None else None
+            restored_state = TerrainEnvironmentRunState(
+                world, process, StormScenarioState(storm, event_plan),
+                "custom_world", river_process,
             )
             return restored_state
 
@@ -1239,7 +1278,7 @@ class TerrainEnvironmentSimulation:
             snapshot = self._runtime.restore_checkpoint(
                 checkpoint,
                 config=config,
-                state_codecs=_TERRAIN_ENVIRONMENT_CODECS,
+                state_codecs=codecs,
                 model_state_factory=build_state,
             )
             if restored_state is None:
