@@ -1,9 +1,9 @@
 # V3 Environmental Event Handler and Runner — Implementation Record 001
 
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
-**Version:** 0.4  
+**Version:** 0.5  
 **Date:** 2 January 2027  
-**Status:** Storm lifecycle and rainfall-pulse handlers integrated with the runtime facade and live UI; standalone, concurrent, sequential and checkpoint-continuation tests pass. GitHub Python CI and Python Code Quality passed on implementation commit `b6cf408b2436cde9cb4538068f4bc0aea6e71838`.  
+**Status:** Storm lifecycle and rainfall-pulse handlers integrated with the runtime facade and live UI. Event-plan and handler-aware provenance fingerprints are implemented on `v3.0.8-development`; full regression and quality checks for the current increment are pending.  
 **Integration branch:** `v3.0.8`  
 **Development branch:** `v3.0.8-development`
 
@@ -148,6 +148,6 @@ This work does not claim complete physical models for every hazard family. Storm
 
 The event runner now exposes a deterministic SHA-256 fingerprint over the canonical event-plan schema, execution mode, exclusive horizon, ordered event identities/types/ticks and canonical payloads. The concrete terrain backend adds its scenario identifier, RNG seed, runoff options and sorted handler-version declarations to its own canonical provenance input. That backend fingerprint is passed through `TerrainEnvironmentSimulation.create_event_run` as `RunConfig.source_config_fingerprint`, where it is captured in the runtime run manifest and consequently retained in checkpoints.
 
-Built-in storm lifecycle and rainfall pulse handlers declare version `1`. Custom handlers without an explicit version are marked `unversioned` in the fingerprint input rather than silently receiving an assumed version. Tests cover stable fingerprints for equivalent plans, sensitivity to changed plan content, and persistence of the backend fingerprint in a checkpoint's run manifest.
+Built-in storm lifecycle and rainfall pulse handlers declare version `1`. Custom handlers without an explicit version are marked `unversioned` in the fingerprint input rather than silently receiving an assumed version. Tests cover stable fingerprints for equivalent plans, sensitivity to changed plan content, inclusion of execution mode in the backend provenance digest, and persistence of the backend fingerprint through checkpoint creation and restoration.
 
 The manifest stores the SHA-256 digest, not the full event plan or handler-version map. The original event plan remains a caller-supplied checkpoint continuation input; a future manifest-schema enhancement may store structured provenance fields directly if the project chooses to extend the core run-manifest contract.
