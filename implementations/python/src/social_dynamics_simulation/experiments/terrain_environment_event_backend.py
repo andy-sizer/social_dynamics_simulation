@@ -122,12 +122,12 @@ class EnvironmentalEventHandlerRegistry:
 class TerrainEnvironmentEventBackend:
     """Execute storm and rainfall events through TerrainEnvironmentSimulation."""
 
-    MAX_HORIZON = 500
+    MAX_HORIZON = 10_000
 
     def __init__(
         self,
         *,
-        horizon_exclusive: int = 20,
+        horizon_exclusive: int = 10_000,
         scenario_id: str = "valley_storm",
         rng_seed: int = 42,
         route_runoff: bool = False,
@@ -209,7 +209,7 @@ class TerrainEnvironmentEventBackend:
         active = False
         intensity = storm.intensity_multiplier
         layers: list[RasterLayer] = []
-        for tick in range(self.MAX_HORIZON):
+        for tick in range(self._horizon):
             for event in events_by_tick.get(tick, []):
                 if event.action == "start":
                     if active:
