@@ -7,6 +7,8 @@ on:
       - v3.0.5-copernicus-real-data-validation
       - v3.0.5-real-terrain-hydrology-validation
       - v3.0.5
+      - v3.0.8
+      - v3.0.8-development
     paths:
       - .github/workflows/copernicus-real-data-validation.yml
 
