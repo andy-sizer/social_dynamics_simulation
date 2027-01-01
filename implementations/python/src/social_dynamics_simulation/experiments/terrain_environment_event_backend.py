@@ -230,7 +230,11 @@ class TerrainEnvironmentEventBackend:
             or any(char not in "0123456789abcdef" for char in plan_fingerprint)
         ):
             raise ValueError("plan_fingerprint must be a lowercase SHA-256 digest")
-        if execution_mode not in {"single", "concurrent", "sequential"}:
+        if not isinstance(execution_mode, str) or execution_mode not in {
+            "single",
+            "concurrent",
+            "sequential",
+        }:
             raise ValueError("unsupported event execution mode")
         self._declared_plan_fingerprint = plan_fingerprint
         self._execution_mode = execution_mode
