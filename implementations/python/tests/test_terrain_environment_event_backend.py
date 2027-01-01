@@ -40,7 +40,7 @@ def test_event_runner_executes_storm_only_through_existing_runtime():
     events = [
         record
         for record in result.final_observation.history.records
-        if record.record_type == "event"
+        if record.kind == "event"
     ]
     assert [record.observation.event_type for record in events] == [
         "storm_started",
@@ -67,18 +67,17 @@ def test_event_runner_executes_storm_with_coupled_river_floodplain_process():
     processes = [
         record.observation
         for record in result.final_observation.history.records
-        if record.record_type == "process"
+        if record.kind == "process"
     ]
     assert any(
-        item.process_name == "rainfall_river_floodplain_coupling"
-        for item in processes
+        item.process_name == "rainfall_river_floodplain_coupling" for item in processes
     )
     river = next(
         item
         for item in processes
         if item.process_name == "rainfall_river_floodplain_coupling"
     )
-    assert '"river_balance_error_m3":0.0' in river.diagnostics_json
+    assert json.loads(river.diagnostics_json)["river_balance_error_m3"] == 0.0
 
 
 def test_backend_rejects_event_type_without_a_physical_adapter():
