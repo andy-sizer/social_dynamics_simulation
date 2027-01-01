@@ -306,9 +306,7 @@ class ERA5Dataset:
                 self.timestamps_utc, self.timestamps_utc[1:], strict=False
             )
         ):
-            raise ValueError(
-                    "ERA5 timestamps must be strictly hourly and continuous"
-                )
+            raise ValueError("ERA5 timestamps must be strictly hourly and continuous")
         np = _numpy()
         expected_shape = (
             len(self.timestamps_utc),
@@ -409,7 +407,9 @@ def read_era5_npz(
                 later - earlier != timedelta(hours=1)
                 for earlier, later in zip(timestamps, timestamps[1:], strict=False)
             ):
-                raise ValueError("ERA5 timestamps must be strictly hourly and continuous")
+                raise ValueError(
+                    "ERA5 timestamps must be strictly hourly and continuous"
+                )
             latitudes = _validate_axis(
                 archive["latitude_degrees_north"],
                 name="latitude_degrees_north",
