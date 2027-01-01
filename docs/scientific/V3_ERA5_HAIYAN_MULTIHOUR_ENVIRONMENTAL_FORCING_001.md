@@ -1,9 +1,9 @@
 # ERA5 Haiyan Multi-Hour Environmental Forcing Experiment
 
 **Document ID:** V3-ERA5-HAIYAN-002  
-**Version:** 0.1  
+**Version:** 0.2  
 **Date:** 1 January 2027  
-**Status:** Original NetCDF input is committed unchanged; direct NetCDF ingestion and runner support are implemented. A clean-checkout real-data workflow has completed successfully, including the 97-hour package run. Fresh Python CI, Ruff and real-data workflow checks are running against the current PR head; approval remains gated on their completion.
+**Status:** Original NetCDF input is committed unchanged; direct NetCDF ingestion and the 97-hour package run are verified. Python CI, Ruff and the dedicated real-data workflow all pass at the current PR head.
 
 ## 1. Purpose
 
@@ -96,11 +96,11 @@ The original NetCDF is committed unchanged in ordinary Git history at:
 
 `experiments/haiyan_era5/input/data_stream-oper_stepType-instant_haiyan_region.nc`
 
-The dedicated GitHub Actions workflow completed successfully at code commit `a10e61c71cbcfa0f4b2c37a3e01d25655a9e0bec`:
+The dedicated GitHub Actions workflow completed successfully at PR head `5781378e9cfde7efb60be8a15cb832be80c3d86b`:
 
-- Workflow run: **53081268353**, job `replay`.
-- Package run ID: `6a895594-5a98-425f-abd2-8a2c3bc11557`.
-- Workflow artifact: `haiyan-era5-97-hour-replay`, artifact ID **18378456929**.
+- Workflow run: **53081285091**, job `replay`.
+- Package run ID: `5337c92b-a6ad-4d2a-b1c6-174ac7fe37e6`.
+- Workflow artifact: `haiyan-era5-97-hour-replay`, artifact ID **18377907512**.
 
 From a clean GitHub-hosted checkout, the workflow:
 
@@ -113,17 +113,17 @@ From a clean GitHub-hosted checkout, the workflow:
 
 The package run used the 54 × 54 projected grid at 25 km cell size, covering 6 November 2013 00:00 UTC through 10 November 2013 00:00 UTC inclusive. Dataset 1 contains no precipitation, so water stores were carried forward unchanged and no rainfall or flood response was inferred.
 
-The full Python CI workflow passed at the same code commit:
+The full Python CI workflow passed at the current PR head:
 
-- Workflow run: **53081268354**, test job **164371328961**.
+- Workflow run: **53081285124**, test job **164371384372**.
 - **1,636 tests passed**, with 23 warnings.
 - Package build and distribution checks passed.
 - Editable installation, source compilation and the V2.0.6 smoke test passed.
 - Configured line and branch coverage both remained at **100.00%**.
 
-Pinned Ruff 0.14.10 checks also passed:
+Pinned Ruff 0.14.10 checks also passed at the current PR head:
 
-- Workflow run: **53081268362**, Ruff job **164371328957**.
+- Workflow run: **53081285118**, Ruff job **164371384740**.
 - Lint and changed-file formatting checks passed.
 
 This confirms repository-contained real-data reproduction. Neither the prepared NPZ nor a Library copy is required. The NPZ remains a derived compatibility input only. No code changed after the validated code commit; subsequent branch-head commits updated documentation only.
