@@ -53,9 +53,9 @@ jobs:
             | tee /tmp/haiyan_era5_multihour_summary.json
       - name: Run the 97-hour total-precipitation forcing through the environmental runtime
         run: |
-          python implementations/python/scripts/run_haiyan_era5_precipitation_forcing.py \\
-            --netcdf experiments/haiyan_era5/input/TotPre_Haiyan_compact.nc \\
-            --output /tmp/haiyan_era5_precipitation_forcing.json \\
+          python implementations/python/scripts/run_haiyan_era5_precipitation_forcing.py \
+            --netcdf experiments/haiyan_era5/input/TotPre_Haiyan_compact.nc \
+            --output /tmp/haiyan_era5_precipitation_forcing.json \
             | tee /tmp/haiyan_era5_precipitation_forcing_stdout.json
       - name: Validate precipitation forcing output
         run: |
