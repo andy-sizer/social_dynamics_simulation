@@ -159,6 +159,7 @@ jobs:
             "implementations/python/scripts/validate_haiyan_ibtracs_source.py"
             "implementations/python/scripts/compare_haiyan_model_to_imerg.py"
             "implementations/python/scripts/validate_haiyan_imerg_remapping.py"
+            "implementations/python/scripts/run_haiyan_era5_multihour_experiment.py"
             "implementations/python/tests/test_tropical_cyclone_track.py"
             "implementations/python/tests/test_haiyan_ibtracs_source_validation_script.py"
             "implementations/python/tests/test_ibtracs.py"
