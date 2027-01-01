@@ -3,7 +3,7 @@
 **Document ID:** V3-ERA5-HAIYAN-002  
 **Version:** 0.1  
 **Date:** 1 January 2027  
-**Status:** Original NetCDF input committed on the PR development branch; direct NetCDF ingestion and runner support implemented; the dedicated real-data GitHub Actions workflow completed successfully. Full Python CI and Ruff reruns are pending after validation-environment fixes.
+**Status:** Original NetCDF input is committed unchanged; direct NetCDF ingestion and runner support are implemented. A clean-checkout real-data workflow has completed successfully, including the 97-hour package run. Fresh Python CI, Ruff and real-data workflow checks are running against the current PR head; approval remains gated on their completion.
 
 ## 1. Purpose
 
@@ -13,12 +13,11 @@ The purpose is bounded integration validation. It is not an attempt to build a h
 
 ## 2. Input and selected experiment window
 
-The input is the normalised ERA5 Dataset 1 NPZ archive and its manifest:
+The authoritative experiment input is the original ERA5 Dataset 1 NetCDF committed in the repository. The runner reads this file directly; the previously prepared NPZ archive and manifest are optional compatibility inputs only.
 
 - Source product: ECMWF ERA5, operational instantaneous single-level fields.
 - Source NetCDF identity: `data_stream-oper_stepType-instant_haiyan_region.nc`.
 - Original NetCDF SHA-256: `9d1f7ca153e1dc782e60cbe1d30b0543ced7447ccbbf0bd48c58bc8b811e4a65`.
-- Derived NPZ SHA-256: `62b8ab813020ee3cf64f78dd18e06362b755921d035d43887d7463053ddd6484`.
 - Available period: 5 November 2013 00:00 UTC to 12 November 2013 23:00 UTC, hourly.
 - Variables: u10, v10, msl, sp, t2m, d2m and sst.
 
@@ -59,7 +58,7 @@ The initial soil-moisture and surface-water layers are zero on mapped cells and 
 
 ## 6. Independent real-data mapping check
 
-A numerical mapping probe was run against the available 34.5 MB NPZ archive using the stated UTM grid geometry and nearest-neighbour mapping. Over the 97-hour window it mapped 2,916 grid cells to source cells.
+A numerical mapping probe was run against the prepared Dataset 1 data using the stated UTM grid geometry and nearest-neighbour mapping. Over the 97-hour window it mapped 2,916 grid cells to source cells. These diagnostics are independent checks of the remapping geometry and should not be confused with the package-run output.
 
 The resulting mapped-grid diagnostics were:
 
@@ -74,7 +73,7 @@ The resulting mapped-grid diagnostics were:
 
 These are diagnostics on the specified remapped experiment grid. They are not official cyclone intensity estimates or a validation of atmospheric dynamics. The mapped-grid minimum pressure differs from the full source-domain minimum because this experiment uses a geographically bounded subregion.
 
-The independent numerical probe validates the intended grid geometry and data coverage. The package-level runner is covered by synthetic multi-hour tests. Python CI passed at code commit `c916e27651b49c2097ab3b53fed45cdad897b1c7`: 1,632 tests, package build/install, source compilation and the V2.0.6 smoke test all passed; configured line and branch coverage remained at 100.00%. Pinned Ruff 0.14.10 lint and changed-file formatting passed at the same code commit. The subsequent commit `b8dc60019689af1d2b00ad362adfebe66f0583e3` changed only this scientific note and the PR description; no Python code changed after the verified commit. The package script has not yet been run end-to-end against the real NPZ from within the repository checkout; the numerical results above are from an independent mapping probe of that archive.
+The independent numerical probe validates the intended grid geometry and data coverage. Separately, the dedicated GitHub Actions workflow has executed the package-level runner from a clean checkout using the committed NetCDF, validating all 97 hourly output rows and the expected first and last timestamps. The earlier Python CI result at code commit `c916e27651b49c2097ab3b53fed45cdad897b1c7` (1,632 tests, package build/install, source compilation and V2.0.6 smoke test; 100.00% configured line and branch coverage) predates the direct NetCDF reader changes and is not evidence for the current head. The latest full Python CI and Ruff checks are therefore being rerun; their results will determine review readiness.
 
 ## 7. Reproduction
 
@@ -108,7 +107,7 @@ The dedicated GitHub Actions workflow completed successfully (run **53080759920*
 
 This confirms repository-contained real-data reproduction; neither the prepared NPZ nor a Library copy is required. The NPZ remains a derived compatibility input only.
 
-The first full Python CI attempt exposed that the general test requirements omitted `netCDF4`, even though the new NetCDF reader tests require it. The requirement has now been added. Ruff also reported an import-order issue in the new reader; the import block has been corrected. Fresh Python CI, Ruff and real-data workflow runs are in progress against the latest branch head. PR approval remains gated on those checks passing.
+The first full Python CI attempt exposed that the general test requirements omitted `netCDF4`, even though the new NetCDF reader tests require it. The requirement has now been added. Ruff also reported an import-order issue in the new reader; the import block has been corrected. Fresh Python CI, Ruff and real-data workflow runs are in progress against the latest branch head (`c639fdce1c88e0d5c60cbe1d30b0543ced7447ccbbf0bd48c58bc8b811e4a65` is the source-data checksum, not the code commit). PR approval remains gated on those checks passing.
 
 ## 9. Acceptance criteria
 
