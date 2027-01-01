@@ -988,6 +988,7 @@ class TerrainEnvironmentSimulation:
         route_runoff: bool = False,
         boundary_cells_are_outlets: bool = False,
         scenario_id: str = "valley_storm",
+        rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
     ) -> TerrainEnvironmentRunState:
         if not isinstance(scenario_id, str) or scenario_id not in {
             "valley_storm",
@@ -1078,7 +1079,11 @@ class TerrainEnvironmentSimulation:
         )
         lifecycle = StormScenarioState(storm, event_plan)
         environmental_process = EnvironmentalStepProcess(
-            world, environmental, storm, config
+            world,
+            environmental,
+            storm,
+            config,
+            rainfall_schedule_mm=rainfall_schedule_mm,
         )
         river_floodplain_process = None
         if scenario_id == "river_floodplain":
@@ -1254,14 +1259,13 @@ class TerrainEnvironmentSimulation:
         scenario_id: str = "valley_storm",
         route_runoff: bool = False,
         boundary_cells_are_outlets: bool = False,
-        river_outflow_schedule_m3: tuple[tuple[tuple[str, float], ...], ...]
-        | None = None,
+        rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
     ) -> RunSnapshot:
         """Create a demo-world run with caller-defined environmental forcing.
 
-        The event runner supplies validated storm lifecycle events and,
-        optionally, a complete per-tick explicit river outflow schedule. The
-        facade constructs the model state and keeps execution in SchedulerRuntime.
+        The event runner supplies validated storm lifecycle events and an
+        optional per-tick rainfall raster schedule. All process execution and
+        time advancement remain owned by SchedulerRuntime.
         """
         if not isinstance(event_plan, tuple) or not all(
             isinstance(event, StormLifecycleEvent) for event in event_plan
@@ -1275,25 +1279,9 @@ class TerrainEnvironmentSimulation:
             route_runoff=route_runoff,
             boundary_cells_are_outlets=boundary_cells_are_outlets,
             scenario_id=scenario_id,
+            rainfall_schedule_mm=rainfall_schedule_mm,
         )
         state.storm_lifecycle = StormScenarioState(state.process.storm, event_plan)
-        if river_outflow_schedule_m3 is not None:
-            if scenario_id != "river_floodplain" or state.river_floodplain_process is None:
-                raise ValueError(
-                    "river outflow forcing requires the river_floodplain scenario"
-                )
-            current = state.river_floodplain_process.reach_outflow_schedule_m3
-            if (
-                not isinstance(river_outflow_schedule_m3, tuple)
-                or len(river_outflow_schedule_m3) != len(current)
-            ):
-                raise ValueError(
-                    "river outflow schedule must cover the complete configured run horizon"
-                )
-            state.river_floodplain_process.reach_outflow_schedule_m3 = tuple(
-                state.river_floodplain_process._validate_outflows(entry, {"north", "south", "main"}, index)
-                for index, entry in enumerate(river_outflow_schedule_m3)
-            )
         with self._lock:
             created = self._runtime.create_run(
                 RunConfig(scheduler_id="fixed_step", rng_seed=rng_seed),
