@@ -196,4 +196,4 @@ The expanded-terrain workflow now runs four additional unbounded Priority-Flood 
 
 For each edge-only variant, the workflow records the number of selected outlets, fill diagnostics and root counts, and includes its channel-candidate counts, maximum contributing area and HydroRIVERS proximity comparisons at the existing thresholds and tolerances. This holds the terrain, grid, routing algorithm, and fill-depth setting constant while changing only the boundary outlet assumption. The results must be interpreted as sensitivity to the raster-domain edge condition, not as validation against HydroRIVERS or evidence that any particular edge is the true downstream boundary.
 
-The updated regional workflow has been committed but its exact-head run is pending. No edge mask is selected as a production setting.
+The updated regional workflow is running on commit `21e716af9bc8305bfcd519e9794c5033710b518c` (Actions run **53082703420**). The prior all-boundary regional baseline is also still running in run **53082344019**. No edge mask is selected as a production setting.
