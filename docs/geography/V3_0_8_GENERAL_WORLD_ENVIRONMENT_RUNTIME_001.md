@@ -2,7 +2,7 @@
 
 **Document ID:** V3-GEO-RUNTIME-002  
 **Version:** 0.1  
-**Status:** Initial implementation; validation pending  
+**Status:** Initial implementation; Python tests and Ruff passed  
 **Date:** 1 January 2027  
 **Work branch:** `v3.0.8-general-world-runtime`
 
@@ -44,4 +44,4 @@ Checkpointing remains supported for the existing named demo scenarios. Explicit-
 - rejection of an environmental state that fills terrain no-data cells;
 - existing demo and checkpoint regression tests unchanged.
 
-The initial implementation is not complete until the full Python CI, coverage and pinned Ruff checks pass. Subsequent work should add portable explicit-world checkpoint/restore, a general explicit river/floodplain topology configuration, and imported/procedural equivalence tests using identical grid/elevation inputs.
+Validation recorded for the initial implementation:\n\n- Python CI run [53101150914](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53101150914) passed at source/test commit `30e38ad7b10a61ce4558af7806259ca668ba73fd`, including package build/install, full test suite, source compilation and V2.0.6 smoke test.\n- Pinned Ruff 0.14.10 run [53101236886](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53101236886) passed at the current branch's formatting-only follow-up.\n- A final full Python CI run for the current branch head is in progress.\n\nThe initial implementation is not complete until the full Python CI, coverage and pinned Ruff checks pass. Subsequent work should add portable explicit-world checkpoint/restore, a general explicit river/floodplain topology configuration, and imported/procedural equivalence tests using identical grid/elevation inputs.
