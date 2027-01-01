@@ -1353,9 +1353,7 @@ class TerrainEnvironmentSimulation:
             storm = component["storm"]
             process_config = component["config"]
             event_plan = component["event_plan"]
-            if not isinstance(world, World) or not isinstance(
-                temperature, RasterLayer
-            ):
+            if not isinstance(world, World) or not isinstance(temperature, RasterLayer):
                 raise ValueError(
                     "decoded custom-world geography or temperature is invalid"
                 )
