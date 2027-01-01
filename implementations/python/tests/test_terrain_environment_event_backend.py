@@ -205,6 +205,19 @@ def test_rainfall_only_run_is_executed_and_recorded():
         {"event_tick": 0, "rainfall_mm": 5.0},
         {"event_tick": 2, "rainfall_mm": 3.0},
     ]
+    first_rain_index = next(
+        index
+        for index, record in enumerate(result.final_observation.history.records)
+        if record.kind == "event" and record.observation.event_id == "rain-a"
+    )
+    first_process_index = next(
+        index
+        for index, record in enumerate(result.final_observation.history.records)
+        if record.kind == "process"
+        and record.observation.tick == 0
+        and record.observation.process_name == "environmental_water_step"
+    )
+    assert first_rain_index < first_process_index
 
 
 def test_concurrent_storm_and_rainfall_pulse_are_additive():
