@@ -31,7 +31,7 @@ def test_event_runner_executes_storm_only_through_existing_runtime():
             storm_event("end", 5, "end"),
         ),
         7,
-        "sequential",
+        "single",
     )
 
     result = EnvironmentalEventRunner().run(
@@ -116,7 +116,7 @@ def test_same_tick_storm_handlers_keep_explicit_plan_order():
             storm_event("end", 2, "end"),
         ),
         4,
-        "concurrent",
+        "single",
     )
 
     result = EnvironmentalEventRunner().run(
