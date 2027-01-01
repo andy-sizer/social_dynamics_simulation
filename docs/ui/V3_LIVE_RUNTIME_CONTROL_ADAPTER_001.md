@@ -122,7 +122,7 @@ The live runtime-control interface now accepts custom event plans containing two
 - `storm_lifecycle`: `start`, `intensity_change` and `end`, with one storm lifecycle per run;
 - `rainfall_pulse`: a finite, non-negative, spatially uniform rainfall amount in millimetres for the specified model tick.
 
-The event-plan editor accepts entries with `event_id`, `event_type`, `tick` and `payload`. Event IDs must be unique and ticks must be non-decreasing and within the configured demo horizon. Unsupported handler types and malformed payloads are rejected before a run is created.
+The event-plan editor accepts entries with `event_id`, `event_type`, `tick` and `payload`. Event IDs must be unique and ticks must be non-decreasing and within the configured 500-tick demo horizon. Unsupported handler types and malformed payloads are rejected before a run is created.
 
 Rainfall pulses are additive to storm rainfall. The concrete backend prepares the rainfall forcing schedule using the same storm lifecycle and movement used by the runtime process. The selected scenario then routes that rainfall through the existing environmental water process and, for the river/floodplain scenario, the existing catchment/river/floodplain coupling. No external discharge is inferred, and the uniform pulse is a synthetic forcing input rather than a meteorological observation.
 
