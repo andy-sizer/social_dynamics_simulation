@@ -1,0 +1,74 @@
+name: ERA5 Haiyan real-data replay
+
+on:
+  pull_request:
+    branches: ["main", "v3.*", "v3/**"]
+    paths:
+      - "experiments/haiyan_era5/input/**"
+      - "implementations/python/pyproject.toml"
+      - "implementations/python/src/social_dynamics_simulation/environment/observations/era5.py"
+      - "implementations/python/src/social_dynamics_simulation/environment/observations/era5_netcdf.py"
+      - "implementations/python/src/social_dynamics_simulation/experiments/era5_multihour_run.py"
+      - "implementations/python/scripts/run_haiyan_era5_multihour_experiment.py"
+      - "implementations/python/tests/test_era5_netcdf_adapter.py"
+      - ".github/workflows/era5-haiyan-real-data.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+      - name: Install ERA5 and test dependencies
+        run: python -m pip install -e "implementations/python[era5,test]"
+      - name: Verify preserved source input
+        env:
+          EXPECTED_SHA256: 9d1f7ca153e1dc782e60cbe1d30b0543ced7447ccbbf0bd48c58bc8b811e4a65
+          EXPECTED_SIZE: "23903121"
+        run: |
+          file="experiments/haiyan_era5/input/data_stream-oper_stepType-instant_haiyan_region.nc"
+          test "$(stat -c '%s' "$file")" = "$EXPECTED_SIZE"
+          echo "$EXPECTED_SHA256  $file" | sha256sum --check
+      - name: Test direct NetCDF reader
+        env:
+          PYTHONPATH: implementations/python/src
+        run: python -m pytest -q implementations/python/tests/test_era5_netcdf_adapter.py implementations/python/tests/test_era5_multihour_run.py
+      - name: Run the real 97-hour experiment from the committed NetCDF
+        run: |
+          python implementations/python/scripts/run_haiyan_era5_multihour_experiment.py \
+            --netcdf experiments/haiyan_era5/input/data_stream-oper_stepType-instant_haiyan_region.nc \
+            --output /tmp/haiyan_era5_multihour_hourly.csv \
+            | tee /tmp/haiyan_era5_multihour_summary.json
+      - name: Validate experiment output
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          summary = json.loads(Path("/tmp/haiyan_era5_multihour_summary.json").read_text())
+          with Path("/tmp/haiyan_era5_multihour_hourly.csv").open(newline="") as stream:
+              rows = list(csv.DictReader(stream))
+          assert summary["source_format"] == "NetCDF"
+          assert summary["source_sha256"] == "9d1f7ca153e1dc782e60cbe1d30b0543ced7447ccbbf0bd48c58bc8b811e4a65"
+          assert summary["hours"] == 97
+          assert len(rows) == 97
+          assert rows[0]["timestamp_utc"] == "2013-11-06T00:00:00+00:00"
+          assert rows[-1]["timestamp_utc"] == "2013-11-10T00:00:00+00:00"
+          print(json.dumps(summary, indent=2))
+          PY
+      - name: Preserve hourly experiment output
+        uses: actions/upload-artifact@v4
+        with:
+          name: haiyan-era5-97-hour-replay
+          path: /tmp/haiyan_era5_multihour_hourly.csv
+          if-no-files-found: error
+          retention-days: 30
