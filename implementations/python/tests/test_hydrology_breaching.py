@@ -122,3 +122,30 @@ def test_shared_search_handles_multiple_sink_plateaus_in_one_grid_pass():
     assert len(result.breached_paths) == 2
     # One shared search settles each valid cell once, not once per sink.
     assert result.search_visited_cell_count == 49
+
+
+def test_breaching_without_path_materialization_preserves_conditioned_result():
+    grid, elevation = _pit_fixture()
+    with_paths = breach_depressions_d8(elevation, grid)
+    without_paths = breach_depressions_d8(elevation, grid, include_paths=False)
+    assert without_paths.breached_paths == ()
+    assert without_paths.paths_included is False
+    assert without_paths.breached_path_count == len(with_paths.breached_paths)
+    assert without_paths.conditioned_elevation == with_paths.conditioned_elevation
+    assert without_paths.cut_depth_m == with_paths.cut_depth_m
+
+
+def test_breaching_without_paths_preserves_cut_depth_limit_behaviour():
+    grid, elevation = _pit_fixture()
+    result = breach_depressions_d8(
+        elevation, grid, maximum_cut_depth_m=0.0, include_paths=False
+    )
+    assert result.breached_paths == ()
+    assert result.breached_path_count == 0
+    assert result.conditioned_elevation.values == elevation.values
+
+
+def test_breaching_rejects_non_boolean_path_materialization_option():
+    grid, elevation = _pit_fixture()
+    with pytest.raises(ValueError, match="include_paths"):
+        breach_depressions_d8(elevation, grid, include_paths=1)
