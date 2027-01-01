@@ -37,8 +37,9 @@ def test_breaching_creates_descending_path_from_enclosed_pit():
     assert result.maximum_cut_depth_m > 0
     assert result.total_cut_volume_m3 > 0
     for source, target in zip(path, path[1:], strict=False):
-        assert result.conditioned_elevation.values[target[0]][target[1]] < (
-            result.conditioned_elevation.values[source[0]][source[1]]
+        assert (
+            result.conditioned_elevation.values[target[0]][target[1]]
+            < result.conditioned_elevation.values[source[0]][source[1]]
         )
 
 
@@ -70,7 +71,9 @@ def test_breaching_does_not_cross_or_modify_nodata_components():
 def test_breaching_is_deterministic_and_preserves_source_layer():
     grid = GridSpec(rows=5, columns=5, cell_size_m=50.0)
     elevation = RasterLayer(
-        "dem", "elevation", "m",
+        "dem",
+        "elevation",
+        "m",
         (
             (9.0, 9.0, 0.0, 9.0, 9.0),
             (9.0, 5.0, 5.0, 5.0, 9.0),
