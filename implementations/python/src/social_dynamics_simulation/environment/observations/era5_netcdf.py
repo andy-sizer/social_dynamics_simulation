@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import hashlib
 from datetime import datetime, timezone
+import hashlib
 from pathlib import Path
 
 from social_dynamics_simulation.environment.observations.era5 import (
