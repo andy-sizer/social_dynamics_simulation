@@ -37,6 +37,10 @@ geotiff = [
 imerg = [
   "h5py",
 ]
+era5 = [
+  "numpy",
+  "pyproj",
+]
 geospatial-validation = [
   "numpy",
   "rasterio",
@@ -50,6 +54,8 @@ test = [
   "pytest-cov",
   "hypothesis",
   "h5py",
+  "numpy",
+  "pyproj",
 ]
 quality = [
   "ruff==0.14.10",
