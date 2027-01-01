@@ -527,5 +527,59 @@ def test_create_run_rejects_invalid_custom_event_handler_plan(event_plan):
 def test_live_ui_exposes_custom_event_handler_plan_editor():
     page = render_live_scenario_app()
     assert 'id="event-plan"' in page
-    assert "Optional custom storm event-handler plan" in page
+    assert "Optional environmental event-handler plan" in page
     assert 'payload.event_plan = JSON.parse(eventPlanText)' in page
+
+
+def test_live_runtime_api_accepts_and_executes_rainfall_pulse_handler():
+    service = RuntimeControlService()
+    status, created = service.create_run(
+        {
+            "request_id": "custom-rainfall-plan",
+            "scenario_id": "river_floodplain",
+            "event_plan": [
+                {
+                    "event_id": "rain-pulse",
+                    "event_type": "rainfall_pulse",
+                    "tick": 0,
+                    "payload": {"rainfall_mm": 10.0},
+                }
+            ],
+        }
+    )
+    assert status == 201
+    run_id = created["run_id"]
+    _, started = service.command(
+        run_id,
+        {
+            "request_id": "custom-rainfall-start",
+            "command": "start",
+            "expected_tick": 0,
+            "expected_revision": created["view"]["run"]["revision"],
+        },
+    )
+    _, advanced = service.command(
+        run_id,
+        {
+            "request_id": "custom-rainfall-advance",
+            "command": "advance_to_tick",
+            "expected_tick": 0,
+            "expected_revision": started["view"]["run"]["revision"],
+            "target_tick": 1,
+        },
+    )
+    events = [
+        record["observation"]
+        for record in advanced["view"]["history"]["records"]
+        if record["kind"] == "event"
+    ]
+    assert any(item["event_type"] == "rainfall_pulse_applied" for item in events)
+    processes = [
+        record["observation"]
+        for record in advanced["view"]["history"]["records"]
+        if record["kind"] == "process"
+    ]
+    assert any(
+        item["process_name"] == "rainfall_river_floodplain_coupling"
+        for item in processes
+    )
