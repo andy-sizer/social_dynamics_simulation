@@ -107,7 +107,7 @@ The dedicated GitHub Actions workflow completed successfully (run **53080759920*
 
 This confirms repository-contained real-data reproduction; neither the prepared NPZ nor a Library copy is required. The NPZ remains a derived compatibility input only.
 
-The first full Python CI attempt exposed that the general test requirements omitted `netCDF4`, even though the new NetCDF reader tests require it. The requirement has now been added. Ruff also reported an import-order issue in the new reader; the import block has been corrected. Fresh Python CI, Ruff and real-data workflow runs are in progress against the latest branch head (`c639fdce1c88e0d5c60cbe1d30b0543ced7447ccbbf0bd48c58bc8b811e4a65` is the source-data checksum, not the code commit). PR approval remains gated on those checks passing.
+The first full Python CI attempt exposed that the general test requirements omitted `netCDF4`, even though the new NetCDF reader tests require it. The requirement has now been added. Ruff also reported an import-order issue in the new reader; the import block has been corrected. Fresh Python CI, Ruff and real-data workflow runs are in progress against the latest branch head (`c639fdce1c88e0d5c60a5f17fd69fbaba5da0362` is the code commit currently under validation). PR approval remains gated on those checks passing.
 
 ## 9. Acceptance criteria
 
