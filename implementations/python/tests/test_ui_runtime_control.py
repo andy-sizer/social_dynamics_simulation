@@ -423,3 +423,109 @@ def test_create_run_can_select_spatial_soil_properties_scenario():
         )
         == 2
     )
+
+
+
+def test_create_run_accepts_custom_storm_event_handler_plan():
+    service = RuntimeControlService()
+    status, created = service.create_run(
+        {
+            "request_id": "custom-storm-plan",
+            "scenario_id": "river_floodplain",
+            "event_plan": [
+                {
+                    "event_id": "storm-start",
+                    "event_type": "storm_lifecycle",
+                    "tick": 0,
+                    "payload": {"action": "start"},
+                },
+                {
+                    "event_id": "storm-intensify",
+                    "event_type": "storm_lifecycle",
+                    "tick": 2,
+                    "payload": {
+                        "action": "intensity_change",
+                        "intensity_multiplier": 1.5,
+                    },
+                },
+                {
+                    "event_id": "storm-end",
+                    "event_type": "storm_lifecycle",
+                    "tick": 4,
+                    "payload": {"action": "end"},
+                },
+            ],
+        }
+    )
+
+    assert status == 201
+    run_id = created["run_id"]
+    _, started = service.command(
+        run_id,
+        {
+            "request_id": "custom-storm-start",
+            "command": "start",
+            "expected_tick": 0,
+            "expected_revision": created["view"]["run"]["revision"],
+        },
+    )
+    _, advanced = service.command(
+        run_id,
+        {
+            "request_id": "custom-storm-advance",
+            "command": "advance_to_tick",
+            "expected_tick": 0,
+            "expected_revision": started["view"]["run"]["revision"],
+            "target_tick": 5,
+        },
+    )
+    events = [
+        record["observation"]["event_type"]
+        for record in advanced["view"]["history"]["records"]
+        if record["kind"] == "event"
+    ]
+    assert events == [
+        "storm_started",
+        "storm_intensity_changed",
+        "storm_ended",
+    ]
+
+
+@pytest.mark.parametrize(
+    "event_plan",
+    [
+        [],
+        [{"event_id": "x", "event_type": "flood", "tick": 0, "payload": {}}],
+        [
+            {
+                "event_id": "same",
+                "event_type": "storm_lifecycle",
+                "tick": 0,
+                "payload": {"action": "start"},
+            },
+            {
+                "event_id": "same",
+                "event_type": "storm_lifecycle",
+                "tick": 1,
+                "payload": {"action": "end"},
+            },
+        ],
+    ],
+)
+def test_create_run_rejects_invalid_custom_event_handler_plan(event_plan):
+    service = RuntimeControlService()
+    with pytest.raises(ValueError):
+        service.create_run(
+            {
+                "request_id": "invalid-event-plan",
+                "scenario_id": "valley_storm",
+                "event_plan": event_plan,
+            }
+        )
+
+
+def test_live_ui_exposes_custom_event_handler_plan_editor():
+    page = render_live_scenario_app()
+    assert 'id="event-plan"' in page
+    assert "Optional custom storm event-handler plan" in page
+    assert 'payload.event_plan = JSON.parse(eventPlanText)' in page
