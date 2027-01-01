@@ -385,12 +385,14 @@ class EnvironmentalStepProcess:
                 "soil_moisture",
                 "mm",
                 tuple(tuple(row) for row in soil),
+                self.environmental_state.soil_moisture_mm.provenance,
             ),
             surface_water_mm=RasterLayer(
                 "surface_water",
                 "surface_water",
                 "mm",
                 tuple(tuple(row) for row in surface),
+                self.environmental_state.surface_water_mm.provenance,
             ),
         )
         self.last_tick = last_tick
