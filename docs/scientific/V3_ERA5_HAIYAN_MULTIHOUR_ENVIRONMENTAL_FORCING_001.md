@@ -77,7 +77,7 @@ The package-level runner has also been executed from a clean GitHub checkout usi
 
 ## 7. Reproduction
 
-From the Python implementation directory, install the ERA5 and test extras, then run:
+From the repository root, install the ERA5 extra and run:
 
 ```bash
 python -m pip install -e "implementations/python[era5]"
@@ -96,11 +96,10 @@ The original NetCDF is committed unchanged in ordinary Git history at:
 
 `experiments/haiyan_era5/input/data_stream-oper_stepType-instant_haiyan_region.nc`
 
-The dedicated GitHub Actions workflow completed successfully at PR head `5781378e9cfde7efb60be8a15cb832be80c3d86b`:
+The dedicated GitHub Actions workflow completed successfully at the current PR head `028ce1befef75a686612679c990d201483f8cdc2`:
 
-- Workflow run: **53081285091**, job `replay`.
-- Package run ID: `5337c92b-a6ad-4d2a-b1c6-174ac7fe37e6`.
-- Workflow artifact: `haiyan-era5-97-hour-replay`, artifact ID **18377907512**.
+- Workflow run: **53081523969**, job `replay`.
+- Workflow artifact: `haiyan-era5-97-hour-replay`, artifact ID **18377289075**.
 
 From a clean GitHub-hosted checkout, the workflow:
 
@@ -115,7 +114,7 @@ The package run used the 54 × 54 projected grid at 25 km cell size, covering 6 
 
 The full Python CI workflow passed at the current PR head:
 
-- Workflow run: **53081285124**, test job **164371384372**.
+- Workflow run: **53081523916**, test job **164372142324**.
 - **1,636 tests passed**, with 23 warnings.
 - Package build and distribution checks passed.
 - Editable installation, source compilation and the V2.0.6 smoke test passed.
@@ -123,7 +122,7 @@ The full Python CI workflow passed at the current PR head:
 
 Pinned Ruff 0.14.10 checks also passed at the current PR head:
 
-- Workflow run: **53081285118**, Ruff job **164371384740**.
+- Workflow run: **53081523918**, Ruff job **164372141766**.
 - Lint and changed-file formatting checks passed.
 
 This confirms repository-contained real-data reproduction. Neither the prepared NPZ nor a Library copy is required. The NPZ remains a derived compatibility input only. No code changed after the validated code commit; subsequent branch-head commits updated documentation only.
