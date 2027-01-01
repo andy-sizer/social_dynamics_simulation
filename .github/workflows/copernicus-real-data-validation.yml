@@ -328,7 +328,7 @@ jobs:
           runtime_provenance_preserved = (
               restored_simulation._states[runtime_restored.run_id]
               .world.elevation.provenance
-              == provenance
+              == layer.provenance
           )
           if not runtime_provenance_preserved:
               raise RuntimeError(
