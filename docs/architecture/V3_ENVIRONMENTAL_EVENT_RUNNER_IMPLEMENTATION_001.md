@@ -1,9 +1,9 @@
 # V3 Environmental Event Handler and Runner — Implementation Record 001
 
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
-**Version:** 0.5  
+**Version:** 0.6  
 **Date:** 2 January 2027  
-**Status:** Storm lifecycle and rainfall-pulse handlers integrated with the runtime facade and live UI. Deterministic event-plan and handler-aware backend provenance fingerprints are implemented and verified; 1,761 Python tests and Python Code Quality passed on development commit `8feebd9d26697baa3206ad3449dc961cf703e8de`.  
+**Status:** Storm lifecycle, uniform rainfall and demo-world spatial rainfall handlers are integrated with the runtime facade and live UI. Deterministic event-plan and handler-aware backend provenance fingerprints are implemented. The consolidated increment passed 1,767 Python tests and Python Code Quality on code commit `f7c1b44e0793e27525dceaeffb29e2fb600066bc`.  
 **Integration branch:** `v3.0.8`  
 **Development branch:** `v3.0.8-development`
 
@@ -202,3 +202,15 @@ The event-plan fingerprint, backend/handler-aware fingerprint, run-manifest pers
 - Python Code Quality (Ruff lint and formatting): passed. Workflow run [53189662929](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53189662929).
 
 This is a software provenance/reproducibility improvement. It does not add new physical hazard models or claim empirical storm/flood validation. The run manifest currently stores the backend provenance digest in `source_config_fingerprint`; the human-readable handler-version map is not yet a structured manifest field and remains tracked in issue [#131](https://github.com/andy-sizer/social_dynamics_simulation/issues/131).
+
+
+## Spatial rainfall pulse verification — 2 January 2027
+
+The demo-world spatial rainfall handler and its tests passed on code commit `f7c1b44e0793e27525dceaeffb29e2fb600066bc`:
+
+- Python CI: **1,767 passed, 23 warnings**; package build/install, editable install, compile and V2.0.6 smoke checks passed. Workflow run [53190470978](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53190470978).
+- Python Code Quality (Ruff lint and formatting): passed. Workflow run [53190475693](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53190475693).
+
+The handler accepts a rectangular per-cell rainfall grid in millimetres per model tick, validates finite non-negative values, requires exact dimensions and no-data-mask agreement with the selected demo valley/floodplain grid, and combines same-tick spatial pulses additively with uniform pulses and storm rainfall. Event history stores a SHA-256 digest and aggregate rainfall diagnostics rather than duplicating the full grid.
+
+Scope limitation: the concrete event backend still builds the demo valley/floodplain worlds. Mapping spatial rainfall forcing to arbitrary imported/explicit worlds and adapting observational rainfall datasets remain open work in issue [#131](https://github.com/andy-sizer/social_dynamics_simulation/issues/131). The spatial pulse implementation is synthetic forcing, not an ERA5/IMERG ingestion or empirical rainfall validation result.
