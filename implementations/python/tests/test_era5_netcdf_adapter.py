@@ -1,16 +1,17 @@
 from __future__ import annotations
 
-import hashlib
 from datetime import datetime, timezone
+import hashlib
 
 import numpy as np
 import pytest
-netCDF4 = pytest.importorskip("netCDF4")
-Dataset = netCDF4.Dataset
 
 from social_dynamics_simulation.environment.observations.era5_netcdf import (
     read_era5_netcdf,
 )
+
+netCDF4 = pytest.importorskip("netCDF4")
+Dataset = netCDF4.Dataset
 
 
 def _write_netcdf(path, *, expver_count: int = 1):
