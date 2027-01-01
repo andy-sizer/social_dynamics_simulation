@@ -1,10 +1,12 @@
 """Tests for NOAA IBTrACS CSV ingestion and provenance."""
 
+from datetime import datetime, timezone
 from io import StringIO
 
 import pytest
 
 from social_dynamics_simulation.environment.storms.ibtracs import read_ibtracs_tracks
+from social_dynamics_simulation.environment.storms.track import interpolate_track_observation
 
 HEADER = (
     "SID,NAME,BASIN,ISO_TIME,TRACK_TYPE,LAT,LON,WMO_WIND,WMO_PRES,"
@@ -336,3 +338,61 @@ def test_normalizes_360_degree_translation_bearing_to_north() -> None:
         agency_series="USA",
     )
     assert tracks[0].observations[0].translation_bearing_degrees == 0.0
+
+
+
+def test_interpolates_track_position_and_motion_between_agency_fixes() -> None:
+    track = read_ibtracs_tracks(
+        csv_text(
+            [
+                row("2013-11-07 00:00:00", usa_lat="10.0", usa_lon="120.0"),
+                row(
+                    "2013-11-07 06:00:00",
+                    usa_lat="12.0",
+                    usa_lon="122.0",
+                    usa_wind="100",
+                    usa_pressure="910",
+                ),
+            ]
+        ),
+        agency_series="USA",
+        source_agency="JTWC_WP",
+    )[0]
+
+    midpoint = interpolate_track_observation(
+        track, datetime(2013, 11, 7, 3, tzinfo=timezone.utc)
+    )
+
+    assert midpoint.coordinate_source == "great_circle_interpolation"
+    assert midpoint.latitude_degrees == pytest.approx(11.0, abs=0.01)
+    assert midpoint.longitude_degrees == pytest.approx(121.0, abs=0.01)
+    assert midpoint.translation_speed_m_s > 0
+    assert 0.0 <= midpoint.translation_bearing_degrees < 360.0
+    assert midpoint.maximum_sustained_wind_m_s == pytest.approx(
+        (120 + 100) * 0.5144444444444445 / 2
+    )
+
+
+def test_track_interpolation_returns_exact_observation_without_rewriting_it() -> None:
+    track = read_ibtracs_tracks(
+        csv_text([row("2013-11-07 00:00:00"), row("2013-11-07 06:00:00")]),
+        agency_series="USA",
+    )[0]
+    observation = track.observations[0]
+
+    assert (
+        interpolate_track_observation(track, observation.observed_at)
+        is observation
+    )
+
+
+def test_track_interpolation_rejects_extrapolation() -> None:
+    track = read_ibtracs_tracks(
+        csv_text([row("2013-11-07 00:00:00"), row("2013-11-07 06:00:00")]),
+        agency_series="USA",
+    )[0]
+
+    with pytest.raises(ValueError, match="extrapolation is not allowed"):
+        interpolate_track_observation(
+            track, datetime(2013, 11, 6, 23, tzinfo=timezone.utc)
+        )
