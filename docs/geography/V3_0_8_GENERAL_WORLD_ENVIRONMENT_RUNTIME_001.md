@@ -1,8 +1,8 @@
 # V3.0.8 general-world environmental runtime
 
 **Document ID:** V3-GEO-RUNTIME-002  
-**Version:** 0.2  
-**Status:** Explicit-world runtime and configurable hydrology topology implemented; portable checkpoints remain outstanding  
+**Version:** 0.3  
+**Status:** Explicit-world runtime, configurable hydrology topology and portable checkpoints implemented; validation pending  
 **Date:** 1 January 2027  
 **Work branch:** `v3.0.8-general-world-runtime`
 
@@ -52,4 +52,4 @@ The explicit topology increment adds caller-supplied channel/floodplain configur
 
 ## 8. Remaining work
 
-Portable checkpoint/restore for explicit-world runs remains outstanding under issue #120. Checkpoints must preserve or verify world identity/content, environmental state, process configuration, storm lifecycle, topology configuration, scheduler state, and deterministic continuation. No demo defaults may be reconstructed silently.
+Portable checkpoint/restore is implemented on this branch. The implementation embeds the complete world and construction inputs and relies on the shared runtime export for dynamic process/scheduler state. Deterministic continuation and full compatibility validation are required before the follow-up issue can be closed.
