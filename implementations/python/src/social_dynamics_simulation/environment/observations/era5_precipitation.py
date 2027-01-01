@@ -49,7 +49,7 @@ class ERA5PrecipitationDataset:
     longitude_degrees_east: tuple[float, ...]
     precipitation_m: object
     source_sha256: str
-    source_stream: str = "oper"
+    source_stream: str
     step_type: str = "accum"
     step_units: int = 1
     data_type: str = "fc"
@@ -245,7 +245,7 @@ class ERA5PrecipitationDataset:
 def read_era5_total_precipitation_netcdf(
     path: str | pathlib.Path,
     *,
-    source_stream: str = "oper",
+    source_stream: str,
 ) -> ERA5PrecipitationDataset:
     """Read a cfgrib-converted ERA5 tp NetCDF without losing interval meaning."""
     np = era5._numpy()
