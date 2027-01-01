@@ -48,7 +48,7 @@ Checkpointing remains supported for the existing named demo scenarios. Explicit-
 
 The initial runtime implementation passed 1,642 Python tests with 100% configured line/branch coverage and pinned Ruff 0.14.10. Its full CI run is [53101236892](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53101236892); the pinned Ruff run is [53101236886](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53101236886).
 
-The explicit topology increment adds caller-supplied channel/floodplain configuration and validation for arbitrary-world grids, no-data masks, cell membership, graph structure, and forcing schedules. Its tests and CI results will be recorded when validation completes.
+The explicit topology increment adds caller-supplied channel/floodplain configuration and validation for arbitrary-world grids, no-data masks, cell membership, graph structure, and forcing schedules. Python CI run [53102519667](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53102519667) passed **1,648 tests** with 100% configured line/branch coverage, build/install, compilation and V2.0.6 smoke checks. Pinned Ruff 0.14.10 run [53102566831](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53102566831) passed on the final branch head.
 
 ## 8. Remaining work
 
