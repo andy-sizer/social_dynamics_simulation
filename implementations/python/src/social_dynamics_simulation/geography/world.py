@@ -27,6 +27,7 @@ class GridSpec:
     cell_size_m: float
     origin_x_m: float = 0.0
     origin_y_m: float = 0.0
+    crs: str | None = None
 
     def __post_init__(self) -> None:
         if type(self.rows) is not int or self.rows < 1:
@@ -40,6 +41,10 @@ class GridSpec:
             or self.cell_size_m <= 0
         ):
             raise ValueError("cell_size_m must be a finite positive number")
+        if self.crs is not None and (
+            not isinstance(self.crs, str) or not self.crs.strip()
+        ):
+            raise ValueError("crs must be a non-empty string or None")
         for name, value in (
             ("origin_x_m", self.origin_x_m),
             ("origin_y_m", self.origin_y_m),
