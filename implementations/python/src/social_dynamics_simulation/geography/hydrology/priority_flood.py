@@ -304,10 +304,7 @@ def priority_flood_condition_d8(
         row, column = cell
         height = conditioned[row][column]
         if (
-            row == 0
-            or column == 0
-            or row == rows - 1
-            or column == columns - 1
+            cell in selected_boundary_outlets
             or cell in additional_outlet_cells
             or parent[cell] is None
         ):
