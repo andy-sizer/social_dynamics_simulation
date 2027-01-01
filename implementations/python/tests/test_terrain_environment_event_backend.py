@@ -83,7 +83,7 @@ def test_event_runner_executes_storm_with_coupled_river_floodplain_process():
 def test_backend_rejects_event_type_without_a_physical_adapter():
     backend = TerrainEnvironmentEventBackend()
     event = EnvironmentalEvent.create("rain", "rainfall", 0, {"amount_mm": 10})
-    with pytest.raises(ValueError, match="no terrain/environment adapter"):
+    with pytest.raises(ValueError, match="no terrain/environment handler"):
         backend.schedule(event)
 
 def test_backend_rejects_invalid_storm_payload_before_runtime_creation():
