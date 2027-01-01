@@ -10,6 +10,8 @@ from social_dynamics_simulation.experiments.environment_event_runner import (
     EnvironmentalEventRunner,
 )
 from social_dynamics_simulation.experiments.terrain_environment_event_backend import (
+    EnvironmentalEventHandlerRegistry,
+    StormLifecycleEventHandler,
     TerrainEnvironmentEventBackend,
 )
 
@@ -96,3 +98,39 @@ def test_backend_rejects_invalid_storm_payload_before_runtime_creation():
     )
     with pytest.raises(ValueError, match="payload fields"):
         backend.schedule(event)
+
+
+
+def test_handler_registry_rejects_duplicate_and_unknown_event_types():
+    registry = EnvironmentalEventHandlerRegistry((StormLifecycleEventHandler(),))
+    with pytest.raises(ValueError, match="already registered"):
+        registry.register(StormLifecycleEventHandler())
+    with pytest.raises(ValueError, match="no terrain/environment handler"):
+        registry.resolve("flood")
+
+
+def test_same_tick_storm_handlers_keep_explicit_plan_order():
+    plan = EnvironmentalEventPlan(
+        (
+            storm_event("z-start", 0, "start"),
+            storm_event("a-intensity", 0, "intensity_change", 2.0),
+            storm_event("end", 2, "end"),
+        ),
+        4,
+        "concurrent",
+    )
+
+    result = EnvironmentalEventRunner().run(
+        plan, TerrainEnvironmentEventBackend(scenario_id="valley_storm")
+    )
+
+    events = [
+        record.observation.event_type
+        for record in result.final_observation.history.records
+        if record.kind == "event"
+    ]
+    assert events == [
+        "storm_started",
+        "storm_intensity_changed",
+        "storm_ended",
+    ]
