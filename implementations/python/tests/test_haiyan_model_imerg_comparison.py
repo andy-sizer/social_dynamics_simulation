@@ -153,9 +153,7 @@ def test_comparison_selects_exact_interpolated_track_position_for_both_models():
         pathlib.Path(__file__).parent / "fixtures" / "ibtracs_v04r01_haiyan_excerpt.csv"
     )
     tracks = namespace["read_ibtracs_tracks"](track_source, agency_series="USA")
-    target_time = datetime.datetime(
-        2013, 11, 7, 1, 30, tzinfo=datetime.timezone.utc
-    )
+    target_time = datetime.datetime(2013, 11, 7, 1, 30, tzinfo=datetime.timezone.utc)
     args = SimpleNamespace(
         storm_id="2013306N07162",
         agency_series="USA",
