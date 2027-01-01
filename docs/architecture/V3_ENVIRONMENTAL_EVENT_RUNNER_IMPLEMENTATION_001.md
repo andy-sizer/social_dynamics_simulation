@@ -1,9 +1,9 @@
 # V3 Environmental Event Handler and Runner — Implementation Record 001
 
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
-**Version:** 0.6  
+**Version:** 0.7  
 **Date:** 2 January 2027  
-**Status:** Storm lifecycle, uniform rainfall and demo-world spatial rainfall handlers are integrated with the runtime facade and live UI. Deterministic event-plan and handler-aware backend provenance fingerprints are implemented. The consolidated increment passed 1,767 Python tests and Python Code Quality on code commit `f7c1b44e0793e27525dceaeffb29e2fb600066bc`.  
+**Status:** Storm lifecycle, uniform rainfall and demo-world spatial rainfall handlers are integrated with the runtime facade and live UI. Deterministic event-plan and handler-aware backend provenance fingerprints are implemented. The consolidated increment passed 1,767 Python tests and Python Code Quality on code commit `2be83b9cfb3554d3d30e1bee934946cb69ab25eb`.  
 **Integration branch:** `v3.0.8`  
 **Development branch:** `v3.0.8-development`
 
@@ -123,7 +123,7 @@ Focused tests now cover:
 - storm execution with the existing rainfall/river/floodplain process and its water-balance diagnostic;
 - live runtime-facade creation from a custom event plan;
 - rejection of malformed plans and unsupported event types;
-- live UI exposure of the custom event-plan editor;\n- spatial rainfall grid shape, finite-value and no-data-mask validation;\n- additive same-tick uniform and spatial rainfall forcing;\n- spatial rainfall event history with a grid digest and aggregate diagnostics.
+- live UI exposure of the custom event-plan editor;\n- spatial rainfall grid shape, finite-value and no-data-mask validation;\n- additive same-tick uniform and spatial rainfall forcing, including composition with an active storm;\n- spatial rainfall event history with a grid digest and aggregate diagnostics.
 
 The earlier storm-only integration baseline passed GitHub Actions on commit `17e2ebf97d205ce06e04b68694f9e2cf87b7342f` (1,745 Python tests; 23 warnings) and Python Code Quality. The current branch adds rainfall handlers, live API integration, event-before-process history ordering and checkpoint continuation after that baseline. Fresh GitHub Actions passed on implementation commit `b6cf408b2436cde9cb4538068f4bc0aea6e71838`: 1,756 Python tests passed with 23 warnings, package build/editable install/compile/smoke checks passed, and Python Code Quality passed. No empirical storm calibration or independent flood validation is implied by software tests.
 
@@ -206,10 +206,10 @@ This is a software provenance/reproducibility improvement. It does not add new p
 
 ## Spatial rainfall pulse verification — 2 January 2027
 
-The demo-world spatial rainfall handler and its tests passed on code commit `f7c1b44e0793e27525dceaeffb29e2fb600066bc`:
+The demo-world spatial rainfall handler, active-storm additive composition and their tests passed on code commit `2be83b9cfb3554d3d30e1bee934946cb69ab25eb`:
 
-- Python CI: **1,767 passed, 23 warnings**; package build/install, editable install, compile and V2.0.6 smoke checks passed. Workflow run [53190470978](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53190470978).
-- Python Code Quality (Ruff lint and formatting): passed. Workflow run [53190475693](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53190475693).
+- Python CI: **1,767 passed, 23 warnings**; package build/install, editable install, compile and V2.0.6 smoke checks passed. Workflow run [53191036749](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53191036749).
+- Python Code Quality (Ruff lint and formatting): passed. Workflow run [53191042437](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53191042437).
 
 The handler accepts a rectangular per-cell rainfall grid in millimetres per model tick, validates finite non-negative values, requires exact dimensions and no-data-mask agreement with the selected demo valley/floodplain grid, and combines same-tick spatial pulses additively with uniform pulses and storm rainfall. Event history stores a SHA-256 digest and aggregate rainfall diagnostics rather than duplicating the full grid.
 
