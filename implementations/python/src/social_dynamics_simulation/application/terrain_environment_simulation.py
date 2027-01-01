@@ -219,6 +219,23 @@ class _ObservationRecordingProcess:
             )
         diagnostics = {
             "water_balance_error_mm": result.water_balance_error_mm,
+            "rainfall_input_mm": sum(
+                value for row in result.rainfall_input_mm for value in row
+                if value is not None
+            ),
+            "infiltration_mm": sum(
+                value for row in result.infiltration_mm for value in row
+                if value is not None
+            ),
+            "runoff_mm": sum(
+                value for row in result.runoff_mm for value in row
+                if value is not None
+            ),
+            "rainfall_forcing": (
+                "external_schedule"
+                if self._delegate.rainfall_schedule_mm
+                else "synthetic_storm"
+            ),
             "actual_evapotranspiration_mm": sum(
                 value
                 for row in result.evapotranspiration_mm
