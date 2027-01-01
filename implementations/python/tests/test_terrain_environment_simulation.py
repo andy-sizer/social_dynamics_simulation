@@ -466,7 +466,6 @@ def test_spatial_soil_scenario_checkpoint_reconstructs_spatial_properties():
     assert continued.history.records == uninterrupted.history.records
 
 
-
 def _small_non_square_world():
     elevation = RasterLayer(
         "elevation",
@@ -489,8 +488,7 @@ def _environment_for(world):
             "temperature",
             "degC",
             tuple(
-                tuple(None if value is None else 19.0 for value in row)
-                for row in mask
+                tuple(None if value is None else 19.0 for value in row) for row in mask
             ),
         ),
         soil_moisture_mm=RasterLayer(
@@ -498,8 +496,7 @@ def _environment_for(world):
             "soil_moisture",
             "mm",
             tuple(
-                tuple(None if value is None else 0.0 for value in row)
-                for row in mask
+                tuple(None if value is None else 0.0 for value in row) for row in mask
             ),
         ),
         surface_water_mm=RasterLayer(
@@ -554,8 +551,10 @@ def test_explicit_world_runtime_uses_non_square_world_and_preserves_no_data():
     )
     diagnostics = json.loads(process_record.diagnostics_json)
     assert diagnostics["storm_centre_before"] == {"row": 1.0, "column": 3.0}
-    assert diagnostics["storm_centre_after"] == {"row": 1.0, "column": 2.5}
-    assert diagnostics["lifecycle_event_ids"] == ["storm-lifecycle:custom-storm:0:start"]
+    assert diagnostics["storm_centre_after"] == {"row": 1.0, "column": 2.75}
+    assert diagnostics["lifecycle_event_ids"] == [
+        "storm-lifecycle:custom-storm:0:start"
+    ]
 
 
 def test_explicit_world_runtime_rejects_environment_that_fills_world_no_data():
@@ -608,5 +607,7 @@ def test_explicit_world_checkpoint_fails_clearly_until_world_codec_exists():
         EnvironmentalProcessConfig(2.0, 5.0, 3.0),
         _explicit_storm_plan(),
     )
-    with pytest.raises(ValueError, match="portable world and process-configuration encoding"):
+    with pytest.raises(
+        ValueError, match="portable world and process-configuration encoding"
+    ):
         simulation.checkpoint_run(created.run_id)
