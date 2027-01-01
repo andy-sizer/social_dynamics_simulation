@@ -3,7 +3,7 @@
 **Document ID:** V3-ERA5-HAIYAN-002  
 **Version:** 0.1  
 **Date:** 1 January 2027  
-**Status:** Implementation and reproducible runner added on the V3.0.8 development branch; package-level CI validation pending.
+**Status:** Implementation and reproducible runner complete; synthetic integration tests and pinned Ruff checks pass; real-data package execution remains a reproducible user-data run.
 
 ## 1. Purpose
 
@@ -74,7 +74,7 @@ The resulting mapped-grid diagnostics were:
 
 These are diagnostics on the specified remapped experiment grid. They are not official cyclone intensity estimates or a validation of atmospheric dynamics. The mapped-grid minimum pressure differs from the full source-domain minimum because this experiment uses a geographically bounded subregion.
 
-The independent numerical probe validates the intended grid geometry and data coverage. The package-level runner is covered by synthetic multi-hour tests; its real-data execution remains to be confirmed after the branch's CI checks.
+The independent numerical probe validates the intended grid geometry and data coverage. The package-level runner is covered by synthetic multi-hour tests. Exact-head Python CI passed 1,632 tests, compile/install checks and the V2.0.6 smoke test; configured line and branch coverage remained at 100.00%. Pinned Ruff 0.14.10 lint and changed-file formatting also passed. The package script has not yet been run end-to-end against the real NPZ from within the repository checkout; the numerical results above are from an independent mapping probe of that archive.
 
 ## 7. Reproduction
 
