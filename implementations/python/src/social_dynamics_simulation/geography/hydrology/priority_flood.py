@@ -133,10 +133,8 @@ def priority_flood_condition_d8(
             or len(cell) != 2
             or any(type(index) is not int for index in cell)
             or not grid.contains(cell)
-            or (
-                cell[0] not in (0, rows - 1)
-                and cell[1] not in (0, columns - 1)
-            )
+            or cell[0] not in (0, rows - 1)
+            and cell[1] not in (0, columns - 1)
         ):
             raise ValueError("boundary outlet cells must be in-grid boundary cells")
         if elevation.values[cell[0]][cell[1]] is None:
