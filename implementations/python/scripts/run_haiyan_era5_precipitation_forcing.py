@@ -61,6 +61,7 @@ def _grid_for_bounds(
         cell_size_m=cell_size_m,
         origin_x_m=min_x,
         origin_y_m=min_y,
+        crs=model_crs,
     )
 
 
