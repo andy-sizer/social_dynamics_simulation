@@ -870,6 +870,11 @@ class TerrainEnvironmentSimulation:
             state = self._states.get(run_id)
             if state is None:
                 raise KeyError(f"unknown terrain/environment run: {run_id}")
+            if state.scenario_id == "custom_world":
+                raise ValueError(
+                    "checkpointing explicit-world runs is not yet supported; "
+                    "portable world and process-configuration encoding is required"
+                )
             return self._runtime.checkpoint_run(
                 run_id,
                 state_codecs=_TERRAIN_ENVIRONMENT_CODECS,
