@@ -72,6 +72,17 @@ class RiverFloodplainConfiguration:
         ):
             raise ValueError("geometries and initial_reach_states must be tuples")
 
+        if any(not isinstance(reach, RiverReachLink) for reach in self.reaches):
+            raise TypeError("reaches must contain RiverReachLink values")
+        if any(
+            not isinstance(item, RiverReachGeometry) for item in self.geometries
+        ):
+            raise TypeError("geometries must contain RiverReachGeometry values")
+        if any(
+            not isinstance(item, RiverReachState)
+            for item in self.initial_reach_states
+        ):
+            raise TypeError("initial_reach_states must contain RiverReachState values")
         reach_ids = [reach.reach_id for reach in self.reaches]
         if len(set(reach_ids)) != len(reach_ids):
             raise ValueError("reach IDs must be unique")
@@ -119,8 +130,8 @@ class RiverFloodplainConfiguration:
 
         if not isinstance(self.floodplain_cells, tuple) or not self.floodplain_cells:
             raise ValueError("floodplain_cells must be a non-empty tuple")
-        if len(set(self.floodplain_cells)) != len(self.floodplain_cells):
-            raise ValueError("floodplain_cells must be unique")
+        if not isinstance(self.floodplain_state, RasterLayer):
+            raise TypeError("floodplain_state must be a RasterLayer")
         if (
             self.floodplain_state.semantic != "floodplain_water_depth"
             or self.floodplain_state.unit != "m"
@@ -129,9 +140,6 @@ class RiverFloodplainConfiguration:
             raise ValueError(
                 "floodplain state must be a grid-aligned floodplain_water_depth raster in metres"
             )
-        floodplain_set = set(self.floodplain_cells)
-        if floodplain_set.intersection(channel_cells):
-            raise ValueError("floodplain cells must not overlap river channel cells")
         for cell in self.floodplain_cells:
             if (
                 not isinstance(cell, tuple)
@@ -140,6 +148,12 @@ class RiverFloodplainConfiguration:
                 or not (0 <= cell[0] < rows and 0 <= cell[1] < columns)
             ):
                 raise ValueError("floodplain cells must be in-bounds integer pairs")
+        if len(set(self.floodplain_cells)) != len(self.floodplain_cells):
+            raise ValueError("floodplain_cells must be unique")
+        floodplain_set = set(self.floodplain_cells)
+        if floodplain_set.intersection(channel_cells):
+            raise ValueError("floodplain cells must not overlap river channel cells")
+        for cell in self.floodplain_cells:
             if world.elevation.values[cell[0]][cell[1]] is None:
                 raise ValueError("floodplain cells cannot occupy elevation no-data")
             depth = self.floodplain_state.values[cell[0]][cell[1]]
