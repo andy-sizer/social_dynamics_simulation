@@ -4,7 +4,7 @@
 **Version:** 0.1  
 **Status:** Initial source inspection; hypotheses and experiment design only  
 **Date:** 30 December 2026  
-**Work branch:** `v3.0.8-drainage-investigation`  
+**Work branch:** `v3.0.8-priority-flood-diagnostics`  
 **Related issue:** [#111 — Investigate Priority-Flood drainage over-connection under bounded filling](https://github.com/andy-sizer/social_dynamics_simulation/issues/111)
 
 ## 1. Purpose and limits
@@ -179,6 +179,15 @@ The regional result therefore confirms that limiting fill depth does not remove 
 The report records 94 HydroRIVERS reach parts and 459 unique reference grid cells in its selected reference domain. It also records that HydroRIVERS is a derived product rather than ground truth, that the selected input is Copernicus GLO-30 DSM rather than a hydrologically conditioned bare-earth DTM, and that the reported nearest-cell coverage is not hydrological accuracy, precision/recall, flow-direction agreement or validated catchment performance. Three requested nominal Copernicus tiles were missing, so the available mosaic is not a complete 3×3 source window.
 
 **Disposition:** keep issue #111 open. Do not promote Priority-Flood or choose a fill-depth default. Next work should explicitly separate boundary/outlet semantics from fill/flat-routing effects and terrain-domain limitations, then evaluate a specified breaching or hybrid alternative against the same reproducible diagnostics. The regional run is evidence of the continuing discrepancy, not a final diagnosis or model validation.
+
+
+## 17. Carry-forward to the current V3.0.8 integration head
+
+The verified two-minimum depth-limited sink correction, its synthetic regressions and the completed regional baseline comparison have been carried forward onto the current `v3.0.8` integration head in branch `v3.0.8-priority-flood-diagnostics`. This avoids basing new work on the older, divergent investigation branch. The prior exact-head synthetic verification remains evidence for the unchanged correction; it does not validate the newly added boundary-outlet sensitivity control.
+
+The boundary-outlet control adds no new default. Omitted masks retain all valid perimeter cells as outlets. An explicit mask is restricted to valid perimeter cells; interior outlets remain separately represented. New synthetic tests check default compatibility, restricted-outlet routing and invalid-mask rejection.
+
+**Current verification status:** the carried-forward branch has passed full Python CI and pinned Ruff checks after the downstream-graph correction. The regional outlet-sensitivity experiment is pending. No Priority-Flood production default or fill-depth setting is changed by this work.
 
 
 ## 18. Regional boundary-outlet sensitivity experiment
