@@ -394,6 +394,7 @@ def test_event_plan_fingerprint_is_persisted_in_runtime_checkpoint_manifest():
     backend.schedule(storm_event("storm-start", 0, "start"))
     backend.schedule(storm_event("storm-end", 3, "end"))
     backend.start()
+    backend.advance_to(1)
 
     checkpoint = simulation.checkpoint_run(backend.run_id)
     manifest = json.loads(checkpoint.run_manifest)
