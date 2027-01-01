@@ -17,7 +17,7 @@ def _sha256(path: pathlib.Path) -> str:
     return digest.hexdigest()
 
 
-def read_era5_netcdf(path: str | pathlib.Path) -> ERA5Dataset:
+def read_era5_netcdf(path: str | pathlib.Path) -> era5.ERA5Dataset:
     """Read seven hourly ERA5 instantaneous fields directly from NetCDF.
 
     Supports CF time coordinates and an optional singleton expver dimension.
