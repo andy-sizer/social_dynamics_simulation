@@ -10,7 +10,7 @@ import json
 from collections.abc import Mapping, Protocol
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Literal
+from typing import Literal, runtime_checkable
 
 
 ExecutionMode = Literal["single", "concurrent", "sequential"]
@@ -108,6 +108,7 @@ class EnvironmentalEventPlan:
         return tuple(sorted({event.tick + 1 for event in self.events}))
 
 
+@runtime_checkable
 class EnvironmentalEventBackend(Protocol):
     """Adapter over an existing runtime and event-specific registration layer."""
 
