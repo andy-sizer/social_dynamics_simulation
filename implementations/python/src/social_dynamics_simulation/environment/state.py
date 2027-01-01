@@ -290,10 +290,18 @@ def advance_water_step(
     result_state = EnvironmentalState(
         temperature_c=state.temperature_c,
         soil_moisture_mm=RasterLayer(
-            "soil_moisture", "soil_moisture", "mm", tuple(new_soil)
+            "soil_moisture",
+            "soil_moisture",
+            "mm",
+            tuple(new_soil),
+            state.soil_moisture_mm.provenance,
         ),
         surface_water_mm=RasterLayer(
-            "surface_water", "surface_water", "mm", tuple(new_surface)
+            "surface_water",
+            "surface_water",
+            "mm",
+            tuple(new_surface),
+            state.surface_water_mm.provenance,
         ),
     )
     return WaterStepResult(
