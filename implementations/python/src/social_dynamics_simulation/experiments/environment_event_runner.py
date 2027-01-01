@@ -119,6 +119,11 @@ class EnvironmentalEventPlan:
         """Exclusive boundaries immediately after each event tick."""
         return tuple(sorted({event.tick + 1 for event in self.events}))
 
+    @property
+    def target_ticks(self) -> tuple[int, ...]:
+        """Compatibility name for the event-boundary frames used by replay."""
+        return self.boundaries
+
 
 @runtime_checkable
 class EnvironmentalEventBackend(Protocol):
@@ -145,6 +150,15 @@ class EnvironmentalEventResult:
     plan: EnvironmentalEventPlan
     frames: tuple[EnvironmentalEventFrame, ...]
     final_observation: object
+
+    @property
+    def run_id(self) -> str:
+        """Return the runtime run identity for observation/replay consumers."""
+        run = getattr(self.final_observation, "run", None)
+        run_id = getattr(run, "run_id", None)
+        if not isinstance(run_id, str) or not run_id:
+            raise ValueError("final observation does not expose a runtime run ID")
+        return run_id
 
 
 class EnvironmentalEventRunner:
