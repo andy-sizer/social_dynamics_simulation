@@ -701,6 +701,69 @@ class TerrainEnvironmentSimulation:
             river_floodplain_process,
         )
 
+    def create_world_run(
+        self,
+        world: World,
+        environmental_state: EnvironmentalState,
+        storm: StormState,
+        config: EnvironmentalProcessConfig,
+        event_plan: tuple[StormLifecycleEvent, ...],
+        *,
+        rng_seed: int = 42,
+    ) -> RunSnapshot:
+        """Create a run from an explicit world and forcing configuration.
+
+        Unlike create_demo_run, this entry point never substitutes demo terrain,
+        environmental rasters, storm coordinates or lifecycle events. River and
+        floodplain coupling is intentionally absent unless a later explicit
+        topology configuration is supplied.
+        """
+        if not isinstance(world, World):
+            raise TypeError("world must be a World")
+        if not isinstance(environmental_state, EnvironmentalState):
+            raise TypeError("environmental_state must be an EnvironmentalState")
+        if not isinstance(storm, StormState):
+            raise TypeError("storm must be a StormState")
+        if not isinstance(config, EnvironmentalProcessConfig):
+            raise TypeError("config must be an EnvironmentalProcessConfig")
+        if type(rng_seed) is not int or not 0 <= rng_seed < (1 << 128):
+            raise ValueError("rng_seed must be an unsigned 128-bit integer")
+        if environmental_state.temperature_c.shape != (
+            world.grid.rows,
+            world.grid.columns,
+        ):
+            raise ValueError("environmental state shape must match world grid")
+        for state_layer in (
+            environmental_state.temperature_c,
+            environmental_state.soil_moisture_mm,
+            environmental_state.surface_water_mm,
+        ):
+            if state_layer.shape != (world.grid.rows, world.grid.columns):
+                raise ValueError("environmental raster shape must match world grid")
+            for row in range(world.grid.rows):
+                for column in range(world.grid.columns):
+                    if (world.elevation.values[row][column] is None) != (
+                        state_layer.values[row][column] is None
+                    ):
+                        raise ValueError(
+                            "environmental rasters must preserve the world's no-data mask"
+                        )
+        lifecycle = StormScenarioState(storm, event_plan)
+        process = EnvironmentalStepProcess(world, environmental_state, storm, config)
+        state = TerrainEnvironmentRunState(
+            world=world,
+            process=process,
+            storm_lifecycle=lifecycle,
+            scenario_id="custom_world",
+        )
+        with self._lock:
+            created = self._runtime.create_run(
+                RunConfig(scheduler_id="fixed_step", rng_seed=rng_seed),
+                initial_state=state,
+            )
+            self._states[created.run_id] = state
+            return created
+
     def create_demo_run(
         self,
         *,
