@@ -1,7 +1,7 @@
 # Experimental least-cost breaching comparison
 
 **Document ID:** V3-GEO-HYDRO-BREACH-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** Experimental diagnostic; not a production routing default  
 **Target:** V3.0.8
 
@@ -27,4 +27,4 @@ Synthetic tests cover an enclosed pit, a rejected path under a zero cut limit, n
 
 ## Current verification
 
-Source and tests have been added on the V3.0.8 drainage-alternative investigation branch. CI results will be recorded after the exact branch head is checked.
+Source and five synthetic regression tests are committed on the V3.0.8 drainage-alternative investigation branch. On exact source commit `eb2449726af05c106d6ccbe7ee61578f32b77816`, repository Python CI passed with 1,654 tests, 100% configured line coverage and 100% configured branch coverage; package build/install, source compilation and V2.0.6 smoke checks also passed (run [53115871345](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53115871345)). Pinned Ruff 0.14.10 lint and formatting passed on the same commit (run [53115871346](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53115871346)). The final documentation-only update is subsequent to that validated Python source; no Python code changed after the validated source commit.
