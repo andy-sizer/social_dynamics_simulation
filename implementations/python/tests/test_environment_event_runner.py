@@ -172,9 +172,17 @@ def test_runner_rejects_truncated_backend_history():
 
 def test_runner_rejects_final_observation_at_wrong_tick():
     class WrongTickBackend(RecordingBackend):
+        def __init__(self):
+            super().__init__()
+            self.observation_count = 0
+
         def observe(self):
+            self.observation_count += 1
+            observed_tick = (
+                self.tick if self.observation_count == 1 else self.tick - 1
+            )
             return SimpleNamespace(
-                run=SimpleNamespace(tick=self.tick - 1),
+                run=SimpleNamespace(tick=observed_tick),
                 history=None,
             )
 
