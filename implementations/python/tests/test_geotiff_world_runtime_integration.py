@@ -6,7 +6,7 @@ import math
 
 import numpy as np
 import rasterio
-from rasterio.transform import array_bounds, from_origin
+from rasterio.transform import from_origin
 from rasterio.warp import transform_bounds
 
 from social_dynamics_simulation.application.terrain_environment_simulation import (
@@ -37,8 +37,7 @@ def _environment_for(world: World) -> EnvironmentalState:
             semantic,
             unit,
             tuple(
-                tuple(None if cell is None else value for cell in row)
-                for row in mask
+                tuple(None if cell is None else value for cell in row) for row in mask
             ),
         )
 
@@ -88,9 +87,7 @@ def test_geotiff_dem_import_runs_as_provenance_bearing_world(tmp_path):
     origin_y = math.floor(bottom / cell_size_m) * cell_size_m
     columns = math.ceil((right - origin_x) / cell_size_m)
     rows = math.ceil((top - origin_y) / cell_size_m)
-    grid = GridSpec(
-        rows, columns, cell_size_m, origin_x, origin_y, crs="EPSG:32649"
-    )
+    grid = GridSpec(rows, columns, cell_size_m, origin_x, origin_y, crs="EPSG:32649")
     provenance = GeographicSourceMetadata(
         source_id="synthetic-dem-runtime-integration",
         provider="SDS integration test",
@@ -123,7 +120,10 @@ def test_geotiff_dem_import_runs_as_provenance_bearing_world(tmp_path):
     world = World("imported-geotiff-world", grid, elevation, ())
 
     assert world.elevation.provenance is not None
-    assert world.elevation.provenance.source_checksum_sha256 == provenance.source_checksum_sha256
+    assert (
+        world.elevation.provenance.source_checksum_sha256
+        == provenance.source_checksum_sha256
+    )
     assert world.elevation.provenance.transformations[-1].operation == (
         "reproject_and_resample"
     )
