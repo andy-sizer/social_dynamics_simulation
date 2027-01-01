@@ -157,3 +157,30 @@ After a failure, the efficient verification sequence is:
 Previously passing results remain useful diagnostic evidence but do not replace a full regression run after code changes. Test execution may be grouped or parallelised for efficiency, but correctness must not depend on execution order. If order dependence is discovered, fix test isolation rather than encoding a dependency order in the runner.
 
 This policy records the project's agreed approach; it does not require a change to the test runner's ordering behaviour.
+
+
+## Explicit outstanding event-code backlog — 2 January 2027
+
+This section makes the unfinished implementation work visible as a checklist. It is a technical backlog record, not a declaration that every item is approved for the V3.0.8 release. Release allocation and priority remain subject to the V3.0.8 scope decisions. Items below are not implemented merely because they are documented here.
+
+### Event-runner and storm-specific gaps
+
+- [ ] **Multiple independent storm instances:** remove the current one-start/one-end-per-run limitation and support separately identified storm lifecycles in one run, including overlapping storms where the physical/process contract permits them.
+- [ ] **Spatially varying rainfall forcing:** extend beyond the current spatially uniform rainfall pulse to accept a validated spatial field/grid with explicit units, time support, grid alignment, no-data handling and provenance.
+- [ ] **Richer storm/process composition:** support explicit activation and deactivation of independent process instances, declared dependencies and domain-specific causal ordering; do not assume all processes can be combined by simple additive forcing.
+- [ ] **Additional event families:** implement wave/coastal event handlers and drought handlers only alongside explicit physical forcing semantics and process contracts. Volcanic and other hazard families remain separate future extensions unless specifically brought into scope.
+- [ ] **Handler and plan provenance:** include handler identity/version and stable event-plan fingerprints in run manifests, alongside the preserved user event IDs.
+- [ ] **Live/replay observability hardening:** ensure live views clearly distinguish current runtime observations from historical replay frames, while preserving read-only replay behaviour.
+
+### Separate scientific/data validation work (not event-runner implementation)
+
+- [ ] **Haiyan storm/rainfall evaluation:** obtain the missing time-varying pressure-level wind series and event-wide independent precipitation evidence; evaluate storm-relative shear/rainfall behaviour without treating the existing one-time shear snapshot or one IMERG granule as event-wide validation.
+- [ ] **Independent second-storm evaluation:** select and assemble a second event dataset (Mangkhut is a candidate only) before claiming out-of-sample storm/rainfall validation.
+- [ ] **Observed hydrology and flood evidence:** establish suitable observed discharge/stage and inundation evidence, with station/time-resolution/quality checks, before making calibrated river-flow or hydraulic flood-validation claims.
+- [ ] **Coastal validation separation:** keep surge, tide, waves and nearshore inundation evidence distinct from river discharge and rainfall-runoff validation.
+
+### Tracking and scope rules
+
+The event-code items above are currently recorded in this implementation document rather than as separate GitHub issues. The scientific/data-validation items are also recorded in the storm research document and branch governance checkpoint. Do not create one issue per checklist line merely to duplicate this record. Create or update an issue when a discrete item is selected for active implementation, has a concrete acceptance contract, or needs independent discussion.
+
+Before starting further V3.0.8 work, review this checklist against the release scope and mark items as: implemented, explicitly deferred, or selected for the current increment. Do not silently treat a documented V3.0.8+ continuation item as a V3.0.8 release commitment.
