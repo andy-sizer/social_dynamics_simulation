@@ -3,7 +3,7 @@
 **Document ID:** V3-ERA5-HAIYAN-002  
 **Version:** 0.1  
 **Date:** 1 January 2027  
-**Status:** Implementation and synthetic validation complete; reproducibility is not yet closed. The exact prepared input archive and manifest have been recovered from the project Library and verified, but Git LFS storage and an end-to-end repository-checkout run remain required before this experiment is independently reproducible.
+**Status:** Original NetCDF input committed on the PR development branch; direct NetCDF ingestion and runner support implemented. End-to-end real-data validation is pending the dedicated GitHub Actions run.
 
 ## 1. Purpose
 
@@ -81,29 +81,28 @@ The independent numerical probe validates the intended grid geometry and data co
 From the Python implementation directory, install the ERA5 and test extras, then run:
 
 ```bash
-python -m pip install -e ".[era5,test]"
-python scripts/run_haiyan_era5_multihour_experiment.py \
-  --archive /path/to/haiyan_era5_dataset1_normalized.npz \
-  --manifest /path/to/haiyan_era5_dataset1_manifest.json \
-  --output /path/to/haiyan_era5_multihour_hourly.csv
+python -m pip install -e "implementations/python[era5]"
+python implementations/python/scripts/run_haiyan_era5_multihour_experiment.py \
+  --netcdf experiments/haiyan_era5/input/data_stream-oper_stepType-instant_haiyan_region.nc \
+  --output /tmp/haiyan_era5_multihour_hourly.csv
 ```
 
 The default window is 97 hours starting at dataset index 24. The script writes one hourly summary row containing mean temperature, mean and maximum wind speed, minimum mean sea-level pressure, and mean surface pressure.
 
-The exact NPZ and manifest have been recovered from the project Library. The NPZ is 34,498,044 bytes and its SHA-256 matches the manifest (`62b8ab813020ee3cf64f78dd18e06362b755921d035d43887d7463053ddd6484`). They are not yet stored in Git LFS. The intended repository location is `data/experiments/era5/haiyan/`; the `.npz` file must be tracked by Git LFS, while the small JSON manifest can be committed as an ordinary Git file. Until the LFS object is uploaded and the pointer is committed, a repository checkout alone cannot run this experiment.
+The original NetCDF is preserved in Git at `experiments/haiyan_era5/input/data_stream-oper_stepType-instant_haiyan_region.nc` (23,903,121 bytes; expected SHA-256 `9d1f7ca153e1dc782e60cbe1d30b0543ced7447ccbbf0bd48c58bc8b811e4a65`). The experiment now reads this source directly through `read_era5_netcdf`; a prepared NPZ and manifest remain optional compatibility inputs, not required repository dependencies. The direct reader preserves the source file checksum in the loaded dataset and retains masked SST cells as missing values.
 
 ## 8. Reproducibility data-preservation gate
 
 Before this experiment can be accepted as reproducible or PR #117 approved:
 
-1. Add the exact recovered `haiyan_era5_dataset1_normalized.npz` to Git LFS under `data/experiments/era5/haiyan/`.
-2. Commit the matching `haiyan_era5_dataset1_manifest.json` beside it and add the appropriate `.gitattributes` rule for NPZ files.
-3. Ensure GitHub Actions checks out LFS objects wherever the real-data experiment is run.
-4. Verify the checked-out NPZ SHA-256 and byte size against the manifest.
-5. Run the package-level 97-hour experiment from a clean repository checkout using only the committed LFS object and manifest; retain and inspect the resulting CSV.
-6. Record the exact commit, input hashes and run result in this document.
+1. Preserve the original NetCDF in the experiment input directory in ordinary Git history.
+2. Verify its exact byte size and SHA-256 in the real-data validation workflow.
+3. Test the NetCDF reader against synthetic fixtures, including time decoding, dimension order, missing SST values and invalid expver dimensions.
+4. Run the package-level 97-hour experiment from a clean checkout using the committed NetCDF file, without relying on a Library copy or pre-generated NPZ.
+5. Retain and inspect the generated hourly CSV as a workflow artifact.
+6. Record the source commit, input hash, run window and validation result in this document.
 
-The project Library copy is a recovery source for completing this gate, not the final experiment dependency. A Git LFS pointer without a successfully uploaded LFS object does not satisfy the gate. A verified ordinary Git blob does satisfy the data-preservation requirement.
+The prepared NPZ is a useful derived cache but is not required for repository-contained reproduction. The committed NetCDF is the authoritative experiment input; the Library copy is no longer a runtime dependency.
 
 ## 9. Acceptance criteria
 
