@@ -73,10 +73,7 @@ class ERA5MultiHourFrame:
     def __post_init__(self) -> None:
         if type(self.tick) is not int or self.tick < 0:
             raise ValueError("tick must be a non-negative integer")
-        if (
-            self.timestamp_utc.tzinfo is None
-            or self.timestamp_utc.utcoffset() is None
-        ):
+        if self.timestamp_utc.tzinfo is None or self.timestamp_utc.utcoffset() is None:
             raise ValueError("timestamp_utc must be timezone-aware")
         if not self.meteorological_layers:
             raise ValueError("meteorological_layers must not be empty")
@@ -126,9 +123,7 @@ def _source_metadata(
         product_version="ERA5",
         source_reference="https://doi.org/10.24381/cds.adbb2d47",
         licence_id="Copernicus Climate Change Service licence",
-        attribution=(
-            "Contains modified Copernicus Climate Change Service information"
-        ),
+        attribution=("Contains modified Copernicus Climate Change Service information"),
         source_checksum_sha256=observation.source_sha256,
         source_crs="EPSG:4326",
         source_extent=(
@@ -179,9 +174,7 @@ def _mapped_layers(
                 speed_row.append(None)
             else:
                 source_row, source_column = cell
-                speed = float(
-                    observation.wind_speed_10m_ms[source_row, source_column]
-                )
+                speed = float(observation.wind_speed_10m_ms[source_row, source_column])
                 speed_row.append(speed)
         speed_rows.append(tuple(speed_row))
     layers.append(
@@ -222,9 +215,9 @@ class ERA5MultiHourForcingProcess:
         self.dataset = dataset
         self.grid = grid
         self.start_index = start_index
-        self.source_indices = dataset.observation_at(
-            start_index
-        ).source_cell_index_map(grid, model_crs=model_crs)
+        self.source_indices = dataset.observation_at(start_index).source_cell_index_map(
+            grid, model_crs=model_crs
+        )
         first = dataset.observation_at(start_index)
         first_layers = _mapped_layers(first, grid, self.source_indices)
         temperature = next(
@@ -266,9 +259,7 @@ class ERA5MultiHourForcingProcess:
             raise ValueError("ERA5 forcing schedule exhausted its source dataset")
         observation = self.dataset.observation_at(source_index)
         layers = _mapped_layers(observation, self.grid, self.source_indices)
-        temperature = next(
-            layer for layer in layers if layer.semantic == "temperature"
-        )
+        temperature = next(layer for layer in layers if layer.semantic == "temperature")
         self.environmental_state = EnvironmentalState(
             temperature_c=temperature,
             soil_moisture_mm=self.environmental_state.soil_moisture_mm,
@@ -309,9 +300,7 @@ class ERA5MultiHourForcingProcess:
         self.current_frame = None
         if last_tick is not None:
             for tick in range(last_tick + 1):
-                self.step(
-                    SchedulerNeutralProcessContext(tick=tick, step_index=tick)
-                )
+                self.step(SchedulerNeutralProcessContext(tick=tick, step_index=tick))
 
 
 def run_era5_multihour_experiment(
