@@ -164,6 +164,8 @@ class TerrainEnvironmentEventBackend:
             raise ValueError("horizon_exclusive must be an integer from 1 to 10000")
         if scenario_id not in {"valley_storm", "river_floodplain", "spatial_soil"}:
             raise ValueError("unsupported terrain/environment scenario_id")
+        if scenario_id == "river_floodplain" and horizon_exclusive is not None and horizon_exclusive > 500:
+            raise ValueError("river_floodplain demo forcing is configured for at most 500 ticks")
         if type(rng_seed) is not int or not 0 <= rng_seed < (1 << 128):
             raise ValueError("rng_seed must be an unsigned 128-bit integer")
         if type(route_runoff) is not bool or type(boundary_cells_are_outlets) is not bool:
@@ -200,6 +202,8 @@ class TerrainEnvironmentEventBackend:
             raise ValueError("plan horizon must be an integer from 1 to 10000")
         if self._horizon_explicit and horizon_exclusive > self._horizon:
             raise ValueError("plan horizon exceeds the backend's configured horizon")
+        if self._scenario_id == "river_floodplain" and horizon_exclusive > 500:
+            raise ValueError("river_floodplain demo forcing is configured for at most 500 ticks")
         if not self._horizon_explicit:
             self._horizon = horizon_exclusive
 
