@@ -478,3 +478,8 @@ Next step is to inventory station coordinates, river/catchment, record period, t
 ### 11.5 DPWH streamflow portal — interpretation caveat
 
 The DPWH Manual on Streamflow explains that many national stations are non-recording stations equipped with staff gauges read regularly three times daily; discharge is derived from stage using a rating relation, and the StreaMS system exposes station metadata, daily discharge and discharge measurements. See the [DPWH Manual on Streamflow](https://www.dpwh.gov.ph/dpwh/sites/default/files/issuances/DO_023_s2017.pdf) and the [DPWH StreaMS system description](https://www.dpwh.gov.ph/dpwh/sites/default/files/issuances/do_043_s2024.pdf). This means DPWH data may be suitable for daily catchment-response checks if the relevant station and 2013 record exist, but it should not be assumed to resolve sub-daily flood peaks. Inspect actual station records, observation times, rating-table versions and quality flags before use.
+
+
+## Cross-session tracking — 2 January 2027
+
+The outstanding storm/event implementation and scientific-validation work is tracked in open GitHub issue [#131 — Track remaining storm event, forcing and validation work](https://github.com/andy-sizer/social_dynamics_simulation/issues/131). This issue is the durable reminder for the remaining Haiyan data/evaluation, independent second-storm, observed hydrology/flood and coastal-validation work, as well as event-runner extensions not yet implemented. Keep it open until each item is completed with evidence or explicitly deferred with a reason and target. This research document remains the detailed evidence/source inventory; the event-runner architecture record remains the implementation checklist.
