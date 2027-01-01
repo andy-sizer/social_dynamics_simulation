@@ -13,6 +13,9 @@ import html
 import json
 from dataclasses import asdict
 
+from social_dynamics_simulation.experiments.environment_event_runner import (
+    EnvironmentalEventResult,
+)
 from social_dynamics_simulation.experiments.terrain_environment_scenario_runner import (
     ScenarioResult,
 )
@@ -61,14 +64,16 @@ def _history_payload(history: object) -> list[dict[str, object]]:
     ]
 
 
-def render_scenario_timeline(result: ScenarioResult) -> str:
+def render_scenario_timeline(
+    result: ScenarioResult | EnvironmentalEventResult,
+) -> str:
     """Render a replayable HTML timeline from a complete scenario result.
 
     The slider, step buttons and play/pause controls select among captured
     frames. They are deliberately not represented as live simulation commands.
     """
-    if not isinstance(result, ScenarioResult):
-        raise TypeError("result must be a ScenarioResult")
+    if not isinstance(result, (ScenarioResult, EnvironmentalEventResult)):
+        raise TypeError("result must be a ScenarioResult or EnvironmentalEventResult")
     if not result.frames:
         raise ValueError("scenario result must contain at least one frame")
 
@@ -114,7 +119,11 @@ def render_scenario_timeline(result: ScenarioResult) -> str:
 
     payload = {
         "run_id": result.run_id,
-        "scenario_label": "Deterministic valley and storm",
+        "scenario_label": (
+            "Deterministic valley and storm"
+            if isinstance(result, ScenarioResult)
+            else "Environmental event scenario"
+        ),
         "target_ticks": result.plan.target_ticks,
         "frames": [
             {

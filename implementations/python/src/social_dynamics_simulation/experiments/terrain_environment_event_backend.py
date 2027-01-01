@@ -1,0 +1,474 @@
+"""Concrete environmental event handlers over the terrain runtime facade.
+
+Storm lifecycle and rainfall pulse events are translated into existing
+storm/rainfall process inputs. The backend owns no simulation clock or
+environmental process equations.
+"""
+
+# ruff: noqa: I001
+
+from __future__ import annotations
+
+import math
+from collections.abc import Iterable
+from dataclasses import replace
+from typing import Protocol, runtime_checkable
+
+from social_dynamics_simulation.application.terrain_environment_simulation import (
+    TerrainEnvironmentObservation,
+    TerrainEnvironmentSimulation,
+)
+from social_dynamics_simulation.environment.storms.model import (
+    StormState,
+    advance_storm,
+    rainfall_field,
+)
+from social_dynamics_simulation.environment.storms.scheduler_events import (
+    StormLifecycleEvent,
+)
+from social_dynamics_simulation.geography.world import (
+    RasterLayer,
+    build_demo_river_floodplain_world,
+    build_demo_world,
+)
+from social_dynamics_simulation.ui.ui_observation_contracts import EventObservation
+
+from .environment_event_runner import EnvironmentalEvent
+
+
+@runtime_checkable
+class EnvironmentalEventHandler(Protocol):
+    """Translate a portable event into validated handler input."""
+
+    event_type: str
+
+    def translate(self, event: EnvironmentalEvent) -> object: ...
+
+
+class StormLifecycleEventHandler:
+    """Validate and translate storm start, intensity-change and end events."""
+
+    event_type = "storm_lifecycle"
+
+    def translate(self, event: EnvironmentalEvent) -> StormLifecycleEvent:
+        if not isinstance(event, EnvironmentalEvent):
+            raise TypeError("event must be an EnvironmentalEvent")
+        if event.event_type != self.event_type:
+            raise ValueError("event type does not match the storm handler")
+        payload = dict(event.payload)
+        action = payload.get("action")
+        if action not in {"start", "intensity_change", "end"}:
+            raise ValueError(
+                "storm_lifecycle action must be start, intensity_change or end"
+            )
+        expected = (
+            {"action", "intensity_multiplier"}
+            if action == "intensity_change"
+            else {"action"}
+        )
+        if set(payload) != expected:
+            raise ValueError("storm_lifecycle payload fields do not match its action")
+        multiplier = payload.get("intensity_multiplier")
+        if action == "intensity_change":
+            try:
+                numeric_multiplier = float(multiplier)
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ValueError(
+                    "intensity_multiplier must be finite and non-negative"
+                ) from exc
+            if (
+                isinstance(multiplier, bool)
+                or not isinstance(multiplier, (int, float))
+                or not math.isfinite(numeric_multiplier)
+                or numeric_multiplier < 0
+            ):
+                raise ValueError("intensity_multiplier must be finite and non-negative")
+            multiplier = numeric_multiplier
+        return StormLifecycleEvent(event.tick, action, multiplier, event.event_id)
+
+
+class RainfallPulseEventHandler:
+    """Validate a uniform, explicit rainfall pulse in millimetres per tick."""
+
+    event_type = "rainfall_pulse"
+
+    def translate(self, event: EnvironmentalEvent) -> float:
+        if not isinstance(event, EnvironmentalEvent):
+            raise TypeError("event must be an EnvironmentalEvent")
+        if event.event_type != self.event_type:
+            raise ValueError("event type does not match the rainfall handler")
+        payload = dict(event.payload)
+        if set(payload) != {"rainfall_mm"}:
+            raise ValueError("rainfall_pulse payload requires exactly rainfall_mm")
+        amount = payload["rainfall_mm"]
+        try:
+            numeric_amount = float(amount)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("rainfall_mm must be finite and non-negative") from exc
+        if (
+            isinstance(amount, bool)
+            or not isinstance(amount, (int, float))
+            or not math.isfinite(numeric_amount)
+            or numeric_amount < 0
+        ):
+            raise ValueError("rainfall_mm must be finite and non-negative")
+        return numeric_amount
+
+
+class EnvironmentalEventHandlerRegistry:
+    """Explicit event-type registry; unknown event types fail closed."""
+
+    def __init__(self, handlers: Iterable[EnvironmentalEventHandler] = ()) -> None:
+        self._handlers: dict[str, EnvironmentalEventHandler] = {}
+        for handler in handlers:
+            self.register(handler)
+
+    def register(self, handler: EnvironmentalEventHandler) -> None:
+        if not isinstance(handler, EnvironmentalEventHandler):
+            raise TypeError("handler must implement event_type and translate()")
+        if not isinstance(handler.event_type, str) or not handler.event_type.strip():
+            raise ValueError("handler event_type must be a non-empty string")
+        if handler.event_type in self._handlers:
+            raise ValueError(f"handler already registered: {handler.event_type}")
+        self._handlers[handler.event_type] = handler
+
+    def resolve(self, event_type: str) -> EnvironmentalEventHandler:
+        try:
+            return self._handlers[event_type]
+        except KeyError as exc:
+            raise ValueError(
+                f"no terrain/environment handler is registered for {event_type!r}"
+            ) from exc
+
+
+class TerrainEnvironmentEventBackend:
+    """Execute storm and rainfall events through TerrainEnvironmentSimulation."""
+
+    MAX_HORIZON = 10_000
+
+    def __init__(
+        self,
+        *,
+        horizon_exclusive: int | None = None,
+        scenario_id: str = "valley_storm",
+        rng_seed: int = 42,
+        route_runoff: bool = False,
+        boundary_cells_are_outlets: bool = False,
+        simulation: TerrainEnvironmentSimulation | None = None,
+        handlers: EnvironmentalEventHandlerRegistry | None = None,
+    ) -> None:
+        if horizon_exclusive is not None and (
+            type(horizon_exclusive) is not int
+            or not 0 < horizon_exclusive <= self.MAX_HORIZON
+        ):
+            raise ValueError("horizon_exclusive must be an integer from 1 to 10000")
+        if scenario_id not in {"valley_storm", "river_floodplain", "spatial_soil"}:
+            raise ValueError("unsupported terrain/environment scenario_id")
+        if (
+            scenario_id == "river_floodplain"
+            and horizon_exclusive is not None
+            and horizon_exclusive > 500
+        ):
+            raise ValueError(
+                "river_floodplain demo forcing is configured for at most 500 ticks"
+            )
+        if type(rng_seed) is not int or not 0 <= rng_seed < (1 << 128):
+            raise ValueError("rng_seed must be an unsigned 128-bit integer")
+        if (
+            type(route_runoff) is not bool
+            or type(boundary_cells_are_outlets) is not bool
+        ):
+            raise ValueError("runoff options must be booleans")
+        if boundary_cells_are_outlets and not route_runoff:
+            raise ValueError("boundary outlets require runoff routing")
+        if simulation is not None and not isinstance(
+            simulation, TerrainEnvironmentSimulation
+        ):
+            raise TypeError("simulation must be a TerrainEnvironmentSimulation")
+        if handlers is not None and not isinstance(
+            handlers, EnvironmentalEventHandlerRegistry
+        ):
+            raise TypeError("handlers must be an EnvironmentalEventHandlerRegistry")
+        self._horizon = horizon_exclusive or 500
+        self._horizon_explicit = horizon_exclusive is not None
+        self._scenario_id = scenario_id
+        self._rng_seed = rng_seed
+        self._route_runoff = route_runoff
+        self._boundary_cells_are_outlets = boundary_cells_are_outlets
+        self._simulation = simulation or TerrainEnvironmentSimulation()
+        self._handlers = handlers or EnvironmentalEventHandlerRegistry(
+            (StormLifecycleEventHandler(), RainfallPulseEventHandler())
+        )
+        self._events: list[tuple[EnvironmentalEvent, object]] = []
+        self._run_id: str | None = None
+        self._recorded_rainfall_ids: set[str] = set()
+
+    def configure_horizon(self, horizon_exclusive: int) -> None:
+        """Adopt the plan horizon before any events are scheduled."""
+        if self._run_id is not None or self._events:
+            raise RuntimeError("the backend horizon cannot change after scheduling")
+        if (
+            type(horizon_exclusive) is not int
+            or not 0 < horizon_exclusive <= self.MAX_HORIZON
+        ):
+            raise ValueError("plan horizon must be an integer from 1 to 10000")
+        if self._horizon_explicit and horizon_exclusive > self._horizon:
+            raise ValueError("plan horizon exceeds the backend's configured horizon")
+        if self._scenario_id == "river_floodplain" and horizon_exclusive > 500:
+            raise ValueError(
+                "river_floodplain demo forcing is configured for at most 500 ticks"
+            )
+        if not self._horizon_explicit:
+            self._horizon = horizon_exclusive
+
+    @property
+    def run_id(self) -> str:
+        if self._run_id is None:
+            raise RuntimeError("backend has not started")
+        return self._run_id
+
+    def schedule(self, event: EnvironmentalEvent) -> None:
+        if self._run_id is not None:
+            raise RuntimeError("events cannot be scheduled after the run starts")
+        if not isinstance(event, EnvironmentalEvent):
+            raise TypeError("event must be an EnvironmentalEvent")
+        if event.tick >= self._horizon:
+            raise ValueError("event tick must be before the configured horizon")
+        if any(existing.event_id == event.event_id for existing, _ in self._events):
+            raise ValueError("event IDs must be unique within a backend run")
+        translated = self._handlers.resolve(event.event_type).translate(event)
+        if self._events and event.tick < self._events[-1][0].tick:
+            raise ValueError("events must be scheduled in non-decreasing tick order")
+        self._events.append((event, translated))
+
+    def _rainfall_schedule(
+        self,
+        storm_events: tuple[StormLifecycleEvent, ...],
+        pulses: dict[int, float],
+    ) -> tuple[RasterLayer, ...]:
+        world = (
+            build_demo_river_floodplain_world()
+            if self._scenario_id == "river_floodplain"
+            else build_demo_world()
+        )
+        storm = StormState(
+            storm_id="demo-storm",
+            centre_row=4.0,
+            centre_column=5.0,
+            radius_cells=3.0,
+            peak_rainfall_mm_per_tick=8.0,
+            velocity_columns_per_tick=0.5,
+        )
+        events_by_tick: dict[int, list[StormLifecycleEvent]] = {}
+        for event in storm_events:
+            events_by_tick.setdefault(event.tick, []).append(event)
+
+        active = False
+        intensity = storm.intensity_multiplier
+        layers: list[RasterLayer] = []
+        for tick in range(self._horizon):
+            for event in events_by_tick.get(tick, []):
+                if event.action == "start":
+                    if active:
+                        raise ValueError("storm cannot start while already active")
+                    active = True
+                elif event.action == "intensity_change":
+                    if not active:
+                        raise ValueError("storm intensity cannot change while inactive")
+                    intensity = float(event.intensity_multiplier)
+                else:
+                    if not active:
+                        raise ValueError("storm cannot end while inactive")
+                    active = False
+
+            storm_layer = rainfall_field(
+                world,
+                replace(storm, intensity_multiplier=intensity if active else 0.0),
+            )
+            pulse = pulses.get(tick, 0.0)
+            layers.append(
+                RasterLayer(
+                    f"environmental-event-rainfall-{tick}",
+                    "rainfall",
+                    "mm",
+                    tuple(
+                        tuple(None if value is None else value + pulse for value in row)
+                        for row in storm_layer.values
+                    ),
+                )
+            )
+            storm = advance_storm(storm)
+        return tuple(layers)
+
+    def attach_restored_run(
+        self, run_id: str, events: tuple[EnvironmentalEvent, ...]
+    ) -> None:
+        """Attach the handler to a checkpoint-restored run.
+
+        The caller must supply the exact original event plan. The runtime
+        checkpoint already contains the translated process forcing and
+        lifecycle continuation; this method restores only handler bookkeeping.
+        """
+        if self._run_id is not None or self._events:
+            raise RuntimeError("a backend with scheduled events cannot attach a run")
+        if not isinstance(run_id, str) or not run_id.strip():
+            raise ValueError("run_id must be a non-empty string")
+        if not isinstance(events, tuple) or not events:
+            raise ValueError("events must be a non-empty tuple")
+        for event in events:
+            self.schedule(event)
+        snapshot = self._simulation.observe(run_id, history_limit=1).run
+        if snapshot.tick > self._horizon:
+            raise ValueError("restored run is beyond the configured backend horizon")
+        self._run_id = run_id
+        self._recorded_rainfall_ids = {
+            event.event_id
+            for event, _ in self._events
+            if event.event_type == "rainfall_pulse" and event.tick < snapshot.tick
+        }
+
+    def prepare(self):
+        """Create the runtime run without starting it, for live-control clients."""
+        if self._run_id is not None:
+            return self._simulation.observe(self._run_id).run
+        if not self._events:
+            raise ValueError("at least one environmental event is required")
+
+        storm_events = tuple(
+            translated
+            for event, translated in self._events
+            if event.event_type == "storm_lifecycle"
+        )
+        rainfall_events = tuple(
+            (event, float(translated))
+            for event, translated in self._events
+            if event.event_type == "rainfall_pulse"
+        )
+        if not storm_events:
+            # Keep a rainfall-only run's synthetic storm inactive.
+            storm_events = (
+                StormLifecycleEvent(0, "start"),
+                StormLifecycleEvent(0, "end"),
+            )
+        if sum(item.action == "start" for item in storm_events) != 1:
+            raise ValueError("storm lifecycle requires exactly one start event")
+        if sum(item.action == "end" for item in storm_events) != 1:
+            raise ValueError("storm lifecycle requires exactly one end event")
+
+        rainfall_schedule: tuple[RasterLayer, ...] = ()
+        if rainfall_events:
+            pulses: dict[int, float] = {}
+            for event, amount in rainfall_events:
+                pulses[event.tick] = pulses.get(event.tick, 0.0) + amount
+            rainfall_schedule = self._rainfall_schedule(storm_events, pulses)
+
+        created = self._simulation.create_event_run(
+            tuple(sorted(storm_events, key=lambda item: item.tick)),
+            rng_seed=self._rng_seed,
+            scenario_id=self._scenario_id,
+            route_runoff=self._route_runoff,
+            boundary_cells_are_outlets=self._boundary_cells_are_outlets,
+            rainfall_schedule_mm=rainfall_schedule,
+        )
+        self._run_id = created.run_id
+        return created
+
+    def start(self) -> None:
+        if self._run_id is None:
+            self.prepare()
+        self._simulation.start_run(self.run_id)
+
+    def advance_to(self, exclusive_tick: int):
+        if self._run_id is None:
+            raise RuntimeError("backend has not been prepared")
+        if type(exclusive_tick) is not int or not 0 <= exclusive_tick <= self._horizon:
+            raise ValueError("exclusive_tick must be within the configured horizon")
+
+        current_tick = self._simulation.observe(self._run_id, history_limit=1).run.tick
+        if current_tick > exclusive_tick:
+            raise ValueError("event backend cannot move the runtime backwards")
+        if any(
+            event.event_type == "rainfall_pulse"
+            and event.tick < current_tick
+            and event.event_id not in self._recorded_rainfall_ids
+            for event, _ in self._events
+        ):
+            raise RuntimeError("a rainfall pulse event was missed by the runtime")
+
+        result = None
+        observation = self._simulation.observe(self._run_id, history_limit=1)
+        pulse_events = [
+            (event, translated)
+            for event, translated in self._events
+            if event.event_type == "rainfall_pulse"
+            and current_tick <= event.tick < exclusive_tick
+            and event.event_id not in self._recorded_rainfall_ids
+        ]
+        pulse_ticks = sorted({event.tick for event, _ in pulse_events})
+        for pulse_tick in pulse_ticks:
+            if current_tick < pulse_tick:
+                result, observation = self._simulation.advance_run(
+                    self._run_id, pulse_tick
+                )
+                current_tick = pulse_tick
+            # Record forcing at its actual model tick before the recurring
+            # environmental process runs, preserving event-before-process order.
+            for event, translated in pulse_events:
+                if event.tick != pulse_tick:
+                    continue
+                self._simulation.record_event(
+                    self._run_id,
+                    EventObservation(
+                        schema_version="sds-event-observation-v1",
+                        event_id=event.event_id,
+                        run_id=self._run_id,
+                        tick=pulse_tick,
+                        event_type="rainfall_pulse_applied",
+                        label=f"Rainfall pulse applied at model tick {pulse_tick}",
+                        source_subsystem="environmental_event_handler",
+                        data_schema_version="rainfall-pulse-v1",
+                        data_json=(
+                            '{"event_tick":'
+                            + str(pulse_tick)
+                            + ',"rainfall_mm":'
+                            + repr(float(translated))
+                            + "}"
+                        ),
+                    ),
+                )
+                self._recorded_rainfall_ids.add(event.event_id)
+
+        if current_tick < exclusive_tick:
+            result, observation = self._simulation.advance_run(
+                self._run_id, exclusive_tick
+            )
+        if result is None:
+            result, observation = self._simulation.advance_run(
+                self._run_id, exclusive_tick
+            )
+        return result, observation
+
+    def observe(self) -> TerrainEnvironmentObservation:
+        if self._run_id is None:
+            raise RuntimeError("backend has not started")
+        observation = self._simulation.observe(self._run_id, history_limit=500)
+        records = list(observation.history.records)
+        cursor = observation.history.next_cursor
+        snapshot_count = observation.history.snapshot_count
+        while cursor is not None:
+            page = self._simulation.observe(
+                self._run_id, history_limit=500, cursor=cursor
+            ).history
+            if page.snapshot_count != snapshot_count:
+                raise RuntimeError("history pagination snapshot changed during read")
+            records.extend(page.records)
+            cursor = page.next_cursor
+        if len(records) != snapshot_count:
+            raise RuntimeError("complete history pagination returned missing records")
+        complete_history = replace(
+            observation.history,
+            records=tuple(records),
+            next_cursor=None,
+            has_more=False,
+        )
+        return replace(observation, history=complete_history)

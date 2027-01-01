@@ -113,3 +113,19 @@ The client parses and displays runtime-owned diagnostics only. It does not calcu
 The focused test advances a deterministic run, checks the runtime-emitted storm diagnostics and verifies that the client includes the panel and rendering path. The HTTP test suite still verifies local runtime commands and observations. No automated real-browser interaction suite is claimed here.
 
 This remains a local, loopback-only prototype. It does not add a rainfall raster to the snapshot, a scenario editor, continuous play, remote access, new environmental equations, or scheduler switching.
+
+
+## 12. Custom environmental event-handler plans — 2 January 2027
+
+The live runtime-control interface now accepts custom event plans containing two concrete handler types:
+
+- `storm_lifecycle`: `start`, `intensity_change` and `end`, with one storm lifecycle per run;
+- `rainfall_pulse`: a finite, non-negative, spatially uniform rainfall amount in millimetres for the specified model tick.
+
+The event-plan editor accepts entries with `event_id`, `event_type`, `tick` and `payload`. Event IDs must be unique and ticks must be non-decreasing and within the configured 500-tick demo horizon. Unsupported handler types and malformed payloads are rejected before a run is created.
+
+Rainfall pulses are additive to storm rainfall. The concrete backend prepares the rainfall forcing schedule using the same storm lifecycle and movement used by the runtime process. The selected scenario then routes that rainfall through the existing environmental water process and, for the river/floodplain scenario, the existing catchment/river/floodplain coupling. No external discharge is inferred, and the uniform pulse is a synthetic forcing input rather than a meteorological observation.
+
+The runtime facade remains authoritative: creating a custom plan prepares a run; the normal start/pause/resume/advance/stop commands still control it. Rainfall pulse observations are recorded at their actual model tick before the corresponding process interval. The backend also supports reattachment after checkpoint restoration when supplied with the original event plan; demo checkpoint model state now preserves custom storm lifecycle event IDs and plan entries.
+
+Focused tests cover custom storm plans, rainfall-only plans, concurrent storm/rainfall forcing, rainfall through river/floodplain coupling, live API control, event-before-process ordering and checkpoint continuation. GitHub Python CI passed (1,756 tests; 23 warnings, plus package/compile/smoke checks) and Python Code Quality passed on implementation commit `b6cf408b2436cde9cb4538068f4bc0aea6e71838`.

@@ -23,6 +23,12 @@ from social_dynamics_simulation.application.terrain_environment_simulation impor
     TerrainEnvironmentSimulation,
 )
 from social_dynamics_simulation.ui.ui_live_scenario import render_live_scenario_app
+from social_dynamics_simulation.experiments.environment_event_runner import (
+    EnvironmentalEvent,
+)
+from social_dynamics_simulation.experiments.terrain_environment_event_backend import (
+    TerrainEnvironmentEventBackend,
+)
 
 _MAX_BODY_BYTES = 16_384
 _RUN_PATH = re.compile(r"^/api/runs/([0-9a-fA-F-]{8,64})$")
@@ -39,6 +45,7 @@ class RuntimeControlService:
         self._lock = RLock()
         self._requests: dict[str, tuple[str, int, dict[str, object]]] = {}
         self._run_ids: list[str] = []
+        self._event_backends: dict[str, TerrainEnvironmentEventBackend] = {}
 
     @staticmethod
     def _json(value: object) -> str:
@@ -105,7 +112,7 @@ class RuntimeControlService:
             if cached is not None:
                 return cached
             assert isinstance(payload, dict)
-            if set(payload) - {"request_id", "rng_seed", "scenario_id"}:
+            if set(payload) - {"request_id", "rng_seed", "scenario_id", "event_plan"}:
                 raise ValueError("create-run request contains unsupported fields")
             seed = payload.get("rng_seed", 42)
             scenario_id = payload.get("scenario_id", "valley_storm")
@@ -119,9 +126,59 @@ class RuntimeControlService:
                 )
             if type(seed) is not int or not 0 <= seed < (1 << 128):
                 raise ValueError("rng_seed must be an unsigned 128-bit integer")
-            snapshot = self._simulation.create_demo_run(
-                rng_seed=seed, scenario_id=scenario_id
-            )
+            event_plan = payload.get("event_plan")
+            if event_plan is None:
+                snapshot = self._simulation.create_demo_run(
+                    rng_seed=seed, scenario_id=scenario_id
+                )
+            else:
+                if not isinstance(event_plan, list) or not event_plan:
+                    raise ValueError("event_plan must be a non-empty JSON array")
+                backend = TerrainEnvironmentEventBackend(
+                    horizon_exclusive=500,
+                    scenario_id=scenario_id,
+                    rng_seed=seed,
+                    simulation=self._simulation,
+                )
+                event_ids = set()
+                previous_tick = -1
+                for index, raw_event in enumerate(event_plan):
+                    if not isinstance(raw_event, dict) or set(raw_event) != {
+                        "event_id",
+                        "event_type",
+                        "tick",
+                        "payload",
+                    }:
+                        raise ValueError(
+                            f"event_plan[{index}] must contain event_id, event_type, tick and payload"
+                        )
+                    event_id = raw_event["event_id"]
+                    if not isinstance(event_id, str) or not event_id.strip():
+                        raise ValueError(
+                            f"event_plan[{index}].event_id must be non-empty"
+                        )
+                    if event_id in event_ids:
+                        raise ValueError("event_plan event IDs must be unique")
+                    event_ids.add(event_id)
+                    tick = raw_event["tick"]
+                    if type(tick) is not int or tick < previous_tick:
+                        raise ValueError(
+                            "event_plan ticks must be non-negative and non-decreasing"
+                        )
+                    previous_tick = tick
+                    if not isinstance(raw_event["event_type"], str):
+                        raise ValueError(
+                            f"event_plan[{index}].event_type must be a string"
+                        )
+                    event = EnvironmentalEvent.create(
+                        event_id,
+                        raw_event["event_type"],
+                        tick,
+                        raw_event["payload"],
+                    )
+                    backend.schedule(event)
+                snapshot = backend.prepare()
+                self._event_backends[snapshot.run_id] = backend
             self._run_ids.append(snapshot.run_id)
             body = {
                 "schema_version": self.SCHEMA_VERSION,
@@ -220,9 +277,13 @@ class RuntimeControlService:
                         raise ValueError(
                             "target_tick must be an integer at or after the current tick"
                         )
-                    result, observation = self._simulation.advance_run(
-                        run_id, target_tick
-                    )
+                    backend = self._event_backends.get(run_id)
+                    if backend is None:
+                        result, observation = self._simulation.advance_run(
+                            run_id, target_tick
+                        )
+                    else:
+                        result, observation = backend.advance_to(target_tick)
                     snapshot = observation.run
                     advance_payload = asdict(result)
                     code = "RUN_ADVANCED"

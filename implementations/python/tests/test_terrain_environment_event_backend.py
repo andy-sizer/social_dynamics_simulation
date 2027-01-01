@@ -1,0 +1,366 @@
+"""Integration tests for generic event plans on the terrain runtime."""
+
+# ruff: noqa: I001
+
+import json
+
+import pytest
+
+from social_dynamics_simulation.application.terrain_environment_simulation import (
+    TerrainEnvironmentSimulation,
+)
+from social_dynamics_simulation.experiments.environment_event_runner import (
+    EnvironmentalEvent,
+    EnvironmentalEventPlan,
+    EnvironmentalEventRunner,
+)
+from social_dynamics_simulation.experiments.terrain_environment_event_backend import (
+    EnvironmentalEventHandlerRegistry,
+    RainfallPulseEventHandler,
+    StormLifecycleEventHandler,
+    TerrainEnvironmentEventBackend,
+)
+
+
+def storm_event(event_id, tick, action, intensity_multiplier=None):
+    payload = {"action": action}
+    if intensity_multiplier is not None:
+        payload["intensity_multiplier"] = intensity_multiplier
+    return EnvironmentalEvent.create(event_id, "storm_lifecycle", tick, payload)
+
+
+def test_event_runner_executes_storm_only_through_existing_runtime():
+    plan = EnvironmentalEventPlan(
+        (
+            storm_event("start", 0, "start"),
+            storm_event("intensify", 2, "intensity_change", 1.75),
+            storm_event("end", 5, "end"),
+        ),
+        7,
+        "single",
+    )
+
+    result = EnvironmentalEventRunner().run(
+        plan, TerrainEnvironmentEventBackend(scenario_id="valley_storm")
+    )
+
+    assert [frame.tick for frame in result.frames] == [1, 3, 6]
+    assert result.final_observation.run.tick == 7
+    assert result.final_observation.run.state == "running"
+    events = [
+        record
+        for record in result.final_observation.history.records
+        if record.kind == "event"
+    ]
+    assert [record.observation.event_type for record in events] == [
+        "storm_started",
+        "storm_intensity_changed",
+        "storm_ended",
+    ]
+    assert [record.observation.event_id for record in events] == [
+        "start",
+        "intensify",
+        "end",
+    ]
+
+
+def test_event_runner_executes_storm_with_coupled_river_floodplain_process():
+    plan = EnvironmentalEventPlan(
+        (
+            storm_event("start", 0, "start"),
+            storm_event("end", 12, "end"),
+        ),
+        13,
+        "sequential",
+    )
+
+    result = EnvironmentalEventRunner().run(
+        plan, TerrainEnvironmentEventBackend(scenario_id="river_floodplain")
+    )
+
+    assert result.final_observation.run.tick == 13
+    processes = [
+        record.observation
+        for record in result.final_observation.history.records
+        if record.kind == "process"
+    ]
+    assert any(
+        item.process_name == "rainfall_river_floodplain_coupling" for item in processes
+    )
+    river = next(
+        item
+        for item in processes
+        if item.process_name == "rainfall_river_floodplain_coupling"
+    )
+    assert json.loads(river.diagnostics_json)["river_balance_error_m3"] == 0.0
+
+
+def test_backend_rejects_event_type_without_a_physical_adapter():
+    backend = TerrainEnvironmentEventBackend()
+    event = EnvironmentalEvent.create("rain", "rainfall", 0, {"amount_mm": 10})
+    with pytest.raises(ValueError, match="no terrain/environment handler"):
+        backend.schedule(event)
+
+
+def test_backend_rejects_invalid_storm_payload_before_runtime_creation():
+    backend = TerrainEnvironmentEventBackend()
+    event = EnvironmentalEvent.create(
+        "bad", "storm_lifecycle", 0, {"action": "start", "intensity_multiplier": 2}
+    )
+    with pytest.raises(ValueError, match="payload fields"):
+        backend.schedule(event)
+
+
+def test_handler_registry_rejects_duplicate_and_unknown_event_types():
+    registry = EnvironmentalEventHandlerRegistry((StormLifecycleEventHandler(),))
+    with pytest.raises(ValueError, match="already registered"):
+        registry.register(StormLifecycleEventHandler())
+    with pytest.raises(ValueError, match="no terrain/environment handler"):
+        registry.resolve("flood")
+
+
+def test_same_tick_storm_handlers_keep_explicit_plan_order():
+    plan = EnvironmentalEventPlan(
+        (
+            storm_event("z-start", 0, "start"),
+            storm_event("a-intensity", 0, "intensity_change", 2.0),
+            storm_event("end", 2, "end"),
+        ),
+        4,
+        "single",
+    )
+
+    result = EnvironmentalEventRunner().run(
+        plan, TerrainEnvironmentEventBackend(scenario_id="valley_storm")
+    )
+
+    events = [
+        record.observation.event_type
+        for record in result.final_observation.history.records
+        if record.kind == "event"
+    ]
+    assert events == [
+        "storm_started",
+        "storm_intensity_changed",
+        "storm_ended",
+    ]
+
+
+def test_backend_returns_complete_paginated_history_for_long_runs():
+    plan = EnvironmentalEventPlan(
+        (
+            storm_event("start", 0, "start"),
+            storm_event("end", 505, "end"),
+        ),
+        506,
+        "single",
+    )
+
+    result = EnvironmentalEventRunner().run(
+        plan, TerrainEnvironmentEventBackend(scenario_id="valley_storm")
+    )
+
+    assert result.final_observation.history.snapshot_count > 500
+    assert len(result.final_observation.history.records) == (
+        result.final_observation.history.snapshot_count
+    )
+    assert result.final_observation.history.has_more is False
+    assert result.final_observation.history.next_cursor is None
+
+
+def test_environmental_event_rejects_non_finite_rainfall_payload():
+    with pytest.raises(ValueError, match="portable JSON"):
+        EnvironmentalEvent.create(
+            "rain", "rainfall_pulse", 0, {"rainfall_mm": float("inf")}
+        )
+
+
+@pytest.mark.parametrize("amount", [-1, True, "heavy", 10**1000])
+def test_rainfall_handler_rejects_invalid_pulse_amount(amount):
+    handler = RainfallPulseEventHandler()
+    pulse = EnvironmentalEvent.create(
+        "rain", "rainfall_pulse", 0, {"rainfall_mm": amount}
+    )
+    with pytest.raises(ValueError, match="finite and non-negative"):
+        handler.translate(pulse)
+
+
+def test_rainfall_only_run_is_executed_and_recorded():
+    plan = EnvironmentalEventPlan(
+        (
+            EnvironmentalEvent.create(
+                "rain-a", "rainfall_pulse", 0, {"rainfall_mm": 5.0}
+            ),
+            EnvironmentalEvent.create(
+                "rain-b", "rainfall_pulse", 2, {"rainfall_mm": 3.0}
+            ),
+        ),
+        4,
+        "single",
+    )
+    result = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(horizon_exclusive=4),
+    )
+
+    assert result.final_observation.run.tick == 4
+    events = [
+        record.observation
+        for record in result.final_observation.history.records
+        if record.kind == "event"
+    ]
+    rainfall_events = [
+        item for item in events if item.event_type == "rainfall_pulse_applied"
+    ]
+    assert [item.event_id for item in rainfall_events] == ["rain-a", "rain-b"]
+    assert [json.loads(item.data_json) for item in rainfall_events] == [
+        {"event_tick": 0, "rainfall_mm": 5.0},
+        {"event_tick": 2, "rainfall_mm": 3.0},
+    ]
+    first_rain_index = next(
+        index
+        for index, record in enumerate(result.final_observation.history.records)
+        if record.kind == "event" and record.observation.event_id == "rain-a"
+    )
+    first_process_index = next(
+        index
+        for index, record in enumerate(result.final_observation.history.records)
+        if record.kind == "process"
+        and record.observation.tick == 0
+        and record.observation.process_name == "environmental_water_step"
+    )
+    assert first_rain_index < first_process_index
+
+
+def test_concurrent_storm_and_rainfall_pulse_are_additive():
+    plan = EnvironmentalEventPlan(
+        (
+            storm_event("storm-start", 0, "start"),
+            EnvironmentalEvent.create(
+                "rain", "rainfall_pulse", 0, {"rainfall_mm": 4.0}
+            ),
+            storm_event("storm-end", 3, "end"),
+        ),
+        4,
+        "concurrent",
+    )
+    result = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(horizon_exclusive=4),
+    )
+
+    process = next(
+        record.observation
+        for record in result.final_observation.history.records
+        if record.kind == "process"
+        and record.observation.process_name == "environmental_water_step"
+    )
+    diagnostics = json.loads(process.diagnostics_json)
+    assert diagnostics["rainfall_input_mm"] > 4.0
+    event_types = {
+        record.observation.event_type
+        for record in result.final_observation.history.records
+        if record.kind == "event"
+    }
+    assert {
+        "storm_started",
+        "storm_ended",
+        "rainfall_pulse_applied",
+    } <= event_types
+
+
+def test_rainfall_pulse_can_run_through_river_floodplain_process():
+    plan = EnvironmentalEventPlan(
+        (
+            EnvironmentalEvent.create(
+                "catchment-rain",
+                "rainfall_pulse",
+                0,
+                {"rainfall_mm": 12.0},
+            ),
+        ),
+        2,
+        "single",
+    )
+    result = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(
+            horizon_exclusive=2,
+            scenario_id="river_floodplain",
+        ),
+    )
+
+    river = next(
+        record.observation
+        for record in result.final_observation.history.records
+        if record.kind == "process"
+        and record.observation.process_name == "rainfall_river_floodplain_coupling"
+    )
+    assert json.loads(river.diagnostics_json)["river_balance_error_m3"] == 0.0
+
+
+def test_rainfall_event_handler_continues_after_checkpoint_restore():
+    original = TerrainEnvironmentSimulation()
+    events = (
+        storm_event("storm-start-checkpoint", 0, "start"),
+        EnvironmentalEvent.create(
+            "rain-before-checkpoint",
+            "rainfall_pulse",
+            0,
+            {"rainfall_mm": 4.0},
+        ),
+        EnvironmentalEvent.create(
+            "rain-after-checkpoint",
+            "rainfall_pulse",
+            2,
+            {"rainfall_mm": 6.0},
+        ),
+        storm_event("storm-end-checkpoint", 3, "end"),
+    )
+    backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=4,
+        simulation=original,
+    )
+    for item in events:
+        backend.schedule(item)
+    backend.start()
+    backend.advance_to(1)
+    checkpoint = original.checkpoint_run(backend.run_id)
+
+    restored = TerrainEnvironmentSimulation()
+    snapshot = restored.restore_checkpoint(checkpoint)
+    resumed_backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=4,
+        simulation=restored,
+    )
+    resumed_backend.attach_restored_run(snapshot.run_id, events)
+    restored.resume_run(snapshot.run_id)
+    resumed_backend.advance_to(4)
+    observation = resumed_backend.observe()
+
+    rainfall_ids = [
+        record.observation.event_id
+        for record in observation.history.records
+        if record.kind == "event"
+        and record.observation.event_type == "rainfall_pulse_applied"
+    ]
+    assert rainfall_ids == [
+        "rain-before-checkpoint",
+        "rain-after-checkpoint",
+    ]
+    storm_ids = [
+        record.observation.event_id
+        for record in observation.history.records
+        if record.kind == "event"
+        and record.observation.event_type in {"storm_started", "storm_ended"}
+    ]
+    assert storm_ids == ["storm-start-checkpoint", "storm-end-checkpoint"]
+    assert observation.run.tick == 4
+
+
+def test_river_floodplain_backend_rejects_horizon_beyond_configured_forcing():
+    with pytest.raises(ValueError, match="at most 500 ticks"):
+        TerrainEnvironmentEventBackend(
+            horizon_exclusive=501,
+            scenario_id="river_floodplain",
+        )

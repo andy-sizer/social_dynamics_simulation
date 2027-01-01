@@ -4,6 +4,14 @@ from dataclasses import replace
 
 import pytest
 
+from social_dynamics_simulation.experiments.environment_event_runner import (
+    EnvironmentalEvent,
+    EnvironmentalEventPlan,
+    EnvironmentalEventRunner,
+)
+from social_dynamics_simulation.experiments.terrain_environment_event_backend import (
+    TerrainEnvironmentEventBackend,
+)
 from social_dynamics_simulation.experiments.terrain_environment_scenario_runner import (
     DeterministicScenarioPlan,
     ScenarioFrame,
@@ -128,3 +136,28 @@ def test_timeline_rejects_inconsistent_raster_layer_sets():
 
     with pytest.raises(ValueError, match="consistent raster layer set"):
         render_scenario_timeline(invalid)
+
+
+def test_timeline_renders_custom_environment_event_runner_result():
+    plan = EnvironmentalEventPlan(
+        (
+            EnvironmentalEvent.create(
+                "storm-start", "storm_lifecycle", 0, {"action": "start"}
+            ),
+            EnvironmentalEvent.create(
+                "storm-end", "storm_lifecycle", 4, {"action": "end"}
+            ),
+        ),
+        6,
+        "single",
+    )
+    result = EnvironmentalEventRunner().run(
+        plan, TerrainEnvironmentEventBackend(scenario_id="valley_storm")
+    )
+
+    page = render_scenario_timeline(result)
+
+    assert "Environmental event scenario" in page
+    assert "Recorded exclusive tick boundary" in page
+    assert "Storm started" in page
+    assert "Storm ended" in page

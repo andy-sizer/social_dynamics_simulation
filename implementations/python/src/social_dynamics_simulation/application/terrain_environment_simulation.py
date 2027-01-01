@@ -165,7 +165,10 @@ class _ObservationRecordingProcess:
                 ),
                 "end": ("storm_ended", "Storm ended"),
             }[event.action]
-            event_id = f"storm-lifecycle:{self._lifecycle.storm.storm_id}:{event.tick}:{event.action}"
+            event_id = event.event_id or (
+                f"storm-lifecycle:{self._lifecycle.storm.storm_id}:"
+                f"{event.tick}:{event.action}"
+            )
             event_data = {
                 "storm_id": self._lifecycle.storm.storm_id,
                 "active": self._lifecycle.active,
@@ -501,13 +504,21 @@ class _TerrainEnvironmentStateCodec:
             "boundary_cells_are_outlets": (
                 state.process.config.boundary_cells_are_outlets
             ),
+            "event_plan": [
+                [event.tick, event.action, event.intensity_multiplier, event.event_id]
+                for event in state.storm_lifecycle.event_plan
+            ],
         }
 
     def decode(self, payload: object) -> dict[str, object]:
-        if not isinstance(payload, dict) or set(payload) != {
+        legacy_fields = {
             "scenario_id",
             "route_runoff",
             "boundary_cells_are_outlets",
+        }
+        if not isinstance(payload, dict) or frozenset(payload) not in {
+            frozenset(legacy_fields),
+            frozenset(legacy_fields | {"event_plan"}),
         }:
             raise ValueError("terrain environment model state fields are invalid")
         scenario_id = payload["scenario_id"]
@@ -534,6 +545,25 @@ class _TerrainEnvironmentStateCodec:
             "deterministic-spatial-soil-valley-storm-v1": "spatial_soil",
             "deterministic-valley-storm-lifecycle-v1": "valley_storm",
         }[scenario_id]
+        if "event_plan" in payload:
+            raw_plan = payload["event_plan"]
+            if not isinstance(raw_plan, list):
+                raise ValueError("checkpoint storm event plan must be a list")
+            try:
+                decoded["event_plan"] = tuple(
+                    StormLifecycleEvent(
+                        item[0],
+                        item[1],
+                        item[2],
+                        item[3] if len(item) == 4 else None,
+                    )
+                    for item in raw_plan
+                    if isinstance(item, list) and len(item) in {3, 4}
+                )
+            except (TypeError, ValueError, IndexError) as exc:
+                raise ValueError("checkpoint storm event plan is invalid") from exc
+            if len(decoded["event_plan"]) != len(raw_plan):
+                raise ValueError("checkpoint storm event plan is invalid")
         return decoded
 
 
@@ -890,9 +920,17 @@ class _CustomWorldTerrainEnvironmentStateCodec:
         )
         storm = StormState(**payload["storm"])
         event_plan = tuple(
-            StormLifecycleEvent(item[0], item[1], item[2])
+            StormLifecycleEvent(
+                item[0],
+                item[1],
+                item[2],
+                item[3] if len(item) == 4 else None,
+            )
             for item in payload["event_plan"]
+            if isinstance(item, list) and len(item) in {3, 4}
         )
+        if len(event_plan) != len(payload["event_plan"]):
+            raise ValueError("checkpoint storm event plan is invalid")
         topology_payload = payload["river_floodplain"]
         topology = None
         if topology_payload is not None:
@@ -988,6 +1026,7 @@ class TerrainEnvironmentSimulation:
         route_runoff: bool = False,
         boundary_cells_are_outlets: bool = False,
         scenario_id: str = "valley_storm",
+        rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
     ) -> TerrainEnvironmentRunState:
         if not isinstance(scenario_id, str) or scenario_id not in {
             "valley_storm",
@@ -1078,7 +1117,11 @@ class TerrainEnvironmentSimulation:
         )
         lifecycle = StormScenarioState(storm, event_plan)
         environmental_process = EnvironmentalStepProcess(
-            world, environmental, storm, config
+            world,
+            environmental,
+            storm,
+            config,
+            rainfall_schedule_mm=rainfall_schedule_mm,
         )
         river_floodplain_process = None
         if scenario_id == "river_floodplain":
@@ -1246,6 +1289,45 @@ class TerrainEnvironmentSimulation:
             self._states[created.run_id] = state
             return created
 
+    def create_event_run(
+        self,
+        event_plan: tuple[StormLifecycleEvent, ...],
+        *,
+        rng_seed: int = 42,
+        scenario_id: str = "valley_storm",
+        route_runoff: bool = False,
+        boundary_cells_are_outlets: bool = False,
+        rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
+    ) -> RunSnapshot:
+        """Create a demo-world run with caller-defined environmental forcing.
+
+        The event runner supplies validated storm lifecycle events and an
+        optional per-tick rainfall raster schedule. All process execution and
+        time advancement remain owned by SchedulerRuntime.
+        """
+        if not isinstance(event_plan, tuple) or not all(
+            isinstance(event, StormLifecycleEvent) for event in event_plan
+        ):
+            raise TypeError("event_plan must be a tuple of StormLifecycleEvent values")
+        if not event_plan:
+            raise ValueError("event_plan must not be empty")
+        if type(rng_seed) is not int or not 0 <= rng_seed < (1 << 128):
+            raise ValueError("rng_seed must be an unsigned 128-bit integer")
+        state = self._demo_state(
+            route_runoff=route_runoff,
+            boundary_cells_are_outlets=boundary_cells_are_outlets,
+            scenario_id=scenario_id,
+            rainfall_schedule_mm=rainfall_schedule_mm,
+        )
+        state.storm_lifecycle = StormScenarioState(state.process.storm, event_plan)
+        with self._lock:
+            created = self._runtime.create_run(
+                RunConfig(scheduler_id="fixed_step", rng_seed=rng_seed),
+                initial_state=state,
+            )
+            self._states[created.run_id] = state
+            return created
+
     def start_run(self, run_id: str) -> RunSnapshot:
         with self._lock:
             return self._runtime.start_run(run_id)
@@ -1388,6 +1470,11 @@ class TerrainEnvironmentSimulation:
                     boundary_cells_are_outlets=component["boundary_cells_are_outlets"],
                     scenario_id=component["scenario_id"],
                 )
+                event_plan = component.get("event_plan")
+                if event_plan is not None:
+                    restored_state.storm_lifecycle = StormScenarioState(
+                        restored_state.process.storm, event_plan
+                    )
                 return restored_state
 
             world = component["world"]

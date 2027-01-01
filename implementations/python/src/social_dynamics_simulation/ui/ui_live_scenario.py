@@ -57,6 +57,11 @@ li { margin: .3rem 0; }
 </select>
 <p class="muted">Spatial soil properties uses two contrasting illustrative soil zones. Infiltration capacity is millimetres per model tick interval; soil-water capacity is millimetres of stored water depth. Select either layer to inspect the configured values at each cell, then advance the storm to see their effects.</p>
 </div>
+<section class="panel" aria-label="Optional environmental event handler plan">
+<label for="event-plan">Optional environmental event-handler plan (JSON)</label>
+<textarea id="event-plan" rows="5" style="display:block;width:100%;font-family:monospace" placeholder='[{"event_id":"storm-start","event_type":"storm_lifecycle","tick":0,"payload":{"action":"start"}},{"event_id":"rain-pulse","event_type":"rainfall_pulse","tick":3,"payload":{"rainfall_mm":8}},{"event_id":"storm-end","event_type":"storm_lifecycle","tick":7,"payload":{"action":"end"}}]'></textarea>
+<p class="muted">Leave blank for the built-in scenario. Supported handlers: storm_lifecycle (start, intensity_change, end) and rainfall_pulse (uniform millimetres per tick). Same-tick handlers run together; event IDs must be unique and ticks non-decreasing. Rainfall pulses are added to storm rainfall and flow through the selected scenario's existing water processes.</p>
+</section>
 <div class="toolbar" aria-label="Retained simulation runs">
 <label for="run-select">Select retained run</label>
 <select id="run-select" disabled><option value="">No runs available</option></select>
@@ -68,7 +73,7 @@ li { margin: .3rem 0; }
 <button id="pause" type="button" disabled>Pause</button>
 <button id="resume" type="button" disabled>Resume</button>
 <label for="target-tick">Advance to exclusive tick boundary</label>
-<input id="target-tick" type="number" min="0" step="1" value="1" style="width:6rem" disabled>
+<input id="target-tick" type="number" min="0" max="500" step="1" value="1" style="width:6rem" disabled>
 <button id="advance" type="button" disabled>Advance</button>
 <button id="stop" type="button" disabled>Stop</button>
 <button id="refresh" type="button" disabled>Refresh</button>
@@ -336,11 +341,14 @@ function render(view) {
 async function createRun() {
   try {
     byId("create").disabled = true;
-    const result = await api("/api/runs", "POST", {
+    const payload = {
       request_id: requestId(),
       rng_seed: 42,
       scenario_id: byId("scenario").value
-    });
+    };
+    const eventPlanText = byId("event-plan").value.trim();
+    if (eventPlanText) payload.event_plan = JSON.parse(eventPlanText);
+    const result = await api("/api/runs", "POST", payload);
     render(result.view);
     await refreshRunList(result.run_id);
     setMessage(result.message);
@@ -373,8 +381,8 @@ byId("resume").addEventListener("click", () => sendCommand("resume"));
 byId("stop").addEventListener("click", () => sendCommand("stop"));
 byId("advance").addEventListener("click", () => {
   const target = Number(byId("target-tick").value);
-  if (!Number.isSafeInteger(target) || target < currentView.run.tick) {
-    setMessage("Enter a whole-number target tick at or after the current tick.");
+  if (!Number.isSafeInteger(target) || target < currentView.run.tick || target > 500) {
+    setMessage("Enter a whole-number target tick from the current tick through the 500-tick demo horizon.");
     return;
   }
   sendCommand("advance_to_tick", { target_tick: target });

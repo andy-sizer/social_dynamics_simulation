@@ -32,8 +32,13 @@ class StormLifecycleEvent:
     tick: int
     action: StormAction
     intensity_multiplier: float | None = None
+    event_id: str | None = None
 
     def __post_init__(self) -> None:
+        if self.event_id is not None and (
+            not isinstance(self.event_id, str) or not self.event_id.strip()
+        ):
+            raise ValueError("event_id must be a non-empty string when supplied")
         if type(self.tick) is not int or self.tick < 0:
             raise ValueError("storm event tick must be a non-negative integer")
         if self.action not in {"start", "intensity_change", "end"}:
