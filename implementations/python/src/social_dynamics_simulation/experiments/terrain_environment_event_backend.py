@@ -312,7 +312,7 @@ class TerrainEnvironmentEventBackend:
     def advance_to(self, exclusive_tick: int):
         if self._run_id is None:
             raise RuntimeError("backend has not started")
-        if type(exclusive_tick) is not int or not 0 < exclusive_tick <= self._horizon:
+        if type(exclusive_tick) is not int or not 0 <= exclusive_tick <= self._horizon:
             raise ValueError("exclusive_tick must be within the configured horizon")
         result, observation = self._simulation.advance_run(self._run_id, exclusive_tick)
         for event, translated in self._events:
