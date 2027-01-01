@@ -1,5 +1,7 @@
 """Contract tests for generic environmental-event orchestration."""
 
+from types import SimpleNamespace
+
 import pytest
 
 from social_dynamics_simulation.experiments.environment_event_runner import (
@@ -152,3 +154,30 @@ def test_concurrent_mode_requires_distinct_handler_types_at_same_tick():
             2,
             "concurrent",
         )
+
+
+
+def test_runner_rejects_truncated_backend_history():
+    class TruncatedBackend(RecordingBackend):
+        def observe(self):
+            return SimpleNamespace(
+                run=SimpleNamespace(tick=self.tick),
+                history=SimpleNamespace(has_more=True, next_cursor="cursor"),
+            )
+
+    plan = EnvironmentalEventPlan((event("one", "storm", 0),), 2, "single")
+    with pytest.raises(ValueError, match="truncated event/process history"):
+        EnvironmentalEventRunner().run(plan, TruncatedBackend())
+
+
+def test_runner_rejects_final_observation_at_wrong_tick():
+    class WrongTickBackend(RecordingBackend):
+        def observe(self):
+            return SimpleNamespace(
+                run=SimpleNamespace(tick=self.tick - 1),
+                history=None,
+            )
+
+    plan = EnvironmentalEventPlan((event("one", "storm", 0),), 2, "single")
+    with pytest.raises(ValueError, match="exclusive horizon"):
+        EnvironmentalEventRunner().run(plan, WrongTickBackend())
