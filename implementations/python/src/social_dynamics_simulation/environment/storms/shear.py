@@ -517,28 +517,6 @@ def read_era5_pressure_level_winds(
             v_name=v_name,
         )
 
-        def grid(variable: str, level: int) -> Grid:
-            values = levels[variable].sel({level_name: level}).values.tolist()
-            return tuple(
-                tuple(
-                    None if not math.isfinite(float(value)) else float(value)
-                    for value in row
-                )
-                for row in values
-            )
-
-        return ERA5WindField(
-            valid_time=valid_time,
-            latitudes_degrees=latitudes,
-            longitudes_degrees=longitudes,
-            u_200_m_s=grid(u_name, 200),
-            v_200_m_s=grid(v_name, 200),
-            u_850_m_s=grid(u_name, 850),
-            v_850_m_s=grid(v_name, 850),
-        )
-
-
-
 def read_era5_pressure_level_wind_series(
     path: str | Path,
     *,
