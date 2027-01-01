@@ -11,6 +11,7 @@ on:
       - v3.0.8-drainage-investigation
       - v3.0.8-priority-flood-diagnostics
       - v3.0.8-shared-breaching-search
+      - v3.0.8-development
     paths:
       - .github/workflows/expanded-terrain-conditioning.yml
       - implementations/python/src/social_dynamics_simulation/geography/hydrology/priority_flood.py
