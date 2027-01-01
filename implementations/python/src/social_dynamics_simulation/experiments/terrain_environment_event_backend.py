@@ -261,6 +261,7 @@ class TerrainEnvironmentEventBackend:
             )
         if not self._horizon_explicit:
             self._horizon = horizon_exclusive
+        self._plan_fingerprint = None
 
     @property
     def run_id(self) -> str:
@@ -281,6 +282,7 @@ class TerrainEnvironmentEventBackend:
         if self._events and event.tick < self._events[-1][0].tick:
             raise ValueError("events must be scheduled in non-decreasing tick order")
         self._events.append((event, translated))
+        self._plan_fingerprint = None
 
     def _rainfall_schedule(
         self,
