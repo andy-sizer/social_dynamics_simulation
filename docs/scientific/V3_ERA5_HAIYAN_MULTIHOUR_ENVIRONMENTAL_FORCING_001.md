@@ -3,7 +3,7 @@
 **Document ID:** V3-ERA5-HAIYAN-002  
 **Version:** 0.1  
 **Date:** 1 January 2027  
-**Status:** Original NetCDF input committed on the PR development branch; direct NetCDF ingestion and runner support implemented. End-to-end real-data validation is pending the dedicated GitHub Actions run.
+**Status:** Original NetCDF input committed on the PR development branch; direct NetCDF ingestion and runner support implemented; the dedicated real-data GitHub Actions workflow completed successfully. Full Python CI and Ruff reruns are pending after validation-environment fixes.
 
 ## 1. Purpose
 
@@ -91,18 +91,24 @@ The default window is 97 hours starting at dataset index 24. The script writes o
 
 The original NetCDF is preserved in Git at `experiments/haiyan_era5/input/data_stream-oper_stepType-instant_haiyan_region.nc` (23,903,121 bytes; expected SHA-256 `9d1f7ca153e1dc782e60cbe1d30b0543ced7447ccbbf0bd48c58bc8b811e4a65`). The experiment now reads this source directly through `read_era5_netcdf`; a prepared NPZ and manifest remain optional compatibility inputs, not required repository dependencies. The direct reader preserves the source file checksum in the loaded dataset and retains masked SST cells as missing values.
 
-## 8. Reproducibility data-preservation gate
+## 8. Reproducibility data-preservation and validation record
 
-Before this experiment can be accepted as reproducible or PR #117 approved:
+The original NetCDF is committed unchanged in ordinary Git history at:
 
-1. Preserve the original NetCDF in the experiment input directory in ordinary Git history.
-2. Verify its exact byte size and SHA-256 in the real-data validation workflow.
-3. Test the NetCDF reader against synthetic fixtures, including time decoding, dimension order, missing SST values and invalid expver dimensions.
-4. Run the package-level 97-hour experiment from a clean checkout using the committed NetCDF file, without relying on a Library copy or pre-generated NPZ.
-5. Retain and inspect the generated hourly CSV as a workflow artifact.
-6. Record the source commit, input hash, run window and validation result in this document.
+`experiments/haiyan_era5/input/data_stream-oper_stepType-instant_haiyan_region.nc`
 
-The prepared NPZ is a useful derived cache but is not required for repository-contained reproduction. The committed NetCDF is the authoritative experiment input; the Library copy is no longer a runtime dependency.
+The dedicated GitHub Actions workflow completed successfully (run **53080759920**, job `replay`). From a clean GitHub-hosted checkout it:
+
+1. verified the exact 23,903,121-byte file size;
+2. verified SHA-256 `9d1f7ca153e1dc782e60cbe1d30b0543ced7447ccbbf0bd48c58bc8b811e4a65`;
+3. passed the direct NetCDF reader tests, including time decoding, dimension order, missing SST values and invalid expver dimensions;
+4. executed the package-level 97-hour experiment directly from the committed NetCDF;
+5. validated that the output contains 97 hourly rows with the expected first and last timestamps and source checksum; and
+6. uploaded the hourly CSV as the `haiyan-era5-97-hour-replay` workflow artifact (artifact ID 18377058935).
+
+This confirms repository-contained real-data reproduction; neither the prepared NPZ nor a Library copy is required. The NPZ remains a derived compatibility input only.
+
+The first full Python CI attempt exposed that the general test requirements omitted `netCDF4`, even though the new NetCDF reader tests require it. The requirement has now been added. Ruff also reported an import-order issue in the new reader; the import block has been corrected. Fresh Python CI, Ruff and real-data workflow runs are in progress against the latest branch head. PR approval remains gated on those checks passing.
 
 ## 9. Acceptance criteria
 
