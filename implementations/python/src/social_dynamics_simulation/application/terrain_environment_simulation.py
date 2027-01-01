@@ -813,11 +813,18 @@ class _CustomWorldTerrainEnvironmentStateCodec:
         soil_moisture = self._raster_from_payload(payload["soil_moisture"])
         surface_water = self._raster_from_payload(payload["surface_water"])
         expected_shape = (world.grid.rows, world.grid.columns)
-        if any(
-            layer.shape != expected_shape
-            for layer in (temperature, soil_moisture, surface_water)
-        ):
+        environmental_layers = (temperature, soil_moisture, surface_water)
+        if any(layer.shape != expected_shape for layer in environmental_layers):
             raise ValueError("checkpoint environmental raster grids do not match world")
+        for layer in environmental_layers:
+            for row in range(world.grid.rows):
+                for column in range(world.grid.columns):
+                    if (world.elevation.values[row][column] is None) != (
+                        layer.values[row][column] is None
+                    ):
+                        raise ValueError(
+                            "checkpoint environmental rasters must preserve the world's no-data mask"
+                        )
         raw_config = payload["process_config"]
         expected_config = {
             "infiltration_capacity_mm",
@@ -1274,7 +1281,7 @@ class TerrainEnvironmentSimulation:
             state.observations.append(f"event:{observation.event_id}", observation)
 
     def checkpoint_run(self, run_id: str) -> CheckpointEnvelope:
-        """Capture the complete demo run at a runtime-owned safe point."""
+        """Capture a demo or explicit-world run at a runtime-owned safe point."""
         with self._lock:
             state = self._states.get(run_id)
             if state is None:
@@ -1291,9 +1298,10 @@ class TerrainEnvironmentSimulation:
             )
 
     def restore_checkpoint(self, checkpoint: CheckpointEnvelope) -> RunSnapshot:
-        """Restore a demo checkpoint into this fresh simulation facade.
+        """Restore a demo or explicit-world checkpoint as a paused run.
 
-        Restoration creates a paused run. The caller must explicitly resume it.
+        The versioned model codec reconstructs the selected scenario without
+        substituting demo defaults. The caller must explicitly resume it.
         A checkpoint's run identity cannot already exist in this facade.
         """
         if not isinstance(checkpoint, CheckpointEnvelope):
