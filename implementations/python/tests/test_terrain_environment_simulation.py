@@ -596,3 +596,17 @@ def test_explicit_world_runtime_does_not_enable_demo_river_floodplain_topology()
     assert state.world is world
     assert state.river_floodplain_process is None
     assert state.scenario_id == "custom_world"
+
+
+def test_explicit_world_checkpoint_fails_clearly_until_world_codec_exists():
+    world = _small_non_square_world()
+    simulation = TerrainEnvironmentSimulation()
+    created = simulation.create_world_run(
+        world,
+        _environment_for(world),
+        StormState("custom-storm", 1.0, 3.0, 2.0, 6.0),
+        EnvironmentalProcessConfig(2.0, 5.0, 3.0),
+        _explicit_storm_plan(),
+    )
+    with pytest.raises(ValueError, match="portable world and process-configuration encoding"):
+        simulation.checkpoint_run(created.run_id)
