@@ -57,6 +57,11 @@ li { margin: .3rem 0; }
 </select>
 <p class="muted">Spatial soil properties uses two contrasting illustrative soil zones. Infiltration capacity is millimetres per model tick interval; soil-water capacity is millimetres of stored water depth. Select either layer to inspect the configured values at each cell, then advance the storm to see their effects.</p>
 </div>
+<section class="panel" aria-label="Optional storm event handler plan">
+<label for="event-plan">Optional custom storm event-handler plan (JSON)</label>
+<textarea id="event-plan" rows="5" style="display:block;width:100%;font-family:monospace" placeholder='[{"event_id":"storm-start","event_type":"storm_lifecycle","tick":0,"payload":{"action":"start"}},{"event_id":"storm-intensify","event_type":"storm_lifecycle","tick":3,"payload":{"action":"intensity_change","intensity_multiplier":1.5}},{"event_id":"storm-end","event_type":"storm_lifecycle","tick":7,"payload":{"action":"end"}}]'></textarea>
+<p class="muted">Leave blank for the built-in scenario. Custom plans currently accept storm_lifecycle handlers; event IDs must be unique and ticks non-decreasing. The selected scenario determines which environmental processes respond to the storm.</p>
+</section>
 <div class="toolbar" aria-label="Retained simulation runs">
 <label for="run-select">Select retained run</label>
 <select id="run-select" disabled><option value="">No runs available</option></select>
@@ -336,11 +341,14 @@ function render(view) {
 async function createRun() {
   try {
     byId("create").disabled = true;
-    const result = await api("/api/runs", "POST", {
+    const payload = {
       request_id: requestId(),
       rng_seed: 42,
       scenario_id: byId("scenario").value
-    });
+    };
+    const eventPlanText = byId("event-plan").value.trim();
+    if (eventPlanText) payload.event_plan = JSON.parse(eventPlanText);
+    const result = await api("/api/runs", "POST", payload);
     render(result.view);
     await refreshRunList(result.run_id);
     setMessage(result.message);
