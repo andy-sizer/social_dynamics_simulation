@@ -36,6 +36,7 @@ def test_breaching_creates_descending_path_from_enclosed_pit():
     assert result.breached_cell_count > 0
     assert result.maximum_cut_depth_m > 0
     assert result.total_cut_volume_m3 > 0
+    assert result.search_visited_cell_count == 25
     for source, target in zip(path, path[1:], strict=False):
         assert (
             result.conditioned_elevation.values[target[0]][target[1]]
@@ -66,6 +67,7 @@ def test_breaching_does_not_cross_or_modify_nodata_components():
     assert result.breached_paths == ()
     assert result.conditioned_elevation.values == values
     assert result.cut_depth_m.values[0][0] is None
+    assert result.search_visited_cell_count == 0
 
 
 def test_breaching_is_deterministic_and_preserves_source_layer():
@@ -99,3 +101,22 @@ def test_breaching_validates_parameters_and_grid():
             breach_depressions_d8(elevation, grid, maximum_cut_depth_m=invalid)
     with pytest.raises(ValueError, match="dimensions"):
         breach_depressions_d8(RasterLayer("dem", "elevation", "m", ((1.0,),)), grid)
+
+
+def test_shared_search_handles_multiple_sink_plateaus_in_one_grid_pass():
+    grid = GridSpec(rows=7, columns=7, cell_size_m=100.0)
+    values = tuple(
+        tuple(
+            20.0 if row in (0, 6) or column in (0, 6)
+            else 0.0 if (row, column) in {(2, 2), (4, 4)}
+            else 10.0
+            for column in range(7)
+        )
+        for row in range(7)
+    )
+    elevation = RasterLayer("dem", "elevation", "m", values)
+    result = breach_depressions_d8(elevation, grid)
+    assert result.sink_cells_before == ((2, 2), (4, 4))
+    assert len(result.breached_paths) == 2
+    # One shared search settles each valid cell once, not once per sink.
+    assert result.search_visited_cell_count == 49

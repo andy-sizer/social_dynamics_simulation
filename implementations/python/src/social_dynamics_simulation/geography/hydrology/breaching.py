@@ -28,6 +28,7 @@ class BreachConditioningResult:
     breached_cell_count: int
     maximum_cut_depth_m: float
     total_cut_volume_m3: float
+    search_visited_cell_count: int
 
 
 def _neighbours(cell: Cell, grid: GridSpec) -> tuple[Cell, ...]:
@@ -75,43 +76,71 @@ def _minimum_plateau_roots(
     return tuple(sorted(roots))
 
 
-def _least_uphill_path(
-    values: tuple[tuple[float | None, ...], ...],
-    grid: GridSpec,
-    source: Cell,
-) -> tuple[Cell, ...] | None:
-    """Find a deterministic path minimising cumulative positive ascent."""
-    costs = {source: 0.0}
-    parents: dict[Cell, Cell | None] = {source: None}
-    queue: list[tuple[float, int, int]] = [(0.0, source[0], source[1])]
-    destination: Cell | None = None
+def _least_uphill_successors(
+    values: tuple[tuple[float | None, ...], ...], grid: GridSpec
+) -> tuple[dict[Cell, Cell | None], int]:
+    """Build least-uphill paths to any boundary with one reverse Dijkstra pass.
+
+    For an original forward edge u -> v, the cost is positive ascent
+    max(0, z(v) - z(u)). Starting at all valid boundary cells and relaxing
+    reverse edges therefore computes the exact same least-ascent cost from
+    every reachable cell to its cheapest boundary outlet in one search.
+    """
+    costs: dict[Cell, float] = {}
+    successors: dict[Cell, Cell | None] = {}
+    queue: list[tuple[float, int, int]] = []
+    for row in range(grid.rows):
+        for column in range(grid.columns):
+            if (
+                row in (0, grid.rows - 1)
+                or column in (0, grid.columns - 1)
+            ) and values[row][column] is not None:
+                cell = (row, column)
+                costs[cell] = 0.0
+                successors[cell] = None
+                heapq.heappush(queue, (0.0, row, column))
+
+    settled_count = 0
     while queue:
         cost, row, column = heapq.heappop(queue)
         cell = (row, column)
         if cost != costs.get(cell):
             continue
-        if row in (0, grid.rows - 1) or column in (0, grid.columns - 1):
-            destination = cell
-            break
+        settled_count += 1
         current_height = float(values[row][column])
-        for neighbour in _neighbours(cell, grid):
-            neighbour_height = values[neighbour[0]][neighbour[1]]
-            if neighbour_height is None:
+        for predecessor in _neighbours(cell, grid):
+            predecessor_height = values[predecessor[0]][predecessor[1]]
+            if predecessor_height is None:
                 continue
-            candidate = cost + max(0.0, float(neighbour_height) - current_height)
-            previous = costs.get(neighbour)
+            candidate = cost + max(
+                0.0, current_height - float(predecessor_height)
+            )
+            previous = costs.get(predecessor)
             if previous is None or candidate < previous:
-                costs[neighbour] = candidate
-                parents[neighbour] = cell
-                heapq.heappush(queue, (candidate, neighbour[0], neighbour[1]))
-    if destination is None:
+                costs[predecessor] = candidate
+                successors[predecessor] = cell
+                heapq.heappush(
+                    queue, (candidate, predecessor[0], predecessor[1])
+                )
+    return successors, settled_count
+
+
+def _path_to_boundary(
+    source: Cell, successors: dict[Cell, Cell | None]
+) -> tuple[Cell, ...] | None:
+    """Reconstruct a deterministic source-to-boundary path."""
+    if source not in successors:
         return None
-    path: list[Cell] = []
-    current: Cell | None = destination
-    while current is not None:
+    path = [source]
+    visited = {source}
+    current = source
+    while successors[current] is not None:
+        current = successors[current]
+        if current in visited:
+            return None
         path.append(current)
-        current = parents[current]
-    return tuple(reversed(path))
+        visited.add(current)
+    return tuple(path)
 
 
 def breach_depressions_d8(
@@ -154,9 +183,12 @@ def breach_depressions_d8(
 
     conditioned = [list(row) for row in elevation.values]
     roots = _minimum_plateau_roots(elevation.values, grid)
+    successors, search_visited_cell_count = _least_uphill_successors(
+        elevation.values, grid
+    )
     paths: list[tuple[Cell, ...]] = []
     for root in roots:
-        path = _least_uphill_path(elevation.values, grid, root)
+        path = _path_to_boundary(root, successors)
         if path is None:
             continue
         proposed: list[tuple[Cell, float]] = []
@@ -249,4 +281,5 @@ def breach_depressions_d8(
         breached_cell_count=len(positive),
         maximum_cut_depth_m=max(positive, default=0.0),
         total_cut_volume_m3=sum(positive) * cell_area,
+        search_visited_cell_count=search_visited_cell_count,
     )

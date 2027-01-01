@@ -10,9 +10,11 @@ on:
       - v3.0.5
       - v3.0.8-drainage-investigation
       - v3.0.8-priority-flood-diagnostics
+      - v3.0.8-shared-breaching-search
     paths:
       - .github/workflows/expanded-terrain-conditioning.yml
       - implementations/python/src/social_dynamics_simulation/geography/hydrology/priority_flood.py
+      - implementations/python/src/social_dynamics_simulation/geography/hydrology/breaching.py
       - implementations/python/src/social_dynamics_simulation/geography/hydrology/d8_validation.py
       - implementations/python/src/social_dynamics_simulation/data/hydrorivers/reference.py
       - implementations/python/src/social_dynamics_simulation/geography/world.py
@@ -95,6 +97,7 @@ jobs:
           import sys
           from contextlib import ExitStack
           from datetime import datetime, timezone
+          from time import perf_counter
           from pathlib import Path
 
           import geopandas as gpd
@@ -106,6 +109,7 @@ jobs:
 
           sys.path.insert(0, str(Path("implementations/python/src").resolve()))
           from social_dynamics_simulation.geography.hydrology.priority_flood import priority_flood_condition_d8
+          from social_dynamics_simulation.geography.hydrology.breaching import breach_depressions_d8
           from social_dynamics_simulation.geography.provenance import (
               GeographicSourceMetadata,
               GeographicTransformation,
@@ -285,6 +289,9 @@ jobs:
 
           raw_downstream = derive_d8_downstream_cells(elevation, grid)
           conditioned = priority_flood_condition_d8(elevation, grid)
+          breach_started = perf_counter()
+          breached = breach_depressions_d8(elevation, grid)
+          breaching_elapsed_seconds = perf_counter() - breach_started
           boundary_masks = {
               "north": frozenset(
                   (0, column) for column in range(columns)
@@ -391,6 +398,7 @@ jobs:
           methods = {
               "raw_steepest_lower": raw_downstream,
               "priority_flood_conditioned": conditioned.downstream_cells,
+              "least_cost_breaching": breached.downstream_cells,
               **{
                   f"priority_flood_boundary_{edge}_only": result.downstream_cells
                   for edge, result in boundary_conditioning.items()
@@ -473,6 +481,16 @@ jobs:
                   "valid_dem_cells": len(valid_cells),
                   "nodata_dem_cells": rows * columns - len(valid_cells),
               },
+              "experimental_breaching": {
+                  "sink_root_count": len(breached.sink_cells_before),
+                  "breached_path_count": len(breached.breached_paths),
+                  "breached_cell_count": breached.breached_cell_count,
+                  "maximum_cut_depth_m": breached.maximum_cut_depth_m,
+                  "total_cut_volume_m3": breached.total_cut_volume_m3,
+                  "search_visited_cell_count": breached.search_visited_cell_count,
+                  "elapsed_seconds": breaching_elapsed_seconds,
+                  "path_cost": "cumulative positive elevation gain; diagnostic heuristic",
+              },
               "conditioning": {
                   "method": "Priority-Flood depression filling and parent-tree flat routing",
                   "filled_cell_count": conditioned.filled_cell_count,
@@ -523,6 +541,7 @@ jobs:
                   "unbounded Priority-Flood filled elevations with deterministic parent-tree flat routing",
                   "unbounded Priority-Flood seeded from each individual raster edge as outlet-placement sensitivity diagnostics; not candidate defaults",
                   "bounded Priority-Flood variants with explicit maximum fill-depth limits of 25, 50, 100 and 250 m",
+                  "experimental least-cost breaching using one shared reverse multi-source Dijkstra search",
               ],
               "thresholds_km2": [1.0, 5.0, 9.0, 10.0, 25.0, 50.0, 100.0],
               "tolerances_m": [250.0, 500.0, 750.0],
@@ -533,6 +552,7 @@ jobs:
                   "HydroRIVERS source spacing is 15 arc-seconds, roughly 500 m at the equator; the 500 m comparison grid does not create finer reference precision.",
                   "The 3x3 Copernicus mosaic is a larger finite domain, but upstream catchments may still extend beyond its edges or no-data boundaries.",
                   "Priority-Flood fills depressions and resolves flats; it does not breach barriers or represent multiple-flow divergence. Components disconnected from the outer boundary by no-data are retained as closed basins.",
+                  "Least-cost breaching uses cumulative positive elevation gain as a transparent path heuristic; it is not calibrated erosion, sediment transport or a geomorphic channel model. Cut volume is geometric excavation volume, not a material-removal forecast.",
                   "Copernicus GLO-30 is a digital surface model, not a hydrologically conditioned bare-earth terrain model.",
                   "All reported fractions are symmetric nearest-cell proximity coverage only, not precision, recall, flow-direction agreement or hydrological accuracy.",
                   "No river corridor, geomorphic floodplain or hydraulic inundation calibration is inferred from these comparisons.",
@@ -552,6 +572,9 @@ jobs:
               f"- **HydroRIVERS reference cells:** {len(imported.reference_cells)}\n"
               f"- **Priority-Flood filled cells:** {conditioned.filled_cell_count}\n"
               f"- **Maximum fill depth:** {conditioned.maximum_fill_depth_m:.3f} m\n"
+              f"- **Breached sink roots / paths:** {len(breached.sink_cells_before)} / {len(breached.breached_paths)}\n"
+              f"- **Breached cells / maximum cut:** {breached.breached_cell_count} / {breached.maximum_cut_depth_m:.3f} m\n"
+              f"- **Breaching search cells / elapsed:** {breached.search_visited_cell_count} / {breaching_elapsed_seconds:.3f} s\n"
               "- **Interpretation:** proximity sensitivity only; not hydrological accuracy\n",
               encoding="utf-8",
           )
