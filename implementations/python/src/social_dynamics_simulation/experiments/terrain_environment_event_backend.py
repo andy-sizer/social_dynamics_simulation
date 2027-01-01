@@ -311,37 +311,62 @@ class TerrainEnvironmentEventBackend:
 
     def advance_to(self, exclusive_tick: int):
         if self._run_id is None:
-            raise RuntimeError("backend has not started")
+            raise RuntimeError("backend has not been prepared")
         if type(exclusive_tick) is not int or not 0 <= exclusive_tick <= self._horizon:
             raise ValueError("exclusive_tick must be within the configured horizon")
-        result, observation = self._simulation.advance_run(self._run_id, exclusive_tick)
-        for event, translated in self._events:
-            if (
-                event.event_type == "rainfall_pulse"
-                and event.tick < exclusive_tick
-                and event.event_id not in self._recorded_rainfall_ids
-            ):
-                self._simulation.record_event(
-                    self._run_id,
-                    EventObservation(
-                        schema_version="sds-event-observation-v1",
-                        event_id=event.event_id,
-                        run_id=self._run_id,
-                        tick=observation.run.tick,
-                        event_type="rainfall_pulse_applied",
-                        label=f"Rainfall pulse applied at model tick {event.tick}",
-                        source_subsystem="environmental_event_handler",
-                        data_schema_version="rainfall-pulse-v1",
-                        data_json=(
-                            '{"event_tick":'
-                            + str(event.tick)
-                            + ',"rainfall_mm":'
-                            + repr(float(translated))
-                            + "}"
+
+        current_tick = self._simulation.observe(self._run_id, history_limit=1).run.tick
+        if current_tick > exclusive_tick:
+            raise ValueError("event backend cannot move the runtime backwards")
+        if any(
+            event.event_type == "rainfall_pulse"
+            and event.tick < current_tick
+            and event.event_id not in self._recorded_rainfall_ids
+            for event, _ in self._events
+        ):
+            raise RuntimeError("a rainfall pulse event was missed by the runtime")
+
+        result = None
+        observation = self._simulation.observe(self._run_id, history_limit=1)
+        while current_tick < exclusive_tick:
+            # Record forcing at its actual model tick before the recurring
+            # environmental process runs, preserving event-before-process order.
+            for event, translated in self._events:
+                if (
+                    event.event_type == "rainfall_pulse"
+                    and event.tick == current_tick
+                    and event.event_id not in self._recorded_rainfall_ids
+                ):
+                    self._simulation.record_event(
+                        self._run_id,
+                        EventObservation(
+                            schema_version="sds-event-observation-v1",
+                            event_id=event.event_id,
+                            run_id=self._run_id,
+                            tick=current_tick,
+                            event_type="rainfall_pulse_applied",
+                            label=f"Rainfall pulse applied at model tick {current_tick}",
+                            source_subsystem="environmental_event_handler",
+                            data_schema_version="rainfall-pulse-v1",
+                            data_json=(
+                                '{"event_tick":'
+                                + str(current_tick)
+                                + ',"rainfall_mm":'
+                                + repr(float(translated))
+                                + "}"
+                            ),
                         ),
-                    ),
-                )
-                self._recorded_rainfall_ids.add(event.event_id)
+                    )
+                    self._recorded_rainfall_ids.add(event.event_id)
+            result, observation = self._simulation.advance_run(
+                self._run_id, current_tick + 1
+            )
+            current_tick += 1
+
+        if result is None:
+            result, observation = self._simulation.advance_run(
+                self._run_id, exclusive_tick
+            )
         return result, observation
 
     def observe(self) -> TerrainEnvironmentObservation:
