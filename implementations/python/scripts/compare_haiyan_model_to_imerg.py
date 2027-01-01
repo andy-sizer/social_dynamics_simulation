@@ -81,13 +81,14 @@ def select_track(tracks, args, target_time):
     if len(candidates) != 1:
         raise ValueError(f"expected one matching track; found {len(candidates)}")
     track = candidates[0]
-    observation = min(
+    nearest_observation = min(
         track.observations,
         key=lambda item: abs((item.observed_at - target_time).total_seconds()),
     )
-    offset = abs((observation.observed_at - target_time).total_seconds())
+    offset = abs((nearest_observation.observed_at - target_time).total_seconds())
     if offset > args.maximum_track_offset_hours * 3600:
         raise ValueError("nearest track fix is too far from the IMERG interval start")
+    observation = interpolate_track_observation(track, target_time)
     if (
         observation.translation_speed_m_s is None
         or observation.translation_bearing_degrees is None
@@ -382,7 +383,7 @@ def main() -> None:
     shear_source = None
     if args.pressure_level_source is not None:
         shear_time = imerg.interval_start
-        shear_observation = interpolate_track_observation(track, shear_time)
+        shear_observation = track_obs
         shear_field = read_era5_pressure_level_winds(
             args.pressure_level_source,
             valid_time=shear_time,
@@ -499,7 +500,8 @@ def main() -> None:
             "source_agency": track_obs.source_agency,
             "track_type": track.track_type,
             "observation_time_utc": track_obs.observed_at.isoformat(),
-            "offset_from_interval_start_seconds": track_offset,
+            "nearest_source_fix_offset_seconds": track_offset,
+            "coordinate_source": track_obs.coordinate_source,
             "latitude_degrees": track_obs.latitude_degrees,
             "longitude_degrees": track_obs.longitude_degrees,
             "translation_speed_m_s": track_obs.translation_speed_m_s,
@@ -540,7 +542,7 @@ def main() -> None:
             "Peak and radius are fitted to this same granule; this is calibration, not independent validation.",
             "The symmetric radial model is azimuthally symmetric and cannot reproduce quadrant structure.",
             "The optional shear-aware result uses the same in-sample fitted radius and peak; it is a diagnostic comparison, not independent validation.",
-            "The symmetric baseline uses the nearest agency track fix; the optional shear-aware field uses a great-circle-interpolated fix at the exact IMERG interval start.",
+            "The symmetric baseline and optional shear-aware field use the same exact-time track position; the reported source-fix offset describes the nearest underlying agency observation.",
             "A flat all-valid elevation layer is used only as a comparison mask; no DEM or hydrological response is included.",
             "Area-weighted values are means over valid overlap area; coverage is reported separately and strict rainfall-volume conservation is not claimed.",
         ],
