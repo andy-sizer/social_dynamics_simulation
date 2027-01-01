@@ -1225,10 +1225,10 @@ class TerrainEnvironmentSimulation:
         if not isinstance(component_record, dict):
             raise ValueError("checkpoint terrain environment component is missing")
         codec_version = component_record.get("schema_version")
-        if codec_version == _CUSTOM_WORLD_CODECS._codecs["terrain_environment"].schema_version:
+        if codec_version == _CustomWorldTerrainEnvironmentStateCodec.schema_version:
             codecs = _CUSTOM_WORLD_CODECS
             custom_world = True
-        elif codec_version == _TERRAIN_ENVIRONMENT_CODECS._codecs["terrain_environment"].schema_version:
+        elif codec_version == _TerrainEnvironmentStateCodec.schema_version:
             codecs = _TERRAIN_ENVIRONMENT_CODECS
             custom_world = False
         else:
