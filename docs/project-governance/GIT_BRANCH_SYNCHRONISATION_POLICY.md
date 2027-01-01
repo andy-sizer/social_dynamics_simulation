@@ -45,3 +45,41 @@ The incident is retained as the reason for this mandatory gate. The historical L
 - [ ] Target branch fetched again immediately before merge.
 - [ ] No newer target commits remain to be incorporated.
 - [ ] Merge result and target-branch head verified.
+
+
+## Active branch topology and branch lifecycle
+
+The default repository topology is exactly three active branches:
+
+- `main`: released/stable history.
+- The current integration branch: the active version line (for V3.0.8, `v3.0.8`). Completed development work is integrated here. The normal release pull request is from this integration branch to `main`.
+- The current development branch: the sole active implementation/experiment branch for that version (for V3.0.8, `v3.0.8-development`). It is created from the current integration head and is merged into integration when its work is ready.
+
+This is the default, not a ban on temporary branches. A temporary branch is permitted only where a concrete technical reason makes it useful; its owner is the person/agent who created it, who remains responsible for its lifecycle and status.
+
+### Mandatory pre-creation inspection
+
+Before creating any branch:
+
+1. List the repository branches and identify `main`, the current integration branch and the current development branch.
+2. Inspect open pull requests and compare candidate branch heads with their intended base. Determine whether existing development work should be completed and merged before another development branch is created.
+3. Reuse the current development branch whenever possible. Do not create a parallel branch merely to separate tasks that can be sequenced on the current development branch.
+4. If a current development branch has completed useful work, bring it into integration through the normal reviewed process before creating its successor. If it is obsolete, document why and retire it when repository tooling permits.
+5. Do not infer that a branch is disposable from its age, name or divergence alone. Inspect its unique commits and files first.
+
+### Mandatory branch lifecycle and tidying
+
+- A development branch is merged into integration when its work is complete and validated.
+- A temporary branch is deleted when its experiment is finished and its useful results have been incorporated or explicitly rejected.
+- If a branch must be retained, record a clear status note in the repository identifying its purpose, current state, unique useful content, relationship to integration, and exact future use or reason it is retained.
+- The creator is responsible for merging, deleting or documenting branches they create. Do not leave unexplained branches for the project owner to interpret or clean up.
+- After each integration, audit the branch set and restore the default three-branch topology as far as repository permissions and available tooling permit.
+- If deletion is unavailable, do not silently abandon the branch: record the limitation, branch head, disposition and required cleanup action in the branch-status register.
+
+### V3.0.8 initial branch roles
+
+- Integration: `v3.0.8`.
+- Development: `v3.0.8-development`.
+- Stable: `main`.
+
+This policy is mandatory for all subsequent SDS versions unless the project owner explicitly changes it.
