@@ -127,7 +127,7 @@ class TerrainEnvironmentEventBackend:
     def __init__(
         self,
         *,
-        horizon_exclusive: int = 10_000,
+        horizon_exclusive: int | None = None,
         scenario_id: str = "valley_storm",
         rng_seed: int = 42,
         route_runoff: bool = False,
@@ -135,8 +135,11 @@ class TerrainEnvironmentEventBackend:
         simulation: TerrainEnvironmentSimulation | None = None,
         handlers: EnvironmentalEventHandlerRegistry | None = None,
     ) -> None:
-        if type(horizon_exclusive) is not int or not 0 < horizon_exclusive <= self.MAX_HORIZON:
-            raise ValueError("horizon_exclusive must be an integer from 1 to 500")
+        if horizon_exclusive is not None and (
+            type(horizon_exclusive) is not int
+            or not 0 < horizon_exclusive <= self.MAX_HORIZON
+        ):
+            raise ValueError("horizon_exclusive must be an integer from 1 to 10000")
         if scenario_id not in {"valley_storm", "river_floodplain", "spatial_soil"}:
             raise ValueError("unsupported terrain/environment scenario_id")
         if type(rng_seed) is not int or not 0 <= rng_seed < (1 << 128):
@@ -153,7 +156,8 @@ class TerrainEnvironmentEventBackend:
             handlers, EnvironmentalEventHandlerRegistry
         ):
             raise TypeError("handlers must be an EnvironmentalEventHandlerRegistry")
-        self._horizon = horizon_exclusive
+        self._horizon = horizon_exclusive or 500
+        self._horizon_explicit = horizon_exclusive is not None
         self._scenario_id = scenario_id
         self._rng_seed = rng_seed
         self._route_runoff = route_runoff
@@ -165,6 +169,17 @@ class TerrainEnvironmentEventBackend:
         self._events: list[tuple[EnvironmentalEvent, object]] = []
         self._run_id: str | None = None
         self._recorded_rainfall_ids: set[str] = set()
+
+    def configure_horizon(self, horizon_exclusive: int) -> None:
+        """Adopt the plan horizon before any events are scheduled."""
+        if self._run_id is not None or self._events:
+            raise RuntimeError("the backend horizon cannot change after scheduling")
+        if type(horizon_exclusive) is not int or not 0 < horizon_exclusive <= self.MAX_HORIZON:
+            raise ValueError("plan horizon must be an integer from 1 to 10000")
+        if self._horizon_explicit and horizon_exclusive > self._horizon:
+            raise ValueError("plan horizon exceeds the backend's configured horizon")
+        if not self._horizon_explicit:
+            self._horizon = horizon_exclusive
 
     @property
     def run_id(self) -> str:
