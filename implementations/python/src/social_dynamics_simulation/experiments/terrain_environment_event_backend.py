@@ -258,6 +258,33 @@ class TerrainEnvironmentEventBackend:
             storm = advance_storm(storm)
         return tuple(layers)
 
+    def attach_restored_run(
+        self, run_id: str, events: tuple[EnvironmentalEvent, ...]
+    ) -> None:
+        """Attach the handler to a checkpoint-restored run.
+
+        The caller must supply the exact original event plan. The runtime
+        checkpoint already contains the translated process forcing and
+        lifecycle continuation; this method restores only handler bookkeeping.
+        """
+        if self._run_id is not None or self._events:
+            raise RuntimeError("a backend with scheduled events cannot attach a run")
+        if not isinstance(run_id, str) or not run_id.strip():
+            raise ValueError("run_id must be a non-empty string")
+        if not isinstance(events, tuple) or not events:
+            raise ValueError("events must be a non-empty tuple")
+        for event in events:
+            self.schedule(event)
+        snapshot = self._simulation.observe(run_id, history_limit=1).run
+        if snapshot.tick > self._horizon:
+            raise ValueError("restored run is beyond the configured backend horizon")
+        self._run_id = run_id
+        self._recorded_rainfall_ids = {
+            event.event_id
+            for event, _ in self._events
+            if event.event_type == "rainfall_pulse" and event.tick < snapshot.tick
+        }
+
     def prepare(self):
         """Create the runtime run without starting it, for live-control clients."""
         if self._run_id is not None:
