@@ -1,9 +1,9 @@
 # V3 Storm Spatial and Temporal Validation
 
 **Document ID:** V3-STORM-VALIDATION-001  
-**Version:** 0.3  
-**Date:** 30 December 2026  
-**Status:** NOAA track ingestion, track-motion mapping and in-sample Haiyan symmetric-baseline comparison implemented; physical asymmetry driver remains open
+**Version:** 0.4  
+**Date:** 2 January 2027  
+**Status:** NOAA track ingestion, track-motion mapping, shear-aware rainfall implementation and optional in-sample IMERG comparison implemented; independent empirical shear validation remains open
 
 ## 1. Purpose
 
@@ -185,3 +185,42 @@ The first coverage-weighted symmetric-model calibration against the actual Haiya
 The IBTrACS parser now retains STORM_SPEED and STORM_DIR as common track-motion fields, independently of the USA/WMO agency-specific intensity series. The model helper converts these values to row/column cells per tick. For the selected 00Z Haiyan record, the 10 km / 30-minute conversion is +0.5384 rows and -1.4793 columns per tick.
 
 The next storm-model task is to add a physically defensible asymmetric rainfall representation. Literature indicates that environmental vertical wind shear can dominate rainfall asymmetry and that inner-core and outer-rainband structures can have different shear-relative maxima. The data source and initial shear-driven implementation scope remain a decision point. The current instantaneous radial field is still symmetric; the translation vector is available for state advancement but is not yet a rainfall-asymmetry driver.
+
+
+## 13. Six-item storm work package — 2 January 2027
+
+The V3.0.8 storm continuation is being developed as one coherent change set,
+not as multiple feature PRs. It extends the existing canonical storm model
+rather than replacing the symmetric baseline.
+
+The six items are:
+
+1. Hemisphere-aware inner-core shear orientation.
+2. Distinct inner-core and outer-rainband asymmetry modes with a smooth radial
+   transition.
+3. Optional, separately weighted storm-motion asymmetry.
+4. Exact multi-time ERA5 200/850 hPa wind ingestion.
+5. Great-circle interpolation of track fixes and construction of
+   time-aligned, track-relative shear rainfall schedules.
+6. Optional shear-aware comparison with IMERG, reporting coverage-weighted
+   error metrics alongside the symmetric baseline.
+
+Synthetic tests exercise the software contracts and deterministic behaviour.
+They do not establish meteorological realism. The IMERG comparison currently
+uses a symmetric baseline fitted to the same granule and is explicitly
+in-sample. Real shear-driven Haiyan validation remains dependent on the
+time-matched ERA5 pressure-level wind file; the existing committed single-level
+ERA5 and total-precipitation files do not contain the required 200/850 hPa
+wind fields. The one-granule comparison must not be represented as independent
+validation.
+
+
+## 14. V3.0.8 storm work-package verification — 2 January 2027
+
+The six-item implementation is now present on the V3.0.8 development branch: hemisphere-aware shear orientation; separately weighted inner-core and outer-rainband modes with a smooth radial transition; optional storm-motion asymmetry; exact multi-time ERA5 200/850 hPa ingestion; great-circle interpolation of IBTrACS track fixes and track-aligned shear rainfall schedules; and an optional coverage-weighted IMERG comparison.
+
+The comparison was corrected so the symmetric baseline and shear-aware field use the same great-circle-interpolated cyclone position at the exact IMERG interval start. The nearest underlying agency-fix offset is retained as a data-support diagnostic. This avoids confounding the rainfall-model comparison with a different centre position. Extrapolation beyond the available track is not allowed.
+
+The full Python CI run [53178508008](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53178508008) passed with 1,717 tests; Python Code Quality run [53178508021](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53178508021) passed. The IMERG comparison remains an in-sample diagnostic because the symmetric baseline is fitted to the same granule. The real time-matched ERA5 200/850 hPa Haiyan file is still outstanding; therefore no empirical shear-driven rainfall validation or forecast-skill claim is made.
+
+The real Copernicus GLO-30 workflow [53178724327](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53178724327) passed as a separate geography/hydrology smoke test. It does not provide pressure-level wind evidence and does not change the storm-shear validation status.

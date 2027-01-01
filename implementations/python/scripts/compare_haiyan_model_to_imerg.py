@@ -19,6 +19,15 @@ from social_dynamics_simulation.environment.storms.model import (
     rainfall_field,
     translation_velocity_cells_per_tick,
 )
+from social_dynamics_simulation.environment.storms.shear import (
+    ShearRainfallConfig,
+    estimate_environmental_vertical_wind_shear,
+    read_era5_pressure_level_winds,
+    shear_asymmetric_rainfall_field,
+)
+from social_dynamics_simulation.environment.storms.track import (
+    interpolate_track_observation,
+)
 from social_dynamics_simulation.geography.provenance import (
     GeographicSourceMetadata,
     GeographicTransformation,
@@ -72,13 +81,14 @@ def select_track(tracks, args, target_time):
     if len(candidates) != 1:
         raise ValueError(f"expected one matching track; found {len(candidates)}")
     track = candidates[0]
-    observation = min(
+    nearest_observation = min(
         track.observations,
         key=lambda item: abs((item.observed_at - target_time).total_seconds()),
     )
-    offset = abs((observation.observed_at - target_time).total_seconds())
+    offset = abs((nearest_observation.observed_at - target_time).total_seconds())
     if offset > args.maximum_track_offset_hours * 3600:
         raise ValueError("nearest track fix is too far from the IMERG interval start")
+    observation = interpolate_track_observation(track, target_time)
     if (
         observation.translation_speed_m_s is None
         or observation.translation_bearing_degrees is None
@@ -178,6 +188,40 @@ def fit_symmetric_baseline(
     return best
 
 
+def score_layer(layer, observed_layer, coverage):
+    """Return coverage-weighted error metrics on common valid cells."""
+    samples = [
+        (predicted, observed_layer.values[row][column], coverage[row][column])
+        for row, values in enumerate(layer.values)
+        for column, predicted in enumerate(values)
+        if predicted is not None
+        and observed_layer.values[row][column] is not None
+        and coverage[row][column] > 0
+    ]
+    if not samples:
+        raise ValueError("model and IMERG have no common valid covered cells")
+    weight_sum = sum(weight for _, _, weight in samples)
+    errors = tuple(predicted - observed for predicted, observed, _ in samples)
+    weights = tuple(weight for _, _, weight in samples)
+    return {
+        "comparison_cells": len(samples),
+        "weighted_mae_mm": sum(
+            weight * abs(error) for weight, error in zip(weights, errors, strict=True)
+        )
+        / weight_sum,
+        "weighted_rmse_mm": math.sqrt(
+            sum(
+                weight * error**2 for weight, error in zip(weights, errors, strict=True)
+            )
+            / weight_sum
+        ),
+        "weighted_bias_model_minus_observed_mm": sum(
+            weight * error for weight, error in zip(weights, errors, strict=True)
+        )
+        / weight_sum,
+    }
+
+
 def maximum_location(values, grid, inverse):
     candidates = [
         (value, r, c)
@@ -203,6 +247,15 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=pathlib.Path, required=True)
     parser.add_argument("--track-source", type=pathlib.Path, required=True)
+    parser.add_argument(
+        "--pressure-level-source",
+        type=pathlib.Path,
+        help="Optional ERA5 200/850 hPa wind NetCDF for shear-aware comparison.",
+    )
+    parser.add_argument("--shear-strength", type=float, default=0.35)
+    parser.add_argument("--outer-rainband-strength", type=float, default=0.35)
+    parser.add_argument("--hemisphere", choices=("north", "south"), default="north")
+    parser.add_argument("--motion-strength", type=float, default=0.0)
     parser.add_argument("--output", type=pathlib.Path, required=True)
     parser.add_argument("--run", choices=("Early", "Late", "Final"), default="Final")
     parser.add_argument("--storm-id", default="2013306N07162")
@@ -323,6 +376,93 @@ def main() -> None:
         velocity_columns_per_tick=velocity_columns,
     )
     model_layer = rainfall_field(world, fitted_state)
+    asymmetric_comparison = None
+    shear_source = None
+    if args.pressure_level_source is not None:
+        shear_time = imerg.interval_start
+        shear_observation = track_obs
+        shear_field = read_era5_pressure_level_winds(
+            args.pressure_level_source,
+            valid_time=shear_time,
+        )
+        shear = estimate_environmental_vertical_wind_shear(
+            shear_field,
+            cyclone_latitude_degrees=shear_observation.latitude_degrees,
+            cyclone_longitude_degrees=shear_observation.longitude_degrees,
+        )
+        shear_x, shear_y = forward.transform(
+            shear_observation.longitude_degrees,
+            shear_observation.latitude_degrees,
+            errcheck=True,
+        )
+        shear_state = StormState(
+            storm_id=args.storm_id,
+            centre_row=(shear_y - grid.origin_y_m) / grid.cell_size_m - 0.5,
+            centre_column=(shear_x - grid.origin_x_m) / grid.cell_size_m - 0.5,
+            radius_cells=fit["radius_cells"],
+            peak_rainfall_mm_per_tick=fit["peak_mm_per_tick"],
+        )
+        shear_config = ShearRainfallConfig(
+            strength=args.shear_strength,
+            outer_rainband_strength=args.outer_rainband_strength,
+            hemisphere=args.hemisphere,
+            motion_strength=args.motion_strength,
+        )
+        motion_arguments = {}
+        if args.motion_strength > 0.0:
+            if (
+                shear_observation.translation_speed_m_s is None
+                or shear_observation.translation_bearing_degrees is None
+            ):
+                raise ValueError(
+                    "interpolated track fix lacks motion data required by "
+                    "the configured motion asymmetry"
+                )
+            motion_arguments = {
+                "storm_motion_bearing_degrees": (
+                    shear_observation.translation_bearing_degrees
+                ),
+                "storm_motion_speed_m_s": shear_observation.translation_speed_m_s,
+            }
+        asymmetric_layer = shear_asymmetric_rainfall_field(
+            world,
+            shear_state,
+            shear,
+            shear_config,
+            **motion_arguments,
+        )
+        asymmetric_comparison = {
+            "fit_parameters": {
+                "radius_cells": fit["radius_cells"],
+                "peak_rainfall_mm_per_tick": fit["peak_mm_per_tick"],
+                "inherited_from": "symmetric baseline fit to this same IMERG granule",
+            },
+            "shear": {
+                "valid_time_utc": shear_field.valid_time.isoformat(),
+                "u_east_m_s": shear.u_east_m_s,
+                "v_north_m_s": shear.v_north_m_s,
+                "magnitude_m_s": shear.magnitude_m_s,
+                "bearing_degrees": shear.bearing_degrees,
+                "sample_count": shear.sample_count,
+                "inner_radius_km": shear.inner_radius_km,
+                "outer_radius_km": shear.outer_radius_km,
+            },
+            "configuration": {
+                "hemisphere": args.hemisphere,
+                "inner_core_strength": args.shear_strength,
+                "outer_rainband_strength": args.outer_rainband_strength,
+                "motion_strength": args.motion_strength,
+            },
+            "metrics": score_layer(
+                asymmetric_layer, remapped.rainfall_layer, remapped.coverage_fraction
+            ),
+            "maximum": maximum_location(asymmetric_layer.values, grid, inverse),
+        }
+        shear_source = {
+            "filename": args.pressure_level_source.name,
+            "sha256": sha256(args.pressure_level_source),
+            "valid_time_utc": shear_time.isoformat(),
+        }
     observed_values = [
         value
         for row in remapped.rainfall_layer.values
@@ -357,7 +497,8 @@ def main() -> None:
             "source_agency": track_obs.source_agency,
             "track_type": track.track_type,
             "observation_time_utc": track_obs.observed_at.isoformat(),
-            "offset_from_interval_start_seconds": track_offset,
+            "nearest_source_fix_offset_seconds": track_offset,
+            "coordinate_source": track_obs.coordinate_source,
             "latitude_degrees": track_obs.latitude_degrees,
             "longitude_degrees": track_obs.longitude_degrees,
             "translation_speed_m_s": track_obs.translation_speed_m_s,
@@ -379,6 +520,8 @@ def main() -> None:
             ),
             "no_coverage_cells": sum(value == 0 for value in coverage_values),
         },
+        "shear_source": shear_source,
+        "asymmetric_model_comparison": asymmetric_comparison,
         "symmetric_model_fit": {
             "fit_type": "coverage-weighted least squares; in-sample",
             "fit_cells": len(fit["samples"]),
@@ -394,8 +537,9 @@ def main() -> None:
         },
         "interpretation": [
             "Peak and radius are fitted to this same granule; this is calibration, not independent validation.",
-            "The current radial model is azimuthally symmetric and cannot reproduce quadrant structure.",
-            "Track translation is converted to cells per tick and stored in the storm state; the instantaneous rainfall field remains centred on the track fix, and environmental vertical wind shear is not included.",
+            "The symmetric radial model is azimuthally symmetric and cannot reproduce quadrant structure.",
+            "The optional shear-aware result uses the same in-sample fitted radius and peak; it is a diagnostic comparison, not independent validation.",
+            "The symmetric baseline and optional shear-aware field use the same exact-time track position; the reported source-fix offset describes the nearest underlying agency observation.",
             "A flat all-valid elevation layer is used only as a comparison mask; no DEM or hydrological response is included.",
             "Area-weighted values are means over valid overlap area; coverage is reported separately and strict rainfall-volume conservation is not claimed.",
         ],

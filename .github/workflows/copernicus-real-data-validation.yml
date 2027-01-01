@@ -7,6 +7,8 @@ on:
       - v3.0.5-copernicus-real-data-validation
       - v3.0.5-real-terrain-hydrology-validation
       - v3.0.5
+      - v3.0.8
+      - v3.0.8-development
     paths:
       - .github/workflows/copernicus-real-data-validation.yml
 
@@ -81,7 +83,18 @@ jobs:
               calculate_file_sha256,
               read_geotiff_raster_layer,
           )
-          from social_dynamics_simulation.geography.world import GridSpec
+          from social_dynamics_simulation.application.terrain_environment_simulation import (
+              TerrainEnvironmentSimulation,
+          )
+          from social_dynamics_simulation.environment.processes.step import (
+              EnvironmentalProcessConfig,
+          )
+          from social_dynamics_simulation.environment.state import EnvironmentalState
+          from social_dynamics_simulation.environment.storms.model import StormState
+          from social_dynamics_simulation.environment.storms.scheduler_events import (
+              StormLifecycleEvent,
+          )
+          from social_dynamics_simulation.geography.world import GridSpec, RasterLayer, World
           from social_dynamics_simulation.experiments.validation.real_terrain_hydrology import (
               run_real_terrain_hydrology_validation,
           )
@@ -254,6 +267,74 @@ jobs:
               rainfall_peak_mm_per_tick=0.1,
           )
 
+          def constant_environment_layer(
+              layer_id: str, semantic: str, unit: str, value: float
+          ) -> RasterLayer:
+              return RasterLayer(
+                  layer_id,
+                  semantic,
+                  unit,
+                  tuple(
+                      tuple(None if cell is None else value for cell in row)
+                      for row in layer.values
+                  ),
+              )
+
+          world = World("copernicus-glo30-real-world", grid, layer, ())
+          environmental_state = EnvironmentalState(
+              temperature_c=constant_environment_layer(
+                  "temperature", "temperature", "degC", 20.0
+              ),
+              soil_moisture_mm=constant_environment_layer(
+                  "soil_moisture", "soil_moisture", "mm", 0.0
+              ),
+              surface_water_mm=constant_environment_layer(
+                  "surface_water", "surface_water", "mm", 0.0
+              ),
+          )
+          simulation = TerrainEnvironmentSimulation()
+          runtime_created = simulation.create_world_run(
+              world,
+              environmental_state,
+              StormState(
+                  "copernicus-real-terrain-smoke",
+                  centre_row=(rows - 1) / 2.0,
+                  centre_column=(columns - 1) / 2.0,
+                  radius_cells=8.0,
+                  peak_rainfall_mm_per_tick=0.1,
+              ),
+              EnvironmentalProcessConfig(0.5, 2.0, 5.0),
+              (
+                  StormLifecycleEvent(0, "start"),
+                  StormLifecycleEvent(6, "end"),
+              ),
+          )
+          simulation.start_run(runtime_created.run_id)
+          _, runtime_observation = simulation.advance_run(
+              runtime_created.run_id, 1
+          )
+          runtime_rasters = {
+              item.layer_id: item for item in runtime_observation.environment.rasters
+          }
+          if runtime_rasters[layer.layer_id].values != layer.values:
+              raise RuntimeError("real terrain changed during runtime execution")
+          runtime_checkpoint = simulation.checkpoint_run(runtime_created.run_id)
+          restored_simulation = TerrainEnvironmentSimulation()
+          runtime_restored = restored_simulation.restore_checkpoint(
+              runtime_checkpoint
+          )
+          if runtime_restored.tick != 1:
+              raise RuntimeError("restored real-terrain runtime tick is incorrect")
+          runtime_provenance_preserved = (
+              restored_simulation._states[runtime_restored.run_id]
+              .world.elevation.provenance
+              == layer.provenance
+          )
+          if not runtime_provenance_preserved:
+              raise RuntimeError(
+                  "real-terrain provenance was not preserved by checkpoint restore"
+              )
+
           report = {
               "status": "passed",
               "source": {
@@ -293,6 +374,15 @@ jobs:
                   "vertical_datum_conversion": "none",
               },
               "real_terrain_hydrology": asdict(hydrology_result),
+              "runtime_facade": {
+                  "status": "passed",
+                  "run_tick": runtime_observation.run.tick,
+                  "restored_tick": runtime_restored.tick,
+                  "elevation_values_preserved": True,
+                  "provenance_preserved_after_checkpoint_restore": (
+                      runtime_provenance_preserved
+                  ),
+              },
           }
           Path("validation-output/copernicus-validation-report.json").write_text(
               json.dumps(report, indent=2, sort_keys=True) + "\n",
@@ -309,6 +399,11 @@ jobs:
               f"- **Valid SDS cells:** {valid.size}\n"
               f"- **No-data SDS cells:** {values.size - valid.size}\n"
               "- **Vertical datum:** EGM2008 retained; no conversion performed\n"
+              "\n## Real-terrain runtime facade and checkpoint/restore\n\n"
+              f"- **Runtime tick:** {runtime_observation.run.tick}\n"
+              f"- **Restored tick:** {runtime_restored.tick}\n"
+              "- **Elevation values:** preserved through runtime observation\n"
+              "- **Source provenance:** preserved through checkpoint/restore\n"
               "\n## Real-terrain hydrology and floodplain exercise\n\n"
               f"- **Selected interior D8 channel cell:** {hydrology_result.selected_channel_cell}\n"
               f"- **D8 downstream cell:** {hydrology_result.channel_downstream_cell}\n"
