@@ -49,9 +49,7 @@ def _write_granule(path: pathlib.Path) -> None:
 def _write_pressure_level_winds(path: pathlib.Path) -> None:
     pytest.importorskip("xarray")
     netCDF4 = pytest.importorskip("netCDF4")
-    valid_time = datetime.datetime(
-        2013, 11, 7, 0, 0, tzinfo=datetime.timezone.utc
-    )
+    valid_time = datetime.datetime(2013, 11, 7, 0, 0, tzinfo=datetime.timezone.utc)
     with netCDF4.Dataset(path, "w") as dataset:
         dataset.createDimension("valid_time", 1)
         dataset.createDimension("pressure_level", 2)
@@ -61,9 +59,7 @@ def _write_pressure_level_winds(path: pathlib.Path) -> None:
         times.units = "seconds since 1970-01-01 00:00:00"
         times.calendar = "standard"
         times[:] = [int(valid_time.timestamp())]
-        levels = dataset.createVariable(
-            "pressure_level", "i4", ("pressure_level",)
-        )
+        levels = dataset.createVariable("pressure_level", "i4", ("pressure_level",))
         levels[:] = [200, 850]
         latitude = dataset.createVariable("latitude", "f4", ("latitude",))
         latitude[:] = [4.0, 6.0, 8.0, 10.0, 12.0, 14.0]
