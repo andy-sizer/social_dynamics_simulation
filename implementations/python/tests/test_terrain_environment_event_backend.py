@@ -428,3 +428,23 @@ def test_runner_binds_execution_mode_into_runtime_provenance_fingerprint():
 
     assert manifest["source_config_fingerprint"] == backend.plan_fingerprint
     assert backend.plan_fingerprint != plan.fingerprint
+
+
+def test_backend_provenance_fingerprint_changes_with_used_handler_version():
+    class StormLifecycleV2(StormLifecycleEventHandler):
+        handler_version = "2"
+
+    default_backend = TerrainEnvironmentEventBackend(horizon_exclusive=4)
+    revised_backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=4,
+        handlers=EnvironmentalEventHandlerRegistry((StormLifecycleV2(),)),
+    )
+    events = (
+        storm_event("storm-start", 0, "start"),
+        storm_event("storm-end", 3, "end"),
+    )
+    for item in events:
+        default_backend.schedule(item)
+        revised_backend.schedule(item)
+
+    assert default_backend.plan_fingerprint != revised_backend.plan_fingerprint
