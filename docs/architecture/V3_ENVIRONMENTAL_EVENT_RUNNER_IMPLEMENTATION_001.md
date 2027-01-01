@@ -131,7 +131,7 @@ The earlier storm-only integration baseline passed GitHub Actions on commit `17e
 
 1. **Richer process composition:** extend beyond the two current handlers to explicit activation/deactivation of independent process instances, declared dependencies and domain-specific causal ordering. Do not imply that every environmental process is already independently runnable.
 2. **Additional event families:** add wave/coastal, drought and other hazard handlers only when their physical forcing semantics and process contracts are explicit. Do not reinterpret river outflow as external inflow; the existing outflow schedule is a channel outflow input, not an observed discharge series.
-3. **Handler provenance:** original user event IDs are preserved for both storm lifecycle and rainfall pulse observations. The event plan now exposes a canonical SHA-256 fingerprint, and the terrain backend fingerprints the event plan together with scenario/runtime options and registered handler-version declarations; this fingerprint is persisted as the run manifest's `source_config_fingerprint`. The manifest retains the digest, while the canonical plan and handler-version inputs remain reproducible from the supplied plan and registered handlers.
+3. **Handler provenance:** original user event IDs are preserved for both storm lifecycle and rainfall pulse observations. Deterministic event-plan and handler-aware backend fingerprints are now persisted through the runtime manifest's `source_config_fingerprint`; the manifest still stores a digest rather than a readable handler-version map.
 4. **Replay/live UX:** keep replay and live-control pages distinct, and ensure live views distinguish current runtime observations from historical frames; replay controls must never mutate a live run.
 5. **Independent physical validation:** keep synthetic software-invariant tests separate from Haiyan, Mangkhut, observed discharge and coastal inundation validation.
 
@@ -143,6 +143,47 @@ This work is ready for review when users can create a run through the supported 
 
 This work does not claim complete physical models for every hazard family. Storms, rainfall, river/floodplain, waves/coastal processes, drought, volcanic processes and other hazards require explicit handlers backed by appropriate model processes and validation. No physical interaction is to be represented as simple additive effects where the underlying processes are coupled.
 
+
+## Regression-test execution policy — 2 January 2027
+
+A failed test is a defect to investigate and fix, not a reason to impose test-order dependencies. Tests should be independently runnable and should establish their own fixtures/preconditions; a test must not rely on side effects from a preceding test or on a particular suite order.
+
+After a failure, the efficient verification sequence is:
+
+1. Reproduce and diagnose the failure; run the narrow failing test or relevant focused subset while iterating on the fix.
+2. Once the fix is complete, run the full applicable test suite against the final code, including tests that passed before the fix, to detect regressions introduced elsewhere.
+3. Run the applicable lint, formatting, build and smoke checks before declaring the change review-ready.
+
+Previously passing results remain useful diagnostic evidence but do not replace a full regression run after code changes. Test execution may be grouped or parallelised for efficiency, but correctness must not depend on execution order. If order dependence is discovered, fix test isolation rather than encoding a dependency order in the runner.
+
+This policy records the project's agreed approach; it does not require a change to the test runner's ordering behaviour.
+
+
+## Explicit outstanding event-code backlog — 2 January 2027
+
+This section makes the unfinished implementation work visible as a checklist. It is a technical backlog record, not a declaration that every item is approved for the V3.0.8 release. Release allocation and priority remain subject to the V3.0.8 scope decisions. Items below are not implemented merely because they are documented here.
+
+### Event-runner and storm-specific gaps
+
+- [ ] **Multiple independent storm instances:** remove the current one-start/one-end-per-run limitation and support separately identified storm lifecycles in one run, including overlapping storms where the physical/process contract permits them.
+- [ ] **Spatially varying rainfall forcing:** extend beyond the current spatially uniform rainfall pulse to accept a validated spatial field/grid with explicit units, time support, grid alignment, no-data handling and provenance.
+- [ ] **Richer storm/process composition:** support explicit activation and deactivation of independent process instances, declared dependencies and domain-specific causal ordering; do not assume all processes can be combined by simple additive forcing.
+- [ ] **Additional event families:** implement wave/coastal event handlers and drought handlers only alongside explicit physical forcing semantics and process contracts. Volcanic and other hazard families remain separate future extensions unless specifically brought into scope.
+- [ ] **Handler and plan provenance:** include handler identity/version and stable event-plan fingerprints in run manifests, alongside the preserved user event IDs.
+- [ ] **Live/replay observability hardening:** ensure live views clearly distinguish current runtime observations from historical replay frames, while preserving read-only replay behaviour.
+
+### Separate scientific/data validation work (not event-runner implementation)
+
+- [ ] **Haiyan storm/rainfall evaluation:** obtain the missing time-varying pressure-level wind series and event-wide independent precipitation evidence; evaluate storm-relative shear/rainfall behaviour without treating the existing one-time shear snapshot or one IMERG granule as event-wide validation.
+- [ ] **Independent second-storm evaluation:** select and assemble a second event dataset (Mangkhut is a candidate only) before claiming out-of-sample storm/rainfall validation.
+- [ ] **Observed hydrology and flood evidence:** establish suitable observed discharge/stage and inundation evidence, with station/time-resolution/quality checks, before making calibrated river-flow or hydraulic flood-validation claims.
+- [ ] **Coastal validation separation:** keep surge, tide, waves and nearshore inundation evidence distinct from river discharge and rainfall-runoff validation.
+
+### Tracking and scope rules
+
+The complete storm/event implementation and scientific-validation backlog is also tracked in open GitHub issue [#131 — Track remaining storm event, forcing and validation work](https://github.com/andy-sizer/social_dynamics_simulation/issues/131). This issue is the durable cross-session reminder; this document remains the detailed technical checklist and the storm research document remains the evidence inventory. Update both the issue and the relevant document when status changes.
+
+Before starting further V3.0.8 work, review this checklist against the release scope and mark items as: implemented, explicitly deferred, or selected for the current increment. Do not silently treat a documented V3.0.8+ continuation item as a V3.0.8 release commitment.
 
 ## Event-plan provenance fingerprint — 2 January 2027
 
