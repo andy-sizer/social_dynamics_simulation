@@ -8,6 +8,7 @@ never owns model time, environmental equations, or event-specific state.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -113,6 +114,28 @@ class EnvironmentalEventPlan:
                 )
         if self.execution_mode == "sequential" and len(set(ticks)) != len(ticks):
             raise ValueError("sequential mode requires distinct event ticks")
+
+    @property
+    def fingerprint(self) -> str:
+        """Return a stable SHA-256 fingerprint of this portable event plan."""
+        canonical = {
+            "schema_version": "sds-environmental-event-plan-v1",
+            "horizon_exclusive": self.horizon_exclusive,
+            "execution_mode": self.execution_mode,
+            "events": [
+                {
+                    "event_id": event.event_id,
+                    "event_type": event.event_type,
+                    "tick": event.tick,
+                    "payload": dict(event.payload),
+                }
+                for event in self.events
+            ],
+        }
+        encoded = json.dumps(
+            canonical, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
 
     @property
     def boundaries(self) -> tuple[int, ...]:
