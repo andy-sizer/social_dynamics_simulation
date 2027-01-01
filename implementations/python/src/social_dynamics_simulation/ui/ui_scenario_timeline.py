@@ -73,9 +73,7 @@ def render_scenario_timeline(
     frames. They are deliberately not represented as live simulation commands.
     """
     if not isinstance(result, (ScenarioResult, EnvironmentalEventResult)):
-        raise TypeError(
-            "result must be a ScenarioResult or EnvironmentalEventResult"
-        )
+        raise TypeError("result must be a ScenarioResult or EnvironmentalEventResult")
     if not result.frames:
         raise ValueError("scenario result must contain at least one frame")
 
