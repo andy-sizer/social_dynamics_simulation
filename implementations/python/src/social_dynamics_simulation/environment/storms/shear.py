@@ -413,7 +413,6 @@ def shear_asymmetric_rainfall_field(
                 outer_pattern = _signed_angular_modulation(
                     bearing, outer_peak, config.angular_power
                 )
-                shear_pattern = (1.0 - blend) * inner_pattern + blend * outer_pattern
                 angular = (
                     1.0
                     + effective_inner_strength * (1.0 - blend) * inner_pattern
