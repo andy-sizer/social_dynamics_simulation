@@ -50,7 +50,7 @@ def test_reader_preserves_hourly_forecast_accumulation_metadata_and_values(tmp_p
     path = tmp_path / "tp.nc"
     _write_tp(path)
 
-    dataset = read_era5_total_precipitation_netcdf(path)
+    dataset = read_era5_total_precipitation_netcdf(path, source_stream="oper")
 
     assert dataset.timestamps_utc == (
         datetime(2013, 11, 6, 1, tzinfo=timezone.utc),
@@ -92,6 +92,7 @@ def test_dataset_rejects_non_hourly_valid_time_sequence():
             longitude_degrees_east=(121.0, 123.0, 125.0),
             precipitation_m=values,
             source_sha256="a" * 64,
+            source_stream="oper",
         )
 
 
@@ -112,6 +113,7 @@ def test_rainfall_schedule_uses_interval_end_and_converts_metres_to_mm():
         longitude_degrees_east=(121.0, 123.0, 125.0),
         precipitation_m=values,
         source_sha256="b" * 64,
+        source_stream="oper",
     )
     from pyproj import Transformer
 
@@ -143,6 +145,7 @@ def test_rainfall_schedule_requires_exact_interval_end_timestamps():
         longitude_degrees_east=(121.0, 123.0, 125.0),
         precipitation_m=np.zeros((2, 3, 3), dtype=np.float32),
         source_sha256="c" * 64,
+        source_stream="oper",
     )
     from pyproj import Transformer
 
