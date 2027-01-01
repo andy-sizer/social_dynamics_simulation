@@ -258,9 +258,10 @@ class TerrainEnvironmentEventBackend:
             storm = advance_storm(storm)
         return tuple(layers)
 
-    def start(self) -> None:
+    def prepare(self):
+        """Create the runtime run without starting it, for live-control clients."""
         if self._run_id is not None:
-            raise RuntimeError("backend has already started")
+            return self._simulation.observe(self._run_id).run
         if not self._events:
             raise ValueError("at least one environmental event is required")
 
@@ -300,15 +301,20 @@ class TerrainEnvironmentEventBackend:
             boundary_cells_are_outlets=self._boundary_cells_are_outlets,
             rainfall_schedule_mm=rainfall_schedule,
         )
-        self._simulation.start_run(created.run_id)
         self._run_id = created.run_id
+        return created
 
-    def advance_to(self, exclusive_tick: int) -> TerrainEnvironmentObservation:
+    def start(self) -> None:
+        if self._run_id is None:
+            self.prepare()
+        self._simulation.start_run(self.run_id)
+
+    def advance_to(self, exclusive_tick: int):
         if self._run_id is None:
             raise RuntimeError("backend has not started")
         if type(exclusive_tick) is not int or not 0 < exclusive_tick <= self._horizon:
             raise ValueError("exclusive_tick must be within the configured horizon")
-        _, observation = self._simulation.advance_run(self._run_id, exclusive_tick)
+        result, observation = self._simulation.advance_run(self._run_id, exclusive_tick)
         for event, translated in self._events:
             if (
                 event.event_type == "rainfall_pulse"
@@ -336,7 +342,7 @@ class TerrainEnvironmentEventBackend:
                     ),
                 )
                 self._recorded_rainfall_ids.add(event.event_id)
-        return observation
+        return result, observation
 
     def observe(self) -> TerrainEnvironmentObservation:
         if self._run_id is None:
