@@ -405,3 +405,26 @@ def test_event_plan_fingerprint_is_persisted_in_runtime_checkpoint_manifest():
     continued_checkpoint = restored.checkpoint_run(restored_snapshot.run_id)
     continued_manifest = json.loads(continued_checkpoint.run_manifest)
     assert continued_manifest["source_config_fingerprint"] == backend.plan_fingerprint
+
+
+def test_runner_binds_execution_mode_into_runtime_provenance_fingerprint():
+    simulation = TerrainEnvironmentSimulation()
+    plan = EnvironmentalEventPlan(
+        (
+            storm_event("storm-start", 0, "start"),
+            storm_event("storm-end", 3, "end"),
+        ),
+        4,
+        "single",
+    )
+    backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=4,
+        simulation=simulation,
+    )
+
+    EnvironmentalEventRunner().run(plan, backend)
+    checkpoint = simulation.checkpoint_run(backend.run_id)
+    manifest = json.loads(checkpoint.run_manifest)
+
+    assert manifest["source_config_fingerprint"] == backend.plan_fingerprint
+    assert backend.plan_fingerprint != plan.fingerprint
