@@ -120,7 +120,9 @@ class VerticalWindShear:
         """Bearing 90 degrees right of the shear vector."""
         return (self.bearing_degrees + 90.0) % 360.0
 
-    def downshear_peak_bearing_degrees(self, hemisphere: Literal["north", "south"]) -> float:
+    def downshear_peak_bearing_degrees(
+        self, hemisphere: Literal["north", "south"]
+    )
         """Return the hemisphere-relative inner-core peak hypothesis."""
         if hemisphere == "north":
             return self.downshear_left_bearing_degrees
@@ -269,7 +271,9 @@ class ShearRainfallConfig:
         ):
             raise ValueError("transition_fraction must be in (0, 1)")
         if self.inner_core_radius_fraction + self.transition_fraction / 2.0 >= 1.0:
-            raise ValueError("inner-core transition must remain inside the storm radius")
+            raise ValueError(
+                "inner-core transition must remain inside the storm radius"
+            )
         if (
             isinstance(self.motion_strength, bool)
             or not math.isfinite(self.motion_strength)
@@ -367,9 +371,7 @@ def shear_asymmetric_rainfall_field(
         if motion_enabled
         else 0.0
     )
-    inner_peak = math.radians(
-        shear.downshear_peak_bearing_degrees(config.hemisphere)
-    )
+    inner_peak = math.radians(shear.downshear_peak_bearing_degrees(config.hemisphere))
     outer_peak = (inner_peak + math.pi) % (2.0 * math.pi)
     motion_peak = None
     if motion_enabled:
@@ -403,9 +405,9 @@ def shear_asymmetric_rainfall_field(
                 elif radial_fraction >= transition_end:
                     blend = 1.0
                 else:
-                    progress = (
-                        radial_fraction - transition_start
-                    ) / (transition_end - transition_start)
+                    progress = (radial_fraction - transition_start) / (
+                        transition_end - transition_start
+                    )
                     blend = progress * progress * (3.0 - 2.0 * progress)
                 inner_pattern = _signed_angular_modulation(
                     bearing, inner_peak, config.angular_power
@@ -627,14 +629,16 @@ def build_track_aligned_shear_rainfall_schedule(
             "Track-aligned storm forcing requires the optional pyproj dependency"
         ) from exc
     crs = CRS.from_user_input(model_crs)
-    if not crs.is_projected or len(crs.axis_info) < 2 or any(
-        not math.isclose(axis.unit_conversion_factor, 1.0, abs_tol=1e-12)
-        for axis in crs.axis_info[:2]
+    if (
+        not crs.is_projected
+        or len(crs.axis_info) < 2
+        or any(
+            not math.isclose(axis.unit_conversion_factor, 1.0, abs_tol=1e-12)
+            for axis in crs.axis_info[:2]
+        )
     ):
         raise ValueError("model_crs must be projected with metre horizontal units")
-    transformer = Transformer.from_crs(
-        "EPSG:4326", crs, always_xy=True
-    )
+    transformer = Transformer.from_crs("EPSG:4326", crs, always_xy=True)
 
     schedule = []
     for wind_field in wind_series:
@@ -647,9 +651,7 @@ def build_track_aligned_shear_rainfall_schedule(
         centre_column = (
             centre_x - world.grid.origin_x_m
         ) / world.grid.cell_size_m - 0.5
-        centre_row = (
-            centre_y - world.grid.origin_y_m
-        ) / world.grid.cell_size_m - 0.5
+        centre_row = (centre_y - world.grid.origin_y_m) / world.grid.cell_size_m - 0.5
         positioned_storm = StormState(
             storm_id=storm.storm_id,
             centre_row=centre_row,
