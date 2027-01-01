@@ -91,7 +91,7 @@ class EnvironmentalStepProcess:
 
     name = "environmental_water_step"
     stage = 20
-    state_schema_version = "environmental-step-state-v1"
+    state_schema_version = "environmental-step-state-v2"
     process_protocol_version = "sds-recurring-process-v1"
 
     def __init__(
@@ -101,6 +101,7 @@ class EnvironmentalStepProcess:
         storm: StormState,
         config: EnvironmentalProcessConfig,
         *,
+        rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
         evapotranspiration_schedule_mm: tuple[RasterLayer, ...] = (),
         deep_percolation_schedule_mm: tuple[RasterLayer, ...] = (),
     ) -> None:
@@ -122,6 +123,17 @@ class EnvironmentalStepProcess:
         self.environmental_state = environmental_state
         self.storm = storm
         self.config = config
+        self.rainfall_schedule_mm = self._validate_schedule(
+            rainfall_schedule_mm,
+            "rainfall",
+            "rainfall",
+            (world.grid.rows, world.grid.columns),
+        )
+        for layer in self.rainfall_schedule_mm:
+            for row in range(world.grid.rows):
+                for column in range(world.grid.columns):
+                    if (world.elevation.values[row][column] is None) != (layer.values[row][column] is None):
+                        raise ValueError("rainfall schedule must preserve world no-data mask")
         self.evapotranspiration_schedule_mm = self._validate_schedule(
             evapotranspiration_schedule_mm,
             "evapotranspiration",
@@ -207,6 +219,8 @@ class EnvironmentalStepProcess:
         """Apply one rainfall/water interval and then move the storm."""
         if self.last_tick is not None and context.tick != self.last_tick + 1:
             raise ValueError("environmental process ticks must be consecutive")
+        if self.rainfall_schedule_mm and context.tick >= len(self.rainfall_schedule_mm):
+            raise ValueError("no rainfall forcing is configured for this tick")
         if self.evapotranspiration_schedule_mm and context.tick >= len(
             self.evapotranspiration_schedule_mm
         ):
@@ -227,7 +241,7 @@ class EnvironmentalStepProcess:
             if self.deep_percolation_schedule_mm
             else None
         )
-        rainfall = rainfall_field(self.world, self.storm)
+        rainfall = self.rainfall_schedule_mm[context.tick] if self.rainfall_schedule_mm else rainfall_field(self.world, self.storm)
         result = advance_water_step(
             self.environmental_state,
             rainfall,
@@ -309,6 +323,7 @@ class EnvironmentalStepProcess:
             },
             "soil_moisture_mm": self.environmental_state.soil_moisture_mm.values,
             "surface_water_mm": self.environmental_state.surface_water_mm.values,
+            "rainfall_schedule_mm": [layer.values for layer in self.rainfall_schedule_mm],
             "evapotranspiration_schedule_mm": [
                 layer.values for layer in self.evapotranspiration_schedule_mm
             ],
@@ -326,17 +341,13 @@ class EnvironmentalStepProcess:
             "storm",
             "soil_moisture_mm",
             "surface_water_mm",
+            "rainfall_schedule_mm",
             "evapotranspiration_schedule_mm",
             "deep_percolation_schedule_mm",
         }
-        legacy_expected = expected - {
-            "evapotranspiration_schedule_mm",
-            "deep_percolation_schedule_mm",
-        }
-        if not isinstance(state, Mapping) or frozenset(state) not in {
-            frozenset(expected),
-            frozenset(legacy_expected),
-        }:
+        previous_expected = expected - {"rainfall_schedule_mm"}
+        legacy_expected = previous_expected - {"evapotranspiration_schedule_mm", "deep_percolation_schedule_mm"}
+        if not isinstance(state, Mapping) or frozenset(state) not in {frozenset(expected), frozenset(previous_expected), frozenset(legacy_expected)}:
             raise ValueError("environmental process state fields are invalid")
         last_tick = state["last_tick"]
         steps = state["steps_completed"]
@@ -366,6 +377,17 @@ class EnvironmentalStepProcess:
             surface, (list, tuple)
         ):
             raise ValueError("environment raster state must be a sequence of rows")
+        self.rainfall_schedule_mm = self._restore_schedule(
+            state.get("rainfall_schedule_mm", ()),
+            "rainfall",
+            "rainfall",
+            (self.world.grid.rows, self.world.grid.columns),
+        )
+        for layer in self.rainfall_schedule_mm:
+            for row in range(self.world.grid.rows):
+                for column in range(self.world.grid.columns):
+                    if (self.world.elevation.values[row][column] is None) != (layer.values[row][column] is None):
+                        raise ValueError("rainfall schedule must preserve world no-data mask")
         self.evapotranspiration_schedule_mm = self._restore_schedule(
             state.get("evapotranspiration_schedule_mm", ()),
             "evapotranspiration",
