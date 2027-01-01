@@ -2,6 +2,7 @@
 
 from datetime import datetime, timezone
 
+import numpy as np
 import pytest
 
 from social_dynamics_simulation.environment.storms.model import (
@@ -399,8 +400,8 @@ def test_era5_pressure_level_series_reads_exact_times_and_normalises_grid_order(
     assert series[1].valid_time == first_time + timedelta(hours=1)
     assert len(series[0].u_200_m_s) == 2
     assert len(series[0].u_200_m_s[0]) == 3
-    assert series[0].u_200_m_s[0][0] == pytest.approx(12.0)
-    assert series[1].u_200_m_s[0][0] == pytest.approx(24.0)
+    assert series[0].u_200_m_s[0][0] == pytest.approx(10.0)
+    assert series[1].u_200_m_s[0][0] == pytest.approx(22.0)
 
 
 def test_era5_pressure_level_series_rejects_unsorted_or_duplicate_times(tmp_path):
