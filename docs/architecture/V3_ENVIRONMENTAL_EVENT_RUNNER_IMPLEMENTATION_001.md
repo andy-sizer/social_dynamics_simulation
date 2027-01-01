@@ -142,3 +142,18 @@ This work is ready for review when users can create a run through the supported 
 ## 8. Scope control
 
 This work does not claim complete physical models for every hazard family. Storms, rainfall, river/floodplain, waves/coastal processes, drought, volcanic processes and other hazards require explicit handlers backed by appropriate model processes and validation. No physical interaction is to be represented as simple additive effects where the underlying processes are coupled.
+
+
+## Regression-test execution policy — 2 January 2027
+
+A failed test is a defect to investigate and fix, not a reason to impose test-order dependencies. Tests should be independently runnable and should establish their own fixtures/preconditions; a test must not rely on side effects from a preceding test or on a particular suite order.
+
+After a failure, the efficient verification sequence is:
+
+1. Reproduce and diagnose the failure; run the narrow failing test or relevant focused subset while iterating on the fix.
+2. Once the fix is complete, run the full applicable test suite against the final code, including tests that passed before the fix, to detect regressions introduced elsewhere.
+3. Run the applicable lint, formatting, build and smoke checks before declaring the change review-ready.
+
+Previously passing results remain useful diagnostic evidence but do not replace a full regression run after code changes. Test execution may be grouped or parallelised for efficiency, but correctness must not depend on execution order. If order dependence is discovered, fix test isolation rather than encoding a dependency order in the runner.
+
+This policy records the project's agreed approach; it does not require a change to the test runner's ordering behaviour.
