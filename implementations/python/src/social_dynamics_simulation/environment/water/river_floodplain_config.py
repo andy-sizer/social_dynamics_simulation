@@ -74,13 +74,10 @@ class RiverFloodplainConfiguration:
 
         if any(not isinstance(reach, RiverReachLink) for reach in self.reaches):
             raise TypeError("reaches must contain RiverReachLink values")
-        if any(
-            not isinstance(item, RiverReachGeometry) for item in self.geometries
-        ):
+        if any(not isinstance(item, RiverReachGeometry) for item in self.geometries):
             raise TypeError("geometries must contain RiverReachGeometry values")
         if any(
-            not isinstance(item, RiverReachState)
-            for item in self.initial_reach_states
+            not isinstance(item, RiverReachState) for item in self.initial_reach_states
         ):
             raise TypeError("initial_reach_states must contain RiverReachState values")
         reach_ids = [reach.reach_id for reach in self.reaches]
@@ -93,9 +90,9 @@ class RiverFloodplainConfiguration:
             self.geometries
         ) != len(reach_ids):
             raise ValueError("exactly one geometry is required for every reach")
-        if {
-            item.reach_id for item in self.initial_reach_states
-        } != set(reach_ids) or len(self.initial_reach_states) != len(reach_ids):
+        if {item.reach_id for item in self.initial_reach_states} != set(
+            reach_ids
+        ) or len(self.initial_reach_states) != len(reach_ids):
             raise ValueError("exactly one initial state is required for every reach")
 
         mapped_ids: set[str] = set()
@@ -164,7 +161,9 @@ class RiverFloodplainConfiguration:
                 if (row, column) not in floodplain_set and (
                     self.floodplain_state.values[row][column] is not None
                 ):
-                    raise ValueError("floodplain state outside mapped cells must be no-data")
+                    raise ValueError(
+                        "floodplain state outside mapped cells must be no-data"
+                    )
 
         if (
             not isinstance(self.reach_outflow_schedule_m3, tuple)
@@ -177,17 +176,25 @@ class RiverFloodplainConfiguration:
             or len(self.reach_outflow_schedule_m3)
             != len(self.floodplain_drainage_schedule_m3)
         ):
-            raise ValueError("river and floodplain schedules must be non-empty and equal length")
+            raise ValueError(
+                "river and floodplain schedules must be non-empty and equal length"
+            )
         for index, schedule in enumerate(self.reach_outflow_schedule_m3):
             if not isinstance(schedule, tuple):
                 raise ValueError(f"outflow schedule entry {index} must be a tuple")
             values: dict[str, float] = {}
             for reach_id, volume in schedule:
                 if reach_id not in set(reach_ids) or reach_id in values:
-                    raise ValueError(f"outflow schedule entry {index} has invalid reach IDs")
-                values[reach_id] = _finite_nonnegative(volume, "reach outflow volume")
+                    raise ValueError(
+                        f"outflow schedule entry {index} has invalid reach IDs"
+                    )
+                values[reach_id] = _finite_nonnegative(
+                    volume, "reach outflow volume"
+                )
             if set(values) != set(reach_ids):
-                raise ValueError(f"outflow schedule entry {index} must cover every reach")
+                raise ValueError(
+                    f"outflow schedule entry {index} must cover every reach"
+                )
         for value in self.floodplain_drainage_schedule_m3:
             _finite_nonnegative(value, "floodplain drainage volume")
         _finite_nonnegative(
