@@ -142,7 +142,10 @@ def test_geotiff_dem_import_runs_as_provenance_bearing_world(tmp_path):
             peak_rainfall_mm_per_tick=1.0,
         ),
         EnvironmentalProcessConfig(0.5, 2.0, 5.0),
-        (StormLifecycleEvent(0, "start"),),
+        (
+            StormLifecycleEvent(0, "start"),
+            StormLifecycleEvent(6, "end"),
+        ),
     )
     simulation.start_run(created.run_id)
     _, observed = simulation.advance_run(created.run_id, 1)
