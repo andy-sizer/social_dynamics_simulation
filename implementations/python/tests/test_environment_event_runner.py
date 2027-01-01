@@ -28,7 +28,12 @@ class RecordingBackend:
         return exclusive_tick
 
     def observe(self):
-        return {"tick": self.tick, "event_ids": tuple(x.event_id for x in self.events if x.tick < self.tick)}
+        return {
+            "tick": self.tick,
+            "event_ids": tuple(
+                item.event_id for item in self.events if item.tick < self.tick
+            ),
+        }
 
 
 def event(event_id, kind, tick, payload=None):
