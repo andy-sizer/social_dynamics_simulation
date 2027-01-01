@@ -399,3 +399,9 @@ def test_event_plan_fingerprint_is_persisted_in_runtime_checkpoint_manifest():
     manifest = json.loads(checkpoint.run_manifest)
 
     assert manifest["source_config_fingerprint"] == backend.plan_fingerprint
+
+    restored = TerrainEnvironmentSimulation()
+    restored_snapshot = restored.restore_checkpoint(checkpoint)
+    continued_checkpoint = restored.checkpoint_run(restored_snapshot.run_id)
+    continued_manifest = json.loads(continued_checkpoint.run_manifest)
+    assert continued_manifest["source_config_fingerprint"] == backend.plan_fingerprint
