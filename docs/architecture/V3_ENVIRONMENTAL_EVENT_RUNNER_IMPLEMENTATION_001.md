@@ -3,7 +3,7 @@
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
 **Version:** 0.5  
 **Date:** 2 January 2027  
-**Status:** Storm lifecycle and rainfall-pulse handlers integrated with the runtime facade and live UI. Event-plan and handler-aware provenance fingerprints are implemented on `v3.0.8-development`; full regression and quality checks for the current increment are pending.  
+**Status:** Storm lifecycle and rainfall-pulse handlers integrated with the runtime facade and live UI. Deterministic event-plan and handler-aware backend provenance fingerprints are implemented and verified; 1,761 Python tests and Python Code Quality passed on development commit `8feebd9d26697baa3206ad3449dc961cf703e8de`.  
 **Integration branch:** `v3.0.8`  
 **Development branch:** `v3.0.8-development`
 
@@ -151,3 +151,13 @@ The event runner now exposes a deterministic SHA-256 fingerprint over the canoni
 Built-in storm lifecycle and rainfall pulse handlers declare version `1`. Custom handlers without an explicit version are marked `unversioned` in the fingerprint input rather than silently receiving an assumed version. Tests cover stable fingerprints for equivalent plans, sensitivity to changed plan content, inclusion of execution mode in the backend provenance digest, and persistence of the backend fingerprint through checkpoint creation and restoration.
 
 The manifest stores the SHA-256 digest, not the full event plan or handler-version map. The original event plan remains a caller-supplied checkpoint continuation input; a future manifest-schema enhancement may store structured provenance fields directly if the project chooses to extend the core run-manifest contract.
+
+
+## Provenance increment verification — 2 January 2027
+
+The event-plan fingerprint, backend/handler-aware fingerprint, run-manifest persistence and checkpoint restoration tests passed on commit `8feebd9d26697baa3206ad3449dc961cf703e8de`.
+
+- Python CI: **1,761 passed, 23 warnings**; build, wheel install, editable install, compile and V2.0.6 smoke checks passed. Workflow run [53189662974](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53189662974).
+- Python Code Quality (Ruff lint and formatting): passed. Workflow run [53189662929](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53189662929).
+
+This is a software provenance/reproducibility improvement. It does not add new physical hazard models or claim empirical storm/flood validation. The run manifest currently stores the backend provenance digest in `source_config_fingerprint`; the human-readable handler-version map is not yet a structured manifest field and remains tracked in issue [#131](https://github.com/andy-sizer/social_dynamics_simulation/issues/131).
