@@ -64,9 +64,23 @@ class StormLifecycleEventHandler:
         )
         if set(payload) != expected:
             raise ValueError("storm_lifecycle payload fields do not match its action")
-        return StormLifecycleEvent(
-            event.tick, action, payload.get("intensity_multiplier")
-        )
+        multiplier = payload.get("intensity_multiplier")
+        if action == "intensity_change":
+            try:
+                numeric_multiplier = float(multiplier)
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ValueError(
+                    "intensity_multiplier must be finite and non-negative"
+                ) from exc
+            if (
+                isinstance(multiplier, bool)
+                or not isinstance(multiplier, (int, float))
+                or not math.isfinite(numeric_multiplier)
+                or numeric_multiplier < 0
+            ):
+                raise ValueError("intensity_multiplier must be finite and non-negative")
+            multiplier = numeric_multiplier
+        return StormLifecycleEvent(event.tick, action, multiplier)
 
 
 class RainfallPulseEventHandler:
@@ -83,14 +97,18 @@ class RainfallPulseEventHandler:
         if set(payload) != {"rainfall_mm"}:
             raise ValueError("rainfall_pulse payload requires exactly rainfall_mm")
         amount = payload["rainfall_mm"]
+        try:
+            numeric_amount = float(amount)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("rainfall_mm must be finite and non-negative") from exc
         if (
             isinstance(amount, bool)
             or not isinstance(amount, (int, float))
-            or not math.isfinite(amount)
-            or amount < 0
+            or not math.isfinite(numeric_amount)
+            or numeric_amount < 0
         ):
             raise ValueError("rainfall_mm must be finite and non-negative")
-        return float(amount)
+        return numeric_amount
 
 
 class EnvironmentalEventHandlerRegistry:
