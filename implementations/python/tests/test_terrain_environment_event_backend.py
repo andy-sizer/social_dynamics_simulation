@@ -398,3 +398,53 @@ def test_rainfall_pulse_can_run_through_river_floodplain_process():
         and record.observation.process_name == "rainfall_river_floodplain_coupling"
     )
     assert json.loads(river.diagnostics_json)["river_balance_error_m3"] == 0.0
+
+
+def test_rainfall_event_handler_continues_after_checkpoint_restore():
+    original = TerrainEnvironmentSimulation()
+    events = (
+        EnvironmentalEvent.create(
+            "rain-before-checkpoint",
+            "rainfall_pulse",
+            0,
+            {"rainfall_mm": 4.0},
+        ),
+        EnvironmentalEvent.create(
+            "rain-after-checkpoint",
+            "rainfall_pulse",
+            2,
+            {"rainfall_mm": 6.0},
+        ),
+    )
+    backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=4,
+        simulation=original,
+    )
+    for item in events:
+        backend.schedule(item)
+    backend.start()
+    backend.advance_to(1)
+    checkpoint = original.checkpoint_run(backend.run_id)
+
+    restored = TerrainEnvironmentSimulation()
+    snapshot = restored.restore_checkpoint(checkpoint)
+    resumed_backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=4,
+        simulation=restored,
+    )
+    resumed_backend.attach_restored_run(snapshot.run_id, events)
+    restored.resume_run(snapshot.run_id)
+    resumed_backend.advance_to(4)
+    observation = resumed_backend.observe()
+
+    rainfall_ids = [
+        record.observation.event_id
+        for record in observation.history.records
+        if record.kind == "event"
+        and record.observation.event_type == "rainfall_pulse_applied"
+    ]
+    assert rainfall_ids == [
+        "rain-before-checkpoint",
+        "rain-after-checkpoint",
+    ]
+    assert observation.run.tick == 4
