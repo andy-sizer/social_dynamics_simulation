@@ -131,7 +131,7 @@ The earlier storm-only integration baseline passed GitHub Actions on commit `17e
 
 1. **Richer process composition:** extend beyond the two current handlers to explicit activation/deactivation of independent process instances, declared dependencies and domain-specific causal ordering. Do not imply that every environmental process is already independently runnable.
 2. **Additional event families:** add wave/coastal, drought and other hazard handlers only when their physical forcing semantics and process contracts are explicit. Do not reinterpret river outflow as external inflow; the existing outflow schedule is a channel outflow input, not an observed discharge series.
-3. **Handler provenance:** add explicit handler-version and event-plan fingerprints to run manifests, and preserve original user event IDs for storm lifecycle observations as well as rainfall pulses.
+3. **Handler provenance:** add explicit handler-version and event-plan fingerprints to run manifests; original user event IDs are now preserved for both storm lifecycle and rainfall pulse observations.
 4. **Replay/live UX:** keep replay and live-control pages distinct, and ensure live views distinguish current runtime observations from historical frames; replay controls must never mutate a live run.
 5. **Independent physical validation:** keep synthetic software-invariant tests separate from Haiyan, Mangkhut, observed discharge and coastal inundation validation.
 
