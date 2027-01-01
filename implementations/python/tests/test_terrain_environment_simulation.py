@@ -8,6 +8,8 @@ import pytest
 from social_dynamics_simulation.application.terrain_environment_simulation import (
     TerrainEnvironmentSimulation,
 )
+from social_dynamics_simulation.core.history.observations import ObservationHistory
+from social_dynamics_simulation.core.observability import EventObservation
 from social_dynamics_simulation.environment.processes.step import (
     EnvironmentalProcessConfig,
 )
@@ -17,8 +19,6 @@ from social_dynamics_simulation.environment.storms.scheduler_events import (
     StormLifecycleEvent,
 )
 from social_dynamics_simulation.geography.world import GridSpec, RasterLayer, World
-from social_dynamics_simulation.core.history.observations import ObservationHistory
-from social_dynamics_simulation.core.observability import EventObservation
 
 
 def test_runtime_advance_publishes_same_run_and_boundary_tick_snapshot():
