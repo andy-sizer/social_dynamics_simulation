@@ -98,6 +98,4 @@ def test_breaching_validates_parameters_and_grid():
         with pytest.raises(ValueError, match="maximum_cut_depth_m"):
             breach_depressions_d8(elevation, grid, maximum_cut_depth_m=invalid)
     with pytest.raises(ValueError, match="dimensions"):
-        breach_depressions_d8(
-            RasterLayer("dem", "elevation", "m", ((1.0,),)), grid
-        )
+        breach_depressions_d8(RasterLayer("dem", "elevation", "m", ((1.0,),)), grid)
