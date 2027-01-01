@@ -118,7 +118,9 @@ def test_geotiff_dem_import_runs_as_provenance_bearing_world(tmp_path):
         resampling="nearest",
     )
     world = World("imported-geotiff-world", grid, elevation, ())
+    expected_provenance = elevation.provenance
 
+    assert expected_provenance is not None
     assert world.elevation.provenance is not None
     assert (
         world.elevation.provenance.source_checksum_sha256
@@ -152,7 +154,7 @@ def test_geotiff_dem_import_runs_as_provenance_bearing_world(tmp_path):
 
     observed_rasters = {item.layer_id: item for item in observed.environment.rasters}
     assert observed_rasters["elevation"].values == elevation.values
-    assert simulation._states[created.run_id].world.elevation.provenance == provenance
+    assert simulation._states[created.run_id].world.elevation.provenance == expected_provenance
     assert observed.run.tick == 1
 
     checkpoint = simulation.checkpoint_run(created.run_id)
@@ -160,5 +162,5 @@ def test_geotiff_dem_import_runs_as_provenance_bearing_world(tmp_path):
     restored = restored_simulation.restore_checkpoint(checkpoint)
     assert (
         restored_simulation._states[restored.run_id].world.elevation.provenance
-        == provenance
+        == expected_provenance
     )
