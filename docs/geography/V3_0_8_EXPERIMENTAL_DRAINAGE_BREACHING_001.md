@@ -1,7 +1,7 @@
 # Experimental least-cost breaching comparison
 
 **Document ID:** V3-GEO-HYDRO-BREACH-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Status:** Experimental diagnostic; not a production routing default; optimised regional rerun pending  
 **Target:** V3.0.8
 
@@ -17,7 +17,7 @@ The selected path is lowered from the root towards the boundary so each successi
 
 ## Interpretation and limitations
 
-This is a reproducible comparative algorithm, not a geomorphically calibrated stream-power model. The cumulative-ascent path cost is a simple heuristic. It does not model lithology, erodibility, sediment transport, discharge, incision duration, valley geometry or a natural channel cross-section. The boundary is treated as an outlet; disconnected no-data-separated components remain sinks. Multiple paths may overlap, and roots are processed in deterministic order. The shared search has O(V log V) time and O(V) auxiliary storage for V valid cells, rather than O(S·V log V) in the previous per-sink implementation for S sink plateaus. With no maximum cut-depth cap, cut requirements propagate over the successor forest in O(V+S); optional path materialisation adds the sum of all reported path lengths and can be disabled for large regional runs. The fast forest propagation is regression-tested against the explicit per-root path-processing mode on multiple sink plateaus. The method does not infer floodplains, river corridors, hydraulic inundation or validated catchments.
+This is a reproducible comparative algorithm, not a geomorphically calibrated stream-power model. The cumulative-ascent path cost is a simple heuristic. It does not model lithology, erodibility, sediment transport, discharge, incision duration, valley geometry or a natural channel cross-section. The boundary is treated as an outlet; disconnected no-data-separated components remain sinks. Multiple paths may overlap, and roots are processed in deterministic order. The shared search has O(V log V) time and O(V) auxiliary storage for V valid cells, rather than O(S·V log V) in the previous per-sink implementation for S sink plateaus. With no maximum cut-depth cap, cut requirements propagate over the successor forest in O(V+S); optional path materialisation adds the sum of all reported path lengths and can be disabled for large regional runs. Sink-plateau discovery now sorts valid cells once and traverses that order, preserving the previous deterministic order while avoiding repeated min(unvisited) scans that could make many-small-plateau terrain quadratic. The fast forest propagation is regression-tested against the explicit per-root path-processing mode on multiple sink plateaus. The method does not infer floodplains, river corridors, hydraulic inundation or validated catchments.
 
 The minimum drop and optional cut-depth cap are explicit experiment parameters. No default is recommended from this implementation. Priority-Flood remains unchanged and no production default is changed.
 
@@ -38,7 +38,7 @@ Expanded regional workflow run [53117094394](https://github.com/andy-sizer/socia
 - geometric cut volume 211,166,385,395 m³;
 - maximum D8 contributing area 24,738.5 km².
 
-The elapsed time was materially worse than the earlier regional baseline (approximately 4½ minutes for the whole earlier workflow). This exposed the cost of per-root path materialisation and cut processing even after sharing the Dijkstra search. The implementation has therefore been optimised: when no maximum cut-depth cap is used, required cut elevations propagate once over the successor forest, and the regional workflow disables full path materialisation. The optimised version requires a new regional run before its runtime can be assessed.
+The elapsed time was materially worse than the earlier regional baseline (approximately 4½ minutes for the whole earlier workflow). Source review found two avoidable costs in the first version: per-root path materialisation and repeated min(unvisited) scans during plateau enumeration, which could become quadratic when many small plateaus are present. The implementation has therefore been optimised in two ways: when no maximum cut-depth cap is used, required cut elevations propagate once over the successor forest and the regional workflow disables full path materialisation; sink-plateau enumeration now sorts valid cells once rather than repeatedly scanning the remaining set. The current long-running regional run uses the earlier implementation; a new regional run will be triggered after it completes.
 
 At a 500 m HydroRIVERS proximity tolerance, the first-run comparison was:
 

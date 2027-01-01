@@ -55,8 +55,11 @@ def _minimum_plateau_roots(
     }
     unvisited = set(valid)
     roots: list[Cell] = []
-    while unvisited:
-        start = min(unvisited)
+    # Sorting once preserves the previous deterministic min(unvisited) order
+    # without rescanning the remaining set for every distinct plateau.
+    for start in sorted(valid):
+        if start not in unvisited:
+            continue
         height = float(values[start[0]][start[1]])
         queue = deque([start])
         plateau = {start}
