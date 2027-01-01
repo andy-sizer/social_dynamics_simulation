@@ -11,3 +11,4 @@ pyproj
 rasterio
 shapely
 h5py
+netCDF4
