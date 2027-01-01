@@ -7,6 +7,7 @@ import runpy
 import sys
 
 import h5py
+import numpy as np
 import pytest
 
 
@@ -44,13 +45,50 @@ def _write_granule(path: pathlib.Path) -> None:
             dataset.attrs["_FillValue"] = fill
 
 
+def _write_pressure_level_winds(path: pathlib.Path) -> None:
+    netCDF4 = pytest.importorskip("netCDF4")
+    valid_time = datetime.datetime(
+        2013, 11, 7, 0, 0, tzinfo=datetime.timezone.utc
+    )
+    with netCDF4.Dataset(path, "w") as dataset:
+        dataset.createDimension("valid_time", 1)
+        dataset.createDimension("pressure_level", 2)
+        dataset.createDimension("latitude", 6)
+        dataset.createDimension("longitude", 6)
+        times = dataset.createVariable("valid_time", "i8", ("valid_time",))
+        times.units = "seconds since 1970-01-01 00:00:00"
+        times.calendar = "standard"
+        times[:] = [int(valid_time.timestamp())]
+        levels = dataset.createVariable(
+            "pressure_level", "i4", ("pressure_level",)
+        )
+        levels[:] = [200, 850]
+        latitude = dataset.createVariable("latitude", "f4", ("latitude",))
+        latitude[:] = [4.0, 6.0, 8.0, 10.0, 12.0, 14.0]
+        longitude = dataset.createVariable("longitude", "f4", ("longitude",))
+        longitude[:] = [128.0, 130.0, 132.0, 134.0, 136.0, 138.0]
+        shape = (1, 2, 6, 6)
+        for name, values in (
+            ("u", np.asarray([10.0] * 36 + [0.0] * 36).reshape(shape)),
+            ("v", np.zeros(shape, dtype=np.float32)),
+        ):
+            variable = dataset.createVariable(
+                name,
+                "f4",
+                ("valid_time", "pressure_level", "latitude", "longitude"),
+            )
+            variable[:] = values
+
+
 def test_haiyan_model_imerg_comparison_writes_calibration_report(tmp_path, monkeypatch):
     source = tmp_path / "3B-HHR.MS.MRG.3IMERG.20131107-S000000-E002959.0000.V07B.HDF5"
     output = tmp_path / "comparison.json"
+    pressure_source = tmp_path / "pressure-level-winds.nc"
     track_source = (
         pathlib.Path(__file__).parent / "fixtures" / "ibtracs_v04r01_haiyan_excerpt.csv"
     )
     _write_granule(source)
+    _write_pressure_level_winds(pressure_source)
     script = (
         pathlib.Path(__file__).parents[1]
         / "scripts"
@@ -66,6 +104,8 @@ def test_haiyan_model_imerg_comparison_writes_calibration_report(tmp_path, monke
             str(source),
             "--track-source",
             str(track_source),
+            "--pressure-level-source",
+            str(pressure_source),
             "--output",
             str(output),
             "--latitude-bounds",
@@ -94,3 +134,7 @@ def test_haiyan_model_imerg_comparison_writes_calibration_report(tmp_path, monke
     assert report["track"]["velocity_columns_per_tick"] == pytest.approx(-1.4792641236)
     assert report["symmetric_model_fit"]["fit_cells"] > 0
     assert report["symmetric_model_fit"]["weighted_rmse_mm"] >= 0
+    assert report["shear_source"]["sha256"]
+    assert report["asymmetric_model_comparison"]["shear"]["magnitude_m_s"] == pytest.approx(10.0)
+    assert report["asymmetric_model_comparison"]["metrics"]["comparison_cells"] > 0
+    assert "not independent validation" in " ".join(report["interpretation"])
