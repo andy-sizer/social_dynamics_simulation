@@ -1,9 +1,9 @@
 # V3 Environmental Event Handler and Runner — Implementation Record 001
 
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 2 January 2027  
-**Status:** Storm event-handler path, live runtime creation and replay integration implemented and verified; second concrete event-handler type requires a forcing-semantics decision  
+**Status:** Storm lifecycle and rainfall-pulse handlers integrated with the runtime facade and live UI; standalone, concurrent, sequential and checkpoint-continuation tests added; current branch verification pending  
 **Integration branch:** `v3.0.8`  
 **Development branch:** `v3.0.8-development`
 
@@ -52,17 +52,18 @@ Added `experiments/terrain_environment_event_backend.py`:
 - `EnvironmentalEventHandler` protocol;
 - `EnvironmentalEventHandlerRegistry`, which rejects duplicate registrations and fails closed for unknown event types;
 - `StormLifecycleEventHandler`, which validates and translates portable storm lifecycle payloads into the existing `StormLifecycleEvent` contract;
-- `TerrainEnvironmentEventBackend`, which constructs and controls a `TerrainEnvironmentSimulation` run through the existing facade.
+- `RainfallPulseEventHandler`, which validates a finite, non-negative uniform rainfall pulse in millimetres per model tick;
+- `TerrainEnvironmentEventBackend`, which composes the event handlers with `TerrainEnvironmentSimulation`, prepares a run for live control, and can reattach handler bookkeeping to a checkpoint-restored run.
 
-Only `storm_lifecycle` is registered by default. This is an explicit capability boundary: rainfall, flood, wave, drought and other event handlers are not claimed to be implemented merely because the generic registry can accept them.
+Both `storm_lifecycle` and `rainfall_pulse` are registered by default. The rainfall schedule is precomputed against the same storm trajectory and lifecycle so a pulse is additive to storm rainfall, not a replacement. Event input observations are recorded at their actual model tick before the recurring process interval. Unknown event types fail closed. The current rainfall pulse is spatially uniform over valid terrain cells; spatially varying forcing remains a later extension.
 
 ### 3.3 Runtime-facade and live UI integration
 
 The live run-creation API now accepts an optional `event_plan` JSON array. Each entry contains `event_id`, `event_type`, `tick` and `payload`. The service validates unique IDs, non-decreasing integer ticks and each handler payload before creating the runtime run. Invalid or unregistered event types are rejected before a run is created.
 
-The live UI now includes an optional custom storm event-handler JSON editor. Leaving it blank retains the existing built-in scenario. The selected scenario controls which existing environmental processes respond to the storm, including the rainfall/river/floodplain coupling fixture. The generic backend reads all history pages against one pinned snapshot and returns a complete timeline; the orchestration layer rejects truncated history or a final observation that does not match the exclusive horizon.
+The live UI includes an optional environmental event-handler JSON editor. Leaving it blank retains the existing built-in scenario. It accepts `storm_lifecycle` and `rainfall_pulse` entries; the selected scenario determines whether rainfall proceeds through the valley water process or the existing rainfall/river/floodplain coupling. The service prepares the run through the concrete backend, while start/pause/resume/advance/stop remain commands to the existing runtime. Rainfall events are recorded at their model tick before the process interval, and the complete history remains available through the existing paginated runtime view.
 
-This supplies a user-facing path for custom storm lifecycle schedules without adding a second clock or browser-side simulation logic.
+The generic runner can also execute the same backend directly. It configures the backend with the plan's exclusive horizon, advances at event boundaries, and rejects truncated history or observations at incorrect ticks.
 
 Example custom plan for the live UI editor:
 
@@ -97,7 +98,7 @@ Example custom plan for the live UI editor:
 
 All event times are absolute integer model ticks. The run horizon is exclusive. An event at tick `t` is observed after advancement to at least `t + 1`. Same-tick events preserve the input plan order. The runtime remains authoritative for dispatch and process ordering. `single` means one handler/event type may have multiple lifecycle transitions; `concurrent` requires different handler types at the same tick; `sequential` requires distinct event ticks.
 
-The storm handler translates to the existing storm lifecycle model. That model currently requires exactly one start and one end event in a run. A custom plan may include intensity changes between them. This is a single storm lifecycle, not support for multiple independent simultaneous storms. The custom event IDs are validated for uniqueness at the application boundary; the current storm observation contract still generates its own lifecycle observation IDs.
+The storm handler translates to the existing storm lifecycle model. That model currently requires exactly one start and one end event in a run. A custom plan may include intensity changes between them. This is a single storm lifecycle, not support for multiple independent simultaneous storms. Rainfall pulses add a uniform amount to the storm rainfall field for their tick and then use the existing infiltration, runoff and (when selected) river/floodplain processes. The rainfall event retains its supplied event ID and source tick in history. The storm lifecycle observation contract still generates its own lifecycle observation IDs.
 
 ## 5. Verification
 
@@ -107,7 +108,12 @@ Focused tests now cover:
 - unique IDs, exclusive horizon and plan mode validation;
 - stable same-tick ordering;
 - event-handler registration, duplicate registration and unknown handler rejection;
-- concrete runtime execution for a custom storm lifecycle;
+- concrete runtime execution for a custom storm lifecycle and a rainfall-only run;
+- additive same-tick storm/rainfall execution and sequential rainfall pulses with state carried between events;
+- rainfall pulses coupled through the existing river/floodplain process;
+- live runtime API/UI creation, start and advance of rainfall-pulse event plans;
+- event-before-process observation ordering for rainfall pulses;
+- checkpoint restoration and continuation of a multi-pulse event plan;
 - storm execution with the existing rainfall/river/floodplain process and its water-balance diagnostic;
 - live runtime-facade creation from a custom event plan;
 - rejection of malformed plans and unsupported event types;
@@ -117,20 +123,15 @@ GitHub Actions passed on implementation commit `17e2ebf97d205ce06e04b68694f9e2cf
 
 ## 6. Remaining implementation increments
 
-1. **Select and implement the second concrete handler:** choose either a rainfall pulse (additional meteorological forcing) or an explicit river outflow/floodplain pulse (externally supplied interval volume). The existing river/floodplain process accepts explicit reach-outflow schedules, but these are scenario forcing, not observed discharge or a calibrated rainfall-runoff model. This choice determines how standalone flood and true cross-handler concurrent/sequential runs are represented. After this is resolved, extend the registry and concrete backend beyond storm lifecycle.
-2. **Process composition:** let plans activate/deactivate process instances, declare dependencies and enforce same-tick causal order. Concurrent mode must demonstrate real coupling, not merely co-scheduled independent labels.
-3. **Standalone event runs:** provide and test an event-only storm run and an independently runnable flood/runoff event scenario. Current custom plan support is storm lifecycle only.
-4. **Concurrent scenarios:** demonstrate storm rainfall interacting with river/floodplain or wave/coastal processes, with conservation/accounting diagnostics.
-5. **Sequential scenarios:** demonstrate a later environmental event acting on state produced by an earlier event.
-6. **Timeline integration:** generic event-runner results now render in the existing replay timeline. Keep replay and live-control pages distinct, and ensure live views distinguish current runtime observations from historical frames; replay controls must never mutate a live run.
-7. **Checkpoint/restart:** prove event queue, handler state, process state, RNG and event history continue equivalently after checkpoint restoration.
-8. **Diagnostics and manifests:** include event-plan provenance, handler versions, process outputs, accounting, run seed and machine-readable result manifests.
-9. **User documentation:** document custom event-plan JSON, supported handler types, scenario selection and limitations.
-10. **Empirical validation:** keep synthetic software-invariant tests separate from Haiyan, Mangkhut, observed discharge and coastal inundation validation.
+1. **Richer process composition:** extend beyond the two current handlers to explicit activation/deactivation of independent process instances, declared dependencies and domain-specific causal ordering. Do not imply that every environmental process is already independently runnable.
+2. **Additional event families:** add wave/coastal, drought and other hazard handlers only when their physical forcing semantics and process contracts are explicit. Do not reinterpret river outflow as external inflow; the existing outflow schedule is a channel outflow input, not an observed discharge series.
+3. **Handler provenance:** add explicit handler-version and event-plan fingerprints to run manifests, and preserve original user event IDs for every handler type.
+4. **Replay/live UX:** keep replay and live-control pages distinct, and ensure live views distinguish current runtime observations from historical frames; replay controls must never mutate a live run.
+5. **Independent physical validation:** keep synthetic software-invariant tests separate from Haiyan, Mangkhut, observed discharge and coastal inundation validation.
 
 ## 7. Acceptance criteria
 
-This work is ready for review when users can create a run through the supported runtime facade, supply and validate a custom event-handler plan, execute it with deterministic runtime ordering, inspect event and process history, navigate recorded replay frames, and obtain a live runtime view without confusing the two. The broader environmental-event runner is complete only when standalone, concurrent and sequential scenarios are demonstrated across the supported environmental process handlers, with checkpoint/restart and accounting tests.
+This work is ready for review when users can create a run through the supported runtime facade, supply and validate a custom event-handler plan, execute it with deterministic runtime ordering, inspect event and process history, navigate recorded replay frames, and obtain a live runtime view without confusing the two. The current two-handler increment is reviewable when standalone, concurrent and sequential scenarios are demonstrated across storm and rainfall handlers, the live API/UI can create and control them, history is complete, and checkpoint continuation is covered. Broader environmental-event capability remains incomplete until additional process families, handler provenance and independent physical validation are added.
 
 ## 8. Scope control
 
