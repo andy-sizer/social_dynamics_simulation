@@ -3,7 +3,7 @@
 **Document ID:** V3-ERA5-HAIYAN-002  
 **Version:** 0.1  
 **Date:** 1 January 2027  
-**Status:** Implementation and reproducible runner complete; synthetic integration tests and pinned Ruff checks pass; real-data package execution remains a reproducible user-data run.
+**Status:** Implementation and synthetic validation complete; reproducibility is not yet closed. The exact prepared input archive and manifest have been recovered from the project Library and verified, but Git LFS storage and an end-to-end repository-checkout run remain required before this experiment is independently reproducible.
 
 ## 1. Purpose
 
@@ -90,9 +90,22 @@ python scripts/run_haiyan_era5_multihour_experiment.py \
 
 The default window is 97 hours starting at dataset index 24. The script writes one hourly summary row containing mean temperature, mean and maximum wind speed, minimum mean sea-level pressure, and mean surface pressure.
 
-The NPZ and manifest are external experiment inputs and are not committed by this increment. Their checksums above identify the expected files.
+The exact NPZ and manifest have been recovered from the project Library. The NPZ is 34,498,044 bytes and its SHA-256 matches the manifest (`62b8ab813020ee3cf64f78dd18e06362b755921d035d43887d7463053ddd6484`). They are not yet stored in Git LFS. The intended repository location is `data/experiments/era5/haiyan/`; the `.npz` file must be tracked by Git LFS, while the small JSON manifest can be committed as an ordinary Git file. Until the LFS object is uploaded and the pointer is committed, a repository checkout alone cannot run this experiment.
 
-## 8. Acceptance criteria
+## 8. Reproducibility data-preservation gate
+
+Before this experiment can be accepted as reproducible or PR #117 approved:
+
+1. Add the exact recovered `haiyan_era5_dataset1_normalized.npz` to Git LFS under `data/experiments/era5/haiyan/`.
+2. Commit the matching `haiyan_era5_dataset1_manifest.json` beside it and add the appropriate `.gitattributes` rule for NPZ files.
+3. Ensure GitHub Actions checks out LFS objects wherever the real-data experiment is run.
+4. Verify the checked-out NPZ SHA-256 and byte size against the manifest.
+5. Run the package-level 97-hour experiment from a clean repository checkout using only the committed LFS object and manifest; retain and inspect the resulting CSV.
+6. Record the exact commit, input hashes and run result in this document.
+
+The project Library copy is a recovery source for completing this gate, not the final experiment dependency. A Git LFS pointer without a successfully uploaded LFS object does not satisfy the gate.
+
+## 9. Acceptance criteria
 
 The experiment is accepted when:
 
@@ -105,6 +118,6 @@ The experiment is accepted when:
 - the run is deterministic for the same data, grid and plan; and
 - full repository tests and pinned Ruff lint/format checks pass.
 
-## 9. Scope closure
+## 10. Scope closure
 
 After this bounded integration exercise, further refinement of the Haiyan track, storm structure, atmospheric dynamics or additional storm datasets is parked unless a concrete simulator requirement justifies reopening it. The next work should move to the shared environmental data architecture and other event classes, beginning with the external-data inspection/preparation workflow and flood processes.
