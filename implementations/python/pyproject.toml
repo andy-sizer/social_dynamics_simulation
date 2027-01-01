@@ -41,6 +41,8 @@ era5 = [
   "numpy",
   "pyproj",
   "netCDF4",
+  "xarray",
+  "cdsapi>=0.7.7",
 ]
 geospatial-validation = [
   "numpy",
