@@ -6,6 +6,9 @@ import json
 
 import pytest
 
+from social_dynamics_simulation.application.terrain_environment_simulation import (
+    TerrainEnvironmentSimulation,
+)
 from social_dynamics_simulation.experiments.environment_event_runner import (
     EnvironmentalEvent,
     EnvironmentalEventPlan,
@@ -13,7 +16,6 @@ from social_dynamics_simulation.experiments.environment_event_runner import (
 )
 from social_dynamics_simulation.experiments.terrain_environment_event_backend import (
     EnvironmentalEventHandlerRegistry,
-    RainfallPulseEventHandler,
     RainfallPulseEventHandler,
     StormLifecycleEventHandler,
     TerrainEnvironmentEventBackend,
