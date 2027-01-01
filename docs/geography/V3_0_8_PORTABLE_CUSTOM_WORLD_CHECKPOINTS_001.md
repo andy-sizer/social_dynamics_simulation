@@ -2,7 +2,7 @@
 
 **Document ID:** V3-GEO-CHECKPOINT-001  
 **Version:** 0.2  
-**Status:** Implementation complete; final validation pending  
+**Status:** Implemented and validated  
 **Date:** 1 January 2027  
 **Related:** V3-GEO-RUNTIME-002; V3-GEO-HYDRO-TOPOLOGY-001; issue #120
 
@@ -36,7 +36,13 @@ The full world is embedded rather than resolved externally by an identifier. Thi
 
 GridSpec.crs is an optional canonical CRS identifier. It is preserved verbatim through world checkpointing. Existing worlds without a CRS remain valid and restore with crs=None. Source-layer CRS and transformations remain recorded in GeographicSourceMetadata; a source CRS must not be confused with the canonical grid CRS.
 
-## 6. Validation requirements
+## 6. Validation results
+
+- Python CI [run 53111635784](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53111635784) passed: **1,649 tests**, 100% configured line and branch coverage, wheel/source-distribution build and install, editable install, source compilation, and V2.0.6 smoke test.
+- Pinned Ruff 0.14.10 [run 53111635739](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53111635739) passed, including lint and changed-file formatting.
+- The tested implementation commit is `be38f277b559a195c1c135a6c44b51cece62f116`; subsequent branch changes are documentation-only.
+
+## 7. Validation coverage
 
 - JSON envelope round trip and checksum verification.
 - Non-square world and internal no-data mask preservation.
@@ -46,6 +52,6 @@ GridSpec.crs is an optional canonical CRS identifier. It is preserved verbatim t
 - Deterministic post-restore continuation compared with an uninterrupted run.
 - Existing demo checkpoint compatibility and regression tests.
 
-## 7. Limitations
+## 8. Limitations
 
 This codec currently covers the state exposed by TerrainEnvironmentSimulation.create_world_run. If that API is extended with additional initial forcing schedules or new model-owned state, the codec schema must be revised and round-trip tests added. The checkpoint is portable JSON, but embedding large raster arrays can be storage-intensive. No external world resolver is currently required or implemented.
