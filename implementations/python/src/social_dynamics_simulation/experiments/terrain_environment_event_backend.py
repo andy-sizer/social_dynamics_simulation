@@ -7,6 +7,9 @@ rejects event types that do not yet have a physical process adapter.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+from typing import Protocol, runtime_checkable
+
 from social_dynamics_simulation.application.terrain_environment_simulation import (
     TerrainEnvironmentObservation,
     TerrainEnvironmentSimulation,
@@ -17,6 +20,67 @@ from social_dynamics_simulation.environment.storms.scheduler_events import (
 from social_dynamics_simulation.experiments.environment_event_runner import (
     EnvironmentalEvent,
 )
+
+
+@runtime_checkable
+class EnvironmentalEventHandler(Protocol):
+    """Translate one portable event into a runtime-owned event value."""
+
+    event_type: str
+
+    def translate(self, event: EnvironmentalEvent) -> StormLifecycleEvent: ...
+
+
+class StormLifecycleEventHandler:
+    """Validate and translate the storm lifecycle event payload."""
+
+    event_type = "storm_lifecycle"
+
+    def translate(self, event: EnvironmentalEvent) -> StormLifecycleEvent:
+        if not isinstance(event, EnvironmentalEvent):
+            raise TypeError("event must be an EnvironmentalEvent")
+        if event.event_type != self.event_type:
+            raise ValueError("event type does not match the storm handler")
+        payload = dict(event.payload)
+        action = payload.get("action")
+        if action not in {"start", "intensity_change", "end"}:
+            raise ValueError("storm_lifecycle action must be start, intensity_change or end")
+        expected = (
+            {"action", "intensity_multiplier"}
+            if action == "intensity_change"
+            else {"action"}
+        )
+        if set(payload) != expected:
+            raise ValueError("storm_lifecycle payload fields do not match its action")
+        return StormLifecycleEvent(
+            event.tick, action, payload.get("intensity_multiplier")
+        )
+
+
+class EnvironmentalEventHandlerRegistry:
+    """Explicit event-type registry; unknown event types fail closed."""
+
+    def __init__(self, handlers: Iterable[EnvironmentalEventHandler] = ()) -> None:
+        self._handlers: dict[str, EnvironmentalEventHandler] = {}
+        for handler in handlers:
+            self.register(handler)
+
+    def register(self, handler: EnvironmentalEventHandler) -> None:
+        if not isinstance(handler, EnvironmentalEventHandler):
+            raise TypeError("handler must implement event_type and translate()")
+        if not isinstance(handler.event_type, str) or not handler.event_type.strip():
+            raise ValueError("handler event_type must be a non-empty string")
+        if handler.event_type in self._handlers:
+            raise ValueError(f"handler already registered: {handler.event_type}")
+        self._handlers[handler.event_type] = handler
+
+    def resolve(self, event_type: str) -> EnvironmentalEventHandler:
+        try:
+            return self._handlers[event_type]
+        except KeyError as exc:
+            raise ValueError(
+                f"no terrain/environment handler is registered for {event_type!r}"
+            ) from exc
 
 
 class TerrainEnvironmentEventBackend:
@@ -30,6 +94,7 @@ class TerrainEnvironmentEventBackend:
         route_runoff: bool = False,
         boundary_cells_are_outlets: bool = False,
         simulation: TerrainEnvironmentSimulation | None = None,
+        handlers: EnvironmentalEventHandlerRegistry | None = None,
     ) -> None:
         if scenario_id not in {"valley_storm", "river_floodplain", "spatial_soil"}:
             raise ValueError("unsupported terrain/environment scenario_id")
@@ -48,7 +113,12 @@ class TerrainEnvironmentEventBackend:
         self._route_runoff = route_runoff
         self._boundary_cells_are_outlets = boundary_cells_are_outlets
         self._simulation = simulation or TerrainEnvironmentSimulation()
-        self._events: list[EnvironmentalEvent] = []
+        if handlers is not None and not isinstance(handlers, EnvironmentalEventHandlerRegistry):
+            raise TypeError("handlers must be an EnvironmentalEventHandlerRegistry")
+        self._handlers = handlers or EnvironmentalEventHandlerRegistry(
+            (StormLifecycleEventHandler(),)
+        )
+        self._events: list[tuple[EnvironmentalEvent, StormLifecycleEvent]] = []
         self._run_id: str | None = None
 
     def schedule(self, event: EnvironmentalEvent) -> None:
@@ -56,40 +126,18 @@ class TerrainEnvironmentEventBackend:
             raise RuntimeError("events cannot be scheduled after the run starts")
         if not isinstance(event, EnvironmentalEvent):
             raise TypeError("event must be an EnvironmentalEvent")
-        if event.event_type != "storm_lifecycle":
-            raise ValueError(
-                f"no terrain/environment adapter is registered for {event.event_type!r}"
-            )
-        payload = dict(event.payload)
-        action = payload.get("action")
-        if action not in {"start", "intensity_change", "end"}:
-            raise ValueError("storm_lifecycle action must be start, intensity_change or end")
-        expected = {"action", "intensity_multiplier"} if action == "intensity_change" else {"action"}
-        if set(payload) != expected:
-            raise ValueError("storm_lifecycle payload fields do not match its action")
-        intensity = payload.get("intensity_multiplier")
-        lifecycle = StormLifecycleEvent(event.tick, action, intensity)
-        if self._events and event.tick < self._events[-1].tick:
-            # Equal-tick events preserve plan insertion order, matching the
-            # runtime queue priority/insertion-order contract.
+        handler = self._handlers.resolve(event.event_type)
+        lifecycle = handler.translate(event)
+        if self._events and event.tick < self._events[-1][0].tick:
             raise ValueError("events must be scheduled in non-decreasing tick order")
-        self._events.append(event)
-        if lifecycle.tick != event.tick:
-            raise ValueError("event tick mismatch")
+        self._events.append((event, lifecycle))
 
     def start(self) -> None:
         if self._run_id is not None:
             raise RuntimeError("backend has already started")
         if not self._events:
             raise ValueError("at least one storm lifecycle event is required")
-        lifecycle = tuple(
-            StormLifecycleEvent(
-                event.tick,
-                event.payload["action"],
-                event.payload.get("intensity_multiplier"),
-            )
-            for event in self._events
-        )
+        lifecycle = tuple(item[1] for item in self._events)
         created = self._simulation.create_event_run(
             lifecycle,
             rng_seed=self._rng_seed,
