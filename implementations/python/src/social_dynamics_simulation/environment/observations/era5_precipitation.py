@@ -215,7 +215,10 @@ class ERA5PrecipitationDataset:
                         ("step_type", self.step_type),
                         ("step_units", str(self.step_units)),
                         ("data_type", self.data_type),
-                        ("source_acquisition_timestamp", "not present in compact NetCDF metadata"),
+                        (
+                            "source_acquisition_timestamp",
+                            "not present in compact NetCDF metadata",
+                        ),
                         ("interval_convention", "(valid_time - 1 hour, valid_time]"),
                         (
                             "model_interval_convention",
@@ -333,7 +336,7 @@ def read_era5_total_precipitation_netcdf(
                     value.minute,
                     value.second,
                     value.microsecond,
-                    tzinfo=datetime.timezone.utc
+                    tzinfo=datetime.timezone.utc,
                 )
                 for value in decoded
             )
