@@ -1,5 +1,7 @@
 name: Expanded Terrain and Priority-Flood Conditioning Validation
 
+# V3.0.8 reproducibility rerun: retain the regional raw/conditioned D8 diagnostics.
+
 on:
   workflow_dispatch:
   push:
