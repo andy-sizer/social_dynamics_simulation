@@ -15,6 +15,7 @@ import math
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Literal
 
 from social_dynamics_simulation.geography.world import RasterLayer, World
 from social_dynamics_simulation.environment.storms.model import StormState
@@ -111,8 +112,21 @@ class VerticalWindShear:
 
     @property
     def downshear_left_bearing_degrees(self) -> float:
-        """Initial Northern Hemisphere hypothesis: 90 degrees left of downshear."""
+        """Northern Hemisphere bearing 90 degrees left of the shear vector."""
         return (self.bearing_degrees - 90.0) % 360.0
+
+    @property
+    def downshear_right_bearing_degrees(self) -> float:
+        """Bearing 90 degrees right of the shear vector."""
+        return (self.bearing_degrees + 90.0) % 360.0
+
+    def downshear_peak_bearing_degrees(self, hemisphere: Literal["north", "south"]) -> float:
+        """Return the hemisphere-relative inner-core peak hypothesis."""
+        if hemisphere == "north":
+            return self.downshear_left_bearing_degrees
+        if hemisphere == "south":
+            return self.downshear_right_bearing_degrees
+        raise ValueError("hemisphere must be 'north' or 'south'")
 
 
 def _distance_km(
@@ -200,11 +214,22 @@ def estimate_environmental_vertical_wind_shear(
 
 @dataclass(frozen=True, slots=True)
 class ShearRainfallConfig:
-    """Controls the initial downshear-left rainfall-asymmetry hypothesis."""
+    """Controls the experimental shear and motion rainfall-asymmetry terms.
+
+    The inner-core peak follows the downshear-left/right hemisphere hypothesis.
+    The outer-rainband peak is placed on the opposite side. These are distinct
+    configurable modes, not universal storm-structure rules.
+    """
 
     strength: float = 0.35
     angular_power: float = 1.0
     reference_shear_m_s: float = 7.5
+    hemisphere: Literal["north", "south"] = "north"
+    outer_rainband_strength: float | None = None
+    inner_core_radius_fraction: float = 0.5
+    transition_fraction: float = 0.1
+    motion_strength: float = 0.0
+    reference_motion_m_s: float = 10.0
 
     def __post_init__(self) -> None:
         if (
@@ -213,6 +238,12 @@ class ShearRainfallConfig:
             or not 0.0 <= self.strength <= 1.0
         ):
             raise ValueError("strength must be finite and in [0, 1]")
+        if self.outer_rainband_strength is not None and (
+            isinstance(self.outer_rainband_strength, bool)
+            or not math.isfinite(self.outer_rainband_strength)
+            or not 0.0 <= self.outer_rainband_strength <= 1.0
+        ):
+            raise ValueError("outer_rainband_strength must be finite and in [0, 1]")
         if (
             isinstance(self.angular_power, bool)
             or not math.isfinite(self.angular_power)
@@ -225,6 +256,46 @@ class ShearRainfallConfig:
             or self.reference_shear_m_s <= 0
         ):
             raise ValueError("reference_shear_m_s must be finite and positive")
+        if self.hemisphere not in ("north", "south"):
+            raise ValueError("hemisphere must be 'north' or 'south'")
+        if (
+            not math.isfinite(self.inner_core_radius_fraction)
+            or not 0.0 < self.inner_core_radius_fraction < 1.0
+        ):
+            raise ValueError("inner_core_radius_fraction must be in (0, 1)")
+        if (
+            not math.isfinite(self.transition_fraction)
+            or not 0.0 < self.transition_fraction < 1.0
+        ):
+            raise ValueError("transition_fraction must be in (0, 1)")
+        if self.inner_core_radius_fraction + self.transition_fraction / 2.0 >= 1.0:
+            raise ValueError("inner-core transition must remain inside the storm radius")
+        if (
+            isinstance(self.motion_strength, bool)
+            or not math.isfinite(self.motion_strength)
+            or not 0.0 <= self.motion_strength <= 1.0
+        ):
+            raise ValueError("motion_strength must be finite and in [0, 1]")
+        if (
+            isinstance(self.reference_motion_m_s, bool)
+            or not math.isfinite(self.reference_motion_m_s)
+            or self.reference_motion_m_s <= 0
+        ):
+            raise ValueError("reference_motion_m_s must be finite and positive")
+        outer_strength = (
+            self.strength
+            if self.outer_rainband_strength is None
+            else self.outer_rainband_strength
+        )
+        if max(self.strength, outer_strength) + self.motion_strength > 1.0:
+            raise ValueError("combined shear and motion strengths must not exceed 1")
+
+
+def _signed_angular_modulation(
+    bearing: float, peak_bearing: float, angular_power: float
+) -> float:
+    cosine = math.cos(bearing - peak_bearing)
+    return math.copysign(abs(cosine) ** angular_power, cosine)
 
 
 def shear_asymmetric_rainfall_field(
@@ -232,22 +303,85 @@ def shear_asymmetric_rainfall_field(
     storm: StormState,
     shear: VerticalWindShear,
     config: ShearRainfallConfig = ShearRainfallConfig(),
+    *,
+    storm_motion_bearing_degrees: float | None = None,
+    storm_motion_speed_m_s: float | None = None,
 ) -> RasterLayer:
-    """Apply a smooth shear-relative angular modulation to the radial field.
+    """Apply distinct inner-core/outer-rainband shear and optional motion terms.
 
-    The modulation has unit angular mean and a maximum downshear-left. A zero
-    strength exactly recovers the symmetric radial field. Grid rows increase
-    northward and columns eastward, matching the storm model's coordinate
-    convention.
+    The shear-driven inner-core maximum is downshear-left in the Northern
+    Hemisphere and downshear-right in the Southern Hemisphere. The outer
+    rainband maximum is on the opposite side. A smooth radial transition avoids
+    a discontinuity between those modes. Storm motion is a separately weighted
+    secondary term and is disabled by default. Zero strengths recover the
+    symmetric radial baseline exactly.
     """
     if not isinstance(config, ShearRainfallConfig):
         raise TypeError("config must be a ShearRainfallConfig")
+    motion_enabled = config.motion_strength > 0.0
+    if motion_enabled:
+        if storm_motion_bearing_degrees is None or storm_motion_speed_m_s is None:
+            raise ValueError(
+                "storm motion bearing and speed are required when motion_strength is positive"
+            )
+        if (
+            isinstance(storm_motion_bearing_degrees, bool)
+            or not math.isfinite(storm_motion_bearing_degrees)
+            or not 0.0 <= storm_motion_bearing_degrees < 360.0
+        ):
+            raise ValueError("storm_motion_bearing_degrees must be in [0, 360)")
+        if (
+            isinstance(storm_motion_speed_m_s, bool)
+            or not math.isfinite(storm_motion_speed_m_s)
+            or storm_motion_speed_m_s < 0.0
+        ):
+            raise ValueError("storm_motion_speed_m_s must be finite and non-negative")
+    elif storm_motion_bearing_degrees is not None or storm_motion_speed_m_s is not None:
+        if storm_motion_bearing_degrees is None or storm_motion_speed_m_s is None:
+            raise ValueError("storm motion bearing and speed must be supplied together")
+        if (
+            isinstance(storm_motion_bearing_degrees, bool)
+            or not math.isfinite(storm_motion_bearing_degrees)
+            or not 0.0 <= storm_motion_bearing_degrees < 360.0
+            or isinstance(storm_motion_speed_m_s, bool)
+            or not math.isfinite(storm_motion_speed_m_s)
+            or storm_motion_speed_m_s < 0.0
+        ):
+            raise ValueError("storm motion inputs are outside their valid ranges")
+
     shear_magnitude = shear.magnitude_m_s
-    has_directional_shear = shear_magnitude > 1e-12
-    effective_strength = config.strength * min(
+    effective_inner_strength = config.strength * min(
         1.0, shear_magnitude / config.reference_shear_m_s
     )
-    peak_bearing = math.radians(shear.downshear_left_bearing_degrees)
+    outer_strength = (
+        config.strength
+        if config.outer_rainband_strength is None
+        else config.outer_rainband_strength
+    )
+    effective_outer_strength = outer_strength * min(
+        1.0, shear_magnitude / config.reference_shear_m_s
+    )
+    effective_motion_strength = (
+        config.motion_strength
+        * min(1.0, float(storm_motion_speed_m_s) / config.reference_motion_m_s)
+        if motion_enabled
+        else 0.0
+    )
+    inner_peak = math.radians(
+        shear.downshear_peak_bearing_degrees(config.hemisphere)
+    )
+    outer_peak = (inner_peak + math.pi) % (2.0 * math.pi)
+    motion_peak = None
+    if motion_enabled:
+        # Right-of-motion in the Northern Hemisphere; mirrored in the south.
+        motion_offset = 90.0 if config.hemisphere == "north" else -90.0
+        motion_peak = math.radians(
+            (float(storm_motion_bearing_degrees) + motion_offset) % 360.0
+        )
+
+    half_transition = config.transition_fraction / 2.0
+    transition_start = config.inner_core_radius_fraction - half_transition
+    transition_end = config.inner_core_radius_fraction + half_transition
     rows: list[tuple[float | None, ...]] = []
     for row_index in range(world.grid.rows):
         values: list[float | None] = []
@@ -259,14 +393,37 @@ def shear_asymmetric_rainfall_field(
             east = column_index - storm.centre_column
             distance = math.hypot(north, east)
             radial = max(0.0, 1.0 - distance / storm.radius_cells)
-            if not has_directional_shear or distance == 0.0 or radial == 0.0:
+            if radial == 0.0 or distance == 0.0:
                 angular = 1.0
             else:
                 bearing = math.atan2(east, north)
-                cosine = math.cos(bearing - peak_bearing)
-                angular = 1.0 + effective_strength * math.copysign(
-                    abs(cosine) ** config.angular_power, cosine
+                radial_fraction = distance / storm.radius_cells
+                if radial_fraction <= transition_start:
+                    blend = 0.0
+                elif radial_fraction >= transition_end:
+                    blend = 1.0
+                else:
+                    progress = (
+                        radial_fraction - transition_start
+                    ) / (transition_end - transition_start)
+                    blend = progress * progress * (3.0 - 2.0 * progress)
+                inner_pattern = _signed_angular_modulation(
+                    bearing, inner_peak, config.angular_power
                 )
+                outer_pattern = _signed_angular_modulation(
+                    bearing, outer_peak, config.angular_power
+                )
+                shear_pattern = (1.0 - blend) * inner_pattern + blend * outer_pattern
+                angular = (
+                    1.0
+                    + effective_inner_strength * (1.0 - blend) * inner_pattern
+                    + effective_outer_strength * blend * outer_pattern
+                )
+                if motion_peak is not None:
+                    angular += effective_motion_strength * _signed_angular_modulation(
+                        bearing, motion_peak, config.angular_power
+                    )
+                angular = max(0.0, angular)
             values.append(
                 storm.peak_rainfall_mm_per_tick
                 * storm.intensity_multiplier
