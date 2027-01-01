@@ -216,6 +216,8 @@ class TerrainEnvironmentEventBackend:
             raise TypeError("event must be an EnvironmentalEvent")
         if event.tick >= self._horizon:
             raise ValueError("event tick must be before the configured horizon")
+        if any(existing.event_id == event.event_id for existing, _ in self._events):
+            raise ValueError("event IDs must be unique within a backend run")
         translated = self._handlers.resolve(event.event_type).translate(event)
         if self._events and event.tick < self._events[-1][0].tick:
             raise ValueError("events must be scheduled in non-decreasing tick order")
