@@ -501,13 +501,21 @@ class _TerrainEnvironmentStateCodec:
             "boundary_cells_are_outlets": (
                 state.process.config.boundary_cells_are_outlets
             ),
+            "event_plan": [
+                [event.tick, event.action, event.intensity_multiplier]
+                for event in state.storm_lifecycle.event_plan
+            ],
         }
 
     def decode(self, payload: object) -> dict[str, object]:
-        if not isinstance(payload, dict) or set(payload) != {
+        legacy_fields = {
             "scenario_id",
             "route_runoff",
             "boundary_cells_are_outlets",
+        }
+        if not isinstance(payload, dict) or frozenset(payload) not in {
+            frozenset(legacy_fields),
+            frozenset(legacy_fields | {"event_plan"}),
         }:
             raise ValueError("terrain environment model state fields are invalid")
         scenario_id = payload["scenario_id"]
@@ -534,6 +542,20 @@ class _TerrainEnvironmentStateCodec:
             "deterministic-spatial-soil-valley-storm-v1": "spatial_soil",
             "deterministic-valley-storm-lifecycle-v1": "valley_storm",
         }[scenario_id]
+        if "event_plan" in payload:
+            raw_plan = payload["event_plan"]
+            if not isinstance(raw_plan, list):
+                raise ValueError("checkpoint storm event plan must be a list")
+            try:
+                decoded["event_plan"] = tuple(
+                    StormLifecycleEvent(item[0], item[1], item[2])
+                    for item in raw_plan
+                    if isinstance(item, list) and len(item) == 3
+                )
+            except (TypeError, ValueError, IndexError) as exc:
+                raise ValueError("checkpoint storm event plan is invalid") from exc
+            if len(decoded["event_plan"]) != len(raw_plan):
+                raise ValueError("checkpoint storm event plan is invalid")
         return decoded
 
 
@@ -1432,6 +1454,11 @@ class TerrainEnvironmentSimulation:
                     boundary_cells_are_outlets=component["boundary_cells_are_outlets"],
                     scenario_id=component["scenario_id"],
                 )
+                event_plan = component.get("event_plan")
+                if event_plan is not None:
+                    restored_state.storm_lifecycle = StormScenarioState(
+                        restored_state.process.storm, event_plan
+                    )
                 return restored_state
 
             world = component["world"]
