@@ -125,7 +125,7 @@ def test_shared_search_handles_multiple_sink_plateaus_in_one_grid_pass():
 
 
 def test_breaching_without_path_materialization_preserves_conditioned_result():
-    grid, elevation = _pit_fixture()
+    grid, elevation = _pit()
     with_paths = breach_depressions_d8(elevation, grid)
     without_paths = breach_depressions_d8(elevation, grid, include_paths=False)
     assert without_paths.breached_paths == ()
@@ -136,7 +136,7 @@ def test_breaching_without_path_materialization_preserves_conditioned_result():
 
 
 def test_breaching_without_paths_preserves_cut_depth_limit_behaviour():
-    grid, elevation = _pit_fixture()
+    grid, elevation = _pit()
     result = breach_depressions_d8(
         elevation, grid, maximum_cut_depth_m=0.0, include_paths=False
     )
@@ -146,6 +146,6 @@ def test_breaching_without_paths_preserves_cut_depth_limit_behaviour():
 
 
 def test_breaching_rejects_non_boolean_path_materialization_option():
-    grid, elevation = _pit_fixture()
+    grid, elevation = _pit()
     with pytest.raises(ValueError, match="include_paths"):
         breach_depressions_d8(elevation, grid, include_paths=1)

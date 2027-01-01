@@ -12,6 +12,7 @@ import heapq
 import math
 from collections import deque
 from dataclasses import dataclass
+from typing import cast
 
 from social_dynamics_simulation.geography.world import Cell, GridSpec, RasterLayer
 
@@ -222,7 +223,7 @@ def breach_depressions_d8(
             if previous_target is None or next_target < previous_target:
                 required_targets[successor] = next_target
         for (row, column), target in required_targets.items():
-            conditioned[row][column] = min(conditioned[row][column], target)
+            conditioned[row][column] = min(cast(float, conditioned[row][column]), target)
         reachable_roots = tuple(root for root in roots if root in successors)
         breached_path_count = len(reachable_roots)
         if include_paths:
