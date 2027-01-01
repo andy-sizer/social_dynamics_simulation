@@ -176,6 +176,10 @@ class EnvironmentalEventRunner:
                 "backend must implement schedule(), start(), advance_to() and observe()"
             )
 
+        configure_horizon = getattr(backend, "configure_horizon", None)
+        if callable(configure_horizon):
+            configure_horizon(plan.horizon_exclusive)
+
         # Stable ordering makes same-tick dispatch deterministic across replays.
         # Python sorting is stable: same-tick events retain the explicit plan
         # order, matching scheduler priority/insertion-order semantics.
