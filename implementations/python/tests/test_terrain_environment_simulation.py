@@ -641,7 +641,7 @@ def _explicit_hydrology_config(world):
         initial_reach_states=(RiverReachState("main", 0.0),),
         floodplain_state=floodplain_state,
         floodplain_cells=floodplain_cells,
-        reach_outflow_schedule_m3=((( "main", 0.0),),) * 8,
+        reach_outflow_schedule_m3=((("main", 0.0),),) * 8,
         floodplain_drainage_schedule_m3=(0.0,) * 8,
     )
 
@@ -664,7 +664,8 @@ def test_explicit_world_runtime_accepts_and_runs_caller_hydrology_topology():
     assert state.river_floodplain_process.reach_cells == config.reach_cells
     assert state.river_floodplain_process.floodplain_cells == config.floodplain_cells
     assert {
-        layer.layer_id for layer in simulation.observe(created.run_id).environment.rasters
+        layer.layer_id
+        for layer in simulation.observe(created.run_id).environment.rasters
     } >= {"floodplain_water_depth", "floodplain_inundation_extent"}
 
     simulation.start_run(created.run_id)
