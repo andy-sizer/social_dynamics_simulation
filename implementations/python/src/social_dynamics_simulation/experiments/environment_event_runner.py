@@ -203,7 +203,9 @@ class EnvironmentalEventRunner:
         final_observation = backend.observe()
         final_tick = getattr(getattr(final_observation, "run", None), "tick", None)
         if final_tick is not None and final_tick != plan.horizon_exclusive:
-            raise ValueError("backend final observation does not match the exclusive horizon")
+            raise ValueError(
+                "backend final observation does not match the exclusive horizon"
+            )
         history = getattr(final_observation, "history", None)
         if history is not None and (
             getattr(history, "has_more", False)
