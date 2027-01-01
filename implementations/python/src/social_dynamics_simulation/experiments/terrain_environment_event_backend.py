@@ -7,8 +7,6 @@ rejects event types that do not yet have a physical process adapter.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-
 from social_dynamics_simulation.application.terrain_environment_simulation import (
     TerrainEnvironmentObservation,
     TerrainEnvironmentSimulation,
@@ -71,13 +69,10 @@ class TerrainEnvironmentEventBackend:
             raise ValueError("storm_lifecycle payload fields do not match its action")
         intensity = payload.get("intensity_multiplier")
         lifecycle = StormLifecycleEvent(event.tick, action, intensity)
-        if self._events and (event.tick, event.event_id) < (
-            self._events[-1].tick,
-            self._events[-1].event_id,
-        ):
-            # The orchestration runner guarantees sorted dispatch. Direct callers
-            # receive the same deterministic ordering requirement.
-            raise ValueError("events must be scheduled in deterministic order")
+        if self._events and event.tick < self._events[-1].tick:
+            # Equal-tick events preserve plan insertion order, matching the
+            # runtime queue priority/insertion-order contract.
+            raise ValueError("events must be scheduled in non-decreasing tick order")
         self._events.append(event)
         if lifecycle.tick != event.tick:
             raise ValueError("event tick mismatch")
