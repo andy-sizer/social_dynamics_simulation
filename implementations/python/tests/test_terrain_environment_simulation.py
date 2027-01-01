@@ -504,8 +504,7 @@ def _environment_for(world):
             "surface_water",
             "mm",
             tuple(
-                tuple(None if value is None else 0.0 for value in row)
-                for row in mask
+                tuple(None if value is None else 0.0 for value in row) for row in mask
             ),
         ),
     )
