@@ -64,7 +64,10 @@ class EnvironmentalEvent:
             raise ValueError("payload_json must contain valid JSON") from exc
         if not isinstance(value, dict):
             raise ValueError("event payload JSON must be an object")
-        if json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False) != self.payload_json:
+        canonical = json.dumps(
+            value, sort_keys=True, separators=(",", ":"), allow_nan=False
+        )
+        if canonical != self.payload_json:
             raise ValueError("event payload JSON must use canonical encoding")
 
     @property
