@@ -8,6 +8,7 @@ rejects event types that do not yet have a physical process adapter.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from dataclasses import replace
 from typing import Protocol, runtime_checkable
 
 from social_dynamics_simulation.application.terrain_environment_simulation import (
@@ -159,4 +160,24 @@ class TerrainEnvironmentEventBackend:
     def observe(self) -> TerrainEnvironmentObservation:
         if self._run_id is None:
             raise RuntimeError("backend has not started")
-        return self._simulation.observe(self._run_id, history_limit=500)
+        observation = self._simulation.observe(self._run_id, history_limit=500)
+        records = list(observation.history.records)
+        cursor = observation.history.next_cursor
+        snapshot_count = observation.history.snapshot_count
+        while cursor is not None:
+            page = self._simulation.observe(
+                self._run_id, history_limit=500, cursor=cursor
+            ).history
+            if page.snapshot_count != snapshot_count:
+                raise RuntimeError("history pagination snapshot changed during read")
+            records.extend(page.records)
+            cursor = page.next_cursor
+        if len(records) != snapshot_count:
+            raise RuntimeError("complete history pagination returned missing records")
+        complete_history = replace(
+            observation.history,
+            records=tuple(records),
+            next_cursor=None,
+            has_more=False,
+        )
+        return replace(observation, history=complete_history)
