@@ -473,3 +473,8 @@ Next step is to inventory station coordinates, river/catchment, record period, t
 - **Haiyan atmospheric/rainfall validation:** partially enabled by supplied ERA5 surface/wave/precipitation files, but blocked from time-varying shear and independent event-wide rainfall evaluation by missing pressure-level time series and additional IMERG granules.
 - **Second storm:** Mangkhut now has a documented source inventory and event window; no raw event dataset has yet been acquired or run through the simulator.
 - **Discharge/flood validation:** coastal high-water/inundation survey evidence is identifiable; observed river discharge remains unverified. DPWH streamflow portal is the next source to inspect. Coastal surge/run-up and riverine rainfall flooding must remain separate validation targets.
+
+
+### 11.5 DPWH streamflow portal — interpretation caveat
+
+The DPWH Manual on Streamflow explains that many national stations are non-recording stations equipped with staff gauges read regularly three times daily; discharge is derived from stage using a rating relation, and the StreaMS system exposes station metadata, daily discharge and discharge measurements. See the [DPWH Manual on Streamflow](https://www.dpwh.gov.ph/dpwh/sites/default/files/issuances/DO_023_s2017.pdf) and the [DPWH StreaMS system description](https://www.dpwh.gov.ph/dpwh/sites/default/files/issuances/do_043_s2024.pdf). This means DPWH data may be suitable for daily catchment-response checks if the relevant station and 2013 record exist, but it should not be assumed to resolve sub-daily flood peaks. Inspect actual station records, observation times, rating-table versions and quality flags before use.
