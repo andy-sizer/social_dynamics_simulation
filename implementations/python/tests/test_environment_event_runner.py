@@ -58,8 +58,6 @@ def test_event_payload_is_canonical_json_and_read_only():
         {"event_id": "x", "event_type": "storm", "tick": -1},
     ],
 )
-
-
 def test_event_rejects_invalid_identity_or_time(kwargs):
     with pytest.raises(ValueError):
         EnvironmentalEvent.create(**kwargs)
@@ -178,9 +176,7 @@ def test_runner_rejects_final_observation_at_wrong_tick():
 
         def observe(self):
             self.observation_count += 1
-            observed_tick = (
-                self.tick if self.observation_count == 1 else self.tick - 1
-            )
+            observed_tick = self.tick if self.observation_count == 1 else self.tick - 1
             return SimpleNamespace(
                 run=SimpleNamespace(tick=observed_tick),
                 history=None,
