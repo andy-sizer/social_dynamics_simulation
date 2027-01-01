@@ -205,3 +205,71 @@ At the 10 km² contributing-area threshold, the all-boundary run produced 126,96
 The result indicates that changing between the all-boundary, north-only and south-only outlet assumptions changes contributing-area maxima and candidate counts, but does not materially change the reported HydroRIVERS proximity coverage in this restricted reference window. It does not establish that the boundary assumption is the dominant cause of regional network expansion. West/east sensitivity remains untested because those raster edges are entirely no-data in the available mosaic. No edge mask is selected as a production setting, and issue #111 remains open.
 
 **Validation record:** run **53082703420** completed with conclusion `success`; its sole job completed successfully. Artifact SHA-256: `4fd5f427670b264e52848d68c598541737e0d804db99725aed144ffca97d8daf`. The regional workflow is diagnostic evidence only; the HydroRIVERS domain mismatch and DSM/reference limitations above remain unresolved.
+
+
+## 16. V3.0.8 expanded regional rerun with breaching and outlet sensitivity — 2 January 2027
+
+The expanded regional workflow passed on the active V3.0.8 development branch
+(Actions run [53178868070](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53178868070);
+artifact: `expanded-terrain-conditioning-report`). It reconstructed the
+660 × 660, 500 m EPSG:32649 comparison grid with 281,981 valid cells from six
+available Copernicus GLO-30 tiles. Three requested tiles were unavailable:
+N16/E109, N17/E108 and N17/E109. The source remains a DSM and the missing
+tiles mean the nominal 3 × 3 source window is incomplete. The mosaic checksum
+is `c4b6104035f6c232e2262f780dd2b9f7dfc07b15e97bebc50ba18a7d3d62663e`.
+The HydroRIVERS Asia archive checksum is
+`29780b0a75f90024f22e7e2029e5e3045f7325cda0528db65c5cc4c864b98525`;
+the selected reference domain contains 94 reach parts and 459 unique grid
+cells.
+
+At the 10 km² contributing-area threshold and 500 m nearest-cell tolerance,
+the rerun reports:
+
+| Method | Candidate cells | Maximum contributing area | Candidate coverage | Reference coverage |
+|---|---:|---:|---:|---:|
+| Raw steepest-lower D8 | 4,284 | 130.25 km² | 1.75% | 28.98% |
+| Least-cost breaching | 11,569 | 24,738.50 km² | 1.44% | 50.76% |
+| Priority-Flood, full boundary | 126,968 | 62,365.25 km² | 0.13% | 50.54% |
+| Priority-Flood, north-edge outlets only | 127,142 | 62,418.25 km² | 0.13% | 50.54% |
+| Priority-Flood, south-edge outlets only | 127,032 | 70,442.50 km² | 0.13% | 50.54% |
+| Priority-Flood, 25 m fill cap | 122,812 | 45,920.75 km² | 0.13% | 49.02% |
+| Priority-Flood, 50 m fill cap | 124,336 | 50,269.50 km² | 0.13% | 50.54% |
+| Priority-Flood, 100 m fill cap | 125,390 | 56,272.00 km² | 0.13% | 50.54% |
+| Priority-Flood, 250 m fill cap | 126,072 | 57,684.25 km² | 0.13% | 50.54% |
+
+Candidate coverage is the fraction of a method's candidate cells matched to a
+reference cell within the tolerance; reference coverage is the fraction of
+reference cells matched by a candidate. Neither is precision/recall against
+ground truth or a hydrological accuracy score. The HydroRIVERS reference is
+derived from HydroSHEDS and has different reach-inclusion criteria from a
+contributing-area threshold.
+
+Three conclusions are supported:
+
+1. **The depth-limited multi-minimum correction did not remove regional
+   over-connection.** The corrected method still produces roughly 123,000–
+   126,000 candidate cells at the 10 km² threshold and maximum contributing
+   areas of roughly 45,900–57,700 km².
+2. **Outlet placement matters, but does not explain the whole discrepancy.**
+   North-only and south-only boundary seeding produce materially different
+   maximum contributing areas (about 62,400 versus 70,400 km²), while their
+   reference coverage remains the same at the reported precision. Neither
+   outlet choice approaches the raw-D8 maximum area.
+3. **Least-cost breaching is a useful experimental comparator, not a
+   resolution.** It reduces the candidate set substantially relative to
+   Priority-Flood and raises reference coverage relative to raw D8, but it
+   still has 11,569 candidates and a 24,738.5 km² maximum contributing area.
+   Its cumulative-positive-elevation-gain path cost is a heuristic, not
+   calibrated erosion or geomorphic channel formation.
+
+The result therefore narrows, but does not close, issue #111. It indicates
+that outlet placement is a contributing sensitivity and that the specified
+breaching alternative changes the trade-off, while the dominant remaining
+network expansion is still unexplained. The incomplete 3 × 3 DSM mosaic,
+upstream catchments extending beyond the finite domain, no-data boundaries,
+flat routing and D8 single-flow assumptions remain possible interacting
+causes. The next diagnostic should isolate finite-domain truncation and
+no-data-edge effects against a second complete terrain region or higher-quality
+bare-earth reference, then inspect basin partitioning and directed graph
+changes. Priority-Flood remains experimental; no fill-depth default or
+production routing method is selected from this rerun.
