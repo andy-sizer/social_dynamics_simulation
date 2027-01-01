@@ -1115,6 +1115,7 @@ class TerrainEnvironmentSimulation:
         event_plan: tuple[StormLifecycleEvent, ...],
         *,
         rng_seed: int = 42,
+        rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
         river_floodplain: RiverFloodplainConfiguration | None = None,
     ) -> RunSnapshot:
         """Create a run from an explicit world and forcing configuration.
@@ -1153,7 +1154,13 @@ class TerrainEnvironmentSimulation:
                             "environmental rasters must preserve the world's no-data mask"
                         )
         lifecycle = StormScenarioState(storm, event_plan)
-        process = EnvironmentalStepProcess(world, environmental_state, storm, config)
+        process = EnvironmentalStepProcess(
+            world,
+            environmental_state,
+            storm,
+            config,
+            rainfall_schedule_mm=rainfall_schedule_mm,
+        )
         if river_floodplain is not None and not isinstance(
             river_floodplain, RiverFloodplainConfiguration
         ):
