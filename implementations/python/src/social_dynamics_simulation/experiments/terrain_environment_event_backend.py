@@ -596,6 +596,13 @@ class TerrainEnvironmentEventBackend:
         if track_update_events and not storm_events:
             raise ValueError("storm_track_update requires an explicit storm lifecycle")
         if track_update_events:
+            if (
+                sum(item.action == "start" for item in storm_events) != 1
+                or sum(item.action == "end" for item in storm_events) != 1
+            ):
+                raise ValueError(
+                    "storm track updates require exactly one start and one end event"
+                )
             start_tick = next(item.tick for item in storm_events if item.action == "start")
             end_tick = next(item.tick for item in storm_events if item.action == "end")
             update_ticks = [event.tick for event, _ in track_update_events]
