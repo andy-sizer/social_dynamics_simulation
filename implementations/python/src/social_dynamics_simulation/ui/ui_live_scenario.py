@@ -105,6 +105,7 @@ li { margin: .3rem 0; }
 <div class="toolbar"><button id="add-event" type="button">Add event to plan</button><button id="cancel-event-edit" type="button" hidden>Cancel edit</button><button id="clear-events" type="button">Clear event plan</button><button id="load-interaction-example" type="button">Load mixed-event example</button></div>
 <p class="muted">The example combines two independently tracked storms, a prescribed drought interval and additional rainfall. It demonstrates event/process composition, not atmospheric interaction between storms.</p>
 <p id="event-builder-status" class="muted" role="status" aria-live="polite">No custom events added. The built-in scenario will be used unless you add events.</p>
+<div class="event-diagnostics" aria-label="Scenario interaction analysis"><strong>Scenario interaction checks</strong><ul id="event-plan-diagnostics"><li>Add events to inspect lifecycle and overlap relationships.</li></ul></div>
 <div id="event-plan-timeline" class="event-timeline" role="list" aria-label="Configured event timeline"></div>
 <ol id="event-plan-list" aria-label="Configured event plan"></ol>
 <details><summary>Advanced: inspect or edit event-plan JSON</summary>
@@ -123,6 +124,10 @@ li { margin: .3rem 0; }
 .event-tick-group h3{font-size:.95rem;margin:.1rem 0 .4rem}
 .event-tick-group ol{margin:.2rem 0;padding-left:1.3rem}
 .event-tick-group li{overflow-wrap:anywhere}
+.event-diagnostics{border:1px solid #8888;border-radius:.4rem;padding:.55rem;margin:.5rem 0}
+.event-diagnostics ul{margin:.35rem 0;padding-left:1.3rem}
+.event-diagnostics li{margin:.2rem 0}
+.event-diagnostics .warning{font-weight:600}
 #compare-table{width:100%;border-collapse:collapse;margin-top:.5rem}
 #compare-table th,#compare-table td{text-align:left;padding:.45rem;border-bottom:1px solid #8885;font-variant-numeric:tabular-nums}
 #compare-table td:not(:first-child),#compare-table th:not(:first-child){text-align:right}
@@ -534,6 +539,127 @@ function eventFromForm() {
   }
   return { event_id: eventId, event_type: eventType, tick, payload };
 }
+function analyseEventPlan(plan) {
+  const warnings = [];
+  const storms = new Map();
+  const droughts = [];
+  let activeDrought = null;
+  const ordered = plan.map((event, index) => ({ event, index }))
+    .sort((a, b) => a.event.tick - b.event.tick || a.index - b.index);
+  for (const { event } of ordered) {
+    const payload = event.payload || {};
+    if (event.event_type === "storm_lifecycle") {
+      const id = payload.storm_id;
+      if (!id) continue;
+      if (!storms.has(id)) storms.set(id, { start: null, end: null, tracks: [] });
+      const phase = storms.get(id);
+      if (payload.action === "start") {
+        if (phase.start !== null && phase.end === null) {
+          warnings.push("Storm " + id + " is started again before its previous lifecycle ends.");
+        }
+        if (phase.start !== null && phase.end !== null) {
+          warnings.push("Storm " + id + " has more than one lifecycle; review the event ordering.");
+        }
+        phase.start = event.tick;
+        phase.end = null;
+      } else if (payload.action === "end") {
+        if (phase.start === null || phase.end !== null) {
+          warnings.push("Storm " + id + " ends without one active lifecycle.");
+        } else if (event.tick < phase.start) {
+          warnings.push("Storm " + id + " ends before it starts.");
+        } else phase.end = event.tick;
+      } else if (payload.action === "intensity_change" &&
+          (phase.start === null || phase.end !== null || event.tick < phase.start)) {
+        warnings.push("Storm " + id + " intensity changes outside its active interval.");
+      }
+    } else if (event.event_type === "storm_track_update") {
+      const id = payload.storm_id;
+      const phase = storms.get(id);
+      if (!phase || phase.start === null || phase.end !== null ||
+          event.tick < phase.start || (phase.end !== null && event.tick >= phase.end)) {
+        warnings.push("Track update for storm " + id + " may occur outside its active interval.");
+      } else phase.tracks.push(event.tick);
+    } else if (event.event_type === "drought_lifecycle") {
+      if (payload.action === "start") {
+        if (activeDrought) warnings.push("A second drought starts before the first drought ends; the backend currently supports one drought interval per run.");
+        else activeDrought = { start: event.tick, end: null };
+      } else if (payload.action === "intensity_change" && !activeDrought) {
+        warnings.push("Drought intensity changes before a drought starts.");
+      } else if (payload.action === "end") {
+        if (!activeDrought) warnings.push("Drought ends without an active drought interval.");
+        else {
+          activeDrought.end = event.tick;
+          droughts.push(activeDrought);
+          activeDrought = null;
+        }
+      }
+    }
+  }
+  for (const [id, phase] of storms) {
+    if (phase.start !== null && phase.end === null) {
+      warnings.push("Storm " + id + " has no end event; the backend requires lifecycle closure within the run horizon.");
+    }
+  }
+  if (activeDrought) {
+    warnings.push("Drought has no end event; the backend requires lifecycle closure within the run horizon.");
+  }
+  const stormIntervals = [...storms.entries()]
+    .filter(([, phase]) => phase.start !== null && phase.end !== null)
+    .map(([id, phase]) => ({ id, start: phase.start, end: phase.end }));
+  const stormPairs = [];
+  for (let i = 0; i < stormIntervals.length; i++) {
+    for (let j = i + 1; j < stormIntervals.length; j++) {
+      const a = stormIntervals[i], b = stormIntervals[j];
+      if (Math.max(a.start, b.start) < Math.min(a.end, b.end)) {
+        stormPairs.push(a.id + " + " + b.id);
+      }
+    }
+  }
+  const stormDroughtPairs = [];
+  for (const storm of stormIntervals) for (const drought of droughts) {
+    if (Math.max(storm.start, drought.start) < Math.min(storm.end, drought.end)) {
+      stormDroughtPairs.push(storm.id);
+    }
+  }
+  const pulseDuringDrought = plan.filter(event =>
+    (event.event_type === "rainfall_pulse" ||
+      event.event_type === "spatial_rainfall_pulse") &&
+    droughts.some(drought => event.tick >= drought.start && event.tick < drought.end)
+  ).length;
+  return {
+    warnings,
+    stormPairs,
+    stormDroughtPairs,
+    pulseDuringDrought,
+    stormCount: stormIntervals.length,
+    droughtCount: droughts.length
+  };
+}
+function renderEventPlanDiagnostics(plan) {
+  const target = byId("event-plan-diagnostics");
+  target.replaceChildren();
+  const analysis = analyseEventPlan(plan);
+  const lines = [
+    analysis.stormCount + " closed storm lifecycle(s); " +
+      analysis.droughtCount + " closed drought interval(s).",
+    analysis.stormPairs.length
+      ? "Concurrent storm intervals: " + analysis.stormPairs.join("; ") +
+        ". This describes overlapping forcing windows, not atmospheric interaction."
+      : "No overlapping storm intervals detected.",
+    analysis.stormDroughtPairs.length
+      ? "Storm–drought overlap: " + [...new Set(analysis.stormDroughtPairs)].join(", ") +
+        ". Drought forcing scales precipitation and ET demand; this is not a coupled drought-feedback model."
+      : "No storm–drought interval overlap detected.",
+    analysis.pulseDuringDrought
+      ? analysis.pulseDuringDrought + " rainfall pulse(s) occur during a drought interval; check that this is intentional."
+      : "No additional rainfall pulses occur during a drought interval."
+  ];
+  for (const line of lines) addText(target, "li", line);
+  for (const warning of analysis.warnings) {
+    const item = addText(target, "li", "Review: " + warning);
+    item.className = "warning";
+  }
+}
 function syncEventPlanEditor() {
   const plan = eventEntries.map(entry => ({ event: entry.event, order: entry.order }))
     .sort((a, b) => a.event.tick - b.event.tick || a.order - b.order)
@@ -573,6 +699,7 @@ function syncEventPlanEditor() {
   const concurrentTicks = [...groups.values()].filter(entries =>
     new Set(entries.map(entry => entry.event.event_type)).size > 1
   ).length;
+  renderEventPlanDiagnostics(plan);
   eventBuilderStatus(plan.length
     ? plan.length + " events · " + groups.size + " active ticks · " +
       eventTypes.size + " event types · " + concurrentTicks +
