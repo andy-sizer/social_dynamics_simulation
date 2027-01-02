@@ -210,5 +210,7 @@ jobs:
           path: |
             implementations/python/coverage.xml
             implementations/python/coverage.json
+            implementations/python/pytest-results.xml
+            implementations/python/pytest-lane-summary.json
           if-no-files-found: ignore
           retention-days: 90
