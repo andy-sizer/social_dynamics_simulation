@@ -184,12 +184,27 @@ def test_invalid_lifecycle_transition_fields_are_rejected(kwargs):
 @pytest.mark.parametrize(
     "kwargs",
     [
-        {"tick": -1, "centre_row": 0, "centre_column": 0,
-         "velocity_rows_per_tick": 0, "velocity_columns_per_tick": 0},
-        {"tick": 1, "centre_row": True, "centre_column": 0,
-         "velocity_rows_per_tick": 0, "velocity_columns_per_tick": 0},
-        {"tick": 1, "centre_row": 0, "centre_column": 0,
-         "velocity_rows_per_tick": 0, "velocity_columns_per_tick": float("inf")},
+        {
+            "tick": -1,
+            "centre_row": 0,
+            "centre_column": 0,
+            "velocity_rows_per_tick": 0,
+            "velocity_columns_per_tick": 0,
+        },
+        {
+            "tick": 1,
+            "centre_row": True,
+            "centre_column": 0,
+            "velocity_rows_per_tick": 0,
+            "velocity_columns_per_tick": 0,
+        },
+        {
+            "tick": 1,
+            "centre_row": 0,
+            "centre_column": 0,
+            "velocity_rows_per_tick": 0,
+            "velocity_columns_per_tick": float("inf"),
+        },
     ],
 )
 def test_invalid_track_fix_fields_are_rejected(kwargs):
