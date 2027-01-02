@@ -1184,8 +1184,7 @@ def test_independent_storms_accept_distinct_initial_conditions():
     starts = [
         record.observation
         for record in observation.history.records
-        if record.kind == "event"
-        and record.observation.event_type == "storm_started"
+        if record.kind == "event" and record.observation.event_type == "storm_started"
     ]
     assert [
         json.loads(item.data_json)["initial_state"]["centre_row"] for item in starts
