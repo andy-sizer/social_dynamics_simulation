@@ -907,7 +907,35 @@ class _CustomWorldTerrainEnvironmentStateCodec:
                 "intensity_multiplier": state.storm_lifecycle.storm.intensity_multiplier,
             },
             "event_plan": [
-                [event.tick, event.action, event.intensity_multiplier]
+                [
+                    event.tick,
+                    event.action,
+                    event.intensity_multiplier,
+                    event.event_id,
+                    event.storm_id,
+                    (
+                        {
+                            "storm_id": event.initial_state.storm_id,
+                            "centre_row": event.initial_state.centre_row,
+                            "centre_column": event.initial_state.centre_column,
+                            "radius_cells": event.initial_state.radius_cells,
+                            "peak_rainfall_mm_per_tick": (
+                                event.initial_state.peak_rainfall_mm_per_tick
+                            ),
+                            "velocity_rows_per_tick": (
+                                event.initial_state.velocity_rows_per_tick
+                            ),
+                            "velocity_columns_per_tick": (
+                                event.initial_state.velocity_columns_per_tick
+                            ),
+                            "intensity_multiplier": (
+                                event.initial_state.intensity_multiplier
+                            ),
+                        }
+                        if event.initial_state is not None
+                        else None
+                    ),
+                ]
                 for event in state.storm_lifecycle.event_plan
             ],
             "river_floodplain": topology,
@@ -988,10 +1016,14 @@ class _CustomWorldTerrainEnvironmentStateCodec:
                 item[0],
                 item[1],
                 item[2],
-                item[3] if len(item) == 4 else None,
+                item[3] if len(item) >= 4 else None,
+                item[4] if len(item) >= 5 else storm.storm_id,
+                StormState(**item[5])
+                if len(item) == 6 and item[5] is not None
+                else None,
             )
             for item in payload["event_plan"]
-            if isinstance(item, list) and len(item) in {3, 4}
+            if isinstance(item, list) and len(item) in {3, 4, 5, 6}
         )
         if len(event_plan) != len(payload["event_plan"]):
             raise ValueError("checkpoint storm event plan is invalid")
