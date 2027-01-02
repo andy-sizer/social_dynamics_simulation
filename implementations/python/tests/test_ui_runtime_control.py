@@ -180,7 +180,7 @@ def test_live_runtime_api_executes_two_storm_drought_rainfall_mix():
     } <= event_types
     water = next(
         item["observation"]
-        for item in records
+        for item in reversed(records)
         if item["kind"] == "process"
         and item["observation"]["process_name"] == "environmental_water_step"
     )
