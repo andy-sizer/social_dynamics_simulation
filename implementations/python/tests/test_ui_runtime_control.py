@@ -50,6 +50,7 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
     assert "function renderProcessComposition()" in page
     assert "process_composition" in page
     assert "depends on:" in page
+    assert "active at current tick" in page
     assert "function renderProcessSummary()" in page
     assert "currently loaded history window" in page
     assert "renderEventPlanDiagnostics(plan)" in page
