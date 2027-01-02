@@ -639,7 +639,7 @@ def test_storm_track_update_changes_rainfall_footprint_and_is_recorded():
         track_update_event("track-east", 2, row=2.0, column=3.0),
         storm_event("storm-end", 4, "end"),
     )
-    plan = EnvironmentalEventPlan(events, 5, "single")
+    plan = EnvironmentalEventPlan(events, 5, "sequential")
     result = EnvironmentalEventRunner().run(plan, backend)
 
     state = simulation._states[result.run_id]
