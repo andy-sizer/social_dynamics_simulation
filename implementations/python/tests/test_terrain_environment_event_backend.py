@@ -15,10 +15,12 @@ from social_dynamics_simulation.experiments.environment_event_runner import (
     EnvironmentalEventRunner,
 )
 from social_dynamics_simulation.experiments.terrain_environment_event_backend import (
+    DroughtLifecycleEventHandler,
     EnvironmentalEventHandlerRegistry,
     RainfallPulseEventHandler,
     SpatialRainfallPulseEventHandler,
     StormLifecycleEventHandler,
+    StormTrackUpdateEventHandler,
     TerrainEnvironmentEventBackend,
 )
 
@@ -589,3 +591,311 @@ def test_spatial_rainfall_pulse_rejects_world_grid_dimension_mismatch():
 
     with pytest.raises(ValueError, match="must match the world grid"):
         backend.prepare()
+
+
+def track_update_event(
+    event_id, tick, *, row, column, row_velocity=0.0, column_velocity=0.0
+):
+    return EnvironmentalEvent.create(
+        event_id,
+        "storm_track_update",
+        tick,
+        {
+            "centre_row": row,
+            "centre_column": column,
+            "velocity_rows_per_tick": row_velocity,
+            "velocity_columns_per_tick": column_velocity,
+        },
+    )
+
+
+def test_storm_track_update_handler_requires_finite_model_grid_values():
+    handler = StormTrackUpdateEventHandler()
+    valid = track_update_event("track", 2, row=2.0, column=3.0)
+    translated = handler.translate(valid)
+    assert translated.centre_row == 2.0
+    assert translated.centre_column == 3.0
+
+    invalid = EnvironmentalEvent.create(
+        "invalid-track",
+        "storm_track_update",
+        2,
+        {
+            "centre_row": True,
+            "centre_column": 3.0,
+            "velocity_rows_per_tick": 0.0,
+            "velocity_columns_per_tick": 0.0,
+        },
+    )
+    with pytest.raises(ValueError, match="numeric"):
+        handler.translate(invalid)
+
+
+def test_storm_track_update_changes_rainfall_footprint_and_is_recorded():
+    simulation = TerrainEnvironmentSimulation()
+    backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=5,
+        simulation=simulation,
+    )
+    events = (
+        storm_event("storm-start", 0, "start"),
+        track_update_event("track-east", 2, row=2.0, column=3.0),
+        storm_event("storm-end", 4, "end"),
+    )
+    plan = EnvironmentalEventPlan(events, 5, "sequential")
+    result = EnvironmentalEventRunner().run(plan, backend)
+
+    state = simulation._states[result.run_id]
+    rainfall = state.process.rainfall_schedule_mm
+    assert max(
+        value for row in rainfall[2].values for value in row if value is not None
+    ) == pytest.approx(8.0)
+    peak_cells = [
+        (row_index, column_index)
+        for row_index, row in enumerate(rainfall[2].values)
+        for column_index, value in enumerate(row)
+        if value == pytest.approx(8.0)
+    ]
+    assert peak_cells == [(2, 3)]
+
+    recorded = [
+        record.observation
+        for record in result.final_observation.history.records
+        if record.kind == "event"
+        and record.observation.event_type == "storm_track_updated"
+    ]
+    assert len(recorded) == 1
+    assert recorded[0].event_id == "track-east"
+    assert json.loads(recorded[0].data_json) == {
+        "centre_column": 3.0,
+        "centre_row": 2.0,
+        "coordinate_space": "model_grid_cells",
+        "event_tick": 2,
+        "velocity_columns_per_tick": 0.0,
+        "velocity_rows_per_tick": 0.0,
+    }
+
+
+def test_storm_track_updates_require_active_storm_and_distinct_ticks():
+    backend = TerrainEnvironmentEventBackend(horizon_exclusive=5)
+    backend.schedule(track_update_event("track", 1, row=2.0, column=3.0))
+    with pytest.raises(ValueError, match="explicit storm lifecycle"):
+        backend.prepare()
+
+    duplicate_backend = TerrainEnvironmentEventBackend(horizon_exclusive=5)
+    duplicate_backend.schedule(storm_event("start", 0, "start"))
+    duplicate_backend.schedule(track_update_event("track-a", 2, row=2.0, column=3.0))
+    duplicate_backend.schedule(track_update_event("track-b", 2, row=3.0, column=4.0))
+    duplicate_backend.schedule(storm_event("end", 4, "end"))
+    with pytest.raises(ValueError, match="one storm track update"):
+        duplicate_backend.prepare()
+
+
+def test_storm_track_update_is_restored_without_duplicate_history():
+    original = TerrainEnvironmentSimulation()
+    events = (
+        storm_event("storm-start-track-checkpoint", 0, "start"),
+        track_update_event("track-before-checkpoint", 1, row=3.0, column=3.0),
+        track_update_event("track-after-checkpoint", 3, row=2.0, column=4.0),
+        storm_event("storm-end-track-checkpoint", 4, "end"),
+    )
+    backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=5,
+        simulation=original,
+    )
+    for item in events:
+        backend.schedule(item)
+    backend.start()
+    backend.advance_to(2)
+    checkpoint = original.checkpoint_run(backend.run_id)
+
+    restored = TerrainEnvironmentSimulation()
+    snapshot = restored.restore_checkpoint(checkpoint)
+    resumed_backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=5,
+        simulation=restored,
+    )
+    resumed_backend.attach_restored_run(snapshot.run_id, events)
+    restored.resume_run(snapshot.run_id)
+    resumed_backend.advance_to(5)
+    observation = resumed_backend.observe()
+
+    track_ids = [
+        record.observation.event_id
+        for record in observation.history.records
+        if record.kind == "event"
+        and record.observation.event_type == "storm_track_updated"
+    ]
+    assert track_ids == ["track-before-checkpoint", "track-after-checkpoint"]
+    assert observation.run.tick == 5
+
+
+def drought_event(
+    event_id,
+    tick,
+    action,
+    *,
+    precipitation_multiplier=None,
+    evapotranspiration_mm_per_tick=None,
+):
+    payload = {"action": action}
+    if precipitation_multiplier is not None:
+        payload["precipitation_multiplier"] = precipitation_multiplier
+    if evapotranspiration_mm_per_tick is not None:
+        payload["evapotranspiration_mm_per_tick"] = evapotranspiration_mm_per_tick
+    return EnvironmentalEvent.create(event_id, "drought_lifecycle", tick, payload)
+
+
+def test_drought_handler_validates_prescribed_precipitation_and_et_forcing():
+    handler = DroughtLifecycleEventHandler()
+    valid = drought_event(
+        "drought-start",
+        1,
+        "start",
+        precipitation_multiplier=0.25,
+        evapotranspiration_mm_per_tick=2.0,
+    )
+    translated = handler.translate(valid)
+    assert translated.action == "start"
+    assert translated.precipitation_multiplier == pytest.approx(0.25)
+    assert translated.evapotranspiration_mm_per_tick == pytest.approx(2.0)
+    with pytest.raises(ValueError, match="between zero and one"):
+        handler.translate(
+            drought_event(
+                "bad-drought",
+                1,
+                "start",
+                precipitation_multiplier=1.5,
+                evapotranspiration_mm_per_tick=2.0,
+            )
+        )
+    with pytest.raises(ValueError, match="non-negative"):
+        handler.translate(
+            drought_event(
+                "bad-et",
+                1,
+                "start",
+                precipitation_multiplier=0.25,
+                evapotranspiration_mm_per_tick=-1.0,
+            )
+        )
+
+
+def test_drought_lifecycle_scales_precipitation_and_applies_soil_water_et():
+    backend = TerrainEnvironmentEventBackend(horizon_exclusive=6)
+    backend.schedule(storm_event("storm-start", 0, "start"))
+    backend.schedule(
+        drought_event(
+            "drought-start",
+            1,
+            "start",
+            precipitation_multiplier=0.25,
+            evapotranspiration_mm_per_tick=1.0,
+        )
+    )
+    backend.schedule(
+        drought_event(
+            "drought-intensify",
+            2,
+            "intensity_change",
+            precipitation_multiplier=0.0,
+            evapotranspiration_mm_per_tick=2.0,
+        )
+    )
+    backend.schedule(drought_event("drought-end", 4, "end"))
+    backend.schedule(storm_event("storm-end", 5, "end"))
+    backend.prepare()
+    backend.start()
+    _, observation = backend.advance_to(6)
+    records = observation.history.records
+    drought_records = [
+        record.observation
+        for record in records
+        if record.kind == "event"
+        and record.observation.event_type.startswith("drought_")
+    ]
+    assert [record.event_type for record in drought_records] == [
+        "drought_started",
+        "drought_intensity_changed",
+        "drought_ended",
+    ]
+    assert [record.event_id for record in drought_records] == [
+        "drought-start",
+        "drought-intensify",
+        "drought-end",
+    ]
+    process_records = [
+        record.observation
+        for record in records
+        if record.kind == "process"
+        and record.observation.process_id == "environmental-water-step"
+    ]
+    drought_interval = next(record for record in process_records if record.tick == 2)
+    diagnostics = json.loads(drought_interval.diagnostics_json)
+    assert diagnostics["rainfall_input_mm"] == pytest.approx(0.0)
+    assert diagnostics["evapotranspiration_demand_mm"] > 0.0
+    assert diagnostics["actual_evapotranspiration_mm"] > 0.0
+
+
+def test_drought_forcing_schedule_restores_without_duplicate_event_history():
+    original = TerrainEnvironmentSimulation()
+    events = (
+        storm_event("storm-start-restore", 0, "start"),
+        drought_event(
+            "drought-start-restore",
+            1,
+            "start",
+            precipitation_multiplier=0.25,
+            evapotranspiration_mm_per_tick=1.0,
+        ),
+        drought_event(
+            "drought-intensify-restore",
+            2,
+            "intensity_change",
+            precipitation_multiplier=0.0,
+            evapotranspiration_mm_per_tick=2.0,
+        ),
+        drought_event("drought-end-restore", 4, "end"),
+        storm_event("storm-end-restore", 5, "end"),
+    )
+    backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=6,
+        simulation=original,
+    )
+    for event in events:
+        backend.schedule(event)
+    backend.start()
+    backend.advance_to(3)
+    checkpoint = original.checkpoint_run(backend.run_id)
+
+    restored = TerrainEnvironmentSimulation()
+    snapshot = restored.restore_checkpoint(checkpoint)
+    resumed = TerrainEnvironmentEventBackend(
+        horizon_exclusive=6,
+        simulation=restored,
+    )
+    resumed.attach_restored_run(snapshot.run_id, events)
+    restored.resume_run(snapshot.run_id)
+    _, observation = resumed.advance_to(6)
+
+    drought_events = [
+        record.observation
+        for record in observation.history.records
+        if record.kind == "event"
+        and record.observation.event_type.startswith("drought_")
+    ]
+    assert [event.event_id for event in drought_events] == [
+        "drought-start-restore",
+        "drought-intensify-restore",
+        "drought-end-restore",
+    ]
+    tick_three = next(
+        record.observation
+        for record in observation.history.records
+        if record.kind == "process"
+        and record.observation.process_id == "environmental-water-step"
+        and record.observation.tick == 3
+    )
+    diagnostics = json.loads(tick_three.diagnostics_json)
+    assert diagnostics["rainfall_input_mm"] == pytest.approx(0.0)
+    assert diagnostics["actual_evapotranspiration_mm"] > 0.0

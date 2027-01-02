@@ -57,10 +57,59 @@ li { margin: .3rem 0; }
 </select>
 <p class="muted">Spatial soil properties uses two contrasting illustrative soil zones. Infiltration capacity is millimetres per model tick interval; soil-water capacity is millimetres of stored water depth. Select either layer to inspect the configured values at each cell, then advance the storm to see their effects.</p>
 </div>
-<section class="panel" aria-label="Optional environmental event handler plan">
-<label for="event-plan">Optional environmental event-handler plan (JSON)</label>
-<textarea id="event-plan" rows="5" style="display:block;width:100%;font-family:monospace" placeholder='[{"event_id":"storm-start","event_type":"storm_lifecycle","tick":0,"payload":{"action":"start"}},{"event_id":"rain-pulse","event_type":"rainfall_pulse","tick":3,"payload":{"rainfall_mm":8}},{"event_id":"storm-end","event_type":"storm_lifecycle","tick":7,"payload":{"action":"end"}}]'></textarea>
-<p class="muted">Leave blank for the built-in scenario. Supported handlers: storm_lifecycle (start, intensity_change, end) and rainfall_pulse (uniform millimetres per tick). Same-tick handlers run together; event IDs must be unique and ticks non-decreasing. Rainfall pulses are added to storm rainfall and flow through the selected scenario's existing water processes.</p>
+<section class="panel" aria-label="Environmental event authoring">
+<h2>Environmental events</h2>
+<p class="muted">Build a mixed event plan using the registered handlers below. Events may share a tick; their displayed order is the dispatch order. Unsupported hazard families are not offered as runnable events.</p>
+<div class="event-builder">
+<div><label for="event-type">Event</label><select id="event-type">
+<option value="storm_start">Start storm lifecycle</option>
+<option value="storm_intensity">Change storm intensity</option>
+<option value="storm_track">Update storm track (grid coordinates)</option>
+<option value="rainfall">Uniform rainfall pulse</option>
+<option value="spatial_rainfall">Spatial rainfall pulse (grid)</option>
+<option value="drought_start">Start drought forcing</option>
+<option value="drought_intensity">Change drought forcing</option>
+<option value="drought_end">End drought forcing</option>
+<option value="storm_end">End storm lifecycle</option>
+</select></div>
+<div><label for="event-id">Event ID</label><input id="event-id" type="text" maxlength="128" value="event-1"></div>
+<div><label for="event-tick">Tick</label><input id="event-tick" type="number" min="0" step="1" value="0"></div>
+<div class="event-field" id="field-intensity"><label for="event-intensity">Intensity multiplier</label><input id="event-intensity" type="number" min="0" step="any" value="1.5"></div>
+<div class="event-field" id="field-track">
+<label for="track-row">Centre row (grid cells)</label><input id="track-row" type="number" step="any" value="0">
+<label for="track-column">Centre column (grid cells)</label><input id="track-column" type="number" step="any" value="0">
+<label for="track-row-velocity">Row velocity (cells/tick)</label><input id="track-row-velocity" type="number" step="any" value="0">
+<label for="track-column-velocity">Column velocity (cells/tick)</label><input id="track-column-velocity" type="number" step="any" value="0">
+<p class="muted">These are model-grid cell coordinates, not latitude/longitude. Geographic tracks require an explicit CRS/grid transformation first.</p>
+</div>
+<div class="event-field" id="field-rainfall"><label for="event-rainfall">Rainfall (mm/tick)</label><input id="event-rainfall" type="number" min="0" step="any" value="8"></div>
+<div class="event-field" id="field-spatial-rainfall"><label for="event-rainfall-grid">Rainfall grid (JSON; mm/tick; null = no data)</label><textarea id="event-rainfall-grid" rows="3" placeholder="[[0, 2.5], [null, 5]]"></textarea><p class="muted">The grid must exactly match the selected demo-world dimensions and no-data mask.</p></div>
+<div class="event-field" id="field-drought"><label for="drought-precipitation-multiplier">Precipitation multiplier (0–1)</label><input id="drought-precipitation-multiplier" type="number" min="0" max="1" step="any" value="0.2"><label for="drought-et-demand">Evapotranspiration demand (mm/tick)</label><input id="drought-et-demand" type="number" min="0" step="any" value="2"><p class="muted">Prescribed drought forcing scales the existing storm-rainfall field and applies uniform soil-water evapotranspiration demand. It is not a drought index or observed drought reconstruction.</p></div>
+</div>
+<div class="toolbar"><button id="add-event" type="button">Add event to plan</button><button id="cancel-event-edit" type="button" hidden>Cancel edit</button><button id="clear-events" type="button">Clear event plan</button></div>
+<p id="event-builder-status" class="muted" role="status" aria-live="polite">No custom events added. The built-in scenario will be used unless you add events.</p>
+<div id="event-plan-timeline" class="event-timeline" role="list" aria-label="Configured event timeline"></div>
+<ol id="event-plan-list" aria-label="Configured event plan"></ol>
+<details><summary>Advanced: inspect or edit event-plan JSON</summary>
+<label for="event-plan">Event-plan JSON</label><textarea id="event-plan" rows="7" style="display:block;width:100%;font-family:monospace" placeholder="The structured event builder will populate this JSON. You may also edit it directly."></textarea>
+<p class="muted">Registered handlers: storm_lifecycle, storm_track_update, rainfall_pulse, spatial_rainfall_pulse and drought_lifecycle. Storm lifecycle currently supports one storm start/end pair per run. Drought forcing currently supports one prescribed interval per run; it is not index-derived or empirically validated. Multiple independent storms and other hazard families are not yet implemented.</p>
+</details>
+<style>
+.event-builder{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem;align-items:start}
+.event-builder label{display:block;margin:.25rem 0;font-weight:600}
+.event-builder input,.event-builder select,.event-builder textarea{box-sizing:border-box;width:100%;max-width:100%;font:inherit}
+.event-field{border-left:2px solid #8888;padding-left:.6rem}
+#event-plan-list li{margin:.5rem 0}
+#event-plan-list button{margin-left:.4rem}
+.event-timeline{display:flex;gap:.6rem;overflow-x:auto;padding:.6rem 0}
+.event-tick-group{min-width:150px;max-width:240px;border:1px solid #8888;border-radius:.4rem;padding:.5rem}
+.event-tick-group h3{font-size:.95rem;margin:.1rem 0 .4rem}
+.event-tick-group ol{margin:.2rem 0;padding-left:1.3rem}
+.event-tick-group li{overflow-wrap:anywhere}
+.cell{position:relative}
+.cell.event-track-preview{outline:2px dashed currentColor;outline-offset:-3px}
+.cell.event-track-preview::after{content:attr(data-track-label);position:absolute;right:1px;top:1px;font-size:.6rem;font-weight:700;background:Canvas;color:CanvasText;border:1px solid currentColor;border-radius:2px;padding:0 2px}
+</style>
 </section>
 <div class="toolbar" aria-label="Retained simulation runs">
 <label for="run-select">Select retained run</label>
@@ -194,14 +243,32 @@ function renderGrid() {
   grid.style.gridTemplateColumns = "repeat(" + world.columns + ", minmax(28px, 1fr))";
   grid.replaceChildren();
   byId("layer-meta").textContent = raster.semantic + " · " + raster.unit + " · tick " + env.tick;
+  const plannedTracks = new Map();
+  try {
+    const plan = JSON.parse(byId("event-plan").value || "[]");
+    if (Array.isArray(plan)) plan.filter(event => event.event_type === "storm_track_update").forEach((event, index) => {
+      const payload = event.payload || {};
+      const row = Math.round(payload.centre_row);
+      const column = Math.round(payload.centre_column);
+      if (Number.isInteger(row) && Number.isInteger(column) && row >= 0 && row < world.rows && column >= 0 && column < world.columns) {
+        const key = row + "," + column;
+        if (!plannedTracks.has(key)) plannedTracks.set(key, []);
+        plannedTracks.get(key).push("T" + (index + 1));
+      }
+    });
+  } catch { /* The runtime/API reports malformed advanced JSON on submission. */ }
   for (let row = 0; row < world.rows; row++) {
     for (let column = 0; column < world.columns; column++) {
       const value = raster.values[row][column];
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "cell" + (value === null ? " no-data" : "");
+      const trackLabels = plannedTracks.get(row + "," + column) || [];
+      button.className = "cell" + (value === null ? " no-data" : "") + (trackLabels.length ? " event-track-preview" : "");
+      if (trackLabels.length) {
+        button.dataset.trackLabel = trackLabels.join("·");
+        button.title = "Row " + row + ", column " + column + " · planned storm track " + trackLabels.join(", ");
+      } else button.title = "Row " + row + ", column " + column;
       button.textContent = value === null ? "—" : String(value);
-      button.title = "Row " + row + ", column " + column;
       button.dataset.row = row;
       button.dataset.column = column;
       button.addEventListener("click", () => showCell(row, column));
@@ -281,7 +348,10 @@ function renderConditions() {
     ["Storm intensity multiplier", number(diagnostics.storm_intensity_multiplier)],
     ["Storm centre before interval", centre(diagnostics.storm_centre_before)],
     ["Storm centre after interval", centre(diagnostics.storm_centre_after)],
+    ["Rainfall input (cell-depth sum)", number(diagnostics.rainfall_input_mm, "mm")],
     ["Runoff cell-depth sum", number(diagnostics.runoff_cell_depth_sum_mm, "mm")],
+    ["Evapotranspiration demand (cell-depth sum)",
+      number(diagnostics.evapotranspiration_demand_mm, "mm")],
     ["Actual evapotranspiration (cell-depth sum)",
       number(diagnostics.actual_evapotranspiration_mm, "mm")],
     ["Deep percolation (cell-depth sum)",
@@ -338,6 +408,190 @@ function render(view) {
   renderConditions();
   void terminal;
 }
+const eventEntries = [];
+let lastRenderedPlanJson = "";
+let editingEventIndex = null;
+let nextEventOrder = 0;
+function eventBuilderStatus(message) { byId("event-builder-status").textContent = message; }
+function updateEventFields() {
+  const type = byId("event-type").value;
+  byId("field-intensity").hidden = type !== "storm_intensity";
+  byId("field-track").hidden = type !== "storm_track";
+  byId("field-rainfall").hidden = type !== "rainfall";
+  byId("field-spatial-rainfall").hidden = type !== "spatial_rainfall";
+  byId("field-drought").hidden = type !== "drought_start" && type !== "drought_intensity";
+}
+function finiteInput(id, label, minimum = -Infinity) {
+  const raw = byId(id).value.trim();
+  if (!raw) throw new Error(label + " is required.");
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < minimum) throw new Error(label + " must be a finite number" + (minimum === 0 ? " greater than or equal to zero." : "."));
+  return value;
+}
+function eventFromForm() {
+  const eventId = byId("event-id").value.trim();
+  if (!eventId || eventId.length > 128) throw new Error("Event ID must contain 1–128 characters.");
+  const tick = finiteInput("event-tick", "Tick", 0);
+  if (!Number.isSafeInteger(tick)) throw new Error("Tick must be a whole number.");
+  const type = byId("event-type").value;
+  let eventType, payload;
+  if (type === "storm_start" || type === "storm_end") {
+    eventType = "storm_lifecycle";
+    payload = { action: type === "storm_start" ? "start" : "end" };
+  } else if (type === "storm_intensity") {
+    eventType = "storm_lifecycle";
+    payload = { action: "intensity_change", intensity_multiplier: finiteInput("event-intensity", "Intensity multiplier", 0) };
+  } else if (type === "storm_track") {
+    eventType = "storm_track_update";
+    payload = { centre_row: finiteInput("track-row", "Centre row"), centre_column: finiteInput("track-column", "Centre column"), velocity_rows_per_tick: finiteInput("track-row-velocity", "Row velocity"), velocity_columns_per_tick: finiteInput("track-column-velocity", "Column velocity") };
+  } else if (type === "rainfall") {
+    eventType = "rainfall_pulse";
+    payload = { rainfall_mm: finiteInput("event-rainfall", "Rainfall", 0) };
+  } else if (type === "spatial_rainfall") {
+    eventType = "spatial_rainfall_pulse";
+    try { payload = { rainfall_mm_grid: JSON.parse(byId("event-rainfall-grid").value) }; }
+    catch { throw new Error("Spatial rainfall must be a valid JSON grid."); }
+    if (!Array.isArray(payload.rainfall_mm_grid) || !payload.rainfall_mm_grid.length) throw new Error("Spatial rainfall must be a non-empty grid.");
+  } else if (type === "drought_start" || type === "drought_intensity") {
+    eventType = "drought_lifecycle";
+    payload = { action: type === "drought_start" ? "start" : "intensity_change", precipitation_multiplier: finiteInput("drought-precipitation-multiplier", "Precipitation multiplier", 0), evapotranspiration_mm_per_tick: finiteInput("drought-et-demand", "Evapotranspiration demand", 0) };
+    if (payload.precipitation_multiplier > 1) throw new Error("Precipitation multiplier must not exceed 1.");
+  } else if (type === "drought_end") {
+    eventType = "drought_lifecycle"; payload = { action: "end" };
+  } else { throw new Error("Unsupported event type."); }
+  return { event_id: eventId, event_type: eventType, tick, payload };
+}
+function syncEventPlanEditor() {
+  const plan = eventEntries.map(entry => ({ event: entry.event, order: entry.order }))
+    .sort((a, b) => a.event.tick - b.event.tick || a.order - b.order)
+    .map(entry => entry.event);
+  byId("event-plan").value = plan.length ? JSON.stringify(plan, null, 2) : "";
+  lastRenderedPlanJson = byId("event-plan").value;
+  const timeline = byId("event-plan-timeline");
+  timeline.replaceChildren();
+  const groups = new Map();
+  plan.forEach((event, index) => {
+    if (!groups.has(event.tick)) groups.set(event.tick, []);
+    groups.get(event.tick).push({ event, index: plan.indexOf(event) });
+  });
+  for (const [tick, entries] of groups) {
+    const group = document.createElement("div"); group.className = "event-tick-group"; group.setAttribute("role", "listitem");
+    addText(group, "h3", "Tick " + tick);
+    const ordered = document.createElement("ol");
+    for (const entry of entries) addText(ordered, "li", entry.event.event_type + " · " + entry.event.event_id);
+    group.append(ordered); timeline.append(group);
+  }
+  const list = byId("event-plan-list");
+  list.replaceChildren();
+  plan.forEach((event, index) => {
+    const item = document.createElement("li");
+    const summary = document.createElement("span");
+    summary.textContent = "Tick " + event.tick + " · " + event.event_id + " · " + event.event_type;
+    item.append(summary);
+    const edit = document.createElement("button"); edit.type = "button"; edit.textContent = "Edit";
+    edit.addEventListener("click", () => editEvent(index)); item.append(edit);
+    const duplicate = document.createElement("button"); duplicate.type = "button"; duplicate.textContent = "Duplicate";
+    duplicate.addEventListener("click", () => duplicateEvent(index)); item.append(duplicate);
+    const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Remove";
+    remove.addEventListener("click", () => removeEvent(index)); item.append(remove);
+    list.append(item);
+  });
+  eventBuilderStatus(plan.length ? plan.length + " event(s) configured. Same-tick order is preserved." : "No custom events added. The built-in scenario will be used unless you add events.");
+  if (currentView) renderGrid();
+}
+function loadPlanFromEditor() {
+  const raw = byId("event-plan").value.trim();
+  if (!raw) { eventEntries.length = 0; editingEventIndex = null; return; }
+  const plan = JSON.parse(raw);
+  if (!Array.isArray(plan)) throw new Error("Event-plan JSON must be an array.");
+  eventEntries.length = 0;
+  editingEventIndex = null;
+  for (const event of plan) {
+    if (!event || typeof event !== "object" || typeof event.event_id !== "string" || !Number.isSafeInteger(event.tick) || event.tick < 0 || typeof event.event_type !== "string" || !event.payload || typeof event.payload !== "object" || Array.isArray(event.payload)) throw new Error("Each event must have an ID, non-negative integer tick, event type and payload object.");
+    eventEntries.push({ event, order: nextEventOrder++ });
+  }
+  lastRenderedPlanJson = raw;
+}
+function ensureEventEntriesCurrent() {
+  if (byId("event-plan").value !== lastRenderedPlanJson) loadPlanFromEditor();
+}
+function resetEventForm() {
+  editingEventIndex = null;
+  byId("add-event").textContent = "Add event to plan";
+  byId("cancel-event-edit").hidden = true;
+  byId("event-id").value = "event-" + (nextEventOrder + 1);
+}
+function addOrSaveEvent() {
+  try {
+    ensureEventEntriesCurrent();
+    const event = eventFromForm();
+    const duplicate = eventEntries.findIndex((entry, index) => entry.event.event_id === event.event_id && index !== editingEventIndex);
+    if (duplicate !== -1) throw new Error("Event IDs must be unique.");
+    if (editingEventIndex === null) eventEntries.push({ event, order: nextEventOrder++ });
+    else eventEntries[editingEventIndex] = { event, order: eventEntries[editingEventIndex].order };
+    resetEventForm(); syncEventPlanEditor();
+  } catch (error) { eventBuilderStatus(error.message); }
+}
+function editEvent(sortedIndex) {
+  try {
+    ensureEventEntriesCurrent();
+    const ordered = eventEntries.slice().sort((a, b) => a.event.tick - b.event.tick || a.order - b.order);
+    const selected = ordered[sortedIndex];
+    if (!selected) return;
+    const event = selected.event;
+    editingEventIndex = eventEntries.indexOf(selected);
+    byId("event-id").value = event.event_id;
+    byId("event-tick").value = String(event.tick);
+    const mapping = { storm_start: ["storm_lifecycle", "start"], storm_intensity: ["storm_lifecycle", "intensity_change"], storm_end: ["storm_lifecycle", "end"], storm_track: ["storm_track_update"], rainfall: ["rainfall_pulse"], spatial_rainfall: ["spatial_rainfall_pulse"], drought_start: ["drought_lifecycle", "start"], drought_intensity: ["drought_lifecycle", "intensity_change"], drought_end: ["drought_lifecycle", "end"] };
+    const type = Object.keys(mapping).find(key => mapping[key][0] === event.event_type && (!mapping[key][1] || mapping[key][1] === event.payload.action));
+    if (!type) throw new Error("This event type cannot be edited by the structured builder; edit its JSON directly.");
+    byId("event-type").value = type; updateEventFields();
+    if (type === "storm_intensity") byId("event-intensity").value = String(event.payload.intensity_multiplier);
+    if (type === "storm_track") { byId("track-row").value = String(event.payload.centre_row); byId("track-column").value = String(event.payload.centre_column); byId("track-row-velocity").value = String(event.payload.velocity_rows_per_tick); byId("track-column-velocity").value = String(event.payload.velocity_columns_per_tick); }
+    if (type === "rainfall") byId("event-rainfall").value = String(event.payload.rainfall_mm);
+    if (type === "spatial_rainfall") byId("event-rainfall-grid").value = JSON.stringify(event.payload.rainfall_mm_grid);
+    if (type === "drought_start" || type === "drought_intensity") { byId("drought-precipitation-multiplier").value = String(event.payload.precipitation_multiplier); byId("drought-et-demand").value = String(event.payload.evapotranspiration_mm_per_tick); }
+    byId("add-event").textContent = "Save event"; byId("cancel-event-edit").hidden = false;
+    eventBuilderStatus("Editing " + event.event_id + ". Save to update it.");
+  } catch (error) { eventBuilderStatus(error.message); }
+}
+function duplicateEvent(sortedIndex) {
+  try {
+    ensureEventEntriesCurrent();
+    const ordered = eventEntries.slice().sort((a, b) => a.event.tick - b.event.tick || a.order - b.order);
+    const selected = ordered[sortedIndex];
+    if (!selected) return;
+    const duplicate = JSON.parse(JSON.stringify(selected.event));
+    const base = duplicate.event_id + "-copy";
+    let candidate = base, suffix = 2;
+    while (eventEntries.some(entry => entry.event.event_id === candidate)) candidate = base + "-" + suffix++;
+    duplicate.event_id = candidate;
+    eventEntries.push({ event: duplicate, order: nextEventOrder++ });
+    syncEventPlanEditor();
+  } catch (error) { eventBuilderStatus(error.message); }
+}
+
+function removeEvent(sortedIndex) {
+  try {
+    ensureEventEntriesCurrent();
+    const ordered = eventEntries.slice().sort((a, b) => a.event.tick - b.event.tick || a.order - b.order);
+    const selected = ordered[sortedIndex];
+    if (!selected) return;
+    eventEntries.splice(eventEntries.indexOf(selected), 1);
+    if (editingEventIndex !== null) resetEventForm();
+    syncEventPlanEditor();
+  } catch (error) { eventBuilderStatus(error.message); }
+}
+byId("event-type").addEventListener("change", updateEventFields);
+byId("event-plan").addEventListener("change", () => {
+  try { ensureEventEntriesCurrent(); syncEventPlanEditor(); }
+  catch (error) { eventBuilderStatus("Advanced event-plan JSON is invalid: " + error.message); }
+});
+byId("add-event").addEventListener("click", addOrSaveEvent);
+byId("cancel-event-edit").addEventListener("click", () => { resetEventForm(); eventBuilderStatus("Edit cancelled."); });
+byId("clear-events").addEventListener("click", () => { eventEntries.length = 0; byId("event-plan").value = ""; lastRenderedPlanJson = ""; resetEventForm(); syncEventPlanEditor(); });
+updateEventFields();
+
 async function createRun() {
   try {
     byId("create").disabled = true;

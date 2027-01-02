@@ -220,6 +220,21 @@ class _ObservationRecordingProcess:
             raise RuntimeError(
                 "environment process did not publish its completed result"
             )
+        evapotranspiration_demand = (
+            self._delegate.evapotranspiration_schedule_mm[context.tick]
+            if self._delegate.evapotranspiration_schedule_mm
+            else None
+        )
+        evapotranspiration_demand_mm = (
+            sum(
+                value
+                for row in evapotranspiration_demand.values
+                for value in row
+                if value is not None
+            )
+            if evapotranspiration_demand is not None
+            else None
+        )
         diagnostics = {
             "water_balance_error_mm": result.water_balance_error_mm,
             "rainfall_input_mm": sum(
@@ -248,6 +263,7 @@ class _ObservationRecordingProcess:
                 for value in row
                 if value is not None
             ),
+            "evapotranspiration_demand_mm": evapotranspiration_demand_mm,
             "deep_percolation_mm": sum(
                 value
                 for row in result.deep_percolation_mm
@@ -1027,6 +1043,7 @@ class TerrainEnvironmentSimulation:
         boundary_cells_are_outlets: bool = False,
         scenario_id: str = "valley_storm",
         rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
+        evapotranspiration_schedule_mm: tuple[RasterLayer, ...] = (),
     ) -> TerrainEnvironmentRunState:
         if not isinstance(scenario_id, str) or scenario_id not in {
             "valley_storm",
@@ -1122,6 +1139,7 @@ class TerrainEnvironmentSimulation:
             storm,
             config,
             rainfall_schedule_mm=rainfall_schedule_mm,
+            evapotranspiration_schedule_mm=evapotranspiration_schedule_mm,
         )
         river_floodplain_process = None
         if scenario_id == "river_floodplain":
@@ -1298,6 +1316,7 @@ class TerrainEnvironmentSimulation:
         route_runoff: bool = False,
         boundary_cells_are_outlets: bool = False,
         rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
+        evapotranspiration_schedule_mm: tuple[RasterLayer, ...] = (),
         source_config_fingerprint: str | None = None,
     ) -> RunSnapshot:
         """Create a demo-world run with caller-defined environmental forcing.
@@ -1319,6 +1338,7 @@ class TerrainEnvironmentSimulation:
             boundary_cells_are_outlets=boundary_cells_are_outlets,
             scenario_id=scenario_id,
             rainfall_schedule_mm=rainfall_schedule_mm,
+            evapotranspiration_schedule_mm=evapotranspiration_schedule_mm,
         )
         state.storm_lifecycle = StormScenarioState(state.process.storm, event_plan)
         with self._lock:

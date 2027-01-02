@@ -305,6 +305,8 @@ def test_live_ui_renders_runtime_owned_storm_and_water_diagnostics():
     assert "Storm centre after interval" in page
     assert "Runoff cell-depth sum" in page
     assert "Reported water-balance error" in page
+    assert "Rainfall input (cell-depth sum)" in page
+    assert "Evapotranspiration demand (cell-depth sum)" in page
     assert "renderConditions();" in page
 
 
@@ -525,13 +527,41 @@ def test_create_run_rejects_invalid_custom_event_handler_plan(event_plan):
         )
 
 
-def test_live_ui_exposes_custom_event_handler_plan_editor():
+def test_live_ui_exposes_structured_environmental_event_authoring():
     page = render_live_scenario_app()
-    assert 'id="event-plan"' in page
-    assert "Optional environmental event-handler plan" in page
-    assert "rainfall_pulse" in page
+    assert 'aria-label="Environmental event authoring"' in page
+    assert 'id="event-type"' in page
+    assert 'id="event-id"' in page
+    assert 'id="event-tick"' in page
+    assert 'id="add-event"' in page
+    assert "Duplicate" in page
+    assert "duplicateEvent(index)" in page
+    assert 'id="event-plan-list"' in page
+    assert 'id="event-plan-timeline"' in page
+    assert "event-tick-group" in page
+    assert "event-track-preview" in page
+    assert 'id="event-plan"' in page  # advanced JSON remains available
+    assert 'id="track-row"' in page
+    assert 'id="track-column-velocity"' in page
+    assert 'id="event-rainfall"' in page
+    assert 'id="event-rainfall-grid"' in page
+    assert 'id="field-drought"' in page
+    assert 'id="drought-precipitation-multiplier"' in page
+    assert 'id="drought-et-demand"' in page
+    assert "drought_lifecycle" in page
+    assert "storm_track_update" in page
+    assert "spatial_rainfall_pulse" in page
+    assert "ensureEventEntriesCurrent();" in page
+    assert 'byId("event-plan").addEventListener("change"' in page
     assert 'id="target-tick" type="number" min="0" max="500"' in page
     assert "payload.event_plan = JSON.parse(eventPlanText)" in page
+
+
+def test_live_ui_event_builder_discloses_current_storm_lifecycle_limit():
+    page = render_live_scenario_app()
+    assert "one storm start/end pair per run" in page
+    assert "not latitude/longitude" in page
+    assert "exactly match the selected demo-world dimensions" in page
 
 
 def test_live_runtime_api_accepts_and_executes_rainfall_pulse_handler():
