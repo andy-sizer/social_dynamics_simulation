@@ -14,8 +14,8 @@ import merge_scheduler_rss as rss_merge  # noqa: E402
 import run_scheduler_scaling as scaling  # noqa: E402
 
 
-
 pytestmark = pytest.mark.fast
+
 
 def test_workload_catalogue_covers_required_scaling_dimensions():
     assert {item.event_density for item in scaling.DEFAULT_WORKLOADS} >= {
@@ -51,7 +51,6 @@ def test_every_scheduler_executes_exact_workload_counts():
             assert result["expected_event_callbacks"] == expected_events
 
 
-@pytest.mark.benchmark
 @pytest.mark.benchmark
 def test_measurement_retains_raw_samples_and_repeat_order():
     import random

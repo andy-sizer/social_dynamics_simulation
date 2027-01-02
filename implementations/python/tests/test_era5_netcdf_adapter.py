@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 import numpy as np
 import pytest
 
+pytestmark = [pytest.mark.fast, pytest.mark.optional_dependency]
+
 from social_dynamics_simulation.environment.observations.era5_netcdf import (
     read_era5_netcdf,
 )
@@ -13,8 +15,6 @@ from social_dynamics_simulation.environment.observations.era5_netcdf import (
 netCDF4 = pytest.importorskip("netCDF4")
 Dataset = netCDF4.Dataset
 
-
-pytestmark = [pytest.mark.fast, pytest.mark.optional_dependency]
 
 def _write_netcdf(path, *, expver_count: int = 1):
     with Dataset(path, "w", format="NETCDF4") as nc:

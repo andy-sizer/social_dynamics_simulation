@@ -2,6 +2,8 @@
 
 import pytest
 
+pytestmark = [pytest.mark.fast, pytest.mark.integration]
+
 from social_dynamics_simulation.experiments.environment_event_runner import (
     EnvironmentalEventRunner,
 )
@@ -14,8 +16,6 @@ from social_dynamics_simulation.experiments.terrain_environment_event_backend im
 from social_dynamics_simulation.geography.world import GridSpec, RasterLayer, World
 from social_dynamics_simulation.ui.ui_runtime_control import RuntimeControlService
 
-
-pytestmark = [pytest.mark.fast, pytest.mark.integration]
 
 def make_world(rows=8, columns=8):
     return World(
