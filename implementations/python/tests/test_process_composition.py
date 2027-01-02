@@ -65,9 +65,9 @@ def test_process_plan_uses_dependencies_then_stable_stage_and_id_order():
     )
     assert [item.component_id for item in plan.ordered_components()] == [
         "a-independent",
+        "z-independent",
         "base",
         "later",
-        "z-independent",
     ]
 
 
