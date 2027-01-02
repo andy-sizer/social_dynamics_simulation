@@ -187,10 +187,14 @@ class RunManifest:
                 or not isinstance(version, str)
                 or not version.strip()
             ):
-                raise ValueError("handler versions require non-empty string keys and values")
+                raise ValueError(
+                    "handler versions require non-empty string keys and values"
+                )
             versions[event_type] = version
         object.__setattr__(
-            self, "handler_versions_used", MappingProxyType(dict(sorted(versions.items())))
+            self,
+            "handler_versions_used",
+            MappingProxyType(dict(sorted(versions.items()))),
         )
 
     def to_json(self) -> str:
