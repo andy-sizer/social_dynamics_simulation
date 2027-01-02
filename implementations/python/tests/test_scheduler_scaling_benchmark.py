@@ -1,5 +1,6 @@
-# ruff: noqa: I001
 """Contract tests for parameterised scheduler workload scaling."""
+
+# ruff: noqa: I001
 
 from __future__ import annotations
 
