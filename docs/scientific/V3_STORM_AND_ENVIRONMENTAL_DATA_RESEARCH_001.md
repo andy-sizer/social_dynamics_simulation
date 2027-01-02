@@ -600,3 +600,23 @@ Do not infer coordinates from a station name or assume that the portal's station
 - **Next data step:** inspect the DPWH public station list for Leyte and Samar, record candidate station metadata and available years, then determine whether any 2013 record exists. If a candidate is present, inspect the actual daily series and rating metadata before selecting a catchment. In parallel, seek original PAGASA/WMO station-rainfall metadata for Maasin and other relevant stations.
 
 No model parameters, rainfall-response coefficients, routing defaults, discharge thresholds or acceptance criteria are approved by this evidence review. The simulator's existing prescribed event and forcing representations remain unchanged.
+
+
+### 12.5 Historical and current Leyte river-gauge leads
+
+A further historical source narrows the river-station search. A JICA national water-resources master-plan database report includes a historic streamflow-gauge station inventory. Its Figure K-20 lists **Daguitan River**, station ID 17, in the Daguitan–Macabug basin, Region VIII, at Poblacion, Burauen, Leyte. The same report explains that the database contained station metadata and daily mean discharge/gauge-height series; the source compilation drew on BRS, NPC and NWRB materials, with some historical discharge data encoded from published and photocopied records. This establishes a documented historic gauge-station lead at Daguitan, not that its record includes November 2013 or that the station remained operational then.
+
+Source: JICA, *The Study on the National Water Resources Management Master Plan in the Republic of the Philippines*, database appendix, [Part K PDF](https://openjicareport.jica.go.jp/pdf/11462785_08.pdf), Figure K-20 and streamflow database description (PDF pages K-7 and K-44).
+
+A separate current sensor inventory on the Department of Science and Technology Advanced Science and Technology Institute (DOST-ASTI) PhilSensors portal lists **DAGUITAN BRIDGE, BURAUEN** and **DAGUITAN BRIDGE, DULAG** as water-level monitoring locations. It also lists the **NIA DAM, DISTRICT 6, DAGUITAN RIVER, BURAUEN** as a rainfall sensor location, alongside other Leyte sensors. These entries are useful for identifying present-day monitoring infrastructure and potential future event validation sites. The portal's public station list does not, in the retrieved view, establish installation dates or expose a verified November 2013 time series; do not use these modern sensor records as Haiyan observations without checking their actual deployment and archive.
+
+Sources: [DOST-ASTI PhilSensors data portal](https://philsensors.asti.dost.gov.ph/site/data); indexed station listing includes the named Daguitan locations.
+
+**Updated station search priority:**
+1. Check the DPWH StreaMS public station list for the historical Daguitan station and its current station code/record years.
+2. Specifically inspect whether the historic Daguitan gauge has daily discharge or stage records for 2013, and whether the station survived/was relocated or had a changed rating relation.
+3. Check the DPWH/NWRB archive for the original BRS/NWRB Daguitan daily series if the modern portal does not expose the historic period.
+4. Use the DOST-ASTI Daguitan Bridge water-level stations only for periods confirmed by their own deployment metadata; they may support a separate contemporary flood-event validation case.
+5. Keep riverine validation separate from the coastal storm-surge/run-up survey points and from rainfall-station validation.
+
+This is a more specific and defensible search target than an unbounded request for all Leyte streamflow data, but no 2013 discharge record has yet been verified or acquired.
