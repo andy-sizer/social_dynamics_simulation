@@ -331,3 +331,16 @@ The new `core/process_composition.py` provides a deterministic recurring-process
 The terrain application now builds its process list through this plan. The environmental water process is the foundational component; the river/floodplain coupling declares an explicit dependency on it. Both are wrapped with activation/checkpoint metadata. The process-composition fingerprint is included in normal terrain run source provenance and in environmental-event backend fingerprints; checkpoint restore validates the wrapper's plan identity.
 
 This establishes the dependency/ordering/activation contract without introducing a second clock. `SchedulerRuntime` remains the sole clock owner. The current terrain process set is still small and fixed by scenario; general user-authored process registration and live graph mutation are not yet exposed in the UI. Those are separate follow-on capabilities.
+
+
+## 17. Imported-world spatial forcing path — 2 January 2027
+
+The environmental event backend now accepts a caller-supplied `World` and routes the composed storm/rainfall schedule through the existing `TerrainEnvironmentSimulation.create_world_run` path. It does not construct a second geography representation.
+
+- The supplied world's dimensions, grid geometry, CRS, elevation values/no-data and feature identities contribute to a deterministic world fingerprint included in the event-run configuration fingerprint.
+- If no initial `EnvironmentalState` is supplied, neutral temperature/soil-water/surface-water layers are constructed with the exact world no-data mask. A caller may instead supply a matching environmental state and process configuration.
+- Spatial rainfall pulses must match the supplied world's exact row/column dimensions and no-data mask; the forcing is applied to that same grid.
+- Optional caller-supplied river/floodplain topology uses the existing world-run coupling path; the process composition plan declares the dependency.
+- Drought ET demand schedules are passed through the imported-world run path as well.
+
+The caller remains responsible for using the existing geography importer/reprojection workflow to construct a suitable `World` and target `GridSpec`. The event backend does not silently reproject or resample incoming event grids, and the live UI does not yet provide a file-import wizard for external worlds. This is a programmatic integration path with focused exact-grid/no-data tests, not a claim that all external formats or observational adapters are complete.
