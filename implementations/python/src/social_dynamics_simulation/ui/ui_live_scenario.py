@@ -901,6 +901,7 @@ function loadInteractionExample() {
   editingEventIndex = null;
   for (const event of events) eventEntries.push({ event, order: nextEventOrder++ });
   byId("scenario").value = "river_floodplain";
+  updateScenarioControls();
   byId("storm-composition-policy").value = "additive";
   resetEventForm();
   syncEventPlanEditor();
