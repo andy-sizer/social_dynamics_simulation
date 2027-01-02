@@ -809,6 +809,12 @@ function populateCompareSelectors(runs) {
       select.value = index === 0 ? runs[0].run_id : runs[runs.length - 1].run_id;
     }
   }
+  if (runs.length > 1 && selects[0].value === selects[1].value) {
+    selects[1].value = runs[runs.length - 1].run_id;
+    if (selects[0].value === selects[1].value) {
+      selects[0].value = runs[0].run_id;
+    }
+  }
   updateCompareButton();
 }
 function updateCompareButton() {
