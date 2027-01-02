@@ -42,7 +42,9 @@ def partition_d8_basins(
         for row in downstream_cells
     ):
         raise ValueError("downstream_cells dimensions must match grid")
-    if not isinstance(valid_cells, frozenset) or not isinstance(outlet_cells, frozenset):
+    if not isinstance(valid_cells, frozenset) or not isinstance(
+        outlet_cells, frozenset
+    ):
         raise TypeError("valid_cells and outlet_cells must be frozensets")
     if not isinstance(include_labels, bool):
         raise ValueError("include_labels must be a boolean")
@@ -78,9 +80,7 @@ def partition_d8_basins(
         downstream[cell] = target
         upstream_count[target] += 1
 
-    ready = deque(
-        sorted(cell for cell, count in upstream_count.items() if count == 0)
-    )
+    ready = deque(sorted(cell for cell, count in upstream_count.items() if count == 0))
     order: list[Cell] = []
     while ready:
         cell = ready.popleft()
@@ -93,9 +93,7 @@ def partition_d8_basins(
     if len(order) != len(valid_cells):
         raise ValueError("D8 downstream graph must be acyclic")
 
-    terminals = tuple(
-        sorted(cell for cell in valid_cells if downstream[cell] is None)
-    )
+    terminals = tuple(sorted(cell for cell in valid_cells if downstream[cell] is None))
     if not outlet_cells <= set(terminals):
         raise ValueError("outlet_cells must be terminal cells")
     basin_for: dict[Cell, Cell] = {}
@@ -108,9 +106,7 @@ def partition_d8_basins(
     labels = (
         tuple(
             tuple(
-                basin_for[(row, column)]
-                if (row, column) in valid_cells
-                else None
+                basin_for[(row, column)] if (row, column) in valid_cells else None
                 for column in range(grid.columns)
             )
             for row in range(grid.rows)

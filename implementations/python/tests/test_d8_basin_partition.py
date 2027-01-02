@@ -10,9 +10,7 @@ from social_dynamics_simulation.geography.world import GridSpec
 
 def test_partitions_two_basins_and_distinguishes_outlet_from_sink():
     grid = GridSpec(rows=2, columns=3, cell_size_m=100.0)
-    valid = frozenset(
-        {(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2)}
-    )
+    valid = frozenset({(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2)})
     downstream = (
         ((0, 1), None, (0, 1)),
         ((1, 1), None, (1, 1)),
@@ -68,9 +66,7 @@ def test_rejects_non_adjacent_links_and_nonterminal_outlets():
     valid = frozenset({(0, 0), (0, 1), (0, 2), (0, 3)})
 
     with pytest.raises(ValueError, match="adjacent"):
-        partition_d8_basins(
-            (((0, 2), None, None, None),), valid, grid
-        )
+        partition_d8_basins((((0, 2), None, None, None),), valid, grid)
     with pytest.raises(ValueError, match="terminal"):
         partition_d8_basins(
             (((0, 1), None, None, None),),
@@ -91,6 +87,7 @@ def test_rejects_outlet_cells_outside_valid_domain():
             outlet_cells=frozenset({(0, 1)}),
         )
 
+
 def test_summary_mode_omits_per_cell_labels_without_changing_basin_sizes():
     grid = GridSpec(rows=1, columns=3, cell_size_m=50.0)
     valid = frozenset({(0, 0), (0, 1), (0, 2)})
@@ -109,4 +106,6 @@ def test_rejects_non_boolean_label_option():
     grid = GridSpec(rows=1, columns=1, cell_size_m=50.0)
 
     with pytest.raises(ValueError, match="include_labels"):
-        partition_d8_basins(((None,),), frozenset({(0, 0)}), grid, include_labels=1)
+        partition_d8_basins(
+            ((None,),), frozenset({(0, 0)}), grid, include_labels=1
+        )
