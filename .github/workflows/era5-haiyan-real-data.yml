@@ -37,12 +37,15 @@ jobs:
         env:
           EXPECTED_SHA256: 9d1f7ca153e1dc782e60cbe1d30b0543ced7447ccbbf0bd48c58bc8b811e4a65
           EXPECTED_SIZE: "23903121"
+          EXPECTED_PRECIP_SHA256: 4ad0219a95eb1a872f129696b3c035ac38ff1cf27a60e858b26a80a9da37bbe5
+          EXPECTED_PRECIP_SIZE: "2230639"
         run: |
           file="experiments/haiyan_era5/input/data_stream-oper_stepType-instant_haiyan_region.nc"
           test "$(stat -c '%s' "$file")" = "$EXPECTED_SIZE"
           echo "$EXPECTED_SHA256  $file" | sha256sum --check
           precipitation_file="experiments/haiyan_era5/input/TotPre_Haiyan_compact.nc"
-          test "$(stat -c '%s' "$precipitation_file")" = "2230639"
+          test "$(stat -c '%s' "$precipitation_file")" = "$EXPECTED_PRECIP_SIZE"
+          echo "$EXPECTED_PRECIP_SHA256  $precipitation_file" | sha256sum --check
       - name: Test direct NetCDF reader
         env:
           PYTHONPATH: implementations/python/src
