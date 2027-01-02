@@ -102,7 +102,8 @@ li { margin: .3rem 0; }
 <div class="event-field" id="field-spatial-rainfall"><label for="event-rainfall-grid">Rainfall grid (JSON; mm/tick; null = no data)</label><textarea id="event-rainfall-grid" rows="3" placeholder="[[0, 2.5], [null, 5]]"></textarea><p class="muted">The grid must exactly match the selected demo-world dimensions and no-data mask.</p></div>
 <div class="event-field" id="field-drought"><label for="drought-precipitation-multiplier">Precipitation multiplier (0–1)</label><input id="drought-precipitation-multiplier" type="number" min="0" max="1" step="any" value="0.2"><label for="drought-et-demand">Evapotranspiration demand (mm/tick)</label><input id="drought-et-demand" type="number" min="0" step="any" value="2"><p class="muted">Prescribed drought forcing scales the existing storm-rainfall field and applies uniform soil-water evapotranspiration demand. It is not a drought index or observed drought reconstruction.</p></div>
 </div>
-<div class="toolbar"><button id="add-event" type="button">Add event to plan</button><button id="cancel-event-edit" type="button" hidden>Cancel edit</button><button id="clear-events" type="button">Clear event plan</button></div>
+<div class="toolbar"><button id="add-event" type="button">Add event to plan</button><button id="cancel-event-edit" type="button" hidden>Cancel edit</button><button id="clear-events" type="button">Clear event plan</button><button id="load-interaction-example" type="button">Load mixed-event example</button></div>
+<p class="muted">The example combines two independently tracked storms, a prescribed drought interval and additional rainfall. It demonstrates event/process composition, not atmospheric interaction between storms.</p>
 <p id="event-builder-status" class="muted" role="status" aria-live="polite">No custom events added. The built-in scenario will be used unless you add events.</p>
 <div id="event-plan-timeline" class="event-timeline" role="list" aria-label="Configured event timeline"></div>
 <ol id="event-plan-list" aria-label="Configured event plan"></ol>
@@ -568,6 +569,57 @@ function resetEventForm() {
   byId("cancel-event-edit").hidden = true;
   byId("event-id").value = "event-" + (nextEventOrder + 1);
 }
+function loadInteractionExample() {
+  const events = [
+    { event_id: "storm-west-start", event_type: "storm_lifecycle", tick: 0, payload: {
+      action: "start", storm_id: "storm-west", centre_row: 3, centre_column: 3,
+      radius_cells: 2.5, peak_rainfall_mm_per_tick: 6,
+      velocity_rows_per_tick: 0, velocity_columns_per_tick: 0.25,
+      initial_intensity_multiplier: 1
+    } },
+    { event_id: "storm-east-start", event_type: "storm_lifecycle", tick: 2, payload: {
+      action: "start", storm_id: "storm-east", centre_row: 7, centre_column: 8,
+      radius_cells: 2, peak_rainfall_mm_per_tick: 5,
+      velocity_rows_per_tick: -0.2, velocity_columns_per_tick: -0.25,
+      initial_intensity_multiplier: 1
+    } },
+    { event_id: "drought-start", event_type: "drought_lifecycle", tick: 3, payload: {
+      action: "start", precipitation_multiplier: 0.35,
+      evapotranspiration_mm_per_tick: 1.5
+    } },
+    { event_id: "storm-west-intensify", event_type: "storm_lifecycle", tick: 4, payload: {
+      action: "intensity_change", storm_id: "storm-west", intensity_multiplier: 1.4
+    } },
+    { event_id: "rainfall-pulse", event_type: "rainfall_pulse", tick: 5, payload: {
+      rainfall_mm: 3.5
+    } },
+    { event_id: "storm-east-track", event_type: "storm_track_update", tick: 6, payload: {
+      storm_id: "storm-east", centre_row: 6, centre_column: 7,
+      velocity_rows_per_tick: -0.2, velocity_columns_per_tick: -0.25
+    } },
+    { event_id: "drought-intensify", event_type: "drought_lifecycle", tick: 8, payload: {
+      action: "intensity_change", precipitation_multiplier: 0.2,
+      evapotranspiration_mm_per_tick: 2
+    } },
+    { event_id: "storm-west-end", event_type: "storm_lifecycle", tick: 10, payload: {
+      action: "end", storm_id: "storm-west"
+    } },
+    { event_id: "storm-east-end", event_type: "storm_lifecycle", tick: 12, payload: {
+      action: "end", storm_id: "storm-east"
+    } },
+    { event_id: "drought-end", event_type: "drought_lifecycle", tick: 13, payload: {
+      action: "end"
+    } }
+  ];
+  eventEntries.length = 0;
+  editingEventIndex = null;
+  for (const event of events) eventEntries.push({ event, order: nextEventOrder++ });
+  byId("scenario").value = "river_floodplain";
+  byId("storm-composition-policy").value = "additive";
+  resetEventForm();
+  syncEventPlanEditor();
+  eventBuilderStatus("Mixed-event example loaded: 2 independent storms, 1 drought interval and 1 rainfall pulse across 14 ticks. Review or edit the plan before creating the run.");
+}
 function addOrSaveEvent() {
   try {
     ensureEventEntriesCurrent();
@@ -645,6 +697,7 @@ byId("event-plan").addEventListener("change", () => {
   catch (error) { eventBuilderStatus("Advanced event-plan JSON is invalid: " + error.message); }
 });
 byId("add-event").addEventListener("click", addOrSaveEvent);
+byId("load-interaction-example").addEventListener("click", loadInteractionExample);
 byId("cancel-event-edit").addEventListener("click", () => { resetEventForm(); eventBuilderStatus("Edit cancelled."); });
 byId("clear-events").addEventListener("click", () => { eventEntries.length = 0; byId("event-plan").value = ""; lastRenderedPlanJson = ""; resetEventForm(); syncEventPlanEditor(); });
 updateEventFields();
