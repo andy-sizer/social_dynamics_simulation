@@ -440,7 +440,7 @@ def test_runner_binds_execution_mode_into_runtime_provenance_fingerprint():
 
 def test_backend_provenance_fingerprint_changes_with_used_handler_version():
     class StormLifecycleV2(StormLifecycleEventHandler):
-        handler_version = "2"
+        handler_version = "3"
 
     default_backend = TerrainEnvironmentEventBackend(horizon_exclusive=4)
     revised_backend = TerrainEnvironmentEventBackend(
@@ -691,7 +691,7 @@ def test_storm_track_updates_require_active_storm_and_distinct_ticks():
     duplicate_backend.schedule(track_update_event("track-a", 2, row=2.0, column=3.0))
     duplicate_backend.schedule(track_update_event("track-b", 2, row=3.0, column=4.0))
     duplicate_backend.schedule(storm_event("end", 4, "end"))
-    with pytest.raises(ValueError, match="one storm track update"):
+    with pytest.raises(ValueError, match="one track fix per tick"):
         duplicate_backend.prepare()
 
 
@@ -1008,6 +1008,12 @@ def test_track_updates_are_scoped_to_independent_storm_ids():
                     "velocity_rows_per_tick": 0.0,
                     "velocity_columns_per_tick": -0.25,
                 },
+            ),
+            EnvironmentalEvent.create(
+                "shared-rain",
+                "rainfall_pulse",
+                1,
+                {"rainfall_mm": 1.0},
             ),
             storm_event("alpha-end", 3, "end", storm_id="alpha"),
             storm_event("beta-end", 3, "end", storm_id="beta"),
