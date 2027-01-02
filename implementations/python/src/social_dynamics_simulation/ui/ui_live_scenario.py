@@ -193,6 +193,11 @@ li { margin: .3rem 0; }
 <dl id="conditions"></dl>
 <p class="muted">Values are reported by the runtime. Cell-depth sums are not water volumes; the interval tick is distinct from the current exclusive run boundary.</p>
 </section>
+<section class="panel" aria-label="Scenario process composition">
+<h2>Scenario process composition</h2>
+<p id="process-composition-meta" class="muted">Create a run to inspect its declared process dependencies.</p>
+<ol id="process-composition-list"></ol>
+</section>
 <section class="panel">
 <h2>Runtime event timeline</h2>
 <p class="muted">Discrete events are separate from recurring process observations. All entries carry runtime ticks.</p>
@@ -323,6 +328,31 @@ function renderGrid() {
   selectedCell[0] = Math.min(selectedCell[0], world.rows - 1);
   selectedCell[1] = Math.min(selectedCell[1], world.columns - 1);
   showCell(selectedCell[0], selectedCell[1]);
+}
+function renderProcessComposition() {
+  const target = byId("process-composition-list");
+  target.replaceChildren();
+  const composition = currentView && currentView.process_composition;
+  if (!composition || !Array.isArray(composition.components)) {
+    byId("process-composition-meta").textContent =
+      "Process composition metadata is unavailable for this run.";
+    return;
+  }
+  byId("process-composition-meta").textContent =
+    "Declared process plan · SHA-256 " + composition.fingerprint;
+  for (const component of composition.components) {
+    const item = document.createElement("li");
+    const dependencies = component.dependencies && component.dependencies.length
+      ? component.dependencies.join(", ") : "None";
+    const activeUntil = component.active_until_tick === null
+      ? "run end" : String(component.active_until_tick);
+    item.textContent = component.component_id + " · version " +
+      component.version + " · stage " + component.stage +
+      " · depends on: " + dependencies +
+      " · active ticks [" + component.active_from_tick + ", " +
+      activeUntil + ")";
+    target.append(item);
+  }
 }
 function renderProcessSummary() {
   const body = byId("process-summary");
@@ -482,6 +512,7 @@ function renderConditions() {
 }
 function render(view) {
   currentView = view;
+  renderProcessComposition();
   historyRecords = view.history.records.slice();
   historyCursor = view.history.next_cursor;
   loadingHistory = false;
