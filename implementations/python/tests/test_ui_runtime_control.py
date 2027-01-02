@@ -21,6 +21,19 @@ def create_payload(request_id: str = "create-1") -> dict[str, object]:
     return {"request_id": request_id, "rng_seed": 42}
 
 
+def test_live_scenario_ui_offers_editable_mixed_event_example():
+    page = render_live_scenario_app()
+
+    assert 'id="load-interaction-example"' in page
+    assert "function loadInteractionExample()" in page
+    assert "storm-west" in page
+    assert "storm-east" in page
+    assert "drought-intensify" in page
+    assert "rainfall-pulse" in page
+    assert 'byId("scenario").value = "river_floodplain"' in page
+    assert "Review or edit the plan before creating the run." in page
+
+
 def test_create_run_returns_runtime_owned_initial_observation():
     service = RuntimeControlService()
 
