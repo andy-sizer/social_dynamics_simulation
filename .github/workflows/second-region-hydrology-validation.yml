@@ -38,7 +38,7 @@ jobs:
           sha256sum "validation-output/terrain/$tile.tif"
           river_url="https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_as_shp.zip"
           curl --fail --location --retry 3 --retry-delay 2 \
-            --user-agent "Mozilla/5.0" --referer "https://www.hydrosheds.org/products/hydrorivers" \
+            --user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36" --referer "https://www.hydrosheds.org/products/hydrorivers" \
             --output validation-output/hydrorivers/hydrorivers-v10-asia.zip "$river_url"
           sha256sum validation-output/hydrorivers/hydrorivers-v10-asia.zip
           unzip -q validation-output/hydrorivers/hydrorivers-v10-asia.zip -d validation-output/hydrorivers/extracted
