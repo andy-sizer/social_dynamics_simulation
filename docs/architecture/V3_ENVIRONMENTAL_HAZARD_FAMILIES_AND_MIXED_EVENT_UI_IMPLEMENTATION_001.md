@@ -298,3 +298,20 @@ The `environment/storms/collection.py` module introduces a deterministic, pure p
 This is a tested planning/forcing foundation, **not yet end-to-end multi-storm support in the terrain event backend**. The current runtime-facing event adapter and its event-history/checkpoint wiring still use the legacy single-storm state contract. The next integration work must migrate that state and event provenance coherently, including checkpoint continuation and the live editor, before issue #131 can be marked complete. The two overlap policies are available as explicit choices; neither represents a physical storm-storm interaction model. Additive composition is the compatibility default in the collection plan, while maximum is an alternative envelope rule. No cap or interaction physics is implied.
 
 The new tests cover independent active intervals and track changes, additive versus maximum overlap, storm-scoped intensity changes, lifecycle/track validation, no-data preservation and canonical plan fingerprints. Full Python CI and Code Quality are required on the consolidated increment before PR readiness is claimed.
+
+
+## 15. Multi-storm runtime integration checkpoint — 2 January 2027
+
+The independent storm-collection foundation described in section 14 has now been wired into the terrain environmental event path:
+
+- `storm_lifecycle` and `storm_track_update` accept an explicit `storm_id`; events with the same ID contribute to one independent storm instance.
+- Each storm start may specify its own initial model-grid centre, radius, peak rainfall, row/column velocity and initial intensity. Omitted values retain the documented demo defaults.
+- Lifecycle and track validation is performed per storm. Each storm must have one start and one later end; intensity changes follow start and precede end (a same-tick intensity change is allowed only when ordered after start); track fixes are within that storm's active interval and unique per tick.
+- The backend composes per-tick rainfall from all active storm instances using an explicit `additive` or `maximum` policy. The UI and local API expose the policy. Additive is the compatibility default; maximum is an alternative cell-wise envelope. Neither is a physical storm interaction model.
+- Storm lifecycle and track observations preserve storm identity and event IDs. Lifecycle records are emitted by the backend in stable plan order rather than being duplicated by the primary-storm process wrapper.
+- Checkpoint process state retains the storm-history recording mode and initial intensity needed to validate resumed lifecycle state. The event backend can reattach the original plan and avoid duplicate past lifecycle/track records.
+- The structured scenario editor exposes storm identity and initial conditions, while retaining advanced JSON editing.
+
+Focused tests now exercise separate initial conditions, independent lifecycle intervals, per-storm track updates, overlap policies, event-history order and multi-storm checkpoint continuation. The CI and quality results for the final integrated head still need to be confirmed before this increment is considered review-ready.
+
+**Scientific boundary:** this remains a deterministic radial rainfall-forcing model in grid-cell coordinates. It does not model storm-storm meteorological interaction, atmospheric dynamics, wind-pressure fields, ocean response, or empirical storm validation. The two overlap policies are numerical forcing composition choices, not claims about real cyclone interaction. The storm model's initial parameters are prescribed scenario inputs, not inferred observations.
