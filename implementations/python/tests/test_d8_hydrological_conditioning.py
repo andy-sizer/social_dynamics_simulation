@@ -330,7 +330,6 @@ def test_priority_flood_depth_limit_keeps_a_flat_minimum_plateau_as_one_sink():
     assert result.downstream_cells[1][1] is None
 
 
-
 def test_priority_flood_routes_all_valid_cells_to_selected_boundary_outlets():
     grid = GridSpec(rows=5, columns=5, cell_size_m=100.0)
     values = [[20.0 for _ in range(5)] for _ in range(5)]
