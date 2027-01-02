@@ -1389,6 +1389,11 @@ class TerrainEnvironmentSimulation:
             rainfall_schedule_mm=rainfall_schedule_mm,
             evapotranspiration_schedule_mm=evapotranspiration_schedule_mm,
         )
+        if not event_plan:
+            raise ValueError("event_plan must contain a storm start and end")
+        storm_ids = {event.storm_id for event in event_plan}
+        if len(storm_ids) != 1:
+            raise ValueError("create_event_run accepts one primary storm lifecycle")
         primary_start = next(
             event for event in event_plan if event.action == "start"
         )
