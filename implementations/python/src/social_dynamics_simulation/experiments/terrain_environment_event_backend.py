@@ -488,7 +488,11 @@ class EnvironmentalHazardEventHandler:
                 raise ValueError(f"{key} must be non-negative")
             attributes[key] = float(value)
         for key in spec["required"] | spec["optional"]:
-            if key in {"action", "affected_cells"} or key in spec["numeric"]:
+            if (
+                key not in payload
+                or key in {"action", "affected_cells"}
+                or key in spec["numeric"]
+            ):
                 continue
             value = payload[key]
             if not isinstance(value, str) or not value.strip():
