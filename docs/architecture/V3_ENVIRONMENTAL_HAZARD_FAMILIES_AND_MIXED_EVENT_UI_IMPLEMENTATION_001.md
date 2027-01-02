@@ -182,3 +182,10 @@ New UI tests assert the structured authoring controls, available handler fields,
 ### 11.5 Remaining backend work that affects the UI
 
 The structured builder currently reflects backend capabilities rather than promising future handlers. The next implementation steps remain multiple independent storm lifecycles, explicit process composition/dependency ordering, structured provenance, imported-world spatial forcing, and then the additional initial hazard families in the dependency order in section 7. Coastal surge/wave processes and drought must retain distinct physical semantics and validation boundaries. Tornado and volcanic processes must expose their distinct spatial/temporal products and downstream effects rather than being represented as generic damage events.
+
+
+### 11.6 Event timeline and spatial preview — implemented increment
+
+The structured event authoring panel now also renders a tick-grouped event timeline. Events at the same tick are grouped together and shown in their preserved dispatch order. Planned storm-track update points are previewed on the terrain grid using the event's model-grid coordinates; the overlay is explicitly a plan preview, not an observed storm position or a geographic map projection. Editing the plan refreshes the preview.
+
+This is an initial visual aid. It does not yet render continuous tracks between fixes, storm wind/rainfall footprints, affected-area polygons, coastal/volcanic footprints, or imported-world map layers.
