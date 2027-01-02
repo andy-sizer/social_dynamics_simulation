@@ -66,9 +66,9 @@ def build_mixed_hazard_plan(
 
     for index in range(events_per_family):
         tick = event_tick(index)
-        row = 1 + index % (rows - 2)
+        row = 1 + index % (rows - 3)
         column = 1 + (index * 3) % (columns - 2)
-        cells = [[row, column], [min(rows - 2, row + 1), column]]
+        cells = [[row, column], [row + 1, column]]
         sequence = f"{index:04d}"
         events.extend(
             (
