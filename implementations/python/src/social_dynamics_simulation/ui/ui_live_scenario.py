@@ -74,6 +74,7 @@ li { margin: .3rem 0; }
 </select></div>
 <div><label for="event-id">Event ID</label><input id="event-id" type="text" maxlength="128" value="event-1"></div>
 <div><label for="event-tick">Tick</label><input id="event-tick" type="number" min="0" step="1" value="0"></div>
+<div class="event-field" id="field-storm-identity"><label for="event-storm-id">Storm ID</label><input id="event-storm-id" type="text" maxlength="128" value="demo-storm"><p class="muted">Events with the same storm ID belong to one independent storm lifecycle and track.</p></div>
 <div class="event-field" id="field-intensity"><label for="event-intensity">Intensity multiplier</label><input id="event-intensity" type="number" min="0" step="any" value="1.5"></div>
 <div class="event-field" id="field-track">
 <label for="track-row">Centre row (grid cells)</label><input id="track-row" type="number" step="any" value="0">
@@ -92,7 +93,7 @@ li { margin: .3rem 0; }
 <ol id="event-plan-list" aria-label="Configured event plan"></ol>
 <details><summary>Advanced: inspect or edit event-plan JSON</summary>
 <label for="event-plan">Event-plan JSON</label><textarea id="event-plan" rows="7" style="display:block;width:100%;font-family:monospace" placeholder="The structured event builder will populate this JSON. You may also edit it directly."></textarea>
-<p class="muted">Registered handlers: storm_lifecycle, storm_track_update, rainfall_pulse, spatial_rainfall_pulse and drought_lifecycle. Storm lifecycle currently supports one storm start/end pair per run. Drought forcing currently supports one prescribed interval per run; it is not index-derived or empirically validated. Multiple independent storms and other hazard families are not yet implemented.</p>
+<p class="muted">Registered handlers: storm_lifecycle, storm_track_update, rainfall_pulse, spatial_rainfall_pulse and drought_lifecycle. Storms are independently identified by storm ID. Overlapping rainfall fields use the backend's explicitly selected composition policy; this is a forcing rule, not a physical storm-interaction model. Drought forcing currently supports one prescribed interval per run; it is not index-derived or empirically validated.</p>
 </details>
 <style>
 .event-builder{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem;align-items:start}
@@ -415,6 +416,9 @@ let nextEventOrder = 0;
 function eventBuilderStatus(message) { byId("event-builder-status").textContent = message; }
 function updateEventFields() {
   const type = byId("event-type").value;
+  const isStormEvent = type === "storm_start" || type === "storm_intensity" ||
+    type === "storm_end" || type === "storm_track";
+  byId("field-storm-identity").hidden = !isStormEvent;
   byId("field-intensity").hidden = type !== "storm_intensity";
   byId("field-track").hidden = type !== "storm_track";
   byId("field-rainfall").hidden = type !== "rainfall";
@@ -437,13 +441,26 @@ function eventFromForm() {
   let eventType, payload;
   if (type === "storm_start" || type === "storm_end") {
     eventType = "storm_lifecycle";
-    payload = { action: type === "storm_start" ? "start" : "end" };
+    payload = {
+      action: type === "storm_start" ? "start" : "end",
+      storm_id: byId("event-storm-id").value.trim()
+    };
   } else if (type === "storm_intensity") {
     eventType = "storm_lifecycle";
-    payload = { action: "intensity_change", intensity_multiplier: finiteInput("event-intensity", "Intensity multiplier", 0) };
+    payload = {
+      action: "intensity_change",
+      intensity_multiplier: finiteInput("event-intensity", "Intensity multiplier", 0),
+      storm_id: byId("event-storm-id").value.trim()
+    };
   } else if (type === "storm_track") {
     eventType = "storm_track_update";
-    payload = { centre_row: finiteInput("track-row", "Centre row"), centre_column: finiteInput("track-column", "Centre column"), velocity_rows_per_tick: finiteInput("track-row-velocity", "Row velocity"), velocity_columns_per_tick: finiteInput("track-column-velocity", "Column velocity") };
+    payload = {
+      centre_row: finiteInput("track-row", "Centre row"),
+      centre_column: finiteInput("track-column", "Centre column"),
+      velocity_rows_per_tick: finiteInput("track-row-velocity", "Row velocity"),
+      velocity_columns_per_tick: finiteInput("track-column-velocity", "Column velocity"),
+      storm_id: byId("event-storm-id").value.trim()
+    };
   } else if (type === "rainfall") {
     eventType = "rainfall_pulse";
     payload = { rainfall_mm: finiteInput("event-rainfall", "Rainfall", 0) };
@@ -459,6 +476,10 @@ function eventFromForm() {
   } else if (type === "drought_end") {
     eventType = "drought_lifecycle"; payload = { action: "end" };
   } else { throw new Error("Unsupported event type."); }
+  if ((eventType === "storm_lifecycle" || eventType === "storm_track_update") &&
+      (!payload.storm_id || payload.storm_id.length > 128)) {
+    throw new Error("Storm ID must be a non-empty value of at most 128 characters.");
+  }
   return { event_id: eventId, event_type: eventType, tick, payload };
 }
 function syncEventPlanEditor() {
@@ -542,6 +563,7 @@ function editEvent(sortedIndex) {
     editingEventIndex = eventEntries.indexOf(selected);
     byId("event-id").value = event.event_id;
     byId("event-tick").value = String(event.tick);
+    byId("event-storm-id").value = String(event.payload.storm_id || "demo-storm");
     const mapping = { storm_start: ["storm_lifecycle", "start"], storm_intensity: ["storm_lifecycle", "intensity_change"], storm_end: ["storm_lifecycle", "end"], storm_track: ["storm_track_update"], rainfall: ["rainfall_pulse"], spatial_rainfall: ["spatial_rainfall_pulse"], drought_start: ["drought_lifecycle", "start"], drought_intensity: ["drought_lifecycle", "intensity_change"], drought_end: ["drought_lifecycle", "end"] };
     const type = Object.keys(mapping).find(key => mapping[key][0] === event.event_type && (!mapping[key][1] || mapping[key][1] === event.payload.action));
     if (!type) throw new Error("This event type cannot be edited by the structured builder; edit its JSON directly.");
