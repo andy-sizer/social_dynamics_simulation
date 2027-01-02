@@ -1411,7 +1411,6 @@ def test_backend_exposes_detached_sorted_versions_of_handlers_actually_used():
     assert backend.handler_versions_used == {"rainfall_pulse": "1"}
 
 
-
 def test_run_manifest_records_only_environmental_handlers_used_by_the_plan():
     simulation = TerrainEnvironmentSimulation()
     backend = TerrainEnvironmentEventBackend(
