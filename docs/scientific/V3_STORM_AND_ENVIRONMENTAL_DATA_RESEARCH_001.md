@@ -620,3 +620,34 @@ Sources: [DOST-ASTI PhilSensors data portal](https://philsensors.asti.dost.gov.p
 5. Keep riverine validation separate from the coastal storm-surge/run-up survey points and from rainfall-station validation.
 
 This is a more specific and defensible search target than an unbounded request for all Leyte streamflow data, but no 2013 discharge record has yet been verified or acquired.
+
+
+### 12.6 DPWH 2004 hydrological inventory — Daguitan station identified, but record ends before Haiyan
+
+The 2004 DPWH/JICA *Study on the Flood Control Project Implementation System for Principal Rivers in the Philippines* provides a much more precise historical station record than the earlier broad JICA database listing.
+
+Its Annex 3, station 554, identifies:
+- **DPWH/BRS station number:** `08SW105245PW016`
+- **Location:** (Poblacion) Cagampang, Burauen, Leyte
+- **River:** Daguitan
+- **Water Resources Region:** VIII
+- **Reported drainage area:** 135 km²
+- **Coordinates:** 10°58′00″ N, 124°53′40″ E
+- **Elevation:** 24.4 m (BM#2 datum notation in source)
+- **Established:** September 1957
+- **Published record:** October 1957–1998
+- **Encoded record:** 1957–1998
+- **Unpublished raw data shown in inventory:** 1999–2002
+- **Documented gaps:** 1976–1982 (six years)
+- **Status in the 2004 inventory:** Operational
+- **Observation remarks:** three readings per day.
+
+The same report's Region VIII basin table lists Daguitan–Marabang basin code 08266, basin area 266 km² and one operational gauge in the 2004 inventory. The station's 135 km² drainage area is not the same as the whole basin area; do not substitute one for the other.
+
+**Critical finding:** the 2004 DPWH inventory documents Daguitan station records only through 2002 (published/encoded) and raw data through 2002. It therefore does **not** establish the existence of a 2013 record. The station was labelled operational in 2004, but that historical status cannot be projected forward to November 2013. The 2013 event remains unverified unless a later DPWH/NWRB record, successor station, or original field archive is found.
+
+Source: JICA/DPWH, *The Study on Flood Control Project Implementation System for Principal Rivers in the Philippines*, Supporting Report, September 2004, Annex 3, station 554 and its data-availability table; [official JICA report PDF](https://openjicareport.jica.go.jp/pdf/11775681_01.pdf), pages A-51–A-52. The companion Annex 4 lists Daguitan–Marabang basin code 08266 and one operational station in Region VIII.
+
+**Search disposition:** the DPWH StreaMS query should now use the exact station number `08SW105245PW016`, its river/location, and any successor code/relocation history. Request records for 2003–2013 explicitly, including raw stage readings, daily discharge, rating-table versions and post-flood checks. If the record terminates in 2002, do not use this station for Haiyan discharge validation; instead select a different catchment/station with verified 2013 observations or defer river-discharge validation for this event.
+
+This materially narrows the data gap: a real historical Daguitan gauge is confirmed, but the currently documented archive stops eleven years before Haiyan.
