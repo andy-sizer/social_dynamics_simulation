@@ -148,13 +148,9 @@ class ERA5PrecipitationDataset:
         latitude_edges = np.empty(len(latitudes) + 1, dtype=np.float64)
         latitude_edges[1:-1] = (latitudes[:-1] + latitudes[1:]) / 2.0
         latitude_edges[0] = latitudes[0] + (latitudes[0] - latitudes[1]) / 2.0
-        latitude_edges[-1] = latitudes[-1] + (
-            latitudes[-1] - latitudes[-2]
-        ) / 2.0
+        latitude_edges[-1] = latitudes[-1] + (latitudes[-1] - latitudes[-2]) / 2.0
         latitude_edges = np.clip(latitude_edges, -90.0, 90.0)
-        latitude_band_area = np.abs(
-            np.diff(np.sin(np.deg2rad(latitude_edges)))
-        )
+        latitude_band_area = np.abs(np.diff(np.sin(np.deg2rad(latitude_edges))))
         longitude_width = abs(longitudes[1] - longitudes[0])
         earth_radius_m = 6_371_000.0
         cell_areas_m2 = (
@@ -203,9 +199,7 @@ class ERA5PrecipitationDataset:
             wet_area_fraction = float(np.sum(cell_areas_m2[wet]) / valid_area_m2)
 
             valid_positions = np.argwhere(valid)
-            maximum_position = valid_positions[
-                int(np.argmax(valid_depth))
-            ]
+            maximum_position = valid_positions[int(np.argmax(valid_depth))]
             maximum_row, maximum_column = (
                 int(maximum_position[0]),
                 int(maximum_position[1]),
@@ -221,20 +215,24 @@ class ERA5PrecipitationDataset:
                 latitude_radians = np.deg2rad(latitudes)[:, np.newaxis]
                 longitude_radians = np.deg2rad(longitudes)[np.newaxis, :]
                 x = float(
-                    np.sum(positive_weights * np.cos(latitude_radians)
-                           * np.cos(longitude_radians))
+                    np.sum(
+                        positive_weights
+                        * np.cos(latitude_radians)
+                        * np.cos(longitude_radians)
+                    )
                 )
                 y = float(
-                    np.sum(positive_weights * np.cos(latitude_radians)
-                           * np.sin(longitude_radians))
+                    np.sum(
+                        positive_weights
+                        * np.cos(latitude_radians)
+                        * np.sin(longitude_radians)
+                    )
                 )
                 z = float(np.sum(positive_weights * np.sin(latitude_radians)))
                 centroid_longitude = math.degrees(math.atan2(y, x))
                 if min(self.longitude_degrees_east) >= 0.0:
                     centroid_longitude %= 360.0
-                centroid_latitude = math.degrees(
-                    math.atan2(z, math.hypot(x, y))
-                )
+                centroid_latitude = math.degrees(math.atan2(z, math.hypot(x, y)))
                 current_centroid = (centroid_latitude, centroid_longitude)
                 if previous_centroid is not None:
                     lat1, lon1 = map(math.radians, previous_centroid)
@@ -259,8 +257,7 @@ class ERA5PrecipitationDataset:
 
             diagnostics.append(
                 ERA5PrecipitationHourlyDiagnostic(
-                    interval_start_utc=self.timestamps_utc[index]
-                    - timedelta(hours=1),
+                    interval_start_utc=self.timestamps_utc[index] - timedelta(hours=1),
                     interval_end_utc=self.timestamps_utc[index],
                     valid_cell_count=valid_count,
                     valid_area_m2=valid_area_m2,
@@ -276,7 +273,6 @@ class ERA5PrecipitationDataset:
                 )
             )
         return tuple(diagnostics)
-
 
     def source_cell_index_map(
         self, grid: GridSpec, *, model_crs: str
