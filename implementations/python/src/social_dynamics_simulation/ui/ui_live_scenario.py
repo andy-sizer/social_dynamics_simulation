@@ -48,6 +48,11 @@ li { margin: .3rem 0; }
 <p id="run-id" class="muted"></p>
 <p id="message" role="status" aria-live="polite">Create a demo run to begin.</p>
 </header>
+<section class="panel" aria-label="Run reproducibility provenance">
+<h2>Run provenance</h2>
+<p class="muted">Immutable manifest captured by the runtime. This describes the run configuration; it is not a live model-state diagnostic.</p>
+<dl id="run-manifest"></dl>
+</section>
 <div class="toolbar" aria-label="Scenario selection">
 <label for="scenario">Scenario</label>
 <select id="scenario">
@@ -438,6 +443,37 @@ function renderConditions() {
     addText(panel, "dd", value);
   }
 }
+function renderRunManifest(manifest) {
+  const panel = byId("run-manifest");
+  panel.replaceChildren();
+  if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
+    addText(panel, "dt", "Manifest");
+    addText(panel, "dd", "Unavailable");
+    return;
+  }
+  const rng = manifest.rng && typeof manifest.rng === "object" ? manifest.rng : {};
+  const versions = manifest.handler_versions_used &&
+    typeof manifest.handler_versions_used === "object"
+    ? manifest.handler_versions_used : {};
+  const rows = [
+    ["Manifest schema", manifest.schema_version],
+    ["Initial scheduler", manifest.initial_scheduler_id],
+    ["Current scheduler", manifest.scheduler_id],
+    ["Configuration version", manifest.config_version],
+    ["Configuration fingerprint", manifest.config_fingerprint],
+    ["Source configuration fingerprint", manifest.source_config_fingerprint],
+    ["RNG algorithm", rng.algorithm_id],
+    ["RNG algorithm version", rng.algorithm_version],
+    ["RNG seed origin", rng.seed_origin],
+    ["Root seed", rng.root_seed],
+    ["Environmental handler versions",
+      Object.keys(versions).length ? JSON.stringify(versions) : "None recorded"]
+  ];
+  for (const [label, value] of rows) {
+    addText(panel, "dt", label);
+    addText(panel, "dd", value === null || value === undefined ? "Unavailable" : String(value));
+  }
+}
 function render(view) {
   currentView = view;
   historyRecords = view.history.records.slice();
@@ -447,6 +483,7 @@ function render(view) {
   byId("status").textContent = "Run status: " + run.state;
   byId("tick").textContent = "Authoritative exclusive tick boundary: " + run.tick;
   byId("run-id").textContent = "Run ID: " + run.run_id;
+  renderRunManifest(view.manifest);
   const created = run.state === "created";
   const running = run.state === "running";
   const paused = run.state === "paused";

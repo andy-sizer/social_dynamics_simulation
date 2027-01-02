@@ -196,6 +196,9 @@ def test_local_http_server_serves_ui_and_accepts_runtime_commands():
             assert "Advance to exclusive tick boundary" in page
             assert "millimetres per model tick interval" in page
             assert "Spatial soil properties" in page
+            assert "Run provenance" in page
+            assert "renderRunManifest" in page
+            assert "Immutable manifest captured by the runtime" in page
             assert "/api/runs/" in page
 
         request = Request(

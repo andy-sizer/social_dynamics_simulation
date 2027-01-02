@@ -378,3 +378,40 @@ dependency is demonstrated.
 - Final PR-head checks: [Python CI](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53284889738) and [Python Code Quality](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53284889704) both succeeded.
 
 The consolidated review is [PR #140](https://github.com/andy-sizer/social_dynamics_simulation/pull/140). No merge has been performed.
+
+
+## 14. Live UI run-manifest observability — 2 January 2027
+
+The live runtime observation now includes the canonical run manifest returned by
+`TerrainEnvironmentSimulation.run_manifest(run_id)`. The browser renders a
+dedicated **Run provenance** panel from that runtime-owned immutable manifest.
+It displays:
+
+- manifest schema and run identity;
+- initial and current scheduler identities;
+- runtime configuration version and configuration fingerprint;
+- source-configuration fingerprint;
+- RNG algorithm/version, seed origin and root seed; and
+- the sorted environmental handler-version map for handlers actually used by
+  the scheduled event plan.
+
+The panel is explicitly distinguished from live environmental diagnostics:
+manifest values describe the run's reproducibility inputs and implementation
+identity, while the environment and process panels describe the current
+runtime observation and completed process intervals. Values are rendered as
+text, not interpreted as HTML. Missing optional values are displayed as
+unavailable; an empty handler map is displayed as no handlers recorded.
+
+The live view schema remains `sds-live-run-view-v1` with an additive
+`manifest` field. This is a local UI/API observation enhancement; it does not
+change runtime state, checkpoint formats, event semantics, or replay data.
+Regression tests cover ordinary runs, event plans with a used rainfall handler,
+JSON serializability and presence of the provenance panel.
+
+Validation passed on code commit `373ef09bada26794cd042e5ae66b63fa79887ddc`:
+Python CI run [53280103457](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53280103457)
+passed **1,848 tests** with **100.00% line and branch coverage**, package build,
+wheel/editable installation, compileall and the V2.0.6 smoke test. Python Code
+Quality run [53280103429](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53280103429)
+passed Ruff lint and changed-file formatting. The final documentation-only
+commit does not change the validated Python code.
