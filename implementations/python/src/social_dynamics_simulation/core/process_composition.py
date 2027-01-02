@@ -123,7 +123,7 @@ class ProcessCompositionPlan:
                     "component_id": item.component_id,
                     "version": item.version,
                     "stage": item.stage,
-                    "dependencies": list(item.dependencies),
+                    "dependencies": sorted(item.dependencies),
                     "active_from_tick": item.active_from_tick,
                     "active_until_tick": item.active_until_tick,
                 }
