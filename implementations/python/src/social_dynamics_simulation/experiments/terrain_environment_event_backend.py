@@ -485,6 +485,10 @@ class TerrainEnvironmentEventBackend:
             raise ValueError("runoff options must be booleans")
         if boundary_cells_are_outlets and not route_runoff:
             raise ValueError("boundary outlets require runoff routing")
+        if world is not None and river_floodplain is not None and route_runoff:
+            raise ValueError(
+                "imported river/floodplain coupling cannot also enable D8 runoff routing"
+            )
         if simulation is not None and not isinstance(
             simulation, TerrainEnvironmentSimulation
         ):
@@ -1076,6 +1080,8 @@ class TerrainEnvironmentEventBackend:
                 infiltration_capacity_mm=2.0,
                 soil_capacity_mm=5.0,
                 surface_water_capacity_mm=3.0,
+                route_runoff=self._route_runoff,
+                boundary_cells_are_outlets=self._boundary_cells_are_outlets,
             )
             created = self._simulation.create_world_run(
                 self._world,
