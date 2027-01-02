@@ -1,34 +1,46 @@
 # V3 User-Authored Recurring Process Registration — Implementation Record 001
 
-**Document ID:** V3-ENV-PROC-REG-001  
-**Version:** 0.1  
+**Document ID:** V3-USER-PROCESS-REG-001  
+**Version:** 0.2  
 **Date:** 2 January 2027  
-**Status:** Implemented in PR review branch; live process-graph mutation remains deferred  
-**Integration target:** `v3.0.8`
+**Status:** PR #148 merged into `v3.0.8`; PR #149 adds application-level activation and checkpoint/restore regression coverage.  
+**Scope:** Python terrain/environment runtime facade. Registration affects runs created after registration; it does not mutate an existing run.
 
-## Purpose
+## 1. Contract
 
-Expose the existing deterministic recurring-process composition contract to user-authored processes without introducing a second scheduler, clock, state owner or mutable graph inside an active run.
+A user registers a `ProcessFactoryRegistration` containing:
 
-## Registration contract
+- a `ProcessComponentSpec` with stable component ID, version, execution stage, dependencies and optional half-open activation interval;
+- a factory receiving the run's `RunContext` and returning a `StatefulRecurringProcess`.
 
-A caller supplies a `ProcessFactoryRegistration` containing:
+The recurring process protocol requires a name, stage, protocol version, `step(context)`, `export_state()` and `import_state(state)`.
 
-- a `ProcessComponentSpec` with stable component ID, version, stage, dependencies and optional half-open activation window;
-- a factory accepting the runtime `RunContext` and returning a stateful recurring process implementing `step`, `export_state` and `import_state`.
+The facade rejects duplicate component IDs and IDs reserved by built-in runtime processes. The complete process composition is validated as a deterministic dependency DAG. Dependencies must exist, cycles are rejected, and topological ordering uses stage and component ID as stable tie-breakers.
 
-The simulation validates the registration and rejects duplicate IDs and IDs reserved for built-in environmental processes. The factory is invoked once per new run. The process instance is owned by that run and is wrapped by the existing `WindowedRecurringProcess`, so dependency ordering, activation-window checks, component identity and checkpoint plan validation remain in the existing composition layer.
+## 2. Run isolation and activation
 
-## Run isolation and reproducibility
+Factories are called once per newly created run. Their returned process objects are owned by that run. Later registrations do not alter earlier run plans or process instances.
 
-Registration changes affect runs created after registration. Existing runs retain their original process composition and fingerprint. The complete process DAG, including user registrations, is incorporated into the existing process-composition fingerprint and therefore into the run manifest. Checkpoint restoration requires the restoring simulation to be configured with matching process registrations and factory versions; a changed or missing registration is not silently substituted.
+Each component's activation interval is half-open: `active_from_tick <= tick < active_until_tick`; a missing end means unbounded activation. A process outside its interval is not stepped. If a process is active while a declared dependency is inactive, execution fails rather than silently running an invalid composition.
 
-Factories should be deterministic with respect to their supplied run context and stable registration version. They must not share mutable process instances between runs. Custom process continuation state must be JSON-compatible and validated by the process's own import/export contract.
+The process composition fingerprint includes component IDs, versions, stages, sorted dependency IDs and activation bounds. It is incorporated into the run source-configuration fingerprint, preserving a deterministic identity for the process plan.
 
-## Deliberate boundary
+## 3. Checkpoint and restore
 
-This increment provides user-authored process registration at run creation. It does not mutate the process graph of a running or paused run. Live graph mutation requires a separate scheduler/runtime lifecycle contract covering safe-point registration/removal, dependency revalidation, checkpoint compatibility, history provenance and deterministic replay. Until that contract exists, active run graphs remain immutable.
+Process wrappers persist their component identity/version, activation interval, plan fingerprint and delegate state. Restoring a run that contains user-authored processes requires the restoring `TerrainEnvironmentSimulation` facade to register matching versioned process factories before calling `restore_checkpoint`. The factory reconstructs each run-owned delegate; the runtime then restores the delegate state through the recurring-process checkpoint contract.
 
-## Verification
+The registration factory itself is executable Python and is not serialized into the checkpoint. A checkpoint therefore does not make arbitrary user code portable. Reproducible restoration requires the same compatible implementation to be available and registered. A mismatched process plan is rejected by the wrapper checkpoint identity check.
 
-Tests cover registration, deterministic dependency order, run-manifest fingerprint inclusion, duplicate/reserved identity rejection and the guarantee that later registrations do not mutate earlier runs. The standard Python CI and Ruff checks are required on the PR head.
+## 4. Verification
+
+The integration tests cover:
+- registration on newly created runs and no retroactive mutation of existing plans;
+- duplicate and reserved-ID rejection;
+- execution only within a user process's half-open activation interval;
+- checkpoint/restore of a user-authored process, including continuation of its delegate state after restoration.
+
+Core process-composition tests separately cover deterministic topological ordering, missing dependencies, cycles, activation-window validity, inactive dependencies, canonical fingerprints and wrapper checkpoint validation.
+
+## 5. Explicit boundary
+
+Live mutation of an existing run's process graph is not supported. Adding/removing processes while a run is active or paused requires a distinct safe-point lifecycle contract, including dependency revalidation, ordering, checkpoint compatibility, provenance updates and deterministic replay. This record does not imply that arbitrary user code can be transported or executed safely across machines.
