@@ -164,3 +164,123 @@ def test_storm_collection_fingerprint_is_order_independent_and_policy_sensitive(
     assert first.fingerprint == reordered.fingerprint
     assert first.fingerprint != maximum.fingerprint
     assert len(first.fingerprint) == 64
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"tick": -1, "action": "start"},
+        {"tick": 0, "action": "unknown"},
+        {"tick": 0, "action": "intensity_change", "intensity_multiplier": -1.0},
+        {"tick": 0, "action": "intensity_change", "intensity_multiplier": float("nan")},
+        {"tick": 0, "action": "start", "intensity_multiplier": 1.0},
+    ],
+)
+def test_invalid_lifecycle_transition_fields_are_rejected(kwargs):
+    with pytest.raises((TypeError, ValueError)):
+        StormLifecycleTransition(**kwargs)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"tick": -1, "centre_row": 0, "centre_column": 0,
+         "velocity_rows_per_tick": 0, "velocity_columns_per_tick": 0},
+        {"tick": 1, "centre_row": True, "centre_column": 0,
+         "velocity_rows_per_tick": 0, "velocity_columns_per_tick": 0},
+        {"tick": 1, "centre_row": 0, "centre_column": 0,
+         "velocity_rows_per_tick": 0, "velocity_columns_per_tick": float("inf")},
+    ],
+)
+def test_invalid_track_fix_fields_are_rejected(kwargs):
+    with pytest.raises(ValueError):
+        StormTrackFix(**kwargs)
+
+
+def test_storm_instance_rejects_identity_and_structure_errors():
+    state = storm("alpha", 2.0, 2.0)
+    valid = (
+        StormLifecycleTransition(0, "start"),
+        StormLifecycleTransition(3, "end"),
+    )
+    with pytest.raises(ValueError, match="non-empty"):
+        StormInstancePlan(" ", state, valid)
+    with pytest.raises(ValueError, match="match"):
+        StormInstancePlan("beta", state, valid)
+    with pytest.raises(ValueError, match="non-empty"):
+        StormInstancePlan("alpha", state, ())
+    with pytest.raises(TypeError, match="tuple"):
+        StormInstancePlan("alpha", state, list(valid))
+    with pytest.raises(ValueError, match="ordered"):
+        StormInstancePlan(
+            "alpha",
+            state,
+            (StormLifecycleTransition(3, "end"), StormLifecycleTransition(0, "start")),
+        )
+    with pytest.raises(ValueError, match="exactly one start"):
+        StormInstancePlan(
+            "alpha",
+            state,
+            (StormLifecycleTransition(0, "start"), StormLifecycleTransition(1, "start")),
+        )
+
+
+def test_storm_instance_rejects_invalid_intensity_and_track_sequences():
+    state = storm("alpha", 2.0, 2.0)
+    with pytest.raises(ValueError, match="strictly inside"):
+        StormInstancePlan(
+            "alpha",
+            state,
+            (
+                StormLifecycleTransition(0, "start"),
+                StormLifecycleTransition(3, "end"),
+                StormLifecycleTransition(4, "intensity_change", 2.0),
+            ),
+        )
+    with pytest.raises(ValueError, match="distinct ticks"):
+        StormInstancePlan(
+            "alpha",
+            state,
+            (
+                StormLifecycleTransition(0, "start"),
+                StormLifecycleTransition(1, "intensity_change", 1.5),
+                StormLifecycleTransition(1, "intensity_change", 2.0),
+                StormLifecycleTransition(3, "end"),
+            ),
+        )
+    valid = (
+        StormLifecycleTransition(0, "start"),
+        StormLifecycleTransition(3, "end"),
+    )
+    with pytest.raises(TypeError, match="tuple"):
+        StormInstancePlan("alpha", state, valid, [StormTrackFix(1, 2, 2, 0, 0)])
+    with pytest.raises(ValueError, match="ordered"):
+        StormInstancePlan(
+            "alpha",
+            state,
+            valid,
+            (StormTrackFix(2, 2, 2, 0, 0), StormTrackFix(1, 3, 3, 0, 0)),
+        )
+    with pytest.raises(ValueError, match="distinct"):
+        StormInstancePlan(
+            "alpha",
+            state,
+            valid,
+            (StormTrackFix(1, 2, 2, 0, 0), StormTrackFix(1, 3, 3, 0, 0)),
+        )
+
+
+def test_collection_plan_rejects_invalid_shape_horizon_and_storm_end():
+    alpha = instance("alpha", storm("alpha", 2.0, 2.0))
+    with pytest.raises(ValueError, match="non-empty"):
+        StormCollectionPlan((), 4)
+    with pytest.raises(TypeError, match="StormInstancePlan"):
+        StormCollectionPlan((object(),), 4)
+    with pytest.raises(ValueError, match="positive"):
+        StormCollectionPlan((alpha,), 0)
+    with pytest.raises(ValueError, match="before"):
+        StormCollectionPlan((alpha,), 3)
+    with pytest.raises(TypeError):
+        compose_storm_rainfall(build_demo_world(), object())
+    with pytest.raises(TypeError):
+        compose_storm_rainfall(object(), StormCollectionPlan((alpha,), 4))
