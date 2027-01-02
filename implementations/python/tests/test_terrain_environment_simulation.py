@@ -1002,8 +1002,6 @@ def test_scenario_process_composition_is_dependency_ordered_and_in_manifest():
             == plan.fingerprint
         )
 
-
-
 class _UserCounterProcess:
     name = "user_counter"
     stage = 40

@@ -158,9 +158,7 @@ class ProcessFactoryRegistration:
         """Create and validate one run-owned process instance."""
         process = self.factory(context)
         if not isinstance(process, StatefulRecurringProcess):
-            raise TypeError(
-                "process factory must return a stateful recurring process"
-            )
+            raise TypeError("process factory must return a stateful recurring process")
         return process
 
 

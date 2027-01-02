@@ -1156,7 +1156,9 @@ class TerrainEnvironmentSimulation:
                 f"process component ID {component_id!r} is reserved by the runtime"
             )
         if component_id in self._process_registrations:
-            raise ValueError(f"process component {component_id!r} is already registered")
+            raise ValueError(
+                f"process component {component_id!r} is already registered"
+            )
         self._process_registrations[component_id] = registration
 
     def register_process(self, registration: ProcessFactoryRegistration) -> None:
@@ -1249,9 +1251,7 @@ class TerrainEnvironmentSimulation:
             has_river_floodplain=state.river_floodplain_process is not None,
         )
         for registration in registrations:
-            process_by_id[registration.spec.component_id] = registration.create(
-                context
-            )
+            process_by_id[registration.spec.component_id] = registration.create(context)
         if state.river_floodplain_process is not None:
             process_by_id["river-floodplain-coupling"] = (
                 _RiverFloodplainObservationRecordingProcess(
