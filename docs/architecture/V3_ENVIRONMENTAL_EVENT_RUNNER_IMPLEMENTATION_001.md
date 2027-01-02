@@ -3,7 +3,7 @@
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
 **Version:** 0.9  
 **Date:** 2 January 2027  
-**Status:** PRs #134–#138 are merged into `v3.0.8`. Multi-storm runtime integration, recurring-process dependency composition, imported-world spatial forcing, source-grid precipitation diagnostics and readable environmental handler provenance are implemented. This update exposes the immutable run manifest in the live runtime UI; its final CI validation is pending.  
+**Status:** PRs #134–#138 are merged into `v3.0.8`. Multi-storm runtime integration, recurring-process dependency composition, imported-world spatial forcing, source-grid precipitation diagnostics and readable environmental handler provenance are implemented. This update exposes the immutable run manifest in the live runtime UI. Python CI and Ruff passed on the code commit.  
 **Integration branch:** `v3.0.8`  
 **Development branch:** `v3.0.8-run-provenance-observability`
 
@@ -364,5 +364,10 @@ change runtime state, checkpoint formats, event semantics, or replay data.
 Regression tests cover ordinary runs, event plans with a used rainfall handler,
 JSON serializability and presence of the provenance panel.
 
-Final CI and Ruff validation must pass on the consolidated PR head before this
-increment is ready for review.
+Validation passed on code commit `373ef09bada26794cd042e5ae66b63fa79887ddc`:
+Python CI run [53280103457](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53280103457)
+passed **1,848 tests** with **100.00% line and branch coverage**, package build,
+wheel/editable installation, compileall and the V2.0.6 smoke test. Python Code
+Quality run [53280103429](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53280103429)
+passed Ruff lint and changed-file formatting. The final documentation-only
+commit does not change the validated Python code.
