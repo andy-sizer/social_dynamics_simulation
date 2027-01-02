@@ -1042,7 +1042,22 @@ def test_track_updates_are_scoped_to_independent_storm_ids():
 def test_multiple_storm_checkpoint_restore_preserves_future_events_without_duplicates():
     original = TerrainEnvironmentSimulation()
     events = (
-        storm_event("alpha-start", 0, "start", storm_id="alpha"),
+        EnvironmentalEvent.create(
+            "alpha-start",
+            "storm_lifecycle",
+            0,
+            {
+                "action": "start",
+                "storm_id": "alpha",
+                "centre_row": 2.0,
+                "centre_column": 3.0,
+                "radius_cells": 2.0,
+                "peak_rainfall_mm_per_tick": 6.0,
+                "velocity_rows_per_tick": 0.0,
+                "velocity_columns_per_tick": 0.25,
+                "initial_intensity_multiplier": 1.2,
+            },
+        ),
         storm_event("beta-start", 0, "start", storm_id="beta"),
         storm_event(
             "alpha-intensity-before",
