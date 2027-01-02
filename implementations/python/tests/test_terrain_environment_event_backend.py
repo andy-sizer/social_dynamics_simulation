@@ -834,3 +834,67 @@ def test_drought_lifecycle_scales_precipitation_and_applies_soil_water_et():
     diagnostics = json.loads(drought_interval.diagnostics_json)
     assert diagnostics["rainfall_input_mm"] == pytest.approx(0.0)
     assert diagnostics["actual_evapotranspiration_mm"] > 0.0
+
+
+def test_drought_forcing_schedule_restores_without_duplicate_event_history():
+    original = TerrainEnvironmentSimulation()
+    events = (
+        storm_event("storm-start-restore", 0, "start"),
+        drought_event(
+            "drought-start-restore",
+            1,
+            "start",
+            precipitation_multiplier=0.25,
+            evapotranspiration_mm_per_tick=1.0,
+        ),
+        drought_event(
+            "drought-intensify-restore",
+            2,
+            "intensity_change",
+            precipitation_multiplier=0.0,
+            evapotranspiration_mm_per_tick=2.0,
+        ),
+        drought_event("drought-end-restore", 4, "end"),
+        storm_event("storm-end-restore", 5, "end"),
+    )
+    backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=6,
+        simulation=original,
+    )
+    for event in events:
+        backend.schedule(event)
+    backend.start()
+    backend.advance_to(3)
+    checkpoint = original.checkpoint_run(backend.run_id)
+
+    restored = TerrainEnvironmentSimulation()
+    snapshot = restored.restore_checkpoint(checkpoint)
+    resumed = TerrainEnvironmentEventBackend(
+        horizon_exclusive=6,
+        simulation=restored,
+    )
+    resumed.attach_restored_run(snapshot.run_id, events)
+    restored.resume_run(snapshot.run_id)
+    _, observation = resumed.advance_to(6)
+
+    drought_events = [
+        record.observation
+        for record in observation.history.records
+        if record.kind == "event"
+        and record.observation.event_type.startswith("drought_")
+    ]
+    assert [event.event_id for event in drought_events] == [
+        "drought-start-restore",
+        "drought-intensify-restore",
+        "drought-end-restore",
+    ]
+    tick_three = next(
+        record.observation
+        for record in observation.history.records
+        if record.kind == "process"
+        and record.observation.process_id == "environmental-water-step"
+        and record.observation.tick == 3
+    )
+    diagnostics = json.loads(tick_three.diagnostics_json)
+    assert diagnostics["rainfall_input_mm"] == pytest.approx(0.0)
+    assert diagnostics["actual_evapotranspiration_mm"] > 0.0
