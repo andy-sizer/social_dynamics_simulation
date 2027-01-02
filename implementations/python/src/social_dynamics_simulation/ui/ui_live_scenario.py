@@ -655,8 +655,12 @@ function analyseEventPlan(plan) {
       } else phase.tracks.push(event.tick);
     } else if (event.event_type === "drought_lifecycle") {
       if (payload.action === "start") {
-        if (activeDrought) warnings.push("A second drought starts before the first drought ends; the backend currently supports one drought interval per run.");
-        else activeDrought = { start: event.tick, end: null };
+        if (activeDrought) {
+          warnings.push("A second drought starts before the first drought ends; the backend currently supports one drought interval per run.");
+        } else if (droughts.length) {
+          warnings.push("A second drought interval is scheduled; the backend currently supports one drought interval per run.");
+          activeDrought = { start: event.tick, end: null };
+        } else activeDrought = { start: event.tick, end: null };
       } else if (payload.action === "intensity_change" && !activeDrought) {
         warnings.push("Drought intensity changes before a drought starts.");
       } else if (payload.action === "end") {
