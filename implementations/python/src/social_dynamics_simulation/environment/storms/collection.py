@@ -119,11 +119,6 @@ class StormInstancePlan:
             for index, item in enumerate(self.lifecycle)
             if item.action == "start"
         )
-        end_index = next(
-            index
-            for index, item in enumerate(self.lifecycle)
-            if item.action == "end"
-        )
         if any(
             not start <= tick < end
             for tick in intensity_ticks
