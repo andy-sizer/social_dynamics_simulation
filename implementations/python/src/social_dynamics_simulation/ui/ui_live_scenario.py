@@ -346,11 +346,14 @@ function renderProcessComposition() {
       ? component.dependencies.join(", ") : "None";
     const activeUntil = component.active_until_tick === null
       ? "run end" : String(component.active_until_tick);
+    const activeNow = currentView.run.tick >= component.active_from_tick &&
+      (component.active_until_tick === null ||
+        currentView.run.tick < component.active_until_tick);
     item.textContent = component.component_id + " · version " +
       component.version + " · stage " + component.stage +
       " · depends on: " + dependencies +
       " · active ticks [" + component.active_from_tick + ", " +
-      activeUntil + ")";
+      activeUntil + ") · " + (activeNow ? "active at current tick" : "inactive at current tick");
     target.append(item);
   }
 }
