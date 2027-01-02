@@ -535,6 +535,11 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert 'id="event-tick"' in page
     assert 'id="event-storm-id"' in page
     assert 'id="field-storm-identity"' in page
+    assert 'id="field-storm-initial"' in page
+    assert 'id="storm-centre-row"' in page
+    assert 'id="storm-centre-column"' in page
+    assert 'id="storm-radius"' in page
+    assert 'id="storm-peak-rainfall"' in page
     assert 'id="storm-composition-policy"' in page
     assert "Use cell-wise maximum" in page
     assert "storm_id: byId(\"event-storm-id\").value.trim()" in page
