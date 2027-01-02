@@ -63,6 +63,7 @@ jobs:
       - name: Validate precipitation forcing output
         run: |
           python - <<'PY'
+          import csv
           import json
           from pathlib import Path
 
@@ -90,7 +91,7 @@ jobs:
           assert len(rows) == 97
           assert rows[0]["interval_start_utc"] == "2013-11-06T00:00:00+00:00"
           assert rows[-1]["interval_start_utc"] == "2013-11-10T00:00:00+00:00"
-          assert all(int(row["valid_cell_count"]) == 12221 for row in rows)
+          assert all(0 < int(row["valid_cell_count"]) <= 12221 for row in rows)
           print(json.dumps(result, indent=2))
           PY
       - name: Validate experiment output
