@@ -1,9 +1,9 @@
 # V3 Environmental Event Handler and Runner — Implementation Record 001
 
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
-**Version:** 0.8  
+**Version:** 0.9  
 **Date:** 2 January 2027  
-**Status:** PRs #134 and #135 are merged into `v3.0.8`. The geographic IBTrACS-to-model-grid adapter and storm-instance-plan bridge are verified. V3.0.11 adds area-aware source-grid diagnostics to the existing ERA5 hourly precipitation adapter; Python CI, Ruff quality/formatting and the 97-hour real-data replay all passed on the final PR head.  
+**Status:** PRs #134–#141 are merged into `v3.0.8`. The seven-family environmental event contracts and unified authoring UI, mixed-hazard stress scenario, and live run provenance are implemented. PR #148 adds user-authored recurring-process registration for newly created runs; live process-graph mutation remains deferred. The geographic IBTrACS-to-model-grid adapter and area-aware ERA5 source-grid precipitation diagnostics are verified.  
 **Integration branch:** `v3.0.8`  
 **Development branch:** `v3.0.11-development`
 
@@ -129,11 +129,11 @@ The earlier storm-only integration baseline passed GitHub Actions on commit `17e
 
 ## 6. Remaining implementation increments
 
-1. **Richer process composition:** extend beyond the two current handlers to explicit activation/deactivation of independent process instances, declared dependencies and domain-specific causal ordering. Do not imply that every environmental process is already independently runnable.
-2. **Additional event families:** add wave/coastal, drought and other hazard handlers only when their physical forcing semantics and process contracts are explicit. Do not reinterpret river outflow as external inflow; the existing outflow schedule is a channel outflow input, not an observed discharge series.
-3. **Handler provenance:** original user event IDs are preserved for both storm lifecycle and rainfall pulse observations. Deterministic event-plan and handler-aware backend fingerprints are now persisted through the runtime manifest's `source_config_fingerprint`; the manifest still stores a digest rather than a readable handler-version map.
-4. **Replay/live UX:** keep replay and live-control pages distinct, and ensure live views distinguish current runtime observations from historical frames; replay controls must never mutate a live run.
-5. **Independent physical validation:** keep synthetic software-invariant tests separate from Haiyan, Mangkhut, observed discharge and coastal inundation validation.
+1. **User-authored process composition:** PR #148 exposes versioned process factories and deterministic dependency-DAG registration for newly created runs. Each run receives separate process instances; the process DAG fingerprint is bound into run provenance. Live process-graph mutation remains deferred until safe-point registration/removal, dependency revalidation, checkpoint compatibility and replay semantics are specified.
+2. **Additional physical process models:** the seven agreed hazard families now have typed event contracts and unified structured authoring/inspection through PRs #140 and #141. These are prescribed/observed event records, not full coupled physical models. Wave propagation, coastal hydraulics, volcanic transport, seismic propagation and wildfire spread remain explicitly bounded/deferred.
+3. **Handler provenance:** PR #138 adds a readable handler-version map to the run manifest; deterministic event-plan/backend identity remains represented by the source-config fingerprint. Original event IDs and declared handler versions are preserved.
+4. **Replay/live UX:** PR #139 exposes run provenance in the live runtime UI, and PR #141 exercises the mixed-hazard plan through runtime history and replay frames. Continue to keep replay read-only and distinguish current runtime state from historical frames.
+5. **Independent physical validation:** remain deferred from the current event-breadth work. Keep synthetic software-invariant tests separate from Haiyan, Mangkhut, observed discharge and coastal inundation validation.
 
 ## 7. Acceptance criteria
 
