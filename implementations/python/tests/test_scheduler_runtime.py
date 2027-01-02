@@ -945,3 +945,47 @@ def test_run_config_detaches_and_sorts_handler_version_mapping():
     }
     with pytest.raises(TypeError):
         config.handler_versions_used["rainfall_pulse"] = "changed"
+
+
+
+def test_legacy_v2_manifest_round_trips_without_new_provenance_field():
+    backend = CheckpointBackend()
+    runtime = make_runtime(checkpoint_registration(backend))
+    config = RunConfig(scheduler_id="checkpoint", rng_seed=321)
+    created = runtime.create_run(config)
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 1)
+    checkpoint = runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 8}},
+    )
+
+    legacy_payload = json.loads(checkpoint.run_manifest)
+    legacy_payload["schema_version"] = "sds-run-manifest-v2"
+    legacy_payload.pop("handler_versions_used")
+    legacy_manifest = json.dumps(
+        legacy_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+    )
+    legacy_checkpoint = replace(checkpoint, run_manifest=legacy_manifest)
+
+    restored_runtime = make_runtime(
+        checkpoint_registration(CheckpointBackend())
+    )
+    restored_runtime.restore_checkpoint(
+        legacy_checkpoint,
+        config=config,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_factory=lambda components: components["counter"],
+    )
+    restored_manifest = restored_runtime.run_manifest(created.run_id)
+    assert restored_manifest.schema_version == "sds-run-manifest-v2"
+
+    continued = restored_runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 8}},
+    )
+    continued_payload = json.loads(continued.run_manifest)
+    assert continued_payload["schema_version"] == "sds-run-manifest-v2"
+    assert "handler_versions_used" not in continued_payload
