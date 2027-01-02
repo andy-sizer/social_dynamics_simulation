@@ -485,10 +485,11 @@ function syncEventPlanEditor() {
 }
 function loadPlanFromEditor() {
   const raw = byId("event-plan").value.trim();
-  if (!raw) { eventEntries.length = 0; return; }
+  if (!raw) { eventEntries.length = 0; editingEventIndex = null; return; }
   const plan = JSON.parse(raw);
   if (!Array.isArray(plan)) throw new Error("Event-plan JSON must be an array.");
   eventEntries.length = 0;
+  editingEventIndex = null;
   for (const event of plan) {
     if (!event || typeof event !== "object" || typeof event.event_id !== "string" || !Number.isSafeInteger(event.tick) || event.tick < 0 || typeof event.event_type !== "string" || !event.payload || typeof event.payload !== "object" || Array.isArray(event.payload)) throw new Error("Each event must have an ID, non-negative integer tick, event type and payload object.");
     eventEntries.push({ event, order: nextEventOrder++ });
