@@ -36,6 +36,11 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
     assert "active ticks" in page
     assert "ticks contain different event types" in page
     assert 'payload.storm_id || ("Storm " + (index + 1))' in page
+    assert "Compare retained runs" in page
+    assert "function compareRetainedRuns()" in page
+    assert "latestWaterDiagnostics(view)" in page
+    assert "water_balance_error_mm" in page
+    assert "B − A is a diagnostic difference, not a causal attribution." in page
 
 
 def test_create_run_returns_runtime_owned_initial_observation():
