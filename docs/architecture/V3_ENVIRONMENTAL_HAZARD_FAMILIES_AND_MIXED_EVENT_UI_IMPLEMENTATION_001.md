@@ -312,7 +312,7 @@ The independent storm-collection foundation described in section 14 has now been
 - Checkpoint process state retains the storm-history recording mode and initial intensity needed to validate resumed lifecycle state. The event backend can reattach the original plan and avoid duplicate past lifecycle/track records.
 - The structured scenario editor exposes storm identity and initial conditions, while retaining advanced JSON editing.
 
-Focused tests now exercise separate initial conditions, independent lifecycle intervals, per-storm track updates, overlap policies, event-history order and multi-storm checkpoint continuation. The CI and quality results for the final integrated head still need to be confirmed before this increment is considered review-ready.
+Focused tests now exercise separate initial conditions, independent lifecycle intervals, per-storm track updates, overlap policies, event-history order and multi-storm checkpoint continuation. The integrated code passed Python CI (1,824 tests; 100% line and branch coverage for the configured coverage set) and Python Code Quality on commit `fec3c69cd05b17d527fe47e956d0e41060437188`.
 
 **Scientific boundary:** this remains a deterministic radial rainfall-forcing model in grid-cell coordinates. It does not model storm-storm meteorological interaction, atmospheric dynamics, wind-pressure fields, ocean response, or empirical storm validation. The two overlap policies are numerical forcing composition choices, not claims about real cyclone interaction. The storm model's initial parameters are prescribed scenario inputs, not inferred observations.
 
