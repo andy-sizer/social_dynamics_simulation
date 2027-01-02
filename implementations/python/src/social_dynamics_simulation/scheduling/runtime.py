@@ -81,10 +81,14 @@ class RunConfig:
                 or not isinstance(version, str)
                 or not version.strip()
             ):
-                raise ValueError("handler versions require non-empty string keys and values")
+                raise ValueError(
+                    "handler versions require non-empty string keys and values"
+                )
             versions[event_type] = version
         object.__setattr__(
-            self, "handler_versions_used", MappingProxyType(dict(sorted(versions.items())))
+            self,
+            "handler_versions_used",
+            MappingProxyType(dict(sorted(versions.items()))),
         )
         if not isinstance(self.rng_seed_source, str) or self.rng_seed_source not in {
             "caller",
@@ -856,7 +860,8 @@ class SchedulerRuntime:
                 or manifest_raw["config_fingerprint"] != fingerprint
                 or manifest_raw["source_config_fingerprint"]
                 != resolved_config.source_config_fingerprint
-                or dict(handler_versions_used) != dict(resolved_config.handler_versions_used)
+                or dict(handler_versions_used)
+                != dict(resolved_config.handler_versions_used)
             ):
                 raise ValueError("run manifest does not match checkpoint/configuration")
             if restored_history is not None:
