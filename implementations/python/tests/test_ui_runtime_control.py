@@ -532,6 +532,8 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert 'id="event-id"' in page
     assert 'id="event-tick"' in page
     assert 'id="add-event"' in page
+    assert "Duplicate" in page
+    assert "duplicateEvent(index)" in page
     assert 'id="event-plan-list"' in page
     assert 'id="event-plan-timeline"' in page
     assert "event-tick-group" in page
