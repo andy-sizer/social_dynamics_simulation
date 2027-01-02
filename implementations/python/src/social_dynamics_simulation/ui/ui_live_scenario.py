@@ -123,6 +123,9 @@ li { margin: .3rem 0; }
 .event-tick-group h3{font-size:.95rem;margin:.1rem 0 .4rem}
 .event-tick-group ol{margin:.2rem 0;padding-left:1.3rem}
 .event-tick-group li{overflow-wrap:anywhere}
+#compare-table{width:100%;border-collapse:collapse;margin-top:.5rem}
+#compare-table th,#compare-table td{text-align:left;padding:.45rem;border-bottom:1px solid #8885;font-variant-numeric:tabular-nums}
+#compare-table td:not(:first-child),#compare-table th:not(:first-child){text-align:right}
 .cell{position:relative}
 .cell.event-track-preview{outline:2px dashed currentColor;outline-offset:-3px}
 .cell.event-track-preview::after{content:attr(data-track-label);position:absolute;right:1px;top:1px;font-size:.6rem;font-weight:700;background:Canvas;color:CanvasText;border:1px solid currentColor;border-radius:2px;padding:0 2px}
@@ -133,6 +136,22 @@ li { margin: .3rem 0; }
 <select id="run-select" disabled><option value="">No runs available</option></select>
 <button id="refresh-runs" type="button">Refresh run list</button>
 </div>
+<section class="panel" aria-label="Compare retained runs">
+<h2>Compare retained runs</h2>
+<p class="muted">Compare the latest recorded water-process diagnostics from two retained runs. This is a read-only comparison; it does not change either simulation.</p>
+<div class="toolbar">
+<label for="compare-run-a">Run A</label><select id="compare-run-a" disabled></select>
+<label for="compare-run-b">Run B</label><select id="compare-run-b" disabled></select>
+<button id="compare-runs" type="button" disabled>Compare runs</button>
+</div>
+<p id="compare-status" class="muted" role="status" aria-live="polite">Create at least two runs to compare them.</p>
+<div style="overflow-x:auto">
+<table id="compare-table" hidden>
+<thead><tr><th>Measure</th><th>Run A</th><th>Run B</th><th>B − A</th></tr></thead>
+<tbody id="compare-results"></tbody>
+</table>
+</div>
+</section>
 <section class="panel controls" aria-label="Runtime controls">
 <button id="create" type="button">Create demo run</button>
 <button id="start" type="button" disabled>Start</button>
@@ -771,6 +790,104 @@ byId("layer").addEventListener("change", event => {
   selectedLayer = event.target.value;
   renderGrid();
 });
+function populateCompareSelectors(runs) {
+  const selects = [byId("compare-run-a"), byId("compare-run-b")];
+  const previous = selects.map(select => select.value);
+  for (let index = 0; index < selects.length; index++) {
+    const select = selects[index];
+    select.replaceChildren();
+    for (const run of runs) {
+      const option = document.createElement("option");
+      option.value = run.run_id;
+      option.textContent = "Tick " + run.tick + " · " + run.state + " · " + run.run_id;
+      select.append(option);
+    }
+    select.disabled = runs.length < 2;
+    if (previous[index] && runs.some(run => run.run_id === previous[index])) {
+      select.value = previous[index];
+    } else if (runs.length) {
+      select.value = index === 0 ? runs[0].run_id : runs[runs.length - 1].run_id;
+    }
+  }
+  updateCompareButton();
+}
+function updateCompareButton() {
+  const a = byId("compare-run-a").value;
+  const b = byId("compare-run-b").value;
+  byId("compare-runs").disabled = !a || !b || a === b;
+}
+function latestWaterDiagnostics(view) {
+  const records = view.history && Array.isArray(view.history.records)
+    ? view.history.records : [];
+  for (let index = records.length - 1; index >= 0; index--) {
+    const record = records[index];
+    if (record.kind !== "process" ||
+        record.observation.process_id !== "environmental-water-step") continue;
+    try {
+      const value = JSON.parse(record.observation.diagnostics_json);
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        return { tick: record.observation.tick, values: value };
+      }
+    } catch { return null; }
+  }
+  return null;
+}
+function renderRunComparison(viewA, viewB) {
+  const a = latestWaterDiagnostics(viewA);
+  const b = latestWaterDiagnostics(viewB);
+  const table = byId("compare-table");
+  const body = byId("compare-results");
+  body.replaceChildren();
+  if (!a || !b) {
+    table.hidden = true;
+    byId("compare-status").textContent =
+      "At least one run has no readable environmental water-process diagnostics yet.";
+    return;
+  }
+  const metrics = [
+    ["Rainfall input (cell-depth sum)", "rainfall_input_mm", "mm"],
+    ["Runoff cell-depth sum", "runoff_cell_depth_sum_mm", "mm"],
+    ["Actual evapotranspiration (cell-depth sum)", "actual_evapotranspiration_mm", "mm"],
+    ["Water-balance error", "water_balance_error_mm", "mm"]
+  ];
+  const format = value => typeof value === "number" && Number.isFinite(value)
+    ? String(Number(value.toFixed(5))) : "Unavailable";
+  for (const [label, key, unit] of metrics) {
+    const row = document.createElement("tr");
+    addText(row, "th", label + " (" + unit + ")");
+    const valueA = a.values[key];
+    const valueB = b.values[key];
+    addText(row, "td", format(valueA));
+    addText(row, "td", format(valueB));
+    addText(row, "td", typeof valueA === "number" &&
+      Number.isFinite(valueA) && typeof valueB === "number" &&
+      Number.isFinite(valueB) ? format(valueB - valueA) : "Unavailable");
+    body.append(row);
+  }
+  table.hidden = false;
+  byId("compare-status").textContent =
+    "Run A " + viewA.run.run_id + " · tick " + a.tick +
+    " | Run B " + viewB.run.run_id + " · tick " + b.tick +
+    ". Values are cell-depth sums, not water volumes; B − A is a diagnostic difference, not a causal attribution.";
+}
+async function compareRetainedRuns() {
+  const idA = byId("compare-run-a").value;
+  const idB = byId("compare-run-b").value;
+  if (!idA || !idB || idA === idB) return;
+  byId("compare-runs").disabled = true;
+  byId("compare-status").textContent = "Loading both retained run snapshots…";
+  try {
+    const [viewA, viewB] = await Promise.all([
+      api("/api/runs/" + encodeURIComponent(idA)),
+      api("/api/runs/" + encodeURIComponent(idB))
+    ]);
+    renderRunComparison(viewA, viewB);
+  } catch (error) {
+    byId("compare-status").textContent = "Comparison unavailable: " + error.message;
+  } finally {
+    updateCompareButton();
+  }
+}
 async function refreshRunList(selectedRunId = null) {
   const result = await api("/api/runs");
   const select = byId("run-select");
@@ -789,6 +906,7 @@ async function refreshRunList(selectedRunId = null) {
   } else if (result.runs.length) {
     select.value = result.runs[result.runs.length - 1].run_id;
   }
+  populateCompareSelectors(result.runs);
   return result.runs;
 }
 async function selectRun(runId) {
@@ -833,6 +951,9 @@ async function restoreLatestRun() {
   }
 }
 byId("run-select").addEventListener("change", event => selectRun(event.target.value));
+byId("compare-run-a").addEventListener("change", updateCompareButton);
+byId("compare-run-b").addEventListener("change", updateCompareButton);
+byId("compare-runs").addEventListener("click", compareRetainedRuns);
 byId("refresh-runs").addEventListener("click", async () => {
   try { await refreshRunList(); setMessage("Run list refreshed."); }
   catch (error) { setMessage(error.message); }
