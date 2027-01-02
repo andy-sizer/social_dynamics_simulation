@@ -21,9 +21,10 @@ def test_benchmark_cases_cover_progressively_richer_event_compositions():
 
 
 def test_benchmark_reports_runtime_and_process_diagnostics_for_each_case():
-    results = run_mixed_event_benchmark()
+    results = run_mixed_event_benchmark(repetitions=2)
 
     assert len(results) == 5
+    assert all(item.repetitions == 2 for item in results)
     assert all(item.wall_seconds >= 0 for item in results)
     assert all(item.peak_traced_memory_bytes > 0 for item in results)
     assert all(item.event_observation_count == item.event_count for item in results)
