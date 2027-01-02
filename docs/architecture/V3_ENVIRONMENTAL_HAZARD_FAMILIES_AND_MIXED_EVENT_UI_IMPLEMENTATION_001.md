@@ -202,3 +202,18 @@ The runner composes per-tick rainfall and evapotranspiration schedules, records 
 This is deliberately an initial **prescribed meteorological drought-forcing scenario**. It is not a drought-index calculation, climate-normal baseline, observed drought reconstruction, groundwater depletion model, agricultural drought model or empirical validation. It currently permits one drought interval per run, with intensity changes inside that interval. Spatially variable drought, baseline climate selection, cumulative indices, hydrological/ecological drought and recovery dynamics remain outstanding.
 
 Focused tests cover handler validation, start/intensity/end event history, precipitation reduction, actual soil-water evapotranspiration, checkpoint continuation without duplicate event history, and UI controls. Latest Python CI and Python Code Quality results must be checked on the current branch head before PR readiness is claimed.
+## 12. Deferred decisions — not blockers for ongoing implementation
+
+The following agreements can be made later and must be surfaced together at the end of the implementation increment unless an item becomes a genuine blocker:
+
+1. **Drought reference forcing:** whether drought scenarios use a selected climate-normal baseline, observed precipitation anomalies, prescribed multipliers, or multiple selectable methods; and which drought indices and recovery dynamics are scientifically in scope.
+2. **Multiple-storm composition:** how independent storm identities, tracks, intensities, rainfall fields and overlaps compose, including whether simultaneous storm precipitation is additive, capped or governed by a selected physical interaction model.
+3. **Imported-world spatial reference:** which target CRS/grid defaults and supported file formats the scenario editor should expose, and how users confirm reprojection/resampling choices. No CRS or resampling choice should be silently assumed.
+4. **Tornado process contract:** wind-field footprint, track and intensity semantics, exposure layers, and the physical meaning of damage or ecological effects.
+5. **Volcanic process contract:** separation of eruption source, plume transport, ashfall deposition, lava/pyroclastic flows, gas exposure and their distinct spatial/time scales.
+6. **Coastal process contract:** tide, wave, surge and nearshore inundation inputs, coupling boundaries and separate observational validation.
+7. **Process composition model:** whether process dependencies are declarative graphs, named phases/stages, or a hybrid, and which causal constraints must be enforced by the runtime.
+8. **Replay data contract:** the minimum state/snapshot data to retain for read-only historical replay and multi-resolution investigation, without implying that a replay is an empirical reconstruction.
+9. **Structured run-manifest provenance:** the readable handler-version map and event-plan representation to persist alongside the existing stable digest.
+
+These decisions are recorded rather than used to interrupt implementation. Where a provisional implementation is made, its assumptions and limitations must be explicit and reversible.
