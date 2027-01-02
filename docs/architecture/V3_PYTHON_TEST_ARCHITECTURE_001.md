@@ -1,8 +1,8 @@
 # V3 Python Test Architecture
 
-**Status:** Proposed architecture and migration baseline  
-**Version:** 0.1  
-**Baseline:** V3.0.8, including merged PR #141  
+**Status:** Proposed architecture and incremental migration baseline  
+**Version:** 0.2  
+**Baseline:** V3.0.8, including merged PR #142  
 **Scope:** Python implementation test strategy; designed to remain implementation-language-neutral where practical.
 
 ## 1. Purpose
@@ -39,7 +39,7 @@ Assurance level is not the only useful classification. Tests should also be tagg
 - `optional_dependency`: requires an optional Python extra or third-party engine.
 - `nondeterministic`: uses stochastic behaviour without a fully fixed reproducibility contract; should be rare and justified.
 
-These are proposed pytest markers, not markers already applied throughout the suite. A test should carry only markers that materially describe its execution. The default fast lane should be deterministic and offline.
+The eight marker names are registered in `implementations/python/pyproject.toml`. Registration makes the vocabulary available to pytest but does not classify existing tests, alter test selection, or change CI behaviour. Apply markers incrementally when the execution characteristics of a test are known. A test should carry only markers that materially describe its execution. The default fast lane should be deterministic and offline.
 
 ## 4. CI execution lanes
 
@@ -128,8 +128,8 @@ Each test module should:
 
 Adopt incrementally:
 
-1. Publish the inventory and this architecture as the baseline.
-2. Add marker definitions and document marker semantics without bulk-marking every existing test.
+1. Publish the inventory and this architecture as the baseline. **Completed in PR #142.**
+2. Register marker definitions and document their semantics without bulk-marking every existing test. **Completed in this increment.**
 3. Establish a small set of shared deterministic scenario/fixture helpers where duplication is demonstrated.
 4. Pilot classification and CI lane selection on representative scheduler, environmental, geography and UI tests.
 5. Measure Lane A runtime and identify slow or externally dependent tests currently mixed into it.
@@ -149,7 +149,7 @@ The architecture should preserve language-neutral test intent:
 
 This increment does not:
 - Reorganise or rewrite the 116 existing test modules.
-- Change model algorithms or scientific assumptions.
+- Change runtime or scientific model behaviour.
 - Claim that all scientific validation is complete.
 - Add expensive datasets or dependencies to the default test environment.
 - Set arbitrary global coverage targets.
