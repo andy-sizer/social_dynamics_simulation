@@ -42,6 +42,8 @@ class MixedEventBenchmarkResult:
     name: str
     storm_composition_policy: str
     horizon_exclusive: int
+    event_plan_fingerprint: str
+    runtime_configuration_fingerprint: str
     event_count: int
     event_observation_count: int
     process_observation_count: int
@@ -278,6 +280,8 @@ def run_mixed_event_benchmark(
                 name=case.name,
                 storm_composition_policy=case.storm_composition_policy,
                 horizon_exclusive=case.plan.horizon_exclusive,
+                event_plan_fingerprint=case.plan.fingerprint,
+                runtime_configuration_fingerprint=backend.plan_fingerprint,
                 event_count=len(case.plan.events),
                 event_observation_count=event_count,
                 process_observation_count=process_count,
