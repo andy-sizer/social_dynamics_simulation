@@ -77,6 +77,12 @@ li { margin: .3rem 0; }
 <option value="drought_intensity">Change drought forcing</option>
 <option value="drought_end">End drought forcing</option>
 <option value="storm_end">End storm lifecycle</option>
+<option value="river_flood">River flood event</option>
+<option value="tsunami">Tsunami event</option>
+<option value="storm_surge">Storm surge / coastal inundation</option>
+<option value="volcano">Volcanic eruption product</option>
+<option value="earthquake">Earthquake event</option>
+<option value="wildfire">Wildfire event</option>
 </select></div>
 <div><label for="event-id">Event ID</label><input id="event-id" type="text" maxlength="128" value="event-1"></div>
 <div><label for="event-tick">Tick</label><input id="event-tick" type="number" min="0" step="1" value="0"></div>
@@ -101,6 +107,18 @@ li { margin: .3rem 0; }
 <div class="event-field" id="field-rainfall"><label for="event-rainfall">Rainfall (mm/tick)</label><input id="event-rainfall" type="number" min="0" step="any" value="8"></div>
 <div class="event-field" id="field-spatial-rainfall"><label for="event-rainfall-grid">Rainfall grid (JSON; mm/tick; null = no data)</label><textarea id="event-rainfall-grid" rows="3" placeholder="[[0, 2.5], [null, 5]]"></textarea><p class="muted">The grid must exactly match the selected demo-world dimensions and no-data mask.</p></div>
 <div class="event-field" id="field-drought"><label for="drought-precipitation-multiplier">Precipitation multiplier (0–1)</label><input id="drought-precipitation-multiplier" type="number" min="0" max="1" step="any" value="0.2"><label for="drought-et-demand">Evapotranspiration demand (mm/tick)</label><input id="drought-et-demand" type="number" min="0" step="any" value="2"><p class="muted">Prescribed drought forcing scales the existing storm-rainfall field and applies uniform soil-water evapotranspiration demand. It is not a drought index or observed drought reconstruction.</p></div>
+<div class="event-field" id="field-hazard-common">
+<label for="hazard-action">Event phase</label><select id="hazard-action"></select>
+<label for="hazard-cells">Affected world-grid cells (JSON [[row,column], ...])</label><textarea id="hazard-cells" rows="3">[[1,1]]</textarea>
+<label for="hazard-source-id">Source / event identifier (optional)</label><input id="hazard-source-id" type="text" maxlength="128">
+<p class="muted">Cells use the active world's row/column indices. This is a prescribed or observed event footprint, not an implicit physical propagation model.</p>
+</div>
+<div class="event-field" id="field-river-flood"><label for="hazard-water-level">Water level / stage (m)</label><input id="hazard-water-level" type="number" min="0" step="any" value="2"><label for="hazard-discharge">Discharge (m³/s, optional)</label><input id="hazard-discharge" type="number" min="0" step="any" value="0"></div>
+<div class="event-field" id="field-tsunami"><label for="hazard-wave-height">Wave height (m)</label><input id="hazard-wave-height" type="number" min="0" step="any" value="3"></div>
+<div class="event-field" id="field-storm-surge"><label for="hazard-surge-height">Surge height (m)</label><input id="hazard-surge-height" type="number" min="0" step="any" value="1.5"><label for="hazard-tide-level">Tide level (m, optional)</label><input id="hazard-tide-level" type="number" step="any" value="0"></div>
+<div class="event-field" id="field-volcano"><label for="volcano-product">Eruption product</label><select id="volcano-product"><option value="ashfall">Ashfall</option><option value="lava">Lava</option><option value="pyroclastic_flow">Pyroclastic density current</option><option value="gas">Volcanic gas</option></select><label for="volcano-intensity">Product intensity</label><input id="volcano-intensity" type="number" min="0" step="any" value="1"><label for="volcano-unit">Intensity unit</label><input id="volcano-unit" type="text" value="custom"></div>
+<div class="event-field" id="field-earthquake"><label for="earthquake-row">Epicentre row (grid cells)</label><input id="earthquake-row" type="number" min="0" step="1" value="1"><label for="earthquake-column">Epicentre column (grid cells)</label><input id="earthquake-column" type="number" min="0" step="1" value="1"><label for="earthquake-magnitude">Magnitude</label><input id="earthquake-magnitude" type="number" min="0" step="any" value="5"><label for="earthquake-depth">Depth (km)</label><input id="earthquake-depth" type="number" min="0" step="any" value="10"><label for="earthquake-shaking">Shaking intensity</label><input id="earthquake-shaking" type="number" min="0" step="any" value="6"><label for="earthquake-scale">Intensity scale</label><select id="earthquake-scale"><option value="MMI">MMI</option><option value="PGA">PGA</option><option value="PGV">PGV</option><option value="custom">Custom</option></select></div>
+<div class="event-field" id="field-wildfire"><label for="wildfire-intensity">Fireline intensity</label><input id="wildfire-intensity" type="number" min="0" step="any" value="1000"><label for="wildfire-unit">Intensity unit</label><input id="wildfire-unit" type="text" value="kW_m"></div>
 </div>
 <div class="toolbar"><button id="add-event" type="button">Add event to plan</button><button id="cancel-event-edit" type="button" hidden>Cancel edit</button><button id="clear-events" type="button">Clear event plan</button></div>
 <p id="event-builder-status" class="muted" role="status" aria-live="polite">No custom events added. The built-in scenario will be used unless you add events.</p>
@@ -108,7 +126,7 @@ li { margin: .3rem 0; }
 <ol id="event-plan-list" aria-label="Configured event plan"></ol>
 <details><summary>Advanced: inspect or edit event-plan JSON</summary>
 <label for="event-plan">Event-plan JSON</label><textarea id="event-plan" rows="7" style="display:block;width:100%;font-family:monospace" placeholder="The structured event builder will populate this JSON. You may also edit it directly."></textarea>
-<p class="muted">Registered handlers: storm_lifecycle, storm_track_update, rainfall_pulse, spatial_rainfall_pulse and drought_lifecycle. Storms are independently identified by storm ID. Overlapping rainfall fields use the backend's explicitly selected composition policy; this is a forcing rule, not a physical storm-interaction model. Drought forcing currently supports one prescribed interval per run; it is not index-derived or empirically validated.</p>
+<p class="muted">Registered event families: typhoon/tropical cyclone (storm lifecycle and track), river flooding, tsunami, storm surge/coastal inundation, volcanic products, earthquake and wildfire, alongside rainfall and prescribed drought forcing. New hazard-family records preserve explicit footprints, units and source attributes; they are event-level prescribed/observed records, not claims of validated hydrodynamic, seismic, volcanic-transport or fire-spread physics.</p>
 </details>
 <style>
 .event-builder{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem;align-items:start}
@@ -440,6 +458,34 @@ function updateEventFields() {
   byId("field-rainfall").hidden = type !== "rainfall";
   byId("field-spatial-rainfall").hidden = type !== "spatial_rainfall";
   byId("field-drought").hidden = type !== "drought_start" && type !== "drought_intensity";
+  const hazardTypes = ["river_flood", "tsunami", "storm_surge", "volcano", "earthquake", "wildfire"];
+  const hazard = hazardTypes.includes(type);
+  byId("field-hazard-common").hidden = !hazard;
+  byId("field-river-flood").hidden = type !== "river_flood";
+  byId("field-tsunami").hidden = type !== "tsunami";
+  byId("field-storm-surge").hidden = type !== "storm_surge";
+  byId("field-volcano").hidden = type !== "volcano";
+  byId("field-earthquake").hidden = type !== "earthquake";
+  byId("field-wildfire").hidden = type !== "wildfire";
+  const actions = {
+    river_flood: ["onset", "update", "peak", "recession", "end"],
+    tsunami: ["arrival", "wave_update", "recession", "end"],
+    storm_surge: ["onset", "update", "peak", "recession", "end"],
+    volcano: ["eruption_start", "product_update", "eruption_end"],
+    earthquake: ["occur"],
+    wildfire: ["ignition", "spread", "intensity_change", "containment", "extinction"]
+  };
+  const selector = byId("hazard-action");
+  if (hazard) {
+    const previous = selector.value;
+    selector.replaceChildren();
+    for (const action of actions[type]) {
+      const option = document.createElement("option");
+      option.value = action; option.textContent = action.replaceAll("_", " ");
+      selector.append(option);
+    }
+    if (actions[type].includes(previous)) selector.value = previous;
+  }
 }
 function finiteInput(id, label, minimum = -Infinity) {
   const raw = byId(id).value.trim();
@@ -501,6 +547,47 @@ function eventFromForm() {
     if (payload.precipitation_multiplier > 1) throw new Error("Precipitation multiplier must not exceed 1.");
   } else if (type === "drought_end") {
     eventType = "drought_lifecycle"; payload = { action: "end" };
+  } else if (["river_flood", "tsunami", "storm_surge", "volcano", "earthquake", "wildfire"].includes(type)) {
+    const cellsText = byId("hazard-cells").value.trim();
+    let cells;
+    try { cells = JSON.parse(cellsText); } catch { throw new Error("Affected cells must be valid JSON."); }
+    if (!Array.isArray(cells) || !cells.length || cells.some(cell => !Array.isArray(cell) || cell.length !== 2 || cell.some(value => !Number.isInteger(value) || value < 0))) throw new Error("Affected cells must be non-empty [row,column] integer pairs.");
+    const action = byId("hazard-action").value;
+    const sourceId = byId("hazard-source-id").value.trim();
+    payload = { action, affected_cells: cells };
+    if (sourceId) payload.source_id = sourceId;
+    const number = (id, label) => finiteInput(id, label, 0);
+    if (type === "river_flood") {
+      eventType = "river_flood_event";
+      payload.water_level_m = number("hazard-water-level", "Water level");
+      payload.discharge_m3_s = number("hazard-discharge", "Discharge");
+    } else if (type === "tsunami") {
+      eventType = "tsunami_event";
+      payload.wave_height_m = number("hazard-wave-height", "Wave height");
+    } else if (type === "storm_surge") {
+      eventType = "storm_surge_event";
+      payload.surge_height_m = number("hazard-surge-height", "Surge height");
+      payload.tide_level_m = finiteInput("hazard-tide-level", "Tide level");
+    } else if (type === "volcano") {
+      eventType = "volcanic_eruption";
+      payload.product = byId("volcano-product").value;
+      payload.intensity = number("volcano-intensity", "Volcanic product intensity");
+      payload.intensity_unit = byId("volcano-unit").value.trim();
+      if (!payload.intensity_unit) throw new Error("Volcanic intensity unit is required.");
+    } else if (type === "earthquake") {
+      eventType = "earthquake_event";
+      payload.epicentre_row = number("earthquake-row", "Epicentre row");
+      payload.epicentre_column = number("earthquake-column", "Epicentre column");
+      payload.magnitude = number("earthquake-magnitude", "Magnitude");
+      payload.depth_km = number("earthquake-depth", "Depth");
+      payload.shaking_intensity = number("earthquake-shaking", "Shaking intensity");
+      payload.intensity_scale = byId("earthquake-scale").value;
+    } else {
+      eventType = "wildfire_event";
+      payload.intensity = number("wildfire-intensity", "Fireline intensity");
+      payload.intensity_unit = byId("wildfire-unit").value.trim();
+      if (!payload.intensity_unit) throw new Error("Wildfire intensity unit is required.");
+    }
   } else { throw new Error("Unsupported event type."); }
   if ((eventType === "storm_lifecycle" || eventType === "storm_track_update") &&
       (!payload.storm_id || payload.storm_id.length > 128)) {
@@ -590,7 +677,7 @@ function editEvent(sortedIndex) {
     byId("event-id").value = event.event_id;
     byId("event-tick").value = String(event.tick);
     byId("event-storm-id").value = String(event.payload.storm_id || "demo-storm");
-    const mapping = { storm_start: ["storm_lifecycle", "start"], storm_intensity: ["storm_lifecycle", "intensity_change"], storm_end: ["storm_lifecycle", "end"], storm_track: ["storm_track_update"], rainfall: ["rainfall_pulse"], spatial_rainfall: ["spatial_rainfall_pulse"], drought_start: ["drought_lifecycle", "start"], drought_intensity: ["drought_lifecycle", "intensity_change"], drought_end: ["drought_lifecycle", "end"] };
+    const mapping = { storm_start: ["storm_lifecycle", "start"], storm_intensity: ["storm_lifecycle", "intensity_change"], storm_end: ["storm_lifecycle", "end"], storm_track: ["storm_track_update"], rainfall: ["rainfall_pulse"], spatial_rainfall: ["spatial_rainfall_pulse"], drought_start: ["drought_lifecycle", "start"], drought_intensity: ["drought_lifecycle", "intensity_change"], drought_end: ["drought_lifecycle", "end"], river_flood: ["river_flood_event"], tsunami: ["tsunami_event"], storm_surge: ["storm_surge_event"], volcano: ["volcanic_eruption"], earthquake: ["earthquake_event"], wildfire: ["wildfire_event"] };
     const type = Object.keys(mapping).find(key => mapping[key][0] === event.event_type && (!mapping[key][1] || mapping[key][1] === event.payload.action));
     if (!type) throw new Error("This event type cannot be edited by the structured builder; edit its JSON directly.");
     byId("event-type").value = type; updateEventFields();
@@ -608,6 +695,17 @@ function editEvent(sortedIndex) {
     if (type === "rainfall") byId("event-rainfall").value = String(event.payload.rainfall_mm);
     if (type === "spatial_rainfall") byId("event-rainfall-grid").value = JSON.stringify(event.payload.rainfall_mm_grid);
     if (type === "drought_start" || type === "drought_intensity") { byId("drought-precipitation-multiplier").value = String(event.payload.precipitation_multiplier); byId("drought-et-demand").value = String(event.payload.evapotranspiration_mm_per_tick); }
+    if (["river_flood", "tsunami", "storm_surge", "volcano", "earthquake", "wildfire"].includes(type)) {
+      byId("hazard-action").value = event.payload.action;
+      byId("hazard-cells").value = JSON.stringify(event.payload.affected_cells);
+      byId("hazard-source-id").value = event.payload.source_id || event.payload.volcano_id || event.payload.fire_id || "";
+      if (type === "river_flood") { byId("hazard-water-level").value = String(event.payload.water_level_m); byId("hazard-discharge").value = String(event.payload.discharge_m3_s ?? 0); }
+      if (type === "tsunami") byId("hazard-wave-height").value = String(event.payload.wave_height_m);
+      if (type === "storm_surge") { byId("hazard-surge-height").value = String(event.payload.surge_height_m); byId("hazard-tide-level").value = String(event.payload.tide_level_m ?? 0); }
+      if (type === "volcano") { byId("volcano-product").value = event.payload.product; byId("volcano-intensity").value = String(event.payload.intensity); byId("volcano-unit").value = event.payload.intensity_unit; }
+      if (type === "earthquake") { byId("earthquake-row").value = String(event.payload.epicentre_row); byId("earthquake-column").value = String(event.payload.epicentre_column); byId("earthquake-magnitude").value = String(event.payload.magnitude); byId("earthquake-depth").value = String(event.payload.depth_km); byId("earthquake-shaking").value = String(event.payload.shaking_intensity); byId("earthquake-scale").value = event.payload.intensity_scale; }
+      if (type === "wildfire") { byId("wildfire-intensity").value = String(event.payload.intensity); byId("wildfire-unit").value = event.payload.intensity_unit; }
+    }
     byId("add-event").textContent = "Save event"; byId("cancel-event-edit").hidden = false;
     eventBuilderStatus("Editing " + event.event_id + ". Save to update it.");
   } catch (error) { eventBuilderStatus(error.message); }
