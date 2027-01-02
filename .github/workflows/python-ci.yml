@@ -22,11 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: "pip"
@@ -116,7 +116,7 @@ jobs:
           PYTHONPATH: src
         run: |
           # Scheduler experiment adapters are tested in their dedicated workflow, which checks out all five prototype source trees.
-          python -m pytest -q --ignore=tests/test_scheduler_experiment.py --ignore=tests/test_scheduler_adapters.py --cov=social_dynamics_simulation.legacy.v2.social_dynamics --cov=social_dynamics_simulation.core.validation.input_validation --cov=social_dynamics_simulation.legacy.v2.sensitivity_runner --cov=social_dynamics_simulation.legacy.v2.targeted_interactions --cov=benchmarks.run_baseline --cov-branch --cov-report=term-missing --cov-report=xml tests
+          python -m pytest -W error -q --ignore=tests/test_scheduler_experiment.py --ignore=tests/test_scheduler_adapters.py --cov=social_dynamics_simulation.legacy.v2.social_dynamics --cov=social_dynamics_simulation.core.validation.input_validation --cov=social_dynamics_simulation.legacy.v2.sensitivity_runner --cov=social_dynamics_simulation.legacy.v2.targeted_interactions --cov=benchmarks.run_baseline --cov-branch --cov-report=term-missing --cov-report=xml tests
           coverage json -o coverage.json
           python - <<'PY'
           import json
@@ -136,7 +136,7 @@ jobs:
           python experiments/v2_0_6/run_reserve_demography_study.py --runs 2 --years 1 --population 40 --seed 20261230 --output artifacts/v2_0_6_package_smoke
       - name: Upload coverage reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: v3-python-coverage
           path: |
