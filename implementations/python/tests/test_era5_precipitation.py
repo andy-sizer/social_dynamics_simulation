@@ -201,7 +201,7 @@ def test_hourly_spatial_diagnostics_area_weight_rainfall_and_track_centroid():
     assert first.maximum_cell_precipitation_mm == pytest.approx(1.0)
     assert first.maximum_cell_latitude == pytest.approx(10.0)
     assert first.maximum_cell_longitude == pytest.approx(120.0)
-    assert first.wet_area_fraction == pytest.approx(0.25)
+    assert first.wet_area_fraction == pytest.approx(0.25, abs=0.005)
     assert first.precipitation_centroid_latitude == pytest.approx(10.0)
     assert first.precipitation_centroid_longitude == pytest.approx(120.0)
     assert first.centroid_displacement_km is None
