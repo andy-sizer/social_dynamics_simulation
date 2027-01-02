@@ -724,35 +724,21 @@ class TerrainEnvironmentEventBackend:
         )
         if track_update_events and not storm_events:
             raise ValueError("storm_track_update requires an explicit storm lifecycle")
-        if track_update_events:
-            if (
-                sum(item.action == "start" for item in storm_events) != 1
-                or sum(item.action == "end" for item in storm_events) != 1
-            ):
-                raise ValueError(
-                    "storm track updates require exactly one start and one end event"
-                )
-            start_tick = next(
-                item.tick for item in storm_events if item.action == "start"
+        actual_storm_events = storm_events
+        storm_ids = sorted({event.storm_id for event in actual_storm_events})
+        self._primary_storm_id = storm_ids[0] if storm_ids else None
+        runtime_storm_events = (
+            tuple(
+                event
+                for event in actual_storm_events
+                if event.storm_id == self._primary_storm_id
             )
-            end_tick = next(item.tick for item in storm_events if item.action == "end")
-            update_ticks = [event.tick for event, _ in track_update_events]
-            if any(not start_tick < tick < end_tick for tick in update_ticks):
-                raise ValueError(
-                    "storm track updates must occur strictly between storm start and end"
-                )
-            if len(set(update_ticks)) != len(update_ticks):
-                raise ValueError("only one storm track update is allowed per tick")
-        if not storm_events:
-            # Keep a rainfall-only run's synthetic storm inactive.
-            storm_events = (
+            if self._primary_storm_id is not None
+            else (
                 StormLifecycleEvent(0, "start"),
                 StormLifecycleEvent(0, "end"),
             )
-        if sum(item.action == "start" for item in storm_events) != 1:
-            raise ValueError("storm lifecycle requires exactly one start event")
-        if sum(item.action == "end" for item in storm_events) != 1:
-            raise ValueError("storm lifecycle requires exactly one end event")
+        )
 
         rainfall_schedule: tuple[RasterLayer, ...] = ()
         evapotranspiration_schedule: tuple[RasterLayer, ...] = ()
@@ -883,15 +869,15 @@ class TerrainEnvironmentEventBackend:
                     combined.append(tuple(row_values))
                 spatial_pulses[event.tick] = tuple(combined)
             rainfall_schedule = self._rainfall_schedule(
-                storm_events,
+                actual_storm_events,
                 pulses,
                 spatial_pulses,
-                {event.tick: translated for event, translated in track_update_events},
+                track_update_events,
                 precipitation_multipliers,
             )
 
         created = self._simulation.create_event_run(
-            tuple(sorted(storm_events, key=lambda item: item.tick)),
+            tuple(sorted(runtime_storm_events, key=lambda item: item.tick)),
             rng_seed=self._rng_seed,
             scenario_id=self._scenario_id,
             route_runoff=self._route_runoff,
