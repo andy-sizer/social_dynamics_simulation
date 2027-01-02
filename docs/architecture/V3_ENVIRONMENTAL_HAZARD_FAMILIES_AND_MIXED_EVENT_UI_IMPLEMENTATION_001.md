@@ -387,7 +387,7 @@ The example selects the river/floodplain scenario and additive storm-field compo
 
 This provides a practical first interaction experiment: multiple moving rainfall sources, a prescribed precipitation reduction and additional rainfall are composed through the existing soil-water and river/floodplain process path. It does not represent meteorological interaction between storms, ecological drought impacts, or a calibrated physical forecast.
 
-The UI and benchmark suite now share the same broad experimental pattern. The next UI improvements should make event identity and concurrent/sequential phases clearer in the timeline, expose process dependency/activation information without leaking runtime internals, and provide comparison/replay views across retained runs. The next benchmark improvements should quantify scaling and parameter sensitivity across those same mixed scenarios.
+The UI and benchmark suite now share the same broad experimental pattern. The live UI now also provides a read-only comparison panel for two retained runs. It compares the latest recorded rainfall, runoff, actual evapotranspiration and water-balance diagnostics, displays B − A differences, and labels cell-depth sums explicitly as non-volumetric. The comparison is observational only and does not mutate or advance either run; it also avoids presenting diagnostic differences as causal attribution. Further UI work should expose process dependency/activation information without leaking runtime internals and provide richer replay/comparison views across retained runs. The next benchmark improvements should quantify scaling and parameter sensitivity across those same mixed scenarios.
 
 ## 20. Verification status for the mixed-event UI/benchmark increment — 2 January 2027
 
