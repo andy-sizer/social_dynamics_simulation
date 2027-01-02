@@ -283,3 +283,64 @@ Vegetation consequences require an explicit ecological response process coupled 
 - checkpoint/replay state, diagnostics and provenance for ecological parameters.
 
 The coupling must avoid double-counting evapotranspiration: atmospheric demand, actual soil-water-limited ET and vegetation transpiration are related quantities, not interchangeable independent losses. The current uniform ET demand remains a prescribed soil-water forcing and is not a vegetation physiology model. The vegetation response extension is outstanding work, not a claim that the above processes are already available.
+
+
+## 14. Independent storm collection foundation — 2 January 2027
+
+The `environment/storms/collection.py` module introduces a deterministic, pure planning/evaluation boundary for multiple independently identified storm instances. It provides:
+
+- `StormInstancePlan`: one storm identity, initial `StormState`, lifecycle transitions and ordered model-grid track fixes;
+- strict per-storm validation: exactly one start/end, positive active interval, intensity and track changes strictly inside that interval, and no duplicate same-tick fixes;
+- `StormCollectionPlan`: unique storm identities, an exclusive horizon and an explicit overlap policy;
+- `additive` and `maximum` cell-wise rainfall composition, with stable storm-ID iteration;
+- per-storm peak-rainfall diagnostics and a canonical SHA-256 plan fingerprint that is independent of storm tuple ordering but sensitive to policy and input changes.
+
+This is a tested planning/forcing foundation, **not yet end-to-end multi-storm support in the terrain event backend**. The current runtime-facing event adapter and its event-history/checkpoint wiring still use the legacy single-storm state contract. The next integration work must migrate that state and event provenance coherently, including checkpoint continuation and the live editor, before issue #131 can be marked complete. The two overlap policies are available as explicit choices; neither represents a physical storm-storm interaction model. Additive composition is the compatibility default in the collection plan, while maximum is an alternative envelope rule. No cap or interaction physics is implied.
+
+The new tests cover independent active intervals and track changes, additive versus maximum overlap, storm-scoped intensity changes, lifecycle/track validation, no-data preservation and canonical plan fingerprints. Full Python CI and Code Quality are required on the consolidated increment before PR readiness is claimed.
+
+
+## 15. Multi-storm runtime integration checkpoint — 2 January 2027
+
+The independent storm-collection foundation described in section 14 has now been wired into the terrain environmental event path:
+
+- `storm_lifecycle` and `storm_track_update` accept an explicit `storm_id`; events with the same ID contribute to one independent storm instance.
+- Each storm start may specify its own initial model-grid centre, radius, peak rainfall, row/column velocity and initial intensity. Omitted values retain the documented demo defaults.
+- Lifecycle and track validation is performed per storm. Each storm must have one start and one later end; intensity changes follow start and precede end (a same-tick intensity change is allowed only when ordered after start); track fixes are within that storm's active interval and unique per tick.
+- The backend composes per-tick rainfall from all active storm instances using an explicit `additive` or `maximum` policy. The UI and local API expose the policy. Additive is the compatibility default; maximum is an alternative cell-wise envelope. Neither is a physical storm interaction model.
+- Storm lifecycle and track observations preserve storm identity and event IDs. Lifecycle records are emitted by the backend in stable plan order rather than being duplicated by the primary-storm process wrapper.
+- Checkpoint process state retains the storm-history recording mode and initial intensity needed to validate resumed lifecycle state. The event backend can reattach the original plan and avoid duplicate past lifecycle/track records.
+- The structured scenario editor exposes storm identity and initial conditions, while retaining advanced JSON editing.
+
+Focused tests now exercise separate initial conditions, independent lifecycle intervals, per-storm track updates, overlap policies, event-history order and multi-storm checkpoint continuation. The integrated code passed Python CI (1,824 tests; 100% line and branch coverage for the configured coverage set) and Python Code Quality on commit `fec3c69cd05b17d527fe47e956d0e41060437188`.
+
+**Scientific boundary:** this remains a deterministic radial rainfall-forcing model in grid-cell coordinates. It does not model storm-storm meteorological interaction, atmospheric dynamics, wind-pressure fields, ocean response, or empirical storm validation. The two overlap policies are numerical forcing composition choices, not claims about real cyclone interaction. The storm model's initial parameters are prescribed scenario inputs, not inferred observations.
+
+
+## 16. Recurring process composition foundation — 2 January 2027
+
+The new `core/process_composition.py` provides a deterministic recurring-process DAG:
+
+- stable process component IDs and explicit versions;
+- declared dependencies, validated for missing IDs, duplicate/self-dependencies and cycles;
+- deterministic topological order, with stage then component ID as the stable priority among ready components;
+- half-open activation windows, with active dependencies required whenever a dependent process is active;
+- a canonical SHA-256 plan fingerprint;
+- `WindowedRecurringProcess`, which applies activation windows and validates dependency activation at each tick while preserving delegate state export/import.
+
+The terrain application now builds its process list through this plan. The environmental water process is the foundational component; the river/floodplain coupling declares an explicit dependency on it. Both are wrapped with activation/checkpoint metadata. The process-composition fingerprint is included in normal terrain run source provenance and in environmental-event backend fingerprints; checkpoint restore validates the wrapper's plan identity.
+
+This establishes the dependency/ordering/activation contract without introducing a second clock. `SchedulerRuntime` remains the sole clock owner. The current terrain process set is still small and fixed by scenario; general user-authored process registration and live graph mutation are not yet exposed in the UI. Those are separate follow-on capabilities.
+
+
+## 17. Imported-world spatial forcing path — 2 January 2027
+
+The environmental event backend now accepts a caller-supplied `World` and routes the composed storm/rainfall schedule through the existing `TerrainEnvironmentSimulation.create_world_run` path. It does not construct a second geography representation.
+
+- The supplied world's dimensions, grid geometry, CRS, elevation values/no-data and feature identities contribute to a deterministic world fingerprint included in the event-run configuration fingerprint.
+- If no initial `EnvironmentalState` is supplied, neutral temperature/soil-water/surface-water layers are constructed with the exact world no-data mask. A caller may instead supply a matching environmental state and process configuration.
+- Spatial rainfall pulses must match the supplied world's exact row/column dimensions and no-data mask; the forcing is applied to that same grid.
+- Optional caller-supplied river/floodplain topology uses the existing world-run coupling path; the process composition plan declares the dependency.
+- Drought ET demand schedules are passed through the imported-world run path as well.
+
+The caller remains responsible for using the existing geography importer/reprojection workflow to construct a suitable `World` and target `GridSpec`. The event backend does not silently reproject or resample incoming event grids, and the live UI does not yet provide a file-import wizard for external worlds. This is a programmatic integration path with focused exact-grid/no-data tests, not a claim that all external formats or observational adapters are complete.

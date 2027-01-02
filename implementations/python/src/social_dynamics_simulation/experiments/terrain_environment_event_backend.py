@@ -20,16 +20,27 @@ from social_dynamics_simulation.application.terrain_environment_simulation impor
     TerrainEnvironmentObservation,
     TerrainEnvironmentSimulation,
 )
-from social_dynamics_simulation.environment.storms.model import (
-    StormState,
-    advance_storm,
-    rainfall_field,
+from social_dynamics_simulation.environment.processes.step import (
+    EnvironmentalProcessConfig,
 )
+from social_dynamics_simulation.environment.state import EnvironmentalState
+from social_dynamics_simulation.environment.water.river_floodplain_config import (
+    RiverFloodplainConfiguration,
+)
+from social_dynamics_simulation.environment.storms.collection import (
+    StormCollectionPlan,
+    StormInstancePlan,
+    StormLifecycleTransition,
+    StormTrackFix,
+    compose_storm_rainfall,
+)
+from social_dynamics_simulation.environment.storms.model import StormState
 from social_dynamics_simulation.environment.storms.scheduler_events import (
     StormLifecycleEvent,
 )
 from social_dynamics_simulation.geography.world import (
     RasterLayer,
+    World,
     build_demo_river_floodplain_world,
     build_demo_world,
 )
@@ -55,8 +66,11 @@ class StormTrackUpdate:
     centre_column: float
     velocity_rows_per_tick: float
     velocity_columns_per_tick: float
+    storm_id: str = "demo-storm"
 
     def __post_init__(self) -> None:
+        if not isinstance(self.storm_id, str) or not self.storm_id.strip():
+            raise ValueError("storm_id must be a non-empty string")
         for name, value in (
             ("centre_row", self.centre_row),
             ("centre_column", self.centre_column),
@@ -79,7 +93,7 @@ class StormTrackUpdateEventHandler:
     """
 
     event_type = "storm_track_update"
-    handler_version = "1"
+    handler_version = "2"
 
     def translate(self, event: EnvironmentalEvent) -> StormTrackUpdate:
         if not isinstance(event, EnvironmentalEvent):
@@ -87,32 +101,39 @@ class StormTrackUpdateEventHandler:
         if event.event_type != self.event_type:
             raise ValueError("event type does not match the storm track handler")
         payload = dict(event.payload)
-        expected = {
+        required = {
             "centre_row",
             "centre_column",
             "velocity_rows_per_tick",
             "velocity_columns_per_tick",
         }
-        if set(payload) != expected:
+        if frozenset(payload) not in {
+            frozenset(required),
+            frozenset(required | {"storm_id"}),
+        }:
             raise ValueError("storm_track_update payload fields are invalid")
+        storm_id = payload.get("storm_id", "demo-storm")
+        if not isinstance(storm_id, str) or not storm_id.strip():
+            raise ValueError("storm_id must be a non-empty string")
         try:
             values = {
-                key: float(value)
-                for key, value in payload.items()
-                if not isinstance(value, bool) and isinstance(value, (int, float))
+                key: float(payload[key])
+                for key in required
+                if not isinstance(payload[key], bool)
+                and isinstance(payload[key], (int, float))
             }
-            if set(values) != expected:
+            if set(values) != required:
                 raise ValueError("track coordinates and velocities must be numeric")
-            return StormTrackUpdate(**values)
+            return StormTrackUpdate(**values, storm_id=storm_id)
         except (TypeError, ValueError, OverflowError) as exc:
             raise ValueError(f"invalid storm track update: {exc}") from exc
 
 
 class StormLifecycleEventHandler:
-    """Validate and translate storm start, intensity-change and end events."""
+    """Validate and translate independently identified storm lifecycle events."""
 
     event_type = "storm_lifecycle"
-    handler_version = "1"
+    handler_version = "3"
 
     def translate(self, event: EnvironmentalEvent) -> StormLifecycleEvent:
         if not isinstance(event, EnvironmentalEvent):
@@ -121,34 +142,86 @@ class StormLifecycleEventHandler:
             raise ValueError("event type does not match the storm handler")
         payload = dict(event.payload)
         action = payload.get("action")
-        if action not in {"start", "intensity_change", "end"}:
+        if not isinstance(action, str) or action not in {
+            "start",
+            "intensity_change",
+            "end",
+        }:
             raise ValueError(
                 "storm_lifecycle action must be start, intensity_change or end"
             )
-        expected = (
-            {"action", "intensity_multiplier"}
-            if action == "intensity_change"
-            else {"action"}
-        )
-        if set(payload) != expected:
-            raise ValueError("storm_lifecycle payload fields do not match its action")
-        multiplier = payload.get("intensity_multiplier")
-        if action == "intensity_change":
-            try:
-                numeric_multiplier = float(multiplier)
-            except (TypeError, ValueError, OverflowError) as exc:
+        storm_id = payload.get("storm_id", "demo-storm")
+        if not isinstance(storm_id, str) or not storm_id.strip():
+            raise ValueError("storm_id must be a non-empty string")
+        initial_fields = {
+            "centre_row",
+            "centre_column",
+            "radius_cells",
+            "peak_rainfall_mm_per_tick",
+            "velocity_rows_per_tick",
+            "velocity_columns_per_tick",
+            "initial_intensity_multiplier",
+        }
+        initial_state = None
+        if action == "start":
+            allowed = {"action", "storm_id"} | initial_fields
+            if not set(payload).issubset(allowed):
+                raise ValueError("storm start payload fields are invalid")
+            supplied = set(payload) & initial_fields
+            if supplied:
+                defaults = {
+                    "centre_row": 4.0,
+                    "centre_column": 5.0,
+                    "radius_cells": 3.0,
+                    "peak_rainfall_mm_per_tick": 8.0,
+                    "velocity_rows_per_tick": 0.0,
+                    "velocity_columns_per_tick": 0.5,
+                    "initial_intensity_multiplier": 1.0,
+                }
+                values = {}
+                for key, default in defaults.items():
+                    value = payload.get(key, default)
+                    if (
+                        isinstance(value, bool)
+                        or not isinstance(value, (int, float))
+                        or not math.isfinite(value)
+                    ):
+                        raise ValueError(f"{key} must be a finite number")
+                    values[key] = float(value)
+                initial_state = StormState(
+                    storm_id=storm_id,
+                    centre_row=values["centre_row"],
+                    centre_column=values["centre_column"],
+                    radius_cells=values["radius_cells"],
+                    peak_rainfall_mm_per_tick=values["peak_rainfall_mm_per_tick"],
+                    velocity_rows_per_tick=values["velocity_rows_per_tick"],
+                    velocity_columns_per_tick=values["velocity_columns_per_tick"],
+                    intensity_multiplier=values["initial_intensity_multiplier"],
+                )
+            multiplier = None
+        elif action == "intensity_change":
+            if set(payload) != {"action", "intensity_multiplier"} | (
+                {"storm_id"} if "storm_id" in payload else set()
+            ):
                 raise ValueError(
-                    "intensity_multiplier must be finite and non-negative"
-                ) from exc
+                    "storm intensity payload fields do not match its action"
+                )
+            multiplier = payload.get("intensity_multiplier")
             if (
                 isinstance(multiplier, bool)
                 or not isinstance(multiplier, (int, float))
-                or not math.isfinite(numeric_multiplier)
-                or numeric_multiplier < 0
+                or not math.isfinite(multiplier)
+                or multiplier < 0
             ):
                 raise ValueError("intensity_multiplier must be finite and non-negative")
-            multiplier = numeric_multiplier
-        return StormLifecycleEvent(event.tick, action, multiplier, event.event_id)
+            multiplier = float(multiplier)
+        else:
+            if set(payload) not in ({"action"}, {"action", "storm_id"}):
+                raise ValueError("storm end payload fields do not match its action")
+            multiplier = None
+        return StormLifecycleEvent(
+            event.tick, action, multiplier, event.event_id, storm_id, initial_state
+        )
 
 
 class RainfallPulseEventHandler:
@@ -341,7 +414,11 @@ class EnvironmentalEventHandlerRegistry:
 
 
 class TerrainEnvironmentEventBackend:
-    """Execute storm, rainfall and drought forcing through the existing runtime."""
+    """Execute storm, rainfall and drought forcing through the existing runtime.
+
+    A supplied World is used without implicit reprojection or resampling; the
+    caller is responsible for constructing the intended target-grid geometry.
+    """
 
     MAX_HORIZON = 10_000
 
@@ -350,19 +427,59 @@ class TerrainEnvironmentEventBackend:
         *,
         horizon_exclusive: int | None = None,
         scenario_id: str = "valley_storm",
+        storm_composition_policy: str = "additive",
         rng_seed: int = 42,
         route_runoff: bool = False,
         boundary_cells_are_outlets: bool = False,
         simulation: TerrainEnvironmentSimulation | None = None,
         handlers: EnvironmentalEventHandlerRegistry | None = None,
+        world: World | None = None,
+        environmental_state: EnvironmentalState | None = None,
+        process_config: EnvironmentalProcessConfig | None = None,
+        river_floodplain: RiverFloodplainConfiguration | None = None,
     ) -> None:
         if horizon_exclusive is not None and (
             type(horizon_exclusive) is not int
             or not 0 < horizon_exclusive <= self.MAX_HORIZON
         ):
             raise ValueError("horizon_exclusive must be an integer from 1 to 10000")
-        if scenario_id not in {"valley_storm", "river_floodplain", "spatial_soil"}:
+        if world is not None:
+            if not isinstance(world, World):
+                raise TypeError("world must be a World")
+            scenario_id = "custom_world"
+        elif scenario_id not in {
+            "valley_storm",
+            "river_floodplain",
+            "spatial_soil",
+        }:
             raise ValueError("unsupported terrain/environment scenario_id")
+        if world is None and (
+            environmental_state is not None
+            or process_config is not None
+            or river_floodplain is not None
+        ):
+            raise ValueError(
+                "environmental_state, process_config and river_floodplain require an explicit world"
+            )
+        if environmental_state is not None and not isinstance(
+            environmental_state, EnvironmentalState
+        ):
+            raise TypeError("environmental_state must be an EnvironmentalState")
+        if process_config is not None and not isinstance(
+            process_config, EnvironmentalProcessConfig
+        ):
+            raise TypeError("process_config must be an EnvironmentalProcessConfig")
+        if river_floodplain is not None and not isinstance(
+            river_floodplain, RiverFloodplainConfiguration
+        ):
+            raise TypeError("river_floodplain must be a RiverFloodplainConfiguration")
+        if not isinstance(
+            storm_composition_policy, str
+        ) or storm_composition_policy not in {
+            "additive",
+            "maximum",
+        }:
+            raise ValueError("storm_composition_policy must be additive or maximum")
         if (
             scenario_id == "river_floodplain"
             and horizon_exclusive is not None
@@ -380,6 +497,17 @@ class TerrainEnvironmentEventBackend:
             raise ValueError("runoff options must be booleans")
         if boundary_cells_are_outlets and not route_runoff:
             raise ValueError("boundary outlets require runoff routing")
+        if (
+            world is not None
+            and river_floodplain is not None
+            and (
+                route_runoff
+                or (process_config is not None and process_config.route_runoff)
+            )
+        ):
+            raise ValueError(
+                "imported river/floodplain coupling cannot also enable D8 runoff routing"
+            )
         if simulation is not None and not isinstance(
             simulation, TerrainEnvironmentSimulation
         ):
@@ -391,6 +519,11 @@ class TerrainEnvironmentEventBackend:
         self._horizon = horizon_exclusive or 500
         self._horizon_explicit = horizon_exclusive is not None
         self._scenario_id = scenario_id
+        self._world = world
+        self._environmental_state = environmental_state
+        self._process_config = process_config
+        self._river_floodplain = river_floodplain
+        self._storm_composition_policy = storm_composition_policy
         self._rng_seed = rng_seed
         self._route_runoff = route_runoff
         self._boundary_cells_are_outlets = boundary_cells_are_outlets
@@ -409,6 +542,8 @@ class TerrainEnvironmentEventBackend:
         self._run_id: str | None = None
         self._recorded_rainfall_event_ids: set[str] = set()
         self._recorded_track_event_ids: set[str] = set()
+        self._recorded_storm_event_ids: set[str] = set()
+        self._primary_storm_id: str | None = None
         self._recorded_drought_event_ids: set[str] = set()
         self._plan_fingerprint: str | None = None
         self._declared_plan_fingerprint: str | None = None
@@ -436,6 +571,131 @@ class TerrainEnvironmentEventBackend:
         self._execution_mode = execution_mode
         self._plan_fingerprint = None
 
+    def _world_fingerprint(self) -> str | None:
+        """Fingerprint imported world geometry and elevation values."""
+        if self._world is None:
+            return None
+        world = self._world
+        payload = {
+            "world_id": world.world_id,
+            "grid": {
+                "rows": world.grid.rows,
+                "columns": world.grid.columns,
+                "cell_size_m": world.grid.cell_size_m,
+                "origin_x_m": world.grid.origin_x_m,
+                "origin_y_m": world.grid.origin_y_m,
+                "crs": world.grid.crs,
+            },
+            "elevation": world.elevation.values,
+            "features": [
+                {
+                    "feature_id": feature.feature_id,
+                    "feature_type": feature.feature_type,
+                    "cells": feature.cells,
+                }
+                for feature in sorted(world.features, key=lambda item: item.feature_id)
+            ],
+        }
+        encoded = json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
+
+    @staticmethod
+    def _raster_fingerprint_payload(layer: RasterLayer) -> dict[str, object]:
+        return {
+            "layer_id": layer.layer_id,
+            "semantic": layer.semantic,
+            "unit": layer.unit,
+            "values": layer.values,
+        }
+
+    def _imported_forcing_payload(self) -> dict[str, object] | None:
+        if self._world is None:
+            return None
+        environmental = self._environmental_state
+        process = self._process_config or EnvironmentalProcessConfig(
+            infiltration_capacity_mm=2.0,
+            soil_capacity_mm=5.0,
+            surface_water_capacity_mm=3.0,
+            route_runoff=self._route_runoff,
+            boundary_cells_are_outlets=self._boundary_cells_are_outlets,
+        )
+        river = self._river_floodplain
+        return {
+            "environmental_state": (
+                None
+                if environmental is None
+                else {
+                    "temperature": self._raster_fingerprint_payload(
+                        environmental.temperature_c
+                    ),
+                    "soil_moisture": self._raster_fingerprint_payload(
+                        environmental.soil_moisture_mm
+                    ),
+                    "surface_water": self._raster_fingerprint_payload(
+                        environmental.surface_water_mm
+                    ),
+                }
+            ),
+            "process_config": {
+                "infiltration_capacity_mm": process.infiltration_capacity_mm,
+                "soil_capacity_mm": process.soil_capacity_mm,
+                "surface_water_capacity_mm": process.surface_water_capacity_mm,
+                "route_runoff": process.route_runoff,
+                "boundary_cells_are_outlets": process.boundary_cells_are_outlets,
+                "infiltration_capacity_by_cell_mm": (
+                    None
+                    if process.infiltration_capacity_by_cell_mm is None
+                    else self._raster_fingerprint_payload(
+                        process.infiltration_capacity_by_cell_mm
+                    )
+                ),
+                "soil_capacity_by_cell_mm": (
+                    None
+                    if process.soil_capacity_by_cell_mm is None
+                    else self._raster_fingerprint_payload(
+                        process.soil_capacity_by_cell_mm
+                    )
+                ),
+            },
+            "river_floodplain": (
+                None
+                if river is None
+                else {
+                    "reach_cells": river.reach_cells,
+                    "reaches": [
+                        [item.reach_id, item.downstream_reach_id]
+                        for item in river.reaches
+                    ],
+                    "geometries": [
+                        [
+                            item.reach_id,
+                            item.length_m,
+                            item.bottom_width_m,
+                            item.side_slope_hv,
+                            item.bankfull_depth_m,
+                        ]
+                        for item in river.geometries
+                    ],
+                    "initial_reach_states": [
+                        [item.reach_id, item.stored_volume_m3]
+                        for item in river.initial_reach_states
+                    ],
+                    "floodplain_state": self._raster_fingerprint_payload(
+                        river.floodplain_state
+                    ),
+                    "floodplain_cells": river.floodplain_cells,
+                    "reach_outflow_schedule_m3": river.reach_outflow_schedule_m3,
+                    "floodplain_drainage_schedule_m3": (
+                        river.floodplain_drainage_schedule_m3
+                    ),
+                    "minimum_inundation_depth_m": river.minimum_inundation_depth_m,
+                    "boundary_cells_are_outlets": river.boundary_cells_are_outlets,
+                }
+            ),
+        }
+
     @property
     def plan_fingerprint(self) -> str:
         """Return the canonical event/configuration SHA-256 fingerprint."""
@@ -446,6 +706,18 @@ class TerrainEnvironmentEventBackend:
                 "execution_mode": self._execution_mode,
                 "horizon_exclusive": self._horizon,
                 "scenario_id": self._scenario_id,
+                "world_fingerprint": self._world_fingerprint(),
+                "imported_forcing": self._imported_forcing_payload(),
+                "storm_composition_policy": self._storm_composition_policy,
+                "process_composition_fingerprint": (
+                    TerrainEnvironmentSimulation.process_composition_plan_for_scenario(
+                        self._scenario_id,
+                        has_river_floodplain=(
+                            self._river_floodplain is not None
+                            or self._scenario_id == "river_floodplain"
+                        ),
+                    ).fingerprint
+                ),
                 "rng_seed": self._rng_seed,
                 "route_runoff": self._route_runoff,
                 "boundary_cells_are_outlets": self._boundary_cells_are_outlets,
@@ -511,68 +783,118 @@ class TerrainEnvironmentEventBackend:
         self._handler_versions_used[event.event_type] = handler_version
         self._plan_fingerprint = None
 
+    @staticmethod
+    def _default_environmental_state(world: World) -> EnvironmentalState:
+        """Create no-data-aligned neutral initial layers for an imported world."""
+
+        def layer(layer_id: str, semantic: str, unit: str, value: float) -> RasterLayer:
+            return RasterLayer(
+                layer_id,
+                semantic,
+                unit,
+                tuple(
+                    tuple(value if cell is not None else None for cell in row)
+                    for row in world.elevation.values
+                ),
+            )
+
+        return EnvironmentalState(
+            temperature_c=layer("temperature", "temperature", "degC", 20.0),
+            soil_moisture_mm=layer("soil_moisture", "soil_moisture", "mm", 0.0),
+            surface_water_mm=layer("surface_water", "surface_water", "mm", 0.0),
+        )
+
     def _rainfall_schedule(
         self,
         storm_events: tuple[StormLifecycleEvent, ...],
         pulses: dict[int, float],
         spatial_pulses: dict[int, tuple[tuple[float | None, ...], ...]] | None = None,
-        track_updates: dict[int, StormTrackUpdate] | None = None,
+        track_updates: tuple[tuple[EnvironmentalEvent, StormTrackUpdate], ...] = (),
         precipitation_multipliers: dict[int, float] | None = None,
     ) -> tuple[RasterLayer, ...]:
+        """Compose independent storm fields and other rainfall inputs per tick."""
         spatial_pulses = spatial_pulses or {}
-        track_updates = track_updates or {}
         precipitation_multipliers = precipitation_multipliers or {}
-        world = (
+        world = self._world or (
             build_demo_river_floodplain_world()
             if self._scenario_id == "river_floodplain"
             else build_demo_world()
         )
-        storm = StormState(
-            storm_id="demo-storm",
-            centre_row=4.0,
-            centre_column=5.0,
-            radius_cells=3.0,
-            peak_rainfall_mm_per_tick=8.0,
-            velocity_columns_per_tick=0.5,
-        )
-        events_by_tick: dict[int, list[StormLifecycleEvent]] = {}
-        for event in storm_events:
-            events_by_tick.setdefault(event.tick, []).append(event)
+        track_by_storm: dict[str, list[tuple[int, StormTrackUpdate]]] = {}
+        for event, update in track_updates:
+            track_by_storm.setdefault(update.storm_id, []).append((event.tick, update))
 
-        active = False
-        intensity = storm.intensity_multiplier
-        layers: list[RasterLayer] = []
-        for tick in range(self._horizon):
-            for event in events_by_tick.get(tick, []):
-                if event.action == "start":
-                    if active:
-                        raise ValueError("storm cannot start while already active")
-                    active = True
-                elif event.action == "intensity_change":
-                    if not active:
-                        raise ValueError("storm intensity cannot change while inactive")
-                    intensity = float(event.intensity_multiplier)
-                else:
-                    if not active:
-                        raise ValueError("storm cannot end while inactive")
-                    active = False
-
-            track_update = track_updates.get(tick)
-            if track_update is not None:
-                if not active:
-                    raise ValueError("storm track cannot be updated while inactive")
-                storm = replace(
-                    storm,
-                    centre_row=track_update.centre_row,
-                    centre_column=track_update.centre_column,
-                    velocity_rows_per_tick=track_update.velocity_rows_per_tick,
-                    velocity_columns_per_tick=track_update.velocity_columns_per_tick,
+        storm_layers: tuple[RasterLayer, ...]
+        if storm_events:
+            lifecycle_by_storm: dict[str, list[StormLifecycleEvent]] = {}
+            for event in storm_events:
+                lifecycle_by_storm.setdefault(event.storm_id, []).append(event)
+            storm_plans: list[StormInstancePlan] = []
+            for storm_id in sorted(lifecycle_by_storm):
+                transitions = tuple(
+                    StormLifecycleTransition(
+                        event.tick, event.action, event.intensity_multiplier
+                    )
+                    for event in lifecycle_by_storm[storm_id]
                 )
-
-            storm_layer = rainfall_field(
-                world,
-                replace(storm, intensity_multiplier=intensity if active else 0.0),
+                fixes = tuple(
+                    StormTrackFix(
+                        tick,
+                        update.centre_row,
+                        update.centre_column,
+                        update.velocity_rows_per_tick,
+                        update.velocity_columns_per_tick,
+                    )
+                    for tick, update in sorted(
+                        track_by_storm.get(storm_id, []), key=lambda item: item[0]
+                    )
+                )
+                start_event = next(
+                    event
+                    for event in lifecycle_by_storm[storm_id]
+                    if event.action == "start"
+                )
+                initial = start_event.initial_state or StormState(
+                    storm_id=storm_id,
+                    centre_row=4.0,
+                    centre_column=5.0,
+                    radius_cells=3.0,
+                    peak_rainfall_mm_per_tick=8.0,
+                    velocity_columns_per_tick=0.5,
+                )
+                storm_plans.append(
+                    StormInstancePlan(storm_id, initial, transitions, fixes)
+                )
+            unknown_track_ids = set(track_by_storm) - set(lifecycle_by_storm)
+            if unknown_track_ids:
+                raise ValueError(
+                    "storm track updates refer to unknown storm IDs: "
+                    + ", ".join(sorted(unknown_track_ids))
+                )
+            collection = StormCollectionPlan(
+                tuple(storm_plans),
+                self._horizon,
+                self._storm_composition_policy,
             )
+            storm_layers = tuple(
+                frame.rainfall for frame in compose_storm_rainfall(world, collection)
+            )
+        else:
+            storm_layers = tuple(
+                RasterLayer(
+                    f"environmental-event-rainfall-{tick}",
+                    "rainfall",
+                    "mm",
+                    tuple(
+                        tuple(0.0 if value is not None else None for value in row)
+                        for row in world.elevation.values
+                    ),
+                )
+                for tick in range(self._horizon)
+            )
+
+        layers: list[RasterLayer] = []
+        for tick, storm_layer in enumerate(storm_layers):
             pulse = pulses.get(tick, 0.0)
             spatial = spatial_pulses.get(tick)
             if spatial is not None and (
@@ -585,7 +907,9 @@ class TerrainEnvironmentEventBackend:
                 combined: list[float | None] = []
                 for column_index, value in enumerate(row):
                     spatial_value = (
-                        spatial[row_index][column_index] if spatial is not None else 0.0
+                        spatial[row_index][column_index]
+                        if spatial is not None
+                        else (None if value is None else 0.0)
                     )
                     if (value is None) != (spatial_value is None):
                         raise ValueError(
@@ -606,7 +930,6 @@ class TerrainEnvironmentEventBackend:
                     tuple(combined_rows),
                 )
             )
-            storm = advance_storm(storm)
         return tuple(layers)
 
     def attach_restored_run(
@@ -630,6 +953,14 @@ class TerrainEnvironmentEventBackend:
         if snapshot.tick > self._horizon:
             raise ValueError("restored run is beyond the configured backend horizon")
         self._run_id = run_id
+        restored_storm_ids = sorted(
+            {
+                translated.storm_id
+                for event, translated in self._events
+                if event.event_type == "storm_lifecycle"
+            }
+        )
+        self._primary_storm_id = restored_storm_ids[0] if restored_storm_ids else None
         self._recorded_rainfall_event_ids = {
             event.event_id
             for event, _ in self._events
@@ -640,6 +971,11 @@ class TerrainEnvironmentEventBackend:
             event.event_id
             for event, _ in self._events
             if event.event_type == "storm_track_update" and event.tick < snapshot.tick
+        }
+        self._recorded_storm_event_ids = {
+            event.event_id
+            for event, translated in self._events
+            if event.event_type == "storm_lifecycle" and event.tick < snapshot.tick
         }
         self._recorded_drought_event_ids = {
             event.event_id
@@ -681,35 +1017,21 @@ class TerrainEnvironmentEventBackend:
         )
         if track_update_events and not storm_events:
             raise ValueError("storm_track_update requires an explicit storm lifecycle")
-        if track_update_events:
-            if (
-                sum(item.action == "start" for item in storm_events) != 1
-                or sum(item.action == "end" for item in storm_events) != 1
-            ):
-                raise ValueError(
-                    "storm track updates require exactly one start and one end event"
-                )
-            start_tick = next(
-                item.tick for item in storm_events if item.action == "start"
+        actual_storm_events = storm_events
+        storm_ids = sorted({event.storm_id for event in actual_storm_events})
+        self._primary_storm_id = storm_ids[0] if storm_ids else None
+        runtime_storm_events = (
+            tuple(
+                event
+                for event in actual_storm_events
+                if event.storm_id == self._primary_storm_id
             )
-            end_tick = next(item.tick for item in storm_events if item.action == "end")
-            update_ticks = [event.tick for event, _ in track_update_events]
-            if any(not start_tick < tick < end_tick for tick in update_ticks):
-                raise ValueError(
-                    "storm track updates must occur strictly between storm start and end"
-                )
-            if len(set(update_ticks)) != len(update_ticks):
-                raise ValueError("only one storm track update is allowed per tick")
-        if not storm_events:
-            # Keep a rainfall-only run's synthetic storm inactive.
-            storm_events = (
+            if self._primary_storm_id is not None
+            else (
                 StormLifecycleEvent(0, "start"),
                 StormLifecycleEvent(0, "end"),
             )
-        if sum(item.action == "start" for item in storm_events) != 1:
-            raise ValueError("storm lifecycle requires exactly one start event")
-        if sum(item.action == "end" for item in storm_events) != 1:
-            raise ValueError("storm lifecycle requires exactly one end event")
+        )
 
         rainfall_schedule: tuple[RasterLayer, ...] = ()
         evapotranspiration_schedule: tuple[RasterLayer, ...] = ()
@@ -745,7 +1067,7 @@ class TerrainEnvironmentEventBackend:
             drought_by_tick: dict[int, list[DroughtForcingChange]] = {}
             for event, change in drought_events:
                 drought_by_tick.setdefault(event.tick, []).append(change)
-            world = (
+            world = self._world or (
                 build_demo_river_floodplain_world()
                 if self._scenario_id == "river_floodplain"
                 else build_demo_world()
@@ -808,7 +1130,8 @@ class TerrainEnvironmentEventBackend:
                 )
             evapotranspiration_schedule = tuple(et_layers)
         if (
-            rainfall_events
+            actual_storm_events
+            or rainfall_events
             or spatial_rainfall_events
             or track_update_events
             or drought_events
@@ -840,23 +1163,64 @@ class TerrainEnvironmentEventBackend:
                     combined.append(tuple(row_values))
                 spatial_pulses[event.tick] = tuple(combined)
             rainfall_schedule = self._rainfall_schedule(
-                storm_events,
+                actual_storm_events,
                 pulses,
                 spatial_pulses,
-                {event.tick: translated for event, translated in track_update_events},
+                track_update_events,
                 precipitation_multipliers,
             )
 
-        created = self._simulation.create_event_run(
-            tuple(sorted(storm_events, key=lambda item: item.tick)),
-            rng_seed=self._rng_seed,
-            scenario_id=self._scenario_id,
-            route_runoff=self._route_runoff,
-            boundary_cells_are_outlets=self._boundary_cells_are_outlets,
-            rainfall_schedule_mm=rainfall_schedule,
-            evapotranspiration_schedule_mm=evapotranspiration_schedule,
-            source_config_fingerprint=self.plan_fingerprint,
+        ordered_runtime_events = tuple(
+            sorted(runtime_storm_events, key=lambda item: item.tick)
         )
+        if self._world is not None:
+            primary_start = next(
+                event for event in ordered_runtime_events if event.action == "start"
+            )
+            primary_storm = primary_start.initial_state or StormState(
+                storm_id=primary_start.storm_id,
+                centre_row=4.0,
+                centre_column=5.0,
+                radius_cells=3.0,
+                peak_rainfall_mm_per_tick=8.0,
+                velocity_columns_per_tick=0.5,
+            )
+            environmental_state = (
+                self._environmental_state
+                or self._default_environmental_state(self._world)
+            )
+            process_config = self._process_config or EnvironmentalProcessConfig(
+                infiltration_capacity_mm=2.0,
+                soil_capacity_mm=5.0,
+                surface_water_capacity_mm=3.0,
+                route_runoff=self._route_runoff,
+                boundary_cells_are_outlets=self._boundary_cells_are_outlets,
+            )
+            created = self._simulation.create_world_run(
+                self._world,
+                environmental_state,
+                primary_storm,
+                process_config,
+                ordered_runtime_events,
+                rng_seed=self._rng_seed,
+                rainfall_schedule_mm=rainfall_schedule,
+                evapotranspiration_schedule_mm=evapotranspiration_schedule,
+                river_floodplain=self._river_floodplain,
+                source_config_fingerprint=self.plan_fingerprint,
+                record_storm_events=False,
+            )
+        else:
+            created = self._simulation.create_event_run(
+                ordered_runtime_events,
+                rng_seed=self._rng_seed,
+                scenario_id=self._scenario_id,
+                route_runoff=self._route_runoff,
+                boundary_cells_are_outlets=self._boundary_cells_are_outlets,
+                rainfall_schedule_mm=rainfall_schedule,
+                evapotranspiration_schedule_mm=evapotranspiration_schedule,
+                source_config_fingerprint=self.plan_fingerprint,
+                record_storm_events=False,
+            )
         self._run_id = created.run_id
         return created
 
@@ -889,6 +1253,13 @@ class TerrainEnvironmentEventBackend:
         ):
             raise RuntimeError("a storm track update event was missed by the runtime")
         if any(
+            event.event_type == "storm_lifecycle"
+            and event.tick < current_tick
+            and event.event_id not in self._recorded_storm_event_ids
+            for event, translated in self._events
+        ):
+            raise RuntimeError("a storm lifecycle event was missed by the runtime")
+        if any(
             event.event_type == "drought_lifecycle"
             and event.tick < current_tick
             and event.event_id not in self._recorded_drought_event_ids
@@ -919,10 +1290,18 @@ class TerrainEnvironmentEventBackend:
             and current_tick <= event.tick < exclusive_tick
             and event.event_id not in self._recorded_drought_event_ids
         ]
+        storm_runtime_events = [
+            (event, translated)
+            for event, translated in self._events
+            if event.event_type == "storm_lifecycle"
+            and current_tick <= event.tick < exclusive_tick
+            and event.event_id not in self._recorded_storm_event_ids
+        ]
         pulse_ticks = sorted(
             {event.tick for event, _ in pulse_events}
             | {event.tick for event, _ in track_events}
             | {event.tick for event, _ in drought_runtime_events}
+            | {event.tick for event, _ in storm_runtime_events}
         )
         for pulse_tick in pulse_ticks:
             if current_tick < pulse_tick:
@@ -930,22 +1309,28 @@ class TerrainEnvironmentEventBackend:
                     self._run_id, pulse_tick
                 )
                 current_tick = pulse_tick
-            # Record forcing at its actual model tick before the recurring
-            # environmental process runs, preserving event-before-process order.
-            for event, translated in pulse_events:
-                if event.tick != pulse_tick:
+            # Record all same-tick event types in the original plan order.
+            pending_ids = {
+                event.event_id
+                for event, _ in (
+                    pulse_events
+                    + track_events
+                    + storm_runtime_events
+                    + drought_runtime_events
+                )
+                if event.tick == pulse_tick
+            }
+            for event, translated in self._events:
+                if event.tick != pulse_tick or event.event_id not in pending_ids:
                     continue
                 if event.event_type == "rainfall_pulse":
-                    event_type = "rainfall_pulse_applied"
-                    data_schema_version = "rainfall-pulse-v1"
+                    recorded_type = "rainfall_pulse_applied"
+                    schema_version = "rainfall-pulse-v1"
                     label = f"Rainfall pulse applied at model tick {pulse_tick}"
-                    data_json = json.dumps(
-                        {"event_tick": pulse_tick, "rainfall_mm": float(translated)},
-                        sort_keys=True,
-                        separators=(",", ":"),
-                        allow_nan=False,
-                    )
-                else:
+                    data = {"event_tick": pulse_tick, "rainfall_mm": float(translated)}
+                    source = "environmental_event_handler"
+                    recorded_ids = self._recorded_rainfall_event_ids
+                elif event.event_type == "spatial_rainfall_pulse":
                     values = [
                         value
                         for row in translated
@@ -953,98 +1338,100 @@ class TerrainEnvironmentEventBackend:
                         if value is not None
                     ]
                     encoded_grid = json.dumps(
-                        translated,
-                        separators=(",", ":"),
-                        allow_nan=False,
+                        translated, separators=(",", ":"), allow_nan=False
                     ).encode("utf-8")
-                    event_type = "spatial_rainfall_pulse_applied"
-                    data_schema_version = "spatial-rainfall-pulse-v1"
+                    recorded_type = "spatial_rainfall_pulse_applied"
+                    schema_version = "spatial-rainfall-pulse-v1"
                     label = f"Spatial rainfall pulse applied at model tick {pulse_tick}"
-                    data_json = json.dumps(
-                        {
-                            "event_tick": pulse_tick,
-                            "grid_sha256": hashlib.sha256(encoded_grid).hexdigest(),
-                            "valid_cell_count": len(values),
-                            "mean_rainfall_mm": (
-                                sum(values) / len(values) if values else 0.0
-                            ),
-                            "max_rainfall_mm": max(values, default=0.0),
-                        },
-                        sort_keys=True,
-                        separators=(",", ":"),
-                        allow_nan=False,
-                    )
-                self._simulation.record_event(
-                    self._run_id,
-                    EventObservation(
-                        schema_version="sds-event-observation-v1",
-                        event_id=event.event_id,
-                        run_id=self._run_id,
-                        tick=pulse_tick,
-                        event_type=event_type,
-                        label=label,
-                        source_subsystem="environmental_event_handler",
-                        data_schema_version=data_schema_version,
-                        data_json=data_json,
-                    ),
-                )
-                self._recorded_rainfall_event_ids.add(event.event_id)
-
-            for event, translated in track_events:
-                if event.tick != pulse_tick:
-                    continue
-                data_json = json.dumps(
-                    {
+                    data = {
                         "event_tick": pulse_tick,
+                        "grid_sha256": hashlib.sha256(encoded_grid).hexdigest(),
+                        "valid_cell_count": len(values),
+                        "mean_rainfall_mm": sum(values) / len(values)
+                        if values
+                        else 0.0,
+                        "max_rainfall_mm": max(values, default=0.0),
+                    }
+                    source = "environmental_event_handler"
+                    recorded_ids = self._recorded_rainfall_event_ids
+                elif event.event_type == "storm_track_update":
+                    recorded_type = "storm_track_updated"
+                    schema_version = "storm-track-update-v1"
+                    label = f"Storm track updated at model tick {pulse_tick}"
+                    data = {
+                        "event_tick": pulse_tick,
+                        "storm_id": translated.storm_id,
                         "centre_row": translated.centre_row,
                         "centre_column": translated.centre_column,
                         "velocity_rows_per_tick": translated.velocity_rows_per_tick,
                         "velocity_columns_per_tick": translated.velocity_columns_per_tick,
                         "coordinate_space": "model_grid_cells",
-                    },
-                    sort_keys=True,
-                    separators=(",", ":"),
-                    allow_nan=False,
-                )
-                self._simulation.record_event(
-                    self._run_id,
-                    EventObservation(
-                        schema_version="sds-event-observation-v1",
-                        event_id=event.event_id,
-                        run_id=self._run_id,
-                        tick=pulse_tick,
-                        event_type="storm_track_updated",
-                        label=f"Storm track updated at model tick {pulse_tick}",
-                        source_subsystem="environmental_event_handler",
-                        data_schema_version="storm-track-update-v1",
-                        data_json=data_json,
-                    ),
-                )
-                self._recorded_track_event_ids.add(event.event_id)
-
-            for event, translated in drought_runtime_events:
-                if event.tick != pulse_tick:
-                    continue
-                event_type, label = {
-                    "start": ("drought_started", "Drought forcing started"),
-                    "intensity_change": (
-                        "drought_intensity_changed",
-                        "Drought forcing intensity changed",
-                    ),
-                    "end": ("drought_ended", "Drought forcing ended"),
-                }[translated.action]
-                data_json = json.dumps(
-                    {
+                    }
+                    source = "environmental_event_handler"
+                    recorded_ids = self._recorded_track_event_ids
+                elif event.event_type == "storm_lifecycle":
+                    recorded_type, action_label = {
+                        "start": ("storm_started", "Storm started"),
+                        "intensity_change": (
+                            "storm_intensity_changed",
+                            "Storm intensity changed",
+                        ),
+                        "end": ("storm_ended", "Storm ended"),
+                    }[translated.action]
+                    schema_version = "storm-lifecycle-event-v1"
+                    label = f"{action_label}: {translated.storm_id}"
+                    data = {
+                        "storm_id": translated.storm_id,
+                        "action": translated.action,
+                        "intensity_multiplier": translated.intensity_multiplier,
+                        "initial_state": (
+                            {
+                                "centre_row": translated.initial_state.centre_row,
+                                "centre_column": translated.initial_state.centre_column,
+                                "radius_cells": translated.initial_state.radius_cells,
+                                "peak_rainfall_mm_per_tick": (
+                                    translated.initial_state.peak_rainfall_mm_per_tick
+                                ),
+                                "velocity_rows_per_tick": (
+                                    translated.initial_state.velocity_rows_per_tick
+                                ),
+                                "velocity_columns_per_tick": (
+                                    translated.initial_state.velocity_columns_per_tick
+                                ),
+                                "intensity_multiplier": (
+                                    translated.initial_state.intensity_multiplier
+                                ),
+                            }
+                            if translated.initial_state is not None
+                            else None
+                        ),
+                    }
+                    source = "storm_model"
+                    recorded_ids = self._recorded_storm_event_ids
+                elif event.event_type == "drought_lifecycle":
+                    recorded_type, action_label = {
+                        "start": ("drought_started", "Drought forcing started"),
+                        "intensity_change": (
+                            "drought_intensity_changed",
+                            "Drought forcing intensity changed",
+                        ),
+                        "end": ("drought_ended", "Drought forcing ended"),
+                    }[translated.action]
+                    schema_version = "drought-forcing-lifecycle-v1"
+                    label = f"{action_label} at model tick {pulse_tick}"
+                    data = {
                         "event_tick": pulse_tick,
                         "action": translated.action,
                         "precipitation_multiplier": translated.precipitation_multiplier,
-                        "evapotranspiration_mm_per_tick": translated.evapotranspiration_mm_per_tick,
-                        "interpretation": "prescribed_meteorological_drought_forcing",
-                    },
-                    sort_keys=True,
-                    separators=(",", ":"),
-                    allow_nan=False,
-                )
+                        "evapotranspiration_mm_per_tick": (
+                            translated.evapotranspiration_mm_per_tick
+                        ),
+                        "interpretation": ("prescribed_meteorological_drought_forcing"),
+                    }
+                    source = "environmental_event_handler"
+                    recorded_ids = self._recorded_drought_event_ids
+                else:
+                    continue
                 self._simulation.record_event(
                     self._run_id,
                     EventObservation(
@@ -1052,14 +1439,19 @@ class TerrainEnvironmentEventBackend:
                         event_id=event.event_id,
                         run_id=self._run_id,
                         tick=pulse_tick,
-                        event_type=event_type,
-                        label=f"{label} at model tick {pulse_tick}",
-                        source_subsystem="environmental_event_handler",
-                        data_schema_version="drought-forcing-lifecycle-v1",
-                        data_json=data_json,
+                        event_type=recorded_type,
+                        label=label,
+                        source_subsystem=source,
+                        data_schema_version=schema_version,
+                        data_json=json.dumps(
+                            data,
+                            sort_keys=True,
+                            separators=(",", ":"),
+                            allow_nan=False,
+                        ),
                     ),
                 )
-                self._recorded_drought_event_ids.add(event.event_id)
+                recorded_ids.add(event.event_id)
 
         if current_tick < exclusive_tick:
             result, observation = self._simulation.advance_run(

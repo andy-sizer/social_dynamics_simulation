@@ -257,3 +257,16 @@ This is prescribed meteorological drought forcing only. It is not an observed dr
 The structured live UI supports all currently registered handlers, including drought start/intensity/end, event duplication, a tick-grouped event timeline and planned storm-track map markers. Runtime conditions now expose rainfall input, evapotranspiration demand and actual evapotranspiration separately. Python Code Quality passed on code commit `8401a501d4a761237a97bb737d2bfef05ef17251`; Python CI passed on `39db1abdc345d8d2b0c99bd48fda2cd5160571ae` (including drought checkpoint continuation). The latest diagnostic/UI assertions are undergoing CI on the current branch head.
 
 Broader UI/data-import, imported-world spatial forcing, multiple independent storm lifecycles, explicit process composition, wave/coastal, tornado and volcanic process handlers, complete manifest provenance, and live/replay separation remain outstanding. No empirical drought, storm, flood or coastal validation is claimed.
+
+### v3.0.9 process composition and multi-storm integration — 2 January 2027
+
+The v3.0.9 development branch adds independent storm IDs, per-storm initial conditions/lifecycle/track, explicit additive or maximum rainfall composition, ordered event-history recording, and multi-storm checkpoint reattachment. The live scenario editor exposes storm IDs, initial conditions and overlap policy. See `V3_ENVIRONMENTAL_HAZARD_FAMILIES_AND_MIXED_EVENT_UI_IMPLEMENTATION_001.md`, sections 14–16.
+
+Recurring process composition is now represented by a deterministic dependency DAG with component IDs/versions, stable topological order, activation windows and checkpoint identity. Terrain water and river/floodplain processes are registered through this plan; the river/floodplain process explicitly depends on the water process. The plan fingerprint contributes to run provenance. General user-authored process registration and live graph changes remain future work.
+
+Final integrated verification passed on commit `fec3c69cd05b17d527fe47e956d0e41060437188`: Python CI (1,824 tests; configured line/branch coverage 100%), Python Code Quality, compileall and V2.0.6 smoke test.
+
+
+### Consolidated delivery — PR #134
+
+The v3.0.9 multi-storm/process-composition/imported-world increment is presented in [PR #134](https://github.com/andy-sizer/social_dynamics_simulation/pull/134). It is open and has not been merged. The verified code commit is `fec3c69cd05b17d527fe47e956d0e41060437188`; later commits are documentation and a clarifying class docstring only. Delete `v3.0.9-development` after the PR is approved and merged, per the normal branch policy.

@@ -14,6 +14,7 @@ from social_dynamics_simulation.experiments.environment_event_runner import (
     EnvironmentalEventPlan,
     EnvironmentalEventRunner,
 )
+from social_dynamics_simulation.geography.world import GridSpec, RasterLayer, World
 from social_dynamics_simulation.experiments.terrain_environment_event_backend import (
     DroughtLifecycleEventHandler,
     EnvironmentalEventHandlerRegistry,
@@ -25,10 +26,14 @@ from social_dynamics_simulation.experiments.terrain_environment_event_backend im
 )
 
 
-def storm_event(event_id, tick, action, intensity_multiplier=None):
+def storm_event(
+    event_id, tick, action, intensity_multiplier=None, storm_id="demo-storm"
+):
     payload = {"action": action}
     if intensity_multiplier is not None:
         payload["intensity_multiplier"] = intensity_multiplier
+    if storm_id != "demo-storm":
+        payload["storm_id"] = storm_id
     return EnvironmentalEvent.create(event_id, "storm_lifecycle", tick, payload)
 
 
@@ -436,7 +441,7 @@ def test_runner_binds_execution_mode_into_runtime_provenance_fingerprint():
 
 def test_backend_provenance_fingerprint_changes_with_used_handler_version():
     class StormLifecycleV2(StormLifecycleEventHandler):
-        handler_version = "2"
+        handler_version = "4"
 
     default_backend = TerrainEnvironmentEventBackend(horizon_exclusive=4)
     revised_backend = TerrainEnvironmentEventBackend(
@@ -671,6 +676,7 @@ def test_storm_track_update_changes_rainfall_footprint_and_is_recorded():
         "centre_row": 2.0,
         "coordinate_space": "model_grid_cells",
         "event_tick": 2,
+        "storm_id": "demo-storm",
         "velocity_columns_per_tick": 0.0,
         "velocity_rows_per_tick": 0.0,
     }
@@ -687,7 +693,7 @@ def test_storm_track_updates_require_active_storm_and_distinct_ticks():
     duplicate_backend.schedule(track_update_event("track-a", 2, row=2.0, column=3.0))
     duplicate_backend.schedule(track_update_event("track-b", 2, row=3.0, column=4.0))
     duplicate_backend.schedule(storm_event("end", 4, "end"))
-    with pytest.raises(ValueError, match="one storm track update"):
+    with pytest.raises(ValueError, match="one track fix per tick"):
         duplicate_backend.prepare()
 
 
@@ -899,3 +905,493 @@ def test_drought_forcing_schedule_restores_without_duplicate_event_history():
     diagnostics = json.loads(tick_three.diagnostics_json)
     assert diagnostics["rainfall_input_mm"] == pytest.approx(0.0)
     assert diagnostics["actual_evapotranspiration_mm"] > 0.0
+
+
+def test_multiple_storm_lifecycles_are_independent_and_recorded_in_plan_order():
+    plan = EnvironmentalEventPlan(
+        (
+            storm_event("alpha-start", 0, "start", storm_id="alpha"),
+            storm_event("beta-start", 0, "start", storm_id="beta"),
+            storm_event("alpha-end", 2, "end", storm_id="alpha"),
+            storm_event("beta-end", 3, "end", storm_id="beta"),
+        ),
+        4,
+        "single",
+    )
+    result = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(horizon_exclusive=4),
+    )
+    storm_events = [
+        record.observation
+        for record in result.final_observation.history.records
+        if record.kind == "event"
+        and record.observation.event_type
+        in {
+            "storm_started",
+            "storm_intensity_changed",
+            "storm_ended",
+        }
+    ]
+    assert [item.event_id for item in storm_events] == [
+        "alpha-start",
+        "beta-start",
+        "alpha-end",
+        "beta-end",
+    ]
+    assert [json.loads(item.data_json)["storm_id"] for item in storm_events] == [
+        "alpha",
+        "beta",
+        "alpha",
+        "beta",
+    ]
+
+
+def test_multiple_storm_rainfall_composition_policy_changes_overlap_field():
+    events = (
+        storm_event("alpha-start", 0, "start", storm_id="alpha"),
+        storm_event("beta-start", 0, "start", storm_id="beta"),
+        storm_event("alpha-end", 2, "end", storm_id="alpha"),
+        storm_event("beta-end", 2, "end", storm_id="beta"),
+    )
+    plan = EnvironmentalEventPlan(events, 3, "single")
+    additive = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(
+            horizon_exclusive=3,
+            storm_composition_policy="additive",
+        ),
+    )
+    maximum = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(
+            horizon_exclusive=3,
+            storm_composition_policy="maximum",
+        ),
+    )
+    additive_input = next(
+        json.loads(record.observation.diagnostics_json)["rainfall_input_mm"]
+        for record in additive.final_observation.history.records
+        if record.kind == "process" and record.observation.tick == 0
+    )
+    maximum_input = next(
+        json.loads(record.observation.diagnostics_json)["rainfall_input_mm"]
+        for record in maximum.final_observation.history.records
+        if record.kind == "process" and record.observation.tick == 0
+    )
+    assert additive_input == pytest.approx(maximum_input * 2.0)
+
+
+def test_track_updates_are_scoped_to_independent_storm_ids():
+    plan = EnvironmentalEventPlan(
+        (
+            storm_event("alpha-start", 0, "start", storm_id="alpha"),
+            storm_event("beta-start", 0, "start", storm_id="beta"),
+            EnvironmentalEvent.create(
+                "alpha-track",
+                "storm_track_update",
+                1,
+                {
+                    "storm_id": "alpha",
+                    "centre_row": 3.0,
+                    "centre_column": 4.0,
+                    "velocity_rows_per_tick": 0.0,
+                    "velocity_columns_per_tick": 0.5,
+                },
+            ),
+            EnvironmentalEvent.create(
+                "beta-track",
+                "storm_track_update",
+                1,
+                {
+                    "storm_id": "beta",
+                    "centre_row": 6.0,
+                    "centre_column": 7.0,
+                    "velocity_rows_per_tick": 0.0,
+                    "velocity_columns_per_tick": -0.25,
+                },
+            ),
+            EnvironmentalEvent.create(
+                "shared-rain",
+                "rainfall_pulse",
+                1,
+                {"rainfall_mm": 1.0},
+            ),
+            storm_event("alpha-end", 3, "end", storm_id="alpha"),
+            storm_event("beta-end", 3, "end", storm_id="beta"),
+        ),
+        4,
+        "concurrent",
+    )
+    result = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(horizon_exclusive=4),
+    )
+    tracks = [
+        record.observation
+        for record in result.final_observation.history.records
+        if record.kind == "event"
+        and record.observation.event_type == "storm_track_updated"
+    ]
+    assert [item.event_id for item in tracks] == ["alpha-track", "beta-track"]
+    assert [json.loads(item.data_json)["storm_id"] for item in tracks] == [
+        "alpha",
+        "beta",
+    ]
+
+
+def test_multiple_storm_checkpoint_restore_preserves_future_events_without_duplicates():
+    original = TerrainEnvironmentSimulation()
+    events = (
+        EnvironmentalEvent.create(
+            "alpha-start",
+            "storm_lifecycle",
+            0,
+            {
+                "action": "start",
+                "storm_id": "alpha",
+                "centre_row": 2.0,
+                "centre_column": 3.0,
+                "radius_cells": 2.0,
+                "peak_rainfall_mm_per_tick": 6.0,
+                "velocity_rows_per_tick": 0.0,
+                "velocity_columns_per_tick": 0.25,
+                "initial_intensity_multiplier": 1.2,
+            },
+        ),
+        storm_event("beta-start", 0, "start", storm_id="beta"),
+        storm_event(
+            "alpha-intensity-before",
+            1,
+            "intensity_change",
+            1.5,
+            storm_id="alpha",
+        ),
+        EnvironmentalEvent.create(
+            "alpha-track-before",
+            "storm_track_update",
+            1,
+            {
+                "storm_id": "alpha",
+                "centre_row": 3.0,
+                "centre_column": 4.0,
+                "velocity_rows_per_tick": 0.0,
+                "velocity_columns_per_tick": 0.5,
+            },
+        ),
+        EnvironmentalEvent.create(
+            "beta-track-after",
+            "storm_track_update",
+            3,
+            {
+                "storm_id": "beta",
+                "centre_row": 6.0,
+                "centre_column": 7.0,
+                "velocity_rows_per_tick": 0.0,
+                "velocity_columns_per_tick": -0.25,
+            },
+        ),
+        storm_event("alpha-end", 4, "end", storm_id="alpha"),
+        storm_event("beta-end", 5, "end", storm_id="beta"),
+    )
+    backend = TerrainEnvironmentEventBackend(horizon_exclusive=6, simulation=original)
+    for event in events:
+        backend.schedule(event)
+    backend.start()
+    backend.advance_to(2)
+    checkpoint = original.checkpoint_run(backend.run_id)
+
+    restored = TerrainEnvironmentSimulation()
+    snapshot = restored.restore_checkpoint(checkpoint)
+    resumed = TerrainEnvironmentEventBackend(horizon_exclusive=6, simulation=restored)
+    resumed.attach_restored_run(snapshot.run_id, events)
+    restored.resume_run(snapshot.run_id)
+    resumed.advance_to(6)
+    observation = resumed.observe()
+    storm_ids = [
+        record.observation.event_id
+        for record in observation.history.records
+        if record.kind == "event"
+        and record.observation.event_type
+        in {"storm_started", "storm_intensity_changed", "storm_ended"}
+    ]
+    track_ids = [
+        record.observation.event_id
+        for record in observation.history.records
+        if record.kind == "event"
+        and record.observation.event_type == "storm_track_updated"
+    ]
+    assert storm_ids == [
+        "alpha-start",
+        "beta-start",
+        "alpha-intensity-before",
+        "alpha-end",
+        "beta-end",
+    ]
+    assert track_ids == ["alpha-track-before", "beta-track-after"]
+    assert observation.run.tick == 6
+
+
+def test_independent_storms_accept_distinct_initial_conditions():
+    backend = TerrainEnvironmentEventBackend(horizon_exclusive=4)
+    backend.schedule(
+        EnvironmentalEvent.create(
+            "alpha-start",
+            "storm_lifecycle",
+            0,
+            {
+                "action": "start",
+                "storm_id": "alpha",
+                "centre_row": 1.0,
+                "centre_column": 1.0,
+                "radius_cells": 1.0,
+                "peak_rainfall_mm_per_tick": 5.0,
+                "velocity_rows_per_tick": 0.0,
+                "velocity_columns_per_tick": 0.0,
+                "initial_intensity_multiplier": 1.0,
+            },
+        )
+    )
+    backend.schedule(
+        EnvironmentalEvent.create(
+            "beta-start",
+            "storm_lifecycle",
+            0,
+            {
+                "action": "start",
+                "storm_id": "beta",
+                "centre_row": 7.0,
+                "centre_column": 10.0,
+                "radius_cells": 1.0,
+                "peak_rainfall_mm_per_tick": 9.0,
+                "velocity_rows_per_tick": 0.0,
+                "velocity_columns_per_tick": 0.0,
+                "initial_intensity_multiplier": 1.0,
+            },
+        )
+    )
+    backend.schedule(storm_event("alpha-end", 2, "end", storm_id="alpha"))
+    backend.schedule(storm_event("beta-end", 3, "end", storm_id="beta"))
+    created = backend.prepare()
+    state = backend._simulation._states[created.run_id]
+    rainfall = state.process.rainfall_schedule_mm[0]
+    assert rainfall.values[1][1] == pytest.approx(5.0)
+    assert rainfall.values[7][10] == pytest.approx(9.0)
+    assert state.process.storm.centre_row == pytest.approx(1.0)
+    assert state.process.storm.centre_column == pytest.approx(1.0)
+    backend.start()
+    _, observation = backend.advance_to(1)
+    starts = [
+        record.observation
+        for record in observation.history.records
+        if record.kind == "event" and record.observation.event_type == "storm_started"
+    ]
+    assert [
+        json.loads(item.data_json)["initial_state"]["centre_row"] for item in starts
+    ] == [1.0, 7.0]
+
+
+def test_mixed_same_tick_event_history_preserves_global_plan_order():
+    plan = EnvironmentalEventPlan(
+        (
+            storm_event("storm-start", 0, "start", storm_id="alpha"),
+            EnvironmentalEvent.create(
+                "rainfall-first",
+                "rainfall_pulse",
+                0,
+                {"rainfall_mm": 2.0},
+            ),
+            drought_event(
+                "drought-start",
+                0,
+                "start",
+                precipitation_multiplier=0.5,
+                evapotranspiration_mm_per_tick=1.0,
+            ),
+            storm_event("storm-end", 2, "end", storm_id="alpha"),
+            drought_event("drought-end", 2, "end"),
+        ),
+        3,
+        "concurrent",
+    )
+    result = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(horizon_exclusive=3),
+    )
+    same_tick_ids = [
+        record.observation.event_id
+        for record in result.final_observation.history.records
+        if record.kind == "event" and record.observation.tick == 0
+    ]
+    assert same_tick_ids == ["storm-start", "rainfall-first", "drought-start"]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"action": "start", "unexpected": True},
+        {"action": "start", "storm_id": "alpha", "centre_row": True},
+        {"action": "start", "storm_id": "alpha", "radius_cells": 0},
+        {"action": "start", "storm_id": ""},
+        {"action": "end", "storm_id": "alpha", "centre_row": 1.0},
+        {"action": "intensity_change", "storm_id": "alpha", "intensity_multiplier": -1},
+    ],
+)
+def test_storm_lifecycle_handler_rejects_invalid_identity_and_initial_conditions(
+    payload,
+):
+    event = EnvironmentalEvent.create("invalid-storm", "storm_lifecycle", 0, payload)
+    with pytest.raises(ValueError):
+        StormLifecycleEventHandler().translate(event)
+
+
+def test_storm_lifecycle_handler_rejects_non_string_action():
+    event = EnvironmentalEvent.create(
+        "invalid-action", "storm_lifecycle", 0, {"action": ["start"]}
+    )
+    with pytest.raises(ValueError, match="action must be"):
+        StormLifecycleEventHandler().translate(event)
+
+
+def test_imported_world_spatial_rainfall_uses_exact_grid_and_nodata_mask():
+    world = World(
+        "imported-small-world",
+        GridSpec(
+            rows=4,
+            columns=6,
+            cell_size_m=50.0,
+            origin_x_m=1000.0,
+            origin_y_m=2000.0,
+            crs="EPSG:3857",
+        ),
+        RasterLayer(
+            "elevation",
+            "elevation",
+            "m",
+            (
+                (10.0, 10.0, 10.0, 10.0, 10.0, 10.0),
+                (10.0, 10.0, 10.0, 10.0, 10.0, 10.0),
+                (10.0, 10.0, None, 10.0, 10.0, 10.0),
+                (10.0, 10.0, 10.0, 10.0, 10.0, 10.0),
+            ),
+        ),
+        (),
+    )
+    plan = EnvironmentalEventPlan(
+        (
+            EnvironmentalEvent.create(
+                "start",
+                "storm_lifecycle",
+                0,
+                {
+                    "action": "start",
+                    "storm_id": "imported-storm",
+                    "centre_row": 1.0,
+                    "centre_column": 1.0,
+                    "radius_cells": 1.0,
+                    "peak_rainfall_mm_per_tick": 4.0,
+                    "velocity_rows_per_tick": 0.0,
+                    "velocity_columns_per_tick": 0.0,
+                },
+            ),
+            EnvironmentalEvent.create(
+                "spatial-rain",
+                "spatial_rainfall_pulse",
+                1,
+                {
+                    "rainfall_mm_grid": [
+                        [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+                        [0.0, 2.0, 0.0, 0.0, 0.0, 0.0],
+                        [0.0, 0.0, None, 0.0, 0.0, 0.0],
+                        [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+                    ]
+                },
+            ),
+            storm_event("end", 3, "end", storm_id="imported-storm"),
+        ),
+        4,
+        "sequential",
+    )
+    simulation = TerrainEnvironmentSimulation()
+    backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=4,
+        simulation=simulation,
+        world=world,
+    )
+    result = EnvironmentalEventRunner().run(plan, backend)
+    state = simulation._states[result.run_id]
+    assert state.world.world_id == "imported-small-world"
+    assert state.process.rainfall_schedule_mm[1].shape == (4, 6)
+    assert state.process.rainfall_schedule_mm[1].values[1][1] == pytest.approx(6.0)
+    assert state.process.rainfall_schedule_mm[1].values[2][2] is None
+    assert result.final_observation.environment.rasters[0].values[2][2] is None
+
+
+def test_imported_world_drought_schedule_survives_checkpoint_restore():
+    world = World(
+        "imported-checkpoint-world",
+        GridSpec(rows=4, columns=6, cell_size_m=50.0, crs="EPSG:3857"),
+        RasterLayer(
+            "elevation",
+            "elevation",
+            "m",
+            (
+                (10.0, 10.0, 10.0, 10.0, 10.0, 10.0),
+                (10.0, 10.0, 10.0, 10.0, 10.0, 10.0),
+                (10.0, 10.0, None, 10.0, 10.0, 10.0),
+                (10.0, 10.0, 10.0, 10.0, 10.0, 10.0),
+            ),
+        ),
+        (),
+    )
+    events = (
+        storm_event("storm-start", 0, "start", storm_id="imported"),
+        drought_event(
+            "drought-start",
+            1,
+            "start",
+            precipitation_multiplier=0.5,
+            evapotranspiration_mm_per_tick=2.0,
+        ),
+        EnvironmentalEvent.create(
+            "spatial-rain",
+            "spatial_rainfall_pulse",
+            1,
+            {
+                "rainfall_mm_grid": [
+                    [0.0] * 6,
+                    [0.0, 1.0, 0.0, 0.0, 0.0, 0.0],
+                    [0.0, 0.0, None, 0.0, 0.0, 0.0],
+                    [0.0] * 6,
+                ]
+            },
+        ),
+        storm_event("storm-end", 3, "end", storm_id="imported"),
+        drought_event("drought-end", 3, "end"),
+    )
+    original = TerrainEnvironmentSimulation()
+    backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=4, simulation=original, world=world
+    )
+    for event in events:
+        backend.schedule(event)
+    backend.start()
+    backend.advance_to(2)
+    checkpoint = original.checkpoint_run(backend.run_id)
+
+    restored = TerrainEnvironmentSimulation()
+    snapshot = restored.restore_checkpoint(checkpoint)
+    resumed = TerrainEnvironmentEventBackend(
+        horizon_exclusive=4, simulation=restored, world=world
+    )
+    resumed.attach_restored_run(snapshot.run_id, events)
+    restored.resume_run(snapshot.run_id)
+    resumed.advance_to(4)
+    state = restored._states[snapshot.run_id]
+    assert len(state.process.evapotranspiration_schedule_mm) == 4
+    et_layer = state.process.evapotranspiration_schedule_mm[1]
+    assert et_layer.semantic == "evapotranspiration_demand"
+    assert et_layer.unit == "mm"
+    assert et_layer.shape == (4, 6)
+    assert et_layer.values[0][0] == pytest.approx(2.0)
+    assert state.process.evapotranspiration_schedule_mm[1].values[2][2] is None

@@ -112,7 +112,13 @@ class RuntimeControlService:
             if cached is not None:
                 return cached
             assert isinstance(payload, dict)
-            if set(payload) - {"request_id", "rng_seed", "scenario_id", "event_plan"}:
+            if set(payload) - {
+                "request_id",
+                "rng_seed",
+                "scenario_id",
+                "event_plan",
+                "storm_composition_policy",
+            }:
                 raise ValueError("create-run request contains unsupported fields")
             seed = payload.get("rng_seed", 42)
             scenario_id = payload.get("scenario_id", "valley_storm")
@@ -126,6 +132,12 @@ class RuntimeControlService:
                 )
             if type(seed) is not int or not 0 <= seed < (1 << 128):
                 raise ValueError("rng_seed must be an unsigned 128-bit integer")
+            composition_policy = payload.get("storm_composition_policy", "additive")
+            if not isinstance(composition_policy, str) or composition_policy not in {
+                "additive",
+                "maximum",
+            }:
+                raise ValueError("storm_composition_policy must be additive or maximum")
             event_plan = payload.get("event_plan")
             if event_plan is None:
                 snapshot = self._simulation.create_demo_run(
@@ -137,6 +149,7 @@ class RuntimeControlService:
                 backend = TerrainEnvironmentEventBackend(
                     horizon_exclusive=500,
                     scenario_id=scenario_id,
+                    storm_composition_policy=composition_policy,
                     rng_seed=seed,
                     simulation=self._simulation,
                 )

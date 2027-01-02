@@ -533,6 +533,16 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert 'id="event-type"' in page
     assert 'id="event-id"' in page
     assert 'id="event-tick"' in page
+    assert 'id="event-storm-id"' in page
+    assert 'id="field-storm-identity"' in page
+    assert 'id="field-storm-initial"' in page
+    assert 'id="storm-centre-row"' in page
+    assert 'id="storm-centre-column"' in page
+    assert 'id="storm-radius"' in page
+    assert 'id="storm-peak-rainfall"' in page
+    assert 'id="storm-composition-policy"' in page
+    assert "Use cell-wise maximum" in page
+    assert 'storm_id: byId("event-storm-id").value.trim()' in page
     assert 'id="add-event"' in page
     assert "Duplicate" in page
     assert "duplicateEvent(index)" in page
@@ -557,9 +567,10 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert "payload.event_plan = JSON.parse(eventPlanText)" in page
 
 
-def test_live_ui_event_builder_discloses_current_storm_lifecycle_limit():
+def test_live_ui_event_builder_supports_independent_storm_identity():
     page = render_live_scenario_app()
-    assert "one storm start/end pair per run" in page
+    assert "independently identified by storm ID" in page
+    assert "composition policy" in page
     assert "not latitude/longitude" in page
     assert "exactly match the selected demo-world dimensions" in page
 
@@ -616,3 +627,28 @@ def test_live_runtime_api_accepts_and_executes_rainfall_pulse_handler():
         item["process_name"] == "rainfall_river_floodplain_coupling"
         for item in processes
     )
+
+
+def test_live_runtime_api_rejects_unknown_storm_composition_policy():
+    service = RuntimeControlService()
+    with pytest.raises(ValueError, match="storm_composition_policy"):
+        service.create_run(
+            {
+                "request_id": "invalid-storm-composition",
+                "storm_composition_policy": "capped",
+                "event_plan": [
+                    {
+                        "event_id": "start",
+                        "event_type": "storm_lifecycle",
+                        "tick": 0,
+                        "payload": {"action": "start"},
+                    },
+                    {
+                        "event_id": "end",
+                        "event_type": "storm_lifecycle",
+                        "tick": 2,
+                        "payload": {"action": "end"},
+                    },
+                ],
+            }
+        )

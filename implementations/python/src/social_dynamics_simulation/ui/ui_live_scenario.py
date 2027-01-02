@@ -55,6 +55,12 @@ li { margin: .3rem 0; }
 <option value="river_floodplain">Rainfall → river → floodplain</option>
 <option value="spatial_soil">Spatial soil properties</option>
 </select>
+<label for="storm-composition-policy">Overlapping storm rainfall</label>
+<select id="storm-composition-policy">
+<option value="additive">Add rainfall fields</option>
+<option value="maximum">Use cell-wise maximum</option>
+</select>
+<span class="muted">This is a forcing-composition rule, not a model of physical storm interaction.</span>
 <p class="muted">Spatial soil properties uses two contrasting illustrative soil zones. Infiltration capacity is millimetres per model tick interval; soil-water capacity is millimetres of stored water depth. Select either layer to inspect the configured values at each cell, then advance the storm to see their effects.</p>
 </div>
 <section class="panel" aria-label="Environmental event authoring">
@@ -74,6 +80,16 @@ li { margin: .3rem 0; }
 </select></div>
 <div><label for="event-id">Event ID</label><input id="event-id" type="text" maxlength="128" value="event-1"></div>
 <div><label for="event-tick">Tick</label><input id="event-tick" type="number" min="0" step="1" value="0"></div>
+<div class="event-field" id="field-storm-identity"><label for="event-storm-id">Storm ID</label><input id="event-storm-id" type="text" maxlength="128" value="demo-storm"><p class="muted">Events with the same storm ID belong to one independent storm lifecycle and track.</p></div>
+<div class="event-field" id="field-storm-initial">
+<label for="storm-centre-row">Initial centre row (grid cells)</label><input id="storm-centre-row" type="number" step="any" value="4">
+<label for="storm-centre-column">Initial centre column (grid cells)</label><input id="storm-centre-column" type="number" step="any" value="5">
+<label for="storm-radius">Initial radius (cells)</label><input id="storm-radius" type="number" min="0.000001" step="any" value="3">
+<label for="storm-peak-rainfall">Peak rainfall (mm/tick)</label><input id="storm-peak-rainfall" type="number" min="0" step="any" value="8">
+<label for="storm-row-velocity">Initial row velocity (cells/tick)</label><input id="storm-row-velocity" type="number" step="any" value="0">
+<label for="storm-column-velocity">Initial column velocity (cells/tick)</label><input id="storm-column-velocity" type="number" step="any" value="0.5">
+<label for="storm-initial-intensity">Initial intensity multiplier</label><input id="storm-initial-intensity" type="number" min="0" step="any" value="1">
+</div>
 <div class="event-field" id="field-intensity"><label for="event-intensity">Intensity multiplier</label><input id="event-intensity" type="number" min="0" step="any" value="1.5"></div>
 <div class="event-field" id="field-track">
 <label for="track-row">Centre row (grid cells)</label><input id="track-row" type="number" step="any" value="0">
@@ -92,7 +108,7 @@ li { margin: .3rem 0; }
 <ol id="event-plan-list" aria-label="Configured event plan"></ol>
 <details><summary>Advanced: inspect or edit event-plan JSON</summary>
 <label for="event-plan">Event-plan JSON</label><textarea id="event-plan" rows="7" style="display:block;width:100%;font-family:monospace" placeholder="The structured event builder will populate this JSON. You may also edit it directly."></textarea>
-<p class="muted">Registered handlers: storm_lifecycle, storm_track_update, rainfall_pulse, spatial_rainfall_pulse and drought_lifecycle. Storm lifecycle currently supports one storm start/end pair per run. Drought forcing currently supports one prescribed interval per run; it is not index-derived or empirically validated. Multiple independent storms and other hazard families are not yet implemented.</p>
+<p class="muted">Registered handlers: storm_lifecycle, storm_track_update, rainfall_pulse, spatial_rainfall_pulse and drought_lifecycle. Storms are independently identified by storm ID. Overlapping rainfall fields use the backend's explicitly selected composition policy; this is a forcing rule, not a physical storm-interaction model. Drought forcing currently supports one prescribed interval per run; it is not index-derived or empirically validated.</p>
 </details>
 <style>
 .event-builder{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem;align-items:start}
@@ -415,6 +431,10 @@ let nextEventOrder = 0;
 function eventBuilderStatus(message) { byId("event-builder-status").textContent = message; }
 function updateEventFields() {
   const type = byId("event-type").value;
+  const isStormEvent = type === "storm_start" || type === "storm_intensity" ||
+    type === "storm_end" || type === "storm_track";
+  byId("field-storm-identity").hidden = !isStormEvent;
+  byId("field-storm-initial").hidden = type !== "storm_start";
   byId("field-intensity").hidden = type !== "storm_intensity";
   byId("field-track").hidden = type !== "storm_track";
   byId("field-rainfall").hidden = type !== "rainfall";
@@ -437,13 +457,36 @@ function eventFromForm() {
   let eventType, payload;
   if (type === "storm_start" || type === "storm_end") {
     eventType = "storm_lifecycle";
-    payload = { action: type === "storm_start" ? "start" : "end" };
+    payload = {
+      action: type === "storm_start" ? "start" : "end",
+      storm_id: byId("event-storm-id").value.trim()
+    };
+    if (type === "storm_start") {
+      payload.centre_row = finiteInput("storm-centre-row", "Initial centre row");
+      payload.centre_column = finiteInput("storm-centre-column", "Initial centre column");
+      payload.radius_cells = finiteInput("storm-radius", "Initial radius", 0);
+      if (payload.radius_cells <= 0) throw new Error("Initial storm radius must be positive.");
+      payload.peak_rainfall_mm_per_tick = finiteInput("storm-peak-rainfall", "Peak rainfall", 0);
+      payload.velocity_rows_per_tick = finiteInput("storm-row-velocity", "Initial row velocity");
+      payload.velocity_columns_per_tick = finiteInput("storm-column-velocity", "Initial column velocity");
+      payload.initial_intensity_multiplier = finiteInput("storm-initial-intensity", "Initial intensity", 0);
+    }
   } else if (type === "storm_intensity") {
     eventType = "storm_lifecycle";
-    payload = { action: "intensity_change", intensity_multiplier: finiteInput("event-intensity", "Intensity multiplier", 0) };
+    payload = {
+      action: "intensity_change",
+      intensity_multiplier: finiteInput("event-intensity", "Intensity multiplier", 0),
+      storm_id: byId("event-storm-id").value.trim()
+    };
   } else if (type === "storm_track") {
     eventType = "storm_track_update";
-    payload = { centre_row: finiteInput("track-row", "Centre row"), centre_column: finiteInput("track-column", "Centre column"), velocity_rows_per_tick: finiteInput("track-row-velocity", "Row velocity"), velocity_columns_per_tick: finiteInput("track-column-velocity", "Column velocity") };
+    payload = {
+      centre_row: finiteInput("track-row", "Centre row"),
+      centre_column: finiteInput("track-column", "Centre column"),
+      velocity_rows_per_tick: finiteInput("track-row-velocity", "Row velocity"),
+      velocity_columns_per_tick: finiteInput("track-column-velocity", "Column velocity"),
+      storm_id: byId("event-storm-id").value.trim()
+    };
   } else if (type === "rainfall") {
     eventType = "rainfall_pulse";
     payload = { rainfall_mm: finiteInput("event-rainfall", "Rainfall", 0) };
@@ -459,6 +502,10 @@ function eventFromForm() {
   } else if (type === "drought_end") {
     eventType = "drought_lifecycle"; payload = { action: "end" };
   } else { throw new Error("Unsupported event type."); }
+  if ((eventType === "storm_lifecycle" || eventType === "storm_track_update") &&
+      (!payload.storm_id || payload.storm_id.length > 128)) {
+    throw new Error("Storm ID must be a non-empty value of at most 128 characters.");
+  }
   return { event_id: eventId, event_type: eventType, tick, payload };
 }
 function syncEventPlanEditor() {
@@ -542,10 +589,20 @@ function editEvent(sortedIndex) {
     editingEventIndex = eventEntries.indexOf(selected);
     byId("event-id").value = event.event_id;
     byId("event-tick").value = String(event.tick);
+    byId("event-storm-id").value = String(event.payload.storm_id || "demo-storm");
     const mapping = { storm_start: ["storm_lifecycle", "start"], storm_intensity: ["storm_lifecycle", "intensity_change"], storm_end: ["storm_lifecycle", "end"], storm_track: ["storm_track_update"], rainfall: ["rainfall_pulse"], spatial_rainfall: ["spatial_rainfall_pulse"], drought_start: ["drought_lifecycle", "start"], drought_intensity: ["drought_lifecycle", "intensity_change"], drought_end: ["drought_lifecycle", "end"] };
     const type = Object.keys(mapping).find(key => mapping[key][0] === event.event_type && (!mapping[key][1] || mapping[key][1] === event.payload.action));
     if (!type) throw new Error("This event type cannot be edited by the structured builder; edit its JSON directly.");
     byId("event-type").value = type; updateEventFields();
+    if (type === "storm_start") {
+      byId("storm-centre-row").value = String(event.payload.centre_row ?? 4);
+      byId("storm-centre-column").value = String(event.payload.centre_column ?? 5);
+      byId("storm-radius").value = String(event.payload.radius_cells ?? 3);
+      byId("storm-peak-rainfall").value = String(event.payload.peak_rainfall_mm_per_tick ?? 8);
+      byId("storm-row-velocity").value = String(event.payload.velocity_rows_per_tick ?? 0);
+      byId("storm-column-velocity").value = String(event.payload.velocity_columns_per_tick ?? 0.5);
+      byId("storm-initial-intensity").value = String(event.payload.initial_intensity_multiplier ?? 1);
+    }
     if (type === "storm_intensity") byId("event-intensity").value = String(event.payload.intensity_multiplier);
     if (type === "storm_track") { byId("track-row").value = String(event.payload.centre_row); byId("track-column").value = String(event.payload.centre_column); byId("track-row-velocity").value = String(event.payload.velocity_rows_per_tick); byId("track-column-velocity").value = String(event.payload.velocity_columns_per_tick); }
     if (type === "rainfall") byId("event-rainfall").value = String(event.payload.rainfall_mm);
@@ -598,7 +655,8 @@ async function createRun() {
     const payload = {
       request_id: requestId(),
       rng_seed: 42,
-      scenario_id: byId("scenario").value
+      scenario_id: byId("scenario").value,
+      storm_composition_policy: byId("storm-composition-policy").value
     };
     const eventPlanText = byId("event-plan").value.trim();
     if (eventPlanText) payload.event_plan = JSON.parse(eventPlanText);

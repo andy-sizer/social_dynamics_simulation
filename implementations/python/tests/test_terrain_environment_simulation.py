@@ -977,3 +977,23 @@ def test_explicit_world_checkpoint_preserves_rainfall_schedule():
     restored_schedule = restored._states[snapshot.run_id].process.rainfall_schedule_mm
     assert restored_schedule == schedule
     assert restored_schedule[0].provenance == provenance
+
+
+def test_scenario_process_composition_is_dependency_ordered_and_in_manifest():
+    for scenario_id, expected in (
+        ("valley_storm", ["environmental-water-step"]),
+        (
+            "river_floodplain",
+            ["environmental-water-step", "river-floodplain-coupling"],
+        ),
+    ):
+        simulation = TerrainEnvironmentSimulation()
+        created = simulation.create_demo_run(scenario_id=scenario_id)
+        state = simulation._states[created.run_id]
+        plan = state.process_composition_plan
+        assert plan is not None
+        assert [item.component_id for item in plan.ordered_components()] == expected
+        assert (
+            simulation._runtime.run_manifest(created.run_id).source_config_fingerprint
+            == plan.fingerprint
+        )

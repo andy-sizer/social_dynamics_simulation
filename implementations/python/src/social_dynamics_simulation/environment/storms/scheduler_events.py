@@ -10,6 +10,7 @@ perform rainfall/water updates; those remain scheduler/runtime responsibilities.
 from __future__ import annotations
 
 from collections.abc import Mapping
+import math
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
@@ -33,20 +34,36 @@ class StormLifecycleEvent:
     action: StormAction
     intensity_multiplier: float | None = None
     event_id: str | None = None
+    storm_id: str = "demo-storm"
+    initial_state: StormState | None = None
 
     def __post_init__(self) -> None:
+        if not isinstance(self.storm_id, str) or not self.storm_id.strip():
+            raise ValueError("storm_id must be a non-empty string")
+        if self.initial_state is not None:
+            if self.action != "start":
+                raise ValueError("only storm start events may define initial state")
+            if not isinstance(self.initial_state, StormState):
+                raise TypeError("initial_state must be a StormState or None")
+            if self.initial_state.storm_id != self.storm_id:
+                raise ValueError("initial_state storm ID must match event storm_id")
         if self.event_id is not None and (
             not isinstance(self.event_id, str) or not self.event_id.strip()
         ):
             raise ValueError("event_id must be a non-empty string when supplied")
         if type(self.tick) is not int or self.tick < 0:
             raise ValueError("storm event tick must be a non-negative integer")
-        if self.action not in {"start", "intensity_change", "end"}:
+        if not isinstance(self.action, str) or self.action not in {
+            "start",
+            "intensity_change",
+            "end",
+        }:
             raise ValueError("unsupported storm lifecycle action")
         if self.action == "intensity_change":
             if (
                 isinstance(self.intensity_multiplier, bool)
                 or not isinstance(self.intensity_multiplier, (int, float))
+                or not math.isfinite(self.intensity_multiplier)
                 or self.intensity_multiplier < 0
             ):
                 raise ValueError("intensity changes require a non-negative multiplier")
@@ -64,10 +81,13 @@ class StormScenarioState:
     event_plan: tuple[StormLifecycleEvent, ...]
     active: bool = False
     event_trace: list[tuple[int, str, float]] = field(default_factory=list)
+    record_history: bool = True
 
     def __post_init__(self) -> None:
         if not isinstance(self.storm, StormState):
             raise TypeError("storm must be a StormState")
+        if type(self.record_history) is not bool:
+            raise TypeError("record_history must be a boolean")
         if not isinstance(self.event_plan, tuple) or not all(
             isinstance(event, StormLifecycleEvent) for event in self.event_plan
         ):

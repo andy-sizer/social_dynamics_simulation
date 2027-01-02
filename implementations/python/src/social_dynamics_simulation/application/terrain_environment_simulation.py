@@ -59,6 +59,11 @@ from social_dynamics_simulation.scheduling.runtime import (
     SchedulerRegistry,
     SchedulerRuntime,
 )
+from social_dynamics_simulation.core.process_composition import (
+    ProcessComponentSpec,
+    ProcessCompositionPlan,
+    WindowedRecurringProcess,
+)
 from social_dynamics_simulation.environment.storms.model import StormState
 from social_dynamics_simulation.environment.storms.scheduler_events import (
     StormLifecycleEvent,
@@ -82,6 +87,7 @@ class TerrainEnvironmentRunState:
     scenario_id: str = "valley_storm"
     river_floodplain_process: RainfallRiverFloodplainStepProcess | None = None
     observations: ObservationHistoryRecorder | None = None
+    process_composition_plan: ProcessCompositionPlan | None = None
 
 
 class ObservationHistoryRecorder:
@@ -116,7 +122,7 @@ class _ObservationRecordingProcess:
 
     name = "environmental_water_step"
     stage = 20
-    state_schema_version = "terrain-observation-wrapper-v2"
+    state_schema_version = "terrain-observation-wrapper-v4"
     process_protocol_version = "sds-recurring-process-v1"
 
     def __init__(
@@ -174,25 +180,26 @@ class _ObservationRecordingProcess:
                 "active": self._lifecycle.active,
                 "intensity_multiplier": self._lifecycle.storm.intensity_multiplier,
             }
-            self._recorder.append(
-                f"event:{event_id}",
-                EventObservation(
-                    schema_version="sds-event-observation-v1",
-                    event_id=event_id,
-                    run_id=self._run_id,
-                    tick=context.tick,
-                    event_type=event_type,
-                    label=label,
-                    source_subsystem="storm_model",
-                    data_schema_version="storm-lifecycle-event-v1",
-                    data_json=json.dumps(
-                        event_data,
-                        sort_keys=True,
-                        separators=(",", ":"),
-                        allow_nan=False,
+            if self._lifecycle.record_history:
+                self._recorder.append(
+                    f"event:{event_id}",
+                    EventObservation(
+                        schema_version="sds-event-observation-v1",
+                        event_id=event_id,
+                        run_id=self._run_id,
+                        tick=context.tick,
+                        event_type=event_type,
+                        label=label,
+                        source_subsystem="storm_model",
+                        data_schema_version="storm-lifecycle-event-v1",
+                        data_json=json.dumps(
+                            event_data,
+                            sort_keys=True,
+                            separators=(",", ":"),
+                            allow_nan=False,
+                        ),
                     ),
-                ),
-            )
+                )
             self._lifecycle.event_trace.append(
                 (
                     context.tick,
@@ -309,6 +316,8 @@ class _ObservationRecordingProcess:
             "observation_history_json": self._recorder.history.to_json(),
             "lifecycle_state": {
                 "active": self._lifecycle.active,
+                "record_history": self._lifecycle.record_history,
+                "initial_intensity_multiplier": self._initial_intensity_multiplier,
                 "next_event_index": self._next_event_index,
                 "intensity_multiplier": self._lifecycle.storm.intensity_multiplier,
                 "event_trace": [list(item) for item in self._lifecycle.event_trace],
@@ -333,17 +342,30 @@ class _ObservationRecordingProcess:
         lifecycle_state = state["lifecycle_state"]
         if not isinstance(lifecycle_state, dict) or set(lifecycle_state) != {
             "active",
+            "record_history",
+            "initial_intensity_multiplier",
             "next_event_index",
             "intensity_multiplier",
             "event_trace",
         }:
             raise ValueError("storm lifecycle checkpoint fields are invalid")
         active = lifecycle_state["active"]
+        record_history = lifecycle_state["record_history"]
+        initial_multiplier = lifecycle_state["initial_intensity_multiplier"]
         next_index = lifecycle_state["next_event_index"]
         multiplier = lifecycle_state["intensity_multiplier"]
         raw_trace = lifecycle_state["event_trace"]
         if type(active) is not bool:
             raise ValueError("storm lifecycle active state must be boolean")
+        if type(record_history) is not bool:
+            raise ValueError("storm lifecycle record_history state must be boolean")
+        if (
+            isinstance(initial_multiplier, bool)
+            or not isinstance(initial_multiplier, (int, float))
+            or not math.isfinite(initial_multiplier)
+            or initial_multiplier < 0
+        ):
+            raise ValueError("storm initial intensity must be finite and non-negative")
         if type(next_index) is not int or not 0 <= next_index <= len(
             self._lifecycle.event_plan
         ):
@@ -358,7 +380,7 @@ class _ObservationRecordingProcess:
                 "storm lifecycle intensity must be finite and non-negative"
             )
         expected_active = False
-        expected_multiplier = self._initial_intensity_multiplier
+        expected_multiplier = float(initial_multiplier)
         expected_trace = []
         for event in self._lifecycle.event_plan[:next_index]:
             if event.action == "start":
@@ -388,6 +410,8 @@ class _ObservationRecordingProcess:
             self._delegate.storm, intensity_multiplier=float(multiplier)
         )
         self._lifecycle.active = active
+        self._lifecycle.record_history = record_history
+        self._initial_intensity_multiplier = float(initial_multiplier)
         self._lifecycle.event_trace = [
             (item[0], item[1], item[2]) for item in expected_trace
         ]
@@ -521,7 +545,35 @@ class _TerrainEnvironmentStateCodec:
                 state.process.config.boundary_cells_are_outlets
             ),
             "event_plan": [
-                [event.tick, event.action, event.intensity_multiplier, event.event_id]
+                [
+                    event.tick,
+                    event.action,
+                    event.intensity_multiplier,
+                    event.event_id,
+                    event.storm_id,
+                    (
+                        {
+                            "storm_id": event.initial_state.storm_id,
+                            "centre_row": event.initial_state.centre_row,
+                            "centre_column": event.initial_state.centre_column,
+                            "radius_cells": event.initial_state.radius_cells,
+                            "peak_rainfall_mm_per_tick": (
+                                event.initial_state.peak_rainfall_mm_per_tick
+                            ),
+                            "velocity_rows_per_tick": (
+                                event.initial_state.velocity_rows_per_tick
+                            ),
+                            "velocity_columns_per_tick": (
+                                event.initial_state.velocity_columns_per_tick
+                            ),
+                            "intensity_multiplier": (
+                                event.initial_state.intensity_multiplier
+                            ),
+                        }
+                        if event.initial_state is not None
+                        else None
+                    ),
+                ]
                 for event in state.storm_lifecycle.event_plan
             ],
         }
@@ -571,10 +623,14 @@ class _TerrainEnvironmentStateCodec:
                         item[0],
                         item[1],
                         item[2],
-                        item[3] if len(item) == 4 else None,
+                        item[3] if len(item) >= 4 else None,
+                        item[4] if len(item) >= 5 else "demo-storm",
+                        StormState(**item[5])
+                        if len(item) == 6 and item[5] is not None
+                        else None,
                     )
                     for item in raw_plan
-                    if isinstance(item, list) and len(item) in {3, 4}
+                    if isinstance(item, list) and len(item) in {3, 4, 5, 6}
                 )
             except (TypeError, ValueError, IndexError) as exc:
                 raise ValueError("checkpoint storm event plan is invalid") from exc
@@ -831,6 +887,10 @@ class _CustomWorldTerrainEnvironmentStateCodec:
             "rainfall_schedule_mm": [
                 self._raster_payload(layer) for layer in process.rainfall_schedule_mm
             ],
+            "evapotranspiration_schedule_mm": [
+                self._raster_payload(layer)
+                for layer in process.evapotranspiration_schedule_mm
+            ],
             "process_config": {
                 "infiltration_capacity_mm": config.infiltration_capacity_mm,
                 "soil_capacity_mm": config.soil_capacity_mm,
@@ -859,7 +919,35 @@ class _CustomWorldTerrainEnvironmentStateCodec:
                 "intensity_multiplier": state.storm_lifecycle.storm.intensity_multiplier,
             },
             "event_plan": [
-                [event.tick, event.action, event.intensity_multiplier]
+                [
+                    event.tick,
+                    event.action,
+                    event.intensity_multiplier,
+                    event.event_id,
+                    event.storm_id,
+                    (
+                        {
+                            "storm_id": event.initial_state.storm_id,
+                            "centre_row": event.initial_state.centre_row,
+                            "centre_column": event.initial_state.centre_column,
+                            "radius_cells": event.initial_state.radius_cells,
+                            "peak_rainfall_mm_per_tick": (
+                                event.initial_state.peak_rainfall_mm_per_tick
+                            ),
+                            "velocity_rows_per_tick": (
+                                event.initial_state.velocity_rows_per_tick
+                            ),
+                            "velocity_columns_per_tick": (
+                                event.initial_state.velocity_columns_per_tick
+                            ),
+                            "intensity_multiplier": (
+                                event.initial_state.intensity_multiplier
+                            ),
+                        }
+                        if event.initial_state is not None
+                        else None
+                    ),
+                ]
                 for event in state.storm_lifecycle.event_plan
             ],
             "river_floodplain": topology,
@@ -876,9 +964,11 @@ class _CustomWorldTerrainEnvironmentStateCodec:
             "event_plan",
             "river_floodplain",
         }
-        expected_fields = legacy_fields | {"rainfall_schedule_mm"}
+        rainfall_fields = legacy_fields | {"rainfall_schedule_mm"}
+        expected_fields = rainfall_fields | {"evapotranspiration_schedule_mm"}
         if not isinstance(payload, dict) or frozenset(payload) not in {
             frozenset(legacy_fields),
+            frozenset(rainfall_fields),
             frozenset(expected_fields),
         }:
             raise ValueError("custom-world checkpoint fields are invalid")
@@ -889,6 +979,10 @@ class _CustomWorldTerrainEnvironmentStateCodec:
         rainfall_schedule = tuple(
             self._raster_from_payload(item)
             for item in payload.get("rainfall_schedule_mm", [])
+        )
+        evapotranspiration_schedule = tuple(
+            self._raster_from_payload(item)
+            for item in payload.get("evapotranspiration_schedule_mm", [])
         )
         expected_shape = (world.grid.rows, world.grid.columns)
         environmental_layers = (temperature, soil_moisture, surface_water)
@@ -905,6 +999,19 @@ class _CustomWorldTerrainEnvironmentStateCodec:
                         )
         if any(layer.shape != expected_shape for layer in rainfall_schedule):
             raise ValueError("checkpoint rainfall rasters do not match world grid")
+        if any(layer.shape != expected_shape for layer in evapotranspiration_schedule):
+            raise ValueError(
+                "checkpoint evapotranspiration rasters do not match world grid"
+            )
+        for layer in rainfall_schedule + evapotranspiration_schedule:
+            for row in range(world.grid.rows):
+                for column in range(world.grid.columns):
+                    if (world.elevation.values[row][column] is None) != (
+                        layer.values[row][column] is None
+                    ):
+                        raise ValueError(
+                            "checkpoint forcing rasters must preserve the world's no-data mask"
+                        )
         raw_config = payload["process_config"]
         expected_config = {
             "infiltration_capacity_mm",
@@ -940,10 +1047,14 @@ class _CustomWorldTerrainEnvironmentStateCodec:
                 item[0],
                 item[1],
                 item[2],
-                item[3] if len(item) == 4 else None,
+                item[3] if len(item) >= 4 else None,
+                item[4] if len(item) >= 5 else storm.storm_id,
+                StormState(**item[5])
+                if len(item) == 6 and item[5] is not None
+                else None,
             )
             for item in payload["event_plan"]
-            if isinstance(item, list) and len(item) in {3, 4}
+            if isinstance(item, list) and len(item) in {3, 4, 5, 6}
         )
         if len(event_plan) != len(payload["event_plan"]):
             raise ValueError("checkpoint storm event plan is invalid")
@@ -992,6 +1103,7 @@ class _CustomWorldTerrainEnvironmentStateCodec:
             "soil_moisture": soil_moisture,
             "surface_water": surface_water,
             "rainfall_schedule_mm": rainfall_schedule,
+            "evapotranspiration_schedule_mm": evapotranspiration_schedule,
             "config": config,
             "storm": storm,
             "event_plan": event_plan,
@@ -1015,6 +1127,31 @@ class TerrainEnvironmentSimulation:
         registry.register(build_fixed_step_registration(self._provide_processes))
         self._runtime = SchedulerRuntime(registry)
 
+    @staticmethod
+    def process_composition_plan_for_scenario(
+        scenario_id: str, *, has_river_floodplain: bool | None = None
+    ) -> ProcessCompositionPlan:
+        """Return the versioned process DAG selected by a scenario."""
+        if has_river_floodplain is None:
+            has_river_floodplain = scenario_id == "river_floodplain"
+        specs = [
+            ProcessComponentSpec(
+                "environmental-water-step",
+                "terrain-observation-wrapper-v4",
+                20,
+            )
+        ]
+        if has_river_floodplain:
+            specs.append(
+                ProcessComponentSpec(
+                    "river-floodplain-coupling",
+                    "river-floodplain-observation-wrapper-v1",
+                    30,
+                    dependencies=("environmental-water-step",),
+                )
+            )
+        return ProcessCompositionPlan(tuple(specs))
+
     def _provide_processes(self, context: RunContext) -> tuple[object, ...]:
         state = context.simulation_state
         if not isinstance(state, TerrainEnvironmentRunState):
@@ -1023,18 +1160,33 @@ class TerrainEnvironmentSimulation:
             raise ValueError("runtime did not supply a run ID")
         recorder = ObservationHistoryRecorder(context.run_id)
         state.observations = recorder
-        processes: list[object] = [
-            _ObservationRecordingProcess(
-                state.process, context.run_id, recorder, state.storm_lifecycle
-            )
-        ]
+
+        process_by_id: dict[str, object] = {}
+        water_process = _ObservationRecordingProcess(
+            state.process, context.run_id, recorder, state.storm_lifecycle
+        )
+        process_by_id["environmental-water-step"] = water_process
+        plan = self.process_composition_plan_for_scenario(
+            state.scenario_id,
+            has_river_floodplain=state.river_floodplain_process is not None,
+        )
         if state.river_floodplain_process is not None:
-            processes.append(
+            process_by_id["river-floodplain-coupling"] = (
                 _RiverFloodplainObservationRecordingProcess(
                     state.river_floodplain_process, context.run_id, recorder
                 )
             )
-        return tuple(processes)
+        state.process_composition_plan = plan
+        specs_by_id = {spec.component_id: spec for spec in plan.ordered_components()}
+        return tuple(
+            WindowedRecurringProcess(
+                process_by_id[spec.component_id],
+                spec,
+                dependency_specs=tuple(specs_by_id[item] for item in spec.dependencies),
+                plan_fingerprint=plan.fingerprint,
+            )
+            for spec in plan.ordered_components()
+        )
 
     @staticmethod
     def _demo_state(
@@ -1212,7 +1364,10 @@ class TerrainEnvironmentSimulation:
         *,
         rng_seed: int = 42,
         rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
+        evapotranspiration_schedule_mm: tuple[RasterLayer, ...] = (),
         river_floodplain: RiverFloodplainConfiguration | None = None,
+        source_config_fingerprint: str | None = None,
+        record_storm_events: bool = True,
     ) -> RunSnapshot:
         """Create a run from an explicit world and forcing configuration.
 
@@ -1249,13 +1404,26 @@ class TerrainEnvironmentSimulation:
                         raise ValueError(
                             "environmental rasters must preserve the world's no-data mask"
                         )
-        lifecycle = StormScenarioState(storm, event_plan)
+        if not event_plan:
+            raise ValueError("event_plan must contain a storm start and end")
+        storm_ids = {event.storm_id for event in event_plan}
+        if len(storm_ids) != 1:
+            raise ValueError("create_world_run accepts one primary storm lifecycle")
+        primary_start = next(event for event in event_plan if event.action == "start")
+        if primary_start.initial_state is not None:
+            storm = primary_start.initial_state
+        elif primary_start.storm_id != "demo-storm":
+            storm = replace(storm, storm_id=primary_start.storm_id)
+        lifecycle = StormScenarioState(
+            storm, event_plan, record_history=record_storm_events
+        )
         process = EnvironmentalStepProcess(
             world,
             environmental_state,
             storm,
             config,
             rainfall_schedule_mm=rainfall_schedule_mm,
+            evapotranspiration_schedule_mm=evapotranspiration_schedule_mm,
         )
         if river_floodplain is not None and not isinstance(
             river_floodplain, RiverFloodplainConfiguration
@@ -1275,9 +1443,20 @@ class TerrainEnvironmentSimulation:
             scenario_id="custom_world",
             river_floodplain_process=river_floodplain_process,
         )
+        composition_plan = self.process_composition_plan_for_scenario(
+            state.scenario_id,
+            has_river_floodplain=state.river_floodplain_process is not None,
+        )
+        state.process_composition_plan = composition_plan
         with self._lock:
             created = self._runtime.create_run(
-                RunConfig(scheduler_id="fixed_step", rng_seed=rng_seed),
+                RunConfig(
+                    scheduler_id="fixed_step",
+                    rng_seed=rng_seed,
+                    source_config_fingerprint=(
+                        source_config_fingerprint or composition_plan.fingerprint
+                    ),
+                ),
                 initial_state=state,
             )
             self._states[created.run_id] = state
@@ -1299,9 +1478,15 @@ class TerrainEnvironmentSimulation:
             boundary_cells_are_outlets=boundary_cells_are_outlets,
             scenario_id=scenario_id,
         )
+        composition_plan = self.process_composition_plan_for_scenario(scenario_id)
+        state.process_composition_plan = composition_plan
         with self._lock:
             created = self._runtime.create_run(
-                RunConfig(scheduler_id="fixed_step", rng_seed=rng_seed),
+                RunConfig(
+                    scheduler_id="fixed_step",
+                    rng_seed=rng_seed,
+                    source_config_fingerprint=composition_plan.fingerprint,
+                ),
                 initial_state=state,
             )
             self._states[created.run_id] = state
@@ -1318,6 +1503,7 @@ class TerrainEnvironmentSimulation:
         rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
         evapotranspiration_schedule_mm: tuple[RasterLayer, ...] = (),
         source_config_fingerprint: str | None = None,
+        record_storm_events: bool = True,
     ) -> RunSnapshot:
         """Create a demo-world run with caller-defined environmental forcing.
 
@@ -1340,13 +1526,31 @@ class TerrainEnvironmentSimulation:
             rainfall_schedule_mm=rainfall_schedule_mm,
             evapotranspiration_schedule_mm=evapotranspiration_schedule_mm,
         )
-        state.storm_lifecycle = StormScenarioState(state.process.storm, event_plan)
+        if not event_plan:
+            raise ValueError("event_plan must contain a storm start and end")
+        storm_ids = {event.storm_id for event in event_plan}
+        if len(storm_ids) != 1:
+            raise ValueError("create_event_run accepts one primary storm lifecycle")
+        primary_start = next(event for event in event_plan if event.action == "start")
+        if primary_start.initial_state is not None:
+            state.process.storm = primary_start.initial_state
+        elif primary_start.storm_id != "demo-storm":
+            state.process.storm = replace(
+                state.process.storm, storm_id=primary_start.storm_id
+            )
+        state.storm_lifecycle = StormScenarioState(
+            state.process.storm, event_plan, record_history=record_storm_events
+        )
+        composition_plan = self.process_composition_plan_for_scenario(scenario_id)
+        state.process_composition_plan = composition_plan
         with self._lock:
             created = self._runtime.create_run(
                 RunConfig(
                     scheduler_id="fixed_step",
                     rng_seed=rng_seed,
-                    source_config_fingerprint=source_config_fingerprint,
+                    source_config_fingerprint=(
+                        source_config_fingerprint or composition_plan.fingerprint
+                    ),
                 ),
                 initial_state=state,
             )
@@ -1497,6 +1701,23 @@ class TerrainEnvironmentSimulation:
                 )
                 event_plan = component.get("event_plan")
                 if event_plan is not None:
+                    if not event_plan:
+                        raise ValueError("checkpoint storm event plan is empty")
+                    storm_ids = {event.storm_id for event in event_plan}
+                    if len(storm_ids) != 1:
+                        raise ValueError(
+                            "checkpoint contains more than one primary storm lifecycle"
+                        )
+                    primary_start = next(
+                        event for event in event_plan if event.action == "start"
+                    )
+                    restored_state.process.storm = (
+                        primary_start.initial_state
+                        or replace(
+                            restored_state.process.storm,
+                            storm_id=primary_start.storm_id,
+                        )
+                    )
                     restored_state.storm_lifecycle = StormScenarioState(
                         restored_state.process.storm, event_plan
                     )
@@ -1521,6 +1742,9 @@ class TerrainEnvironmentSimulation:
                 storm,
                 process_config,
                 rainfall_schedule_mm=rainfall_schedule,
+                evapotranspiration_schedule_mm=component.get(
+                    "evapotranspiration_schedule_mm", ()
+                ),
             )
             topology = component["river_floodplain"]
             river_process = (
