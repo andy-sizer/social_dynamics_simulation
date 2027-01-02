@@ -148,9 +148,7 @@ def test_collection_rejects_duplicate_ids_and_unknown_composition_policy():
 def test_composition_preserves_world_nodata_cells():
     world = build_demo_world()
     alpha = instance("alpha", storm("alpha", 4.0, 4.0))
-    frame = compose_storm_rainfall(
-        world, StormCollectionPlan((alpha,), 4)
-    )[0]
+    frame = compose_storm_rainfall(world, StormCollectionPlan((alpha,), 4))[0]
     for row_index, row in enumerate(world.elevation.values):
         for column_index, value in enumerate(row):
             if value is None:
