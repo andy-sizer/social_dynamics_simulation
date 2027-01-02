@@ -9,6 +9,7 @@ advancement boundaries. It does not add a second simulation clock.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Mapping
 import math
@@ -1227,8 +1228,6 @@ class TerrainEnvironmentSimulation:
             sort_keys=True,
             separators=(",", ":"),
         ).encode("utf-8")
-        import hashlib
-
         return hashlib.sha256(payload).hexdigest()
 
     def _provide_processes(self, context: RunContext) -> tuple[object, ...]:
