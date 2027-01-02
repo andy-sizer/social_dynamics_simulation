@@ -675,6 +675,7 @@ def test_storm_track_update_changes_rainfall_footprint_and_is_recorded():
         "centre_row": 2.0,
         "coordinate_space": "model_grid_cells",
         "event_tick": 2,
+        "storm_id": "demo-storm",
         "velocity_columns_per_tick": 0.0,
         "velocity_rows_per_tick": 0.0,
     }
