@@ -162,6 +162,13 @@ def test_windowed_process_checkpoint_round_trip_and_plan_validation():
                 "component_version": "2",
             }
         )
+    with pytest.raises(ValueError, match="does not match"):
+        restored.import_state(
+            {
+                **state,
+                "plan_fingerprint": "a" * 64,
+            }
+        )
     with pytest.raises(ValueError, match="fields"):
         restored.import_state({"schema_version": "wrong"})
 
@@ -172,3 +179,21 @@ def test_windowed_process_rejects_invalid_context_and_delegate():
     wrapped = WindowedRecurringProcess(RecordingProcess(), spec("recorder"))
     with pytest.raises(ValueError, match="non-negative tick"):
         wrapped.step(Context(-1))
+
+
+def test_windowed_process_rejects_inactive_dependency_at_activation_time():
+    dependency = spec("base", active_from_tick=0, active_until_tick=2)
+    dependent = spec(
+        "dependent",
+        dependencies=("base",),
+        active_from_tick=0,
+        active_until_tick=4,
+    )
+    wrapped = WindowedRecurringProcess(
+        RecordingProcess(),
+        dependent,
+        dependency_specs=(dependency,),
+        plan_fingerprint="a" * 64,
+    )
+    with pytest.raises(RuntimeError, match="inactive dependencies"):
+        wrapped.step(Context(2))
