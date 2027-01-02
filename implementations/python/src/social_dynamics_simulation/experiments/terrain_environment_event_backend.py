@@ -584,6 +584,99 @@ class TerrainEnvironmentEventBackend:
         ).encode("utf-8")
         return hashlib.sha256(encoded).hexdigest()
 
+    @staticmethod
+    def _raster_fingerprint_payload(layer: RasterLayer) -> dict[str, object]:
+        return {
+            "layer_id": layer.layer_id,
+            "semantic": layer.semantic,
+            "unit": layer.unit,
+            "values": layer.values,
+        }
+
+    def _imported_forcing_payload(self) -> dict[str, object] | None:
+        if self._world is None:
+            return None
+        environmental = self._environmental_state
+        process = self._process_config
+        river = self._river_floodplain
+        return {
+            "environmental_state": (
+                None
+                if environmental is None
+                else {
+                    "temperature": self._raster_fingerprint_payload(
+                        environmental.temperature_c
+                    ),
+                    "soil_moisture": self._raster_fingerprint_payload(
+                        environmental.soil_moisture_mm
+                    ),
+                    "surface_water": self._raster_fingerprint_payload(
+                        environmental.surface_water_mm
+                    ),
+                }
+            ),
+            "process_config": (
+                None
+                if process is None
+                else {
+                    "infiltration_capacity_mm": process.infiltration_capacity_mm,
+                    "soil_capacity_mm": process.soil_capacity_mm,
+                    "surface_water_capacity_mm": process.surface_water_capacity_mm,
+                    "route_runoff": process.route_runoff,
+                    "boundary_cells_are_outlets": process.boundary_cells_are_outlets,
+                    "infiltration_capacity_by_cell_mm": (
+                        None
+                        if process.infiltration_capacity_by_cell_mm is None
+                        else self._raster_fingerprint_payload(
+                            process.infiltration_capacity_by_cell_mm
+                        )
+                    ),
+                    "soil_capacity_by_cell_mm": (
+                        None
+                        if process.soil_capacity_by_cell_mm is None
+                        else self._raster_fingerprint_payload(
+                            process.soil_capacity_by_cell_mm
+                        )
+                    ),
+                }
+            ),
+            "river_floodplain": (
+                None
+                if river is None
+                else {
+                    "reach_cells": river.reach_cells,
+                    "reaches": [
+                        [item.reach_id, item.downstream_reach_id]
+                        for item in river.reaches
+                    ],
+                    "geometries": [
+                        [
+                            item.reach_id,
+                            item.length_m,
+                            item.bottom_width_m,
+                            item.side_slope_hv,
+                            item.bankfull_depth_m,
+                        ]
+                        for item in river.geometries
+                    ],
+                    "initial_reach_states": [
+                        [item.reach_id, item.stored_volume_m3]
+                        for item in river.initial_reach_states
+                    ],
+                    "floodplain_state": self._raster_fingerprint_payload(
+                        river.floodplain_state
+                    ),
+                    "floodplain_cells": river.floodplain_cells,
+                    "reach_outflow_schedule_m3": river.reach_outflow_schedule_m3,
+                    "floodplain_drainage_schedule_m3": (
+                        river.floodplain_drainage_schedule_m3
+                    ),
+                    "minimum_inundation_depth_m": river.minimum_inundation_depth_m,
+                    "boundary_cells_are_outlets": river.boundary_cells_are_outlets,
+                }
+            ),
+        }
+
     @property
     def plan_fingerprint(self) -> str:
         """Return the canonical event/configuration SHA-256 fingerprint."""
@@ -595,6 +688,7 @@ class TerrainEnvironmentEventBackend:
                 "horizon_exclusive": self._horizon,
                 "scenario_id": self._scenario_id,
                 "world_fingerprint": self._world_fingerprint(),
+                "imported_forcing": self._imported_forcing_payload(),
                 "storm_composition_policy": self._storm_composition_policy,
                 "process_composition_fingerprint": (
                     TerrainEnvironmentSimulation.process_composition_plan_for_scenario(
