@@ -375,6 +375,7 @@ function render(view) {
   void terminal;
 }
 const eventEntries = [];
+let lastRenderedPlanJson = "";
 let editingEventIndex = null;
 let nextEventOrder = 0;
 function eventBuilderStatus(message) { byId("event-builder-status").textContent = message; }
@@ -424,6 +425,7 @@ function syncEventPlanEditor() {
     .sort((a, b) => a.event.tick - b.event.tick || a.order - b.order)
     .map(entry => entry.event);
   byId("event-plan").value = plan.length ? JSON.stringify(plan, null, 2) : "";
+  lastRenderedPlanJson = byId("event-plan").value;
   const list = byId("event-plan-list");
   list.replaceChildren();
   plan.forEach((event, index) => {
@@ -449,6 +451,10 @@ function loadPlanFromEditor() {
     if (!event || typeof event !== "object" || typeof event.event_id !== "string" || !Number.isSafeInteger(event.tick) || event.tick < 0 || typeof event.event_type !== "string" || !event.payload || typeof event.payload !== "object" || Array.isArray(event.payload)) throw new Error("Each event must have an ID, non-negative integer tick, event type and payload object.");
     eventEntries.push({ event, order: nextEventOrder++ });
   }
+  lastRenderedPlanJson = raw;
+}
+function ensureEventEntriesCurrent() {
+  if (byId("event-plan").value !== lastRenderedPlanJson) loadPlanFromEditor();
 }
 function resetEventForm() {
   editingEventIndex = null;
@@ -458,7 +464,7 @@ function resetEventForm() {
 }
 function addOrSaveEvent() {
   try {
-    if (byId("event-plan").value.trim() && eventEntries.length === 0) loadPlanFromEditor();
+    ensureEventEntriesCurrent();
     const event = eventFromForm();
     const duplicate = eventEntries.findIndex((entry, index) => entry.event.event_id === event.event_id && index !== editingEventIndex);
     if (duplicate !== -1) throw new Error("Event IDs must be unique.");
@@ -469,7 +475,7 @@ function addOrSaveEvent() {
 }
 function editEvent(sortedIndex) {
   try {
-    if (byId("event-plan").value.trim() && eventEntries.length === 0) loadPlanFromEditor();
+    ensureEventEntriesCurrent();
     const ordered = eventEntries.slice().sort((a, b) => a.event.tick - b.event.tick || a.order - b.order);
     const selected = ordered[sortedIndex];
     if (!selected) return;
@@ -503,7 +509,7 @@ function removeEvent(sortedIndex) {
 byId("event-type").addEventListener("change", updateEventFields);
 byId("add-event").addEventListener("click", addOrSaveEvent);
 byId("cancel-event-edit").addEventListener("click", () => { resetEventForm(); eventBuilderStatus("Edit cancelled."); });
-byId("clear-events").addEventListener("click", () => { eventEntries.length = 0; byId("event-plan").value = ""; resetEventForm(); syncEventPlanEditor(); });
+byId("clear-events").addEventListener("click", () => { eventEntries.length = 0; byId("event-plan").value = ""; lastRenderedPlanJson = ""; resetEventForm(); syncEventPlanEditor(); });
 updateEventFields();
 
 async function createRun() {
