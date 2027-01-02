@@ -273,3 +273,30 @@ no-data-edge effects against a second complete terrain region or higher-quality
 bare-earth reference, then inspect basin partitioning and directed graph
 changes. Priority-Flood remains experimental; no fill-depth default or
 production routing method is selected from this rerun.
+
+
+## 19. Directed basin-partition diagnostics
+
+The existing contributing-area and exact-link comparison functions quantify
+network size and graph change, but they do not directly report which terminal
+sink or outlet receives each valid cell. The new `partition_d8_basins`
+diagnostic supplies that missing graph-level view.
+
+For a validated acyclic D8 graph it assigns every valid cell to the terminal
+cell reached by following downstream links, preserves no-data cells as
+unlabelled, and reports deterministic basin sizes. Callers must explicitly
+identify terminal cells that represent domain outlets; other terminal cells
+are reported as sinks. The function does not infer outlet status from a
+cell's position on the raster edge.
+
+This enables controlled comparisons of basin mergers and splits across raw
+D8, Priority-Flood, bounded filling, and breaching without treating any
+method as ground truth. It complements, rather than replaces, exact directed
+link agreement, contributing-area distributions, and independent reference
+comparisons. It does not change any routing algorithm or production default.
+
+Synthetic tests cover multiple terminal basins, explicit outlet versus sink
+classification, no-data preservation, single-cell basins, invalid links,
+cycles, and deterministic basin labels. The diagnostic is a topology
+measurement only; it does not establish whether a terminal basin or outlet is
+physically correct.
