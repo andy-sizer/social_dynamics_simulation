@@ -14,6 +14,7 @@ from social_dynamics_simulation.experiments.environment_event_runner import (
     EnvironmentalEventPlan,
     EnvironmentalEventRunner,
 )
+from social_dynamics_simulation.geography.world import GridSpec, RasterLayer, World
 from social_dynamics_simulation.experiments.terrain_environment_event_backend import (
     DroughtLifecycleEventHandler,
     EnvironmentalEventHandlerRegistry,
@@ -1251,3 +1252,77 @@ def test_storm_lifecycle_handler_rejects_non_string_action():
     )
     with pytest.raises(ValueError, match="action must be"):
         StormLifecycleEventHandler().translate(event)
+
+
+def test_imported_world_spatial_rainfall_uses_exact_grid_and_nodata_mask():
+    world = World(
+        "imported-small-world",
+        GridSpec(
+            rows=4,
+            columns=6,
+            cell_size_m=50.0,
+            origin_x_m=1000.0,
+            origin_y_m=2000.0,
+            crs="EPSG:3857",
+        ),
+        RasterLayer(
+            "elevation",
+            "elevation",
+            "m",
+            (
+                (10.0, 10.0, 10.0, 10.0, 10.0, 10.0),
+                (10.0, 10.0, 10.0, 10.0, 10.0, 10.0),
+                (10.0, 10.0, None, 10.0, 10.0, 10.0),
+                (10.0, 10.0, 10.0, 10.0, 10.0, 10.0),
+            ),
+        ),
+        (),
+    )
+    plan = EnvironmentalEventPlan(
+        (
+            EnvironmentalEvent.create(
+                "start",
+                "storm_lifecycle",
+                0,
+                {
+                    "action": "start",
+                    "storm_id": "imported-storm",
+                    "centre_row": 1.0,
+                    "centre_column": 1.0,
+                    "radius_cells": 1.0,
+                    "peak_rainfall_mm_per_tick": 4.0,
+                    "velocity_rows_per_tick": 0.0,
+                    "velocity_columns_per_tick": 0.0,
+                },
+            ),
+            EnvironmentalEvent.create(
+                "spatial-rain",
+                "spatial_rainfall_pulse",
+                1,
+                {
+                    "rainfall_mm_grid": [
+                        [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+                        [0.0, 2.0, 0.0, 0.0, 0.0, 0.0],
+                        [0.0, 0.0, None, 0.0, 0.0, 0.0],
+                        [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+                    ]
+                },
+            ),
+            storm_event("end", 3, "end", storm_id="imported-storm"),
+        ),
+        4,
+        "sequential",
+    )
+    simulation = TerrainEnvironmentSimulation()
+    backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=4,
+        simulation=simulation,
+        world=world,
+    )
+    result = EnvironmentalEventRunner().run(plan, backend)
+    state = simulation._states[result.run_id]
+    assert state.world.world_id == "imported-small-world"
+    assert state.process.rainfall_schedule_mm[1].shape == (4, 6)
+    assert state.process.rainfall_schedule_mm[1].values[1][1] == pytest.approx(6.0)
+    assert state.process.rainfall_schedule_mm[1].values[2][2] is None
+    assert result.final_observation.environment.rasters[0].values[2][2] is None
