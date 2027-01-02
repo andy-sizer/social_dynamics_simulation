@@ -64,6 +64,7 @@ from social_dynamics_simulation.scheduling.runtime import (
 from social_dynamics_simulation.core.process_composition import (
     ProcessComponentSpec,
     ProcessCompositionPlan,
+    ProcessFactoryRegistration,
     WindowedRecurringProcess,
 )
 from social_dynamics_simulation.environment.storms.model import StormState
@@ -1122,12 +1123,52 @@ _TERRAIN_ENVIRONMENT_CODECS = StateCodecRegistry([_TerrainEnvironmentStateCodec(
 class TerrainEnvironmentSimulation:
     """Small runtime facade for deterministic terrain/environment experiments."""
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        process_registrations: tuple[ProcessFactoryRegistration, ...] = (),
+    ) -> None:
+        if not isinstance(process_registrations, tuple) or not all(
+            isinstance(item, ProcessFactoryRegistration)
+            for item in process_registrations
+        ):
+            raise TypeError(
+                "process_registrations must be a tuple of ProcessFactoryRegistration values"
+            )
         self._states: dict[str, TerrainEnvironmentRunState] = {}
         self._lock = RLock()
+        self._process_registrations: dict[str, ProcessFactoryRegistration] = {}
+        for registration in process_registrations:
+            self._add_process_registration(registration)
         registry = SchedulerRegistry(default_scheduler_id="fixed_step")
         registry.register(build_fixed_step_registration(self._provide_processes))
         self._runtime = SchedulerRuntime(registry)
+
+    def _add_process_registration(
+        self, registration: ProcessFactoryRegistration
+    ) -> None:
+        component_id = registration.spec.component_id
+        if component_id in {
+            "environmental-water-step",
+            "river-floodplain-coupling",
+        }:
+            raise ValueError(
+                f"process component ID {component_id!r} is reserved by the runtime"
+            )
+        if component_id in self._process_registrations:
+            raise ValueError(f"process component {component_id!r} is already registered")
+        self._process_registrations[component_id] = registration
+
+    def register_process(self, registration: ProcessFactoryRegistration) -> None:
+        """Register a user process for runs created after this call.
+
+        Existing runs retain their original immutable process composition. Live
+        mutation of a running scheduler's process graph is intentionally not
+        supported by this API.
+        """
+        if not isinstance(registration, ProcessFactoryRegistration):
+            raise TypeError("registration must be a ProcessFactoryRegistration")
+        with self._lock:
+            self._add_process_registration(registration)
 
     @staticmethod
     def process_composition_plan_for_scenario(
@@ -1172,6 +1213,16 @@ class TerrainEnvironmentSimulation:
             state.scenario_id,
             has_river_floodplain=state.river_floodplain_process is not None,
         )
+        with self._lock:
+            registrations = tuple(self._process_registrations.values())
+        if registrations:
+            plan = ProcessCompositionPlan(
+                plan.components + tuple(item.spec for item in registrations)
+            )
+            for registration in registrations:
+                process_by_id[registration.spec.component_id] = (
+                    registration.create(context)
+                )
         if state.river_floodplain_process is not None:
             process_by_id["river-floodplain-coupling"] = (
                 _RiverFloodplainObservationRecordingProcess(

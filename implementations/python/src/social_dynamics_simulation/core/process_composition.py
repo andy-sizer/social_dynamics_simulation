@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
+from collections.abc import Callable
 from typing import Protocol, runtime_checkable
 
 
@@ -133,6 +134,34 @@ class ProcessCompositionPlan:
             payload, sort_keys=True, separators=(",", ":"), allow_nan=False
         ).encode("utf-8")
         return hashlib.sha256(encoded).hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class ProcessFactoryRegistration:
+    """User-supplied factory and stable metadata for a recurring process.
+
+    Factories are called once for each newly created run. The resulting process
+    instance is owned by that run; registering another factory never mutates an
+    already-created run's process graph.
+    """
+
+    spec: ProcessComponentSpec
+    factory: Callable[[object], object]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.spec, ProcessComponentSpec):
+            raise TypeError("process registration spec must be a ProcessComponentSpec")
+        if not callable(self.factory):
+            raise TypeError("process registration factory must be callable")
+
+    def create(self, context: object) -> "StatefulRecurringProcess":
+        """Create and validate one run-owned process instance."""
+        process = self.factory(context)
+        if not isinstance(process, StatefulRecurringProcess):
+            raise TypeError(
+                "process factory must return a stateful recurring process"
+            )
+        return process
 
 
 @runtime_checkable
