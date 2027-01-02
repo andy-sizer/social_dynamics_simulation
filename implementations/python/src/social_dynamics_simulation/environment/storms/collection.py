@@ -93,7 +93,9 @@ class StormInstancePlan:
             raise TypeError("initial_state must be a StormState")
         if self.initial_state.storm_id != self.storm_id:
             raise ValueError("storm_id must match the initial StormState identity")
-        if not isinstance(self.lifecycle, tuple) or not self.lifecycle:
+        if not isinstance(self.lifecycle, tuple):
+            raise TypeError("lifecycle must be a tuple")
+        if not self.lifecycle:
             raise ValueError("lifecycle must be a non-empty tuple")
         if not all(isinstance(item, StormLifecycleTransition) for item in self.lifecycle):
             raise TypeError("lifecycle must contain StormLifecycleTransition values")
@@ -112,8 +114,26 @@ class StormInstancePlan:
         intensity_ticks = [
             item.tick for item in self.lifecycle if item.action == "intensity_change"
         ]
-        if any(not start < tick < end for tick in intensity_ticks):
-            raise ValueError("intensity changes must be strictly inside the active interval")
+        start_index = next(
+            index
+            for index, item in enumerate(self.lifecycle)
+            if item.action == "start"
+        )
+        end_index = next(
+            index
+            for index, item in enumerate(self.lifecycle)
+            if item.action == "end"
+        )
+        if any(
+            not start <= tick < end
+            for tick in intensity_ticks
+        ) or any(
+            item.tick == start
+            and index < start_index
+            for index, item in enumerate(self.lifecycle)
+            if item.action == "intensity_change"
+        ):
+            raise ValueError("intensity changes must follow start and precede end")
         if len(set(intensity_ticks)) != len(intensity_ticks):
             raise ValueError("a storm may have only one intensity change per tick")
         if not isinstance(self.track_fixes, tuple) or not all(
