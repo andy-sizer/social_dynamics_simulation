@@ -405,3 +405,11 @@ The UI labels concurrent storm intervals as overlapping forcing windows, not atm
 A process-activity summary now groups the currently loaded history window by process identity, showing observation counts and tick spans. It is explicitly labelled as observed activity, not a declaration of all available or enabled processes. Runtime process-history entries are now expandable. Each entry identifies the process and observation sequence and, where present, renders its structured diagnostic JSON in a bounded, readable disclosure panel. This makes it easier to inspect which process observations were recorded during a mixed run without exposing internal runtime objects or making process execution order claims beyond the recorded history.
 
 These additions are UI-level inspection and preflight support. They do not alter the underlying process equations or introduce new physical coupling. The next substantive capability work should extend process composition and dependencies, make process activation/inputs/outputs observable in a user-oriented process graph, and add controlled multi-process experiments that can distinguish interaction effects from simple superposition.
+
+## 22. Scenario templates and process observability follow-up — 2 January 2027
+
+The live event editor now offers four one-click starting templates: single-storm control, overlapping storms, sequential storms, and the compound storm–drought–rainfall case. The sequential template moves the second storm's start, track update and end events after the first storm's end, enabling a controlled comparison against overlapping storms. All templates remain editable and require the user to create/start the run explicitly.
+
+The process-history panel now groups observations by process identity and reports observation count and tick span for the loaded history window. Individual process records can be expanded to inspect their structured diagnostic payloads. The scenario preflight also flags a second drought interval, whether overlapping or sequential, because the current backend supports one prescribed drought interval per run.
+
+The work remains confined to scenario composition, process observability, benchmark tooling and UI/quality coverage. No storm-parameter calibration or additional storm-data acquisition is part of this increment.
