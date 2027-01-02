@@ -1085,6 +1085,7 @@ class TerrainEnvironmentEventBackend:
                 ordered_runtime_events,
                 rng_seed=self._rng_seed,
                 rainfall_schedule_mm=rainfall_schedule,
+                evapotranspiration_schedule_mm=evapotranspiration_schedule,
                 river_floodplain=self._river_floodplain,
                 source_config_fingerprint=self.plan_fingerprint,
                 record_storm_events=False,
