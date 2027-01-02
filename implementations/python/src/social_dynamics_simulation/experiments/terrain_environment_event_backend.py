@@ -99,7 +99,7 @@ class StormTrackUpdateEventHandler:
             "velocity_rows_per_tick",
             "velocity_columns_per_tick",
         }
-        if set(payload) not in {frozenset(required), frozenset(required | {"storm_id"})}:
+        if frozenset(payload) not in {frozenset(required), frozenset(required | {"storm_id"})}:
             raise ValueError("storm_track_update payload fields are invalid")
         storm_id = payload.get("storm_id", "demo-storm")
         if not isinstance(storm_id, str) or not storm_id.strip():
@@ -140,7 +140,7 @@ class StormLifecycleEventHandler:
             if action == "intensity_change"
             else {"action"}
         )
-        if set(payload) not in {frozenset(expected), frozenset(expected | {"storm_id"})}:
+        if frozenset(payload) not in {frozenset(expected), frozenset(expected | {"storm_id"})}:
             raise ValueError("storm_lifecycle payload fields do not match its action")
         storm_id = payload.get("storm_id", "demo-storm")
         if not isinstance(storm_id, str) or not storm_id.strip():
