@@ -215,3 +215,18 @@ The architecture is considered adopted when:
 ## 11. Legacy test retirement — 2 January 2027
 
 The historical Lane A measurements above included a slow V2 sensitivity-runner checkpoint/recovery test. The project owner subsequently approved retiring V1/V2 from the maintained source tree. Seven legacy-only test modules were removed, and V2-only coverage targets and smoke checks were removed from Python CI. The current inventory records 109 test modules. The former V2 test's timing remains historical measurement evidence only; it is no longer a maintained V3 regression or a reason to preserve a separate execution lane. Python CI now reports coverage for the maintained V3 package without carrying forward the V2-specific 100% coverage gate.
+
+
+## 12. Post-retirement Lane A measurement — 2 January 2027
+
+PR #146 removed the seven V1/V2-only test modules and their associated package/runtime coverage targets. The first instrumented Python CI run on the merged PR head (`e21099910c2c1780a67b2e4e7617410758f98243`, workflow run [53305621941](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53305621941)) provides the post-retirement Lane A baseline:
+
+- **1,639 tests reported; 0 skipped.**
+- **26.438 seconds** pytest-reported suite execution time on Ubuntu latest / Python 3.13.18.
+- Slowest test: `tests.test_collective_action_h0.test_property_actor_id_permutations_have_canonical_order` at 2.388 seconds.
+- Next slowest: long-run environmental event-backend history pagination at 1.698 seconds.
+- The former V2 sensitivity-runner checkpoint test is absent, as expected after V1/V2 retirement.
+
+Compared with the four pre-retirement measurements (1,869 tests, 37.829–63.102 seconds), this single post-retirement observation is lower in test count and reported execution time. It is one run, not a variance estimate or a controlled before/after benchmark: test inventory and test content changed, and runner conditions may differ. It does not justify creating a separate Lane A/Lane B workflow or changing test selection. Continue collecting measurements and classify tests based on their actual execution characteristics.
+
+The Python CI run also completed package build, installed-wheel/editable-install checks, compilation and coverage artifact upload. The workflow is a post-retirement baseline only; this documentation update does not alter test execution or coverage policy.
