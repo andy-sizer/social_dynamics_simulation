@@ -116,7 +116,7 @@ class _ObservationRecordingProcess:
 
     name = "environmental_water_step"
     stage = 20
-    state_schema_version = "terrain-observation-wrapper-v3"
+    state_schema_version = "terrain-observation-wrapper-v4"
     process_protocol_version = "sds-recurring-process-v1"
 
     def __init__(
@@ -311,6 +311,7 @@ class _ObservationRecordingProcess:
             "lifecycle_state": {
                 "active": self._lifecycle.active,
                 "record_history": self._lifecycle.record_history,
+                "initial_intensity_multiplier": self._initial_intensity_multiplier,
                 "next_event_index": self._next_event_index,
                 "intensity_multiplier": self._lifecycle.storm.intensity_multiplier,
                 "event_trace": [list(item) for item in self._lifecycle.event_trace],
@@ -336,6 +337,7 @@ class _ObservationRecordingProcess:
         if not isinstance(lifecycle_state, dict) or set(lifecycle_state) != {
             "active",
             "record_history",
+            "initial_intensity_multiplier",
             "next_event_index",
             "intensity_multiplier",
             "event_trace",
@@ -343,6 +345,7 @@ class _ObservationRecordingProcess:
             raise ValueError("storm lifecycle checkpoint fields are invalid")
         active = lifecycle_state["active"]
         record_history = lifecycle_state["record_history"]
+        initial_multiplier = lifecycle_state["initial_intensity_multiplier"]
         next_index = lifecycle_state["next_event_index"]
         multiplier = lifecycle_state["intensity_multiplier"]
         raw_trace = lifecycle_state["event_trace"]
@@ -350,6 +353,13 @@ class _ObservationRecordingProcess:
             raise ValueError("storm lifecycle active state must be boolean")
         if type(record_history) is not bool:
             raise ValueError("storm lifecycle record_history state must be boolean")
+        if (
+            isinstance(initial_multiplier, bool)
+            or not isinstance(initial_multiplier, (int, float))
+            or not math.isfinite(initial_multiplier)
+            or initial_multiplier < 0
+        ):
+            raise ValueError("storm initial intensity must be finite and non-negative")
         if type(next_index) is not int or not 0 <= next_index <= len(
             self._lifecycle.event_plan
         ):
@@ -364,7 +374,7 @@ class _ObservationRecordingProcess:
                 "storm lifecycle intensity must be finite and non-negative"
             )
         expected_active = False
-        expected_multiplier = self._initial_intensity_multiplier
+        expected_multiplier = float(initial_multiplier)
         expected_trace = []
         for event in self._lifecycle.event_plan[:next_index]:
             if event.action == "start":
@@ -395,6 +405,7 @@ class _ObservationRecordingProcess:
         )
         self._lifecycle.active = active
         self._lifecycle.record_history = record_history
+        self._initial_intensity_multiplier = float(initial_multiplier)
         self._lifecycle.event_trace = [
             (item[0], item[1], item[2]) for item in expected_trace
         ]
