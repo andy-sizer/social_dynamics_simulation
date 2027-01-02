@@ -414,7 +414,11 @@ class EnvironmentalEventHandlerRegistry:
 
 
 class TerrainEnvironmentEventBackend:
-    """Execute storm, rainfall and drought forcing through the existing runtime."""
+    """Execute storm, rainfall and drought forcing through the existing runtime.
+
+    A supplied World is used without implicit reprojection or resampling; the
+    caller is responsible for constructing the intended target-grid geometry.
+    """
 
     MAX_HORIZON = 10_000
 
