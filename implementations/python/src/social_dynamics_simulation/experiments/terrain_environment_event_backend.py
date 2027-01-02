@@ -208,8 +208,14 @@ class DroughtLifecycleEventHandler:
             raise ValueError("event type does not match the drought handler")
         payload = dict(event.payload)
         action = payload.get("action")
-        if action not in {"start", "intensity_change", "end"}:
-            raise ValueError("drought_lifecycle action must be start, intensity_change or end")
+        if not isinstance(action, str) or action not in {
+            "start",
+            "intensity_change",
+            "end",
+        }:
+            raise ValueError(
+                "drought_lifecycle action must be start, intensity_change or end"
+            )
         if action == "end":
             if set(payload) != {"action"}:
                 raise ValueError("drought end payload requires exactly action")
