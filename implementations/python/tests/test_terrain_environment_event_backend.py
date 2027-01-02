@@ -6,7 +6,6 @@ import json
 
 import pytest
 
-pytestmark = [pytest.mark.fast, pytest.mark.integration]
 
 from social_dynamics_simulation.application.terrain_environment_simulation import (
     TerrainEnvironmentSimulation,
@@ -26,6 +25,9 @@ from social_dynamics_simulation.experiments.terrain_environment_event_backend im
     StormTrackUpdateEventHandler,
     TerrainEnvironmentEventBackend,
 )
+
+
+pytestmark = [pytest.mark.fast, pytest.mark.integration]
 
 
 def storm_event(

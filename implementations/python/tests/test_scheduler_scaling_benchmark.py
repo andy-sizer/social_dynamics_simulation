@@ -14,6 +14,8 @@ import merge_scheduler_rss as rss_merge  # noqa: E402
 import run_scheduler_scaling as scaling  # noqa: E402
 
 
+
+
 pytestmark = pytest.mark.fast
 
 
@@ -69,7 +71,6 @@ def test_measurement_retains_raw_samples_and_repeat_order():
         assert row["trial_order_by_repeat"] == trial_orders
 
 
-@pytest.mark.benchmark
 @pytest.mark.benchmark
 def test_isolated_rss_sample_reports_validated_work_and_memory():
     import os

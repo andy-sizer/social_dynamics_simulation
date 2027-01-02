@@ -6,7 +6,6 @@ from threading import Event, Thread
 
 import pytest
 
-pytestmark = pytest.mark.fast
 
 from social_dynamics_simulation.core.history.records import RunHistory
 from social_dynamics_simulation.core.persistence.checkpointing import StateCodecRegistry
@@ -19,6 +18,9 @@ from social_dynamics_simulation.scheduling.runtime import (
     SchedulerRegistry,
     SchedulerRuntime,
 )
+
+
+pytestmark = pytest.mark.fast
 
 
 class FakeBackend:
