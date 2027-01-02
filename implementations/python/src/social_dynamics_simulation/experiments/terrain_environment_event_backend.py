@@ -20,11 +20,14 @@ from social_dynamics_simulation.application.terrain_environment_simulation impor
     TerrainEnvironmentObservation,
     TerrainEnvironmentSimulation,
 )
-from social_dynamics_simulation.environment.storms.model import (
-    StormState,
-    advance_storm,
-    rainfall_field,
+from social_dynamics_simulation.environment.storms.collection import (
+    StormCollectionPlan,
+    StormInstancePlan,
+    StormLifecycleTransition,
+    StormTrackFix,
+    compose_storm_rainfall,
 )
+from social_dynamics_simulation.environment.storms.model import StormState
 from social_dynamics_simulation.environment.storms.scheduler_events import (
     StormLifecycleEvent,
 )
@@ -55,8 +58,11 @@ class StormTrackUpdate:
     centre_column: float
     velocity_rows_per_tick: float
     velocity_columns_per_tick: float
+    storm_id: str = "demo-storm"
 
     def __post_init__(self) -> None:
+        if not isinstance(self.storm_id, str) or not self.storm_id.strip():
+            raise ValueError("storm_id must be a non-empty string")
         for name, value in (
             ("centre_row", self.centre_row),
             ("centre_column", self.centre_column),
@@ -87,23 +93,27 @@ class StormTrackUpdateEventHandler:
         if event.event_type != self.event_type:
             raise ValueError("event type does not match the storm track handler")
         payload = dict(event.payload)
-        expected = {
+        required = {
             "centre_row",
             "centre_column",
             "velocity_rows_per_tick",
             "velocity_columns_per_tick",
         }
-        if set(payload) != expected:
+        if set(payload) not in {frozenset(required), frozenset(required | {"storm_id"})}:
             raise ValueError("storm_track_update payload fields are invalid")
+        storm_id = payload.get("storm_id", "demo-storm")
+        if not isinstance(storm_id, str) or not storm_id.strip():
+            raise ValueError("storm_id must be a non-empty string")
         try:
             values = {
-                key: float(value)
-                for key, value in payload.items()
-                if not isinstance(value, bool) and isinstance(value, (int, float))
+                key: float(payload[key])
+                for key in required
+                if not isinstance(payload[key], bool)
+                and isinstance(payload[key], (int, float))
             }
-            if set(values) != expected:
+            if set(values) != required:
                 raise ValueError("track coordinates and velocities must be numeric")
-            return StormTrackUpdate(**values)
+            return StormTrackUpdate(**values, storm_id=storm_id)
         except (TypeError, ValueError, OverflowError) as exc:
             raise ValueError(f"invalid storm track update: {exc}") from exc
 
@@ -130,8 +140,11 @@ class StormLifecycleEventHandler:
             if action == "intensity_change"
             else {"action"}
         )
-        if set(payload) != expected:
+        if set(payload) not in {frozenset(expected), frozenset(expected | {"storm_id"})}:
             raise ValueError("storm_lifecycle payload fields do not match its action")
+        storm_id = payload.get("storm_id", "demo-storm")
+        if not isinstance(storm_id, str) or not storm_id.strip():
+            raise ValueError("storm_id must be a non-empty string")
         multiplier = payload.get("intensity_multiplier")
         if action == "intensity_change":
             try:
@@ -148,7 +161,7 @@ class StormLifecycleEventHandler:
             ):
                 raise ValueError("intensity_multiplier must be finite and non-negative")
             multiplier = numeric_multiplier
-        return StormLifecycleEvent(event.tick, action, multiplier, event.event_id)
+        return StormLifecycleEvent(event.tick, action, multiplier, event.event_id, storm_id)
 
 
 class RainfallPulseEventHandler:
