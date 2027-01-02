@@ -33,7 +33,7 @@ class StormLifecycleTransition:
     def __post_init__(self) -> None:
         if type(self.tick) is not int or self.tick < 0:
             raise ValueError("storm transition tick must be a non-negative integer")
-        if self.action not in {"start", "intensity_change", "end"}:
+        if not isinstance(self.action, str) or self.action not in {"start", "intensity_change", "end"}:
             raise ValueError("unsupported storm lifecycle action")
         if self.action == "intensity_change":
             value = self.intensity_multiplier
@@ -145,7 +145,7 @@ class StormCollectionPlan:
             raise ValueError("storm IDs must be unique within a collection")
         if type(self.horizon_exclusive) is not int or self.horizon_exclusive <= 0:
             raise ValueError("horizon_exclusive must be a positive integer")
-        if self.composition_policy not in {"additive", "maximum"}:
+        if not isinstance(self.composition_policy, str) or self.composition_policy not in {"additive", "maximum"}:
             raise ValueError("composition_policy must be additive or maximum")
         if any(
             item.lifecycle[-1].tick >= self.horizon_exclusive for item in self.storms
@@ -159,7 +159,7 @@ class StormRainfallFrame:
 
     tick: int
     rainfall: RasterLayer
-    per_storm_total_mm: tuple[tuple[str, float], ...]
+    per_storm_peak_rainfall_mm: tuple[tuple[str, float], ...]
 
 
 def compose_storm_rainfall(
@@ -188,7 +188,7 @@ def compose_storm_rainfall(
     frames: list[StormRainfallFrame] = []
     for tick in range(plan.horizon_exclusive):
         fields: list[tuple[str, RasterLayer]] = []
-        totals: list[tuple[str, float]] = []
+        peaks: list[tuple[str, float]] = []
         for instance in ordered:
             state = states[instance.storm_id]
             storm = state["storm"]
@@ -230,9 +230,11 @@ def compose_storm_rainfall(
                 world,
                 replace(storm, intensity_multiplier=storm.intensity_multiplier if state["active"] else 0.0),
             )
-            valid_values = [value for row in layer.values for value in row if value is not None]
+            valid_values = [
+                value for row in layer.values for value in row if value is not None
+            ]
             fields.append((instance.storm_id, layer))
-            totals.append((instance.storm_id, sum(valid_values)))
+            peaks.append((instance.storm_id, max(valid_values, default=0.0)))
             state["storm"] = advance_storm(storm)
         combined_rows: list[tuple[float | None, ...]] = []
         for row_index in range(world.grid.rows):
@@ -256,7 +258,7 @@ def compose_storm_rainfall(
                     "mm",
                     tuple(combined_rows),
                 ),
-                tuple(totals),
+                tuple(peaks),
             )
         )
     return tuple(frames)
