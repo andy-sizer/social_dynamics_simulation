@@ -534,6 +534,8 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert 'id="event-id"' in page
     assert 'id="event-tick"' in page
     assert 'id="event-storm-id"' in page
+    assert "Start typhoon / tropical cyclone" in page
+    assert "Update tropical cyclone track" in page
     assert 'id="field-storm-identity"' in page
     assert 'id="field-storm-initial"' in page
     assert 'id="storm-centre-row"' in page
