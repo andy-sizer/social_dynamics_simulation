@@ -140,3 +140,45 @@ The current event-runner increment adds a `storm_track_update` event for an expl
 This event payload is deliberately **not** geographic latitude/longitude. IBTrACS observations remain in geographic degrees; a georeferenced-world/projection adapter must explicitly transform them into a world grid and record the CRS, transformation and interpolation/resampling choices before they can be used as forcing. No implicit coordinate mapping is permitted.
 
 The current Haiyan fixture is a two-observation parser test excerpt, not a complete event track. The full Western Pacific IBTrACS CSV remains the first real-data acquisition target. Its 114,745,451-byte source file must be preserved as an immutable source snapshot outside ordinary Git if necessary; curated storm-specific derivatives and their source-to-derivative manifest can then be committed.
+
+
+## 11. Implementation progress — 2 January 2027
+
+This section records actual repository state; it does not imply completion of the full plan.
+
+### 11.1 Structured environmental event authoring — implemented increment
+
+The live scenario UI now provides a structured event builder for the currently registered handlers:
+
+- storm lifecycle start, intensity change and end;
+- storm track updates in model-grid cell coordinates;
+- uniform rainfall pulses;
+- spatial rainfall pulses on the selected demo-world grid.
+
+The builder supports adding, editing and removing events, assigns unique event IDs by default, orders the displayed plan by tick while preserving same-tick insertion order, and serialises the plan to the runtime's existing portable JSON event-plan contract. The advanced JSON editor remains available for inspection and specialist editing. UI copy explicitly identifies current limitations: one storm lifecycle per run, grid-cell track coordinates rather than geographic coordinates, and exact demo-world spatial rainfall grid alignment.
+
+This is an initial authoring workflow, not yet the complete scenario editor described in section 5. It does not yet provide geographic drawing/reprojection, import and metadata inspection, multiple independent storm tracks, arbitrary event duplication, or a dependency graph.
+
+### 11.2 Runtime and backend state at this checkpoint
+
+The existing event backend registers `storm_lifecycle`, `storm_track_update`, `rainfall_pulse` and `spatial_rainfall_pulse`. The storm lifecycle still enforces exactly one start and one end per run. Spatial rainfall pulses are validated against the demo-world raster dimensions and no-data mask. The track update payload uses explicit model-grid cell coordinates; it must not be populated directly with longitude/latitude.
+
+The event-plan fingerprint and handler-version-sensitive backend fingerprint are already part of the event-runner implementation. Structured, human-readable handler-version maps in run manifests remain outstanding.
+
+### 11.3 Verification
+
+New UI tests assert the structured authoring controls, available handler fields, advanced JSON fallback and explicit disclosure of current lifecycle/coordinate limitations. GitHub Actions Python CI and Python quality workflows were triggered by the development-branch commits; their final results must be checked before PR readiness. No claim of a passing test suite is made in this progress entry.
+
+### 11.4 Remaining UI work
+
+1. Add a true event timeline with visible lifecycle spans, overlap, ordering and process dependencies.
+2. Add map overlays for event tracks, spatial footprints, affected cells and event-specific layers.
+3. Add safe duplication/copying and richer per-event parameter summaries.
+4. Add imported-world and geographic-coordinate workflows, including explicit CRS selection/transformation and validation.
+5. Add dataset import and preflight inspection for metadata, units, coverage, time resolution, missing data, quality flags and licensing.
+6. Add runtime overlays and replay navigation that distinguish live state from historical snapshots.
+7. Exercise the UI with mixed-event scenarios, checkpoint continuation and read-only replay.
+
+### 11.5 Remaining backend work that affects the UI
+
+The structured builder currently reflects backend capabilities rather than promising future handlers. The next implementation steps remain multiple independent storm lifecycles, explicit process composition/dependency ordering, structured provenance, imported-world spatial forcing, and then the additional initial hazard families in the dependency order in section 7. Coastal surge/wave processes and drought must retain distinct physical semantics and validation boundaries. Tornado and volcanic processes must expose their distinct spatial/temporal products and downstream effects rather than being represented as generic damage events.
