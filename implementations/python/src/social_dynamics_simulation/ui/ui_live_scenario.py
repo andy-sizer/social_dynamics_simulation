@@ -476,6 +476,8 @@ function syncEventPlanEditor() {
     item.append(summary);
     const edit = document.createElement("button"); edit.type = "button"; edit.textContent = "Edit";
     edit.addEventListener("click", () => editEvent(index)); item.append(edit);
+    const duplicate = document.createElement("button"); duplicate.type = "button"; duplicate.textContent = "Duplicate";
+    duplicate.addEventListener("click", () => duplicateEvent(index)); item.append(duplicate);
     const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Remove";
     remove.addEventListener("click", () => removeEvent(index)); item.append(remove);
     list.append(item);
@@ -538,6 +540,22 @@ function editEvent(sortedIndex) {
     eventBuilderStatus("Editing " + event.event_id + ". Save to update it.");
   } catch (error) { eventBuilderStatus(error.message); }
 }
+function duplicateEvent(sortedIndex) {
+  try {
+    ensureEventEntriesCurrent();
+    const ordered = eventEntries.slice().sort((a, b) => a.event.tick - b.event.tick || a.order - b.order);
+    const selected = ordered[sortedIndex];
+    if (!selected) return;
+    const duplicate = JSON.parse(JSON.stringify(selected.event));
+    const base = duplicate.event_id + "-copy";
+    let candidate = base, suffix = 2;
+    while (eventEntries.some(entry => entry.event.event_id === candidate)) candidate = base + "-" + suffix++;
+    duplicate.event_id = candidate;
+    eventEntries.push({ event: duplicate, order: nextEventOrder++ });
+    syncEventPlanEditor();
+  } catch (error) { eventBuilderStatus(error.message); }
+}
+
 function removeEvent(sortedIndex) {
   try {
     ensureEventEntriesCurrent();
