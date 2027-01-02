@@ -593,7 +593,9 @@ def test_spatial_rainfall_pulse_rejects_world_grid_dimension_mismatch():
         backend.prepare()
 
 
-def track_update_event(event_id, tick, *, row, column, row_velocity=0.0, column_velocity=0.0):
+def track_update_event(
+    event_id, tick, *, row, column, row_velocity=0.0, column_velocity=0.0
+):
     return EnvironmentalEvent.create(
         event_id,
         "storm_track_update",
@@ -728,7 +730,14 @@ def test_storm_track_update_is_restored_without_duplicate_history():
     assert observation.run.tick == 5
 
 
-def drought_event(event_id, tick, action, *, precipitation_multiplier=None, evapotranspiration_mm_per_tick=None):
+def drought_event(
+    event_id,
+    tick,
+    action,
+    *,
+    precipitation_multiplier=None,
+    evapotranspiration_mm_per_tick=None,
+):
     payload = {"action": action}
     if precipitation_multiplier is not None:
         payload["precipitation_multiplier"] = precipitation_multiplier
@@ -740,7 +749,9 @@ def drought_event(event_id, tick, action, *, precipitation_multiplier=None, evap
 def test_drought_handler_validates_prescribed_precipitation_and_et_forcing():
     handler = DroughtLifecycleEventHandler()
     valid = drought_event(
-        "drought-start", 1, "start",
+        "drought-start",
+        1,
+        "start",
         precipitation_multiplier=0.25,
         evapotranspiration_mm_per_tick=2.0,
     )
@@ -749,53 +760,66 @@ def test_drought_handler_validates_prescribed_precipitation_and_et_forcing():
     assert translated.precipitation_multiplier == pytest.approx(0.25)
     assert translated.evapotranspiration_mm_per_tick == pytest.approx(2.0)
     with pytest.raises(ValueError, match="between zero and one"):
-        handler.translate(drought_event(
-            "bad-drought", 1, "start",
-            precipitation_multiplier=1.5,
-            evapotranspiration_mm_per_tick=2.0,
-        ))
+        handler.translate(
+            drought_event(
+                "bad-drought",
+                1,
+                "start",
+                precipitation_multiplier=1.5,
+                evapotranspiration_mm_per_tick=2.0,
+            )
+        )
     with pytest.raises(ValueError, match="non-negative"):
-        handler.translate(drought_event(
-            "bad-et", 1, "start",
-            precipitation_multiplier=0.25,
-            evapotranspiration_mm_per_tick=-1.0,
-        ))
+        handler.translate(
+            drought_event(
+                "bad-et",
+                1,
+                "start",
+                precipitation_multiplier=0.25,
+                evapotranspiration_mm_per_tick=-1.0,
+            )
+        )
 
 
 def test_drought_lifecycle_scales_precipitation_and_applies_soil_water_et():
     backend = TerrainEnvironmentEventBackend(horizon_exclusive=6)
     backend.schedule(storm_event("storm-start", 0, "start"))
-    backend.schedule(drought_event(
-        "drought-start", 1, "start",
-        precipitation_multiplier=0.0,
-        evapotranspiration_mm_per_tick=2.0,
-    ))
-    backend.schedule(drought_event(
-        "drought-end", 4, "end",
-    ))
+    backend.schedule(
+        drought_event(
+            "drought-start",
+            1,
+            "start",
+            precipitation_multiplier=0.0,
+            evapotranspiration_mm_per_tick=2.0,
+        )
+    )
+    backend.schedule(drought_event("drought-end", 4, "end"))
     backend.schedule(storm_event("storm-end", 5, "end"))
     backend.prepare()
     backend.start()
     _, observation = backend.advance_to(6)
     records = observation.history.records
     drought_records = [
-        record.observation for record in records
-        if record.kind == "event" and record.observation.event_type.startswith("drought_")
+        record.observation
+        for record in records
+        if record.kind == "event"
+        and record.observation.event_type.startswith("drought_")
     ]
     assert [record.event_type for record in drought_records] == [
-        "drought_started", "drought_ended"
+        "drought_started",
+        "drought_ended",
     ]
     assert [record.event_id for record in drought_records] == [
-        "drought-start", "drought-end"
+        "drought-start",
+        "drought-end",
     ]
     process_records = [
-        record.observation for record in records
-        if record.kind == "process" and record.observation.process_id == "environmental-water-step"
+        record.observation
+        for record in records
+        if record.kind == "process"
+        and record.observation.process_id == "environmental-water-step"
     ]
-    drought_interval = next(
-        record for record in process_records
-        if record.tick == 1
-    )
+    drought_interval = next(record for record in process_records if record.tick == 1)
     diagnostics = json.loads(drought_interval.diagnostics_json)
     assert diagnostics["rainfall_input_mm"] == pytest.approx(0.0)
     assert diagnostics["actual_evapotranspiration_mm"] > 0.0
