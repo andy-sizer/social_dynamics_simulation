@@ -102,7 +102,7 @@ li { margin: .3rem 0; }
 <div class="event-field" id="field-spatial-rainfall"><label for="event-rainfall-grid">Rainfall grid (JSON; mm/tick; null = no data)</label><textarea id="event-rainfall-grid" rows="3" placeholder="[[0, 2.5], [null, 5]]"></textarea><p class="muted">The grid must exactly match the selected demo-world dimensions and no-data mask.</p></div>
 <div class="event-field" id="field-drought"><label for="drought-precipitation-multiplier">Precipitation multiplier (0–1)</label><input id="drought-precipitation-multiplier" type="number" min="0" max="1" step="any" value="0.2"><label for="drought-et-demand">Evapotranspiration demand (mm/tick)</label><input id="drought-et-demand" type="number" min="0" step="any" value="2"><p class="muted">Prescribed drought forcing scales the existing storm-rainfall field and applies uniform soil-water evapotranspiration demand. It is not a drought index or observed drought reconstruction.</p></div>
 </div>
-<div class="toolbar"><button id="add-event" type="button">Add event to plan</button><button id="cancel-event-edit" type="button" hidden>Cancel edit</button><button id="clear-events" type="button">Clear event plan</button><button id="load-interaction-example" type="button">Load mixed-event example</button></div>
+<div class="toolbar"><button id="add-event" type="button">Add event to plan</button><button id="cancel-event-edit" type="button" hidden>Cancel edit</button><button id="clear-events" type="button">Clear event plan</button><label for="scenario-template">Scenario template</label><select id="scenario-template"><option value="compound">Two storms + drought + rainfall</option><option value="single">Single-storm control</option><option value="overlap">Two overlapping storms</option><option value="sequential">Two sequential storms</option></select><button id="load-scenario-template" type="button">Load template</button><button id="load-interaction-example" type="button">Load mixed-event example</button></div>
 <p class="muted">The example combines two independently tracked storms, a prescribed drought interval and additional rainfall. It demonstrates event/process composition, not atmospheric interaction between storms.</p>
 <p id="event-builder-status" class="muted" role="status" aria-live="polite">No custom events added. The built-in scenario will be used unless you add events.</p>
 <div class="event-diagnostics" aria-label="Scenario interaction analysis"><strong>Scenario interaction checks</strong><ul id="event-plan-diagnostics"><li>Add events to inspect lifecycle and overlap relationships.</li></ul></div>
@@ -808,6 +808,49 @@ function loadInteractionExample() {
   syncEventPlanEditor();
   eventBuilderStatus("Mixed-event example loaded: 2 independent storms, 1 drought interval and 1 rainfall pulse across 14 ticks. Review or edit the plan before creating the run.");
 }
+function loadScenarioTemplate() {
+  const selected = byId("scenario-template").value;
+  loadInteractionExample();
+  if (selected === "single") {
+    for (let index = eventEntries.length - 1; index >= 0; index--) {
+      const event = eventEntries[index].event;
+      if (event.payload.storm_id === "storm-east" ||
+          event.event_type === "drought_lifecycle" ||
+          event.event_type === "rainfall_pulse") eventEntries.splice(index, 1);
+    }
+  } else if (selected === "overlap") {
+    for (let index = eventEntries.length - 1; index >= 0; index--) {
+      const event = eventEntries[index].event;
+      if (event.event_type === "drought_lifecycle" ||
+          event.event_type === "rainfall_pulse") eventEntries.splice(index, 1);
+    }
+  } else if (selected === "sequential") {
+    for (const entry of eventEntries) {
+      const event = entry.event;
+      if (event.payload.storm_id === "storm-east" &&
+          event.event_type === "storm_lifecycle" &&
+          event.payload.action === "start") event.tick = 12;
+      if (event.payload.storm_id === "storm-east" &&
+          event.event_type === "storm_track_update") event.tick = 16;
+      if (event.payload.storm_id === "storm-east" &&
+          event.event_type === "storm_lifecycle" &&
+          event.payload.action === "end") event.tick = 22;
+      if (event.event_type === "drought_lifecycle" ||
+          event.event_type === "rainfall_pulse") entry.remove = true;
+    }
+    for (let index = eventEntries.length - 1; index >= 0; index--) {
+      if (eventEntries[index].remove) eventEntries.splice(index, 1);
+    }
+  }
+  syncEventPlanEditor();
+  const descriptions = {
+    compound: "Compound template loaded: two overlapping storms, prescribed drought and an additional rainfall pulse.",
+    single: "Single-storm control loaded: one storm lifecycle with an intensity change.",
+    overlap: "Overlapping-storm template loaded: two independent storms share part of the run horizon.",
+    sequential: "Sequential-storm template loaded: the second storm begins after the first storm ends."
+  };
+  eventBuilderStatus(descriptions[selected] || "Scenario template loaded.");
+}
 function addOrSaveEvent() {
   try {
     ensureEventEntriesCurrent();
@@ -886,6 +929,7 @@ byId("event-plan").addEventListener("change", () => {
 });
 byId("add-event").addEventListener("click", addOrSaveEvent);
 byId("load-interaction-example").addEventListener("click", loadInteractionExample);
+byId("load-scenario-template").addEventListener("click", loadScenarioTemplate);
 byId("cancel-event-edit").addEventListener("click", () => { resetEventForm(); eventBuilderStatus("Edit cancelled."); });
 byId("clear-events").addEventListener("click", () => { eventEntries.length = 0; byId("event-plan").value = ""; lastRenderedPlanJson = ""; resetEventForm(); syncEventPlanEditor(); });
 byId("event-plan").addEventListener("change", () => {
