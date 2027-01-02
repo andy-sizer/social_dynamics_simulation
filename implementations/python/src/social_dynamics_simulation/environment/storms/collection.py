@@ -35,7 +35,11 @@ class StormLifecycleTransition:
     def __post_init__(self) -> None:
         if type(self.tick) is not int or self.tick < 0:
             raise ValueError("storm transition tick must be a non-negative integer")
-        if not isinstance(self.action, str) or self.action not in {"start", "intensity_change", "end"}:
+        if not isinstance(self.action, str) or self.action not in {
+            "start",
+            "intensity_change",
+            "end",
+        }:
             raise ValueError("unsupported storm lifecycle action")
         if self.action == "intensity_change":
             value = self.intensity_multiplier
@@ -97,7 +101,9 @@ class StormInstancePlan:
             raise TypeError("lifecycle must be a tuple")
         if not self.lifecycle:
             raise ValueError("lifecycle must be a non-empty tuple")
-        if not all(isinstance(item, StormLifecycleTransition) for item in self.lifecycle):
+        if not all(
+            isinstance(item, StormLifecycleTransition) for item in self.lifecycle
+        ):
             raise TypeError("lifecycle must contain StormLifecycleTransition values")
         if tuple(sorted(item.tick for item in self.lifecycle)) != tuple(
             item.tick for item in self.lifecycle
@@ -115,16 +121,10 @@ class StormInstancePlan:
             item.tick for item in self.lifecycle if item.action == "intensity_change"
         ]
         start_index = next(
-            index
-            for index, item in enumerate(self.lifecycle)
-            if item.action == "start"
+            index for index, item in enumerate(self.lifecycle) if item.action == "start"
         )
-        if any(
-            not start <= tick < end
-            for tick in intensity_ticks
-        ) or any(
-            item.tick == start
-            and index < start_index
+        if any(not start <= tick < end for tick in intensity_ticks) or any(
+            item.tick == start and index < start_index
             for index, item in enumerate(self.lifecycle)
             if item.action == "intensity_change"
         ):
@@ -162,7 +162,9 @@ class StormCollectionPlan:
             raise ValueError("storm IDs must be unique within a collection")
         if type(self.horizon_exclusive) is not int or self.horizon_exclusive <= 0:
             raise ValueError("horizon_exclusive must be a positive integer")
-        if not isinstance(self.composition_policy, str) or self.composition_policy not in {"additive", "maximum"}:
+        if not isinstance(
+            self.composition_policy, str
+        ) or self.composition_policy not in {"additive", "maximum"}:
             raise ValueError("composition_policy must be additive or maximum")
         if any(
             item.lifecycle[-1].tick >= self.horizon_exclusive for item in self.storms
@@ -190,15 +192,21 @@ class StormCollectionPlan:
                         "intensity_multiplier": item.initial_state.intensity_multiplier,
                     },
                     "lifecycle": [
-                        {"tick": event.tick, "action": event.action,
-                         "intensity_multiplier": event.intensity_multiplier}
+                        {
+                            "tick": event.tick,
+                            "action": event.action,
+                            "intensity_multiplier": event.intensity_multiplier,
+                        }
                         for event in item.lifecycle
                     ],
                     "track_fixes": [
-                        {"tick": fix.tick, "centre_row": fix.centre_row,
-                         "centre_column": fix.centre_column,
-                         "velocity_rows_per_tick": fix.velocity_rows_per_tick,
-                         "velocity_columns_per_tick": fix.velocity_columns_per_tick}
+                        {
+                            "tick": fix.tick,
+                            "centre_row": fix.centre_row,
+                            "centre_column": fix.centre_column,
+                            "velocity_rows_per_tick": fix.velocity_rows_per_tick,
+                            "velocity_columns_per_tick": fix.velocity_columns_per_tick,
+                        }
                         for fix in item.track_fixes
                     ],
                 }
@@ -262,7 +270,8 @@ def compose_storm_rainfall(
                     if not state["active"]:
                         raise ValueError(f"storm {instance.storm_id} is inactive")
                     storm = replace(
-                        storm, intensity_multiplier=float(transition.intensity_multiplier)
+                        storm,
+                        intensity_multiplier=float(transition.intensity_multiplier),
                     )
                 else:
                     if not state["active"]:
@@ -274,7 +283,9 @@ def compose_storm_rainfall(
                 if fix.tick != tick:
                     break
                 if not state["active"]:
-                    raise ValueError(f"storm {instance.storm_id} track update while inactive")
+                    raise ValueError(
+                        f"storm {instance.storm_id} track update while inactive"
+                    )
                 storm = replace(
                     storm,
                     centre_row=fix.centre_row,
@@ -286,7 +297,12 @@ def compose_storm_rainfall(
             state["storm"] = storm
             layer = rainfall_field(
                 world,
-                replace(storm, intensity_multiplier=storm.intensity_multiplier if state["active"] else 0.0),
+                replace(
+                    storm,
+                    intensity_multiplier=storm.intensity_multiplier
+                    if state["active"]
+                    else 0.0,
+                ),
             )
             valid_values = [
                 value for row in layer.values for value in row if value is not None
