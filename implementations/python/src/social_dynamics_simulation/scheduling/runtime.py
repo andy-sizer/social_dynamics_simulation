@@ -51,6 +51,7 @@ class RunConfig:
     rng_seed: int | None = None
     rng_seed_source: str = "caller"
     source_config_fingerprint: str | None = None
+    handler_versions_used: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if self.scheduler_id is not None and (
@@ -70,6 +71,21 @@ class RunConfig:
             raise ValueError(
                 "source_config_fingerprint must be a lowercase SHA-256 hex digest"
             )
+        if not isinstance(self.handler_versions_used, Mapping):
+            raise TypeError("handler_versions_used must be a mapping")
+        versions: dict[str, str] = {}
+        for event_type, version in self.handler_versions_used.items():
+            if (
+                not isinstance(event_type, str)
+                or not event_type.strip()
+                or not isinstance(version, str)
+                or not version.strip()
+            ):
+                raise ValueError("handler versions require non-empty string keys and values")
+            versions[event_type] = version
+        object.__setattr__(
+            self, "handler_versions_used", MappingProxyType(dict(sorted(versions.items())))
+        )
         if not isinstance(self.rng_seed_source, str) or self.rng_seed_source not in {
             "caller",
             "os_entropy",
@@ -154,6 +170,24 @@ class RunManifest:
     config_fingerprint: str | None
     source_config_fingerprint: str | None
     rng_descriptor: RNGDescriptor
+    handler_versions_used: Mapping[str, str] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.handler_versions_used, Mapping):
+            raise TypeError("handler_versions_used must be a mapping")
+        versions: dict[str, str] = {}
+        for event_type, version in self.handler_versions_used.items():
+            if (
+                not isinstance(event_type, str)
+                or not event_type.strip()
+                or not isinstance(version, str)
+                or not version.strip()
+            ):
+                raise ValueError("handler versions require non-empty string keys and values")
+            versions[event_type] = version
+        object.__setattr__(
+            self, "handler_versions_used", MappingProxyType(dict(sorted(versions.items())))
+        )
 
     def to_json(self) -> str:
         """Return canonical JSON with the exact root seed and its provenance."""
@@ -165,6 +199,7 @@ class RunManifest:
             "config_version": self.config_version,
             "config_fingerprint": self.config_fingerprint,
             "source_config_fingerprint": self.source_config_fingerprint,
+            "handler_versions_used": dict(self.handler_versions_used),
             "rng": {
                 "algorithm_id": self.rng_descriptor.algorithm_id,
                 "algorithm_version": self.rng_descriptor.algorithm_version,
@@ -369,6 +404,7 @@ class SchedulerRegistry:
             rng_seed=config.rng_seed,
             rng_seed_source=config.rng_seed_source,
             source_config_fingerprint=config.source_config_fingerprint,
+            handler_versions_used=config.handler_versions_used,
         )
         backend = registration.factory(resolved)
         if not isinstance(backend, SchedulerBackend):
@@ -434,6 +470,7 @@ class SchedulerRuntime:
                     else None,
                     "rng_seed_source": config.rng_seed_source,
                     "source_config_fingerprint": config.source_config_fingerprint,
+                    "handler_versions_used": dict(config.handler_versions_used),
                 },
                 sort_keys=True,
                 separators=(",", ":"),
@@ -497,6 +534,7 @@ class SchedulerRuntime:
             rng_seed=config.rng_seed,
             rng_seed_source=config.rng_seed_source,
             source_config_fingerprint=config.source_config_fingerprint,
+            handler_versions_used=config.handler_versions_used,
         )
         rng = (
             RunRandomStreams(resolved.rng_seed)
@@ -506,7 +544,7 @@ class SchedulerRuntime:
         run_id = str(uuid4())
         fingerprint = self._fingerprint(resolved)
         manifest = RunManifest(
-            "sds-run-manifest-v2",
+            "sds-run-manifest-v3",
             run_id,
             scheduler_id,
             scheduler_id,
@@ -514,6 +552,7 @@ class SchedulerRuntime:
             fingerprint,
             resolved.source_config_fingerprint,
             rng.descriptor,
+            resolved.handler_versions_used,
         )
         history = RunHistory(run_id)
         history.start_segment(scheduler_id, 0)
@@ -736,6 +775,7 @@ class SchedulerRuntime:
                 "rng",
             }
             required_manifest_v2 = required_manifest_v1 | {"initial_scheduler_id"}
+            required_manifest_v3 = required_manifest_v2 | {"handler_versions_used"}
             if not isinstance(manifest_raw, dict):
                 raise ValueError("run manifest fields are invalid")
             manifest_schema = manifest_raw.get("schema_version")
@@ -744,16 +784,39 @@ class SchedulerRuntime:
                 and set(manifest_raw) == required_manifest_v1
             ):
                 initial_scheduler_id = manifest_raw["scheduler_id"]
+                handler_versions_used = {}
             elif (
                 manifest_schema == "sds-run-manifest-v2"
                 and set(manifest_raw) == required_manifest_v2
             ):
                 initial_scheduler_id = manifest_raw["initial_scheduler_id"]
+                handler_versions_used = {}
                 if (
                     not isinstance(initial_scheduler_id, str)
                     or not initial_scheduler_id.strip()
                 ):
                     raise ValueError("initial scheduler identity is invalid")
+            elif (
+                manifest_schema == "sds-run-manifest-v3"
+                and set(manifest_raw) == required_manifest_v3
+            ):
+                initial_scheduler_id = manifest_raw["initial_scheduler_id"]
+                handler_versions_used = manifest_raw["handler_versions_used"]
+                if (
+                    not isinstance(initial_scheduler_id, str)
+                    or not initial_scheduler_id.strip()
+                ):
+                    raise ValueError("initial scheduler identity is invalid")
+                if not isinstance(handler_versions_used, dict) or any(
+                    not isinstance(key, str)
+                    or not key.strip()
+                    or not isinstance(value, str)
+                    or not value.strip()
+                    for key, value in handler_versions_used.items()
+                ):
+                    raise ValueError("run manifest handler versions are invalid")
+                if list(handler_versions_used) != sorted(handler_versions_used):
+                    raise ValueError("run manifest handler versions are not sorted")
             else:
                 raise ValueError("run manifest fields/schema are invalid")
             rng_raw = manifest_raw["rng"]
@@ -788,6 +851,7 @@ class SchedulerRuntime:
                 or manifest_raw["config_fingerprint"] != fingerprint
                 or manifest_raw["source_config_fingerprint"]
                 != resolved_config.source_config_fingerprint
+                or dict(handler_versions_used) != dict(resolved_config.handler_versions_used)
             ):
                 raise ValueError("run manifest does not match checkpoint/configuration")
             if restored_history is not None:
@@ -848,7 +912,7 @@ class SchedulerRuntime:
             ):
                 raise ValueError("restored scheduler tick/state validation failed")
             manifest = RunManifest(
-                "sds-run-manifest-v2",
+                "sds-run-manifest-v3",
                 checkpoint.run_id,
                 initial_scheduler_id,
                 scheduler_id,
@@ -856,6 +920,7 @@ class SchedulerRuntime:
                 fingerprint,
                 resolved_config.source_config_fingerprint,
                 descriptor,
+                handler_versions_used,
             )
             record = _RunRecord(
                 checkpoint.run_id,
@@ -1141,6 +1206,7 @@ class SchedulerRuntime:
                                 source_config_fingerprint=(
                                     record.config.source_config_fingerprint
                                 ),
+                                handler_versions_used=record.config.handler_versions_used,
                             )
                             target_fingerprint = self._fingerprint(target_config)
                             if target_fingerprint is None:
@@ -1199,7 +1265,7 @@ class SchedulerRuntime:
                             )
                             staged_history_json = staged_history.to_json()
                             target_manifest = RunManifest(
-                                "sds-run-manifest-v2",
+                                "sds-run-manifest-v3",
                                 record.run_id,
                                 record.manifest.initial_scheduler_id,
                                 target_scheduler_id,
@@ -1207,6 +1273,7 @@ class SchedulerRuntime:
                                 target_fingerprint,
                                 target_config.source_config_fingerprint,
                                 target_rng.descriptor,
+                                record.manifest.handler_versions_used,
                             )
                             envelope = SchedulerTransferEnvelope(
                                 run_id=record.run_id,
