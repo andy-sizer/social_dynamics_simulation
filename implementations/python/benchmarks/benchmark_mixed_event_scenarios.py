@@ -247,10 +247,7 @@ def run_mixed_event_benchmark(
             metrics = (
                 len(event_records),
                 len(process_records),
-                sum(
-                    float(item.get("rainfall_input_mm", 0.0))
-                    for item in diagnostics
-                ),
+                sum(float(item.get("rainfall_input_mm", 0.0)) for item in diagnostics),
                 sum(
                     float(item.get("actual_evapotranspiration_mm", 0.0))
                     for item in diagnostics
@@ -259,9 +256,7 @@ def run_mixed_event_benchmark(
                     (
                         abs(float(item["water_balance_error_mm"]))
                         for item in diagnostics
-                        if isinstance(
-                            item.get("water_balance_error_mm"), (int, float)
-                        )
+                        if isinstance(item.get("water_balance_error_mm"), (int, float))
                     ),
                     default=0.0,
                 ),
@@ -301,9 +296,7 @@ def main() -> None:
     report = {
         "python": sys.version,
         "platform": platform.platform(),
-        "results": [
-            asdict(result) for result in run_mixed_event_benchmark()
-        ],
+        "results": [asdict(result) for result in run_mixed_event_benchmark()],
     }
     print(json.dumps(report, indent=2, sort_keys=True))
 
