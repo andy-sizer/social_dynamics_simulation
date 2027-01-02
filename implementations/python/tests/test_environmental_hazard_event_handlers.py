@@ -73,7 +73,9 @@ def test_hazard_handler_translates_family_specific_spatial_event(event_type, pay
 
 
 @pytest.mark.parametrize(("event_type", "payload"), HAZARDS)
-def test_hazard_event_is_dispatched_and_retained_in_runtime_history(event_type, payload):
+def test_hazard_event_is_dispatched_and_retained_in_runtime_history(
+    event_type, payload
+):
     backend = TerrainEnvironmentEventBackend(horizon_exclusive=2)
     event = EnvironmentalEvent.create("hazard-1", event_type, 0, payload)
     backend.schedule(event)
@@ -87,9 +89,7 @@ def test_hazard_event_is_dispatched_and_retained_in_runtime_history(event_type, 
         for record in observation.history.records
         if record.kind == "event"
     ]
-    hazard_record = next(
-        record for record in records if record.event_id == "hazard-1"
-    )
+    hazard_record = next(record for record in records if record.event_id == "hazard-1")
     assert hazard_record.event_type == f"{event_type}_recorded"
     assert hazard_record.source_subsystem == "environmental_hazard_handler"
 
@@ -145,7 +145,6 @@ def test_earthquake_requires_explicit_intensity_scale():
 
     with pytest.raises(ValueError, match="intensity_scale"):
         EnvironmentalHazardEventHandler("earthquake_event").translate(event)
-
 
 
 def test_mixed_hazard_events_at_one_tick_keep_plan_order():
