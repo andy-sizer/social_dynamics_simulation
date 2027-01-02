@@ -1,7 +1,7 @@
 """Concrete environmental event handlers over the terrain runtime facade.
 
-Storm lifecycle and rainfall pulse events are translated into existing
-storm/rainfall process inputs. The backend owns no simulation clock or
+Storm lifecycle, rainfall pulse and prescribed drought forcing events are
+translated into existing storm and soil-water process inputs. The backend owns no simulation clock or
 environmental process equations.
 """
 
@@ -319,7 +319,7 @@ class EnvironmentalEventHandlerRegistry:
 
 
 class TerrainEnvironmentEventBackend:
-    """Execute storm and rainfall events through TerrainEnvironmentSimulation."""
+    """Execute storm, rainfall and drought forcing through the existing runtime."""
 
     MAX_HORIZON = 10_000
 
