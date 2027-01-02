@@ -625,7 +625,9 @@ class _TerrainEnvironmentStateCodec:
                         item[2],
                         item[3] if len(item) >= 4 else None,
                         item[4] if len(item) >= 5 else "demo-storm",
-                        StormState(**item[5]) if len(item) == 6 and item[5] is not None else None,
+                        StormState(**item[5])
+                        if len(item) == 6 and item[5] is not None
+                        else None,
                     )
                     for item in raw_plan
                     if isinstance(item, list) and len(item) in {3, 4, 5, 6}
@@ -997,9 +999,7 @@ class _CustomWorldTerrainEnvironmentStateCodec:
                         )
         if any(layer.shape != expected_shape for layer in rainfall_schedule):
             raise ValueError("checkpoint rainfall rasters do not match world grid")
-        if any(
-            layer.shape != expected_shape for layer in evapotranspiration_schedule
-        ):
+        if any(layer.shape != expected_shape for layer in evapotranspiration_schedule):
             raise ValueError(
                 "checkpoint evapotranspiration rasters do not match world grid"
             )
@@ -1177,16 +1177,12 @@ class TerrainEnvironmentSimulation:
                 )
             )
         state.process_composition_plan = plan
-        specs_by_id = {
-            spec.component_id: spec for spec in plan.ordered_components()
-        }
+        specs_by_id = {spec.component_id: spec for spec in plan.ordered_components()}
         return tuple(
             WindowedRecurringProcess(
                 process_by_id[spec.component_id],
                 spec,
-                dependency_specs=tuple(
-                    specs_by_id[item] for item in spec.dependencies
-                ),
+                dependency_specs=tuple(specs_by_id[item] for item in spec.dependencies),
                 plan_fingerprint=plan.fingerprint,
             )
             for spec in plan.ordered_components()
@@ -1413,9 +1409,7 @@ class TerrainEnvironmentSimulation:
         storm_ids = {event.storm_id for event in event_plan}
         if len(storm_ids) != 1:
             raise ValueError("create_world_run accepts one primary storm lifecycle")
-        primary_start = next(
-            event for event in event_plan if event.action == "start"
-        )
+        primary_start = next(event for event in event_plan if event.action == "start")
         if primary_start.initial_state is not None:
             storm = primary_start.initial_state
         elif primary_start.storm_id != "demo-storm":
