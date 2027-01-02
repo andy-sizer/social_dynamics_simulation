@@ -129,7 +129,9 @@ li { margin: .3rem 0; }
 .event-diagnostics li{margin:.2rem 0}
 .event-diagnostics .warning{font-weight:600}
 #compare-table{width:100%;border-collapse:collapse;margin-top:.5rem}
+#process-summary-table{width:100%;border-collapse:collapse;margin:.5rem 0}
 #compare-table th,#compare-table td{text-align:left;padding:.45rem;border-bottom:1px solid #8885;font-variant-numeric:tabular-nums}
+#process-summary-table th,#process-summary-table td{text-align:left;padding:.45rem;border-bottom:1px solid #8885;font-variant-numeric:tabular-nums}
 #compare-table td:not(:first-child),#compare-table th:not(:first-child){text-align:right}
 .cell{position:relative}
 .cell.event-track-preview{outline:2px dashed currentColor;outline-offset:-3px}
@@ -345,10 +347,12 @@ function renderProcessSummary() {
   }
   if (!summary.size) {
     const row = document.createElement("tr");
-    addText(row, "td", "No process observations in the loaded history window.");
-    const empty = document.createElement("td");
-    empty.colSpan = 2;
-    row.append(empty);
+    const empty = addText(
+      row,
+      "td",
+      "No process observations in the loaded history window."
+    );
+    empty.colSpan = 3;
     body.append(row);
     return;
   }
