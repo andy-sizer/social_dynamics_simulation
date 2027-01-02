@@ -1,6 +1,7 @@
 """Contract tests for runtime-owned lifecycle and detached run inspection."""
 
 from dataclasses import replace
+import json
 from threading import Event, Thread
 
 import pytest
@@ -910,7 +911,7 @@ def test_run_manifest_records_sorted_handler_versions_and_restores_them():
         model_components={"counter": {"value": 5}},
     )
 
-    manifest_payload = __import__("json").loads(checkpoint.run_manifest)
+    manifest_payload = json.loads(checkpoint.run_manifest)
     assert manifest_payload["schema_version"] == "sds-run-manifest-v3"
     assert manifest_payload["handler_versions_used"] == {
         "rainfall_pulse": "1",
