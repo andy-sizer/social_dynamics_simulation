@@ -1,9 +1,9 @@
 # V3 Python Test Inventory
 
-**Inventory baseline:** V3.0.8 after merge of PR #141  
+**Inventory baseline:** V3.0.8 after merge of PR #146 (commit `e07e6ad4383230aee038a60e2c430f17b6a8cea9`)  
 **Scope:** `implementations/python/tests/test_*.py`  
 **Current count after legacy retirement:** 109 test modules  
-**Classification:** One primary domain per module, based on filename and module-purpose inspection. This is a navigation inventory, not a claim that every test in a module has the same assurance level.
+**Classification:** One primary domain per module, based on filename and module-purpose inspection. This is a navigation inventory, not a claim that every test in a module has the same assurance level. The exact current tree was enumerated and reconciled with the category lists for this refresh.
 
 ## 1. Executive findings
 
@@ -11,7 +11,7 @@ The suite is broad and contains substantial investment in contracts, determinist
 
 Observed characteristics:
 
-- The earlier 116-module inventory was a V3.0.8 baseline that included seven V1/V2-specific modules now retired.
+- The current 109-module inventory excludes seven V1/V2-specific modules retired by PR #146.
 - The suite includes unit-like checks, API/runtime contracts, property-based tests, component integrations, scenario tests, scientific/reference comparisons, UI tests and performance experiments.
 - Some modules conditionally skip when optional dependencies are absent; others are tied to dedicated workflows or external data.
 - Main Python CI runs most collected tests in one pytest invocation, excluding `test_scheduler_experiment.py` and `test_scheduler_adapters.py`, which are handled by a dedicated workflow.
@@ -19,20 +19,17 @@ Observed characteristics:
 - Ruff CI uses an explicit file allow-list, creating a maintenance obligation when new modules are added.
 - Scientific and benchmark workflows exist separately, but there is no single documented map from test modules to assurance levels and execution lanes.
 
-No tests were moved, deleted or modified as part of this inventory.
+This is a documentation-only inventory refresh. No tests were moved, deleted or modified by this change.
 
 ## 2. Inventory by primary domain
 
-The lists below describe the earlier V3.0.8 inventory and are retained as historical classification context; they are not a current exact partition after the seven-module retirement.
+The lists below are the exact current 109-module partition at the baseline commit recorded above.
 
-### A. Core contracts, configuration, state and reproducibility (16)
+### A. Core contracts, configuration, state and reproducibility (11)
 
-- `test_api_contracts.py`
-- `test_frozen_baseline.py`
 - `test_input_validation.py`
 - `test_no_top_level_compatibility_modules.py`
 - `test_observation_history.py`
-- `test_resource_accounting.py`
 - `test_run_history.py`
 - `test_run_history_store.py`
 - `test_run_rng.py`
@@ -125,7 +122,7 @@ The lists below describe the earlier V3.0.8 inventory and are retained as histor
 - `test_terrain_environment_simulation.py`
 - `test_tropical_cyclone_track.py`
 
-### E. Observation adapters and scientific data validation (11)
+### E. Observation adapters and scientific data validation (10)
 
 - `test_era5_download.py`
 - `test_era5_multihour_run.py`
@@ -137,9 +134,8 @@ The lists below describe the earlier V3.0.8 inventory and are retained as histor
 - `test_haiyan_model_imerg_comparison.py`
 - `test_ibtracs.py`
 - `test_imerg_observation_adapter.py`
-- `test_statistics.py`
 
-### F. Social dynamics and collective action (10)
+### F. Social dynamics and collective action (9)
 
 - `test_collective_action_h0.py`
 - `test_social_affiliation_experiments.py`
@@ -150,7 +146,6 @@ The lists below describe the earlier V3.0.8 inventory and are retained as histor
 - `test_social_interaction_evidence.py`
 - `test_social_observation_evidence.py`
 - `test_social_relationship_episodes.py`
-- `test_targeted_interactions.py`
 
 ### G. UI and presentation (5)
 
@@ -160,7 +155,7 @@ The lists below describe the earlier V3.0.8 inventory and are retained as histor
 - `test_ui_scenario_timeline.py`
 - `test_ui_static_explorer.py`
 
-**Count check:** 16 + 36 + 23 + 15 + 11 + 10 + 5 = 116.
+**Count check:** 11 + 36 + 23 + 15 + 10 + 9 + 5 = 109.
 
 ## 3. Cross-cutting observations and risks
 
@@ -174,7 +169,7 @@ The default Python CI invocation is broad and includes tests that may use option
 
 ### 3.3 Coverage
 
-The current 100% line/branch threshold applies to a defined protected V2/shared-validation set. It should remain scoped unless and until meaningful coverage targets are defined for other components. Coverage is not a proxy for scientific validity or scenario completeness.
+Main Python CI reports line and branch coverage for the maintained `social_dynamics_simulation` package. The former V2-specific 100% coverage gate was removed by PR #146; coverage remains a software-maintenance signal, not a proxy for scientific validity or scenario completeness.
 
 ### 3.4 External data and scientific claims
 
@@ -190,13 +185,12 @@ Adapters for Mesa, SimPy and Mason-like prototypes have different dependency and
 
 ## 4. Immediate priorities derived from inventory
 
-1. Define and document assurance levels and pytest markers.
-2. Map existing CI workflows to assurance levels and execution lanes.
-3. Identify exact tests requiring external data, credentials, optional dependencies or prototype source trees.
-4. Add deterministic scenario/fixture conventions, building on the mixed-hazard scenario builder introduced in PR #141.
-5. Pilot classification on scheduler, environmental, geography and UI areas.
-6. Keep the existing flat structure during adoption; avoid a high-churn mass move.
-7. Treat scientific validation and performance evidence as separate outputs from ordinary software CI.
+1. Complete primary-domain inventory reconciliation after removals and additions; this refresh completes that task.
+2. Continue applying assurance/execution markers incrementally where module behaviour has been inspected; marker registration alone is not classification.
+3. Map optional-engine, external-data and scientific-reference tests to explicit execution paths before changing workflow selection.
+4. Retain deterministic scenario/fixture conventions, including the mixed-hazard builder introduced in PR #141.
+5. Keep the existing flat structure; avoid a high-churn mass move.
+6. Keep scientific validation and performance evidence separate from ordinary software CI.
 
 ## 5. Inventory maintenance
 
@@ -205,4 +199,6 @@ Update this document when test modules are added, removed, renamed or materially
 
 ## Current-tree reconciliation — 2 January 2027
 
-Seven legacy-specific test modules have been removed: test_api_contracts.py, test_core_v2_namespace_contracts.py, test_frozen_baseline.py, test_resource_accounting.py, test_statistics.py, test_targeted_interactions.py and test_v3_legacy_dependency_boundary.py. The V2-specific portions of test_input_validation.py and test_v3_config.py have been removed while retaining shared validation and V3 configuration coverage. The current tree contains 109 Python test modules. The historical category lists above should not be used as an exact current inventory until a full reclassification refresh is completed.
+The exact current tree contains 109 Python test modules, partitioned above by primary domain. The seven retired V1/V2-specific modules are absent; shared validation in `test_input_validation.py` and V3 configuration coverage in `test_v3_config.py` remain. The inventory was checked against the repository tree at `v3.0.8` commit `e07e6ad4383230aee038a60e2c430f17b6a8cea9`.
+
+This is a filename/module-purpose classification, not an exhaustive per-test assurance map. Marker application and lane selection remain incremental; no marker-based selection or CI split is introduced by this inventory refresh.
