@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - v3.0.25-terrain-evidence-expansion
+      - v3.0.26-drainage-outlet-sensitivity
     paths:
       - .github/workflows/second-region-hydrology-validation.yml
 
@@ -154,12 +155,61 @@ jobs:
                   "maximum_fill_depth_m": None if conditioning is None else conditioning.maximum_fill_depth_m,
               }
 
+          # Hold terrain, no-data mask and fill-depth limit constant while
+          # changing only which outer edge is treated as an outlet.
+          boundary_outlet_masks = {
+              "all_boundary": boundary,
+              "north_edge": frozenset(cell for cell in boundary if cell[0] == 0),
+              "east_edge": frozenset(cell for cell in boundary if cell[1] == columns - 1),
+              "south_edge": frozenset(cell for cell in boundary if cell[0] == rows - 1),
+              "west_edge": frozenset(cell for cell in boundary if cell[1] == 0),
+          }
+          outlet_sensitivity = {}
+          for mask_name, outlet_mask in boundary_outlet_masks.items():
+              conditioned = priority_flood_condition_d8(
+                  elevation,
+                  grid,
+                  boundary_outlet_cells=outlet_mask,
+                  maximum_fill_depth_m=25.0,
+              )
+              partition = partition_d8_basins(
+                  conditioned.downstream_cells,
+                  valid,
+                  grid,
+                  outlet_cells=frozenset(conditioned.outlet_cells),
+                  include_labels=False,
+              )
+              area = derive_d8_channel_candidates(
+                  conditioned.downstream_cells,
+                  valid,
+                  grid,
+                  minimum_contributing_area_km2=10.0,
+              )
+              outlet_sensitivity[mask_name] = {
+                  "selected_boundary_outlets": len(outlet_mask),
+                  "terminal_basins": len(partition.terminal_cells),
+                  "outlet_count": len(partition.outlet_cells),
+                  "interior_sink_count": len(partition.sink_cells),
+                  "largest_basin_cells": max(
+                      (size for _, size in partition.basin_sizes), default=0
+                  ),
+                  "maximum_contributing_area_km2": max(
+                      (value for row in area.contributing_area_km2
+                       for value in row if value is not None),
+                      default=0.0,
+                  ),
+                  "candidate_cells_at_10_km2": len(area.channel_candidate_cells),
+                  "filled_cell_count": conditioned.filled_cell_count,
+                  "maximum_fill_depth_m": conditioned.maximum_fill_depth_m,
+              }
+
           report = {
               "status":"passed",
               "region":{"tile":"N16/E106","bbox_wgs84":[106,16,107,17],"grid_crs":"EPSG:32648","rows":rows,"columns":columns,"cell_size_m":cell_size,"valid_cells":len(valid),"nodata_cells":rows*columns-len(valid)},
               "elevation_source":{"provider":"Copernicus / AWS Open Data","dataset":"GLO-30 Public DSM","url":tile_url,"sha256":checksum,"source_dimensions":[width,height],"source_dtype":dtype,"source_crs":"EPSG:4326","source_extent":list(source_extent),"source_resolution":list(source_resolution),"vertical_datum":"EGM2008"},
               "reference":{"dataset":"HydroRIVERS v10 Asia","archive_sha256":calculate_file_sha256(Path("validation-output/hydrorivers/hydrorivers-v10-asia.zip")),"mapped_reference_cells":len(reference_cells),"note":"Derived reference network; not ground truth. Proximity is not hydrological accuracy."},
               "methods":report_methods,
+              "boundary_outlet_sensitivity_25m":outlet_sensitivity,
               "limits":["Single 1-degree tile; smaller spatial domain than the earlier 660x660 500m regional experiment.","GLO-30 is a DSM, not bare-earth DTM.","500m grid is resampled from GLO-30 and does not resolve channels.","HydroRIVERS is a derived reference product, not ground truth.","Comparisons are diagnostic only; no production routing default is selected."]
           }
           output=Path("validation-output/second-region-hydrology-report.json")

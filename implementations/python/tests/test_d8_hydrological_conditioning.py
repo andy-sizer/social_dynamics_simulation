@@ -328,3 +328,105 @@ def test_priority_flood_depth_limit_keeps_a_flat_minimum_plateau_as_one_sink():
 
     assert result.depth_limited_root_cells == ((1, 1),)
     assert result.downstream_cells[1][1] is None
+
+
+def test_priority_flood_routes_all_valid_cells_to_selected_boundary_outlets():
+    grid = GridSpec(rows=5, columns=5, cell_size_m=100.0)
+    values = [[20.0 for _ in range(5)] for _ in range(5)]
+    values[2][2] = 0.0
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        tuple(tuple(row) for row in values),
+    )
+    selected = frozenset({(1, 0), (2, 0), (3, 0)})
+
+    result = priority_flood_condition_d8(
+        elevation,
+        grid,
+        boundary_outlet_cells=selected,
+    )
+
+    assert result.outlet_cells == tuple(sorted(selected))
+    assert result.closed_component_root_cells == ()
+    assert result.depth_limited_root_cells == ()
+    assert {
+        (row, column)
+        for row in range(grid.rows)
+        for column in range(grid.columns)
+        if result.downstream_cells[row][column] is None
+    } == selected
+
+
+def test_priority_flood_boundary_outlet_mask_is_deterministic_for_multiple_edges():
+    grid = GridSpec(rows=5, columns=5, cell_size_m=100.0)
+    values = [[20.0 for _ in range(5)] for _ in range(5)]
+    values[2][2] = 0.0
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        tuple(tuple(row) for row in values),
+    )
+    selected = frozenset({(1, 0), (2, 0), (3, 0), (1, 4), (2, 4), (3, 4)})
+
+    first = priority_flood_condition_d8(
+        elevation,
+        grid,
+        boundary_outlet_cells=selected,
+    )
+    second = priority_flood_condition_d8(
+        elevation,
+        grid,
+        boundary_outlet_cells=selected,
+    )
+
+    assert first == second
+    assert first.outlet_cells == tuple(sorted(selected))
+    assert first.closed_component_root_cells == ()
+    assert first.depth_limited_root_cells == ()
+    assert {
+        (row, column)
+        for row in range(grid.rows)
+        for column in range(grid.columns)
+        if first.downstream_cells[row][column] is None
+    } == selected
+
+
+def test_priority_flood_rejects_invalid_boundary_outlet_masks():
+    grid = GridSpec(rows=3, columns=3, cell_size_m=100.0)
+    elevation = RasterLayer(
+        "elevation",
+        "elevation",
+        "m",
+        (
+            (9.0, 9.0, 9.0),
+            (9.0, 5.0, 9.0),
+            (9.0, 9.0, 9.0),
+        ),
+    )
+
+    with pytest.raises(TypeError, match="frozenset"):
+        priority_flood_condition_d8(
+            elevation,
+            grid,
+            boundary_outlet_cells={(0, 0)},
+        )
+    with pytest.raises(ValueError, match="boundary cells"):
+        priority_flood_condition_d8(
+            elevation,
+            grid,
+            boundary_outlet_cells=frozenset({(1, 1)}),
+        )
+    with pytest.raises(ValueError, match="valid elevation"):
+        priority_flood_condition_d8(
+            RasterLayer(
+                "elevation",
+                "elevation",
+                "m",
+                ((None, 9.0, 9.0), (9.0, 5.0, 9.0), (9.0, 9.0, 9.0)),
+            ),
+            grid,
+            boundary_outlet_cells=frozenset({(0, 0)}),
+        )
