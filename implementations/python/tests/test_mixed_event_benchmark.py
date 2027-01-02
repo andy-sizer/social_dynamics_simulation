@@ -1,9 +1,17 @@
 """Correctness checks for repeatable mixed-event benchmark workloads."""
 
-from social_dynamics_simulation.experiments.mixed_event_benchmark import (
-    build_mixed_event_benchmark_cases,
-    run_mixed_event_benchmark,
+import runpy
+from pathlib import Path
+
+BENCHMARK = runpy.run_path(
+    str(
+        Path(__file__).parents[1]
+        / "benchmarks"
+        / "benchmark_mixed_event_scenarios.py"
+    )
 )
+build_mixed_event_benchmark_cases = BENCHMARK["build_mixed_event_benchmark_cases"]
+run_mixed_event_benchmark = BENCHMARK["run_mixed_event_benchmark"]
 
 
 def test_benchmark_cases_cover_progressively_richer_event_compositions():
