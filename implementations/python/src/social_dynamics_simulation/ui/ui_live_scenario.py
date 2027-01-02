@@ -270,7 +270,7 @@ function renderGrid() {
       if (Number.isInteger(row) && Number.isInteger(column) && row >= 0 && row < world.rows && column >= 0 && column < world.columns) {
         const key = row + "," + column;
         if (!plannedTracks.has(key)) plannedTracks.set(key, []);
-        plannedTracks.get(key).push("T" + (index + 1));
+        plannedTracks.get(key).push(payload.storm_id || ("Storm " + (index + 1)));
       }
     });
   } catch { /* The runtime/API reports malformed advanced JSON on submission. */ }
@@ -430,6 +430,12 @@ let lastRenderedPlanJson = "";
 let editingEventIndex = null;
 let nextEventOrder = 0;
 function eventBuilderStatus(message) { byId("event-builder-status").textContent = message; }
+function describePlannedEvent(event) {
+  const payload = event.payload || {};
+  const storm = payload.storm_id ? "Storm " + payload.storm_id : null;
+  const action = payload.action || null;
+  return [event.event_type, storm, action, event.event_id].filter(Boolean).join(" · ");
+}
 function updateEventFields() {
   const type = byId("event-type").value;
   const isStormEvent = type === "storm_start" || type === "storm_intensity" ||
@@ -526,7 +532,7 @@ function syncEventPlanEditor() {
     const group = document.createElement("div"); group.className = "event-tick-group"; group.setAttribute("role", "listitem");
     addText(group, "h3", "Tick " + tick);
     const ordered = document.createElement("ol");
-    for (const entry of entries) addText(ordered, "li", entry.event.event_type + " · " + entry.event.event_id);
+    for (const entry of entries) addText(ordered, "li", describePlannedEvent(entry.event));
     group.append(ordered); timeline.append(group);
   }
   const list = byId("event-plan-list");
@@ -534,7 +540,7 @@ function syncEventPlanEditor() {
   plan.forEach((event, index) => {
     const item = document.createElement("li");
     const summary = document.createElement("span");
-    summary.textContent = "Tick " + event.tick + " · " + event.event_id + " · " + event.event_type;
+    summary.textContent = "Tick " + event.tick + " · " + describePlannedEvent(event);
     item.append(summary);
     const edit = document.createElement("button"); edit.type = "button"; edit.textContent = "Edit";
     edit.addEventListener("click", () => editEvent(index)); item.append(edit);
