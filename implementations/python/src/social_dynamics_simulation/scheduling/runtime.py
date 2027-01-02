@@ -921,8 +921,13 @@ class SchedulerRuntime:
                 or importer_backend.current_time != checkpoint.tick
             ):
                 raise ValueError("restored scheduler tick/state validation failed")
+            restored_manifest_schema = (
+                "sds-run-manifest-v3"
+                if manifest_schema == "sds-run-manifest-v3"
+                else "sds-run-manifest-v2"
+            )
             manifest = RunManifest(
-                "sds-run-manifest-v3",
+                restored_manifest_schema,
                 checkpoint.run_id,
                 initial_scheduler_id,
                 scheduler_id,
