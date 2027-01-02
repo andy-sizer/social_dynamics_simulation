@@ -305,6 +305,7 @@ def test_live_ui_renders_runtime_owned_storm_and_water_diagnostics():
     assert "Storm centre after interval" in page
     assert "Runoff cell-depth sum" in page
     assert "Reported water-balance error" in page
+    assert "Rainfall input (cell-depth sum)" in page
     assert "renderConditions();" in page
 
 
