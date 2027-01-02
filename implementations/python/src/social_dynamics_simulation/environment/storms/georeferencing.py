@@ -11,7 +11,12 @@ import math
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
-from social_dynamics_simulation.environment.storms.collection import StormTrackFix
+from social_dynamics_simulation.environment.storms.collection import (
+    StormInstancePlan,
+    StormLifecycleTransition,
+    StormTrackFix,
+)
+from social_dynamics_simulation.environment.storms.model import StormState
 from social_dynamics_simulation.environment.storms.track import (
     TropicalCycloneTrack,
     interpolate_track_observation,
@@ -69,6 +74,23 @@ class GeoreferencedStormTrack:
         ):
             raise ValueError("fixes must match the tick_times_utc length")
 
+    def to_storm_instance_plan(
+        self,
+        initial_state: StormState,
+        lifecycle: tuple[StormLifecycleTransition, ...],
+    ) -> StormInstancePlan:
+        """Combine projected fixes with explicit initial conditions/lifecycle."""
+        if not isinstance(initial_state, StormState):
+            raise TypeError("initial_state must be a StormState")
+        if initial_state.storm_id != self.storm_id:
+            raise ValueError("initial_state storm ID must match the projected track")
+        return StormInstancePlan(
+            storm_id=self.storm_id,
+            initial_state=initial_state,
+            lifecycle=lifecycle,
+            track_fixes=self.fixes,
+        )
+
 
 def project_track_to_grid(
     track: TropicalCycloneTrack,
@@ -119,7 +141,7 @@ def project_track_to_grid(
         from pyproj import CRS, Transformer
     except ImportError as error:
         raise RuntimeError(
-            "geographic storm-track projection requires the optional 'era5' dependencies"
+            "geographic storm-track projection requires the optional 'geospatial' dependencies"
         ) from error
     try:
         target = CRS.from_user_input(model_crs)
