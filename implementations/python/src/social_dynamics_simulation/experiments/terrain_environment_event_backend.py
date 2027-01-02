@@ -180,6 +180,53 @@ class RainfallPulseEventHandler:
         return numeric_amount
 
 
+@dataclass(frozen=True, slots=True)
+class DroughtForcingChange:
+    """Prescribed precipitation reduction and ET demand for a drought phase."""
+
+    action: str
+    precipitation_multiplier: float | None = None
+    evapotranspiration_mm_per_tick: float | None = None
+
+
+class DroughtLifecycleEventHandler:
+    """Translate a prescribed meteorological drought-forcing lifecycle.
+
+    This is an explicit forcing scenario, not a drought-index calculation or
+    a claim of observed hydrological drought. The precipitation multiplier
+    scales the model's existing storm rainfall; ET demand is applied by the
+    existing soil-water process.
+    """
+
+    event_type = "drought_lifecycle"
+    handler_version = "1"
+
+    def translate(self, event: EnvironmentalEvent) -> DroughtForcingChange:
+        if not isinstance(event, EnvironmentalEvent):
+            raise TypeError("event must be an EnvironmentalEvent")
+        if event.event_type != self.event_type:
+            raise ValueError("event type does not match the drought handler")
+        payload = dict(event.payload)
+        action = payload.get("action")
+        if action not in {"start", "intensity_change", "end"}:
+            raise ValueError("drought_lifecycle action must be start, intensity_change or end")
+        if action == "end":
+            if set(payload) != {"action"}:
+                raise ValueError("drought end payload requires exactly action")
+            return DroughtForcingChange("end")
+        if set(payload) != {"action", "precipitation_multiplier", "evapotranspiration_mm_per_tick"}:
+            raise ValueError("drought start/intensity payload fields are invalid")
+        multiplier = payload["precipitation_multiplier"]
+        evapotranspiration = payload["evapotranspiration_mm_per_tick"]
+        for name, value in (("precipitation_multiplier", multiplier), ("evapotranspiration_mm_per_tick", evapotranspiration)):
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                raise ValueError(f"{name} must be a finite number")
+        if not 0.0 <= multiplier <= 1.0:
+            raise ValueError("drought precipitation_multiplier must be between zero and one")
+        if evapotranspiration < 0:
+            raise ValueError("drought evapotranspiration demand must be non-negative")
+        return DroughtForcingChange(action, float(multiplier), float(evapotranspiration))
+
 class SpatialRainfallPulseEventHandler:
     """Validate a per-cell rainfall pulse grid in millimetres per model tick."""
 
@@ -332,6 +379,7 @@ class TerrainEnvironmentEventBackend:
                 StormTrackUpdateEventHandler(),
                 RainfallPulseEventHandler(),
                 SpatialRainfallPulseEventHandler(),
+                DroughtLifecycleEventHandler(),
             )
         )
         self._events: list[tuple[EnvironmentalEvent, object]] = []
