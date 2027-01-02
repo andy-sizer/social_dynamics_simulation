@@ -278,29 +278,51 @@ function renderGrid() {
   grid.replaceChildren();
   byId("layer-meta").textContent = raster.semantic + " · " + raster.unit + " · tick " + env.tick;
   const plannedTracks = new Map();
+  const plannedHazards = new Map();
   try {
     const plan = JSON.parse(byId("event-plan").value || "[]");
-    if (Array.isArray(plan)) plan.filter(event => event.event_type === "storm_track_update").forEach((event, index) => {
-      const payload = event.payload || {};
-      const row = Math.round(payload.centre_row);
-      const column = Math.round(payload.centre_column);
-      if (Number.isInteger(row) && Number.isInteger(column) && row >= 0 && row < world.rows && column >= 0 && column < world.columns) {
-        const key = row + "," + column;
-        if (!plannedTracks.has(key)) plannedTracks.set(key, []);
-        plannedTracks.get(key).push("T" + (index + 1));
-      }
-    });
+    if (Array.isArray(plan)) {
+      plan.forEach((event, index) => {
+        const payload = event.payload || {};
+        if (event.event_type === "storm_track_update") {
+          const row = Math.round(payload.centre_row);
+          const column = Math.round(payload.centre_column);
+          if (Number.isInteger(row) && Number.isInteger(column) && row >= 0 && row < world.rows && column >= 0 && column < world.columns) {
+            const key = row + "," + column;
+            if (!plannedTracks.has(key)) plannedTracks.set(key, []);
+            plannedTracks.get(key).push("T" + (index + 1));
+          }
+        }
+        if (Array.isArray(payload.affected_cells)) {
+          const marker = ({
+            river_flood_event: "F", tsunami_event: "TS", storm_surge_event: "SS",
+            volcanic_eruption: "V", earthquake_event: "EQ", wildfire_event: "W"
+          })[event.event_type];
+          if (marker) payload.affected_cells.forEach(cell => {
+            if (!Array.isArray(cell) || cell.length !== 2) return;
+            const row = cell[0], column = cell[1];
+            if (!Number.isInteger(row) || !Number.isInteger(column) || row < 0 || row >= world.rows || column < 0 || column >= world.columns) return;
+            const key = row + "," + column;
+            if (!plannedHazards.has(key)) plannedHazards.set(key, []);
+            plannedHazards.get(key).push(marker + (index + 1));
+          });
+        }
+      });
+    }
   } catch { /* The runtime/API reports malformed advanced JSON on submission. */ }
   for (let row = 0; row < world.rows; row++) {
     for (let column = 0; column < world.columns; column++) {
       const value = raster.values[row][column];
       const button = document.createElement("button");
       button.type = "button";
-      const trackLabels = plannedTracks.get(row + "," + column) || [];
-      button.className = "cell" + (value === null ? " no-data" : "") + (trackLabels.length ? " event-track-preview" : "");
-      if (trackLabels.length) {
-        button.dataset.trackLabel = trackLabels.join("·");
-        button.title = "Row " + row + ", column " + column + " · planned storm track " + trackLabels.join(", ");
+      const key = row + "," + column;
+      const trackLabels = plannedTracks.get(key) || [];
+      const hazardLabels = plannedHazards.get(key) || [];
+      const markers = trackLabels.concat(hazardLabels);
+      button.className = "cell" + (value === null ? " no-data" : "") + (markers.length ? " event-track-preview" : "");
+      if (markers.length) {
+        button.dataset.trackLabel = markers.join("·");
+        button.title = "Row " + row + ", column " + column + " · planned event footprint/track " + markers.join(", ");
       } else button.title = "Row " + row + ", column " + column;
       button.textContent = value === null ? "—" : String(value);
       button.dataset.row = row;
