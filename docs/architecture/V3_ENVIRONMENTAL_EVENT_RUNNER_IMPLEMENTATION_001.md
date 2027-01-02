@@ -1,11 +1,11 @@
 # V3 Environmental Event Handler and Runner — Implementation Record 001
 
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
-**Version:** 0.8  
+**Version:** 0.9  
 **Date:** 2 January 2027  
-**Status:** PRs #134 and #135 are merged into `v3.0.8`. The geographic IBTrACS-to-model-grid adapter and storm-instance-plan bridge are verified. V3.0.11 adds area-aware source-grid diagnostics to the existing ERA5 hourly precipitation adapter; Python CI, Ruff quality/formatting and the 97-hour real-data replay all passed on the final PR head.  
+**Status:** PRs #134–#138 are merged into `v3.0.8`. Multi-storm runtime integration, recurring-process dependency composition, imported-world spatial forcing, source-grid precipitation diagnostics and readable environmental handler provenance are implemented. This update exposes the immutable run manifest in the live runtime UI. Python CI and Ruff passed on the code commit.  
 **Integration branch:** `v3.0.8`  
-**Development branch:** `v3.0.11-development`
+**Development branch:** `v3.0.8-run-provenance-observability`
 
 ## 1. Purpose
 
@@ -333,5 +333,42 @@ for those checkpoints.
 
 Regression coverage includes deterministic ordering, detached/immutable
 configuration, manifest serialization, checkpoint restore, and the event
-backend's used-handler selection. Validation is pending for the consolidated
-PR; no compatibility or CI claim should be inferred until its checks pass.
+backend's used-handler selection. PR #138 is merged. Its final-head Python CI,
+Ruff quality/formatting and non-gating RNG benchmark all passed. Legacy v1/v2
+manifest and checkpoint compatibility is covered by the regression suite.
+
+## 14. Live UI run-manifest observability — 2 January 2027
+
+The live runtime observation now includes the canonical run manifest returned by
+`TerrainEnvironmentSimulation.run_manifest(run_id)`. The browser renders a
+dedicated **Run provenance** panel from that runtime-owned immutable manifest.
+It displays:
+
+- manifest schema and run identity;
+- initial and current scheduler identities;
+- runtime configuration version and configuration fingerprint;
+- source-configuration fingerprint;
+- RNG algorithm/version, seed origin and root seed; and
+- the sorted environmental handler-version map for handlers actually used by
+  the scheduled event plan.
+
+The panel is explicitly distinguished from live environmental diagnostics:
+manifest values describe the run's reproducibility inputs and implementation
+identity, while the environment and process panels describe the current
+runtime observation and completed process intervals. Values are rendered as
+text, not interpreted as HTML. Missing optional values are displayed as
+unavailable; an empty handler map is displayed as no handlers recorded.
+
+The live view schema remains `sds-live-run-view-v1` with an additive
+`manifest` field. This is a local UI/API observation enhancement; it does not
+change runtime state, checkpoint formats, event semantics, or replay data.
+Regression tests cover ordinary runs, event plans with a used rainfall handler,
+JSON serializability and presence of the provenance panel.
+
+Validation passed on code commit `373ef09bada26794cd042e5ae66b63fa79887ddc`:
+Python CI run [53280103457](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53280103457)
+passed **1,848 tests** with **100.00% line and branch coverage**, package build,
+wheel/editable installation, compileall and the V2.0.6 smoke test. Python Code
+Quality run [53280103429](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53280103429)
+passed Ruff lint and changed-file formatting. The final documentation-only
+commit does not change the validated Python code.

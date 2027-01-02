@@ -53,10 +53,12 @@ class RuntimeControlService:
 
     def _view(self, run_id: str, cursor: str | None = None) -> dict[str, object]:
         observation = self._simulation.observe(run_id, history_limit=500, cursor=cursor)
+        manifest = json.loads(self._simulation.run_manifest(run_id).to_json())
         return {
             "schema_version": "sds-live-run-view-v1",
             "run": asdict(observation.run),
             "environment": asdict(observation.environment),
+            "manifest": manifest,
             "history": {
                 "records": [asdict(record) for record in observation.history.records],
                 "snapshot_count": observation.history.snapshot_count,
