@@ -25,6 +25,12 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
     page = render_live_scenario_app()
 
     assert 'id="load-interaction-example"' in page
+    assert 'id="scenario-template"' in page
+    assert 'value="single"' in page
+    assert 'value="overlap"' in page
+    assert 'value="sequential"' in page
+    assert "function loadScenarioTemplate()" in page
+    assert "Sequential-storm template loaded" in page
     assert "function loadInteractionExample()" in page
     assert "storm-west" in page
     assert "storm-east" in page
