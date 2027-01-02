@@ -46,6 +46,10 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
     assert "Process observation" in page
     assert "malformed JSON" in page
     assert 'id="process-summary-table"' in page
+    assert 'aria-label="Scenario process composition"' in page
+    assert "function renderProcessComposition()" in page
+    assert "process_composition" in page
+    assert "depends on:" in page
     assert "function renderProcessSummary()" in page
     assert "currently loaded history window" in page
     assert "renderEventPlanDiagnostics(plan)" in page
@@ -61,6 +65,26 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
     assert "latestWaterDiagnostics(view)" in page
     assert "water_balance_error_mm" in page
     assert "B − A is a diagnostic difference, not a causal attribution." in page
+
+
+def test_runtime_view_exposes_scenario_process_dependencies():
+    service = RuntimeControlService()
+    status, created = service.create_run(
+        {"request_id": "process-composition-run", "scenario_id": "river_floodplain"}
+    )
+
+    assert status == 201
+    composition = created["view"]["process_composition"]
+    assert len(composition["fingerprint"]) == 64
+    components = composition["components"]
+    assert [item["component_id"] for item in components] == [
+        "environmental-water-step",
+        "river-floodplain-coupling",
+    ]
+    assert components[0]["dependencies"] == ()
+    assert components[1]["dependencies"] == ("environmental-water-step",)
+    assert components[0]["active_from_tick"] == 0
+    assert components[1]["active_until_tick"] is None
 
 
 def test_live_runtime_api_executes_two_storm_drought_rainfall_mix():
