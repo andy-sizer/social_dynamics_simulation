@@ -31,6 +31,9 @@ class GeoreferencedStormTrack:
     source_agency: str
     source_crs: str
     target_crs: str
+    projection_software: str
+    projection_software_version: str
+    transformation_method: str
     grid_cell_size_m: float
     tick_times_utc: tuple[datetime, ...]
     fixes: tuple[StormTrackFix, ...]
@@ -45,6 +48,9 @@ class GeoreferencedStormTrack:
             "source_agency",
             "source_crs",
             "target_crs",
+            "projection_software",
+            "projection_software_version",
+            "transformation_method",
         ):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
@@ -111,6 +117,7 @@ def project_track_to_grid(
         raise ValueError("tick_times_utc must be strictly increasing")
 
     try:
+        import pyproj
         from pyproj import CRS, Transformer
     except ImportError as error:
         raise RuntimeError(
@@ -182,6 +189,12 @@ def project_track_to_grid(
         source_agency=track.observations[0].source_agency,
         source_crs="EPSG:4326",
         target_crs=target.to_string(),
+        projection_software="pyproj",
+        projection_software_version=pyproj.__version__,
+        transformation_method=(
+            "EPSG:4326 to target projected CRS; always_xy axis order; "
+            "great-circle temporal interpolation; fractional cell-centre indexing"
+        ),
         grid_cell_size_m=grid.cell_size_m,
         tick_times_utc=times,
         fixes=tuple(fixes),
