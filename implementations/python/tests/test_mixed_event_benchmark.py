@@ -3,6 +3,8 @@
 import runpy
 from pathlib import Path
 
+import pytest
+
 BENCHMARK = runpy.run_path(
     str(
         Path(__file__).parents[1]
@@ -26,6 +28,15 @@ def test_benchmark_cases_cover_progressively_richer_event_compositions():
     ]
     assert cases[0].plan.horizon_exclusive == 28
     assert len(cases[-1].plan.events) > len(cases[0].plan.events)
+
+
+def test_benchmark_rejects_invalid_horizons_repetitions_and_cases():
+    with pytest.raises(ValueError, match="at least 28"):
+        build_mixed_event_benchmark_cases(27)
+    with pytest.raises(ValueError, match="positive integer"):
+        run_mixed_event_benchmark(repetitions=0)
+    with pytest.raises(TypeError, match="MixedEventBenchmarkCase"):
+        run_mixed_event_benchmark(cases=(object(),))
 
 
 def test_benchmark_reports_runtime_and_process_diagnostics_for_each_case():
