@@ -9,13 +9,11 @@ The sole current project name is **Social Dynamics Simulation**. Use it in curre
 
 Do not use former project titles as current names. Where an earlier title appears inside historical source or archived records and changing it would damage provenance, preserve the original content and describe the archive neutrally in current administrative material.
 
-## 2. Version-line separation
+## 2. Current implementation scope
 
-- **V1** is a protected historical version line.
-- **V2** is the established model line, with V2.0.4 frozen, V2.0.5 engineering-only and V2.0.6 the frozen scientific baseline.
-- **V2.0.7** is the documentation/governance migration workstream. It does not authorise changes to the frozen V2.0.6 model.
-- **V2.1.0** is a provisional future incremental group-modelling direction; scope and release planning remain subject to explicit review.
-- **V3** is a separate design/development line. It should evolve incrementally and must not be conflated with the V2.0.6 baseline.
+The maintained product and active development line is V3. Earlier V1 and V2 implementations are retired from the maintained repository tree: their executable source, tests, experiment runners, benchmarks, release-specific documentation and CI workflows are not supported or run by current CI. Earlier source remains recoverable from Git history, while original research datasets remain in the retained Library archive.
+
+V3 schema and checkpoint compatibility identifiers that describe actual V3 input/output contracts are not historical model implementations and remain valid where required. The version-neutral historical research record is in docs/scientific-model/HISTORICAL_EXPLORATORY_RESEARCH_AND_DATASETS.md.
 
 ## 3. Canonical project structure
 
@@ -66,3 +64,8 @@ Historical status statements must remain identifiable as historical. Current rel
 ## 7. Relationship to historical project organisation
 
 Earlier project records grouped material beneath V1, V2, V3 and a project metadata area. The V3 document plan included numbered subject areas and separate documentation/source roots. Those structures remain part of the project's historical record, but do not define the current Git path map. Current Git locations are defined by the repository tree and its documentation index.
+
+
+## 11. Retirement of earlier implementations — 2 January 2027
+
+The project owner approved retiring V1/V2 from the maintained source space. The V3 integration tree now excludes their source packages, historical source snapshots, V2-specific tests, runners, benchmarks, experiment workflows and release-specific documentation. Git history is preserved; this is not a rewrite of prior commits. The compact version-neutral research record and dataset checksums remain in Git, while the original data archives remain in Library storage. This section supersedes earlier statements in this document that V2 code or tests remain part of the supported Python package.

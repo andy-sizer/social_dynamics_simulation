@@ -432,3 +432,10 @@ The Python CI packaging gate has been extended beyond wheel/sdist inspection and
 ## 25. PR #113 merged and development branch retained — 30 December 2026
 
 PR #113 was merged into `v3.0.7` on 30 December 2026. The recorded merge commit is `4aa5497e3bc2a978b58acb8765f8c1e923f81e19`. This supersedes earlier statements in this document that PR #113 remained open, unmerged, or was not review-ready. The development branch `v3.0.7-python-package-architecture` still exists and has deliberately not been deleted. Do not treat branch deletion as part of the merge; retain it until a separate cleanup decision is made. This administrative status update does not retroactively convert queued or action-required workflow runs into passing verification evidence.
+
+
+## 26. Retirement of V1/V2 from the maintained package — 2 January 2027
+
+The project owner approved removing earlier implementations from the maintained source tree. The Python distribution no longer contains the legacy namespace or a legacy-only optional dependency group. V1/V2 executable source, source snapshots, experiment scripts, benchmark entry points, dedicated CI workflows and release-specific documents are removed from the current integration tree. V2-only tests have been retired; shared validation tests and V3 configuration tests remain focused on V3 contracts.
+
+Earlier Git history remains intact and can be used to recover historical source when necessary. This is not a supported runtime or test interface. Scientific value is retained in the version-neutral record at docs/scientific-model/HISTORICAL_EXPLORATORY_RESEARCH_AND_DATASETS.md, including methods, limitations and provenance/checksums for the original Library-held datasets. No original data archive is copied into Git or deleted by this change.

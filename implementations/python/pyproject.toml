@@ -21,15 +21,8 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Information Analysis",
 ]
 
-# The V3 core has no mandatory third-party runtime dependencies. Install the
-# extras below for legacy V2 analysis, GeoTIFF import, or geospatial validation.
+# The V3 core has no mandatory third-party runtime dependencies.
 [project.optional-dependencies]
-legacy-v2 = [
-  "numpy",
-  "pandas",
-  "matplotlib",
-  "scipy",
-]
 geotiff = [
   "numpy",
   "rasterio",
