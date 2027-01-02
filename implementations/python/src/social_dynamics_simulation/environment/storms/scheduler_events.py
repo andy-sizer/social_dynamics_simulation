@@ -35,10 +35,18 @@ class StormLifecycleEvent:
     intensity_multiplier: float | None = None
     event_id: str | None = None
     storm_id: str = "demo-storm"
+    initial_state: StormState | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.storm_id, str) or not self.storm_id.strip():
             raise ValueError("storm_id must be a non-empty string")
+        if self.initial_state is not None:
+            if self.action != "start":
+                raise ValueError("only storm start events may define initial state")
+            if not isinstance(self.initial_state, StormState):
+                raise TypeError("initial_state must be a StormState or None")
+            if self.initial_state.storm_id != self.storm_id:
+                raise ValueError("initial_state storm ID must match event storm_id")
         if self.event_id is not None and (
             not isinstance(self.event_id, str) or not self.event_id.strip()
         ):
