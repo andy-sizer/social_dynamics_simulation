@@ -533,6 +533,9 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert 'id="event-tick"' in page
     assert 'id="add-event"' in page
     assert 'id="event-plan-list"' in page
+    assert 'id="event-plan-timeline"' in page
+    assert "event-tick-group" in page
+    assert "event-track-preview" in page
     assert 'id="event-plan"' in page  # advanced JSON remains available
     assert 'id="track-row"' in page
     assert 'id="track-column-velocity"' in page
