@@ -376,7 +376,7 @@ The benchmark suite is an initial foundation. It should grow to include larger g
 
 ## 19. Editable mixed-event example in the live UI — 2 January 2027
 
-The live scenario authoring panel now includes a **Load mixed-event example** action. It loads an editable 14-tick plan containing:
+The live scenario authoring panel now includes a **Load mixed-event example** action. It loads an editable plan with events spanning ticks 0–13 containing:
 
 - two separately identified storm lifecycles with different initial positions, motion and intensities;
 - an overlapping prescribed drought interval with an intensity change;
