@@ -361,7 +361,7 @@ The standard suite compares five controlled workloads on the river/floodplain ru
 The workloads use fixed event plans, model ticks and initial parameters, including an independent moving track update for the second storm. Each workload is executed three times by default; the report uses median wall time and maximum traced Python allocation, and verifies that event/process counts and scientific diagnostics are repeatable. It also records accumulated rainfall cell-depth sums, actual evapotranspiration cell-depth sums and maximum absolute reported water-balance error. The JSON report includes the Python and platform identifiers. Run it with:
 
 ```bash
-PYTHONPATH=implementations/python/src python -m social_dynamics_simulation.experiments.mixed_event_benchmark
+PYTHONPATH=implementations/python/src python implementations/python/benchmarks/benchmark_mixed_event_scenarios.py
 ```
 
 Interpretation boundaries:
