@@ -470,7 +470,11 @@ class SchedulerRuntime:
                     else None,
                     "rng_seed_source": config.rng_seed_source,
                     "source_config_fingerprint": config.source_config_fingerprint,
-                    "handler_versions_used": dict(config.handler_versions_used),
+                    **(
+                        {"handler_versions_used": dict(config.handler_versions_used)}
+                        if config.handler_versions_used
+                        else {}
+                    ),
                 },
                 sort_keys=True,
                 separators=(",", ":"),
