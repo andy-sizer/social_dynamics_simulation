@@ -26,6 +26,10 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
 
     assert 'id="load-interaction-example"' in page
     assert 'id="scenario-template"' in page
+    assert 'id="route-runoff"' in page
+    assert 'id="boundary-outlets"' in page
+    assert "updateScenarioControls()" in page
+    assert "route_runoff: byId(\"route-runoff\").checked" in page
     assert 'value="single"' in page
     assert 'value="overlap"' in page
     assert 'value="sequential"' in page
@@ -66,6 +70,31 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
     assert "latestWaterDiagnostics(view)" in page
     assert "water_balance_error_mm" in page
     assert "B − A is a diagnostic difference, not a causal attribution." in page
+
+
+def test_runtime_control_validates_d8_runoff_scenario_options():
+    service = RuntimeControlService()
+    status, created = service.create_run(
+        {"request_id": "d8-runoff-run", "route_runoff": True}
+    )
+    assert status == 201
+    assert created["accepted"] is True
+
+    with pytest.raises(ValueError, match="boundary outlets require runoff routing"):
+        service.create_run(
+            {
+                "request_id": "invalid-boundary-run",
+                "boundary_cells_are_outlets": True,
+            }
+        )
+    with pytest.raises(ValueError, match="river/floodplain coupling"):
+        service.create_run(
+            {
+                "request_id": "invalid-river-d8-run",
+                "scenario_id": "river_floodplain",
+                "route_runoff": True,
+            }
+        )
 
 
 def test_runtime_view_exposes_scenario_process_dependencies():
