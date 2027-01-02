@@ -214,3 +214,36 @@ The demo-world spatial rainfall handler, active-storm additive composition and t
 The handler accepts a rectangular per-cell rainfall grid in millimetres per model tick, validates finite non-negative values, requires exact dimensions and no-data-mask agreement with the selected demo valley/floodplain grid, and combines same-tick spatial pulses additively with uniform pulses and storm rainfall. Event history stores a SHA-256 digest and aggregate rainfall diagnostics rather than duplicating the full grid.
 
 Scope limitation: the concrete event backend still builds the demo valley/floodplain worlds. Mapping spatial rainfall forcing to arbitrary imported/explicit worlds and adapting observational rainfall datasets remain open work in issue [#131](https://github.com/andy-sizer/social_dynamics_simulation/issues/131). The spatial pulse implementation is synthetic forcing, not an ERA5/IMERG ingestion or empirical rainfall validation result.
+
+
+## 9. Expanded product and scientific workflow requirements — 2 January 2027
+
+The environmental event system is being broadened not only to increase backend process coverage, but also to expose the UI requirements of realistic multiple-event and mixed-event scenarios. UI design and implementation, together with environmental data editing and import, are significant workstreams and must be planned and evaluated as such.
+
+### 9.1 Multiple and mixed-event UI
+
+The UI must be evaluated against scenarios containing multiple events, simultaneous events, sequential events and interactions between different hazard families. It should make event timing, duration, location/footprint, intensity, dependencies, overlap and causal relationships understandable. It must distinguish independent co-occurrence from genuinely coupled physical processes and must not imply that arbitrary combinations are scientifically valid.
+
+The current JSON event-plan editor is an engineering capability, not a sufficient final UI. The broader user workflow should support structured event creation and editing, spatial and temporal context, validation feedback, scenario inspection, and clear presentation of live state and replay history. Representative mixed-event scenarios should be used to guide UI design rather than postponing UI consideration until after backend handlers are complete.
+
+### 9.2 Editing and importing data
+
+Data workflows are a significant part of this effort. The UI and supporting services should enable users to import and work with appropriate datasets, including where relevant:
+
+- terrain, elevation, bathymetry and other geographic/spatial data;
+- meteorological observations and gridded/reanalysis data;
+- rainfall, river, groundwater, wave, tide and coastal observations or model products;
+- hazard-specific event tracks, footprints and time series;
+- ecological or other environmental datasets as supported by the simulator's evolving scope.
+
+Import must not be treated as merely reading a file. The workflow needs to expose and validate format, coordinate reference system, spatial extent and resolution, temporal coverage and calendar, units, missing/no-data conventions, variable meaning and any transformations or interpolation. The original source and processing lineage must be retained in provenance. Unsupported or ambiguous data should fail clearly or require an explicit user decision, rather than being silently coerced.
+
+Users should be able to inspect and, where appropriate, edit the resulting scenario inputs and derived representations. Editing must preserve a clear distinction between source observations, transformed data, synthetic forcing and user-authored assumptions.
+
+### 9.3 Replay and drill-down workflow
+
+Replay, stopping, scheduling and model switching should support later focused investigations of consequential events identified in larger runs. A follow-up run may start from a preserved checkpoint or otherwise reproducible state and use more detailed models, alternative assumptions or additional datasets. It must be linked to the parent run and must not overwrite the original history. The UI should make this lineage and the differences between the original and follow-up runs inspectable.
+
+### 9.4 Work planning
+
+These requirements should be treated as a major UI and data-workflow workstream alongside environmental event-family expansion. The event-family implementations should provide representative scenarios for UI design and testing. Detailed implementation sequencing, UI architecture and supported import formats should be scoped as concrete engineering work; they are not fully specified by this record.
