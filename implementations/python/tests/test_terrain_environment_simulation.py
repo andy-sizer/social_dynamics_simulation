@@ -1071,10 +1071,10 @@ def test_user_process_registration_does_not_mutate_existing_run_composition():
         for item in simulation._states[first.run_id].process_composition_plan.components
     ] == ["environmental-water-step"]
     second_plan = simulation._states[second.run_id].process_composition_plan
-    assert [
-        item.component_id
-        for item in second_plan.ordered_components()
-    ] == ["environmental-water-step", "user-counter"]
+    assert [item.component_id for item in second_plan.ordered_components()] == [
+        "environmental-water-step",
+        "user-counter",
+    ]
     assert first_plan.fingerprint != second_plan.fingerprint
 
 
