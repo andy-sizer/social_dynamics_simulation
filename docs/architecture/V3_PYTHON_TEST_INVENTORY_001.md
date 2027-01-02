@@ -3,28 +3,29 @@
 **Inventory baseline:** V3.0.8 after merge of PR #141  
 **Scope:** `implementations/python/tests/test_*.py`  
 **Count:** 116 test modules  
-**Method:** Repository tree and filename/module-purpose inspection. Categories below describe the dominant purpose, not an assertion that every test in a module has only one assurance level.
+**Classification:** One primary domain per module, based on filename and module-purpose inspection. This is a navigation inventory, not a claim that every test in a module has the same assurance level.
 
 ## 1. Executive findings
 
-The suite is broad and contains substantial existing investment in contracts, deterministic runtime behaviour, environmental integration and scientific reference checks. The main weakness is not absence of tests; it is the lack of a visible architecture that explains assurance level, execution cost, external-data dependence and scientific meaning.
+The suite is broad and contains substantial investment in contracts, deterministic runtime behaviour, environmental integration and scientific reference checks. The main weakness is not absence of tests; it is the lack of a visible architecture explaining assurance level, execution cost, external-data dependence and scientific meaning.
 
 Observed characteristics:
+
 - 116 test modules in one flat directory.
-- Existing tests include unit-like checks, API and runtime contracts, property-based tests, component integrations, scenario tests, reference-data validation, UI tests and performance experiments.
+- The suite includes unit-like checks, API/runtime contracts, property-based tests, component integrations, scenario tests, scientific/reference comparisons, UI tests and performance experiments.
 - Some modules conditionally skip when optional dependencies are absent; others are tied to dedicated workflows or external data.
-- The main Python CI currently runs most collected tests in one pytest invocation, excluding two scheduler adapter/experiment modules that are covered by a dedicated workflow.
-- The main CI also enforces 100% line and branch coverage for a specific protected V2/shared-validation set. This is a scoped legacy safeguard, not a meaningful whole-project coverage measure.
-- Ruff CI uses an explicit file allow-list. This creates a maintenance obligation when new modules are added.
-- A number of scientific and benchmark workflows exist separately, but the suite does not yet provide a single documented map between test modules and those lanes.
+- Main Python CI runs most collected tests in one pytest invocation, excluding `test_scheduler_experiment.py` and `test_scheduler_adapters.py`, which are handled by a dedicated workflow.
+- Main CI enforces 100% line and branch coverage for a specific protected V2/shared-validation set. This is a scoped legacy safeguard, not a whole-project coverage measure.
+- Ruff CI uses an explicit file allow-list, creating a maintenance obligation when new modules are added.
+- Scientific and benchmark workflows exist separately, but there is no single documented map from test modules to assurance levels and execution lanes.
 
-No tests were moved or deleted during this inventory.
+No tests were moved, deleted or modified as part of this inventory.
 
-## 2. Inventory by domain
+## 2. Inventory by primary domain
 
-The following list is exhaustive for the 116 `test_*.py` modules at the stated baseline. Classification is based on dominant module purpose and should be refined as tests are marked and migrated.
+The following lists partition all 116 test modules exactly once.
 
-### A. Core API, configuration, validation, state, history and reproducibility (15)
+### A. Core contracts, configuration, state and reproducibility (16)
 
 - `test_api_contracts.py`
 - `test_core_v2_namespace_contracts.py`
@@ -32,6 +33,7 @@ The following list is exhaustive for the 116 `test_*.py` modules at the stated b
 - `test_input_validation.py`
 - `test_no_top_level_compatibility_modules.py`
 - `test_observation_history.py`
+- `test_resource_accounting.py`
 - `test_run_history.py`
 - `test_run_history_store.py`
 - `test_run_rng.py`
@@ -42,7 +44,7 @@ The following list is exhaustive for the 116 `test_*.py` modules at the stated b
 - `test_v3_model_state_codec.py`
 - `test_v3_model_state_continuity.py`
 
-### B. Scheduler, execution engines, adapters and process composition (34)
+### B. Scheduling, engines and process execution (36)
 
 - `test_benchmark_run_rng.py`
 - `test_callback_registry.py`
@@ -81,7 +83,7 @@ The following list is exhaustive for the 116 `test_*.py` modules at the stated b
 - `test_simpy_logical_process_checkpoint.py`
 - `test_simpy_process_scheduler_adapter.py`
 
-### C. Geography, terrain and hydrology (22)
+### C. Geography, terrain and hydrology (23)
 
 - `test_coastal_outlet_mask.py`
 - `test_d8_hydrological_conditioning.py`
@@ -97,6 +99,7 @@ The following list is exhaustive for the 116 `test_*.py` modules at the stated b
 - `test_hydrorivers_reference.py`
 - `test_multi_terrain_hydrology_validation.py`
 - `test_multi_terrain_river_floodplain_coupling.py`
+- `test_real_terrain_hydrology_validation.py`
 - `test_river_catchment_delineation.py`
 - `test_river_channel_response.py`
 - `test_river_floodplain_exchange.py`
@@ -106,7 +109,7 @@ The following list is exhaustive for the 116 `test_*.py` modules at the stated b
 - `test_river_reach_network.py`
 - `test_surface_runoff_routing.py`
 
-### D. Environmental processes, hazards, storms and event integration (13)
+### D. Environmental processes and hazard scenarios (15)
 
 - `test_environment_event_runner.py`
 - `test_environment_state.py`
@@ -124,7 +127,7 @@ The following list is exhaustive for the 116 `test_*.py` modules at the stated b
 - `test_terrain_environment_simulation.py`
 - `test_tropical_cyclone_track.py`
 
-### E. Observation adapters, source datasets and scientific comparison (12)
+### E. Observation adapters and scientific data validation (11)
 
 - `test_era5_download.py`
 - `test_era5_multihour_run.py`
@@ -137,7 +140,6 @@ The following list is exhaustive for the 116 `test_*.py` modules at the stated b
 - `test_ibtracs.py`
 - `test_imerg_observation_adapter.py`
 - `test_statistics.py`
-- `test_targeted_interactions.py`
 
 ### F. Social dynamics and collective action (10)
 
@@ -152,7 +154,7 @@ The following list is exhaustive for the 116 `test_*.py` modules at the stated b
 - `test_social_relationship_episodes.py`
 - `test_targeted_interactions.py`
 
-### G. User interface and runtime-facing contracts (4)
+### G. UI and presentation (5)
 
 - `test_render_terrain_explorer.py`
 - `test_ui_observation_contracts.py`
@@ -160,48 +162,44 @@ The following list is exhaustive for the 116 `test_*.py` modules at the stated b
 - `test_ui_scenario_timeline.py`
 - `test_ui_static_explorer.py`
 
-## 3. Classification notes and corrections
+**Count check:** 16 + 36 + 23 + 15 + 11 + 10 + 5 = 116.
 
-The domain lists above intentionally describe dominant themes and may overlap where a module spans concerns. In particular, `test_targeted_interactions.py` concerns social interaction and should be counted in the social domain rather than the observation/scientific domain. The categories are therefore not mutually exclusive counts and must not be summed as though they were a partition.
+## 3. Cross-cutting observations and risks
 
-The total authoritative count is the 116 modules found by the repository tree query. The list is intended as a navigation aid, not a substitute for examining individual test cases.
-
-## 4. Cross-cutting observations and risks
-
-### 4.1 Flat directory and mixed assurance
+### 3.1 Flat directory and mixed assurance
 
 The flat directory is workable at the current scale but obscures which tests are fast PR gates, optional integrations, scientific validations or benchmarks. File names alone do not communicate those distinctions.
 
-### 4.2 CI boundaries
+### 3.2 CI boundaries
 
-The default Python CI invocation is broad and includes tests that may use optional packages or skip based on environment. Two scheduler experiment/adapter modules are excluded and handled by a dedicated workflow. This split should be made explicit in a future lane map, not removed without understanding the source-tree requirements.
+The default Python CI invocation is broad and includes tests that may use optional packages or skip based on environment. Two scheduler experiment/adapter modules are excluded and handled by a dedicated workflow. This split should be made explicit in a future lane map, not removed without understanding the prototype source-tree requirements.
 
-### 4.3 Coverage
+### 3.3 Coverage
 
 The current 100% line/branch threshold applies to a defined protected V2/shared-validation set. It should remain scoped unless and until meaningful coverage targets are defined for other components. Coverage is not a proxy for scientific validity or scenario completeness.
 
-### 4.4 External data and scientific claims
+### 3.4 External data and scientific claims
 
-Tests that download ERA5 or use IBTrACS/IMERG/HydroRIVERS references need explicit data availability, provenance, licensing, and offline/online execution classification. A network-dependent validation should never silently appear equivalent to an offline passing test.
+ERA5, IBTrACS, IMERG and HydroRIVERS-related tests need explicit data availability, provenance, licensing and offline/online execution classification. A network-dependent validation should never silently appear equivalent to an offline passing test.
 
-### 4.5 Benchmarks
+### 3.5 Benchmarks
 
 Scheduler and environmental benchmark modules should be treated as measurements, not ordinary correctness assertions. Benchmarks need workload metadata and comparable environments; unstable timing thresholds should not gate routine PRs.
 
-### 4.6 Optional engines and dependencies
+### 3.6 Optional engines and dependencies
 
-Adapters for Mesa, SimPy and Mason-like prototypes have different dependency and source-tree requirements. The test architecture must retain dedicated dependency-aware execution rather than assuming all optional adapters are available in the core environment.
+Adapters for Mesa, SimPy and Mason-like prototypes have different dependency and source-tree requirements. The architecture must retain dependency-aware execution rather than assuming all optional adapters are available in the core environment.
 
-## 5. Immediate priorities derived from inventory
+## 4. Immediate priorities derived from inventory
 
 1. Define and document assurance levels and pytest markers.
-2. Map existing CI workflows to the assurance levels and execution lanes.
-3. Identify the exact tests that need external data, credentials, optional dependencies or prototype source trees.
-4. Add a deterministic scenario/fixture convention, building on the mixed-hazard scenario builder introduced in PR #141.
+2. Map existing CI workflows to assurance levels and execution lanes.
+3. Identify exact tests requiring external data, credentials, optional dependencies or prototype source trees.
+4. Add deterministic scenario/fixture conventions, building on the mixed-hazard scenario builder introduced in PR #141.
 5. Pilot classification on scheduler, environmental, geography and UI areas.
 6. Keep the existing flat structure during adoption; avoid a high-churn mass move.
 7. Treat scientific validation and performance evidence as separate outputs from ordinary software CI.
 
-## 6. Inventory maintenance
+## 5. Inventory maintenance
 
-Update this document when test modules are added, removed, renamed or materially change purpose. Record the baseline ref/commit for each full inventory refresh. A future automation check may compare the tracked inventory with discovered test modules, but should not be introduced until the inventory format and ownership are stable.
+Update this document when test modules are added, removed, renamed or materially change purpose. Record the baseline ref/commit for each full refresh. A future automation check may compare the tracked inventory with discovered test modules, but should not be introduced until the inventory format and ownership are stable.
