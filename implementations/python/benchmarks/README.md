@@ -40,3 +40,25 @@ interpretation and limitations.
 A non-gating GitHub Actions workflow runs this matrix and retains its JSON
 artifact for 90 days. These are software performance measurements, not
 physical hazard validation or a scheduler comparison.
+
+## Isolated mixed-hazard memory and phase profile
+
+Run from the repository root:
+
+```bash
+python implementations/python/benchmarks/run_environmental_hazard_isolated_profile.py
+```
+
+Each of the eight matrix configurations runs in a fresh child process, with
+two repeats by default. This isolates the `ru_maxrss` high-water mark to one
+configuration instead of accumulating it across the full matrix. The report
+includes the pre-workload and post-workload high-water marks and their
+difference, while retaining Python `tracemalloc` peaks. The RSS growth value
+is a high-water-mark difference, not a sampled peak-RSS time series.
+
+The phase timings separate event scheduling, backend start, simulation
+advance and final complete-history observation. The combined schedule/start
+value remains available for comparison with the earlier baseline. The
+dedicated non-gating GitHub Actions workflow uploads the JSON report for 90
+days. Compare results on equivalent runner classes; do not infer physical
+hazard accuracy or change replay/checkpoint fidelity from these measurements.
