@@ -204,14 +204,8 @@ def test_geographic_projection_does_not_extrapolate_track_times():
             tick_indices=(0, 2),
         )
 
-
-
 def test_curated_ibtracs_haiyan_excerpt_projects_to_model_grid():
-    fixture = (
-        Path(__file__).parent
-        / "fixtures"
-        / "ibtracs_v04r01_haiyan_excerpt.csv"
-    )
+    fixture = Path(__file__).parent / "fixtures" / "ibtracs_v04r01_haiyan_excerpt.csv"
     tracks = read_ibtracs_tracks(
         fixture,
         agency_series="USA",
@@ -222,9 +216,7 @@ def test_curated_ibtracs_haiyan_excerpt_projects_to_model_grid():
     track = tracks[0]
     assert len(track.observations) == 2
 
-    transformer = Transformer.from_crs(
-        "EPSG:4326", "EPSG:32652", always_xy=True
-    )
+    transformer = Transformer.from_crs("EPSG:4326", "EPSG:32652", always_xy=True)
     projected = [
         transformer.transform(
             item.longitude_degrees,
@@ -247,9 +239,7 @@ def test_curated_ibtracs_haiyan_excerpt_projects_to_model_grid():
         track,
         grid,
         model_crs="EPSG:32652",
-        tick_times_utc=tuple(
-            item.observed_at for item in track.observations
-        ),
+        tick_times_utc=tuple(item.observed_at for item in track.observations),
         tick_indices=(1, 13),
     )
 
@@ -258,12 +248,8 @@ def test_curated_ibtracs_haiyan_excerpt_projects_to_model_grid():
     assert result.source_series == "USA"
     assert result.track_type == "main"
     assert tuple(fix.tick for fix in result.fixes) == (1, 13)
-    assert result.fixes[0].centre_row != pytest.approx(
-        result.fixes[1].centre_row
-    )
-    assert result.fixes[0].centre_column != pytest.approx(
-        result.fixes[1].centre_column
-    )
+    assert result.fixes[0].centre_row != pytest.approx(result.fixes[1].centre_row)
+    assert result.fixes[0].centre_column != pytest.approx(result.fixes[1].centre_column)
     assert result.projection_software == "pyproj"
     assert result.projection_software_version
     assert "great-circle temporal interpolation" in result.transformation_method
