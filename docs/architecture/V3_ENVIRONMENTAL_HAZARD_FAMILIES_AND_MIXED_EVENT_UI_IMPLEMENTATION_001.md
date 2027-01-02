@@ -315,3 +315,19 @@ The independent storm-collection foundation described in section 14 has now been
 Focused tests now exercise separate initial conditions, independent lifecycle intervals, per-storm track updates, overlap policies, event-history order and multi-storm checkpoint continuation. The CI and quality results for the final integrated head still need to be confirmed before this increment is considered review-ready.
 
 **Scientific boundary:** this remains a deterministic radial rainfall-forcing model in grid-cell coordinates. It does not model storm-storm meteorological interaction, atmospheric dynamics, wind-pressure fields, ocean response, or empirical storm validation. The two overlap policies are numerical forcing composition choices, not claims about real cyclone interaction. The storm model's initial parameters are prescribed scenario inputs, not inferred observations.
+
+
+## 16. Recurring process composition foundation — 2 January 2027
+
+The new `core/process_composition.py` provides a deterministic recurring-process DAG:
+
+- stable process component IDs and explicit versions;
+- declared dependencies, validated for missing IDs, duplicate/self-dependencies and cycles;
+- deterministic topological order, with stage then component ID as the stable priority among ready components;
+- half-open activation windows, with active dependencies required whenever a dependent process is active;
+- a canonical SHA-256 plan fingerprint;
+- `WindowedRecurringProcess`, which applies activation windows and validates dependency activation at each tick while preserving delegate state export/import.
+
+The terrain application now builds its process list through this plan. The environmental water process is the foundational component; the river/floodplain coupling declares an explicit dependency on it. Both are wrapped with activation/checkpoint metadata. The process-composition fingerprint is included in normal terrain run source provenance and in environmental-event backend fingerprints; checkpoint restore validates the wrapper's plan identity.
+
+This establishes the dependency/ordering/activation contract without introducing a second clock. `SchedulerRuntime` remains the sole clock owner. The current terrain process set is still small and fixed by scenario; general user-authored process registration and live graph mutation are not yet exposed in the UI. Those are separate follow-on capabilities.
