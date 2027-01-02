@@ -1559,6 +1559,23 @@ class TerrainEnvironmentSimulation:
                 )
                 event_plan = component.get("event_plan")
                 if event_plan is not None:
+                    if not event_plan:
+                        raise ValueError("checkpoint storm event plan is empty")
+                    storm_ids = {event.storm_id for event in event_plan}
+                    if len(storm_ids) != 1:
+                        raise ValueError(
+                            "checkpoint contains more than one primary storm lifecycle"
+                        )
+                    primary_start = next(
+                        event for event in event_plan if event.action == "start"
+                    )
+                    restored_state.process.storm = (
+                        primary_start.initial_state
+                        or replace(
+                            restored_state.process.storm,
+                            storm_id=primary_start.storm_id,
+                        )
+                    )
                     restored_state.storm_lifecycle = StormScenarioState(
                         restored_state.process.storm, event_plan
                     )
