@@ -1044,6 +1044,13 @@ def test_multiple_storm_checkpoint_restore_preserves_future_events_without_dupli
     events = (
         storm_event("alpha-start", 0, "start", storm_id="alpha"),
         storm_event("beta-start", 0, "start", storm_id="beta"),
+        storm_event(
+            "alpha-intensity-before",
+            1,
+            "intensity_change",
+            1.5,
+            storm_id="alpha",
+        ),
         EnvironmentalEvent.create(
             "alpha-track-before",
             "storm_track_update",
@@ -1097,6 +1104,12 @@ def test_multiple_storm_checkpoint_restore_preserves_future_events_without_dupli
         for record in observation.history.records
         if record.kind == "event" and record.observation.event_type == "storm_track_updated"
     ]
-    assert storm_ids == ["alpha-start", "beta-start", "alpha-end", "beta-end"]
+    assert storm_ids == [
+        "alpha-start",
+        "beta-start",
+        "alpha-intensity-before",
+        "alpha-end",
+        "beta-end",
+    ]
     assert track_ids == ["alpha-track-before", "beta-track-after"]
     assert observation.run.tick == 6
