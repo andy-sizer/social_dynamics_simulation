@@ -119,6 +119,7 @@ This plan is governed by:
 - [Scientific Fidelity and Simulation Scale](../scientific/V3_SCIENTIFIC_FIDELITY_AND_SCALE_001.md)
 - [Environmental Event Handler and Runner Implementation](../architecture/V3_ENVIRONMENTAL_EVENT_RUNNER_IMPLEMENTATION_001.md)
 - [Environmental Hazards and Extreme Events Review](../scientific/V3_ENVIRONMENTAL_HAZARDS_AND_EXTREME_EVENTS_REVIEW_001.md)
+- [Environmental Event Dataset Catalogue](../scientific/V3_ENVIRONMENTAL_EVENT_DATASET_CATALOGUE_001.md)
 - [Storm and Environmental Data Research](../scientific/V3_STORM_AND_ENVIRONMENTAL_DATA_RESEARCH_001.md)
 
 The detailed outstanding storm items in issue #131 remain tracked but are not the immediate organising priority for this broader hazard-family increment.
