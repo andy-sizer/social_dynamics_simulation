@@ -55,6 +55,11 @@ li { margin: .3rem 0; }
 <option value="river_floodplain">Rainfall → river → floodplain</option>
 <option value="spatial_soil">Spatial soil properties</option>
 </select>
+<div id="runoff-options">
+<label><input id="route-runoff" type="checkbox"> Enable D8 surface-runoff routing</label>
+<label><input id="boundary-outlets" type="checkbox" disabled> Treat boundary cells as runoff outlets</label>
+<p class="muted">These options apply to the valley and spatial-soil scenarios. The river/floodplain scenario uses its channel and floodplain coupling instead.</p>
+</div>
 <label for="storm-composition-policy">Overlapping storm rainfall</label>
 <select id="storm-composition-policy">
 <option value="additive">Add rainfall fields</option>
@@ -568,6 +573,15 @@ function describePlannedEvent(event) {
   const action = payload.action || null;
   return [event.event_type, storm, action, event.event_id].filter(Boolean).join(" · ");
 }
+function updateScenarioControls() {
+  const river = byId("scenario").value === "river_floodplain";
+  const route = byId("route-runoff");
+  const outlets = byId("boundary-outlets");
+  byId("runoff-options").hidden = river;
+  if (river) route.checked = false;
+  outlets.disabled = river || !route.checked;
+  if (outlets.disabled) outlets.checked = false;
+}
 function updateEventFields() {
   const type = byId("event-type").value;
   const isStormEvent = type === "storm_start" || type === "storm_intensity" ||
@@ -1016,10 +1030,6 @@ byId("load-interaction-example").addEventListener("click", loadInteractionExampl
 byId("load-scenario-template").addEventListener("click", loadScenarioTemplate);
 byId("cancel-event-edit").addEventListener("click", () => { resetEventForm(); eventBuilderStatus("Edit cancelled."); });
 byId("clear-events").addEventListener("click", () => { eventEntries.length = 0; byId("event-plan").value = ""; lastRenderedPlanJson = ""; resetEventForm(); syncEventPlanEditor(); });
-byId("event-plan").addEventListener("change", () => {
-  try { loadPlanFromEditor(); syncEventPlanEditor(); }
-  catch (error) { eventBuilderStatus("Advanced JSON needs attention: " + error.message); }
-});
 updateEventFields();
 
 async function createRun() {
@@ -1029,7 +1039,9 @@ async function createRun() {
       request_id: requestId(),
       rng_seed: 42,
       scenario_id: byId("scenario").value,
-      storm_composition_policy: byId("storm-composition-policy").value
+      storm_composition_policy: byId("storm-composition-policy").value,
+      route_runoff: byId("route-runoff").checked,
+      boundary_cells_are_outlets: byId("boundary-outlets").checked
     };
     const eventPlanText = byId("event-plan").value.trim();
     if (eventPlanText) payload.event_plan = JSON.parse(eventPlanText);
@@ -1059,6 +1071,9 @@ async function refresh() {
     setMessage("Refreshed from the runtime.");
   } catch (error) { setMessage(error.message); }
 }
+byId("scenario").addEventListener("change", updateScenarioControls);
+byId("route-runoff").addEventListener("change", updateScenarioControls);
+updateScenarioControls();
 byId("create").addEventListener("click", createRun);
 byId("start").addEventListener("click", () => sendCommand("start"));
 byId("pause").addEventListener("click", () => sendCommand("pause"));
