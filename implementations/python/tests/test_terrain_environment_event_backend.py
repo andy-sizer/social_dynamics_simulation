@@ -1223,3 +1223,30 @@ def test_mixed_same_tick_event_history_preserves_global_plan_order():
         if record.kind == "event" and record.observation.tick == 0
     ]
     assert same_tick_ids == ["storm-start", "rainfall-first", "drought-start"]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"action": "start", "unexpected": True},
+        {"action": "start", "storm_id": "alpha", "centre_row": True},
+        {"action": "start", "storm_id": "alpha", "radius_cells": 0},
+        {"action": "start", "storm_id": ""},
+        {"action": "end", "storm_id": "alpha", "centre_row": 1.0},
+        {"action": "intensity_change", "storm_id": "alpha", "intensity_multiplier": -1},
+    ],
+)
+def test_storm_lifecycle_handler_rejects_invalid_identity_and_initial_conditions(
+    payload,
+):
+    event = EnvironmentalEvent.create("invalid-storm", "storm_lifecycle", 0, payload)
+    with pytest.raises(ValueError):
+        StormLifecycleEventHandler().translate(event)
+
+
+def test_storm_lifecycle_handler_rejects_non_string_action():
+    event = EnvironmentalEvent.create(
+        "invalid-action", "storm_lifecycle", 0, {"action": ["start"]}
+    )
+    with pytest.raises(ValueError, match="action must be"):
+        StormLifecycleEventHandler().translate(event)
