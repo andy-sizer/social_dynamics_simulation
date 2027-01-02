@@ -1,9 +1,9 @@
 # V3 Haiyan ERA5 total-precipitation forcing
 
 **Document ID:** V3-SCI-HAIYAN-TP-001  
-**Version:** 0.1  
-**Status:** Implementation and real-data workflow candidate; pending PR review  
-**Target:** V3.0.8
+**Version:** 0.2  
+**Status:** Interval-aware ERA5 precipitation adapter already integrated; V3.0.11 adds source-grid area-aware hourly diagnostics and a retained diagnostics export. Verification is in progress.  
+**Target:** V3.0.8+
 
 ## Purpose
 
@@ -33,15 +33,22 @@ The new `ERA5PrecipitationDataset` reader:
 - preserves missing values rather than replacing them with zero;
 - converts metres to millimetres;
 - maps each requested model interval to the exact source valid time at its end;
-- attaches source checksum, product, stream, temporal convention and remapping provenance to the generated rainfall layers.
+- attaches source checksum, product, stream, temporal convention and remapping provenance to the generated rainfall layers;
+- computes source-grid hourly diagnostics: valid area, area-weighted mean depth, area-integrated precipitation volume, peak cell amount/location, wet-area fraction, precipitation-weighted spherical centroid and consecutive-hour centroid displacement. Cell areas use spherical geometry with boundaries inferred from regular latitude/longitude cell centres.
 
 The environmental process accepts an explicit `rainfall_schedule_mm`. When present, this schedule replaces the synthetic storm rainfall field; the two sources are not added together. The arbitrary-`World` runtime accepts the schedule through `create_world_run`. Checkpoints preserve the scheduled raster values and their geographic provenance.
 
 ## Validation design
 
-The tests cover GRIB temporal-metadata rejection, hourly cadence, interval-end selection, metre-to-millimetre conversion, raster mapping, no-data handling, explicit-world consumption and checkpoint continuation.
+The tests cover GRIB temporal-metadata rejection, hourly cadence, interval-end selection, metre-to-millimetre conversion, raster mapping, no-data handling, explicit-world consumption and checkpoint continuation. V3.0.11 adds synthetic tests for area-weighted rainfall volume/mean, wet-area fraction, peak-cell location, precipitation centroid movement, dry intervals, all-missing intervals and invalid wet thresholds. The real-data runner can export one diagnostic row per requested model hour to a CSV artifact.
 
 The real-data workflow additionally runs the committed 97-hour precipitation schedule through the environmental process on a flat synthetic grid with zero storage capacities. This is deliberately a software integration and mass-balance smoke test: all rainfall is assigned to local runoff so that ingestion and interval alignment can be checked deterministically.
+
+## Source-grid diagnostic interpretation
+
+The source-grid volume is the sum of hourly precipitation depth multiplied by the inferred spherical area of each valid geographic cell. The area-weighted mean is volume divided by valid area. The precipitation centroid is weighted by depth × cell area and is computed on the sphere, avoiding a simple arithmetic longitude average. Consecutive-centroid displacement is a descriptive movement diagnostic, not a storm-track estimate: precipitation fields can be asymmetric, multi-centred or disconnected.
+
+These diagnostics are computed on the original 0.25° source grid before model-grid remapping. They do not make the nearest-neighbour remapping mass-conservative, and the integrated source-grid volume is not a calibrated catchment input.
 
 ## Interpretation limits
 
