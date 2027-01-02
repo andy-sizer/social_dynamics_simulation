@@ -23,7 +23,7 @@ def test_partitions_two_basins_and_distinguishes_outlet_from_sink():
     assert result.terminal_cells == ((0, 1), (1, 1))
     assert result.outlet_cells == ((1, 1),)
     assert result.sink_cells == ((0, 1),)
-    assert result.basin_sizes == (((0, 1), 2), ((1, 1), 4))
+    assert result.basin_sizes == (((0, 1), 3), ((1, 1), 3))
     assert result.basin_labels == (
         ((0, 1), (0, 1), (0, 1)),
         ((1, 1), (1, 1), (1, 1)),
