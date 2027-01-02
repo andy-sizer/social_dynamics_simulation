@@ -8,10 +8,13 @@ water diagnostics are model outputs, not empirical validation.
 from __future__ import annotations
 
 import json
+import platform
+import sys
 import time
 import tracemalloc
-from dataclasses import asdict, dataclass
 from collections.abc import Iterable
+from dataclasses import asdict, dataclass
+from statistics import median
 
 from .environment_event_runner import (
     EnvironmentalEvent,
@@ -40,6 +43,7 @@ class MixedEventBenchmarkResult:
     event_count: int
     event_observation_count: int
     process_observation_count: int
+    repetitions: int
     wall_seconds: float
     peak_traced_memory_bytes: int
     total_rainfall_cell_depth_sum_mm: float
@@ -164,8 +168,11 @@ def build_mixed_event_benchmark_cases(
 
 def run_mixed_event_benchmark(
     cases: Iterable[MixedEventBenchmarkCase] | None = None,
+    repetitions: int = 3,
 ) -> tuple[MixedEventBenchmarkResult, ...]:
-    """Execute each workload and return comparable measurements."""
+    """Execute each workload repeatedly and return median runtime measurements."""
+    if type(repetitions) is not int or repetitions < 1:
+        raise ValueError("repetitions must be a positive integer")
     selected = (
         tuple(cases) if cases is not None else build_mixed_event_benchmark_cases()
     )
@@ -173,76 +180,102 @@ def run_mixed_event_benchmark(
     for case in selected:
         if not isinstance(case, MixedEventBenchmarkCase):
             raise TypeError("cases must contain MixedEventBenchmarkCase values")
-        backend = TerrainEnvironmentEventBackend(
-            horizon_exclusive=case.plan.horizon_exclusive,
-            scenario_id="river_floodplain",
-            storm_composition_policy=case.storm_composition_policy,
-        )
-        tracemalloc.start()
-        started = time.perf_counter()
-        try:
-            outcome = EnvironmentalEventRunner().run(case.plan, backend)
-            wall_seconds = time.perf_counter() - started
-            _, peak_memory = tracemalloc.get_traced_memory()
-        finally:
-            tracemalloc.stop()
-        event_records = [
-            record.observation
-            for record in outcome.final_observation.history.records
-            if record.kind == "event"
-        ]
-        process_records = [
-            record.observation
-            for record in outcome.final_observation.history.records
-            if record.kind == "process"
-        ]
-        diagnostics = []
-        for record in process_records:
+        wall_samples: list[float] = []
+        peak_samples: list[int] = []
+        stable_metrics: tuple[int, int, float, float, float] | None = None
+        for _ in range(repetitions):
+            backend = TerrainEnvironmentEventBackend(
+                horizon_exclusive=case.plan.horizon_exclusive,
+                scenario_id="river_floodplain",
+                storm_composition_policy=case.storm_composition_policy,
+            )
+            tracemalloc.start()
+            started = time.perf_counter()
             try:
-                value = json.loads(record.diagnostics_json)
-            except (TypeError, json.JSONDecodeError):
-                continue
-            if isinstance(value, dict):
-                diagnostics.append(value)
+                outcome = EnvironmentalEventRunner().run(case.plan, backend)
+                wall_samples.append(time.perf_counter() - started)
+                _, peak_memory = tracemalloc.get_traced_memory()
+                peak_samples.append(peak_memory)
+            finally:
+                tracemalloc.stop()
+            event_records = [
+                record.observation
+                for record in outcome.final_observation.history.records
+                if record.kind == "event"
+            ]
+            process_records = [
+                record.observation
+                for record in outcome.final_observation.history.records
+                if record.kind == "process"
+            ]
+            diagnostics = []
+            for record in process_records:
+                try:
+                    value = json.loads(record.diagnostics_json)
+                except (TypeError, json.JSONDecodeError):
+                    continue
+                if isinstance(value, dict):
+                    diagnostics.append(value)
+            metrics = (
+                len(event_records),
+                len(process_records),
+                sum(
+                    float(item.get("rainfall_input_mm", 0.0))
+                    for item in diagnostics
+                ),
+                sum(
+                    float(item.get("actual_evapotranspiration_mm", 0.0))
+                    for item in diagnostics
+                ),
+                max(
+                    (
+                        abs(float(item["water_balance_error_mm"]))
+                        for item in diagnostics
+                        if isinstance(
+                            item.get("water_balance_error_mm"), (int, float)
+                        )
+                    ),
+                    default=0.0,
+                ),
+            )
+            if stable_metrics is not None and metrics != stable_metrics:
+                raise RuntimeError(
+                    f"workload {case.name!r} produced non-repeatable diagnostics"
+                )
+            stable_metrics = metrics
+        assert stable_metrics is not None
+        event_count, process_count, rainfall, evapotranspiration, balance_error = (
+            stable_metrics
+        )
         results.append(
             MixedEventBenchmarkResult(
                 name=case.name,
                 storm_composition_policy=case.storm_composition_policy,
                 horizon_exclusive=case.plan.horizon_exclusive,
                 event_count=len(case.plan.events),
-                event_observation_count=len(event_records),
-                process_observation_count=len(process_records),
-                wall_seconds=wall_seconds,
-                peak_traced_memory_bytes=peak_memory,
-                total_rainfall_cell_depth_sum_mm=sum(
-                    float(item.get("rainfall_input_mm", 0.0)) for item in diagnostics
-                ),
-                total_actual_evapotranspiration_cell_depth_sum_mm=sum(
-                    float(item.get("actual_evapotranspiration_mm", 0.0))
-                    for item in diagnostics
-                ),
-                maximum_absolute_water_balance_error_mm=max(
-                    (
-                        abs(float(item["water_balance_error_mm"]))
-                        for item in diagnostics
-                        if isinstance(item.get("water_balance_error_mm"), (int, float))
-                    ),
-                    default=0.0,
-                ),
+                event_observation_count=event_count,
+                process_observation_count=process_count,
+                repetitions=repetitions,
+                wall_seconds=median(wall_samples),
+                peak_traced_memory_bytes=max(peak_samples),
+                total_rainfall_cell_depth_sum_mm=rainfall,
+                total_actual_evapotranspiration_cell_depth_sum_mm=evapotranspiration,
+                maximum_absolute_water_balance_error_mm=balance_error,
             )
         )
     return tuple(results)
 
 
 def main() -> None:
-    """Print benchmark results as machine-readable JSON."""
-    print(
-        json.dumps(
-            [asdict(result) for result in run_mixed_event_benchmark()],
-            indent=2,
-            sort_keys=True,
-        )
-    )
+    """Print benchmark results and execution environment as JSON."""
+    report = {
+        "python": sys.version,
+        "platform": platform.platform(),
+        "results": [
+            asdict(result) for result in run_mixed_event_benchmark()
+        ],
+    }
+    print(json.dumps(report, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
