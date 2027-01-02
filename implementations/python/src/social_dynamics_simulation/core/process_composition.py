@@ -89,10 +89,10 @@ class ProcessCompositionPlan:
             )
             if not ready:
                 raise ValueError("process dependency graph contains a cycle")
-            for item in ready:
-                ordered.append(item)
-                completed.add(item.component_id)
-                del remaining[item.component_id]
+            item = ready[0]
+            ordered.append(item)
+            completed.add(item.component_id)
+            del remaining[item.component_id]
         return tuple(ordered)
 
     def active_at(self, tick: int) -> tuple[ProcessComponentSpec, ...]:
