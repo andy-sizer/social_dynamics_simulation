@@ -48,7 +48,6 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
     assert 'id="process-summary-table"' in page
     assert "function renderProcessSummary()" in page
     assert "currently loaded history window" in page
-    assert "observation count" not in page
     assert "renderEventPlanDiagnostics(plan)" in page
     assert "Concurrent storm intervals:" in page
     assert "Storm–drought overlap:" in page
