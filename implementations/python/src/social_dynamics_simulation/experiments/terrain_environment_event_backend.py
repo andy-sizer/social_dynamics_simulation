@@ -107,7 +107,10 @@ class StormTrackUpdateEventHandler:
             "velocity_rows_per_tick",
             "velocity_columns_per_tick",
         }
-        if frozenset(payload) not in {frozenset(required), frozenset(required | {"storm_id"})}:
+        if frozenset(payload) not in {
+            frozenset(required),
+            frozenset(required | {"storm_id"}),
+        }:
             raise ValueError("storm_track_update payload fields are invalid")
         storm_id = payload.get("storm_id", "demo-storm")
         if not isinstance(storm_id, str) or not storm_id.strip():
@@ -210,9 +213,7 @@ class StormLifecycleEventHandler:
                 or not math.isfinite(multiplier)
                 or multiplier < 0
             ):
-                raise ValueError(
-                    "intensity_multiplier must be finite and non-negative"
-                )
+                raise ValueError("intensity_multiplier must be finite and non-negative")
             multiplier = float(multiplier)
         else:
             if set(payload) not in ({"action"}, {"action", "storm_id"}):
@@ -466,10 +467,10 @@ class TerrainEnvironmentEventBackend:
         if river_floodplain is not None and not isinstance(
             river_floodplain, RiverFloodplainConfiguration
         ):
-            raise TypeError(
-                "river_floodplain must be a RiverFloodplainConfiguration"
-            )
-        if not isinstance(storm_composition_policy, str) or storm_composition_policy not in {
+            raise TypeError("river_floodplain must be a RiverFloodplainConfiguration")
+        if not isinstance(
+            storm_composition_policy, str
+        ) or storm_composition_policy not in {
             "additive",
             "maximum",
         }:
@@ -580,9 +581,7 @@ class TerrainEnvironmentEventBackend:
                     "feature_type": feature.feature_type,
                     "cells": feature.cells,
                 }
-                for feature in sorted(
-                    world.features, key=lambda item: item.feature_id
-                )
+                for feature in sorted(world.features, key=lambda item: item.feature_id)
             ],
         }
         encoded = json.dumps(
@@ -628,25 +627,25 @@ class TerrainEnvironmentEventBackend:
                 }
             ),
             "process_config": {
-                    "infiltration_capacity_mm": process.infiltration_capacity_mm,
-                    "soil_capacity_mm": process.soil_capacity_mm,
-                    "surface_water_capacity_mm": process.surface_water_capacity_mm,
-                    "route_runoff": process.route_runoff,
-                    "boundary_cells_are_outlets": process.boundary_cells_are_outlets,
-                    "infiltration_capacity_by_cell_mm": (
-                        None
-                        if process.infiltration_capacity_by_cell_mm is None
-                        else self._raster_fingerprint_payload(
-                            process.infiltration_capacity_by_cell_mm
-                        )
-                    ),
-                    "soil_capacity_by_cell_mm": (
-                        None
-                        if process.soil_capacity_by_cell_mm is None
-                        else self._raster_fingerprint_payload(
-                            process.soil_capacity_by_cell_mm
-                        )
-                    ),
+                "infiltration_capacity_mm": process.infiltration_capacity_mm,
+                "soil_capacity_mm": process.soil_capacity_mm,
+                "surface_water_capacity_mm": process.surface_water_capacity_mm,
+                "route_runoff": process.route_runoff,
+                "boundary_cells_are_outlets": process.boundary_cells_are_outlets,
+                "infiltration_capacity_by_cell_mm": (
+                    None
+                    if process.infiltration_capacity_by_cell_mm is None
+                    else self._raster_fingerprint_payload(
+                        process.infiltration_capacity_by_cell_mm
+                    )
+                ),
+                "soil_capacity_by_cell_mm": (
+                    None
+                    if process.soil_capacity_by_cell_mm is None
+                    else self._raster_fingerprint_payload(
+                        process.soil_capacity_by_cell_mm
+                    )
+                ),
             },
             "river_floodplain": (
                 None
@@ -948,9 +947,7 @@ class TerrainEnvironmentEventBackend:
                 if event.event_type == "storm_lifecycle"
             }
         )
-        self._primary_storm_id = (
-            restored_storm_ids[0] if restored_storm_ids else None
-        )
+        self._primary_storm_id = restored_storm_ids[0] if restored_storm_ids else None
         self._recorded_rainfall_event_ids = {
             event.event_id
             for event, _ in self._events
@@ -965,8 +962,7 @@ class TerrainEnvironmentEventBackend:
         self._recorded_storm_event_ids = {
             event.event_id
             for event, translated in self._events
-            if event.event_type == "storm_lifecycle"
-            and event.tick < snapshot.tick
+            if event.event_type == "storm_lifecycle" and event.tick < snapshot.tick
         }
         self._recorded_drought_event_ids = {
             event.event_id
@@ -1338,7 +1334,9 @@ class TerrainEnvironmentEventBackend:
                         "event_tick": pulse_tick,
                         "grid_sha256": hashlib.sha256(encoded_grid).hexdigest(),
                         "valid_cell_count": len(values),
-                        "mean_rainfall_mm": sum(values) / len(values) if values else 0.0,
+                        "mean_rainfall_mm": sum(values) / len(values)
+                        if values
+                        else 0.0,
                         "max_rainfall_mm": max(values, default=0.0),
                     }
                     source = "environmental_event_handler"
@@ -1415,9 +1413,7 @@ class TerrainEnvironmentEventBackend:
                         "evapotranspiration_mm_per_tick": (
                             translated.evapotranspiration_mm_per_tick
                         ),
-                        "interpretation": (
-                            "prescribed_meteorological_drought_forcing"
-                        ),
+                        "interpretation": ("prescribed_meteorological_drought_forcing"),
                     }
                     source = "environmental_event_handler"
                     recorded_ids = self._recorded_drought_event_ids
