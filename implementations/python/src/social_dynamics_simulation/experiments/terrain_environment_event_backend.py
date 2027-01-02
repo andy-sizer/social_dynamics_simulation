@@ -673,6 +673,16 @@ class TerrainEnvironmentEventBackend:
         if snapshot.tick > self._horizon:
             raise ValueError("restored run is beyond the configured backend horizon")
         self._run_id = run_id
+        restored_storm_ids = sorted(
+            {
+                translated.storm_id
+                for event, translated in self._events
+                if event.event_type == "storm_lifecycle"
+            }
+        )
+        self._primary_storm_id = (
+            restored_storm_ids[0] if restored_storm_ids else None
+        )
         self._recorded_rainfall_event_ids = {
             event.event_id
             for event, _ in self._events
