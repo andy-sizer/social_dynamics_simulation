@@ -112,7 +112,13 @@ class RuntimeControlService:
             if cached is not None:
                 return cached
             assert isinstance(payload, dict)
-            if set(payload) - {"request_id", "rng_seed", "scenario_id", "event_plan", "storm_composition_policy"}:
+            if set(payload) - {
+                "request_id",
+                "rng_seed",
+                "scenario_id",
+                "event_plan",
+                "storm_composition_policy",
+            }:
                 raise ValueError("create-run request contains unsupported fields")
             seed = payload.get("rng_seed", 42)
             scenario_id = payload.get("scenario_id", "valley_storm")
@@ -131,9 +137,7 @@ class RuntimeControlService:
                 "additive",
                 "maximum",
             }:
-                raise ValueError(
-                    "storm_composition_policy must be additive or maximum"
-                )
+                raise ValueError("storm_composition_policy must be additive or maximum")
             event_plan = payload.get("event_plan")
             if event_plan is None:
                 snapshot = self._simulation.create_demo_run(
