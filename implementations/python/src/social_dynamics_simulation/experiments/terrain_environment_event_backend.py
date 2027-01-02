@@ -692,6 +692,7 @@ class TerrainEnvironmentEventBackend:
         self._recorded_storm_event_ids: set[str] = set()
         self._primary_storm_id: str | None = None
         self._recorded_drought_event_ids: set[str] = set()
+        self._recorded_hazard_event_ids: set[str] = set()
         self._plan_fingerprint: str | None = None
         self._declared_plan_fingerprint: str | None = None
         self._execution_mode: str | None = None
@@ -1201,6 +1202,22 @@ class TerrainEnvironmentEventBackend:
         rainfall_schedule: tuple[RasterLayer, ...] = ()
         evapotranspiration_schedule: tuple[RasterLayer, ...] = ()
         precipitation_multipliers: dict[int, float] = {}
+        hazard_events = tuple(
+            (event, translated)
+            for event, translated in self._events
+            if isinstance(translated, EnvironmentalHazardEvent)
+        )
+        validation_world = self._world or (
+            build_demo_river_floodplain_world()
+            if self._scenario_id == "river_floodplain"
+            else build_demo_world()
+        )
+        for event, hazard in hazard_events:
+            if any(not validation_world.grid.contains(cell) for cell in hazard.affected_cells):
+                raise ValueError(
+                    f"{event.event_type} affected_cells contain a cell outside the world grid"
+                )
+
         if drought_events:
             drought_start = [
                 item for _, item in drought_events if item.action == "start"
@@ -1427,12 +1444,12 @@ class TerrainEnvironmentEventBackend:
         ):
             raise RuntimeError("a storm lifecycle event was missed by the runtime")
         if any(
-            event.event_type == "drought_lifecycle"
+            isinstance(translated, EnvironmentalHazardEvent)
             and event.tick < current_tick
-            and event.event_id not in self._recorded_drought_event_ids
-            for event, _ in self._events
+            and event.event_id not in self._recorded_hazard_event_ids
+            for event, translated in self._events
         ):
-            raise RuntimeError("a drought lifecycle event was missed by the runtime")
+            raise RuntimeError("an environmental hazard event was missed by the runtime")
 
         result = None
         observation = self._simulation.observe(self._run_id, history_limit=1)
@@ -1457,6 +1474,13 @@ class TerrainEnvironmentEventBackend:
             and current_tick <= event.tick < exclusive_tick
             and event.event_id not in self._recorded_drought_event_ids
         ]
+        hazard_runtime_events = [
+            (event, translated)
+            for event, translated in self._events
+            if isinstance(translated, EnvironmentalHazardEvent)
+            and current_tick <= event.tick < exclusive_tick
+            and event.event_id not in self._recorded_hazard_event_ids
+        ]
         storm_runtime_events = [
             (event, translated)
             for event, translated in self._events
@@ -1468,6 +1492,7 @@ class TerrainEnvironmentEventBackend:
             {event.tick for event, _ in pulse_events}
             | {event.tick for event, _ in track_events}
             | {event.tick for event, _ in drought_runtime_events}
+            | {event.tick for event, _ in hazard_runtime_events}
             | {event.tick for event, _ in storm_runtime_events}
         )
         for pulse_tick in pulse_ticks:
@@ -1484,6 +1509,7 @@ class TerrainEnvironmentEventBackend:
                     + track_events
                     + storm_runtime_events
                     + drought_runtime_events
+                    + hazard_runtime_events
                 )
                 if event.tick == pulse_tick
             }
@@ -1597,6 +1623,21 @@ class TerrainEnvironmentEventBackend:
                     }
                     source = "environmental_event_handler"
                     recorded_ids = self._recorded_drought_event_ids
+                elif isinstance(translated, EnvironmentalHazardEvent):
+                    attributes = dict(translated.attributes)
+                    recorded_type = f"{event.event_type}_recorded"
+                    schema_version = f"{event.event_type}-v1"
+                    label = f"{event.event_type.replace('_', ' ').title()}: {translated.action}"
+                    data = {
+                        "event_tick": pulse_tick,
+                        "action": translated.action,
+                        "affected_cells": translated.affected_cells,
+                        "attributes": attributes,
+                        "representation": "prescribed_or_observed_event_record",
+                        "physical_model_status": "event_handler_only",
+                    }
+                    source = "environmental_hazard_handler"
+                    recorded_ids = self._recorded_hazard_event_ids
                 else:
                     continue
                 self._simulation.record_event(
