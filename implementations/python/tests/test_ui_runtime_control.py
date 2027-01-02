@@ -533,6 +533,9 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert 'id="event-type"' in page
     assert 'id="event-id"' in page
     assert 'id="event-tick"' in page
+    assert 'id="event-storm-id"' in page
+    assert 'id="field-storm-identity"' in page
+    assert "storm_id: byId(\"event-storm-id\").value.trim()" in page
     assert 'id="add-event"' in page
     assert "Duplicate" in page
     assert "duplicateEvent(index)" in page
@@ -557,9 +560,10 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert "payload.event_plan = JSON.parse(eventPlanText)" in page
 
 
-def test_live_ui_event_builder_discloses_current_storm_lifecycle_limit():
+def test_live_ui_event_builder_supports_independent_storm_identity():
     page = render_live_scenario_app()
-    assert "one storm start/end pair per run" in page
+    assert "independently identified by storm ID" in page
+    assert "composition policy" in page
     assert "not latitude/longitude" in page
     assert "exactly match the selected demo-world dimensions" in page
 
