@@ -7,6 +7,7 @@ on:
     branches:
       - v3.0.25-terrain-evidence-expansion
       - v3.0.26-drainage-outlet-sensitivity
+      - v3.0.8-drainage-comparison-followup
     paths:
       - .github/workflows/second-region-hydrology-validation.yml
 
@@ -15,7 +16,7 @@ permissions:
 
 jobs:
   second-region:
-    name: Matched D8 and Priority-Flood diagnostics on N16 E106
+    name: Matched D8, Priority-Flood and breaching diagnostics on N16 E106
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -66,6 +67,7 @@ jobs:
           from social_dynamics_simulation.geography.hydrology.d8_validation import derive_d8_downstream_cells, derive_d8_channel_candidates
           from social_dynamics_simulation.geography.hydrology.d8_basins import partition_d8_basins
           from social_dynamics_simulation.geography.hydrology.priority_flood import priority_flood_condition_d8
+          from social_dynamics_simulation.geography.hydrology.breaching import breach_depressions_d8
           from social_dynamics_simulation.data.hydrorivers.reference import compare_hydrorivers_with_d8_candidates
 
           tile_path = next(Path("validation-output/terrain").glob("*.tif"))
@@ -130,6 +132,8 @@ jobs:
           for name, limit in (("priority_flood_25m",25.0),("priority_flood_250m",250.0),("priority_flood_unbounded",None)):
               result = priority_flood_condition_d8(elevation, grid, maximum_fill_depth_m=limit)
               methods[name] = (result.downstream_cells, frozenset(result.outlet_cells), result)
+          breached = breach_depressions_d8(elevation, grid, include_paths=False)
+          methods["least_cost_breaching"] = (breached.downstream_cells, boundary, None)
           report_methods = {}
           for name,(graph,outlets,conditioning) in methods.items():
               partition = partition_d8_basins(graph, valid, grid, outlet_cells=outlets, include_labels=False)
@@ -146,6 +150,9 @@ jobs:
                       "candidate_coverage_fraction": comparison.d8_candidate_coverage_fraction,
                   }
               report_methods[name] = {
+                  "downstream_link_changes_vs_raw_d8": sum(
+                      graph[r][c] != raw_graph[r][c] for r, c in valid
+                  ),
                   "terminal_basins": len(partition.terminal_cells),
                   "outlet_count": len(partition.outlet_cells),
                   "interior_sink_count": len(partition.sink_cells),
@@ -209,6 +216,17 @@ jobs:
               "elevation_source":{"provider":"Copernicus / AWS Open Data","dataset":"GLO-30 Public DSM","url":tile_url,"sha256":checksum,"source_dimensions":[width,height],"source_dtype":dtype,"source_crs":"EPSG:4326","source_extent":list(source_extent),"source_resolution":list(source_resolution),"vertical_datum":"EGM2008"},
               "reference":{"dataset":"HydroRIVERS v10 Asia","archive_sha256":calculate_file_sha256(Path("validation-output/hydrorivers/hydrorivers-v10-asia.zip")),"mapped_reference_cells":len(reference_cells),"note":"Derived reference network; not ground truth. Proximity is not hydrological accuracy."},
               "methods":report_methods,
+              "least_cost_breaching_diagnostics": {
+                  "sink_plateau_count_before": len(breached.sink_cells_before),
+                  "breached_path_count": breached.breached_path_count,
+                  "breached_cell_count": breached.breached_cell_count,
+                  "maximum_cut_depth_m": breached.maximum_cut_depth_m,
+                  "total_cut_volume_m3": breached.total_cut_volume_m3,
+                  "search_visited_cell_count": breached.search_visited_cell_count,
+                  "paths_retained_in_memory": breached.paths_included,
+                  "path_cost": "cumulative positive elevation gain on original terrain",
+                  "interpretation": "experimental least-cost path heuristic; not calibrated erosion or geomorphic channel formation",
+              },
               "boundary_outlet_sensitivity_25m":outlet_sensitivity,
               "limits":["Single 1-degree tile; smaller spatial domain than the earlier 660x660 500m regional experiment.","GLO-30 is a DSM, not bare-earth DTM.","500m grid is resampled from GLO-30 and does not resolve channels.","HydroRIVERS is a derived reference product, not ground truth.","Comparisons are diagnostic only; no production routing default is selected."]
           }
