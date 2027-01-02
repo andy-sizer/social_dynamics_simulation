@@ -3,7 +3,7 @@
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
 **Version:** 0.8  
 **Date:** 2 January 2027  
-**Status:** PRs #134 and #135 are merged into `v3.0.8`. The geographic IBTrACS-to-model-grid adapter and storm-instance-plan bridge are verified. V3.0.11 adds area-aware source-grid diagnostics to the existing ERA5 hourly precipitation adapter; verification is in progress.  
+**Status:** PRs #134 and #135 are merged into `v3.0.8`. The geographic IBTrACS-to-model-grid adapter and storm-instance-plan bridge are verified. V3.0.11 adds area-aware source-grid diagnostics to the existing ERA5 hourly precipitation adapter; Python CI, Ruff quality/formatting and the 97-hour real-data replay all passed on the final PR head.  
 **Integration branch:** `v3.0.8`  
 **Development branch:** `v3.0.11-development`
 
