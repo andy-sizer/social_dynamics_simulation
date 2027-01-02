@@ -3,9 +3,9 @@
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
 **Version:** 0.8  
 **Date:** 2 January 2027  
-**Status:** PR #134 is merged into `v3.0.8`. The `v3.0.10-development` geographic IBTrACS-to-model-grid adapter and storm-instance-plan bridge are implemented and fully verified by Python CI and Python Code Quality.  
+**Status:** PRs #134 and #135 are merged into `v3.0.8`. The geographic IBTrACS-to-model-grid adapter and storm-instance-plan bridge are verified. V3.0.11 adds area-aware source-grid diagnostics to the existing ERA5 hourly precipitation adapter; Python CI, Ruff quality/formatting and the 97-hour real-data replay all passed on the final PR head.  
 **Integration branch:** `v3.0.8`  
-**Development branch:** `v3.0.10-development`
+**Development branch:** `v3.0.11-development`
 
 ## 1. Purpose
 
@@ -285,3 +285,21 @@ Verification passed on code commit `aa23624f4fcabf02da0e410b32ce19ce1d8a9090`:
 - Python Code Quality: Ruff lint and changed-file formatting passed. Workflow run [53262359356](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53262359356).
 
 No empirical physical validation is claimed.
+
+
+## 12. V3.0.11 source-grid precipitation diagnostics
+
+The existing provider-specific ERA5 `tp` adapter remains interval-aware: each HRES `oper` hourly forecast accumulation at valid time T represents the preceding hour and is applied to the matching model half-open interval. The source data is not differenced between records or interpreted as a cumulative forecast total.
+
+V3.0.11 adds source-grid hourly diagnostics before model-grid remapping:
+
+- valid-cell count and valid geographic area;
+- area-weighted mean precipitation depth and approximate area-integrated volume;
+- peak cell depth and source coordinate;
+- wet-area fraction at a caller-selected threshold;
+- precipitation-volume-weighted spherical centroid; and
+- displacement of that centroid between consecutive hourly intervals.
+
+Cell areas are approximated using spherical geometry (Earth radius 6,371,000 m), with latitude cell boundaries inferred from the regular coordinate centres. The diagnostics are source-grid summaries. They do not make nearest-neighbour model-grid remapping conservative, and precipitation-centroid movement is not a cyclone track. A dry interval has no precipitation centroid; a fully missing interval reports missing statistics rather than zero rainfall.
+
+The 97-hour real-data forcing smoke test exports a CSV of hourly source-grid diagnostics alongside its runtime integration summary. Final verification passed: Python CI run [53267042757](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53267042757) completed with 1,842 tests and 100.00% configured line/branch coverage; Python Code Quality run [53267042836](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53267042836) passed; ERA5 Haiyan real-data replay run [53267042778](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53267042778) passed including the 2,230,639-byte precipitation input checksum. The smoke test remains a plumbing/mass-balance check on flat synthetic terrain with zero storage capacities; it is not catchment runoff, discharge or inundation validation.

@@ -41,6 +41,25 @@ def _metadata_value(nc, variable, *names):
 
 
 @dataclass(frozen=True, slots=True)
+class ERA5PrecipitationHourlyDiagnostic:
+    """Area-aware source-grid diagnostics for one hourly precipitation amount."""
+
+    interval_start_utc: datetime.datetime
+    interval_end_utc: datetime.datetime
+    valid_cell_count: int
+    valid_area_m2: float
+    area_mean_precipitation_mm: float | None
+    precipitation_volume_m3: float | None
+    maximum_cell_precipitation_mm: float | None
+    maximum_cell_latitude: float | None
+    maximum_cell_longitude: float | None
+    wet_area_fraction: float | None
+    precipitation_centroid_latitude: float | None
+    precipitation_centroid_longitude: float | None
+    centroid_displacement_km: float | None
+
+
+@dataclass(frozen=True, slots=True)
 class ERA5PrecipitationDataset:
     """Validated hourly tp accumulations, indexed by interval-end valid time."""
 
@@ -110,6 +129,150 @@ class ERA5PrecipitationDataset:
         values = values.copy()
         values.setflags(write=False)
         object.__setattr__(self, "precipitation_m", values)
+
+    def hourly_spatial_diagnostics(
+        self, *, wet_threshold_mm: float = 0.1
+    ) -> tuple["ERA5PrecipitationHourlyDiagnostic", ...]:
+        """Summarise source-grid rainfall amount, area and movement per hour.
+
+        Cell areas use spherical latitude/longitude bounds inferred from the
+        regular coordinate centres. These diagnostics describe the source grid;
+        they do not imply conservative remapping to a model grid.
+        """
+        np = era5._numpy()
+        if not math.isfinite(wet_threshold_mm) or wet_threshold_mm < 0:
+            raise ValueError("wet_threshold_mm must be finite and non-negative")
+
+        latitudes = np.asarray(self.latitude_degrees_north, dtype=np.float64)
+        longitudes = np.asarray(self.longitude_degrees_east, dtype=np.float64)
+        latitude_edges = np.empty(len(latitudes) + 1, dtype=np.float64)
+        latitude_edges[1:-1] = (latitudes[:-1] + latitudes[1:]) / 2.0
+        latitude_edges[0] = latitudes[0] + (latitudes[0] - latitudes[1]) / 2.0
+        latitude_edges[-1] = latitudes[-1] + (latitudes[-1] - latitudes[-2]) / 2.0
+        latitude_edges = np.clip(latitude_edges, -90.0, 90.0)
+        latitude_band_area = np.abs(np.diff(np.sin(np.deg2rad(latitude_edges))))
+        longitude_width = abs(longitudes[1] - longitudes[0])
+        earth_radius_m = 6_371_000.0
+        cell_areas_m2 = (
+            earth_radius_m**2
+            * math.radians(longitude_width)
+            * latitude_band_area[:, np.newaxis]
+        )
+        cell_areas_m2 = np.broadcast_to(
+            cell_areas_m2, (len(latitudes), len(longitudes))
+        )
+
+        diagnostics = []
+        previous_centroid = None
+        for index, precipitation_m in enumerate(self.precipitation_m):
+            valid = np.isfinite(precipitation_m)
+            valid_count = int(np.count_nonzero(valid))
+            valid_area_m2 = float(np.sum(cell_areas_m2[valid]))
+            if valid_count == 0:
+                diagnostics.append(
+                    ERA5PrecipitationHourlyDiagnostic(
+                        interval_start_utc=self.timestamps_utc[index]
+                        - timedelta(hours=1),
+                        interval_end_utc=self.timestamps_utc[index],
+                        valid_cell_count=0,
+                        valid_area_m2=0.0,
+                        area_mean_precipitation_mm=None,
+                        precipitation_volume_m3=None,
+                        maximum_cell_precipitation_mm=None,
+                        maximum_cell_latitude=None,
+                        maximum_cell_longitude=None,
+                        wet_area_fraction=None,
+                        precipitation_centroid_latitude=None,
+                        precipitation_centroid_longitude=None,
+                        centroid_displacement_km=None,
+                    )
+                )
+                previous_centroid = None
+                continue
+
+            depth_mm = precipitation_m.astype(np.float64) * 1000.0
+            valid_depth = depth_mm[valid]
+            valid_areas = cell_areas_m2[valid]
+            volume_m3 = float(np.sum(valid_depth * valid_areas) / 1000.0)
+            mean_depth_mm = volume_m3 * 1000.0 / valid_area_m2
+            wet = valid & (depth_mm >= wet_threshold_mm)
+            wet_area_fraction = float(np.sum(cell_areas_m2[wet]) / valid_area_m2)
+
+            valid_positions = np.argwhere(valid)
+            maximum_position = valid_positions[int(np.argmax(valid_depth))]
+            maximum_row, maximum_column = (
+                int(maximum_position[0]),
+                int(maximum_position[1]),
+            )
+            maximum_depth_mm = float(depth_mm[maximum_row, maximum_column])
+
+            positive_weights = np.where(valid, depth_mm * cell_areas_m2, 0.0)
+            total_weight = float(np.sum(positive_weights))
+            centroid_latitude = None
+            centroid_longitude = None
+            displacement_km = None
+            if total_weight > 0.0:
+                latitude_radians = np.deg2rad(latitudes)[:, np.newaxis]
+                longitude_radians = np.deg2rad(longitudes)[np.newaxis, :]
+                x = float(
+                    np.sum(
+                        positive_weights
+                        * np.cos(latitude_radians)
+                        * np.cos(longitude_radians)
+                    )
+                )
+                y = float(
+                    np.sum(
+                        positive_weights
+                        * np.cos(latitude_radians)
+                        * np.sin(longitude_radians)
+                    )
+                )
+                z = float(np.sum(positive_weights * np.sin(latitude_radians)))
+                centroid_longitude = math.degrees(math.atan2(y, x))
+                if min(self.longitude_degrees_east) >= 0.0:
+                    centroid_longitude %= 360.0
+                centroid_latitude = math.degrees(math.atan2(z, math.hypot(x, y)))
+                current_centroid = (centroid_latitude, centroid_longitude)
+                if previous_centroid is not None:
+                    lat1, lon1 = map(math.radians, previous_centroid)
+                    lat2, lon2 = map(math.radians, current_centroid)
+                    delta_latitude = lat2 - lat1
+                    delta_longitude = lon2 - lon1
+                    haversine = (
+                        math.sin(delta_latitude / 2.0) ** 2
+                        + math.cos(lat1)
+                        * math.cos(lat2)
+                        * math.sin(delta_longitude / 2.0) ** 2
+                    )
+                    displacement_km = (
+                        2.0
+                        * earth_radius_m
+                        * math.asin(math.sqrt(min(1.0, haversine)))
+                        / 1000.0
+                    )
+                previous_centroid = current_centroid
+            else:
+                previous_centroid = None
+
+            diagnostics.append(
+                ERA5PrecipitationHourlyDiagnostic(
+                    interval_start_utc=self.timestamps_utc[index] - timedelta(hours=1),
+                    interval_end_utc=self.timestamps_utc[index],
+                    valid_cell_count=valid_count,
+                    valid_area_m2=valid_area_m2,
+                    area_mean_precipitation_mm=mean_depth_mm,
+                    precipitation_volume_m3=volume_m3,
+                    maximum_cell_precipitation_mm=maximum_depth_mm,
+                    maximum_cell_latitude=float(latitudes[maximum_row]),
+                    maximum_cell_longitude=float(longitudes[maximum_column]),
+                    wet_area_fraction=wet_area_fraction,
+                    precipitation_centroid_latitude=centroid_latitude,
+                    precipitation_centroid_longitude=centroid_longitude,
+                    centroid_displacement_km=displacement_km,
+                )
+            )
+        return tuple(diagnostics)
 
     def source_cell_index_map(
         self, grid: GridSpec, *, model_crs: str

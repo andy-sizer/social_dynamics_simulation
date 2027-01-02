@@ -37,10 +37,15 @@ jobs:
         env:
           EXPECTED_SHA256: 9d1f7ca153e1dc782e60cbe1d30b0543ced7447ccbbf0bd48c58bc8b811e4a65
           EXPECTED_SIZE: "23903121"
+          EXPECTED_PRECIP_SHA256: 4ad0219a95eb1a872f129696b3c035ac38ff1cf27a60e858b26a80a9da37bbe5
+          EXPECTED_PRECIP_SIZE: "2230639"
         run: |
           file="experiments/haiyan_era5/input/data_stream-oper_stepType-instant_haiyan_region.nc"
           test "$(stat -c '%s' "$file")" = "$EXPECTED_SIZE"
           echo "$EXPECTED_SHA256  $file" | sha256sum --check
+          precipitation_file="experiments/haiyan_era5/input/TotPre_Haiyan_compact.nc"
+          test "$(stat -c '%s' "$precipitation_file")" = "$EXPECTED_PRECIP_SIZE"
+          echo "$EXPECTED_PRECIP_SHA256  $precipitation_file" | sha256sum --check
       - name: Test direct NetCDF reader
         env:
           PYTHONPATH: implementations/python/src
@@ -56,10 +61,12 @@ jobs:
           python implementations/python/scripts/run_haiyan_era5_precipitation_forcing.py \
             --netcdf experiments/haiyan_era5/input/TotPre_Haiyan_compact.nc \
             --output /tmp/haiyan_era5_precipitation_forcing.json \
+            --diagnostics-output /tmp/haiyan_era5_precipitation_hourly_diagnostics.csv \
             | tee /tmp/haiyan_era5_precipitation_forcing_stdout.json
       - name: Validate precipitation forcing output
         run: |
           python - <<'PY'
+          import csv
           import json
           from pathlib import Path
 
@@ -76,6 +83,18 @@ jobs:
           assert result["source_valid_time_window_end_utc"] == "2013-11-10T01:00:00+00:00"
           assert result["rainfall_runoff_difference_mm"] <= 1e-7
           assert result["maximum_absolute_water_balance_error_mm"] <= 1e-7
+          diagnostics = result["source_grid_diagnostics"]
+          assert diagnostics["records"] == 97
+          assert diagnostics["total_precipitation_volume_m3"] > 0
+          assert diagnostics["area_weighted_mean_rainfall_mm_per_hour"] > 0
+          assert diagnostics["peak_hourly_cell_rainfall_mm"] > 0
+          assert diagnostics["maximum_hourly_centroid_displacement_km"] >= 0
+          with Path("/tmp/haiyan_era5_precipitation_hourly_diagnostics.csv").open(newline="") as stream:
+              rows = list(csv.DictReader(stream))
+          assert len(rows) == 97
+          assert rows[0]["interval_start_utc"] == "2013-11-06T00:00:00+00:00"
+          assert rows[-1]["interval_start_utc"] == "2013-11-10T00:00:00+00:00"
+          assert all(0 < int(row["valid_cell_count"]) <= 12221 for row in rows)
           print(json.dumps(result, indent=2))
           PY
       - name: Validate experiment output
@@ -103,5 +122,6 @@ jobs:
           path: |
             /tmp/haiyan_era5_multihour_hourly.csv
             /tmp/haiyan_era5_precipitation_forcing.json
+            /tmp/haiyan_era5_precipitation_hourly_diagnostics.csv
           if-no-files-found: error
           retention-days: 30

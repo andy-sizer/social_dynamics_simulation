@@ -161,3 +161,112 @@ def test_rainfall_schedule_requires_exact_interval_end_timestamps():
             grid,
             model_crs="EPSG:32651",
         )
+
+
+def test_hourly_spatial_diagnostics_area_weight_rainfall_and_track_centroid():
+    dataset = ERA5PrecipitationDataset(
+        timestamps_utc=(
+            datetime(2013, 11, 6, 1, tzinfo=timezone.utc),
+            datetime(2013, 11, 6, 2, tzinfo=timezone.utc),
+        ),
+        latitude_degrees_north=(10.0, 11.0),
+        longitude_degrees_east=(120.0, 121.0),
+        precipitation_m=np.asarray(
+            [
+                [[0.001, 0.0], [0.0, 0.0]],
+                [[0.0, 0.001], [0.0, 0.0]],
+            ],
+            dtype=np.float32,
+        ),
+        source_sha256="d" * 64,
+        source_stream="oper",
+    )
+
+    diagnostics = dataset.hourly_spatial_diagnostics(wet_threshold_mm=0.1)
+
+    assert len(diagnostics) == 2
+    first, second = diagnostics
+    assert first.interval_start_utc == datetime(2013, 11, 6, 0, tzinfo=timezone.utc)
+    assert first.interval_end_utc == datetime(2013, 11, 6, 1, tzinfo=timezone.utc)
+    assert first.valid_cell_count == 4
+    assert first.valid_area_m2 > 0
+    assert first.precipitation_volume_m3 > 0
+    assert first.area_mean_precipitation_mm == pytest.approx(
+        first.precipitation_volume_m3 * 1000 / first.valid_area_m2
+    )
+    assert first.maximum_cell_precipitation_mm == pytest.approx(1.0)
+    assert first.maximum_cell_latitude == pytest.approx(10.0)
+    assert first.maximum_cell_longitude == pytest.approx(120.0)
+    assert first.wet_area_fraction == pytest.approx(0.25, abs=0.005)
+    assert first.precipitation_centroid_latitude == pytest.approx(10.0)
+    assert first.precipitation_centroid_longitude == pytest.approx(120.0)
+    assert first.centroid_displacement_km is None
+    assert second.precipitation_centroid_longitude == pytest.approx(121.0)
+    assert 100.0 < second.centroid_displacement_km < 115.0
+
+
+def test_hourly_spatial_diagnostics_preserve_dry_and_all_missing_states():
+    dataset = ERA5PrecipitationDataset(
+        timestamps_utc=(
+            datetime(2013, 11, 6, 1, tzinfo=timezone.utc),
+            datetime(2013, 11, 6, 2, tzinfo=timezone.utc),
+        ),
+        latitude_degrees_north=(10.0, 11.0),
+        longitude_degrees_east=(120.0, 121.0),
+        precipitation_m=np.asarray(
+            [
+                [[0.0, 0.0], [0.0, 0.0]],
+                [[np.nan, np.nan], [np.nan, np.nan]],
+            ],
+            dtype=np.float32,
+        ),
+        source_sha256="e" * 64,
+        source_stream="oper",
+    )
+
+    dry, missing = dataset.hourly_spatial_diagnostics()
+
+    assert dry.valid_cell_count == 4
+    assert dry.precipitation_volume_m3 == pytest.approx(0.0)
+    assert dry.area_mean_precipitation_mm == pytest.approx(0.0)
+    assert dry.wet_area_fraction == pytest.approx(0.0)
+    assert dry.precipitation_centroid_latitude is None
+    assert dry.centroid_displacement_km is None
+    assert missing.valid_cell_count == 0
+    assert missing.valid_area_m2 == pytest.approx(0.0)
+    assert missing.area_mean_precipitation_mm is None
+    assert missing.precipitation_volume_m3 is None
+    assert missing.wet_area_fraction is None
+
+
+@pytest.mark.parametrize("threshold", (-0.1, float("nan"), float("inf")))
+def test_hourly_spatial_diagnostics_reject_invalid_wet_threshold(threshold):
+    dataset = ERA5PrecipitationDataset(
+        timestamps_utc=(datetime(2013, 11, 6, 1, tzinfo=timezone.utc),),
+        latitude_degrees_north=(10.0, 11.0),
+        longitude_degrees_east=(120.0, 121.0),
+        precipitation_m=np.zeros((1, 2, 2), dtype=np.float32),
+        source_sha256="f" * 64,
+        source_stream="oper",
+    )
+
+    with pytest.raises(ValueError, match="wet_threshold_mm"):
+        dataset.hourly_spatial_diagnostics(wet_threshold_mm=threshold)
+
+
+def test_hourly_spatial_diagnostics_preserve_negative_longitude_convention():
+    dataset = ERA5PrecipitationDataset(
+        timestamps_utc=(datetime(2013, 11, 6, 1, tzinfo=timezone.utc),),
+        latitude_degrees_north=(10.0, 11.0),
+        longitude_degrees_east=(-121.0, -120.0),
+        precipitation_m=np.asarray(
+            [[[0.001, 0.0], [0.0, 0.0]]],
+            dtype=np.float32,
+        ),
+        source_sha256="a" * 64,
+        source_stream="oper",
+    )
+
+    diagnostic = dataset.hourly_spatial_diagnostics()[0]
+
+    assert diagnostic.precipitation_centroid_longitude == pytest.approx(-121.0)

@@ -3,7 +3,7 @@
 **Project:** Social Dynamics Simulation (SDS)  
 **Document ID:** V3-SCI-DATA-001  
 **Version:** 0.1  
-**Status:** RESEARCH PREPARATION — no dataset, licence, resolution, model, parameter or implementation is approved  
+**Status:** Research catalogue and evidence register. Provider-specific Haiyan ERA5 precipitation/meteorology and NOAA IBTrACS track adapters are implemented; independent observational validation and other hazard datasets remain outstanding.  
 **Target:** V3.0.8 or later  
 **Branch:** `v3.0.8-storm-data-research`  
 **Date:** 30 December 2026
@@ -482,3 +482,34 @@ The DPWH Manual on Streamflow explains that many national stations are non-recor
 ## Cross-session tracking — 2 January 2027
 
 The outstanding storm/event implementation and scientific-validation work is tracked in open GitHub issue [#131 — Track remaining storm event, forcing and validation work](https://github.com/andy-sizer/social_dynamics_simulation/issues/131). This issue is the durable reminder for the remaining Haiyan data/evaluation, independent second-storm, observed hydrology/flood and coastal-validation work, as well as event-runner extensions not yet implemented. Keep it open until each item is completed with evidence or explicitly deferred with a reason and target. This research document remains the detailed evidence/source inventory; the event-runner architecture record remains the implementation checklist.
+
+
+## 7. Implemented Haiyan data path — 2 January 2027
+
+The following provider-specific inputs are now preserved and used by reproducible software workflows. Their implementation does not imply that all candidate products in this research catalogue are approved or that physical validation is complete.
+
+### 7.1 ERA5 instantaneous single-level fields
+
+The original file `experiments/haiyan_era5/input/data_stream-oper_stepType-instant_haiyan_region.nc` is preserved unchanged (23,903,121 bytes; SHA-256 `9d1f7ca153e1dc782e60cbe1d30b0543ced7447ccbbf0bd48c58bc8b811e4a65`). It contains 192 hourly records from 5 November 2013 00:00 UTC through 12 November 2013 23:00 UTC on a 101 × 121 grid, with u10, v10, msl, sp, t2m, d2m and sst. A direct NetCDF adapter and a reproducible 97-hour package run are integrated. The source is reanalysis, not a direct observation at every grid cell.
+
+### 7.2 ERA5 hourly total precipitation
+
+The original `experiments/haiyan_era5/input/TotPre_Haiyan_compact.nc` is also preserved unchanged (2,230,639 bytes; SHA-256 `4ad0219a95eb1a872f129696b3c035ac38ff1cf27a60e858b26a80a9da37bbe5`). It contains 120 hourly `tp` records from 2013-11-06 00:00 through 2013-11-10 23:00 UTC on a 101 × 121 geographic grid, in metres. Its preserved GRIB metadata identifies parameter 228, HRES atmospheric stream `oper`, `stepType=accum`, `stepUnits=1` (hours) and `dataType=fc`. The compact NetCDF omits forecast-reference time/step coordinates, so the source stream is an explicit caller input rather than inferred.
+
+For this product, each hourly accumulation at valid time T represents the preceding one-hour period (T−1 hour, T]. The V3 adapter selects the exact interval-end valid time for each half-open model interval; it does not difference adjacent records or treat the values as cumulative-from-initialisation totals. Metres are converted to millimetres. Source checksum, product, stream, temporal convention and remapping provenance are retained in generated rainfall layers.
+
+V3.0.11 adds source-grid hourly diagnostics using spherical cell areas inferred from the regular coordinate centres: area-weighted mean depth, approximate integrated volume, peak cell and location, wet-area fraction, precipitation-weighted spherical centroid and centroid displacement. These are descriptive source-grid diagnostics. Nearest-neighbour remapping to the model grid is not mass-conservative, and precipitation-centroid movement is not a cyclone track.
+
+### 7.3 NOAA IBTrACS track adapter
+
+The V3.0.10 adapter reads the curated Haiyan agency-specific IBTrACS series and projects bounded/interpolated track positions to an explicitly supplied projected World grid. It preserves source/agency identity and transformation provenance and can construct a storm plan from caller-supplied initial conditions and lifecycle transitions. This is a geographic best-track adapter, not a wind-field or rainfall reconstruction.
+
+### 7.4 Evidence still required
+
+- Independent precipitation evidence, including event-wide GPM IMERG Final-run data and/or other suitable observations, with exact product/run/version and quality metadata.
+- Pressure-level wind series and a carefully defined storm-relative shear diagnostic before any shear-asymmetry physical model is treated as empirically supported.
+- Independent second-storm out-of-sample data.
+- Observed discharge/stage and inundation evidence for hydrological/flood validation.
+- Separate coastal surge, tide, wave and nearshore inundation evidence.
+
+Software adapter tests and synthetic mass-balance smoke tests establish reproducibility and plumbing only. They do not replace independent physical validation.
