@@ -37,7 +37,7 @@ runoff or flooding from instantaneous meteorological fields.
 
 ## Total precipitation forcing
 
-The separate input `input/TotPre_Haiyan_compact.nc` is the ERA5 total-precipitation (`tp`) forecast-accumulation subset. It contains 120 hourly valid-time records on a 101 × 121 regular latitude/longitude grid. The source values are metres; preserved GRIB metadata identifies HRES atmospheric stream `oper`, `stepType=accum`, `stepUnits=1` (hours), `dataType=fc`, and parameter 228.
+The separate input `input/TotPre_Haiyan_compact.nc` is the ERA5 total-precipitation (`tp`) forecast-accumulation subset. It contains 120 hourly valid-time records from 2013-11-06 00:00 through 2013-11-10 23:00 UTC on a 101 × 121 regular latitude/longitude grid. The preserved file is 2,230,639 bytes; SHA-256 `4ad0219a95eb1a872f129696b3c035ac38ff1cf27a60e858b26a80a9da37bbe5`. The source values are metres; preserved GRIB metadata identifies HRES atmospheric stream `oper`, `stepType=accum`, `stepUnits=1` (hours), `dataType=fc`, and parameter 228.
 
 The adapter interprets each value at valid time T as the preceding one-hour accumulation, and maps it to model interval [T−1h, T). It does not difference successive records or sum cumulative forecast totals. The source stream is supplied explicitly because the compact file omits the forecast-reference time and step coordinates.
 
