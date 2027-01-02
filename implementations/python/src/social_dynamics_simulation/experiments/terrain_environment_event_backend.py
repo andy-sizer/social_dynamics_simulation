@@ -548,6 +548,38 @@ class TerrainEnvironmentEventBackend:
         self._execution_mode = execution_mode
         self._plan_fingerprint = None
 
+    def _world_fingerprint(self) -> str | None:
+        """Fingerprint imported world geometry and elevation values."""
+        if self._world is None:
+            return None
+        world = self._world
+        payload = {
+            "world_id": world.world_id,
+            "grid": {
+                "rows": world.grid.rows,
+                "columns": world.grid.columns,
+                "cell_size_m": world.grid.cell_size_m,
+                "origin_x_m": world.grid.origin_x_m,
+                "origin_y_m": world.grid.origin_y_m,
+                "crs": world.grid.crs,
+            },
+            "elevation": world.elevation.values,
+            "features": [
+                {
+                    "feature_id": feature.feature_id,
+                    "feature_type": feature.feature_type,
+                    "cells": feature.cells,
+                }
+                for feature in sorted(
+                    world.features, key=lambda item: item.feature_id
+                )
+            ],
+        }
+        encoded = json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
+
     @property
     def plan_fingerprint(self) -> str:
         """Return the canonical event/configuration SHA-256 fingerprint."""
@@ -558,6 +590,7 @@ class TerrainEnvironmentEventBackend:
                 "execution_mode": self._execution_mode,
                 "horizon_exclusive": self._horizon,
                 "scenario_id": self._scenario_id,
+                "world_fingerprint": self._world_fingerprint(),
                 "storm_composition_policy": self._storm_composition_policy,
                 "process_composition_fingerprint": (
                     TerrainEnvironmentSimulation.process_composition_plan_for_scenario(
@@ -644,7 +677,7 @@ class TerrainEnvironmentEventBackend:
         """Compose independent storm fields and other rainfall inputs per tick."""
         spatial_pulses = spatial_pulses or {}
         precipitation_multipliers = precipitation_multipliers or {}
-        world = (
+        world = self._world or (
             build_demo_river_floodplain_world()
             if self._scenario_id == "river_floodplain"
             else build_demo_world()
