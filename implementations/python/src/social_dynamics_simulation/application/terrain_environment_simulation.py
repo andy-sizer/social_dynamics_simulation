@@ -56,6 +56,7 @@ from social_dynamics_simulation.scheduling.runtime import (
     AdvanceResult,
     RunConfig,
     RunContext,
+    RunManifest,
     RunSnapshot,
     SchedulerRegistry,
     SchedulerRuntime,
@@ -1562,7 +1563,7 @@ class TerrainEnvironmentSimulation:
             self._states[created.run_id] = state
             return created
 
-    def run_manifest(self, run_id: str):
+    def run_manifest(self, run_id: str) -> RunManifest:
         """Return the immutable reproducibility manifest for a terrain run."""
         with self._lock:
             return self._runtime.run_manifest(run_id)
