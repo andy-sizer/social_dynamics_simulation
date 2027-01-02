@@ -93,18 +93,6 @@ def build_mixed_event_benchmark_cases(
     single = EnvironmentalEventPlan(
         (
             _storm("a-start", 0, "start", "storm-a", **storm_a),
-            EnvironmentalEvent.create(
-                "b-track",
-                "storm_track_update",
-                10,
-                {
-                    "storm_id": "storm-b",
-                    "centre_row": 5.0,
-                    "centre_column": 6.0,
-                    "velocity_rows_per_tick": -0.2,
-                    "velocity_columns_per_tick": -0.25,
-                },
-            ),
             _storm("a-end", 20, "end", "storm-a"),
         ),
         horizon_exclusive,
@@ -123,6 +111,18 @@ def build_mixed_event_benchmark_cases(
                 "intensity_change",
                 "storm-a",
                 intensity_multiplier=1.4,
+            ),
+            EnvironmentalEvent.create(
+                "b-track",
+                "storm_track_update",
+                10,
+                {
+                    "storm_id": "storm-b",
+                    "centre_row": 5.0,
+                    "centre_column": 6.0,
+                    "velocity_rows_per_tick": -0.2,
+                    "velocity_columns_per_tick": -0.25,
+                },
             ),
             _storm("a-end", 20, "end", "storm-a"),
             _storm("b-end", 22, "end", "storm-b"),
