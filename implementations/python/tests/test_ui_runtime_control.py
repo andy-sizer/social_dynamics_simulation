@@ -29,7 +29,7 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
     assert 'id="route-runoff"' in page
     assert 'id="boundary-outlets"' in page
     assert "updateScenarioControls()" in page
-    assert "route_runoff: byId(\"route-runoff\").checked" in page
+    assert 'route_runoff: byId("route-runoff").checked' in page
     assert 'value="single"' in page
     assert 'value="overlap"' in page
     assert 'value="sequential"' in page
@@ -46,7 +46,7 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
     assert "active ticks" in page
     assert "ticks contain different event types" in page
     assert "function analyseEventPlan(plan)" in page
-    assert 'JSON.stringify(JSON.parse(item.diagnostics_json), null, 2)' in page
+    assert "JSON.stringify(JSON.parse(item.diagnostics_json), null, 2)" in page
     assert "Process observation" in page
     assert "malformed JSON" in page
     assert 'id="process-summary-table"' in page
@@ -63,7 +63,7 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
     assert "drought interval(s)" in page
     assert "the backend currently supports one drought interval per run" in page
     assert 'byId("event-plan").addEventListener("change"' in page
-    assert 'Advanced event-plan JSON is invalid: ' in page
+    assert "Advanced event-plan JSON is invalid: " in page
     assert 'payload.storm_id || ("Storm " + (index + 1))' in page
     assert "Compare retained runs" in page
     assert "function compareRetainedRuns()" in page
