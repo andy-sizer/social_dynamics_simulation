@@ -7,6 +7,7 @@ on:
       - "implementations/python/src/**"
       - "implementations/python/tests/**"
       - "implementations/python/scripts/**"
+      - "implementations/python/benchmarks/**"
       - "implementations/python/requirements-dev.txt"
       - "pyproject.toml"
       - ".github/workflows/python-quality.yml"
@@ -16,6 +17,7 @@ on:
       - "implementations/python/src/**"
       - "implementations/python/tests/**"
       - "implementations/python/scripts/**"
+      - "implementations/python/benchmarks/**"
       - "implementations/python/requirements-dev.txt"
       - "pyproject.toml"
       - ".github/workflows/python-quality.yml"
@@ -244,6 +246,9 @@ jobs:
             "implementations/python/tests/test_ui_scenario_timeline.py"
             "implementations/python/examples/render_scenario_timeline.py"
             "implementations/python/tests/test_no_top_level_compatibility_modules.py"
+            "implementations/python/benchmarks/benchmark_mixed_event_scenarios.py"
+            "implementations/python/tests/test_mixed_event_benchmark.py"
+            "implementations/python/tests/test_ui_runtime_control.py"
           )
           ruff check "${python_files[@]}"
       - name: Check formatting of changed V3 Python files
@@ -265,7 +270,8 @@ jobs:
           mapfile -t files < <(git diff --name-only "$base" "$HEAD_SHA" -- \
             'implementations/python/src/**/*.py' \
             'implementations/python/tests/*.py' \
-            'implementations/python/scripts/*.py')
+            'implementations/python/scripts/*.py' \
+            'implementations/python/benchmarks/*.py')
           if [ "${#files[@]}" -eq 0 ]; then
             echo "No V3 Python files changed; skipping formatting check."
             exit 0

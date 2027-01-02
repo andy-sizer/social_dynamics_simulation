@@ -55,6 +55,11 @@ li { margin: .3rem 0; }
 <option value="river_floodplain">Rainfall → river → floodplain</option>
 <option value="spatial_soil">Spatial soil properties</option>
 </select>
+<div id="runoff-options">
+<label><input id="route-runoff" type="checkbox"> Enable D8 surface-runoff routing</label>
+<label><input id="boundary-outlets" type="checkbox" disabled> Treat boundary cells as runoff outlets</label>
+<p class="muted">These options apply to the valley and spatial-soil scenarios. The river/floodplain scenario uses its channel and floodplain coupling instead.</p>
+</div>
 <label for="storm-composition-policy">Overlapping storm rainfall</label>
 <select id="storm-composition-policy">
 <option value="additive">Add rainfall fields</option>
@@ -102,8 +107,10 @@ li { margin: .3rem 0; }
 <div class="event-field" id="field-spatial-rainfall"><label for="event-rainfall-grid">Rainfall grid (JSON; mm/tick; null = no data)</label><textarea id="event-rainfall-grid" rows="3" placeholder="[[0, 2.5], [null, 5]]"></textarea><p class="muted">The grid must exactly match the selected demo-world dimensions and no-data mask.</p></div>
 <div class="event-field" id="field-drought"><label for="drought-precipitation-multiplier">Precipitation multiplier (0–1)</label><input id="drought-precipitation-multiplier" type="number" min="0" max="1" step="any" value="0.2"><label for="drought-et-demand">Evapotranspiration demand (mm/tick)</label><input id="drought-et-demand" type="number" min="0" step="any" value="2"><p class="muted">Prescribed drought forcing scales the existing storm-rainfall field and applies uniform soil-water evapotranspiration demand. It is not a drought index or observed drought reconstruction.</p></div>
 </div>
-<div class="toolbar"><button id="add-event" type="button">Add event to plan</button><button id="cancel-event-edit" type="button" hidden>Cancel edit</button><button id="clear-events" type="button">Clear event plan</button></div>
+<div class="toolbar"><button id="add-event" type="button">Add event to plan</button><button id="cancel-event-edit" type="button" hidden>Cancel edit</button><button id="clear-events" type="button">Clear event plan</button><label for="scenario-template">Scenario template</label><select id="scenario-template"><option value="compound">Two storms + drought + rainfall</option><option value="single">Single-storm control</option><option value="overlap">Two overlapping storms</option><option value="sequential">Two sequential storms</option></select><button id="load-scenario-template" type="button">Load template</button><button id="load-interaction-example" type="button">Load mixed-event example</button></div>
+<p class="muted">The example combines two independently tracked storms, a prescribed drought interval and additional rainfall. It demonstrates event/process composition, not atmospheric interaction between storms.</p>
 <p id="event-builder-status" class="muted" role="status" aria-live="polite">No custom events added. The built-in scenario will be used unless you add events.</p>
+<div class="event-diagnostics" aria-label="Scenario interaction analysis"><strong>Scenario interaction checks</strong><ul id="event-plan-diagnostics"><li>Add events to inspect lifecycle and overlap relationships.</li></ul></div>
 <div id="event-plan-timeline" class="event-timeline" role="list" aria-label="Configured event timeline"></div>
 <ol id="event-plan-list" aria-label="Configured event plan"></ol>
 <details><summary>Advanced: inspect or edit event-plan JSON</summary>
@@ -122,6 +129,15 @@ li { margin: .3rem 0; }
 .event-tick-group h3{font-size:.95rem;margin:.1rem 0 .4rem}
 .event-tick-group ol{margin:.2rem 0;padding-left:1.3rem}
 .event-tick-group li{overflow-wrap:anywhere}
+.event-diagnostics{border:1px solid #8888;border-radius:.4rem;padding:.55rem;margin:.5rem 0}
+.event-diagnostics ul{margin:.35rem 0;padding-left:1.3rem}
+.event-diagnostics li{margin:.2rem 0}
+.event-diagnostics .warning{font-weight:600}
+#compare-table{width:100%;border-collapse:collapse;margin-top:.5rem}
+#process-summary-table{width:100%;border-collapse:collapse;margin:.5rem 0}
+#compare-table th,#compare-table td{text-align:left;padding:.45rem;border-bottom:1px solid #8885;font-variant-numeric:tabular-nums}
+#process-summary-table th,#process-summary-table td{text-align:left;padding:.45rem;border-bottom:1px solid #8885;font-variant-numeric:tabular-nums}
+#compare-table td:not(:first-child),#compare-table th:not(:first-child){text-align:right}
 .cell{position:relative}
 .cell.event-track-preview{outline:2px dashed currentColor;outline-offset:-3px}
 .cell.event-track-preview::after{content:attr(data-track-label);position:absolute;right:1px;top:1px;font-size:.6rem;font-weight:700;background:Canvas;color:CanvasText;border:1px solid currentColor;border-radius:2px;padding:0 2px}
@@ -132,6 +148,22 @@ li { margin: .3rem 0; }
 <select id="run-select" disabled><option value="">No runs available</option></select>
 <button id="refresh-runs" type="button">Refresh run list</button>
 </div>
+<section class="panel" aria-label="Compare retained runs">
+<h2>Compare retained runs</h2>
+<p class="muted">Compare the latest recorded water-process diagnostics from two retained runs. This is a read-only comparison; it does not change either simulation.</p>
+<div class="toolbar">
+<label for="compare-run-a">Run A</label><select id="compare-run-a" disabled></select>
+<label for="compare-run-b">Run B</label><select id="compare-run-b" disabled></select>
+<button id="compare-runs" type="button" disabled>Compare runs</button>
+</div>
+<p id="compare-status" class="muted" role="status" aria-live="polite">Create at least two runs to compare them.</p>
+<div style="overflow-x:auto">
+<table id="compare-table" hidden>
+<thead><tr><th>Measure</th><th>Run A</th><th>Run B</th><th>B − A</th></tr></thead>
+<tbody id="compare-results"></tbody>
+</table>
+</div>
+</section>
 <section class="panel controls" aria-label="Runtime controls">
 <button id="create" type="button">Create demo run</button>
 <button id="start" type="button" disabled>Start</button>
@@ -166,12 +198,19 @@ li { margin: .3rem 0; }
 <dl id="conditions"></dl>
 <p class="muted">Values are reported by the runtime. Cell-depth sums are not water volumes; the interval tick is distinct from the current exclusive run boundary.</p>
 </section>
+<section class="panel" aria-label="Scenario process composition">
+<h2>Scenario process composition</h2>
+<p id="process-composition-meta" class="muted">Create a run to inspect its declared process dependencies.</p>
+<ol id="process-composition-list"></ol>
+</section>
 <section class="panel">
 <h2>Runtime event timeline</h2>
 <p class="muted">Discrete events are separate from recurring process observations. All entries carry runtime ticks.</p>
 <h3>Events</h3>
 <ol id="events"></ol>
-<h3>Process activity</h3>
+<h3>Observed process activity</h3>
+<p class="muted">Summary of process observations in the currently loaded history window; absence here does not prove a process is disabled.</p>
+<div style="overflow-x:auto"><table id="process-summary-table"><thead><tr><th>Process</th><th>Observations</th><th>Tick span</th></tr></thead><tbody id="process-summary"></tbody></table></div>
 <ul id="processes"></ul>
 <p id="history-status" class="muted" aria-live="polite"></p>
 <button id="load-older" type="button" hidden disabled>Load older history</button>
@@ -269,7 +308,7 @@ function renderGrid() {
       if (Number.isInteger(row) && Number.isInteger(column) && row >= 0 && row < world.rows && column >= 0 && column < world.columns) {
         const key = row + "," + column;
         if (!plannedTracks.has(key)) plannedTracks.set(key, []);
-        plannedTracks.get(key).push("T" + (index + 1));
+        plannedTracks.get(key).push(payload.storm_id || ("Storm " + (index + 1)));
       }
     });
   } catch { /* The runtime/API reports malformed advanced JSON on submission. */ }
@@ -295,16 +334,114 @@ function renderGrid() {
   selectedCell[1] = Math.min(selectedCell[1], world.columns - 1);
   showCell(selectedCell[0], selectedCell[1]);
 }
+function renderProcessComposition() {
+  const target = byId("process-composition-list");
+  target.replaceChildren();
+  const composition = currentView && currentView.process_composition;
+  if (!composition || !Array.isArray(composition.components)) {
+    byId("process-composition-meta").textContent =
+      "Process composition metadata is unavailable for this run.";
+    return;
+  }
+  byId("process-composition-meta").textContent =
+    "Declared process plan · SHA-256 " + composition.fingerprint;
+  for (const component of composition.components) {
+    const item = document.createElement("li");
+    const dependencies = component.dependencies && component.dependencies.length
+      ? component.dependencies.join(", ") : "None";
+    const activeUntil = component.active_until_tick === null
+      ? "run end" : String(component.active_until_tick);
+    const activeNow = currentView.run.tick >= component.active_from_tick &&
+      (component.active_until_tick === null ||
+        currentView.run.tick < component.active_until_tick);
+    item.textContent = component.component_id + " · version " +
+      component.version + " · stage " + component.stage +
+      " · depends on: " + dependencies +
+      " · active ticks [" + component.active_from_tick + ", " +
+      activeUntil + ") · " + (activeNow ? "active at current tick" : "inactive at current tick");
+    target.append(item);
+  }
+}
+function renderProcessSummary() {
+  const body = byId("process-summary");
+  body.replaceChildren();
+  const summary = new Map();
+  for (const record of historyRecords) {
+    if (record.kind !== "process") continue;
+    const item = record.observation;
+    const id = item.process_id || item.process_name || "unknown-process";
+    if (!summary.has(id)) {
+      summary.set(id, {
+        name: item.process_name || id,
+        count: 0,
+        first: item.tick,
+        last: item.tick
+      });
+    }
+    const entry = summary.get(id);
+    entry.count += 1;
+    entry.first = Math.min(entry.first, item.tick);
+    entry.last = Math.max(entry.last, item.tick);
+  }
+  if (!summary.size) {
+    const row = document.createElement("tr");
+    const empty = addText(
+      row,
+      "td",
+      "No process observations in the loaded history window."
+    );
+    empty.colSpan = 3;
+    body.append(row);
+    return;
+  }
+  for (const [id, item] of summary) {
+    const row = document.createElement("tr");
+    addText(row, "th", item.name + " (" + id + ")");
+    addText(row, "td", String(item.count));
+    addText(row, "td", item.first === item.last
+      ? String(item.first) : item.first + "–" + item.last);
+    body.append(row);
+  }
+}
 function renderHistory() {
   const events = byId("events");
   const processes = byId("processes");
   events.replaceChildren();
   processes.replaceChildren();
+  renderProcessSummary();
   for (const record of historyRecords) {
     const item = record.observation;
     const label = "Tick " + item.tick + " · " + item.label;
-    if (record.kind === "event") addText(events, "li", label);
-    else addText(processes, "li", label);
+    if (record.kind === "event") {
+      const detail = addText(events, "li", label);
+      if (item.event_type) detail.title = item.event_type;
+    } else {
+      const detail = document.createElement("li");
+      const disclosure = document.createElement("details");
+      const summary = addText(disclosure, "summary", label);
+      summary.title = item.process_name || item.process_id || "Process observation";
+      const metadata = addText(
+        disclosure,
+        "p",
+        (item.process_name || item.process_id || "Process") +
+          " · observation sequence " + record.sequence
+      );
+      metadata.className = "muted";
+      if (typeof item.diagnostics_json === "string" && item.diagnostics_json) {
+        const pre = document.createElement("pre");
+        try {
+          pre.textContent = JSON.stringify(JSON.parse(item.diagnostics_json), null, 2);
+        } catch {
+          pre.textContent = "Diagnostics unavailable: malformed JSON.";
+        }
+        pre.style.maxHeight = "14rem";
+        pre.style.overflow = "auto";
+        pre.style.whiteSpace = "pre-wrap";
+        disclosure.append(pre);
+      }
+      detail.append(disclosure);
+      processes.append(detail);
+    }
   }
   if (!events.childElementCount) addText(events, "li", "No events recorded yet.");
   if (!processes.childElementCount) addText(processes, "li", "No process observations recorded yet.");
@@ -383,6 +520,7 @@ function renderConditions() {
 }
 function render(view) {
   currentView = view;
+  renderProcessComposition();
   historyRecords = view.history.records.slice();
   historyCursor = view.history.next_cursor;
   loadingHistory = false;
@@ -429,6 +567,21 @@ let lastRenderedPlanJson = "";
 let editingEventIndex = null;
 let nextEventOrder = 0;
 function eventBuilderStatus(message) { byId("event-builder-status").textContent = message; }
+function describePlannedEvent(event) {
+  const payload = event.payload || {};
+  const storm = payload.storm_id ? "Storm " + payload.storm_id : null;
+  const action = payload.action || null;
+  return [event.event_type, storm, action, event.event_id].filter(Boolean).join(" · ");
+}
+function updateScenarioControls() {
+  const river = byId("scenario").value === "river_floodplain";
+  const route = byId("route-runoff");
+  const outlets = byId("boundary-outlets");
+  byId("runoff-options").hidden = river;
+  if (river) route.checked = false;
+  outlets.disabled = river || !route.checked;
+  if (outlets.disabled) outlets.checked = false;
+}
 function updateEventFields() {
   const type = byId("event-type").value;
   const isStormEvent = type === "storm_start" || type === "storm_intensity" ||
@@ -508,6 +661,131 @@ function eventFromForm() {
   }
   return { event_id: eventId, event_type: eventType, tick, payload };
 }
+function analyseEventPlan(plan) {
+  const warnings = [];
+  const storms = new Map();
+  const droughts = [];
+  let activeDrought = null;
+  const ordered = plan.map((event, index) => ({ event, index }))
+    .sort((a, b) => a.event.tick - b.event.tick || a.index - b.index);
+  for (const { event } of ordered) {
+    const payload = event.payload || {};
+    if (event.event_type === "storm_lifecycle") {
+      const id = payload.storm_id;
+      if (!id) continue;
+      if (!storms.has(id)) storms.set(id, { start: null, end: null, tracks: [] });
+      const phase = storms.get(id);
+      if (payload.action === "start") {
+        if (phase.start !== null && phase.end === null) {
+          warnings.push("Storm " + id + " is started again before its previous lifecycle ends.");
+        }
+        if (phase.start !== null && phase.end !== null) {
+          warnings.push("Storm " + id + " has more than one lifecycle; review the event ordering.");
+        }
+        phase.start = event.tick;
+        phase.end = null;
+      } else if (payload.action === "end") {
+        if (phase.start === null || phase.end !== null) {
+          warnings.push("Storm " + id + " ends without one active lifecycle.");
+        } else if (event.tick < phase.start) {
+          warnings.push("Storm " + id + " ends before it starts.");
+        } else phase.end = event.tick;
+      } else if (payload.action === "intensity_change" &&
+          (phase.start === null || phase.end !== null || event.tick < phase.start)) {
+        warnings.push("Storm " + id + " intensity changes outside its active interval.");
+      }
+    } else if (event.event_type === "storm_track_update") {
+      const id = payload.storm_id;
+      const phase = storms.get(id);
+      if (!phase || phase.start === null || phase.end !== null ||
+          event.tick < phase.start || (phase.end !== null && event.tick >= phase.end)) {
+        warnings.push("Track update for storm " + id + " may occur outside its active interval.");
+      } else phase.tracks.push(event.tick);
+    } else if (event.event_type === "drought_lifecycle") {
+      if (payload.action === "start") {
+        if (activeDrought) {
+          warnings.push("A second drought starts before the first drought ends; the backend currently supports one drought interval per run.");
+        } else if (droughts.length) {
+          warnings.push("A second drought interval is scheduled; the backend currently supports one drought interval per run.");
+          activeDrought = { start: event.tick, end: null };
+        } else activeDrought = { start: event.tick, end: null };
+      } else if (payload.action === "intensity_change" && !activeDrought) {
+        warnings.push("Drought intensity changes before a drought starts.");
+      } else if (payload.action === "end") {
+        if (!activeDrought) warnings.push("Drought ends without an active drought interval.");
+        else {
+          activeDrought.end = event.tick;
+          droughts.push(activeDrought);
+          activeDrought = null;
+        }
+      }
+    }
+  }
+  for (const [id, phase] of storms) {
+    if (phase.start !== null && phase.end === null) {
+      warnings.push("Storm " + id + " has no end event; the backend requires lifecycle closure within the run horizon.");
+    }
+  }
+  if (activeDrought) {
+    warnings.push("Drought has no end event; the backend requires lifecycle closure within the run horizon.");
+  }
+  const stormIntervals = [...storms.entries()]
+    .filter(([, phase]) => phase.start !== null && phase.end !== null)
+    .map(([id, phase]) => ({ id, start: phase.start, end: phase.end }));
+  const stormPairs = [];
+  for (let i = 0; i < stormIntervals.length; i++) {
+    for (let j = i + 1; j < stormIntervals.length; j++) {
+      const a = stormIntervals[i], b = stormIntervals[j];
+      if (Math.max(a.start, b.start) < Math.min(a.end, b.end)) {
+        stormPairs.push(a.id + " + " + b.id);
+      }
+    }
+  }
+  const stormDroughtPairs = [];
+  for (const storm of stormIntervals) for (const drought of droughts) {
+    if (Math.max(storm.start, drought.start) < Math.min(storm.end, drought.end)) {
+      stormDroughtPairs.push(storm.id);
+    }
+  }
+  const pulseDuringDrought = plan.filter(event =>
+    (event.event_type === "rainfall_pulse" ||
+      event.event_type === "spatial_rainfall_pulse") &&
+    droughts.some(drought => event.tick >= drought.start && event.tick < drought.end)
+  ).length;
+  return {
+    warnings,
+    stormPairs,
+    stormDroughtPairs,
+    pulseDuringDrought,
+    stormCount: stormIntervals.length,
+    droughtCount: droughts.length
+  };
+}
+function renderEventPlanDiagnostics(plan) {
+  const target = byId("event-plan-diagnostics");
+  target.replaceChildren();
+  const analysis = analyseEventPlan(plan);
+  const lines = [
+    analysis.stormCount + " closed storm lifecycle(s); " +
+      analysis.droughtCount + " closed drought interval(s).",
+    analysis.stormPairs.length
+      ? "Concurrent storm intervals: " + analysis.stormPairs.join("; ") +
+        ". This describes overlapping forcing windows, not atmospheric interaction."
+      : "No overlapping storm intervals detected.",
+    analysis.stormDroughtPairs.length
+      ? "Storm–drought overlap: " + [...new Set(analysis.stormDroughtPairs)].join(", ") +
+        ". Drought forcing scales precipitation and ET demand; this is not a coupled drought-feedback model."
+      : "No storm–drought interval overlap detected.",
+    analysis.pulseDuringDrought
+      ? analysis.pulseDuringDrought + " rainfall pulse(s) occur during a drought interval; check that this is intentional."
+      : "No additional rainfall pulses occur during a drought interval."
+  ];
+  for (const line of lines) addText(target, "li", line);
+  for (const warning of analysis.warnings) {
+    const item = addText(target, "li", "Review: " + warning);
+    item.className = "warning";
+  }
+}
 function syncEventPlanEditor() {
   const plan = eventEntries.map(entry => ({ event: entry.event, order: entry.order }))
     .sort((a, b) => a.event.tick - b.event.tick || a.order - b.order)
@@ -525,7 +803,7 @@ function syncEventPlanEditor() {
     const group = document.createElement("div"); group.className = "event-tick-group"; group.setAttribute("role", "listitem");
     addText(group, "h3", "Tick " + tick);
     const ordered = document.createElement("ol");
-    for (const entry of entries) addText(ordered, "li", entry.event.event_type + " · " + entry.event.event_id);
+    for (const entry of entries) addText(ordered, "li", describePlannedEvent(entry.event));
     group.append(ordered); timeline.append(group);
   }
   const list = byId("event-plan-list");
@@ -533,7 +811,7 @@ function syncEventPlanEditor() {
   plan.forEach((event, index) => {
     const item = document.createElement("li");
     const summary = document.createElement("span");
-    summary.textContent = "Tick " + event.tick + " · " + event.event_id + " · " + event.event_type;
+    summary.textContent = "Tick " + event.tick + " · " + describePlannedEvent(event);
     item.append(summary);
     const edit = document.createElement("button"); edit.type = "button"; edit.textContent = "Edit";
     edit.addEventListener("click", () => editEvent(index)); item.append(edit);
@@ -543,7 +821,16 @@ function syncEventPlanEditor() {
     remove.addEventListener("click", () => removeEvent(index)); item.append(remove);
     list.append(item);
   });
-  eventBuilderStatus(plan.length ? plan.length + " event(s) configured. Same-tick order is preserved." : "No custom events added. The built-in scenario will be used unless you add events.");
+  const eventTypes = new Set(plan.map(event => event.event_type));
+  const concurrentTicks = [...groups.values()].filter(entries =>
+    new Set(entries.map(entry => entry.event.event_type)).size > 1
+  ).length;
+  renderEventPlanDiagnostics(plan);
+  eventBuilderStatus(plan.length
+    ? plan.length + " events · " + groups.size + " active ticks · " +
+      eventTypes.size + " event types · " + concurrentTicks +
+      " ticks contain different event types. Same-tick order is preserved."
+    : "No custom events added. The built-in scenario will be used unless you add events.");
   if (currentView) renderGrid();
 }
 function loadPlanFromEditor() {
@@ -567,6 +854,101 @@ function resetEventForm() {
   byId("add-event").textContent = "Add event to plan";
   byId("cancel-event-edit").hidden = true;
   byId("event-id").value = "event-" + (nextEventOrder + 1);
+}
+function loadInteractionExample() {
+  const events = [
+    { event_id: "storm-west-start", event_type: "storm_lifecycle", tick: 0, payload: {
+      action: "start", storm_id: "storm-west", centre_row: 3, centre_column: 3,
+      radius_cells: 2.5, peak_rainfall_mm_per_tick: 6,
+      velocity_rows_per_tick: 0, velocity_columns_per_tick: 0.25,
+      initial_intensity_multiplier: 1
+    } },
+    { event_id: "storm-east-start", event_type: "storm_lifecycle", tick: 2, payload: {
+      action: "start", storm_id: "storm-east", centre_row: 7, centre_column: 8,
+      radius_cells: 2, peak_rainfall_mm_per_tick: 5,
+      velocity_rows_per_tick: -0.2, velocity_columns_per_tick: -0.25,
+      initial_intensity_multiplier: 1
+    } },
+    { event_id: "drought-start", event_type: "drought_lifecycle", tick: 3, payload: {
+      action: "start", precipitation_multiplier: 0.35,
+      evapotranspiration_mm_per_tick: 1.5
+    } },
+    { event_id: "storm-west-intensify", event_type: "storm_lifecycle", tick: 4, payload: {
+      action: "intensity_change", storm_id: "storm-west", intensity_multiplier: 1.4
+    } },
+    { event_id: "rainfall-pulse", event_type: "rainfall_pulse", tick: 5, payload: {
+      rainfall_mm: 3.5
+    } },
+    { event_id: "storm-east-track", event_type: "storm_track_update", tick: 6, payload: {
+      storm_id: "storm-east", centre_row: 6, centre_column: 7,
+      velocity_rows_per_tick: -0.2, velocity_columns_per_tick: -0.25
+    } },
+    { event_id: "drought-intensify", event_type: "drought_lifecycle", tick: 8, payload: {
+      action: "intensity_change", precipitation_multiplier: 0.2,
+      evapotranspiration_mm_per_tick: 2
+    } },
+    { event_id: "storm-west-end", event_type: "storm_lifecycle", tick: 10, payload: {
+      action: "end", storm_id: "storm-west"
+    } },
+    { event_id: "storm-east-end", event_type: "storm_lifecycle", tick: 12, payload: {
+      action: "end", storm_id: "storm-east"
+    } },
+    { event_id: "drought-end", event_type: "drought_lifecycle", tick: 13, payload: {
+      action: "end"
+    } }
+  ];
+  eventEntries.length = 0;
+  editingEventIndex = null;
+  for (const event of events) eventEntries.push({ event, order: nextEventOrder++ });
+  byId("scenario").value = "river_floodplain";
+  updateScenarioControls();
+  byId("storm-composition-policy").value = "additive";
+  resetEventForm();
+  syncEventPlanEditor();
+  eventBuilderStatus("Mixed-event example loaded: 2 independent storms, 1 drought interval and 1 rainfall pulse across 14 ticks. Review or edit the plan before creating the run.");
+}
+function loadScenarioTemplate() {
+  const selected = byId("scenario-template").value;
+  loadInteractionExample();
+  if (selected === "single") {
+    for (let index = eventEntries.length - 1; index >= 0; index--) {
+      const event = eventEntries[index].event;
+      if (event.payload.storm_id === "storm-east" ||
+          event.event_type === "drought_lifecycle" ||
+          event.event_type === "rainfall_pulse") eventEntries.splice(index, 1);
+    }
+  } else if (selected === "overlap") {
+    for (let index = eventEntries.length - 1; index >= 0; index--) {
+      const event = eventEntries[index].event;
+      if (event.event_type === "drought_lifecycle" ||
+          event.event_type === "rainfall_pulse") eventEntries.splice(index, 1);
+    }
+  } else if (selected === "sequential") {
+    for (const entry of eventEntries) {
+      const event = entry.event;
+      if (event.payload.storm_id === "storm-east" &&
+          event.event_type === "storm_lifecycle" &&
+          event.payload.action === "start") event.tick = 12;
+      if (event.payload.storm_id === "storm-east" &&
+          event.event_type === "storm_track_update") event.tick = 16;
+      if (event.payload.storm_id === "storm-east" &&
+          event.event_type === "storm_lifecycle" &&
+          event.payload.action === "end") event.tick = 22;
+      if (event.event_type === "drought_lifecycle" ||
+          event.event_type === "rainfall_pulse") entry.remove = true;
+    }
+    for (let index = eventEntries.length - 1; index >= 0; index--) {
+      if (eventEntries[index].remove) eventEntries.splice(index, 1);
+    }
+  }
+  syncEventPlanEditor();
+  const descriptions = {
+    compound: "Compound template loaded: two overlapping storms, prescribed drought and an additional rainfall pulse.",
+    single: "Single-storm control loaded: one storm lifecycle with an intensity change.",
+    overlap: "Overlapping-storm template loaded: two independent storms share part of the run horizon.",
+    sequential: "Sequential-storm template loaded: the second storm begins after the first storm ends."
+  };
+  eventBuilderStatus(descriptions[selected] || "Scenario template loaded.");
 }
 function addOrSaveEvent() {
   try {
@@ -645,6 +1027,8 @@ byId("event-plan").addEventListener("change", () => {
   catch (error) { eventBuilderStatus("Advanced event-plan JSON is invalid: " + error.message); }
 });
 byId("add-event").addEventListener("click", addOrSaveEvent);
+byId("load-interaction-example").addEventListener("click", loadInteractionExample);
+byId("load-scenario-template").addEventListener("click", loadScenarioTemplate);
 byId("cancel-event-edit").addEventListener("click", () => { resetEventForm(); eventBuilderStatus("Edit cancelled."); });
 byId("clear-events").addEventListener("click", () => { eventEntries.length = 0; byId("event-plan").value = ""; lastRenderedPlanJson = ""; resetEventForm(); syncEventPlanEditor(); });
 updateEventFields();
@@ -656,7 +1040,9 @@ async function createRun() {
       request_id: requestId(),
       rng_seed: 42,
       scenario_id: byId("scenario").value,
-      storm_composition_policy: byId("storm-composition-policy").value
+      storm_composition_policy: byId("storm-composition-policy").value,
+      route_runoff: byId("route-runoff").checked,
+      boundary_cells_are_outlets: byId("boundary-outlets").checked
     };
     const eventPlanText = byId("event-plan").value.trim();
     if (eventPlanText) payload.event_plan = JSON.parse(eventPlanText);
@@ -686,6 +1072,9 @@ async function refresh() {
     setMessage("Refreshed from the runtime.");
   } catch (error) { setMessage(error.message); }
 }
+byId("scenario").addEventListener("change", updateScenarioControls);
+byId("route-runoff").addEventListener("change", updateScenarioControls);
+updateScenarioControls();
 byId("create").addEventListener("click", createRun);
 byId("start").addEventListener("click", () => sendCommand("start"));
 byId("pause").addEventListener("click", () => sendCommand("pause"));
@@ -704,6 +1093,110 @@ byId("layer").addEventListener("change", event => {
   selectedLayer = event.target.value;
   renderGrid();
 });
+function populateCompareSelectors(runs) {
+  const selects = [byId("compare-run-a"), byId("compare-run-b")];
+  const previous = selects.map(select => select.value);
+  for (let index = 0; index < selects.length; index++) {
+    const select = selects[index];
+    select.replaceChildren();
+    for (const run of runs) {
+      const option = document.createElement("option");
+      option.value = run.run_id;
+      option.textContent = "Tick " + run.tick + " · " + run.state + " · " + run.run_id;
+      select.append(option);
+    }
+    select.disabled = runs.length < 2;
+    if (previous[index] && runs.some(run => run.run_id === previous[index])) {
+      select.value = previous[index];
+    } else if (runs.length) {
+      select.value = index === 0 ? runs[0].run_id : runs[runs.length - 1].run_id;
+    }
+  }
+  if (runs.length > 1 && selects[0].value === selects[1].value) {
+    selects[1].value = runs[runs.length - 1].run_id;
+    if (selects[0].value === selects[1].value) {
+      selects[0].value = runs[0].run_id;
+    }
+  }
+  updateCompareButton();
+}
+function updateCompareButton() {
+  const a = byId("compare-run-a").value;
+  const b = byId("compare-run-b").value;
+  byId("compare-runs").disabled = !a || !b || a === b;
+}
+function latestWaterDiagnostics(view) {
+  const records = view.history && Array.isArray(view.history.records)
+    ? view.history.records : [];
+  for (let index = records.length - 1; index >= 0; index--) {
+    const record = records[index];
+    if (record.kind !== "process" ||
+        record.observation.process_id !== "environmental-water-step") continue;
+    try {
+      const value = JSON.parse(record.observation.diagnostics_json);
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        return { tick: record.observation.tick, values: value };
+      }
+    } catch { return null; }
+  }
+  return null;
+}
+function renderRunComparison(viewA, viewB) {
+  const a = latestWaterDiagnostics(viewA);
+  const b = latestWaterDiagnostics(viewB);
+  const table = byId("compare-table");
+  const body = byId("compare-results");
+  body.replaceChildren();
+  if (!a || !b) {
+    table.hidden = true;
+    byId("compare-status").textContent =
+      "At least one run has no readable environmental water-process diagnostics yet.";
+    return;
+  }
+  const metrics = [
+    ["Rainfall input (cell-depth sum)", "rainfall_input_mm", "mm"],
+    ["Runoff cell-depth sum", "runoff_cell_depth_sum_mm", "mm"],
+    ["Actual evapotranspiration (cell-depth sum)", "actual_evapotranspiration_mm", "mm"],
+    ["Water-balance error", "water_balance_error_mm", "mm"]
+  ];
+  const format = value => typeof value === "number" && Number.isFinite(value)
+    ? String(Number(value.toFixed(5))) : "Unavailable";
+  for (const [label, key, unit] of metrics) {
+    const row = document.createElement("tr");
+    addText(row, "th", label + " (" + unit + ")");
+    const valueA = a.values[key];
+    const valueB = b.values[key];
+    addText(row, "td", format(valueA));
+    addText(row, "td", format(valueB));
+    addText(row, "td", typeof valueA === "number" &&
+      Number.isFinite(valueA) && typeof valueB === "number" &&
+      Number.isFinite(valueB) ? format(valueB - valueA) : "Unavailable");
+    body.append(row);
+  }
+  table.hidden = false;
+  byId("compare-status").textContent =
+    "Run A " + viewA.run.run_id + " · tick " + a.tick +
+    " | Run B " + viewB.run.run_id + " · tick " + b.tick +
+    ". Values are cell-depth sums, not water volumes; B − A is a diagnostic difference, not a causal attribution.";
+}
+async function compareRetainedRuns() {
+  const idA = byId("compare-run-a").value;
+  const idB = byId("compare-run-b").value;
+  if (!idA || !idB || idA === idB) return;
+  byId("compare-runs").disabled = true;
+  byId("compare-status").textContent = "Loading both retained run snapshots…";
+  try {
+    const [viewA, viewB] = await Promise.all([
+      api("/api/runs/" + encodeURIComponent(idA)),
+      api("/api/runs/" + encodeURIComponent(idB))
+    ]);
+    renderRunComparison(viewA, viewB);
+  } catch (error) {
+    byId("compare-status").textContent = "Comparison unavailable: " + error.message;
+  } finally {
+    updateCompareButton();
+  }
+}
 async function refreshRunList(selectedRunId = null) {
   const result = await api("/api/runs");
   const select = byId("run-select");
@@ -722,6 +1215,7 @@ async function refreshRunList(selectedRunId = null) {
   } else if (result.runs.length) {
     select.value = result.runs[result.runs.length - 1].run_id;
   }
+  populateCompareSelectors(result.runs);
   return result.runs;
 }
 async function selectRun(runId) {
@@ -766,6 +1260,9 @@ async function restoreLatestRun() {
   }
 }
 byId("run-select").addEventListener("change", event => selectRun(event.target.value));
+byId("compare-run-a").addEventListener("change", updateCompareButton);
+byId("compare-run-b").addEventListener("change", updateCompareButton);
+byId("compare-runs").addEventListener("click", compareRetainedRuns);
 byId("refresh-runs").addEventListener("click", async () => {
   try { await refreshRunList(); setMessage("Run list refreshed."); }
   catch (error) { setMessage(error.message); }

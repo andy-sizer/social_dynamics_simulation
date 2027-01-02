@@ -344,3 +344,83 @@ The environmental event backend now accepts a caller-supplied `World` and routes
 - Drought ET demand schedules are passed through the imported-world run path as well.
 
 The caller remains responsible for using the existing geography importer/reprojection workflow to construct a suitable `World` and target `GridSpec`. The event backend does not silently reproject or resample incoming event grids, and the live UI does not yet provide a file-import wizard for external worlds. This is a programmatic integration path with focused exact-grid/no-data tests, not a claim that all external formats or observational adapters are complete.
+
+## 18. Mixed-event benchmark harness — 2 January 2027
+
+A repeatable benchmark workload and measurement harness has been added at
+`implementations/python/benchmarks/benchmark_mixed_event_scenarios.py`.
+
+The standard suite compares five controlled workloads on the river/floodplain runtime:
+
+1. one-storm control;
+2. two overlapping storms with additive rainfall composition;
+3. the same two-storm plan with cell-wise maximum composition;
+4. two storms plus a prescribed drought interval and an additional rainfall pulse, additive;
+5. the same mixed plan with cell-wise maximum storm composition.
+
+The workloads use fixed event plans, model ticks and initial parameters, including an independent moving track update for the second storm. Each workload is executed three times by default; the report uses median wall time and maximum traced Python allocation, and verifies that event/process counts and scientific diagnostics are repeatable. It also records accumulated rainfall cell-depth sums, actual evapotranspiration cell-depth sums and maximum absolute reported water-balance error. The JSON report includes the Python and platform identifiers, the portable event-plan fingerprint and the runtime configuration fingerprint (which distinguishes composition policies and handler/runtime configuration). Run it with:
+
+```bash
+PYTHONPATH=implementations/python/src python implementations/python/benchmarks/benchmark_mixed_event_scenarios.py
+```
+
+Interpretation boundaries:
+
+- wall time and traced allocation are machine/runtime measurements; compare them only under documented equivalent environments;
+- rainfall and evapotranspiration metrics are sums of per-cell depths, not catchment water volumes;
+- additive versus maximum is a forcing-composition sensitivity experiment, not a physical model of storm-storm atmospheric interaction;
+- the drought case tests prescribed rainfall reduction and soil-water ET demand, not vegetation response or empirical drought reconstruction;
+- passing these benchmark checks establishes repeatable software behaviour and balance diagnostics, not empirical physical validity.
+
+The benchmark suite is an initial foundation. It should grow to include larger grids, longer horizons, imported worlds, process-graph complexity, checkpoint/restart overhead, observation/history costs and controlled parameter sweeps. Performance reports should retain hardware, Python/runtime versions, workload fingerprints and repetition statistics before comparisons are interpreted.
+
+## 19. Editable mixed-event example in the live UI — 2 January 2027
+
+The live scenario authoring panel now includes a **Load mixed-event example** action. It loads an editable plan with events spanning ticks 0–13 containing:
+
+- two separately identified storm lifecycles with different initial positions, motion and intensities;
+- an overlapping prescribed drought interval with an intensity change;
+- an additional rainfall pulse during the drought;
+- separate storm termination and drought recovery/end transitions.
+
+The example selects the river/floodplain scenario and additive storm-field composition explicitly. It populates the existing structured event list, timeline and advanced JSON editor; the user can inspect, edit, duplicate or remove events before creating a run. Loading the example does not create or start a run.
+
+This provides a practical first interaction experiment: multiple moving rainfall sources, a prescribed precipitation reduction and additional rainfall are composed through the existing soil-water and river/floodplain process path. It does not represent meteorological interaction between storms, ecological drought impacts, or a calibrated physical forecast.
+
+The event editor also offers four scenario templates: a single-storm control, two overlapping storms, two sequential storms, and the compound two-storm/drought/rainfall case. Templates load into the editable plan only; they do not create or start a run. This gives users a straightforward way to compare isolated, overlapping and sequential forcing before introducing the compound case. The UI and benchmark suite now share the same broad experimental pattern. The live UI now also provides a read-only comparison panel for two retained runs. It compares the latest recorded rainfall, runoff, actual evapotranspiration and water-balance diagnostics, displays B − A differences, and labels cell-depth sums explicitly as non-volumetric. The comparison is observational only and does not mutate or advance either run; it also avoids presenting diagnostic differences as causal attribution. Further UI work should expose process dependency/activation information without leaking runtime internals and provide richer replay/comparison views across retained runs. The next benchmark improvements should quantify scaling and parameter sensitivity across those same mixed scenarios.
+
+## 20. Verification status for the mixed-event UI/benchmark increment — 2 January 2027
+
+The mixed-event example, storm-identity timeline labels, plan-composition summary, read-only retained-run comparison panel, repeated benchmark script and focused tests are committed on branch `v3.0.13-mixed-events-ui`, based on `v3.0.12-development`. The branch is ahead of that base with no divergence or commits behind it.
+
+The focused and full Python test suite has now been executed on the final branch head. GitHub Actions Python CI and Python Code Quality both pass on commit `3bb3679bba4e7f36187941f9aaaa6fa042c2f966`. The full Python test command reports **1,849 passed**; package build/distribution verification, editable installation, source/test compilation and the migrated V2.0.6 entry-point smoke test also pass. Ruff lint and formatting checks pass on the same commit. The benchmark regression tests are included in the passing suite; a separate performance report has not been generated as part of this verification.
+
+## 21. Scenario interaction diagnostics and process-history inspection — 2 January 2027
+
+The event editor now performs a client-side, non-authoritative preflight analysis of lifecycle composition. It reports closed storm and drought intervals, overlapping storm windows, storm–drought overlap, and additional rainfall pulses scheduled during drought. It flags likely authoring errors including repeated starts, unmatched ends, intensity changes outside an active lifecycle, track updates outside an active storm and unclosed lifecycles. These are review prompts rather than server-side validation; the event backend remains authoritative and rejects invalid plans.
+
+The UI labels concurrent storm intervals as overlapping forcing windows, not atmospheric interaction. It explains that the current drought schedule applies a precipitation multiplier and prescribed evapotranspiration demand, not a coupled ecological/hydrological drought feedback model. It also surfaces the present one-drought-interval-per-run limitation before submission.
+
+A process-activity summary now groups the currently loaded history window by process identity, showing observation counts and tick spans. It is explicitly labelled as observed activity, not a declaration of all available or enabled processes. Runtime process-history entries are now expandable. Each entry identifies the process and observation sequence and, where present, renders its structured diagnostic JSON in a bounded, readable disclosure panel. This makes it easier to inspect which process observations were recorded during a mixed run without exposing internal runtime objects or making process execution order claims beyond the recorded history.
+
+These additions are UI-level inspection and preflight support. They do not alter the underlying process equations or introduce new physical coupling. The next substantive capability work should extend process composition and dependencies, make process activation/inputs/outputs observable in a user-oriented process graph, and add controlled multi-process experiments that can distinguish interaction effects from simple superposition.
+
+## 22. Scenario templates and process observability follow-up — 2 January 2027
+
+The live event editor now offers four one-click starting templates: single-storm control, overlapping storms, sequential storms, and the compound storm–drought–rainfall case. The sequential template moves the second storm's start, track update and end events after the first storm's end, enabling a controlled comparison against overlapping storms. All templates remain editable and require the user to create/start the run explicitly.
+
+The process-history panel now groups observations by process identity and reports observation count and tick span for the loaded history window. Individual process records can be expanded to inspect their structured diagnostic payloads. The runtime view also exposes the selected scenario's declared process composition fingerprint, ordered components, dependency IDs, stage and activation windows. The UI displays this as a process-dependency list, alongside observed process activity; declared composition and observed execution are kept distinct. The UI also marks each component active or inactive at the current run tick, using the declared half-open activation window. The scenario preflight also flags a second drought interval, whether overlapping or sequential, because the current backend supports one prescribed drought interval per run.
+
+The work remains confined to scenario composition, process observability, benchmark tooling and UI/quality coverage. The live scenario controls also expose D8 surface-runoff routing and boundary-outlet selection for the valley and spatial-soil scenarios. These controls are hidden for the river/floodplain scenario, whose channel/floodplain coupling is the alternative routing process; the runtime API validates incompatible combinations and boundary-outlet dependencies. No storm-parameter calibration or additional storm-data acquisition is part of this increment.
+
+
+## 23. Mixed-event runtime and hydrology regression corrections — 3 January 2027
+
+The mixed-event runtime defect fixes have been verified on branch `v3.0.13-mixed-events-ui` at commit `3bb3679bba4e7f36187941f9aaaa6fa042c2f966`.
+
+- Event-backend due ticks are derived from the canonical event plan for rainfall pulses, spatial rainfall pulses, storm track updates, storm lifecycles and drought lifecycles. Recorded event IDs are checked across the event categories to preserve idempotency. The mixed-runtime regression now verifies that both storm and drought end transitions, track updates, intensity changes and rainfall pulses are present in the retained event history.
+- The river/floodplain demonstration now uses a closed channel boundary and zero prescribed floodplain drainage. Fixed absolute withdrawals were not a valid discharge law: under drought-reduced inflow they could exceed the water actually available, causing a runtime balance failure. The correction does not clamp withdrawals or weaken the balance invariant. Tests now check the closed-boundary contract and nonnegative channel/floodplain storage; separately configured hydrology continues to exercise caller-supplied outflow/drainage schedules.
+- The mixed-event API regression checks rainfall input and actual evapotranspiration across the run's water-process observations, rather than inspecting only the final process step after all storm rainfall has ended.
+- The stale UI diagnostic assertion was aligned with the current event-plan JSON validation message.
+
+Validation on the exact commit above: Python CI passed with 1,849 tests; package build, editable installation, compilation and V2.0.6 smoke test passed; Python Code Quality passed, including Ruff lint and formatting. No PR has been merged.

@@ -21,6 +21,247 @@ def create_payload(request_id: str = "create-1") -> dict[str, object]:
     return {"request_id": request_id, "rng_seed": 42}
 
 
+def test_live_scenario_ui_offers_editable_mixed_event_example():
+    page = render_live_scenario_app()
+
+    assert 'id="load-interaction-example"' in page
+    assert 'id="scenario-template"' in page
+    assert 'id="route-runoff"' in page
+    assert 'id="boundary-outlets"' in page
+    assert "updateScenarioControls()" in page
+    assert 'route_runoff: byId("route-runoff").checked' in page
+    assert 'value="single"' in page
+    assert 'value="overlap"' in page
+    assert 'value="sequential"' in page
+    assert "function loadScenarioTemplate()" in page
+    assert "Sequential-storm template loaded" in page
+    assert "function loadInteractionExample()" in page
+    assert "storm-west" in page
+    assert "storm-east" in page
+    assert "drought-intensify" in page
+    assert "rainfall-pulse" in page
+    assert 'byId("scenario").value = "river_floodplain"' in page
+    assert "Review or edit the plan before creating the run." in page
+    assert "function describePlannedEvent(event)" in page
+    assert "active ticks" in page
+    assert "ticks contain different event types" in page
+    assert "function analyseEventPlan(plan)" in page
+    assert "JSON.stringify(JSON.parse(item.diagnostics_json), null, 2)" in page
+    assert "Process observation" in page
+    assert "malformed JSON" in page
+    assert 'id="process-summary-table"' in page
+    assert 'aria-label="Scenario process composition"' in page
+    assert "function renderProcessComposition()" in page
+    assert "process_composition" in page
+    assert "depends on:" in page
+    assert "active at current tick" in page
+    assert "function renderProcessSummary()" in page
+    assert "currently loaded history window" in page
+    assert "renderEventPlanDiagnostics(plan)" in page
+    assert "Concurrent storm intervals:" in page
+    assert "Storm–drought overlap:" in page
+    assert "drought interval(s)" in page
+    assert "the backend currently supports one drought interval per run" in page
+    assert 'byId("event-plan").addEventListener("change"' in page
+    assert "Advanced event-plan JSON is invalid: " in page
+    assert 'payload.storm_id || ("Storm " + (index + 1))' in page
+    assert "Compare retained runs" in page
+    assert "function compareRetainedRuns()" in page
+    assert "latestWaterDiagnostics(view)" in page
+    assert "water_balance_error_mm" in page
+    assert "B − A is a diagnostic difference, not a causal attribution." in page
+
+
+def test_runtime_control_validates_d8_runoff_scenario_options():
+    service = RuntimeControlService()
+    status, created = service.create_run(
+        {"request_id": "d8-runoff-run", "route_runoff": True}
+    )
+    assert status == 201
+    assert created["accepted"] is True
+
+    with pytest.raises(ValueError, match="boundary outlets require runoff routing"):
+        service.create_run(
+            {
+                "request_id": "invalid-boundary-run",
+                "boundary_cells_are_outlets": True,
+            }
+        )
+    with pytest.raises(ValueError, match="river/floodplain coupling"):
+        service.create_run(
+            {
+                "request_id": "invalid-river-d8-run",
+                "scenario_id": "river_floodplain",
+                "route_runoff": True,
+            }
+        )
+
+
+def test_runtime_view_exposes_scenario_process_dependencies():
+    service = RuntimeControlService()
+    status, created = service.create_run(
+        {"request_id": "process-composition-run", "scenario_id": "river_floodplain"}
+    )
+
+    assert status == 201
+    composition = created["view"]["process_composition"]
+    assert len(composition["fingerprint"]) == 64
+    components = composition["components"]
+    assert [item["component_id"] for item in components] == [
+        "environmental-water-step",
+        "river-floodplain-coupling",
+    ]
+    assert components[0]["dependencies"] == ()
+    assert components[1]["dependencies"] == ("environmental-water-step",)
+    assert components[0]["active_from_tick"] == 0
+    assert components[1]["active_until_tick"] is None
+
+
+def test_live_runtime_api_executes_two_storm_drought_rainfall_mix():
+    service = RuntimeControlService()
+    payload = create_payload("mixed-interaction-run")
+    payload.update(
+        {
+            "scenario_id": "river_floodplain",
+            "storm_composition_policy": "additive",
+            "event_plan": [
+                {
+                    "event_id": "storm-west-start",
+                    "event_type": "storm_lifecycle",
+                    "tick": 0,
+                    "payload": {
+                        "action": "start",
+                        "storm_id": "storm-west",
+                        "centre_row": 3,
+                        "centre_column": 3,
+                        "radius_cells": 2.5,
+                        "peak_rainfall_mm_per_tick": 6,
+                        "velocity_rows_per_tick": 0,
+                        "velocity_columns_per_tick": 0.25,
+                        "initial_intensity_multiplier": 1,
+                    },
+                },
+                {
+                    "event_id": "storm-east-start",
+                    "event_type": "storm_lifecycle",
+                    "tick": 2,
+                    "payload": {
+                        "action": "start",
+                        "storm_id": "storm-east",
+                        "centre_row": 7,
+                        "centre_column": 8,
+                        "radius_cells": 2,
+                        "peak_rainfall_mm_per_tick": 5,
+                        "velocity_rows_per_tick": -0.2,
+                        "velocity_columns_per_tick": -0.25,
+                        "initial_intensity_multiplier": 1,
+                    },
+                },
+                {
+                    "event_id": "drought-start",
+                    "event_type": "drought_lifecycle",
+                    "tick": 3,
+                    "payload": {
+                        "action": "start",
+                        "precipitation_multiplier": 0.35,
+                        "evapotranspiration_mm_per_tick": 1.5,
+                    },
+                },
+                {
+                    "event_id": "rainfall-pulse",
+                    "event_type": "rainfall_pulse",
+                    "tick": 3,
+                    "payload": {"rainfall_mm": 3.5},
+                },
+                {
+                    "event_id": "storm-east-track",
+                    "event_type": "storm_track_update",
+                    "tick": 6,
+                    "payload": {
+                        "storm_id": "storm-east",
+                        "centre_row": 6,
+                        "centre_column": 7,
+                        "velocity_rows_per_tick": -0.2,
+                        "velocity_columns_per_tick": -0.25,
+                    },
+                },
+                {
+                    "event_id": "drought-intensify",
+                    "event_type": "drought_lifecycle",
+                    "tick": 8,
+                    "payload": {
+                        "action": "intensity_change",
+                        "precipitation_multiplier": 0.2,
+                        "evapotranspiration_mm_per_tick": 2,
+                    },
+                },
+                {
+                    "event_id": "storm-west-end",
+                    "event_type": "storm_lifecycle",
+                    "tick": 10,
+                    "payload": {"action": "end", "storm_id": "storm-west"},
+                },
+                {
+                    "event_id": "storm-east-end",
+                    "event_type": "storm_lifecycle",
+                    "tick": 12,
+                    "payload": {"action": "end", "storm_id": "storm-east"},
+                },
+                {
+                    "event_id": "drought-end",
+                    "event_type": "drought_lifecycle",
+                    "tick": 13,
+                    "payload": {"action": "end"},
+                },
+            ],
+        }
+    )
+
+    status, created = service.create_run(payload)
+    assert status == 201
+    run_id = created["run_id"]
+    _, started = service.command(
+        run_id,
+        {
+            "request_id": "mixed-interaction-start",
+            "command": "start",
+            "expected_tick": 0,
+            "expected_revision": created["view"]["run"]["revision"],
+        },
+    )
+    _, advanced = service.command(
+        run_id,
+        {
+            "request_id": "mixed-interaction-advance",
+            "command": "advance_to_tick",
+            "expected_tick": 0,
+            "expected_revision": started["view"]["run"]["revision"],
+            "target_tick": 14,
+        },
+    )
+
+    records = advanced["view"]["history"]["records"]
+    event_records = [item["observation"] for item in records if item["kind"] == "event"]
+    event_types = {item["event_type"] for item in event_records}
+    assert {
+        "storm_started",
+        "storm_track_updated",
+        "storm_ended",
+        "drought_started",
+        "drought_intensity_changed",
+        "drought_ended",
+        "rainfall_pulse_applied",
+    } <= event_types
+    water_steps = [
+        json.loads(item["observation"]["diagnostics_json"])
+        for item in records
+        if item["kind"] == "process"
+        and item["observation"]["process_name"] == "environmental_water_step"
+    ]
+    assert any(item["rainfall_input_mm"] > 0 for item in water_steps)
+    assert any(item["actual_evapotranspiration_mm"] > 0 for item in water_steps)
+
+
 def test_create_run_returns_runtime_owned_initial_observation():
     service = RuntimeControlService()
 
