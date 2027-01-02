@@ -348,7 +348,7 @@ The caller remains responsible for using the existing geography importer/reproje
 ## 18. Mixed-event benchmark harness — 2 January 2027
 
 A repeatable benchmark workload and measurement harness has been added at
-`implementations/python/src/social_dynamics_simulation/experiments/mixed_event_benchmark.py`.
+`implementations/python/benchmarks/benchmark_mixed_event_scenarios.py`.
 
 The standard suite compares five controlled workloads on the river/floodplain runtime:
 
@@ -395,3 +395,13 @@ The mixed-event example, storm-identity timeline labels, plan-composition summar
 
 The focused test cases have been added but have **not yet been executed** in this environment. The live-runtime test now submits the same two-storm/drought/rainfall composition through the API, starts it, advances through the full event sequence and checks the resulting event/process diagnostics. No current-head CI, Ruff, formatting, package-build or full-suite pass is claimed. The benchmark results are likewise not yet available.
 The Python quality workflow now includes the new benchmark script and both focused test files in its explicit Ruff/formatting allow-list and path filters. Python CI also compiles the benchmark directory. These workflow changes are implemented but have not yet run on this branch head. Before a consolidated PR is opened, run the focused benchmark/UI tests, full Python CI, quality/formatting and applicable V3 workflows on the exact final branch head; diagnose and correct any failures rather than treating historical CI results as current evidence.
+
+## 21. Scenario interaction diagnostics and process-history inspection — 2 January 2027
+
+The event editor now performs a client-side, non-authoritative preflight analysis of lifecycle composition. It reports closed storm and drought intervals, overlapping storm windows, storm–drought overlap, and additional rainfall pulses scheduled during drought. It flags likely authoring errors including repeated starts, unmatched ends, intensity changes outside an active lifecycle, track updates outside an active storm and unclosed lifecycles. These are review prompts rather than server-side validation; the event backend remains authoritative and rejects invalid plans.
+
+The UI labels concurrent storm intervals as overlapping forcing windows, not atmospheric interaction. It explains that the current drought schedule applies a precipitation multiplier and prescribed evapotranspiration demand, not a coupled ecological/hydrological drought feedback model. It also surfaces the present one-drought-interval-per-run limitation before submission.
+
+Runtime process-history entries are now expandable. Each entry identifies the process and observation sequence and, where present, renders its structured diagnostic JSON in a bounded, readable disclosure panel. This makes it easier to inspect which process observations were recorded during a mixed run without exposing internal runtime objects or making process execution order claims beyond the recorded history.
+
+These additions are UI-level inspection and preflight support. They do not alter the underlying process equations or introduce new physical coupling. The next substantive capability work should extend process composition and dependencies, make process activation/inputs/outputs observable in a user-oriented process graph, and add controlled multi-process experiments that can distinguish interaction effects from simple superposition.
