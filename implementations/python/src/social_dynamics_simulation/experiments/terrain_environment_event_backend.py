@@ -684,6 +684,13 @@ class TerrainEnvironmentEventBackend:
             for event, _ in self._events
             if event.event_type == "storm_track_update" and event.tick < snapshot.tick
         }
+        self._recorded_storm_event_ids = {
+            event.event_id
+            for event, translated in self._events
+            if event.event_type == "storm_lifecycle"
+            and translated.storm_id != self._primary_storm_id
+            and event.tick < snapshot.tick
+        }
         self._recorded_drought_event_ids = {
             event.event_id
             for event, _ in self._events
@@ -837,7 +844,8 @@ class TerrainEnvironmentEventBackend:
                 )
             evapotranspiration_schedule = tuple(et_layers)
         if (
-            rainfall_events
+            actual_storm_events
+            or rainfall_events
             or spatial_rainfall_events
             or track_update_events
             or drought_events
@@ -918,6 +926,14 @@ class TerrainEnvironmentEventBackend:
         ):
             raise RuntimeError("a storm track update event was missed by the runtime")
         if any(
+            event.event_type == "storm_lifecycle"
+            and translated.storm_id != self._primary_storm_id
+            and event.tick < current_tick
+            and event.event_id not in self._recorded_storm_event_ids
+            for event, translated in self._events
+        ):
+            raise RuntimeError("a storm lifecycle event was missed by the runtime")
+        if any(
             event.event_type == "drought_lifecycle"
             and event.tick < current_tick
             and event.event_id not in self._recorded_drought_event_ids
@@ -948,10 +964,19 @@ class TerrainEnvironmentEventBackend:
             and current_tick <= event.tick < exclusive_tick
             and event.event_id not in self._recorded_drought_event_ids
         ]
+        storm_runtime_events = [
+            (event, translated)
+            for event, translated in self._events
+            if event.event_type == "storm_lifecycle"
+            and translated.storm_id != self._primary_storm_id
+            and current_tick <= event.tick < exclusive_tick
+            and event.event_id not in self._recorded_storm_event_ids
+        ]
         pulse_ticks = sorted(
             {event.tick for event, _ in pulse_events}
             | {event.tick for event, _ in track_events}
             | {event.tick for event, _ in drought_runtime_events}
+            | {event.tick for event, _ in storm_runtime_events}
         )
         for pulse_tick in pulse_ticks:
             if current_tick < pulse_tick:
@@ -1050,6 +1075,43 @@ class TerrainEnvironmentEventBackend:
                     ),
                 )
                 self._recorded_track_event_ids.add(event.event_id)
+
+            for event, translated in storm_runtime_events:
+                if event.tick != pulse_tick:
+                    continue
+                event_type, label = {
+                    "start": ("storm_started", "Storm started"),
+                    "intensity_change": (
+                        "storm_intensity_changed",
+                        "Storm intensity changed",
+                    ),
+                    "end": ("storm_ended", "Storm ended"),
+                }[translated.action]
+                data_json = json.dumps(
+                    {
+                        "storm_id": translated.storm_id,
+                        "action": translated.action,
+                        "intensity_multiplier": translated.intensity_multiplier,
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    allow_nan=False,
+                )
+                self._simulation.record_event(
+                    self._run_id,
+                    EventObservation(
+                        schema_version="sds-event-observation-v1",
+                        event_id=event.event_id,
+                        run_id=self._run_id,
+                        tick=pulse_tick,
+                        event_type=event_type,
+                        label=f"{label}: {translated.storm_id}",
+                        source_subsystem="storm_model",
+                        data_schema_version="storm-lifecycle-event-v1",
+                        data_json=data_json,
+                    ),
+                )
+                self._recorded_storm_event_ids.add(event.event_id)
 
             for event, translated in drought_runtime_events:
                 if event.tick != pulse_tick:
