@@ -193,7 +193,7 @@ The architecture should preserve language-neutral test intent:
 ## 11. Non-goals and safeguards
 
 This increment does not:
-- Reorganise or rewrite the 116 existing test modules.
+- Reorganise or rewrite the remaining 109 maintained V3 test modules.
 - Change runtime or scientific model behaviour.
 - Claim that all scientific validation is complete.
 - Add expensive datasets or dependencies to the default test environment.
@@ -210,3 +210,8 @@ The architecture is considered adopted when:
 - Fixture/data provenance and reproducibility expectations are documented.
 - New tests can be classified without ambiguity.
 - A pilot demonstrates the approach without breaking existing test collection or changing runtime behaviour.
+
+
+## 11. Legacy test retirement — 2 January 2027
+
+The historical Lane A measurements above included a slow V2 sensitivity-runner checkpoint/recovery test. The project owner subsequently approved retiring V1/V2 from the maintained source tree. Seven legacy-only test modules were removed, and V2-only coverage targets and smoke checks were removed from Python CI. The current inventory records 109 test modules. The former V2 test's timing remains historical measurement evidence only; it is no longer a maintained V3 regression or a reason to preserve a separate execution lane. Python CI now reports coverage for the maintained V3 package without carrying forward the V2-specific 100% coverage gate.

@@ -401,18 +401,6 @@ def test_runtime_preflight_reports_unknown_and_unresolved_scheduler():
     ]
 
 
-def test_v2_configuration_validation_compatibility_remains_intact():
-    from social_dynamics_simulation.core.validation.input_validation import (
-        validate_config,
-    )
-    from social_dynamics_simulation.legacy.v2.social_dynamics import Config
-
-    config = Config(population=20, households=4, camps=2, years=1, target_population=20)
-    assert validate_config(config) is None
-    with pytest.raises(ValueError):
-        Config(population=True)
-
-
 def test_v3_validation_and_preflight_have_no_execution_rng_or_filesystem_side_effects(
     tmp_path, monkeypatch
 ):

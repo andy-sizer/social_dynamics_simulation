@@ -245,3 +245,8 @@ The 115-row table above remains the reconciled record for the 21 December 2026 i
 The path-level supplement is maintained in [LIBRARY_MIGRATION_COMPLETION_ADDENDUM_2026-12-28.md](LIBRARY_MIGRATION_COMPLETION_ADDENDUM_2026-12-28.md). Read the two records together: the original table covers the initial 115 paths, and the addendum covers the 91 additional current paths and records the three no-longer-listed paths. The addendum also records same-name Git counterparts, migrated design documents, register consolidations, and proposed archival dispositions.
 
 The expanded inventory is **not yet fully reconciled**. Same-name content comparisons and final review of unique historical/discussion records remain open. No Library item has been deleted or modified.
+
+
+## 2027-01-02 — V1/V2 repository snapshot retirement
+
+The project owner approved removing earlier version-specific source, tests, release records and copied Library snapshots from the maintained repository tree. This is a Git repository disposition only: the original Library archives have not been deleted, moved or modified. The maintained research/provenance reference is docs/scientific-model/HISTORICAL_EXPLORATORY_RESEARCH_AND_DATASETS.md, which records the principal retained data archive sizes, checksums, inventories, scientific findings and limitations. The current snapshot README now explains this disposition and does not imply that the old snapshot directories remain in the current tree.

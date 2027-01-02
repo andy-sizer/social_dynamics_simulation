@@ -63,7 +63,7 @@ Rust and Julia directories begin as brief placeholders. Do not create empty proj
 
 Keep three concepts distinct:
 
-- **Scientific model release:** the approved model specification and rules, e.g. V2.0.6.
+- **Scientific model release:** the approved model specification and rules, as specified by the current V3 scientific model.
 - **Implementation:** the language-specific realisation of that model, e.g. Python.
 - **Implementation release/build:** a specific tested and reproducible software release of that implementation.
 
@@ -74,7 +74,7 @@ A future Rust or Julia implementation of a model release must target the same sc
 - `main` contains approved stable material.
 - Create a working branch for each bounded development or migration task.
 - Before opening or merging a PR, fetch and incorporate the latest target branch; resolve conflicts, inspect the diff and run relevant checks. Re-fetch the target immediately before merge. The mandatory procedure is in [Git branch synchronisation policy](../project-governance/GIT_BRANCH_SYNCHRONISATION_POLICY.md).
-- Use immutable release tags such as `V2.0.6` and publish GitHub Releases against verified tags.
+- Use immutable release tags for the current V3 model release and publish GitHub Releases against verified tags.
 - Preserve frozen model releases unchanged. New model work starts from an explicitly selected baseline and a separate branch.
 - Keep the workflow deliberately simple; do not introduce permanent integration branches without a demonstrated need.
 
@@ -107,3 +107,8 @@ A second implementation is not considered equivalent merely because it runs. It 
 | 1.0 | 18 Dec 2026 | Initial approved repository architecture and five governing principles. |
 | 1.1 | 20 Dec 2026 | Reconciles the original project architecture with the actual Git repository, makes Git the canonical home for project records, and adds the mandatory branch-synchronisation and documentation-control workflow. |
 | 1.2 | 25 Dec 2026 | Clarifies the public-facing authority statement and distinguishes current project workflow from historical migration records. |
+
+
+## 9. Retired implementation lines — 2 January 2027
+
+V1/V2 are no longer maintained implementation lines in this repository. The maintained product source, tests, benchmarks and release records target V3. Earlier source remains recoverable from Git history; historical scientific findings and dataset provenance are summarised in docs/scientific-model/HISTORICAL_EXPLORATORY_RESEARCH_AND_DATASETS.md. V3 schema/version compatibility identifiers remain only where they are part of an actual V3 data contract.

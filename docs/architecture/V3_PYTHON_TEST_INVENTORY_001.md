@@ -2,7 +2,7 @@
 
 **Inventory baseline:** V3.0.8 after merge of PR #141  
 **Scope:** `implementations/python/tests/test_*.py`  
-**Count:** 116 test modules  
+**Current count after legacy retirement:** 109 test modules  
 **Classification:** One primary domain per module, based on filename and module-purpose inspection. This is a navigation inventory, not a claim that every test in a module has the same assurance level.
 
 ## 1. Executive findings
@@ -11,11 +11,11 @@ The suite is broad and contains substantial investment in contracts, determinist
 
 Observed characteristics:
 
-- 116 test modules in one flat directory.
+- The earlier 116-module inventory was a V3.0.8 baseline that included seven V1/V2-specific modules now retired.
 - The suite includes unit-like checks, API/runtime contracts, property-based tests, component integrations, scenario tests, scientific/reference comparisons, UI tests and performance experiments.
 - Some modules conditionally skip when optional dependencies are absent; others are tied to dedicated workflows or external data.
 - Main Python CI runs most collected tests in one pytest invocation, excluding `test_scheduler_experiment.py` and `test_scheduler_adapters.py`, which are handled by a dedicated workflow.
-- Main CI enforces 100% line and branch coverage for a specific protected V2/shared-validation set. This is a scoped legacy safeguard, not a whole-project coverage measure.
+- Main CI reports coverage for the maintained V3 package; no V1/V2 coverage gate remains.
 - Ruff CI uses an explicit file allow-list, creating a maintenance obligation when new modules are added.
 - Scientific and benchmark workflows exist separately, but there is no single documented map from test modules to assurance levels and execution lanes.
 
@@ -23,12 +23,11 @@ No tests were moved, deleted or modified as part of this inventory.
 
 ## 2. Inventory by primary domain
 
-The following lists partition all 116 test modules exactly once.
+The lists below describe the earlier V3.0.8 inventory and are retained as historical classification context; they are not a current exact partition after the seven-module retirement.
 
 ### A. Core contracts, configuration, state and reproducibility (16)
 
 - `test_api_contracts.py`
-- `test_core_v2_namespace_contracts.py`
 - `test_frozen_baseline.py`
 - `test_input_validation.py`
 - `test_no_top_level_compatibility_modules.py`
@@ -39,7 +38,6 @@ The following lists partition all 116 test modules exactly once.
 - `test_run_rng.py`
 - `test_time_contract.py`
 - `test_v3_config.py`
-- `test_v3_legacy_dependency_boundary.py`
 - `test_v3_model_history.py`
 - `test_v3_model_state_codec.py`
 - `test_v3_model_state_continuity.py`
@@ -203,3 +201,8 @@ Adapters for Mesa, SimPy and Mason-like prototypes have different dependency and
 ## 5. Inventory maintenance
 
 Update this document when test modules are added, removed, renamed or materially change purpose. Record the baseline ref/commit for each full refresh. A future automation check may compare the tracked inventory with discovered test modules, but should not be introduced until the inventory format and ownership are stable.
+
+
+## Current-tree reconciliation — 2 January 2027
+
+Seven legacy-specific test modules have been removed: test_api_contracts.py, test_core_v2_namespace_contracts.py, test_frozen_baseline.py, test_resource_accounting.py, test_statistics.py, test_targeted_interactions.py and test_v3_legacy_dependency_boundary.py. The V2-specific portions of test_input_validation.py and test_v3_config.py have been removed while retaining shared validation and V3 configuration coverage. The current tree contains 109 Python test modules. The historical category lists above should not be used as an exact current inventory until a full reclassification refresh is completed.
