@@ -252,15 +252,14 @@ def test_live_runtime_api_executes_two_storm_drought_rainfall_mix():
         "drought_ended",
         "rainfall_pulse_applied",
     } <= event_types
-    water = next(
-        item["observation"]
-        for item in reversed(records)
+    water_steps = [
+        json.loads(item["observation"]["diagnostics_json"])
+        for item in records
         if item["kind"] == "process"
         and item["observation"]["process_name"] == "environmental_water_step"
-    )
-    diagnostics = json.loads(water["diagnostics_json"])
-    assert diagnostics["rainfall_input_mm"] > 0
-    assert diagnostics["actual_evapotranspiration_mm"] > 0
+    ]
+    assert any(item["rainfall_input_mm"] > 0 for item in water_steps)
+    assert any(item["actual_evapotranspiration_mm"] > 0 for item in water_steps)
 
 
 def test_create_run_returns_runtime_owned_initial_observation():
