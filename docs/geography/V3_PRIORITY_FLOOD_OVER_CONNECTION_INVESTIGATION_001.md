@@ -437,3 +437,56 @@ same raw-D8, Priority-Flood, bounded-fill, breaching, exact-link and
 basin-partition diagnostics should then be run over matched domains. Until
 that evidence exists, issue #111 remains open and no production routing
 method or fill-depth default is selected.
+
+
+## 22. Independent second-region diagnostic — Copernicus N16/E106
+
+A second, geographically separate Copernicus GLO-30 tile was acquired and processed successfully on 2 January 2027. The reproducible run is [Actions run 53319323256](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53319323256); its retained JSON artifact is [second-region-hydrology-report, artifact 18474746656](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53319323256/artifacts/18474746656).
+
+### 22.1 Source and comparison domain
+
+- Elevation source: Copernicus GLO-30 Public DSM tile N16/E106, AWS Open Data.
+- Source object SHA-256: `cff844ab6724ff91be1e1440f53901eaef3b608529e6c04e9fdc12dc574ed934`.
+- Source raster: 3,600 × 3,600 float32, EPSG:4326, nominal one-arc-second spacing, EGM2008 vertical datum.
+- Comparison grid: 200 × 200 cells, 500 m, EPSG:32648; 40,000 valid cells and zero no-data cells.
+- Reference: HydroRIVERS v10 Asia; archive SHA-256 `29780b0a75f90024f22e7e2029e5e3045f7325cda0528db65c5cc4c864b98525`; 8,146 rasterised in-domain reference cells.
+- All methods use the same elevation grid, valid-cell mask, HydroRIVERS cells and 500 m symmetric nearest-cell tolerance. D8 contributing-area thresholds are 1 and 10 km².
+
+This is a separate one-degree tile and smaller spatial domain than the earlier 660 × 660 regional experiment. It is a second-region diagnostic, not a like-for-like replication of the earlier domain.
+
+### 22.2 Basin topology and contributing area
+
+| Method | Terminal basins | Boundary outlets | Interior sinks | Largest basin (cells) | Maximum contributing area (km²) |
+|---|---:|---:|---:|---:|---:|
+| Raw D8 | 1,490 | 796 | 694 | 351 | 87.75 |
+| Priority-Flood, 25 m | 986 | 796 | 190 | 4,932 | 1,233.00 |
+| Priority-Flood, 250 m | 796 | 796 | 0 | 15,089 | 3,772.25 |
+| Priority-Flood, unbounded | 796 | 796 | 0 | 15,089 | 3,772.25 |
+
+The 250 m and unbounded results are identical because the largest fill depth required in this domain is only 68.326 m. The 25 m cap retains 190 interior sinks and limits the maximum basin size, but still increases the largest contributing area to 1,233 km² from 87.75 km² under raw D8.
+
+### 22.3 Candidate and reference proximity diagnostics
+
+At the 10 km² threshold:
+
+| Method | Candidate cells | Maximum area (km²) | Reference coverage | Candidate coverage |
+|---|---:|---:|---:|---:|
+| Raw D8 | 1,571 | 87.75 | 14.12% | 49.08% |
+| Priority-Flood, 25 m | 3,027 | 1,233.00 | 23.40% | 47.41% |
+| Priority-Flood, 250 m | 3,583 | 3,772.25 | 26.90% | 47.20% |
+| Priority-Flood, unbounded | 3,583 | 3,772.25 | 26.90% | 47.20% |
+
+At the 1 km² threshold, candidate counts are 11,373 (raw D8), 12,329 (25 m) and 12,882 (250 m/unbounded). Reference coverage is 69.08%, 70.75% and 71.74%, respectively; candidate coverage is 46.07%, 46.19% and 46.16%.
+
+The broad pattern therefore appears in this second tile too: Priority-Flood reduces the number of terminal sinks, concentrates contributing area into larger basins and increases the number of candidate cells at the 10 km² threshold. A 25 m cap moderates, but does not remove, this expansion. The magnitude is far smaller than in the earlier incomplete 660 × 660 mosaic, which reinforces that domain, terrain and mask characteristics materially affect the result.
+
+### 22.4 Interpretation and limits
+
+- This independent tile supports the conclusion that the observed Priority-Flood network expansion is not unique to the original N16/E108-centred regional mosaic.
+- It does not establish that raw D8 is hydrologically correct or that Priority-Flood is inherently wrong. Raw D8's larger number of sinks may reflect genuine depressions, DSM artefacts, resolution effects or unconditioned terrain.
+- The 25 m cap changes both basin topology and contributing area; the 250 m and unbounded cases coincide here because the actual maximum fill requirement is below 250 m.
+- HydroRIVERS is a derived reference network, not ground truth. The proximity fractions are not precision/recall, flow-direction agreement, validated catchment boundaries or hydrological accuracy.
+- The 500 m analysis grid is resampled from a 30 m DSM and does not resolve channel-scale terrain. The second domain is only 100 × 100 km, compared with the earlier 330 × 330 km grid.
+- This run did not test least-cost breaching, alternative D8 tie-breaking, a bare-earth DTM, or a matched-resolution multi-region sensitivity experiment.
+
+No production routing method or fill-depth default is selected. Issue #111 remains open for the remaining source-quality, domain and method-separation diagnostics.
