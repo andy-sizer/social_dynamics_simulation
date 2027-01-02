@@ -1,4 +1,5 @@
 name: Second-Region Hydrology Evidence (Copernicus N16 E106)
+# Reproducible second-region diagnostic; empirical baseline recorded in issue #111.
 
 on:
   workflow_dispatch:
@@ -56,8 +57,7 @@ jobs:
           from affine import Affine
           from pyproj import Transformer
           from rasterio.features import rasterize
-          from rasterio.warp import transform_bounds
-
+          
           sys.path.insert(0, str(Path("implementations/python/src").resolve()))
           from social_dynamics_simulation.geography.provenance import GeographicSourceMetadata
           from social_dynamics_simulation.geography.importers.geotiff import calculate_file_sha256, read_geotiff_raster_layer
@@ -65,6 +65,7 @@ jobs:
           from social_dynamics_simulation.geography.hydrology.d8_validation import derive_d8_downstream_cells, derive_d8_channel_candidates
           from social_dynamics_simulation.geography.hydrology.d8_basins import partition_d8_basins
           from social_dynamics_simulation.geography.hydrology.priority_flood import priority_flood_condition_d8
+          from social_dynamics_simulation.data.hydrorivers.reference import compare_hydrorivers_with_d8_candidates
 
           tile_path = next(Path("validation-output/terrain").glob("*.tif"))
           tile_url = "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N16_00_E106_00_DEM/Copernicus_DSM_COG_10_N16_00_E106_00_DEM.tif"
@@ -134,7 +135,7 @@ jobs:
               thresholds = {}
               for threshold in (1.0,10.0):
                   area = derive_d8_channel_candidates(graph, valid, grid, minimum_contributing_area_km2=threshold)
-                  comparison = __import__("social_dynamics_simulation.data.hydrorivers.reference", fromlist=["compare_hydrorivers_with_d8_candidates"]).compare_hydrorivers_with_d8_candidates(reference_cells, area.channel_candidate_cells, grid, tolerance_m=500.0)
+                  comparison = compare_hydrorivers_with_d8_candidates(reference_cells, area.channel_candidate_cells, grid, tolerance_m=500.0)
                   maximum_area = max((v for row in area.contributing_area_km2 for v in row if v is not None), default=0.0)
                   thresholds[str(threshold)] = {
                       "candidate_cells": len(area.channel_candidate_cells),
