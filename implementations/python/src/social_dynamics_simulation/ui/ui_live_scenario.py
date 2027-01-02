@@ -92,7 +92,7 @@ li { margin: .3rem 0; }
 <ol id="event-plan-list" aria-label="Configured event plan"></ol>
 <details><summary>Advanced: inspect or edit event-plan JSON</summary>
 <label for="event-plan">Event-plan JSON</label><textarea id="event-plan" rows="7" style="display:block;width:100%;font-family:monospace" placeholder="The structured event builder will populate this JSON. You may also edit it directly."></textarea>
-<p class="muted">Registered handlers: storm_lifecycle, storm_track_update, rainfall_pulse, spatial_rainfall_pulse and drought_lifecycle. Storm lifecycle currently supports one storm start/end pair per run. Drought forcing is prescribed, not index-derived or empirically validated. Multiple independent storms and other hazard families are not yet implemented.</p>
+<p class="muted">Registered handlers: storm_lifecycle, storm_track_update, rainfall_pulse, spatial_rainfall_pulse and drought_lifecycle. Storm lifecycle currently supports one storm start/end pair per run. Drought forcing currently supports one prescribed interval per run; it is not index-derived or empirically validated. Multiple independent storms and other hazard families are not yet implemented.</p>
 </details>
 <style>
 .event-builder{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem;align-items:start}
