@@ -25,10 +25,14 @@ from social_dynamics_simulation.experiments.terrain_environment_event_backend im
 )
 
 
-def storm_event(event_id, tick, action, intensity_multiplier=None):
+def storm_event(
+    event_id, tick, action, intensity_multiplier=None, storm_id="demo-storm"
+):
     payload = {"action": action}
     if intensity_multiplier is not None:
         payload["intensity_multiplier"] = intensity_multiplier
+    if storm_id != "demo-storm":
+        payload["storm_id"] = storm_id
     return EnvironmentalEvent.create(event_id, "storm_lifecycle", tick, payload)
 
 
@@ -899,3 +903,77 @@ def test_drought_forcing_schedule_restores_without_duplicate_event_history():
     diagnostics = json.loads(tick_three.diagnostics_json)
     assert diagnostics["rainfall_input_mm"] == pytest.approx(0.0)
     assert diagnostics["actual_evapotranspiration_mm"] > 0.0
+
+
+def test_multiple_storm_lifecycles_are_independent_and_recorded_in_plan_order():
+    plan = EnvironmentalEventPlan(
+        (
+            storm_event("alpha-start", 0, "start", storm_id="alpha"),
+            storm_event("beta-start", 0, "start", storm_id="beta"),
+            storm_event("alpha-end", 2, "end", storm_id="alpha"),
+            storm_event("beta-end", 3, "end", storm_id="beta"),
+        ),
+        4,
+        "single",
+    )
+    result = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(horizon_exclusive=4),
+    )
+    storm_events = [
+        record.observation
+        for record in result.final_observation.history.records
+        if record.kind == "event"
+        and record.observation.event_type in {
+            "storm_started",
+            "storm_intensity_changed",
+            "storm_ended",
+        }
+    ]
+    assert [item.event_id for item in storm_events] == [
+        "alpha-start",
+        "beta-start",
+        "alpha-end",
+        "beta-end",
+    ]
+    assert [json.loads(item.data_json)["storm_id"] for item in storm_events] == [
+        "alpha",
+        "beta",
+        "alpha",
+        "beta",
+    ]
+
+
+def test_multiple_storm_rainfall_composition_policy_changes_overlap_field():
+    events = (
+        storm_event("alpha-start", 0, "start", storm_id="alpha"),
+        storm_event("beta-start", 0, "start", storm_id="beta"),
+        storm_event("alpha-end", 2, "end", storm_id="alpha"),
+        storm_event("beta-end", 2, "end", storm_id="beta"),
+    )
+    plan = EnvironmentalEventPlan(events, 3, "single")
+    additive = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(
+            horizon_exclusive=3,
+            storm_composition_policy="additive",
+        ),
+    )
+    maximum = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(
+            horizon_exclusive=3,
+            storm_composition_policy="maximum",
+        ),
+    )
+    additive_input = next(
+        json.loads(record.observation.diagnostics_json)["rainfall_input_mm"]
+        for record in additive.final_observation.history.records
+        if record.kind == "process" and record.observation.tick == 0
+    )
+    maximum_input = next(
+        json.loads(record.observation.diagnostics_json)["rainfall_input_mm"]
+        for record in maximum.final_observation.history.records
+        if record.kind == "process" and record.observation.tick == 0
+    )
+    assert additive_input == pytest.approx(maximum_input * 2.0)
