@@ -583,6 +583,10 @@ function removeEvent(sortedIndex) {
   } catch (error) { eventBuilderStatus(error.message); }
 }
 byId("event-type").addEventListener("change", updateEventFields);
+byId("event-plan").addEventListener("change", () => {
+  try { ensureEventEntriesCurrent(); syncEventPlanEditor(); }
+  catch (error) { eventBuilderStatus("Advanced event-plan JSON is invalid: " + error.message); }
+});
 byId("add-event").addEventListener("click", addOrSaveEvent);
 byId("cancel-event-edit").addEventListener("click", () => { resetEventForm(); eventBuilderStatus("Edit cancelled."); });
 byId("clear-events").addEventListener("click", () => { eventEntries.length = 0; byId("event-plan").value = ""; lastRenderedPlanJson = ""; resetEventForm(); syncEventPlanEditor(); });
