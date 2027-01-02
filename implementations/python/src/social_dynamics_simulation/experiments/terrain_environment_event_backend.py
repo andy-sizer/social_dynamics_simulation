@@ -649,6 +649,11 @@ class TerrainEnvironmentEventBackend:
             for event, translated in self._events
             if event.event_type == "storm_track_update"
         )
+        drought_events = tuple(
+            (event, translated)
+            for event, translated in self._events
+            if event.event_type == "drought_lifecycle"
+        )
         if track_update_events and not storm_events:
             raise ValueError("storm_track_update requires an explicit storm lifecycle")
         if track_update_events:
@@ -680,7 +685,58 @@ class TerrainEnvironmentEventBackend:
             raise ValueError("storm lifecycle requires exactly one end event")
 
         rainfall_schedule: tuple[RasterLayer, ...] = ()
-        if rainfall_events or spatial_rainfall_events or track_update_events:
+        evapotranspiration_schedule: tuple[RasterLayer, ...] = ()
+        precipitation_multipliers: dict[int, float] = {}
+        if drought_events:
+            drought_start = [item for _, item in drought_events if item.action == "start"]
+            drought_end = [item for _, item in drought_events if item.action == "end"]
+            if len(drought_start) != 1 or len(drought_end) != 1:
+                raise ValueError("drought lifecycle requires exactly one start and one end event")
+            start_tick = next(event.tick for event, item in drought_events if item.action == "start")
+            end_tick = next(event.tick for event, item in drought_events if item.action == "end")
+            if end_tick <= start_tick:
+                raise ValueError("drought end must occur after drought start")
+            change_ticks = [event.tick for event, item in drought_events if item.action == "intensity_change"]
+            if any(not start_tick < tick < end_tick for tick in change_ticks) or len(set(change_ticks)) != len(change_ticks):
+                raise ValueError("drought intensity changes must occur at distinct ticks strictly between start and end")
+            drought_by_tick: dict[int, list[DroughtForcingChange]] = {}
+            for event, change in drought_events:
+                drought_by_tick.setdefault(event.tick, []).append(change)
+            world = build_demo_river_floodplain_world() if self._scenario_id == "river_floodplain" else build_demo_world()
+            drought_active = False
+            precipitation_multiplier = 1.0
+            evapotranspiration_mm = 0.0
+            et_layers: list[RasterLayer] = []
+            for tick in range(self._horizon):
+                for change in drought_by_tick.get(tick, []):
+                    if change.action == "start":
+                        if drought_active:
+                            raise ValueError("drought cannot start while already active")
+                        drought_active = True
+                        precipitation_multiplier = float(change.precipitation_multiplier)
+                        evapotranspiration_mm = float(change.evapotranspiration_mm_per_tick)
+                    elif change.action == "intensity_change":
+                        if not drought_active:
+                            raise ValueError("drought intensity cannot change while inactive")
+                        precipitation_multiplier = float(change.precipitation_multiplier)
+                        evapotranspiration_mm = float(change.evapotranspiration_mm_per_tick)
+                    else:
+                        if not drought_active:
+                            raise ValueError("drought cannot end while inactive")
+                        drought_active = False
+                        precipitation_multiplier = 1.0
+                        evapotranspiration_mm = 0.0
+                precipitation_multipliers[tick] = precipitation_multiplier if drought_active else 1.0
+                et_layers.append(RasterLayer(
+                    f"drought-evapotranspiration-demand-{tick}",
+                    "evapotranspiration_demand",
+                    "mm",
+                    tuple(tuple(evapotranspiration_mm if value is not None else None for value in row) for row in world.elevation.values),
+                ))
+            if drought_active:
+                raise ValueError("drought lifecycle must end within the configured run horizon")
+            evapotranspiration_schedule = tuple(et_layers)
+        if rainfall_events or spatial_rainfall_events or track_update_events or drought_events:
             pulses: dict[int, float] = {}
             for event, amount in rainfall_events:
                 pulses[event.tick] = pulses.get(event.tick, 0.0) + amount
@@ -715,6 +771,7 @@ class TerrainEnvironmentEventBackend:
                     event.tick: translated
                     for event, translated in track_update_events
                 },
+                precipitation_multipliers,
             )
 
         created = self._simulation.create_event_run(
@@ -724,6 +781,7 @@ class TerrainEnvironmentEventBackend:
             route_runoff=self._route_runoff,
             boundary_cells_are_outlets=self._boundary_cells_are_outlets,
             rainfall_schedule_mm=rainfall_schedule,
+            evapotranspiration_schedule_mm=evapotranspiration_schedule,
             source_config_fingerprint=self.plan_fingerprint,
         )
         self._run_id = created.run_id
