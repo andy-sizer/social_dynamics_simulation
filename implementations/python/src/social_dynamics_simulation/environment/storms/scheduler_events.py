@@ -92,6 +92,8 @@ class StormScenarioState:
             isinstance(event, StormLifecycleEvent) for event in self.event_plan
         ):
             raise TypeError("event_plan must be a tuple of StormLifecycleEvent values")
+        if any(event.storm_id != self.storm.storm_id for event in self.event_plan):
+            raise ValueError("all lifecycle events must match the scenario storm ID")
         if tuple(sorted(event.tick for event in self.event_plan)) != tuple(
             event.tick for event in self.event_plan
         ):
