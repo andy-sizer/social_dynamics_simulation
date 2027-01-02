@@ -1389,8 +1389,9 @@ def test_imported_world_drought_schedule_survives_checkpoint_restore():
     resumed.advance_to(4)
     state = restored._states[snapshot.run_id]
     assert len(state.process.evapotranspiration_schedule_mm) == 4
-    assert (
-        state.process.evapotranspiration_schedule_mm[1].values[0][0]
-        == pytest.approx(2.0)
-    )
+    et_layer = state.process.evapotranspiration_schedule_mm[1]
+    assert et_layer.semantic == "evapotranspiration_demand"
+    assert et_layer.unit == "mm"
+    assert et_layer.shape == (4, 6)
+    assert et_layer.values[0][0] == pytest.approx(2.0)
     assert state.process.evapotranspiration_schedule_mm[1].values[2][2] is None
