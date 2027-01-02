@@ -81,6 +81,15 @@ li { margin: .3rem 0; }
 <div><label for="event-id">Event ID</label><input id="event-id" type="text" maxlength="128" value="event-1"></div>
 <div><label for="event-tick">Tick</label><input id="event-tick" type="number" min="0" step="1" value="0"></div>
 <div class="event-field" id="field-storm-identity"><label for="event-storm-id">Storm ID</label><input id="event-storm-id" type="text" maxlength="128" value="demo-storm"><p class="muted">Events with the same storm ID belong to one independent storm lifecycle and track.</p></div>
+<div class="event-field" id="field-storm-initial">
+<label for="storm-centre-row">Initial centre row (grid cells)</label><input id="storm-centre-row" type="number" step="any" value="4">
+<label for="storm-centre-column">Initial centre column (grid cells)</label><input id="storm-centre-column" type="number" step="any" value="5">
+<label for="storm-radius">Initial radius (cells)</label><input id="storm-radius" type="number" min="0.000001" step="any" value="3">
+<label for="storm-peak-rainfall">Peak rainfall (mm/tick)</label><input id="storm-peak-rainfall" type="number" min="0" step="any" value="8">
+<label for="storm-row-velocity">Initial row velocity (cells/tick)</label><input id="storm-row-velocity" type="number" step="any" value="0">
+<label for="storm-column-velocity">Initial column velocity (cells/tick)</label><input id="storm-column-velocity" type="number" step="any" value="0.5">
+<label for="storm-initial-intensity">Initial intensity multiplier</label><input id="storm-initial-intensity" type="number" min="0" step="any" value="1">
+</div>
 <div class="event-field" id="field-intensity"><label for="event-intensity">Intensity multiplier</label><input id="event-intensity" type="number" min="0" step="any" value="1.5"></div>
 <div class="event-field" id="field-track">
 <label for="track-row">Centre row (grid cells)</label><input id="track-row" type="number" step="any" value="0">
@@ -425,6 +434,7 @@ function updateEventFields() {
   const isStormEvent = type === "storm_start" || type === "storm_intensity" ||
     type === "storm_end" || type === "storm_track";
   byId("field-storm-identity").hidden = !isStormEvent;
+  byId("field-storm-initial").hidden = type !== "storm_start";
   byId("field-intensity").hidden = type !== "storm_intensity";
   byId("field-track").hidden = type !== "storm_track";
   byId("field-rainfall").hidden = type !== "rainfall";
@@ -451,6 +461,16 @@ function eventFromForm() {
       action: type === "storm_start" ? "start" : "end",
       storm_id: byId("event-storm-id").value.trim()
     };
+    if (type === "storm_start") {
+      payload.centre_row = finiteInput("storm-centre-row", "Initial centre row");
+      payload.centre_column = finiteInput("storm-centre-column", "Initial centre column");
+      payload.radius_cells = finiteInput("storm-radius", "Initial radius", 0);
+      if (payload.radius_cells <= 0) throw new Error("Initial storm radius must be positive.");
+      payload.peak_rainfall_mm_per_tick = finiteInput("storm-peak-rainfall", "Peak rainfall", 0);
+      payload.velocity_rows_per_tick = finiteInput("storm-row-velocity", "Initial row velocity");
+      payload.velocity_columns_per_tick = finiteInput("storm-column-velocity", "Initial column velocity");
+      payload.initial_intensity_multiplier = finiteInput("storm-initial-intensity", "Initial intensity", 0);
+    }
   } else if (type === "storm_intensity") {
     eventType = "storm_lifecycle";
     payload = {
@@ -574,6 +594,15 @@ function editEvent(sortedIndex) {
     const type = Object.keys(mapping).find(key => mapping[key][0] === event.event_type && (!mapping[key][1] || mapping[key][1] === event.payload.action));
     if (!type) throw new Error("This event type cannot be edited by the structured builder; edit its JSON directly.");
     byId("event-type").value = type; updateEventFields();
+    if (type === "storm_start") {
+      byId("storm-centre-row").value = String(event.payload.centre_row ?? 4);
+      byId("storm-centre-column").value = String(event.payload.centre_column ?? 5);
+      byId("storm-radius").value = String(event.payload.radius_cells ?? 3);
+      byId("storm-peak-rainfall").value = String(event.payload.peak_rainfall_mm_per_tick ?? 8);
+      byId("storm-row-velocity").value = String(event.payload.velocity_rows_per_tick ?? 0);
+      byId("storm-column-velocity").value = String(event.payload.velocity_columns_per_tick ?? 0.5);
+      byId("storm-initial-intensity").value = String(event.payload.initial_intensity_multiplier ?? 1);
+    }
     if (type === "storm_intensity") byId("event-intensity").value = String(event.payload.intensity_multiplier);
     if (type === "storm_track") { byId("track-row").value = String(event.payload.centre_row); byId("track-column").value = String(event.payload.centre_column); byId("track-row-velocity").value = String(event.payload.velocity_rows_per_tick); byId("track-column-velocity").value = String(event.payload.velocity_columns_per_tick); }
     if (type === "rainfall") byId("event-rainfall").value = String(event.payload.rainfall_mm);
