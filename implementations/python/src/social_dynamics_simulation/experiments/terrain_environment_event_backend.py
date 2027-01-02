@@ -85,7 +85,7 @@ class StormTrackUpdateEventHandler:
     """
 
     event_type = "storm_track_update"
-    handler_version = "1"
+    handler_version = "2"
 
     def translate(self, event: EnvironmentalEvent) -> StormTrackUpdate:
         if not isinstance(event, EnvironmentalEvent):
@@ -122,7 +122,7 @@ class StormLifecycleEventHandler:
     """Validate and translate storm start, intensity-change and end events."""
 
     event_type = "storm_lifecycle"
-    handler_version = "1"
+    handler_version = "2"
 
     def translate(self, event: EnvironmentalEvent) -> StormLifecycleEvent:
         if not isinstance(event, EnvironmentalEvent):
@@ -1058,6 +1058,7 @@ class TerrainEnvironmentEventBackend:
                 data_json = json.dumps(
                     {
                         "event_tick": pulse_tick,
+                        "storm_id": translated.storm_id,
                         "centre_row": translated.centre_row,
                         "centre_column": translated.centre_column,
                         "velocity_rows_per_tick": translated.velocity_rows_per_tick,
