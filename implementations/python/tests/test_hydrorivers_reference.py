@@ -1,3 +1,4 @@
+# ruff: noqa: I001
 """Tests for the HydroRIVERS-to-SDS canonical grid adapter."""
 
 import pytest
@@ -9,6 +10,9 @@ from social_dynamics_simulation.data.hydrorivers.reference import (
 )
 from social_dynamics_simulation.geography.provenance import GeographicSourceMetadata
 from social_dynamics_simulation.geography.world import GridSpec
+
+
+pytestmark = pytest.mark.fast
 
 
 def provenance(**overrides):

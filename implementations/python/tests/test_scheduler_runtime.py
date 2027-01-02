@@ -1,3 +1,4 @@
+# ruff: noqa: I001
 """Contract tests for runtime-owned lifecycle and detached run inspection."""
 
 import json
@@ -17,6 +18,9 @@ from social_dynamics_simulation.scheduling.runtime import (
     SchedulerRegistry,
     SchedulerRuntime,
 )
+
+
+pytestmark = pytest.mark.fast
 
 
 class FakeBackend:

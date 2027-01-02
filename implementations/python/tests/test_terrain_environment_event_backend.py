@@ -26,6 +26,9 @@ from social_dynamics_simulation.experiments.terrain_environment_event_backend im
 )
 
 
+pytestmark = [pytest.mark.fast, pytest.mark.integration]
+
+
 def storm_event(
     event_id, tick, action, intensity_multiplier=None, storm_id="demo-storm"
 ):

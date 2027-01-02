@@ -15,6 +15,9 @@ from social_dynamics_simulation.geography.world import GridSpec, RasterLayer, Wo
 from social_dynamics_simulation.ui.ui_runtime_control import RuntimeControlService
 
 
+pytestmark = [pytest.mark.fast, pytest.mark.integration]
+
+
 def make_world(rows=8, columns=8):
     return World(
         "mixed-hazard-test-world",

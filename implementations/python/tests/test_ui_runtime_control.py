@@ -17,6 +17,9 @@ from social_dynamics_simulation.ui.ui_runtime_control import (
 )
 
 
+pytestmark = [pytest.mark.fast, pytest.mark.integration]
+
+
 def create_payload(request_id: str = "create-1") -> dict[str, object]:
     return {"request_id": request_id, "rng_seed": 42}
 

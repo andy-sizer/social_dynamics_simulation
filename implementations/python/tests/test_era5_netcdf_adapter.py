@@ -14,6 +14,9 @@ netCDF4 = pytest.importorskip("netCDF4")
 Dataset = netCDF4.Dataset
 
 
+pytestmark = [pytest.mark.fast, pytest.mark.optional_dependency]
+
+
 def _write_netcdf(path, *, expver_count: int = 1):
     with Dataset(path, "w", format="NETCDF4") as nc:
         nc.createDimension("time", 3)

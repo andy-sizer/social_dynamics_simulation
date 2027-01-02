@@ -1,8 +1,8 @@
 # V3 Python Test Architecture
 
 **Status:** Proposed architecture and incremental migration baseline  
-**Version:** 0.2  
-**Baseline:** V3.0.8, including merged PR #142  
+**Version:** 0.3  
+**Baseline:** V3.0.8, including merged PR #143  
 **Scope:** Python implementation test strategy; designed to remain implementation-language-neutral where practical.
 
 ## 1. Purpose
@@ -131,11 +131,30 @@ Adopt incrementally:
 1. Publish the inventory and this architecture as the baseline. **Completed in PR #142.**
 2. Register marker definitions and document their semantics without bulk-marking every existing test. **Completed in this increment.**
 3. Establish a small set of shared deterministic scenario/fixture helpers where duplication is demonstrated.
-4. Pilot classification and CI lane selection on representative scheduler, environmental, geography and UI tests.
-5. Measure Lane A runtime and identify slow or externally dependent tests currently mixed into it.
+4. Pilot classification on representative scheduler, environmental, geography and UI tests. **Completed in PR #144.** CI selection remains unchanged pending runtime and dependency/skip evidence.
+5. Measure Lane A runtime and identify slow or externally dependent tests currently mixed into it. **Next.**
 6. Split workflows only where the split improves clarity, reliability or cost; avoid multiplying workflows without a clear execution boundary.
 7. Apply the conventions to all new tests and update touched legacy tests opportunistically.
 8. Revisit the inventory after each significant V3 increment; remove obsolete tests only with evidence that their contract is superseded.
+
+
+## 9A. Initial classification pilot
+
+The first representative pilot is deliberately narrow. It validates marker semantics across scheduler, environmental, geography, UI and optional-data-adapter tests without changing test selection.
+
+| Test module | Markers | Classification rationale |
+|---|---|---|
+| `test_scheduler_runtime.py` | `fast` | Deterministic runtime lifecycle and scheduler contracts using local fake backends. |
+| `test_terrain_environment_event_backend.py` | `fast`, `integration` | Event plans cross the terrain runtime boundary and produce process/event history. |
+| `test_mixed_hazard_stress_scenario.py` | `fast`, `integration` | Small deterministic seven-family acceptance scenario; not a scale benchmark. |
+| `test_hydrorivers_reference.py` | `fast` | Synthetic in-memory reach mapping; no HydroRIVERS source dataset is loaded. |
+| `test_ui_runtime_control.py` | `fast`, `integration` | Local runtime-control service and HTTP adapter integration; no external service. |
+| `test_era5_netcdf_adapter.py` | `fast`, `optional_dependency` | Creates temporary NetCDF fixtures; NetCDF4 is optional and no ERA5 source data is needed. |
+| `test_scheduler_scaling_benchmark.py` | `fast` at module level; `benchmark` on measurement/RSS tests | Workload-catalogue correctness remains fast; tests actually measuring time or memory are marked separately. |
+
+No `scientific`, `external_data`, `slow` or `nondeterministic` markers are applied in this pilot. The inspected geography and hazard tests are synthetic software tests, not independent empirical validation. Elapsed-time evidence has not yet justified a `slow` classification. The marker `benchmark` is function-level where only selected tests measure performance.
+
+This pilot does not change pytest selection, workflow triggers, or coverage gates. In particular, benchmark-marked tests remain in the existing main suite until an explicit execution path and measured lane boundary are established. The next step is to capture Lane A duration and skip/dependency outcomes before excluding any tests or creating another workflow.
 
 ## 10. Rust readiness
 
