@@ -1117,7 +1117,8 @@ def test_multiple_storm_checkpoint_restore_preserves_future_events_without_dupli
     track_ids = [
         record.observation.event_id
         for record in observation.history.records
-        if record.kind == "event" and record.observation.event_type == "storm_track_updated"
+        if record.kind == "event"
+        and record.observation.event_type == "storm_track_updated"
     ]
     assert storm_ids == [
         "alpha-start",
@@ -1182,12 +1183,12 @@ def test_independent_storms_accept_distinct_initial_conditions():
     starts = [
         record.observation
         for record in observation.history.records
-        if record.kind == "event" and record.observation.event_type == "storm_started"
+        if record.kind == "event"
+        and record.observation.event_type == "storm_started"
     ]
-    assert [json.loads(item.data_json)["initial_state"]["centre_row"] for item in starts] == [
-        1.0,
-        7.0,
-    ]
+    assert [
+        json.loads(item.data_json)["initial_state"]["centre_row"] for item in starts
+    ] == [1.0, 7.0]
 
 
 def test_mixed_same_tick_event_history_preserves_global_plan_order():
