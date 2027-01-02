@@ -1562,6 +1562,11 @@ class TerrainEnvironmentSimulation:
             self._states[created.run_id] = state
             return created
 
+    def run_manifest(self, run_id: str):
+        """Return the immutable reproducibility manifest for a terrain run."""
+        with self._lock:
+            return self._runtime.run_manifest(run_id)
+
     def start_run(self, run_id: str) -> RunSnapshot:
         with self._lock:
             return self._runtime.start_run(run_id)
