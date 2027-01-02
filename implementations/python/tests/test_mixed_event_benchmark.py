@@ -1,0 +1,44 @@
+"""Correctness checks for repeatable mixed-event benchmark workloads."""
+
+from social_dynamics_simulation.experiments.mixed_event_benchmark import (
+    build_mixed_event_benchmark_cases,
+    run_mixed_event_benchmark,
+)
+
+
+def test_benchmark_cases_cover_progressively_richer_event_compositions():
+    cases = build_mixed_event_benchmark_cases()
+
+    assert [case.name for case in cases] == [
+        "single-storm-control",
+        "two-storms-additive",
+        "two-storms-maximum",
+        "storms-drought-rainfall-additive",
+        "storms-drought-rainfall-maximum",
+    ]
+    assert cases[0].plan.horizon_exclusive == 28
+    assert len(cases[-1].plan.events) > len(cases[0].plan.events)
+
+
+def test_benchmark_reports_runtime_and_process_diagnostics_for_each_case():
+    results = run_mixed_event_benchmark()
+
+    assert len(results) == 5
+    assert all(item.wall_seconds >= 0 for item in results)
+    assert all(item.peak_traced_memory_bytes > 0 for item in results)
+    assert all(item.event_observation_count == item.event_count for item in results)
+    assert all(item.process_observation_count > 0 for item in results)
+    assert all(item.maximum_absolute_water_balance_error_mm < 1e-8 for item in results)
+
+    mixed_additive = next(
+        item for item in results if item.name == "storms-drought-rainfall-additive"
+    )
+    mixed_maximum = next(
+        item for item in results if item.name == "storms-drought-rainfall-maximum"
+    )
+    assert mixed_additive.total_rainfall_cell_depth_sum_mm > 0
+    assert mixed_additive.total_actual_evapotranspiration_cell_depth_sum_mm > 0
+    assert (
+        mixed_additive.total_rainfall_cell_depth_sum_mm
+        > mixed_maximum.total_rainfall_cell_depth_sum_mm
+    )
