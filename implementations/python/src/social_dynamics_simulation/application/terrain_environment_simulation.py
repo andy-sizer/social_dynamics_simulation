@@ -539,7 +539,13 @@ class _TerrainEnvironmentStateCodec:
                 state.process.config.boundary_cells_are_outlets
             ),
             "event_plan": [
-                [event.tick, event.action, event.intensity_multiplier, event.event_id, event.storm_id]
+                [
+                    event.tick,
+                    event.action,
+                    event.intensity_multiplier,
+                    event.event_id,
+                    event.storm_id,
+                ]
                 for event in state.storm_lifecycle.event_plan
             ],
         }
@@ -1361,9 +1367,7 @@ class TerrainEnvironmentSimulation:
             evapotranspiration_schedule_mm=evapotranspiration_schedule_mm,
         )
         primary_storm_id = event_plan[0].storm_id
-        state.process.storm = replace(
-            state.process.storm, storm_id=primary_storm_id
-        )
+        state.process.storm = replace(state.process.storm, storm_id=primary_storm_id)
         state.storm_lifecycle = StormScenarioState(
             state.process.storm, event_plan, record_history=record_storm_events
         )
