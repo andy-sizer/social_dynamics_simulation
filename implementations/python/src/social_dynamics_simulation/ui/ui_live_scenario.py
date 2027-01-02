@@ -497,7 +497,7 @@ function editEvent(sortedIndex) {
 }
 function removeEvent(sortedIndex) {
   try {
-    if (byId("event-plan").value.trim() && eventEntries.length === 0) loadPlanFromEditor();
+    ensureEventEntriesCurrent();
     const ordered = eventEntries.slice().sort((a, b) => a.event.tick - b.event.tick || a.order - b.order);
     const selected = ordered[sortedIndex];
     if (!selected) return;
