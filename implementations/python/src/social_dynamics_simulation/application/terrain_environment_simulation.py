@@ -1343,6 +1343,8 @@ class TerrainEnvironmentSimulation:
         rng_seed: int = 42,
         rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
         river_floodplain: RiverFloodplainConfiguration | None = None,
+        source_config_fingerprint: str | None = None,
+        record_storm_events: bool = True,
     ) -> RunSnapshot:
         """Create a run from an explicit world and forcing configuration.
 
@@ -1379,7 +1381,20 @@ class TerrainEnvironmentSimulation:
                         raise ValueError(
                             "environmental rasters must preserve the world's no-data mask"
                         )
-        lifecycle = StormScenarioState(storm, event_plan)
+        if not event_plan:
+            raise ValueError("event_plan must contain a storm start and end")
+        storm_ids = {event.storm_id for event in event_plan}
+        if len(storm_ids) != 1:
+            raise ValueError("create_world_run accepts one primary storm lifecycle")
+        primary_start = next(
+            event for event in event_plan if event.action == "start"
+        )
+        storm = primary_start.initial_state or replace(
+            storm, storm_id=primary_start.storm_id
+        )
+        lifecycle = StormScenarioState(
+            storm, event_plan, record_history=record_storm_events
+        )
         process = EnvironmentalStepProcess(
             world,
             environmental_state,
@@ -1415,7 +1430,9 @@ class TerrainEnvironmentSimulation:
                 RunConfig(
                     scheduler_id="fixed_step",
                     rng_seed=rng_seed,
-                    source_config_fingerprint=composition_plan.fingerprint,
+                    source_config_fingerprint=(
+                        source_config_fingerprint or composition_plan.fingerprint
+                    ),
                 ),
                 initial_state=state,
             )
