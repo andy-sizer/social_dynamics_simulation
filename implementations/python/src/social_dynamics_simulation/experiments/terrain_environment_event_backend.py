@@ -131,7 +131,11 @@ class StormLifecycleEventHandler:
             raise ValueError("event type does not match the storm handler")
         payload = dict(event.payload)
         action = payload.get("action")
-        if action not in {"start", "intensity_change", "end"}:
+        if not isinstance(action, str) or action not in {
+            "start",
+            "intensity_change",
+            "end",
+        }:
             raise ValueError(
                 "storm_lifecycle action must be start, intensity_change or end"
             )
