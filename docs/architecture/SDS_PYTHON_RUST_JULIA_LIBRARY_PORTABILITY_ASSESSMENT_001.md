@@ -172,10 +172,49 @@ Recreating complete Python libraries would be unnecessary and disproportionate. 
 
 The Rust/Julia comparison began as exploratory curiosity about ecosystem coverage and missing capabilities. It is **not** a proposal to migrate SDS, a commitment to support three implementations, or a language-selection exercise. The comparison is retained as a reference inventory only.
 
-The only currently identified practical reason to consider a Rust or Julia implementation is a demonstrated performance limitation in the Python simulator. No such limitation, nor a need to change languages, is established by this assessment.
+The only currently identified practical reason to consider a Rust or Julia implementation is a demonstrated performance limitation in the Python simulator. **No such limitation has yet been demonstrated. No performance-porting, prototype or language-comparison implementation work is authorised or proposed at this stage.** Python remains the reference and active implementation language.
 
-If performance evidence later justifies an experiment, the appropriate next step is a deliberately limited, representative subset implemented in Rust and Julia alongside the Python reference. It should be stress-tested at increasing scales and benchmarked on the same hardware and scenarios. The subset should cover both computationally intensive environmental/spatial work and less numerical workloads such as agents, social interactions and event scheduling; an isolated numerical microbenchmark would not establish whole-simulator benefit.
+### 10.1 Required decision sequence: establish a problem before considering a port
 
-Comparison must include simulation throughput/runtime, memory use, scaling with population, environmental resolution and event volume, plus startup/compilation costs and parallel scaling where relevant. Scientific and behavioural equivalence must be established first using shared fixtures and explicit numerical tolerances. A faster but behaviourally divergent implementation is not a successful port.
+The following is a conditional decision framework, not a current work plan. The stages must be undertaken in order; later stages are not justified merely because earlier-stage tools or infrastructure are available.
 
-Until such measurements show a material advantage that matters to SDS, Python remains the reference and implementation language. This document makes no recommendation to migrate or to begin a port.
+1. **Establish representative Python baselines.** Select scientifically meaningful scenarios and record hardware, software/runtime versions, configuration, random seeds, scenario size and measurement procedure. Include environmental/spatial workloads, agent and household/group activity, event scheduling, and integrated runs. Include ordinary expected use as well as deliberately demanding cases.
+2. **Profile the Python implementation.** Measure end-to-end runtime and memory, then identify where time and allocations are spent. Separate algorithmic cost, Python interpreter overhead, data movement, I/O, and any external-library/native-code cost. Record tick throughput and relevant subsystem timings rather than relying on one total runtime number.
+3. **Decide whether a material problem exists.** Compare measurements with explicit research-use requirements: acceptable run duration, scenario scale, memory ceiling, and experiment throughput. A large benchmark number by itself is not a performance problem if the simulator meets its intended research needs. If the current Python simulator is adequate, stop here: do not start a Rust or Julia port.
+4. **Try proportionate Python remedies first.** Where profiling indicates an avoidable algorithmic, data-structure, allocation, or I/O bottleneck, evaluate a focused Python improvement and rerun the same benchmark. This avoids attributing an algorithm/design problem to the language. Preserve scientific behaviour and document the before/after results.
+5. **Establish a language-port rationale.** Only if a material limitation remains should we identify the specific measured hotspot and explain why a Rust or Julia implementation is plausibly capable of addressing it. Estimate the likely end-to-end benefit, including integration, data-conversion and maintenance overhead. If the hotspot is already in optimised native code or I/O-bound, a language rewrite may offer little benefit.
+6. **Only then consider a limited comparative prototype.** If the evidence supports it, implement a small but representative vertical slice in Rust and/or Julia, keeping Python as the reference. The scope should be chosen from measured bottlenecks, but must be broad enough to expose relevant interactions between computation, state, scheduling and data movement. Do not build a second complete simulator or recreate entire Python libraries.
+7. **Stress-test and compare under controlled conditions.** Run the same workloads on the same hardware, with documented build/release settings, warm-up policy, repetitions and measurement tools. Increase population, event volume, spatial resolution and simulation duration independently and in combination. Measure throughput/runtime, peak and steady-state memory, scaling curves, startup/compilation cost, data interchange overhead, and parallel scaling only where parallel execution is part of the candidate design. Report variability and confidence, not just the fastest run.
+8. **Apply a decision gate.** Continue only if the candidate delivers a material, repeatable end-to-end improvement on workloads important to SDS, without unacceptable costs in development complexity, portability, memory, reproducibility or maintenance. Otherwise retain Python and record the experiment's findings.
+
+### 10.2 Representative workload coverage, if the gates are passed
+
+A useful comparative slice should not consist solely of a fast numerical kernel. It should include enough of the following to reveal where language-level advantages survive in a real simulation:
+
+- **Environmental and spatial computation:** terrain/raster access, rainfall inputs, runoff and water movement, floodplain interactions and resource calculations.
+- **Agents and social dynamics:** individual state updates, household/group membership, relationships and interaction/event handling.
+- **Event scheduling:** event creation, ordering, due-tick processing, scheduler execution and (where included in the slice) scheduler switching/history semantics.
+- **Integrated execution:** the preceding activities operating together over many ticks, with realistic state and observation production.
+
+Not every subsystem must be reimplemented in an initial prototype. Selection should be justified by the Python profiling results, while the integrated workload guards against misleading kernel-only speedups.
+
+### 10.3 Correctness and scientific equivalence requirements
+
+Correctness is a prerequisite to performance comparison. Define shared, language-neutral fixtures and contracts before comparing outputs. Cover deterministic event timelines and ordering, environmental mass/water-balance invariants, spatial import and no-data/CRS behaviour where relevant, social/demographic transitions, scheduler behaviour, and checkpoint/restart if those features are in scope.
+
+Specify numerical tolerances for floating-point results and distinguish exact behavioural requirements from statistically equivalent stochastic outcomes. Random-number algorithms and streams may differ across languages; do not claim identical stochastic traces unless the random-number contract explicitly guarantees them. Compare distributions and scientific invariants where statistical equivalence is the appropriate criterion. A faster implementation that violates required model behaviour or scientific invariants is not a successful result.
+
+### 10.4 Benchmark reporting requirements
+
+Any future report should include:
+
+- Hardware and operating-system details; compiler/interpreter and dependency versions.
+- Exact source revisions, configuration, seeds, scenario dimensions and benchmark commands.
+- Baseline and candidate measurements, repeated-run summaries and variability.
+- End-to-end runtime and ticks/agent-events processed per unit time, with subsystem profiles.
+- Memory use and scaling as population, event volume, spatial resolution and duration increase.
+- Startup/JIT/compilation and cross-language data-transfer costs, reported separately and in the relevant end-to-end total.
+- Correctness/conformance results and any accepted numerical tolerances.
+- A clear conclusion against the research-use requirements: retain Python, optimise Python further, or justify a narrowly scoped language prototype.
+
+**Current status:** Stage 1 has not been established as a formal performance study, and no Python performance problem has been demonstrated. Therefore none of the later stages is currently triggered. This section records criteria for a possible future decision; it does not commission that work.
