@@ -815,6 +815,13 @@ class TerrainEnvironmentEventBackend:
             for event, _ in self._events
         ):
             raise RuntimeError("a storm track update event was missed by the runtime")
+        if any(
+            event.event_type == "drought_lifecycle"
+            and event.tick < current_tick
+            and event.event_id not in self._recorded_drought_event_ids
+            for event, _ in self._events
+        ):
+            raise RuntimeError("a drought lifecycle event was missed by the runtime")
 
         result = None
         observation = self._simulation.observe(self._run_id, history_limit=1)
@@ -832,9 +839,17 @@ class TerrainEnvironmentEventBackend:
             and current_tick <= event.tick < exclusive_tick
             and event.event_id not in self._recorded_track_event_ids
         ]
+        drought_runtime_events = [
+            (event, translated)
+            for event, translated in self._events
+            if event.event_type == "drought_lifecycle"
+            and current_tick <= event.tick < exclusive_tick
+            and event.event_id not in self._recorded_drought_event_ids
+        ]
         pulse_ticks = sorted(
             {event.tick for event, _ in pulse_events}
             | {event.tick for event, _ in track_events}
+            | {event.tick for event, _ in drought_runtime_events}
         )
         for pulse_tick in pulse_ticks:
             if current_tick < pulse_tick:
@@ -933,6 +948,45 @@ class TerrainEnvironmentEventBackend:
                     ),
                 )
                 self._recorded_track_event_ids.add(event.event_id)
+
+            for event, translated in drought_runtime_events:
+                if event.tick != pulse_tick:
+                    continue
+                event_type, label = {
+                    "start": ("drought_started", "Drought forcing started"),
+                    "intensity_change": (
+                        "drought_intensity_changed",
+                        "Drought forcing intensity changed",
+                    ),
+                    "end": ("drought_ended", "Drought forcing ended"),
+                }[translated.action]
+                data_json = json.dumps(
+                    {
+                        "event_tick": pulse_tick,
+                        "action": translated.action,
+                        "precipitation_multiplier": translated.precipitation_multiplier,
+                        "evapotranspiration_mm_per_tick": translated.evapotranspiration_mm_per_tick,
+                        "interpretation": "prescribed_meteorological_drought_forcing",
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    allow_nan=False,
+                )
+                self._simulation.record_event(
+                    self._run_id,
+                    EventObservation(
+                        schema_version="sds-event-observation-v1",
+                        event_id=event.event_id,
+                        run_id=self._run_id,
+                        tick=pulse_tick,
+                        event_type=event_type,
+                        label=f"{label} at model tick {pulse_tick}",
+                        source_subsystem="environmental_event_handler",
+                        data_schema_version="drought-forcing-lifecycle-v1",
+                        data_json=data_json,
+                    ),
+                )
+                self._recorded_drought_event_ids.add(event.event_id)
 
         if current_tick < exclusive_tick:
             result, observation = self._simulation.advance_run(
