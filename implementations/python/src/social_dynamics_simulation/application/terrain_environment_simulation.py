@@ -10,6 +10,7 @@ advancement boundaries. It does not add a second simulation clock.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 import math
 from dataclasses import dataclass, replace
 from threading import RLock
@@ -1367,6 +1368,7 @@ class TerrainEnvironmentSimulation:
         evapotranspiration_schedule_mm: tuple[RasterLayer, ...] = (),
         river_floodplain: RiverFloodplainConfiguration | None = None,
         source_config_fingerprint: str | None = None,
+        handler_versions_used: Mapping[str, str] | None = None,
         record_storm_events: bool = True,
     ) -> RunSnapshot:
         """Create a run from an explicit world and forcing configuration.
@@ -1456,6 +1458,7 @@ class TerrainEnvironmentSimulation:
                     source_config_fingerprint=(
                         source_config_fingerprint or composition_plan.fingerprint
                     ),
+                    handler_versions_used=handler_versions_used or {},
                 ),
                 initial_state=state,
             )
@@ -1503,6 +1506,7 @@ class TerrainEnvironmentSimulation:
         rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
         evapotranspiration_schedule_mm: tuple[RasterLayer, ...] = (),
         source_config_fingerprint: str | None = None,
+        handler_versions_used: Mapping[str, str] | None = None,
         record_storm_events: bool = True,
     ) -> RunSnapshot:
         """Create a demo-world run with caller-defined environmental forcing.
@@ -1551,6 +1555,7 @@ class TerrainEnvironmentSimulation:
                     source_config_fingerprint=(
                         source_config_fingerprint or composition_plan.fingerprint
                     ),
+                    handler_versions_used=handler_versions_used or {},
                 ),
                 initial_state=state,
             )
@@ -1669,6 +1674,7 @@ class TerrainEnvironmentSimulation:
                 ),
                 rng_seed_source=rng["seed_origin"],
                 source_config_fingerprint=manifest["source_config_fingerprint"],
+                handler_versions_used=manifest.get("handler_versions_used", {}),
             )
         except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
             raise ValueError("checkpoint run manifest is invalid") from exc
