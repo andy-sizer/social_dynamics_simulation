@@ -155,7 +155,7 @@ class StormLifecycleEventHandler:
         if action == "start":
             allowed = {"action", "storm_id"} | initial_fields
             if not set(payload).issubset(allowed):
-                raise ValueError("storm start payload contains unsupported fields")
+                raise ValueError("storm start payload fields are invalid")
             supplied = set(payload) & initial_fields
             if supplied:
                 defaults = {
