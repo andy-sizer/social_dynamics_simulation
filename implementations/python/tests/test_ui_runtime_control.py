@@ -542,7 +542,7 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert 'id="storm-peak-rainfall"' in page
     assert 'id="storm-composition-policy"' in page
     assert "Use cell-wise maximum" in page
-    assert "storm_id: byId(\"event-storm-id\").value.trim()" in page
+    assert 'storm_id: byId("event-storm-id").value.trim()' in page
     assert 'id="add-event"' in page
     assert "Duplicate" in page
     assert "duplicateEvent(index)" in page
