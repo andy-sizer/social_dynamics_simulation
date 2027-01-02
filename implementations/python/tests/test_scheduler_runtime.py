@@ -1,3 +1,4 @@
+# ruff: noqa: I001
 """Contract tests for runtime-owned lifecycle and detached run inspection."""
 
 import json

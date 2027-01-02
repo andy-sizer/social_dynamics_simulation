@@ -1,3 +1,4 @@
+# ruff: noqa: I001
 """Tests for the HydroRIVERS-to-SDS canonical grid adapter."""
 
 import pytest
