@@ -276,7 +276,7 @@ def test_storm_instance_rejects_invalid_intensity_and_track_sequences():
             valid,
             (StormTrackFix(2, 2, 2, 0, 0), StormTrackFix(1, 3, 3, 0, 0)),
         )
-    with pytest.raises(ValueError, match="distinct"):
+    with pytest.raises(ValueError, match="only one track fix per tick"):
         StormInstancePlan(
             "alpha",
             state,
