@@ -440,7 +440,7 @@ def test_runner_binds_execution_mode_into_runtime_provenance_fingerprint():
 
 def test_backend_provenance_fingerprint_changes_with_used_handler_version():
     class StormLifecycleV2(StormLifecycleEventHandler):
-        handler_version = "3"
+        handler_version = "4"
 
     default_backend = TerrainEnvironmentEventBackend(horizon_exclusive=4)
     revised_backend = TerrainEnvironmentEventBackend(
