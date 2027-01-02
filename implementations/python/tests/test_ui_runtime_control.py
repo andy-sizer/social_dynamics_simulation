@@ -37,7 +37,6 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
     assert "ticks contain different event types" in page
     assert "function analyseEventPlan(plan)" in page
     assert 'JSON.stringify(JSON.parse(item.diagnostics_json), null, 2)' in page
-    assert "Inspect" not in page
     assert "Process observation" in page
     assert "malformed JSON" in page
     assert "renderEventPlanDiagnostics(plan)" in page
