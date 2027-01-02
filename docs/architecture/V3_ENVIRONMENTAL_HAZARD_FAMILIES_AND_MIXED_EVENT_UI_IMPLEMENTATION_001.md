@@ -3,9 +3,11 @@
 **Document ID:** V3-ENV-HAZ-FAMILIES-001  
 **Version:** 0.1  
 **Date:** 2 January 2027  
-**Status:** Approved direction; implementation plan, not a claim of implemented capability  
+**Status:** Historical initial plan; its narrower event-family selection is superseded by [V3 Seven Environmental Hazard Event Families and Unified UI — Implementation Record 001](V3_SEVEN_ENVIRONMENTAL_HAZARD_EVENT_FAMILIES_AND_UI_IMPLEMENTATION_001.md)  
 **Integration target:** `v3.0.8`  
 **Working branch:** `v3.0.8-development`
+
+> **Scope supersession (2 January 2027):** This document records the earlier volcanic/drought/typhoon/tornado plan. The active increment is now the first seven phenomena from the unsupported-event table: typhoons/tropical cyclones, river flooding, tsunamis, storm surge/coastal inundation, volcanic eruptions, earthquakes and wildfires. Storm scientific-accuracy work is deferred. See the linked seven-family implementation record for controlling scope.
 
 ## 1. Purpose
 
