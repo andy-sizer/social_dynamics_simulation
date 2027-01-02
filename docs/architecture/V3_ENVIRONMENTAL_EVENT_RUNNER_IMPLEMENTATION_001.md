@@ -374,7 +374,7 @@ dependency is demonstrated.
 
 - Functional implementation head `812363e1c2e11319aba870485b6196c4e1ab9414`: **1,864 tests passed**; configured line coverage **100.00%** and branch coverage **100.00%**.
 - The same CI run completed package build, editable-install verification, compileall and the V2.0.6 compatibility smoke test successfully.
-- Final implementation head `f99ea9e2996f7d3f104e2477c89fc8e9703e2399`: Python Code Quality / Ruff lint and format checks passed. Its only difference from the tested functional head is Ruff-required formatting.
-- Final-head Python CI is still running; approval should wait for that run and the PR checks to complete.
+- Final consolidated PR head `0d954af2cf0c38bce996f00f4de5206998cf8e24`: Python Code Quality / Ruff lint and format checks passed; Python CI passed, including the full suite, package build/install, compileall and V2.0.6 smoke test.
+- Final PR-head checks: [Python CI](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53284889738) and [Python Code Quality](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53284889704) both succeeded.
 
 The consolidated review is [PR #140](https://github.com/andy-sizer/social_dynamics_simulation/pull/140). No merge has been performed.
