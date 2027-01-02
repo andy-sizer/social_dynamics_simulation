@@ -924,7 +924,8 @@ def test_multiple_storm_lifecycles_are_independent_and_recorded_in_plan_order():
         record.observation
         for record in result.final_observation.history.records
         if record.kind == "event"
-        and record.observation.event_type in {
+        and record.observation.event_type
+        in {
             "storm_started",
             "storm_intensity_changed",
             "storm_ended",
@@ -1021,7 +1022,8 @@ def test_track_updates_are_scoped_to_independent_storm_ids():
     tracks = [
         record.observation
         for record in result.final_observation.history.records
-        if record.kind == "event" and record.observation.event_type == "storm_track_updated"
+        if record.kind == "event"
+        and record.observation.event_type == "storm_track_updated"
     ]
     assert [item.event_id for item in tracks] == ["alpha-track", "beta-track"]
     assert [json.loads(item.data_json)["storm_id"] for item in tracks] == [
