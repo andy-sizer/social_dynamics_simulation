@@ -1342,6 +1342,7 @@ class TerrainEnvironmentSimulation:
         *,
         rng_seed: int = 42,
         rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
+        evapotranspiration_schedule_mm: tuple[RasterLayer, ...] = (),
         river_floodplain: RiverFloodplainConfiguration | None = None,
         source_config_fingerprint: str | None = None,
         record_storm_events: bool = True,
@@ -1401,6 +1402,7 @@ class TerrainEnvironmentSimulation:
             storm,
             config,
             rainfall_schedule_mm=rainfall_schedule_mm,
+            evapotranspiration_schedule_mm=evapotranspiration_schedule_mm,
         )
         if river_floodplain is not None and not isinstance(
             river_floodplain, RiverFloodplainConfiguration
