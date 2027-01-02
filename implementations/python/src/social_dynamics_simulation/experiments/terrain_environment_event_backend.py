@@ -223,6 +223,7 @@ class StormLifecycleEventHandler:
             event.tick, action, multiplier, event.event_id, storm_id, initial_state
         )
 
+
 class RainfallPulseEventHandler:
     """Validate a uniform, explicit rainfall pulse in millimetres per tick."""
 
@@ -774,6 +775,7 @@ class TerrainEnvironmentEventBackend:
     @staticmethod
     def _default_environmental_state(world: World) -> EnvironmentalState:
         """Create no-data-aligned neutral initial layers for an imported world."""
+
         def layer(layer_id: str, semantic: str, unit: str, value: float) -> RasterLayer:
             return RasterLayer(
                 layer_id,
