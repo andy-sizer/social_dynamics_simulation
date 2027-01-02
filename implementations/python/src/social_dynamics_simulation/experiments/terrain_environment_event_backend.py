@@ -1297,12 +1297,31 @@ class TerrainEnvironmentEventBackend:
             and current_tick <= event.tick < exclusive_tick
             and event.event_id not in self._recorded_storm_event_ids
         ]
-        pulse_ticks = sorted(
-            {event.tick for event, _ in pulse_events}
-            | {event.tick for event, _ in track_events}
-            | {event.tick for event, _ in drought_runtime_events}
-            | {event.tick for event, _ in storm_runtime_events}
-        )
+        # Derive due ticks from the canonical scheduled event list. The
+        # per-type collections above are also used for missed-event checks;
+        # using them as a second source of truth here risks omitting lifecycle
+        # transitions when event classes are added or filtered differently.
+        recordable_types = {
+            "rainfall_pulse",
+            "spatial_rainfall_pulse",
+            "storm_track_update",
+            "storm_lifecycle",
+            "drought_lifecycle",
+        }
+        due_events = [
+            (event, translated)
+            for event, translated in self._events
+            if current_tick <= event.tick < exclusive_tick
+            and event.event_type in recordable_types
+            and event.event_id
+            not in (
+                self._recorded_rainfall_event_ids
+                | self._recorded_track_event_ids
+                | self._recorded_storm_event_ids
+                | self._recorded_drought_event_ids
+            )
+        ]
+        pulse_ticks = sorted({event.tick for event, _ in due_events})
         for pulse_tick in pulse_ticks:
             if current_tick < pulse_tick:
                 result, observation = self._simulation.advance_run(
@@ -1310,18 +1329,8 @@ class TerrainEnvironmentEventBackend:
                 )
                 current_tick = pulse_tick
             # Record all same-tick event types in the original plan order.
-            pending_ids = {
-                event.event_id
-                for event, _ in (
-                    pulse_events
-                    + track_events
-                    + storm_runtime_events
-                    + drought_runtime_events
-                )
-                if event.tick == pulse_tick
-            }
             for event, translated in self._events:
-                if event.tick != pulse_tick or event.event_id not in pending_ids:
+                if event.tick != pulse_tick or event.event_type not in recordable_types:
                     continue
                 if event.event_type == "rainfall_pulse":
                     recorded_type = "rainfall_pulse_applied"
