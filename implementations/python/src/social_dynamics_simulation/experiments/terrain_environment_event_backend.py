@@ -421,18 +421,45 @@ class EnvironmentalHazardEventHandler:
         },
         "volcanic_eruption": {
             "actions": {"eruption_start", "product_update", "eruption_end"},
-            "required": {"action", "product", "affected_cells", "intensity", "intensity_unit"},
+            "required": {
+                "action",
+                "product",
+                "affected_cells",
+                "intensity",
+                "intensity_unit",
+            },
             "optional": {"volcano_id", "source_id"},
             "numeric": {"intensity"},
         },
         "earthquake_event": {
             "actions": {"occur"},
-            "required": {"action", "affected_cells", "epicentre_row", "epicentre_column", "magnitude", "depth_km", "shaking_intensity", "intensity_scale"},
+            "required": {
+                "action",
+                "affected_cells",
+                "epicentre_row",
+                "epicentre_column",
+                "magnitude",
+                "depth_km",
+                "shaking_intensity",
+                "intensity_scale",
+            },
             "optional": {"source_id"},
-            "numeric": {"epicentre_row", "epicentre_column", "magnitude", "depth_km", "shaking_intensity"},
+            "numeric": {
+                "epicentre_row",
+                "epicentre_column",
+                "magnitude",
+                "depth_km",
+                "shaking_intensity",
+            },
         },
         "wildfire_event": {
-            "actions": {"ignition", "spread", "intensity_change", "containment", "extinction"},
+            "actions": {
+                "ignition",
+                "spread",
+                "intensity_change",
+                "containment",
+                "extinction",
+            },
             "required": {"action", "affected_cells", "intensity", "intensity_unit"},
             "optional": {"fire_id", "source_id"},
             "numeric": {"intensity"},
@@ -441,14 +468,18 @@ class EnvironmentalHazardEventHandler:
 
     def __init__(self, event_type: str) -> None:
         if event_type not in self._SPECS:
-            raise ValueError(f"unsupported environmental hazard event type: {event_type}")
+            raise ValueError(
+                f"unsupported environmental hazard event type: {event_type}"
+            )
         self.event_type = event_type
 
     def translate(self, event: EnvironmentalEvent) -> EnvironmentalHazardEvent:
         if not isinstance(event, EnvironmentalEvent):
             raise TypeError("event must be an EnvironmentalEvent")
         if event.event_type != self.event_type:
-            raise ValueError("event type does not match the environmental hazard handler")
+            raise ValueError(
+                "event type does not match the environmental hazard handler"
+            )
         spec = self._SPECS[self.event_type]
         payload = dict(event.payload)
         keys = set(payload)
@@ -461,7 +492,9 @@ class EnvironmentalHazardEventHandler:
             raise ValueError(f"{self.event_type} action is invalid")
         cells = payload["affected_cells"]
         if not isinstance(cells, list) or not cells:
-            raise ValueError("affected_cells must be a non-empty list of [row, column] pairs")
+            raise ValueError(
+                "affected_cells must be a non-empty list of [row, column] pairs"
+            )
         normalised_cells = []
         for cell in cells:
             if (
@@ -469,7 +502,9 @@ class EnvironmentalHazardEventHandler:
                 or len(cell) != 2
                 or any(type(index) is not int or index < 0 for index in cell)
             ):
-                raise ValueError("affected_cells must contain non-negative integer [row, column] pairs")
+                raise ValueError(
+                    "affected_cells must contain non-negative integer [row, column] pairs"
+                )
             normalised_cells.append((cell[0], cell[1]))
         if len(set(normalised_cells)) != len(normalised_cells):
             raise ValueError("affected_cells must not contain duplicates")
@@ -489,7 +524,9 @@ class EnvironmentalHazardEventHandler:
             if key == "source_latitude" and not -90 <= value <= 90:
                 raise ValueError("source_latitude must be between -90 and 90 degrees")
             if key == "source_longitude" and not -180 <= value <= 180:
-                raise ValueError("source_longitude must be between -180 and 180 degrees")
+                raise ValueError(
+                    "source_longitude must be between -180 and 180 degrees"
+                )
             attributes[key] = float(value)
         for key in spec["required"] | spec["optional"]:
             if (
@@ -503,13 +540,22 @@ class EnvironmentalHazardEventHandler:
                 raise ValueError(f"{key} must be a non-empty string")
             attributes[key] = value
         if self.event_type == "volcanic_eruption" and attributes["product"] not in {
-            "ashfall", "lava", "pyroclastic_flow", "gas"
+            "ashfall",
+            "lava",
+            "pyroclastic_flow",
+            "gas"
         }:
-            raise ValueError("volcanic product must be ashfall, lava, pyroclastic_flow or gas")
+            raise ValueError(
+                "volcanic product must be ashfall, lava, pyroclastic_flow or gas"
+            )
         if self.event_type == "earthquake_event":
             if attributes["intensity_scale"] not in {"MMI", "PGA", "PGV", "custom"}:
                 raise ValueError("intensity_scale must be MMI, PGA, PGV or custom")
-        if self.event_type in {"river_flood_event", "tsunami_event", "storm_surge_event"}:
+        if self.event_type in {
+            "river_flood_event",
+            "tsunami_event",
+            "storm_surge_event",
+        }:
             if "source_id" in payload:
                 source_id = payload["source_id"]
                 if not isinstance(source_id, str) or not source_id.strip():
@@ -1223,7 +1269,10 @@ class TerrainEnvironmentEventBackend:
             else build_demo_world()
         )
         for event, hazard in hazard_events:
-            if any(not validation_world.grid.contains(cell) for cell in hazard.affected_cells):
+            if any(
+                not validation_world.grid.contains(cell)
+                for cell in hazard.affected_cells
+            ):
                 raise ValueError(
                     f"{event.event_type} affected_cells contain a cell outside the world grid"
                 )
@@ -1472,7 +1521,9 @@ class TerrainEnvironmentEventBackend:
             and event.event_id not in self._recorded_hazard_event_ids
             for event, translated in self._events
         ):
-            raise RuntimeError("an environmental hazard event was missed by the runtime")
+            raise RuntimeError(
+                "an environmental hazard event was missed by the runtime"
+            )
 
         result = None
         observation = self._simulation.observe(self._run_id, history_limit=1)
