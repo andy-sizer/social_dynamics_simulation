@@ -388,3 +388,9 @@ The example selects the river/floodplain scenario and additive storm-field compo
 This provides a practical first interaction experiment: multiple moving rainfall sources, a prescribed precipitation reduction and additional rainfall are composed through the existing soil-water and river/floodplain process path. It does not represent meteorological interaction between storms, ecological drought impacts, or a calibrated physical forecast.
 
 The UI and benchmark suite now share the same broad experimental pattern. The next UI improvements should make event identity and concurrent/sequential phases clearer in the timeline, expose process dependency/activation information without leaking runtime internals, and provide comparison/replay views across retained runs. The next benchmark improvements should quantify scaling and parameter sensitivity across those same mixed scenarios.
+
+## 20. Verification status for the mixed-event UI/benchmark increment — 2 January 2027
+
+The mixed-event example, storm-identity timeline labels, plan-composition summary, benchmark script and focused tests are committed on branch `v3.0.13-mixed-events-ui`, based on `v3.0.12-development`. The branch is 22 commits ahead and 0 behind that base at this checkpoint.
+
+The focused test cases have been added but have **not yet been executed** in this environment. No current-head CI, Ruff, formatting, package-build or full-suite pass is claimed. The benchmark results are likewise not yet available. Before a consolidated PR is opened, run the focused benchmark/UI tests, full Python CI, quality/formatting and applicable V3 workflows on the exact final branch head; diagnose and correct any failures rather than treating historical CI results as current evidence.
