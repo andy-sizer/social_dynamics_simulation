@@ -262,10 +262,14 @@ jobs:
             git fetch --no-tags origin v3.0.1
             base="origin/v3.0.1"
           fi
-          mapfile -t files < <(git diff --name-only "$base" "$HEAD_SHA" -- \
+          mapfile -t changed_files < <(git diff --name-only "$base" "$HEAD_SHA" -- \
             'implementations/python/src/**/*.py' \
             'implementations/python/tests/*.py' \
             'implementations/python/scripts/*.py')
+          files=()
+          for file in "${changed_files[@]}"; do
+            if [ -f "$file" ]; then files+=("$file"); fi
+          done
           if [ "${#files[@]}" -eq 0 ]; then
             echo "No V3 Python files changed; skipping formatting check."
             exit 0
