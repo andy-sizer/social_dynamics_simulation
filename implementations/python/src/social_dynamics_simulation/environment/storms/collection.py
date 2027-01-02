@@ -7,6 +7,8 @@ composition policy produces the rainfall raster consumed by the water process.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 from dataclasses import dataclass, replace
 from typing import Literal
@@ -151,6 +153,47 @@ class StormCollectionPlan:
             item.lifecycle[-1].tick >= self.horizon_exclusive for item in self.storms
         ):
             raise ValueError("every storm must end before the exclusive run horizon")
+
+
+    @property
+    def fingerprint(self) -> str:
+        """Return a canonical digest of every storm input and overlap policy."""
+        payload = {
+            "schema_version": "sds-storm-collection-plan-v1",
+            "horizon_exclusive": self.horizon_exclusive,
+            "composition_policy": self.composition_policy,
+            "storms": [
+                {
+                    "storm_id": item.storm_id,
+                    "initial_state": {
+                        "centre_row": item.initial_state.centre_row,
+                        "centre_column": item.initial_state.centre_column,
+                        "radius_cells": item.initial_state.radius_cells,
+                        "peak_rainfall_mm_per_tick": item.initial_state.peak_rainfall_mm_per_tick,
+                        "velocity_rows_per_tick": item.initial_state.velocity_rows_per_tick,
+                        "velocity_columns_per_tick": item.initial_state.velocity_columns_per_tick,
+                        "intensity_multiplier": item.initial_state.intensity_multiplier,
+                    },
+                    "lifecycle": [
+                        {"tick": event.tick, "action": event.action,
+                         "intensity_multiplier": event.intensity_multiplier}
+                        for event in item.lifecycle
+                    ],
+                    "track_fixes": [
+                        {"tick": fix.tick, "centre_row": fix.centre_row,
+                         "centre_column": fix.centre_column,
+                         "velocity_rows_per_tick": fix.velocity_rows_per_tick,
+                         "velocity_columns_per_tick": fix.velocity_columns_per_tick}
+                        for fix in item.track_fixes
+                    ],
+                }
+                for item in sorted(self.storms, key=lambda value: value.storm_id)
+            ],
+        }
+        encoded = json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
 
 
 @dataclass(frozen=True, slots=True)
