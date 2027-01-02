@@ -328,8 +328,36 @@ function renderHistory() {
   for (const record of historyRecords) {
     const item = record.observation;
     const label = "Tick " + item.tick + " · " + item.label;
-    if (record.kind === "event") addText(events, "li", label);
-    else addText(processes, "li", label);
+    if (record.kind === "event") {
+      const detail = addText(events, "li", label);
+      if (item.event_type) detail.title = item.event_type;
+    } else {
+      const detail = document.createElement("li");
+      const disclosure = document.createElement("details");
+      const summary = addText(disclosure, "summary", label);
+      summary.title = item.process_name || item.process_id || "Process observation";
+      const metadata = addText(
+        disclosure,
+        "p",
+        (item.process_name || item.process_id || "Process") +
+          " · observation sequence " + record.sequence
+      );
+      metadata.className = "muted";
+      if (typeof item.diagnostics_json === "string" && item.diagnostics_json) {
+        const pre = document.createElement("pre");
+        try {
+          pre.textContent = JSON.stringify(JSON.parse(item.diagnostics_json), null, 2);
+        } catch {
+          pre.textContent = "Diagnostics unavailable: malformed JSON.";
+        }
+        pre.style.maxHeight = "14rem";
+        pre.style.overflow = "auto";
+        pre.style.whiteSpace = "pre-wrap";
+        disclosure.append(pre);
+      }
+      detail.append(disclosure);
+      processes.append(detail);
+    }
   }
   if (!events.childElementCount) addText(events, "li", "No events recorded yet.");
   if (!processes.childElementCount) addText(processes, "li", "No process observations recorded yet.");
