@@ -1,10 +1,10 @@
 # V3 Priority-Flood drainage over-connection investigation 001
 
 **Document ID:** V3-SCI-PF-INV-001  
-**Version:** 0.1  
-**Status:** Initial source inspection; hypotheses and experiment design only  
+**Version:** 0.2  
+**Status:** Active investigation; controlled synthetic, regional and matched-method diagnostics recorded below  
 **Date:** 30 December 2026  
-**Work branch:** `v3.0.8-priority-flood-diagnostics`  
+**Work branch:** `v3.0.8-drainage-comparison-followup`  
 **Related issue:** [#111 — Investigate Priority-Flood drainage over-connection under bounded filling](https://github.com/andy-sizer/social_dynamics_simulation/issues/111)
 
 ## 1. Purpose and limits
@@ -523,3 +523,36 @@ This is direct evidence that the chosen outlet boundary convention can materiall
 The experiment narrows issue #111: outlet semantics must be treated as a major confounder in regional method comparisons, not as a fixed neutral assumption. The next empirical step is to extend outlet-context analysis to a larger, more complete terrain domain and compare with independently defensible catchment outlets or observed drainage. A matched bare-earth DTM and the same-domain breaching comparison remain outstanding.
 
 No production routing method, outlet default or fill-depth default is selected.
+
+
+## 24. Matched second-region least-cost breaching comparison — in progress
+
+The next controlled comparison extends the complete N16/E106 single-tile experiment rather than combining results from different terrain domains. The existing second-region workflow already evaluates raw steepest-lower D8, Priority-Flood with 25 m and 250 m fill caps, unbounded Priority-Flood, and five boundary-outlet masks. This increment adds the existing experimental least-cost breaching implementation to that same 200 × 200, 500 m EPSG:32648 grid and the same valid-cell mask.
+
+### 24.1 Controlled comparison
+
+The added breaching run uses the same resampled Copernicus GLO-30 DSM and is compared with the existing methods using:
+
+- terminal-basin, explicit boundary-outlet and interior-sink counts;
+- largest basin size;
+- contributing-area candidate counts and maximum contributing area at the existing 1 and 10 km² thresholds;
+- HydroRIVERS nearest-cell proximity at the same 500 m tolerance;
+- exact downstream-link changes relative to raw D8;
+- number of original sink plateaus, breached paths and modified cells;
+- maximum cut depth, geometric cut volume and search-visited cell count.
+
+The breaching path cost remains cumulative positive elevation gain on the original terrain. It is a transparent least-cost path heuristic, not calibrated erosion, sediment transport or geomorphic channel formation. Path geometry is not retained in the benchmark report to avoid unnecessary memory use; the summary diagnostics remain available.
+
+### 24.2 Interpretation safeguards
+
+This comparison holds the raster domain, terrain, no-data mask, grid resolution and HydroRIVERS reference constant across methods. It therefore provides a more direct method comparison than comparing the original 660 × 660 mosaic with the N16/E106 tile. It does not make the two geographic domains interchangeable.
+
+HydroRIVERS remains a derived reference product, not ground truth. Nearest-cell proximity remains diagnostic only and must not be described as hydrological accuracy, precision/recall, observed flow-direction agreement or validated catchment performance. Copernicus GLO-30 remains a DSM rather than a bare-earth DTM. The single-tile domain may still truncate upstream catchments at its edges.
+
+No production routing behaviour, outlet convention, Priority-Flood fill-depth default or breaching default is changed. The experiment is intended to compare graph topology and numerical trade-offs only.
+
+### 24.3 Verification status
+
+The reproducible workflow has been extended on branch `v3.0.8-drainage-comparison-followup` to include the least-cost breaching method, method-to-raw-D8 link-change counts and explicit breaching cut/search diagnostics. The exact-head GitHub Actions result is pending. No empirical result is claimed in this section until the workflow completes successfully and its JSON artifact has been inspected.
+
+Issue #111 remains open. Further work on complete multi-tile terrain, defensible physical outlet selection and higher-quality bare-earth elevation data remains necessary before any production routing recommendation.
