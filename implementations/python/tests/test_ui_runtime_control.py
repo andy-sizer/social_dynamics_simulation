@@ -32,6 +32,8 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
     assert "rainfall-pulse" in page
     assert 'byId("scenario").value = "river_floodplain"' in page
     assert "Review or edit the plan before creating the run." in page
+    assert "function describePlannedEvent(event)" in page
+    assert 'payload.storm_id || ("Storm " + (index + 1))' in page
 
 
 def test_create_run_returns_runtime_owned_initial_observation():
