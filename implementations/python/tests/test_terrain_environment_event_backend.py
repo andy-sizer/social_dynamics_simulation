@@ -1177,3 +1177,38 @@ def test_independent_storms_accept_distinct_initial_conditions():
     assert rainfall.values[7][10] == pytest.approx(9.0)
     assert state.process.storm.centre_row == pytest.approx(1.0)
     assert state.process.storm.centre_column == pytest.approx(1.0)
+
+
+def test_mixed_same_tick_event_history_preserves_global_plan_order():
+    plan = EnvironmentalEventPlan(
+        (
+            storm_event("storm-start", 0, "start", storm_id="alpha"),
+            EnvironmentalEvent.create(
+                "rainfall-first",
+                "rainfall_pulse",
+                0,
+                {"rainfall_mm": 2.0},
+            ),
+            drought_event(
+                "drought-start",
+                0,
+                "start",
+                precipitation_multiplier=0.5,
+                evapotranspiration_mm_per_tick=1.0,
+            ),
+            storm_event("storm-end", 2, "end", storm_id="alpha"),
+            drought_event("drought-end", 2, "end"),
+        ),
+        3,
+        "concurrent",
+    )
+    result = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(horizon_exclusive=3),
+    )
+    same_tick_ids = [
+        record.observation.event_id
+        for record in result.final_observation.history.records
+        if record.kind == "event" and record.observation.tick == 0
+    ]
+    assert same_tick_ids == ["storm-start", "rainfall-first", "drought-start"]
