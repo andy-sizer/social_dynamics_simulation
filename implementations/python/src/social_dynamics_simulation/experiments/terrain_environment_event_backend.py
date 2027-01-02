@@ -1269,34 +1269,6 @@ class TerrainEnvironmentEventBackend:
 
         result = None
         observation = self._simulation.observe(self._run_id, history_limit=1)
-        pulse_events = [
-            (event, translated)
-            for event, translated in self._events
-            if event.event_type in {"rainfall_pulse", "spatial_rainfall_pulse"}
-            and current_tick <= event.tick < exclusive_tick
-            and event.event_id not in self._recorded_rainfall_event_ids
-        ]
-        track_events = [
-            (event, translated)
-            for event, translated in self._events
-            if event.event_type == "storm_track_update"
-            and current_tick <= event.tick < exclusive_tick
-            and event.event_id not in self._recorded_track_event_ids
-        ]
-        drought_runtime_events = [
-            (event, translated)
-            for event, translated in self._events
-            if event.event_type == "drought_lifecycle"
-            and current_tick <= event.tick < exclusive_tick
-            and event.event_id not in self._recorded_drought_event_ids
-        ]
-        storm_runtime_events = [
-            (event, translated)
-            for event, translated in self._events
-            if event.event_type == "storm_lifecycle"
-            and current_tick <= event.tick < exclusive_tick
-            and event.event_id not in self._recorded_storm_event_ids
-        ]
         # Derive due ticks from the canonical scheduled event list. The
         # per-type collections above are also used for missed-event checks;
         # using them as a second source of truth here risks omitting lifecycle
