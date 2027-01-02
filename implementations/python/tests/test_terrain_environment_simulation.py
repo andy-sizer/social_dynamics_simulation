@@ -1002,8 +1002,6 @@ def test_scenario_process_composition_is_dependency_ordered_and_in_manifest():
             == plan.fingerprint
         )
 
-
-
 class _UserCounterProcess:
     name = "user_counter"
     stage = 40
@@ -1042,10 +1040,10 @@ def test_user_process_registration_is_applied_to_new_runs_and_manifest():
     simulation.register_process(_user_counter_registration(observed_ticks))
     created = simulation.create_demo_run()
     state = simulation._states[created.run_id]
-    assert [item.component_id for item in state.process_composition_plan.ordered_components()] == [
-        "environmental-water-step",
-        "user-counter",
-    ]
+    assert [
+        item.component_id
+        for item in state.process_composition_plan.ordered_components()
+    ] == ["environmental-water-step", "user-counter"]
 
     simulation.start_run(created.run_id)
     simulation.advance_run(created.run_id, 3)
@@ -1072,7 +1070,8 @@ def test_user_process_registration_does_not_mutate_existing_run_composition():
         item.component_id
         for item in simulation._states[second.run_id].process_composition_plan.ordered_components()
     ] == ["environmental-water-step", "user-counter"]
-    assert first_plan.fingerprint != simulation._states[second.run_id].process_composition_plan.fingerprint
+    second_plan = simulation._states[second.run_id].process_composition_plan
+    assert first_plan.fingerprint != second_plan.fingerprint
 
 
 def test_user_process_registration_rejects_duplicate_and_reserved_ids():
