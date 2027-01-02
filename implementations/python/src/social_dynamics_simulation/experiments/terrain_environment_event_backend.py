@@ -1120,6 +1120,27 @@ class TerrainEnvironmentEventBackend:
                         "storm_id": translated.storm_id,
                         "action": translated.action,
                         "intensity_multiplier": translated.intensity_multiplier,
+                        "initial_state": (
+                            {
+                                "centre_row": translated.initial_state.centre_row,
+                                "centre_column": translated.initial_state.centre_column,
+                                "radius_cells": translated.initial_state.radius_cells,
+                                "peak_rainfall_mm_per_tick": (
+                                    translated.initial_state.peak_rainfall_mm_per_tick
+                                ),
+                                "velocity_rows_per_tick": (
+                                    translated.initial_state.velocity_rows_per_tick
+                                ),
+                                "velocity_columns_per_tick": (
+                                    translated.initial_state.velocity_columns_per_tick
+                                ),
+                                "intensity_multiplier": (
+                                    translated.initial_state.intensity_multiplier
+                                ),
+                            }
+                            if translated.initial_state is not None
+                            else None
+                        ),
                     }
                     source = "storm_model"
                     recorded_ids = self._recorded_storm_event_ids
