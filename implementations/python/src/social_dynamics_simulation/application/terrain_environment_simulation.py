@@ -59,6 +59,11 @@ from social_dynamics_simulation.scheduling.runtime import (
     SchedulerRegistry,
     SchedulerRuntime,
 )
+from social_dynamics_simulation.core.process_composition import (
+    ProcessComponentSpec,
+    ProcessCompositionPlan,
+    WindowedRecurringProcess,
+)
 from social_dynamics_simulation.environment.storms.model import StormState
 from social_dynamics_simulation.environment.storms.scheduler_events import (
     StormLifecycleEvent,
@@ -82,6 +87,7 @@ class TerrainEnvironmentRunState:
     scenario_id: str = "valley_storm"
     river_floodplain_process: RainfallRiverFloodplainStepProcess | None = None
     observations: ObservationHistoryRecorder | None = None
+    process_composition_plan: ProcessCompositionPlan | None = None
 
 
 class ObservationHistoryRecorder:
@@ -1103,18 +1109,41 @@ class TerrainEnvironmentSimulation:
             raise ValueError("runtime did not supply a run ID")
         recorder = ObservationHistoryRecorder(context.run_id)
         state.observations = recorder
-        processes: list[object] = [
-            _ObservationRecordingProcess(
-                state.process, context.run_id, recorder, state.storm_lifecycle
+
+        process_by_id: dict[str, object] = {}
+        specs = []
+        water_process = _ObservationRecordingProcess(
+            state.process, context.run_id, recorder, state.storm_lifecycle
+        )
+        process_by_id["environmental-water-step"] = water_process
+        specs.append(
+            ProcessComponentSpec(
+                "environmental-water-step",
+                water_process.state_schema_version,
+                water_process.stage,
             )
-        ]
+        )
         if state.river_floodplain_process is not None:
-            processes.append(
-                _RiverFloodplainObservationRecordingProcess(
-                    state.river_floodplain_process, context.run_id, recorder
+            river_process = _RiverFloodplainObservationRecordingProcess(
+                state.river_floodplain_process, context.run_id, recorder
+            )
+            process_by_id["river-floodplain-coupling"] = river_process
+            specs.append(
+                ProcessComponentSpec(
+                    "river-floodplain-coupling",
+                    river_process.state_schema_version,
+                    river_process.stage,
+                    dependencies=("environmental-water-step",),
                 )
             )
-        return tuple(processes)
+        plan = ProcessCompositionPlan(tuple(specs))
+        state.process_composition_plan = plan
+        return tuple(
+            WindowedRecurringProcess(
+                process_by_id[spec.component_id], spec
+            )
+            for spec in plan.ordered_components()
+        )
 
     @staticmethod
     def _demo_state(
