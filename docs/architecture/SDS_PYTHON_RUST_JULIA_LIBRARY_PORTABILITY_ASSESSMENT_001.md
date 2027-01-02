@@ -166,3 +166,16 @@ Recreating complete Python libraries would be unnecessary and disproportionate. 
 - Supposition.jl: https://github.com/Seelengrab/Supposition.jl
 - Coverage.jl: https://github.com/JuliaCI/Coverage.jl
 - JuliaFormatter: https://github.com/JuliaEditorSupport/JuliaFormatter.jl
+
+
+## 10. Clarification of purpose and decision status
+
+The Rust/Julia comparison began as exploratory curiosity about ecosystem coverage and missing capabilities. It is **not** a proposal to migrate SDS, a commitment to support three implementations, or a language-selection exercise. The comparison is retained as a reference inventory only.
+
+The only currently identified practical reason to consider a Rust or Julia implementation is a demonstrated performance limitation in the Python simulator. No such limitation, nor a need to change languages, is established by this assessment.
+
+If performance evidence later justifies an experiment, the appropriate next step is a deliberately limited, representative subset implemented in Rust and Julia alongside the Python reference. It should be stress-tested at increasing scales and benchmarked on the same hardware and scenarios. The subset should cover both computationally intensive environmental/spatial work and less numerical workloads such as agents, social interactions and event scheduling; an isolated numerical microbenchmark would not establish whole-simulator benefit.
+
+Comparison must include simulation throughput/runtime, memory use, scaling with population, environmental resolution and event volume, plus startup/compilation costs and parallel scaling where relevant. Scientific and behavioural equivalence must be established first using shared fixtures and explicit numerical tolerances. A faster but behaviourally divergent implementation is not a successful port.
+
+Until such measurements show a material advantage that matters to SDS, Python remains the reference and implementation language. This document makes no recommendation to migrate or to begin a port.
