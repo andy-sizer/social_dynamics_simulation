@@ -97,9 +97,7 @@ def project_track_to_grid(
         raise ValueError("model_crs must be a non-empty projected CRS")
     if not isinstance(tick_times_utc, tuple) or len(tick_times_utc) < 2:
         raise ValueError("tick_times_utc must contain at least two datetimes")
-    if not isinstance(tick_indices, tuple) or len(tick_indices) != len(
-        tick_times_utc
-    ):
+    if not isinstance(tick_indices, tuple) or len(tick_indices) != len(tick_times_utc):
         raise ValueError("tick_indices must match tick_times_utc")
     if any(type(tick) is not int or tick < 0 for tick in tick_indices):
         raise ValueError("tick_indices must contain non-negative integers")
