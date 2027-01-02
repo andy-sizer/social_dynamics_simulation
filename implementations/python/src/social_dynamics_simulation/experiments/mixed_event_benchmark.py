@@ -47,7 +47,9 @@ class MixedEventBenchmarkResult:
     maximum_absolute_water_balance_error_mm: float
 
 
-def _storm(event_id: str, tick: int, action: str, storm_id: str, **values: object) -> EnvironmentalEvent:
+def _storm(
+    event_id: str, tick: int, action: str, storm_id: str, **values: object
+) -> EnvironmentalEvent:
     return EnvironmentalEvent.create(
         event_id,
         "storm_lifecycle",
@@ -92,8 +94,12 @@ def build_mixed_event_benchmark_cases(
         (
             _storm("a-start", 0, "start", "storm-a", **storm_a),
             _storm("b-start", 4, "start", "storm-b", **storm_b),
-            EnvironmentalEvent.create("overlap-rain", "rainfall_pulse", 4, {"rainfall_mm": 3.5}),
-            _storm("a-intensify", 8, "intensity_change", "storm-a", intensity_multiplier=1.4),
+            EnvironmentalEvent.create(
+                "overlap-rain", "rainfall_pulse", 4, {"rainfall_mm": 3.5}
+            ),
+            _storm(
+                "a-intensify", 8, "intensity_change", "storm-a", intensity_multiplier=1.4
+            ),
             _storm("a-end", 20, "end", "storm-a"),
             _storm("b-end", 22, "end", "storm-b"),
         ),
@@ -108,19 +114,31 @@ def build_mixed_event_benchmark_cases(
                 "drought-start",
                 "drought_lifecycle",
                 3,
-                {"action": "start", "precipitation_multiplier": 0.35, "evapotranspiration_mm_per_tick": 1.5},
+                {
+                    "action": "start",
+                    "precipitation_multiplier": 0.35,
+                    "evapotranspiration_mm_per_tick": 1.5,
+                },
             ),
-            EnvironmentalEvent.create("rain-pulse", "rainfall_pulse", 3, {"rainfall_mm": 3.5}),
+            EnvironmentalEvent.create(
+                "rain-pulse", "rainfall_pulse", 3, {"rainfall_mm": 3.5}
+            ),
             _storm("a-intensify", 8, "intensity_change", "storm-a", intensity_multiplier=1.4),
             EnvironmentalEvent.create(
                 "drought-intensify",
                 "drought_lifecycle",
                 12,
-                {"action": "intensity_change", "precipitation_multiplier": 0.2, "evapotranspiration_mm_per_tick": 2.0},
+                {
+                    "action": "intensity_change",
+                    "precipitation_multiplier": 0.2,
+                    "evapotranspiration_mm_per_tick": 2.0,
+                },
             ),
             _storm("a-end", 20, "end", "storm-a"),
             _storm("b-end", 22, "end", "storm-b"),
-            EnvironmentalEvent.create("drought-end", "drought_lifecycle", 24, {"action": "end"}),
+            EnvironmentalEvent.create(
+                "drought-end", "drought_lifecycle", 24, {"action": "end"}
+            ),
         ),
         horizon_exclusive,
         "concurrent",
@@ -138,7 +156,9 @@ def run_mixed_event_benchmark(
     cases: Iterable[MixedEventBenchmarkCase] | None = None,
 ) -> tuple[MixedEventBenchmarkResult, ...]:
     """Execute each workload and return comparable measurements."""
-    selected = tuple(cases) if cases is not None else build_mixed_event_benchmark_cases()
+    selected = (
+        tuple(cases) if cases is not None else build_mixed_event_benchmark_cases()
+    )
     results: list[MixedEventBenchmarkResult] = []
     for case in selected:
         if not isinstance(case, MixedEventBenchmarkCase):
