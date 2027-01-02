@@ -125,7 +125,8 @@ li { margin: .3rem 0; }
 <div class="event-field" id="field-earthquake"><label for="earthquake-row">Epicentre row (grid cells)</label><input id="earthquake-row" type="number" min="0" step="1" value="1"><label for="earthquake-column">Epicentre column (grid cells)</label><input id="earthquake-column" type="number" min="0" step="1" value="1"><label for="earthquake-magnitude">Magnitude</label><input id="earthquake-magnitude" type="number" min="0" step="any" value="5"><label for="earthquake-depth">Depth (km)</label><input id="earthquake-depth" type="number" min="0" step="any" value="10"><label for="earthquake-shaking">Shaking intensity</label><input id="earthquake-shaking" type="number" min="0" step="any" value="6"><label for="earthquake-scale">Intensity scale</label><select id="earthquake-scale"><option value="MMI">MMI</option><option value="PGA">PGA</option><option value="PGV">PGV</option><option value="custom">Custom</option></select></div>
 <div class="event-field" id="field-wildfire"><label for="wildfire-intensity">Fireline intensity</label><input id="wildfire-intensity" type="number" min="0" step="any" value="1000"><label for="wildfire-unit">Intensity unit</label><input id="wildfire-unit" type="text" value="kW_m"></div>
 </div>
-<div class="toolbar"><button id="add-event" type="button">Add event to plan</button><button id="cancel-event-edit" type="button" hidden>Cancel edit</button><button id="clear-events" type="button">Clear event plan</button></div>
+<div class="toolbar"><button id="add-event" type="button">Add event to plan</button><button id="load-stress-plan" type="button">Load seven-family stress plan</button><button id="cancel-event-edit" type="button" hidden>Cancel edit</button><button id="clear-events" type="button">Clear event plan</button></div>
+<p class="muted">The stress preset loads 21 overlapping events across all seven families at ticks 0, 250 and 499. It is a prescribed-event integration exercise, not a physical coupling model.</p>
 <p id="event-builder-status" class="muted" role="status" aria-live="polite">No custom events added. The built-in scenario will be used unless you add events.</p>
 <div id="event-plan-timeline" class="event-timeline" role="list" aria-label="Configured event timeline"></div>
 <ol id="event-plan-list" aria-label="Configured event plan"></ol>
@@ -813,12 +814,117 @@ function removeEvent(sortedIndex) {
     syncEventPlanEditor();
   } catch (error) { eventBuilderStatus(error.message); }
 }
+function loadSevenFamilyStressPlan() {
+  const footprints = [
+    [[1, 1], [2, 1]],
+    [[2, 4], [3, 4]],
+    [[3, 7], [4, 7]]
+  ];
+  const plan = [
+    {
+      event_id: "cyclone-000-start", event_type: "storm_lifecycle", tick: 0,
+      payload: {
+        action: "start", storm_id: "demo-storm", centre_row: 8,
+        centre_column: 8, radius_cells: 4, peak_rainfall_mm_per_tick: 2,
+        velocity_rows_per_tick: 0.01, velocity_columns_per_tick: 0.02
+      }
+    }
+  ];
+  const ticks = [0, 250, 499];
+  const floodActions = ["onset", "update", "peak"];
+  const tsunamiActions = ["arrival", "wave_update", "recession"];
+  const surgeActions = ["onset", "update", "peak"];
+  const fireActions = ["ignition", "spread", "intensity_change"];
+  const volcanicProducts = ["ashfall", "lava", "pyroclastic_flow"];
+  for (let index = 0; index < ticks.length; index++) {
+    const tick = ticks[index];
+    const cells = footprints[index];
+    const suffix = String(index).padStart(4, "0");
+    plan.push(
+      {
+        event_id: "flood-" + suffix, event_type: "river_flood_event", tick,
+        payload: {
+          action: floodActions[index], affected_cells: cells,
+          water_level_m: 1 + index * 0.1, discharge_m3_s: 20 + index,
+          reach_id: "stress-reach", source_id: "synthetic-stress-plan"
+        }
+      },
+      {
+        event_id: "tsunami-" + suffix, event_type: "tsunami_event", tick,
+        payload: {
+          action: tsunamiActions[index], affected_cells: cells,
+          wave_height_m: 1.5 + index * 0.05,
+          source_id: "synthetic-stress-plan"
+        }
+      },
+      {
+        event_id: "surge-" + suffix, event_type: "storm_surge_event", tick,
+        payload: {
+          action: surgeActions[index], affected_cells: cells,
+          surge_height_m: 0.8 + index * 0.04, tide_level_m: 0.3,
+          wave_height_m: 0.5, source_id: "synthetic-stress-plan"
+        }
+      },
+      {
+        event_id: "volcano-" + suffix, event_type: "volcanic_eruption", tick,
+        payload: {
+          action: index === 0 ? "eruption_start" :
+            index === 2 ? "eruption_end" : "product_update",
+          product: volcanicProducts[index], affected_cells: cells,
+          intensity: 1 + index * 0.2, intensity_unit: "kg_m2",
+          volcano_id: "stress-volcano", source_id: "synthetic-stress-plan"
+        }
+      },
+      {
+        event_id: "earthquake-" + suffix, event_type: "earthquake_event", tick,
+        payload: {
+          action: "occur", affected_cells: cells,
+          epicentre_row: cells[0][0], epicentre_column: cells[0][1],
+          magnitude: 4.5 + index * 0.3, depth_km: 10 + index,
+          shaking_intensity: 5 + index, intensity_scale: "MMI",
+          source_id: "synthetic-stress-plan"
+        }
+      },
+      {
+        event_id: "wildfire-" + suffix, event_type: "wildfire_event", tick,
+        payload: {
+          action: fireActions[index], affected_cells: cells,
+          intensity: 500 + index * 25, intensity_unit: "kW_m",
+          fire_id: "stress-fire", source_id: "synthetic-stress-plan"
+        }
+      }
+    );
+    if (index === 1) {
+      plan.push({
+        event_id: "cyclone-0001-intensity", event_type: "storm_lifecycle",
+        tick, payload: {
+          action: "intensity_change", storm_id: "demo-storm",
+          intensity_multiplier: 1.05
+        }
+      });
+    }
+  }
+  plan.push({
+    event_id: "cyclone-final-end", event_type: "storm_lifecycle", tick: 499,
+    payload: { action: "end", storm_id: "demo-storm" }
+  });
+  eventEntries.length = 0;
+  editingEventIndex = null;
+  nextEventOrder = 0;
+  for (const event of plan) {
+    eventEntries.push({ event, order: nextEventOrder++ });
+  }
+  resetEventForm();
+  syncEventPlanEditor();
+  eventBuilderStatus("Loaded 21 events across all seven families at ticks 0, 250 and 499. Review the timeline and footprints before creating the run.");
+}
 byId("event-type").addEventListener("change", updateEventFields);
 byId("event-plan").addEventListener("change", () => {
   try { ensureEventEntriesCurrent(); syncEventPlanEditor(); }
   catch (error) { eventBuilderStatus("Advanced event-plan JSON is invalid: " + error.message); }
 });
 byId("add-event").addEventListener("click", addOrSaveEvent);
+byId("load-stress-plan").addEventListener("click", loadSevenFamilyStressPlan);
 byId("cancel-event-edit").addEventListener("click", () => { resetEventForm(); eventBuilderStatus("Edit cancelled."); });
 byId("clear-events").addEventListener("click", () => { eventEntries.length = 0; byId("event-plan").value = ""; lastRenderedPlanJson = ""; resetEventForm(); syncEventPlanEditor(); });
 updateEventFields();

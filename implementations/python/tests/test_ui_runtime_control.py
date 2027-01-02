@@ -619,6 +619,11 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert 'byId("event-plan").addEventListener("change"' in page
     assert 'id="target-tick" type="number" min="0" max="500"' in page
     assert "payload.event_plan = JSON.parse(eventPlanText)" in page
+    assert 'id="load-stress-plan"' in page
+    assert "loadSevenFamilyStressPlan" in page
+    assert "Loaded 21 events across all seven families" in page
+    assert "cyclone-000-start" in page
+    assert "wildfire-" in page
 
 
 def test_live_ui_event_builder_supports_independent_storm_identity():
