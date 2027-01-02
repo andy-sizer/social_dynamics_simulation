@@ -322,11 +322,14 @@ configuration fingerprint so pre-existing v1/v2 checkpoint fingerprints remain
 compatible.
 
 The manifest map is carried forward when a scheduler is switched and is
-restored from checkpoints. The terrain/environment facade exposes the
+restored from v3 checkpoints. The terrain/environment facade exposes the
 immutable manifest, and a reattached event backend compares the versions
-required by the supplied original event plan with those recorded by the
+required by the supplied original event plan with those recorded by a v3
 checkpoint. A mismatch fails closed rather than silently replaying the plan
-with different handler implementations.
+with different handler implementations. Legacy v1/v2 manifests remain
+restorable with their original schema semantics; because they predate the
+readable map, reattachment cannot perform this additional version comparison
+for those checkpoints.
 
 Regression coverage includes deterministic ordering, detached/immutable
 configuration, manifest serialization, checkpoint restore, and the event
