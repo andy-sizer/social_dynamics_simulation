@@ -885,6 +885,10 @@ class _CustomWorldTerrainEnvironmentStateCodec:
             "rainfall_schedule_mm": [
                 self._raster_payload(layer) for layer in process.rainfall_schedule_mm
             ],
+            "evapotranspiration_schedule_mm": [
+                self._raster_payload(layer)
+                for layer in process.evapotranspiration_schedule_mm
+            ],
             "process_config": {
                 "infiltration_capacity_mm": config.infiltration_capacity_mm,
                 "soil_capacity_mm": config.soil_capacity_mm,
@@ -958,9 +962,11 @@ class _CustomWorldTerrainEnvironmentStateCodec:
             "event_plan",
             "river_floodplain",
         }
-        expected_fields = legacy_fields | {"rainfall_schedule_mm"}
+        rainfall_fields = legacy_fields | {"rainfall_schedule_mm"}
+        expected_fields = rainfall_fields | {"evapotranspiration_schedule_mm"}
         if not isinstance(payload, dict) or frozenset(payload) not in {
             frozenset(legacy_fields),
+            frozenset(rainfall_fields),
             frozenset(expected_fields),
         }:
             raise ValueError("custom-world checkpoint fields are invalid")
@@ -971,6 +977,10 @@ class _CustomWorldTerrainEnvironmentStateCodec:
         rainfall_schedule = tuple(
             self._raster_from_payload(item)
             for item in payload.get("rainfall_schedule_mm", [])
+        )
+        evapotranspiration_schedule = tuple(
+            self._raster_from_payload(item)
+            for item in payload.get("evapotranspiration_schedule_mm", [])
         )
         expected_shape = (world.grid.rows, world.grid.columns)
         environmental_layers = (temperature, soil_moisture, surface_water)
@@ -987,6 +997,12 @@ class _CustomWorldTerrainEnvironmentStateCodec:
                         )
         if any(layer.shape != expected_shape for layer in rainfall_schedule):
             raise ValueError("checkpoint rainfall rasters do not match world grid")
+        if any(
+            layer.shape != expected_shape for layer in evapotranspiration_schedule
+        ):
+            raise ValueError(
+                "checkpoint evapotranspiration rasters do not match world grid"
+            )
         raw_config = payload["process_config"]
         expected_config = {
             "infiltration_capacity_mm",
@@ -1716,6 +1732,9 @@ class TerrainEnvironmentSimulation:
                 storm,
                 process_config,
                 rainfall_schedule_mm=rainfall_schedule,
+                evapotranspiration_schedule_mm=component.get(
+                    "evapotranspiration_schedule_mm", ()
+                ),
             )
             topology = component["river_floodplain"]
             river_process = (
