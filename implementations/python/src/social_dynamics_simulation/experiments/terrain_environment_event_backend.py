@@ -248,6 +248,7 @@ class DroughtLifecycleEventHandler:
             action, float(multiplier), float(evapotranspiration)
         )
 
+
 class SpatialRainfallPulseEventHandler:
     """Validate a per-cell rainfall pulse grid in millimetres per model tick."""
 
