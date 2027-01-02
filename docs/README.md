@@ -52,6 +52,7 @@ Historical migration inventories and asset audits remain under archive/ for prov
 
 - [Scheduler benchmark results interpretation](architecture/SDS_SCHEDULER_RESULTS_INTERPRETATION_2026-12-25.md)
 - [Scheduler stress-test final implementation status](architecture/SDS_STRESS_TEST_IMPLEMENTATION_STATUS_2026-12-25_UPDATE_02.md)
+- [Mixed-hazard integration and measured scale baseline](architecture/V3_MIXED_HAZARD_INTEGRATION_AND_SCALE_TEST_001.md)
 
 ## Python implementation architecture
 
@@ -79,7 +80,7 @@ Historical migration inventories and asset audits remain under archive/ for prov
 - [Group identity, boundaries and belonging](research-direction/discussions/SDS_GROUP_IDENTITY_BOUNDARIES_DISCUSSION_2026-12-23.md)
 - [Group formation, splitting, merging and dissolution](research-direction/discussions/SDS_GROUP_TRANSITIONS_DISCUSSION_2026-12-23.md)
 - [Intergroup knowledge and cultural transmission](research-direction/discussions/SDS_INTERGROUP_CULTURAL_TRANSMISSION_DISCUSSION_2026-12-23.md)
-- [Kinship and intergenerational transmission](research-direction/discussions/SDS_KINSHIP_INTERGENERATIONAL_TRANSMISSION_DISCUSSION_2026-12-23.md)
+- [Kinship and intergenerational transmission](research-direction/discussions/SDS_KINSHIP_INTERGENERATIONAL_TRANSMISSION_2026-12-23.md)
 - [Research discussion records index](research-direction/discussions/README.md)
 - [Social group discussion summary](research-direction/discussions/SOCIAL_GROUP_DISCUSSION_SUMMARY_2026-12-21.md)
 

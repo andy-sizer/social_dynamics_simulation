@@ -1,11 +1,10 @@
 # V3 Mixed-Hazard Integration and Scale Test — Implementation Record 001
 
 **Document ID:** V3-ENV-MIXED-SCALE-001  
-**Version:** 0.2  
+**Version:** 0.3  
 **Date:** 2 January 2027  
-**Status:** Implemented in PR #141; Python CI and Ruff pass on the current PR head; scale benchmark artifact pending inspection  
-**Integration target:** `v3.0.8`  
-**Working branch:** `v3.0.8-mixed-hazard-integration-scale`
+**Status:** PR #141 merged; dedicated benchmark workflow completed successfully and its JSON artifact has been inspected. Baseline measurements and follow-up limits recorded below.  
+**Integration target:** `v3.0.8`
 
 ## 1. Purpose
 
@@ -78,20 +77,49 @@ Default matrix:
 - 10 and 25 events per family (70 and 175 planned events);
 - one repeat per case.
 
-The benchmark exercises the real event backend, schedules the full plan, advances the run to its exclusive horizon, and retrieves complete runtime history. It reports:
-- total wall-clock time;
-- scheduling/start time;
-- simulation advance time;
-- complete-history observation time;
-- ticks per second;
-- Python `tracemalloc` peak bytes;
-- process `ru_maxrss` high-water mark;
-- planned event count and final history record count;
-- Python/platform metadata and commit SHA.
+The benchmark exercises the real event backend, schedules the full plan, advances the run to its exclusive horizon, and retrieves complete runtime history. It reports total wall-clock time, scheduling/start time, simulation advance time, complete-history observation time, ticks per second, Python `tracemalloc` peak bytes, process `ru_maxrss` high-water mark, planned event count, final history record count and environment metadata.
 
-The `ru_maxrss` field is a process-wide high-water mark, not an isolated per-case RSS measurement. Compare per-case `tracemalloc` peaks for Python allocation trends; use a separate-process profiling run when precise per-case RSS is needed. The benchmark deliberately records the time to retrieve complete history because repeated full-history materialisation may become a UI/replay bottleneck even when simulation advancement itself is fast.
+### 5.1 Recorded baseline
 
-The dedicated GitHub Actions workflow runs the default matrix and uploads a JSON artifact. Timing is descriptive and non-gating: no fixed wall-clock threshold is imposed across heterogeneous runners. Results must be compared on the same runner class and software environment.
+The dedicated GitHub Actions run completed successfully on commit `0f09536991e9080fe49ad162946b1a9a03010de3` using Python 3.13.18 on Linux x86-64. The run was a single repeat per case; figures below are therefore observations, not statistical estimates.
+
+| Grid | Horizon | Events/family | Planned events | Wall time (s) | Advance (s) | Schedule/start (s) | Ticks/s | Tracemalloc peak (MiB) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 16×16 | 1,000 | 10 | 70 | 14.41 | 7.18 | 7.23 | 69.38 | 17.67 |
+| 16×16 | 1,000 | 25 | 175 | 14.49 | 7.36 | 7.13 | 68.99 | 17.79 |
+| 16×16 | 5,000 | 10 | 70 | 79.48 | 44.00 | 35.45 | 62.91 | 87.64 |
+| 16×16 | 5,000 | 25 | 175 | 80.74 | 45.32 | 35.38 | 61.93 | 87.73 |
+| 32×32 | 1,000 | 10 | 70 | 53.31 | 25.99 | 27.31 | 18.76 | 66.02 |
+| 32×32 | 1,000 | 25 | 175 | 53.50 | 26.03 | 27.46 | 18.69 | 66.11 |
+| 32×32 | 5,000 | 10 | 70 | 275.82 | 139.06 | 136.69 | 18.13 | 329.11 |
+| 32×32 | 5,000 | 25 | 175 | 276.39 | 139.77 | 136.56 | 18.09 | 329.23 |
+
+The complete-history observation call took approximately 0.004–0.066 seconds across the matrix. Final history record counts were 1,070/1,175 at 1,000 ticks and 5,070/5,175 at 5,000 ticks for 70/175 planned events respectively.
+
+### 5.2 Interpretation
+
+- **Duration dominates event-count variation in this matrix.** Increasing from 10 to 25 events per family adds 105 planned events but changes total wall time by only about 0.1–1.3 seconds in the corresponding cases. The current cost is therefore not primarily the dispatch of these additional hazard records.
+- **Grid area is a major cost driver.** Moving from 16×16 to 32×32 cells (four times as many cells) increases wall time by approximately 3.7 times at 1,000 ticks and 3.5 times at 5,000 ticks. This is consistent with substantial per-tick spatial-process work.
+- **Longer runs increase allocation substantially.** At 32×32, the measured Python allocation peak rises from about 66 MiB at 1,000 ticks to about 329 MiB at 5,000 ticks. At 16×16 it rises from about 18 MiB to about 88 MiB.
+- **History materialisation is not the dominant measured phase here.** The single final complete-history observation call is small compared with schedule/start and advance. This does not measure repeated UI refreshes or event-boundary replay-frame capture.
+- **The schedule/start phase is unexpectedly large.** It takes about half the measured total in the larger cases. This phase includes backend start and its initial process work; it must not be interpreted as pure event-plan scheduling cost.
+
+### 5.3 RSS limitation and follow-up
+
+The benchmark process ran all eight cases sequentially. Its `ru_maxrss` high-water mark rose to approximately 1.58 GB by the final 32×32, 5,000-tick case. Because this is a process-wide high-water mark, it cannot be attributed to that case alone or compared as an isolated per-case RSS value. The per-case `tracemalloc` peaks are the more useful allocation series in this report, but they do not include every native allocation.
+
+The result is sufficient to identify a material scaling concern, but not to diagnose its source. Before changing the runtime, the next performance increment should:
+1. run each matrix case in a fresh subprocess and capture isolated peak RSS;
+2. repeat representative cases to establish variability;
+3. profile the schedule/start and advance phases separately, including Python and native allocation where practical;
+4. inspect retained per-tick state/history growth and distinguish required replay state from duplicate or reconstructible data;
+5. preserve deterministic outputs, checkpoint/restore behaviour and full pre/post scheduler-switch history while evaluating any memory optimisation.
+
+Do not reduce history fidelity, remove replay frames, or change checkpoint semantics solely to improve this benchmark. Any such trade-off needs an explicit contract and review.
+
+### 5.4 Benchmark environment
+
+The run used Python 3.13.18 on `Linux-7.0.0-1024-azure-x86_64-with-glibc2.43`. The benchmark artifact is `v3-mixed-hazard-stress-0f09536991e9080fe49ad162946b1a9a03010de3` (workflow run 53288200364). The workflow completed successfully and uploaded the JSON artifact. Timing is descriptive and non-gating; no fixed wall-clock threshold is imposed across heterogeneous runners. Results should be compared on the same runner class and software environment.
 
 ## 6. Interpretation and failure classification
 
@@ -107,11 +135,11 @@ For each failure, identify whether it originates in event-plan validation, handl
 
 - The benchmark uses a flat synthetic elevation grid. It varies grid dimensions, duration and event density, but does not yet benchmark complex imported terrain, hydrological process configurations or population/social simulation.
 - The six non-cyclone hazard families are event-record handlers. Their dispatch cost and history growth are measured; their physical propagation costs do not exist in this representation.
-- `ru_maxrss` is process-wide. A follow-up should isolate each case in a subprocess if the initial results show memory pressure or ambiguous RSS growth.
-- The benchmark currently measures the complete-history observation path once at the end of each run. The normal event runner captures frames at event boundaries; a separate dense-boundary replay benchmark may be needed if that path becomes the dominant cost.
-- No empirical performance figures are recorded in this document until the benchmark workflow completes on the implementation commit.
+- The current baseline exposes a material memory/runtime scaling concern, but does not yet isolate per-case RSS or explain retained-state growth.
+- The benchmark measures the complete-history observation path once at the end of each run. Repeated UI refreshes and dense event-boundary replay capture remain unmeasured.
+- No physical hazard accuracy, calibration or empirical validation is implied by this software benchmark.
 
-The immediate follow-up is to inspect actual test/benchmark results, correct integration defects found, and publish measured bottlenecks and limits. Only then decide whether targeted optimisations, improved UI affordances, history paging changes or additional process contracts are justified.
+The next engineering step is an isolated memory and phase-profile study before targeted optimisation. Storm scientific accuracy and independent hazard validation remain a separate deferred research track.
 
 ## 8. Related records
 
