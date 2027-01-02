@@ -9,11 +9,11 @@ from social_dynamics_simulation.application.terrain_environment_simulation impor
     TerrainEnvironmentSimulation,
 )
 from social_dynamics_simulation.core.history.observations import ObservationHistory
+from social_dynamics_simulation.core.observability import EventObservation
 from social_dynamics_simulation.core.process_composition import (
     ProcessComponentSpec,
     ProcessFactoryRegistration,
 )
-from social_dynamics_simulation.core.observability import EventObservation
 from social_dynamics_simulation.environment.processes.step import (
     EnvironmentalProcessConfig,
 )
