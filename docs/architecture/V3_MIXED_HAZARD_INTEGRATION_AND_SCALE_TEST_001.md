@@ -3,7 +3,7 @@
 **Document ID:** V3-ENV-MIXED-SCALE-001  
 **Version:** 0.4  
 **Date:** 2 January 2027  
-**Status:** PR #141 merged; original benchmark artifact inspected and baseline recorded. Isolated-process profiling and phase separation are implemented in the current review increment; its measurement artifact is pending.  
+**Status:** PR #141 and the isolated-process profiling increment merged; both original and isolated benchmark artifacts inspected and recorded.  
 **Integration target:** `v3.0.8`
 
 ## 1. Purpose
@@ -120,7 +120,32 @@ It runs every matrix configuration in a fresh child process, with two repeats pe
 
 The phase timings separate event scheduling from backend start, while retaining the combined schedule/start value for comparison with the earlier baseline. Simulation advance and final complete-history observation remain separate. This should help identify whether the prior schedule/start cost is primarily event registration or initial backend/process execution.
 
-The dedicated GitHub Actions workflow runs the same eight configurations with two repeats, using one fresh process per configuration, and uploads a JSON artifact for 90 days. The profile is descriptive and non-gating. The artifact has not yet been inspected; measured follow-up results and interpretation will be added after the workflow completes.
+The dedicated GitHub Actions run completed successfully on 2 January 2027 (run [53313884138](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53313884138), commit `236c55f5d0bac19bcea4d20bf8ba6ef3cfea9213`). Its JSON artifact (ID `18473686413`, SHA-256 `7b53a3cdb8fa4cd29591501e395feb7aa47ede5e743ea21c12b1498654aa918a`) was downloaded and inspected. The run used Python 3.13.18 on Linux x86-64, two repeats per case, and a fresh child process for each of the eight configurations.
+
+#### 5.4.1 Isolated profile results
+
+| Grid | Horizon | Events/family | Wall time (s) | Backend start (s) | Advance (s) | Schedule (s) | RSS high-water growth (MiB) | Tracemalloc peak (MiB) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 16×16 | 1,000 | 10 | 14.34 | 7.09 | 7.25 | 0.005 | 95.42 | 17.65 |
+| 16×16 | 1,000 | 25 | 14.45 | 7.11 | 7.32 | 0.014 | 95.79 | 17.74 |
+| 16×16 | 5,000 | 10 | 79.04 | 35.18 | 43.81 | 0.005 | 441.09 | 87.61 |
+| 16×16 | 5,000 | 25 | 79.74 | 35.20 | 44.48 | 0.014 | 441.26 | 87.70 |
+| 32×32 | 1,000 | 10 | 52.99 | 27.22 | 25.76 | 0.006 | 378.85 | 66.00 |
+| 32×32 | 1,000 | 25 | 52.96 | 27.21 | 25.73 | 0.014 | 379.13 | 66.09 |
+| 32×32 | 5,000 | 10 | 273.53 | 136.42 | 137.04 | 0.006 | 1,479.16 | 329.12 |
+| 32×32 | 5,000 | 25 | 273.67 | 136.23 | 137.37 | 0.014 | 1,479.50 | 329.21 |
+
+RSS growth is the difference between the process high-water mark before and after the workload, converted from bytes to MiB. It is not a sampled time series. The high-water mark after the largest case was approximately 1.58 GB. Final history record counts were 1,070/1,175 at 1,000 ticks and 5,070/5,175 at 5,000 ticks for 70/175 planned events.
+
+#### 5.4.2 Interpretation
+
+- **Event registration is negligible in this matrix.** Scheduling takes about 5–14 milliseconds. Backend start, not event-plan scheduling, accounts for the large schedule/start phase in the earlier combined measurement.
+- **Grid area and horizon dominate runtime and memory.** Doubling each grid dimension (four times the cells) increases wall time by roughly 3.7 times at 1,000 ticks and 3.5 times at 5,000 ticks. Increasing the horizon from 1,000 to 5,000 ticks increases runtime and memory substantially.
+- **Event density remains a minor factor.** Increasing from 10 to 25 events per family adds 105 planned records but has little effect on wall time, RSS growth or Python allocation peaks in these cases.
+- **RSS growth substantially exceeds Python-traced allocation.** This gap is especially large for 32×32 and 5,000 ticks. It indicates that `tracemalloc` alone is not an adequate memory measure for this workload, but does not by itself identify which native, allocator-retained or other process memory accounts for the difference.
+- **Advance and backend start are both material.** At the largest configuration they each take about 136–137 seconds. This shifts the next profiling target from event scheduling to backend initialisation and per-tick spatial/runtime work.
+
+The two-repeat measurements are descriptive, not statistical estimates. They do not establish performance on other runner classes, imported terrain, hydrological processes or population/social simulation. The benchmark's representation boundary in Section 2 remains in force: only the cyclone uses its existing storm lifecycle; the other six families are prescribed/observed event records.
 
 ### 5.5 Optimisation guardrails
 
