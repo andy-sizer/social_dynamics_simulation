@@ -1402,9 +1402,7 @@ def test_backend_exposes_detached_sorted_versions_of_handlers_actually_used():
     assert backend.handler_versions_used == {}
 
     backend.schedule(
-        EnvironmentalEvent.create(
-            "rain", "rainfall_pulse", 0, {"rainfall_mm": 2.0}
-        )
+        EnvironmentalEvent.create("rain", "rainfall_pulse", 0, {"rainfall_mm": 2.0})
     )
     used = backend.handler_versions_used
     assert used == {"rainfall_pulse": "1"}
