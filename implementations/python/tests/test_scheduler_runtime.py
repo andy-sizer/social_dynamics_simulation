@@ -1,5 +1,6 @@
 """Contract tests for runtime-owned lifecycle and detached run inspection."""
 
+import json
 from dataclasses import replace
 from threading import Event, Thread
 
@@ -887,3 +888,98 @@ def test_checkpoint_embeds_and_restores_complete_run_history_automatically():
         "segment_ended",
     ]
     assert continued.records[-2].tick == 6
+
+
+def test_run_manifest_records_sorted_handler_versions_and_restores_them():
+    config = RunConfig(
+        scheduler_id="checkpoint",
+        rng_seed=987,
+        handler_versions_used={
+            "storm_lifecycle": "3",
+            "rainfall_pulse": "1",
+        },
+    )
+    backend = CheckpointBackend()
+    runtime = make_runtime(checkpoint_registration(backend))
+    created = runtime.create_run(config)
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 2)
+    checkpoint = runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 5}},
+    )
+
+    manifest_payload = json.loads(checkpoint.run_manifest)
+    assert manifest_payload["schema_version"] == "sds-run-manifest-v3"
+    assert manifest_payload["handler_versions_used"] == {
+        "rainfall_pulse": "1",
+        "storm_lifecycle": "3",
+    }
+
+    restored_runtime = make_runtime(checkpoint_registration(CheckpointBackend()))
+    restored_runtime.restore_checkpoint(
+        checkpoint,
+        config=config,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_factory=lambda components: components["counter"],
+    )
+    restored_manifest = restored_runtime.run_manifest(created.run_id)
+    assert dict(restored_manifest.handler_versions_used) == {
+        "rainfall_pulse": "1",
+        "storm_lifecycle": "3",
+    }
+
+
+def test_run_config_detaches_and_sorts_handler_version_mapping():
+    supplied = {"storm_lifecycle": "3", "rainfall_pulse": "1"}
+    config = RunConfig(rng_seed=7, handler_versions_used=supplied)
+    supplied["rainfall_pulse"] = "changed"
+
+    assert dict(config.handler_versions_used) == {
+        "rainfall_pulse": "1",
+        "storm_lifecycle": "3",
+    }
+    with pytest.raises(TypeError):
+        config.handler_versions_used["rainfall_pulse"] = "changed"
+
+
+def test_legacy_v2_manifest_round_trips_without_new_provenance_field():
+    backend = CheckpointBackend()
+    runtime = make_runtime(checkpoint_registration(backend))
+    config = RunConfig(scheduler_id="checkpoint", rng_seed=321)
+    created = runtime.create_run(config)
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 1)
+    checkpoint = runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 8}},
+    )
+
+    legacy_payload = json.loads(checkpoint.run_manifest)
+    legacy_payload["schema_version"] = "sds-run-manifest-v2"
+    legacy_payload.pop("handler_versions_used")
+    legacy_manifest = json.dumps(
+        legacy_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+    )
+    legacy_checkpoint = replace(checkpoint, run_manifest=legacy_manifest)
+
+    restored_runtime = make_runtime(checkpoint_registration(CheckpointBackend()))
+    restored_runtime.restore_checkpoint(
+        legacy_checkpoint,
+        config=config,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_factory=lambda components: components["counter"],
+    )
+    restored_manifest = restored_runtime.run_manifest(created.run_id)
+    assert restored_manifest.schema_version == "sds-run-manifest-v2"
+
+    continued = restored_runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 8}},
+    )
+    continued_payload = json.loads(continued.run_manifest)
+    assert continued_payload["schema_version"] == "sds-run-manifest-v2"
+    assert "handler_versions_used" not in continued_payload

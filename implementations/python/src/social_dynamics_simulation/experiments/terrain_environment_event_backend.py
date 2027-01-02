@@ -959,6 +959,15 @@ class TerrainEnvironmentEventBackend:
         for event in events:
             self.schedule(event)
         snapshot = self._simulation.observe(run_id, history_limit=1).run
+        manifest = self._simulation.run_manifest(run_id)
+        manifest_versions = dict(manifest.handler_versions_used)
+        if (
+            manifest.schema_version == "sds-run-manifest-v3"
+            and manifest_versions != self.handler_versions_used
+        ):
+            raise ValueError(
+                "restored environmental handler versions do not match the checkpoint manifest"
+            )
         if snapshot.tick > self._horizon:
             raise ValueError("restored run is beyond the configured backend horizon")
         self._run_id = run_id
@@ -1216,6 +1225,7 @@ class TerrainEnvironmentEventBackend:
                 evapotranspiration_schedule_mm=evapotranspiration_schedule,
                 river_floodplain=self._river_floodplain,
                 source_config_fingerprint=self.plan_fingerprint,
+                handler_versions_used=self.handler_versions_used,
                 record_storm_events=False,
             )
         else:
@@ -1228,6 +1238,7 @@ class TerrainEnvironmentEventBackend:
                 rainfall_schedule_mm=rainfall_schedule,
                 evapotranspiration_schedule_mm=evapotranspiration_schedule,
                 source_config_fingerprint=self.plan_fingerprint,
+                handler_versions_used=self.handler_versions_used,
                 record_storm_events=False,
             )
         self._run_id = created.run_id

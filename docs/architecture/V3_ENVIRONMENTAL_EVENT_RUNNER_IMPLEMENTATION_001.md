@@ -303,3 +303,35 @@ V3.0.11 adds source-grid hourly diagnostics before model-grid remapping:
 Cell areas are approximated using spherical geometry (Earth radius 6,371,000 m), with latitude cell boundaries inferred from the regular coordinate centres. The diagnostics are source-grid summaries. They do not make nearest-neighbour model-grid remapping conservative, and precipitation-centroid movement is not a cyclone track. A dry interval has no precipitation centroid; a fully missing interval reports missing statistics rather than zero rainfall.
 
 The 97-hour real-data forcing smoke test exports a CSV of hourly source-grid diagnostics alongside its runtime integration summary. Final verification passed: Python CI run [53267042757](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53267042757) completed with 1,842 tests and 100.00% configured line/branch coverage; Python Code Quality run [53267042836](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53267042836) passed; ERA5 Haiyan real-data replay run [53267042778](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53267042778) passed including the 2,230,639-byte precipitation input checksum. The smoke test remains a plumbing/mass-balance check on flat synthetic terrain with zero storage capacities; it is not catchment runoff, discharge or inundation validation.
+
+
+
+## 13. Readable environmental handler provenance in run manifests
+
+PR #137 exposed a detached, sorted snapshot of the versions of environmental
+handlers that have translated scheduled events. The snapshot was initially
+available only from the event backend; the run manifest still contained only
+the source-configuration fingerprint.
+
+The consolidated follow-on implementation adds
+`handler_versions_used` to the runtime configuration and canonical run
+manifest. New manifests use `sds-run-manifest-v3`; the map is sorted and
+contains only handler types actually used by the scheduled plan, not every
+handler registered in the registry. Empty maps are omitted from the runtime
+configuration fingerprint so pre-existing v1/v2 checkpoint fingerprints remain
+compatible.
+
+The manifest map is carried forward when a scheduler is switched and is
+restored from v3 checkpoints. The terrain/environment facade exposes the
+immutable manifest, and a reattached event backend compares the versions
+required by the supplied original event plan with those recorded by a v3
+checkpoint. A mismatch fails closed rather than silently replaying the plan
+with different handler implementations. Legacy v1/v2 manifests remain
+restorable with their original schema semantics; because they predate the
+readable map, reattachment cannot perform this additional version comparison
+for those checkpoints.
+
+Regression coverage includes deterministic ordering, detached/immutable
+configuration, manifest serialization, checkpoint restore, and the event
+backend's used-handler selection. Validation is pending for the consolidated
+PR; no compatibility or CI claim should be inferred until its checks pass.

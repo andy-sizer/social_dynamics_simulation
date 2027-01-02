@@ -10,6 +10,7 @@ advancement boundaries. It does not add a second simulation clock.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 import math
 from dataclasses import dataclass, replace
 from threading import RLock
@@ -55,6 +56,7 @@ from social_dynamics_simulation.scheduling.runtime import (
     AdvanceResult,
     RunConfig,
     RunContext,
+    RunManifest,
     RunSnapshot,
     SchedulerRegistry,
     SchedulerRuntime,
@@ -1367,6 +1369,7 @@ class TerrainEnvironmentSimulation:
         evapotranspiration_schedule_mm: tuple[RasterLayer, ...] = (),
         river_floodplain: RiverFloodplainConfiguration | None = None,
         source_config_fingerprint: str | None = None,
+        handler_versions_used: Mapping[str, str] | None = None,
         record_storm_events: bool = True,
     ) -> RunSnapshot:
         """Create a run from an explicit world and forcing configuration.
@@ -1456,6 +1459,7 @@ class TerrainEnvironmentSimulation:
                     source_config_fingerprint=(
                         source_config_fingerprint or composition_plan.fingerprint
                     ),
+                    handler_versions_used=handler_versions_used or {},
                 ),
                 initial_state=state,
             )
@@ -1503,6 +1507,7 @@ class TerrainEnvironmentSimulation:
         rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
         evapotranspiration_schedule_mm: tuple[RasterLayer, ...] = (),
         source_config_fingerprint: str | None = None,
+        handler_versions_used: Mapping[str, str] | None = None,
         record_storm_events: bool = True,
     ) -> RunSnapshot:
         """Create a demo-world run with caller-defined environmental forcing.
@@ -1551,11 +1556,17 @@ class TerrainEnvironmentSimulation:
                     source_config_fingerprint=(
                         source_config_fingerprint or composition_plan.fingerprint
                     ),
+                    handler_versions_used=handler_versions_used or {},
                 ),
                 initial_state=state,
             )
             self._states[created.run_id] = state
             return created
+
+    def run_manifest(self, run_id: str) -> RunManifest:
+        """Return the immutable reproducibility manifest for a terrain run."""
+        with self._lock:
+            return self._runtime.run_manifest(run_id)
 
     def start_run(self, run_id: str) -> RunSnapshot:
         with self._lock:
@@ -1669,6 +1680,7 @@ class TerrainEnvironmentSimulation:
                 ),
                 rng_seed_source=rng["seed_origin"],
                 source_config_fingerprint=manifest["source_config_fingerprint"],
+                handler_versions_used=manifest.get("handler_versions_used", {}),
             )
         except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
             raise ValueError("checkpoint run manifest is invalid") from exc
