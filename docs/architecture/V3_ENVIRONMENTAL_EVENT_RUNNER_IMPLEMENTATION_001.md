@@ -1,9 +1,9 @@
 # V3 Environmental Event Handler and Runner — Implementation Record 001
 
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
-**Version:** 0.9  
+**Version:** 1.0  
 **Date:** 2 January 2027  
-**Status:** PRs #134–#141 are merged into `v3.0.8`. The seven-family environmental event contracts and unified authoring UI, mixed-hazard stress scenario, and live run provenance are implemented. PR #148 adds user-authored recurring-process registration for newly created runs; live process-graph mutation remains deferred. The geographic IBTrACS-to-model-grid adapter and area-aware ERA5 source-grid precipitation diagnostics are verified.  
+**Status:** PRs #134–#148 are merged into `v3.0.8`. The seven-family environmental event contracts and unified authoring UI, mixed-hazard stress scenario, live run provenance, and user-authored recurring-process registration are implemented. PR #149 adds integration coverage for half-open activation windows and checkpoint restoration of user-authored process state. Live process-graph mutation remains deferred. The geographic IBTrACS-to-model-grid adapter and area-aware ERA5 source-grid precipitation diagnostics are verified.  
 **Integration branch:** `v3.0.8`  
 **Development branch:** `v3.0.11-development`
 
@@ -129,7 +129,7 @@ The earlier storm-only integration baseline passed GitHub Actions on commit `17e
 
 ## 6. Remaining implementation increments
 
-1. **User-authored process composition:** PR #148 exposes versioned process factories and deterministic dependency-DAG registration for newly created runs. Each run receives separate process instances; the process DAG fingerprint is bound into run provenance. Live process-graph mutation remains deferred until safe-point registration/removal, dependency revalidation, checkpoint compatibility and replay semantics are specified.
+1. **User-authored process composition:** PR #148 exposes versioned process factories and deterministic dependency-DAG registration for newly created runs. Each run receives separate process instances; the process DAG fingerprint is bound into run provenance. PR #149 verifies half-open activation windows at the application/runtime boundary and confirms registered process state survives checkpoint/restore when the same versioned registration is supplied to the restoring facade. Live process-graph mutation remains deferred until safe-point registration/removal, dependency revalidation, checkpoint compatibility and replay semantics are specified.
 2. **Additional physical process models:** the seven agreed hazard families now have typed event contracts and unified structured authoring/inspection through PRs #140 and #141. These are prescribed/observed event records, not full coupled physical models. Wave propagation, coastal hydraulics, volcanic transport, seismic propagation and wildfire spread remain explicitly bounded/deferred.
 3. **Handler provenance:** PR #138 adds a readable handler-version map to the run manifest; deterministic event-plan/backend identity remains represented by the source-config fingerprint. Original event IDs and declared handler versions are preserved.
 4. **Replay/live UX:** PR #139 exposes run provenance in the live runtime UI, and PR #141 exercises the mixed-hazard plan through runtime history and replay frames. Continue to keep replay read-only and distinguish current runtime state from historical frames.
