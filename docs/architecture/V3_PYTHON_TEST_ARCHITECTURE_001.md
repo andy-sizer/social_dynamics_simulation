@@ -1,7 +1,7 @@
 # V3 Python Test Architecture
 
 **Status:** Proposed architecture and incremental migration baseline  
-**Version:** 0.5  
+**Version:** 0.6  
 **Baseline:** V3.0.8, including merged PR #144  
 **Scope:** Python implementation test strategy; designed to remain implementation-language-neutral where practical.
 
@@ -165,14 +165,16 @@ PR #145 adds measurement without changing the Lane A test selection or coverage 
 - The JUnit XML and compact JSON summary are retained with the existing 90-day Python CI artifact.
 - The GitHub Actions step summary exposes the measurements directly alongside the run.
 
-Initial measured baseline from the PR #145 head (commit `4e0bf44eec34e5dd0aa10f9f58d999ce915b8180`), GitHub-hosted Ubuntu latest, Python 3.13.18:
+Two instrumented PR-head runs on GitHub-hosted Ubuntu latest / Python 3.13.18 produced:
 
-- **1,869 passed; 0 skipped.**
-- **Pytest-reported suite time: 59.108 seconds.**
-- Slowest test: `tests.test_statistics.test_runner_completes_and_rebuilds_outputs_from_checkpoints`, **20.133 seconds**. It exercises the V2 sensitivity runner's 54-run checkpoint/recovery path.
-- Next slowest test: 3.508 seconds; all remaining tests are below that in this run.
+| Workflow run | Tests | Skipped | Pytest suite time | Slowest test |
+|---|---:|---:|---:|---:|
+| [53302137709](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53302137709) | 1,869 passed | 0 | 59.108 s | 20.133 s |
+| [53302507127](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53302507127) | 1,869 passed | 0 | 49.564 s | 15.473 s |
 
-This is one measured run, not a statistically characterised timing distribution. The suite remains under one minute of pytest execution, and moving a single 20-second test to a separate workflow would add another dependency-installation and runner lifecycle. The current evidence therefore does not justify another workflow or making this regression non-gating. Keep it in Lane A; revisit if repeated measurements show material growth or a broader cluster of long-running tests emerges.
+The slowest test in both runs was `tests.test_statistics.test_runner_completes_and_rebuilds_outputs_from_checkpoints`. It exercises the V2 sensitivity runner's 54-run checkpoint/recovery path. The next slowest test took 3.508 seconds in the first run and 2.591 seconds in the second.
+
+These two observations are an initial range, not a statistically characterised timing distribution. The suite takes approximately 50–60 seconds of pytest execution, and moving a single 15–20-second test to a separate workflow would add another dependency-installation and runner lifecycle. The current evidence therefore does not justify another workflow or making this regression non-gating. Keep it in Lane A; revisit if repeated measurements show material growth or a broader cluster of long-running tests emerges.
 
 The aggregate suite time is pytest-reported test execution time, not total workflow wall-clock time; dependency installation, wheel builds, package checks, compilation and the V2.0.6 smoke test remain separate workflow costs. Individual test timings include fixture/setup costs and should be used to locate candidates, not treated as isolated production-performance benchmarks.
 
