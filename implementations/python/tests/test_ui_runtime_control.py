@@ -63,7 +63,7 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
     assert "drought interval(s)" in page
     assert "the backend currently supports one drought interval per run" in page
     assert 'byId("event-plan").addEventListener("change"' in page
-    assert "Advanced JSON needs attention:" in page
+    assert 'Advanced event-plan JSON is invalid: ' in page
     assert 'payload.storm_id || ("Storm " + (index + 1))' in page
     assert "Compare retained runs" in page
     assert "function compareRetainedRuns()" in page
