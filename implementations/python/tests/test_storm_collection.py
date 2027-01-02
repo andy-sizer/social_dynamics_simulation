@@ -236,7 +236,10 @@ def test_storm_instance_rejects_identity_and_structure_errors():
         StormInstancePlan(
             "alpha",
             state,
-            (StormLifecycleTransition(0, "start"), StormLifecycleTransition(1, "start")),
+            (
+                StormLifecycleTransition(0, "start"),
+                StormLifecycleTransition(1, "start"),
+            ),
         )
 
 
