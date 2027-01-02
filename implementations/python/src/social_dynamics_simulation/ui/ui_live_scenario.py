@@ -111,7 +111,7 @@ li { margin: .3rem 0; }
 <label for="hazard-action">Event phase</label><select id="hazard-action"></select>
 <label for="hazard-cells">Affected world-grid cells (JSON [[row,column], ...])</label><textarea id="hazard-cells" rows="3">[[1,1]]</textarea>
 <label for="hazard-source-id">Source / event identifier (optional)</label><input id="hazard-source-id" type="text" maxlength="128">
-<p class="muted">Cells use the active world's row/column indices. This is a prescribed or observed event footprint, not an implicit physical propagation model.</p>
+<p class="muted">Cells use the active world's row/column indices. With a run world visible below, click grid cells to toggle the affected footprint. This is a prescribed or observed event footprint, not an implicit physical propagation model.</p>
 </div>
 <div class="event-field" id="field-river-flood"><label for="hazard-water-level">Water level / stage (m)</label><input id="hazard-water-level" type="number" min="0" step="any" value="2"><label for="hazard-discharge">Discharge (m³/s, optional)</label><input id="hazard-discharge" type="number" min="0" step="any" value="0"></div>
 <div class="event-field" id="field-tsunami"><label for="hazard-wave-height">Wave height (m)</label><input id="hazard-wave-height" type="number" min="0" step="any" value="3"></div>
@@ -327,7 +327,24 @@ function renderGrid() {
       button.textContent = value === null ? "—" : String(value);
       button.dataset.row = row;
       button.dataset.column = column;
-      button.addEventListener("click", () => showCell(row, column));
+      button.addEventListener("click", () => {
+        showCell(row, column);
+        if (["river_flood", "tsunami", "storm_surge", "volcano", "earthquake", "wildfire"].includes(byId("event-type").value)) {
+          let cells = [];
+          try {
+            const parsed = JSON.parse(byId("hazard-cells").value || "[]");
+            if (Array.isArray(parsed)) cells = parsed.filter(cell =>
+              Array.isArray(cell) && cell.length === 2 &&
+              cell.every(Number.isInteger)
+            );
+          } catch { /* Replace malformed draft footprints on the next map click. */ }
+          const existing = cells.findIndex(cell => cell[0] === row && cell[1] === column);
+          if (existing >= 0) cells.splice(existing, 1);
+          else cells.push([row, column]);
+          byId("hazard-cells").value = JSON.stringify(cells);
+          renderGrid();
+        }
+      });
       grid.append(button);
     }
   }
