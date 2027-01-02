@@ -1,7 +1,7 @@
 """Contract tests for runtime-owned lifecycle and detached run inspection."""
 
-from dataclasses import replace
 import json
+from dataclasses import replace
 from threading import Event, Thread
 
 import pytest
