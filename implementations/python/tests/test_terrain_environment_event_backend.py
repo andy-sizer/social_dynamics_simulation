@@ -789,6 +789,15 @@ def test_drought_lifecycle_scales_precipitation_and_applies_soil_water_et():
             "drought-start",
             1,
             "start",
+            precipitation_multiplier=0.25,
+            evapotranspiration_mm_per_tick=1.0,
+        )
+    )
+    backend.schedule(
+        drought_event(
+            "drought-intensify",
+            2,
+            "intensity_change",
             precipitation_multiplier=0.0,
             evapotranspiration_mm_per_tick=2.0,
         )
@@ -807,10 +816,12 @@ def test_drought_lifecycle_scales_precipitation_and_applies_soil_water_et():
     ]
     assert [record.event_type for record in drought_records] == [
         "drought_started",
+        "drought_intensity_changed",
         "drought_ended",
     ]
     assert [record.event_id for record in drought_records] == [
         "drought-start",
+        "drought-intensify",
         "drought-end",
     ]
     process_records = [
@@ -819,7 +830,7 @@ def test_drought_lifecycle_scales_precipitation_and_applies_soil_water_et():
         if record.kind == "process"
         and record.observation.process_id == "environmental-water-step"
     ]
-    drought_interval = next(record for record in process_records if record.tick == 1)
+    drought_interval = next(record for record in process_records if record.tick == 2)
     diagnostics = json.loads(drought_interval.diagnostics_json)
     assert diagnostics["rainfall_input_mm"] == pytest.approx(0.0)
     assert diagnostics["actual_evapotranspiration_mm"] > 0.0
