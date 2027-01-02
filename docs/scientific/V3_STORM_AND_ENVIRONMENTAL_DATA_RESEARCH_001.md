@@ -494,7 +494,7 @@ The original file `experiments/haiyan_era5/input/data_stream-oper_stepType-insta
 
 ### 7.2 ERA5 hourly total precipitation
 
-The original `experiments/haiyan_era5/input/TotPre_Haiyan_compact.nc` is also preserved unchanged. It contains 120 hourly `tp` records on a 101 × 121 geographic grid, in metres. Its preserved GRIB metadata identifies parameter 228, HRES atmospheric stream `oper`, `stepType=accum`, `stepUnits=1` (hours) and `dataType=fc`. The compact NetCDF omits forecast-reference time/step coordinates, so the source stream is an explicit caller input rather than inferred.
+The original `experiments/haiyan_era5/input/TotPre_Haiyan_compact.nc` is also preserved unchanged (2,230,639 bytes; SHA-256 `4ad0219a95eb1a872f129696b3c035ac38ff1cf27a60e858b26a80a9da37bbe5`). It contains 120 hourly `tp` records from 2013-11-06 00:00 through 2013-11-10 23:00 UTC on a 101 × 121 geographic grid, in metres. Its preserved GRIB metadata identifies parameter 228, HRES atmospheric stream `oper`, `stepType=accum`, `stepUnits=1` (hours) and `dataType=fc`. The compact NetCDF omits forecast-reference time/step coordinates, so the source stream is an explicit caller input rather than inferred.
 
 For this product, each hourly accumulation at valid time T represents the preceding one-hour period (T−1 hour, T]. The V3 adapter selects the exact interval-end valid time for each half-open model interval; it does not difference adjacent records or treat the values as cumulative-from-initialisation totals. Metres are converted to millimetres. Source checksum, product, stream, temporal convention and remapping provenance are retained in generated rainfall layers.
 

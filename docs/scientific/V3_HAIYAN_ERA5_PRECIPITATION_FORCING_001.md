@@ -2,7 +2,7 @@
 
 **Document ID:** V3-SCI-HAIYAN-TP-001  
 **Version:** 0.2  
-**Status:** Interval-aware ERA5 precipitation adapter integrated; V3.0.11 source-grid diagnostics and CSV export implemented. Push verification passed; pull-request real-data verification passed on the formatted code head. Final PR checks for the source-checksum workflow change are running.  
+**Status:** V3.0.11 source-grid diagnostics and CSV export implemented and verified. Final pull-request Python CI (1,842 tests; 100% configured line/branch coverage), Ruff quality/formatting and the 97-hour ERA5 real-data replay including source-checksum verification all passed.  
 **Target:** V3.0.8+
 
 ## Purpose
@@ -54,7 +54,7 @@ These diagnostics are computed on the original 0.25° source grid before model-g
 
 The smoke test does **not** validate infiltration, soil storage, D8 routing, river discharge, floodplain exchange, flood depth or inundation. The flat terrain and zero capacities are test fixtures, not Haiyan environmental parameters. Nearest-neighbour remapping is not a mass-conservative spatial remapping method; cell-depth sums must not be treated as basin water volumes.
 
-The source acquisition timestamp is not retained in the compact NetCDF; the layer's `acquired_at` provenance records when the adapter constructs the schedule, while the original acquisition time remains unrecorded. The stream is supplied from the source retrieval record.
+The preserved source is 2,230,639 bytes with SHA-256 `4ad0219a95eb1a872f129696b3c035ac38ff1cf27a60e858b26a80a9da37bbe5`; the 120 hourly valid-time records span 2013-11-06 00:00 through 2013-11-10 23:00 UTC. The source acquisition timestamp is not retained in the compact NetCDF; the layer's `acquired_at` provenance records when the adapter constructs the schedule, while the original acquisition time remains unrecorded. The stream is supplied from the source retrieval record.
 
 Independent rainfall validation against satellite observations such as GPM IMERG remains outstanding. Pressure-level ERA5 shear observations are also still required before the experimental shear-asymmetry model can be described as empirically validated for Haiyan. No calibration or flood-validation claim is made here.
 
