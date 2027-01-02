@@ -293,7 +293,8 @@ def compose_storm_rainfall(
             ]
             fields.append((instance.storm_id, layer))
             peaks.append((instance.storm_id, max(valid_values, default=0.0)))
-            state["storm"] = advance_storm(storm)
+            if state["active"]:
+                state["storm"] = advance_storm(storm)
         combined_rows: list[tuple[float | None, ...]] = []
         for row_index in range(world.grid.rows):
             row_values: list[float | None] = []
