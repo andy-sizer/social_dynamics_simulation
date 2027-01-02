@@ -203,7 +203,6 @@ class RunManifest:
             "config_version": self.config_version,
             "config_fingerprint": self.config_fingerprint,
             "source_config_fingerprint": self.source_config_fingerprint,
-            "handler_versions_used": dict(self.handler_versions_used),
             "rng": {
                 "algorithm_id": self.rng_descriptor.algorithm_id,
                 "algorithm_version": self.rng_descriptor.algorithm_version,
@@ -212,6 +211,8 @@ class RunManifest:
                 "seed_origin": self.rng_descriptor.seed_origin,
             },
         }
+        if self.schema_version == "sds-run-manifest-v3":
+            payload["handler_versions_used"] = dict(self.handler_versions_used)
         return json.dumps(
             payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
         )
