@@ -47,6 +47,8 @@ def test_benchmark_reports_runtime_and_process_diagnostics_for_each_case():
     assert all(item.wall_seconds >= 0 for item in results)
     assert all(item.peak_traced_memory_bytes > 0 for item in results)
     assert all(item.event_observation_count == item.event_count for item in results)
+    assert all(len(item.event_plan_fingerprint) == 64 for item in results)
+    assert all(len(item.runtime_configuration_fingerprint) == 64 for item in results)
     assert all(item.process_observation_count > 0 for item in results)
     assert all(item.maximum_absolute_water_balance_error_mm < 1e-8 for item in results)
 
@@ -55,6 +57,11 @@ def test_benchmark_reports_runtime_and_process_diagnostics_for_each_case():
     )
     mixed_maximum = next(
         item for item in results if item.name == "storms-drought-rainfall-maximum"
+    )
+    assert mixed_additive.event_plan_fingerprint == mixed_maximum.event_plan_fingerprint
+    assert (
+        mixed_additive.runtime_configuration_fingerprint
+        != mixed_maximum.runtime_configuration_fingerprint
     )
     assert mixed_additive.total_rainfall_cell_depth_sum_mm > 0
     assert mixed_additive.total_actual_evapotranspiration_cell_depth_sum_mm > 0
