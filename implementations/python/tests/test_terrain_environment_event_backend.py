@@ -1113,3 +1113,52 @@ def test_multiple_storm_checkpoint_restore_preserves_future_events_without_dupli
     ]
     assert track_ids == ["alpha-track-before", "beta-track-after"]
     assert observation.run.tick == 6
+
+
+def test_independent_storms_accept_distinct_initial_conditions():
+    backend = TerrainEnvironmentEventBackend(horizon_exclusive=4)
+    backend.schedule(
+        EnvironmentalEvent.create(
+            "alpha-start",
+            "storm_lifecycle",
+            0,
+            {
+                "action": "start",
+                "storm_id": "alpha",
+                "centre_row": 1.0,
+                "centre_column": 1.0,
+                "radius_cells": 1.0,
+                "peak_rainfall_mm_per_tick": 5.0,
+                "velocity_rows_per_tick": 0.0,
+                "velocity_columns_per_tick": 0.0,
+                "initial_intensity_multiplier": 1.0,
+            },
+        )
+    )
+    backend.schedule(
+        EnvironmentalEvent.create(
+            "beta-start",
+            "storm_lifecycle",
+            0,
+            {
+                "action": "start",
+                "storm_id": "beta",
+                "centre_row": 7.0,
+                "centre_column": 10.0,
+                "radius_cells": 1.0,
+                "peak_rainfall_mm_per_tick": 9.0,
+                "velocity_rows_per_tick": 0.0,
+                "velocity_columns_per_tick": 0.0,
+                "initial_intensity_multiplier": 1.0,
+            },
+        )
+    )
+    backend.schedule(storm_event("alpha-end", 2, "end", storm_id="alpha"))
+    backend.schedule(storm_event("beta-end", 3, "end", storm_id="beta"))
+    created = backend.prepare()
+    state = backend._simulation._states[created.run_id]
+    rainfall = state.process.rainfall_schedule_mm[0]
+    assert rainfall.values[1][1] == pytest.approx(5.0)
+    assert rainfall.values[7][10] == pytest.approx(9.0)
+    assert state.process.storm.centre_row == pytest.approx(1.0)
+    assert state.process.storm.centre_column == pytest.approx(1.0)
