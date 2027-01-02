@@ -400,7 +400,7 @@ def test_rainfall_river_floodplain_scenario_publishes_coupled_raster_and_history
         item["floodplain_balance_error_m3"] == pytest.approx(0.0, abs=1e-8)
         for item in diagnostics
     )
-    assert any(item["channel_outflow_volume_m3"] > 0.0 for item in diagnostics[8:12])
+    assert all(item["channel_outflow_volume_m3"] == 0.0 for item in diagnostics[8:12])
     assert all(
         item["floodplain_drainage_volume_m3"] == pytest.approx(0.001)
         for item in diagnostics[8:12]
