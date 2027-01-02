@@ -55,6 +55,12 @@ li { margin: .3rem 0; }
 <option value="river_floodplain">Rainfall → river → floodplain</option>
 <option value="spatial_soil">Spatial soil properties</option>
 </select>
+<label for="storm-composition-policy">Overlapping storm rainfall</label>
+<select id="storm-composition-policy">
+<option value="additive">Add rainfall fields</option>
+<option value="maximum">Use cell-wise maximum</option>
+</select>
+<span class="muted">This is a forcing-composition rule, not a model of physical storm interaction.</span>
 <p class="muted">Spatial soil properties uses two contrasting illustrative soil zones. Infiltration capacity is millimetres per model tick interval; soil-water capacity is millimetres of stored water depth. Select either layer to inspect the configured values at each cell, then advance the storm to see their effects.</p>
 </div>
 <section class="panel" aria-label="Environmental event authoring">
@@ -620,7 +626,8 @@ async function createRun() {
     const payload = {
       request_id: requestId(),
       rng_seed: 42,
-      scenario_id: byId("scenario").value
+      scenario_id: byId("scenario").value,
+      storm_composition_policy: byId("storm-composition-policy").value
     };
     const eventPlanText = byId("event-plan").value.trim();
     if (eventPlanText) payload.event_plan = JSON.parse(eventPlanText);
