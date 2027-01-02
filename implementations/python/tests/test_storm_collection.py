@@ -299,3 +299,25 @@ def test_collection_plan_rejects_invalid_shape_horizon_and_storm_end():
         compose_storm_rainfall(build_demo_world(), object())
     with pytest.raises(TypeError):
         compose_storm_rainfall(object(), StormCollectionPlan((alpha,), 4))
+
+
+def test_delayed_storm_does_not_move_before_its_start_tick():
+    world = build_demo_world()
+    delayed = StormInstancePlan(
+        "delayed",
+        StormState(
+            "delayed",
+            centre_row=4.0,
+            centre_column=2.0,
+            radius_cells=2.0,
+            peak_rainfall_mm_per_tick=7.0,
+            velocity_columns_per_tick=1.0,
+        ),
+        (
+            StormLifecycleTransition(2, "start"),
+            StormLifecycleTransition(4, "end"),
+        ),
+    )
+    frames = compose_storm_rainfall(world, StormCollectionPlan((delayed,), 5))
+    assert frames[2].rainfall.values[4][2] == pytest.approx(7.0)
+    assert frames[3].rainfall.values[4][3] == pytest.approx(7.0)
