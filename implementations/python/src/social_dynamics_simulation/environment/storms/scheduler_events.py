@@ -33,8 +33,11 @@ class StormLifecycleEvent:
     action: StormAction
     intensity_multiplier: float | None = None
     event_id: str | None = None
+    storm_id: str = "demo-storm"
 
     def __post_init__(self) -> None:
+        if not isinstance(self.storm_id, str) or not self.storm_id.strip():
+            raise ValueError("storm_id must be a non-empty string")
         if self.event_id is not None and (
             not isinstance(self.event_id, str) or not self.event_id.strip()
         ):
