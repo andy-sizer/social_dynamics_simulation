@@ -36,6 +36,35 @@ def test_create_run_returns_runtime_owned_initial_observation():
     assert view["run"]["run_id"] == result["run_id"]
     assert view["environment"]["tick"] == view["run"]["tick"]
     assert view["environment"]["world"]["layers"]
+    assert view["manifest"]["schema_version"] == "sds-run-manifest-v3"
+    assert view["manifest"]["run_id"] == result["run_id"]
+    assert view["manifest"]["handler_versions_used"] == {}
+    assert view["manifest"]["rng"]["root_seed"] == "42"
+    json.dumps(result, allow_nan=False)
+
+
+def test_live_view_exposes_versions_of_handlers_used_by_event_plan():
+    service = RuntimeControlService()
+    payload = {
+        "request_id": "create-event-plan",
+        "rng_seed": 42,
+        "event_plan": [
+            {
+                "event_id": "rainfall-1",
+                "event_type": "rainfall_pulse",
+                "tick": 0,
+                "payload": {"rainfall_mm": 2.0},
+            }
+        ],
+    }
+
+    status, result = service.create_run(payload)
+
+    assert status == 201
+    manifest = result["view"]["manifest"]
+    assert manifest["schema_version"] == "sds-run-manifest-v3"
+    assert "rainfall_pulse" in manifest["handler_versions_used"]
+    assert manifest["handler_versions_used"]["rainfall_pulse"]
     json.dumps(result, allow_nan=False)
 
 
@@ -196,6 +225,9 @@ def test_local_http_server_serves_ui_and_accepts_runtime_commands():
             assert "Advance to exclusive tick boundary" in page
             assert "millimetres per model tick interval" in page
             assert "Spatial soil properties" in page
+            assert "Run provenance" in page
+            assert "renderRunManifest" in page
+            assert "Immutable manifest captured by the runtime" in page
             assert "/api/runs/" in page
 
         request = Request(
