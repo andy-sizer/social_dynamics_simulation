@@ -1,9 +1,9 @@
 # V3 Mixed-Hazard Integration and Scale Test — Implementation Record 001
 
 **Document ID:** V3-ENV-MIXED-SCALE-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Date:** 2 January 2027  
-**Status:** Initial engineering increment; implementation and CI evidence pending review  
+**Status:** Implemented in PR #141; Python CI and Ruff pass on the current PR head; scale benchmark artifact pending inspection  
 **Integration target:** `v3.0.8`  
 **Working branch:** `v3.0.8-mixed-hazard-integration-scale`
 
@@ -58,7 +58,9 @@ The integration test executes the complete seven-family plan through:
 
 It checks that every planned event ID appears in runtime history, all six prescribed hazard handlers and the cyclone handler are represented, and the final exclusive boundary is observed.
 
-A second test submits the same complete plan through `RuntimeControlService`, then starts and advances the live runtime. This exercises the actual live command facade rather than only the backend. Existing live UI tests already assert that all six hazard-family structured field groups and cyclone controls are present in the unified authoring interface; this increment does not replace those controls with a benchmark-only screen.
+A second test submits the same complete plan through `RuntimeControlService`, then starts and advances the live runtime. This exercises the actual live command facade rather than only the backend.
+
+The live scenario authoring page also includes a one-click **Load seven-family stress plan** preset. It loads 21 events (three per family) at ticks 0, 250 and 499 into the existing structured timeline and map-footprint preview. The user can inspect, edit, duplicate or remove the generated events before creating the run. The preset follows the same payload and event-order contract as the Python scenario builder configured for a 500-tick horizon and three events per family. Existing live UI tests continue to assert that all six hazard-family structured field groups and cyclone controls are present.
 
 The first integration case is intentionally modest (40 ticks, four events per family) so it remains suitable for the normal test suite. It proves compatibility and ordering, not large-scale performance.
 
