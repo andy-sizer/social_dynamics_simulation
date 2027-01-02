@@ -248,6 +248,7 @@ jobs:
             "implementations/python/tests/test_no_top_level_compatibility_modules.py"
             "implementations/python/benchmarks/benchmark_mixed_event_scenarios.py"
             "implementations/python/tests/test_mixed_event_benchmark.py"
+            "implementations/python/tests/test_ui_runtime_control.py"
           )
           ruff check "${python_files[@]}"
       - name: Check formatting of changed V3 Python files
