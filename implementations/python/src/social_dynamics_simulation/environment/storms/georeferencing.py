@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 
 from social_dynamics_simulation.environment.storms.collection import StormTrackFix
 from social_dynamics_simulation.environment.storms.track import (
@@ -106,7 +106,7 @@ def project_track_to_grid(
         for value in tick_times_utc
     ):
         raise ValueError("tick_times_utc must contain timezone-aware datetimes")
-    times = tuple(value.astimezone().astimezone(value.tzinfo) for value in tick_times_utc)
+    times = tuple(value.astimezone(timezone.utc) for value in tick_times_utc)
     if any(later <= earlier for earlier, later in zip(times, times[1:])):
         raise ValueError("tick_times_utc must be strictly increasing")
 
