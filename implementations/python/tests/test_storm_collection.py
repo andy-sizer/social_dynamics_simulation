@@ -52,13 +52,13 @@ def test_two_storms_have_independent_lifecycles_and_tracks():
         world, StormCollectionPlan((second, first), 5, "additive")
     )
     assert [frame.tick for frame in frames] == list(range(5))
-    assert tuple(name for name, _ in frames[1].per_storm_total_mm) == (
+    assert tuple(name for name, _ in frames[1].per_storm_peak_rainfall_mm) == (
         "alpha",
         "beta",
     )
-    assert dict(frames[0].per_storm_total_mm)["beta"] == 0.0
-    assert dict(frames[4].per_storm_total_mm)["alpha"] == 0.0
-    assert dict(frames[3].per_storm_total_mm)["beta"] > 0.0
+    assert dict(frames[0].per_storm_peak_rainfall_mm)["beta"] == 0.0
+    assert dict(frames[4].per_storm_peak_rainfall_mm)["alpha"] == 0.0
+    assert dict(frames[3].per_storm_peak_rainfall_mm)["beta"] > 0.0
 
 
 def test_overlap_policy_is_explicit_and_deterministic():
@@ -93,8 +93,8 @@ def test_intensity_change_is_scoped_to_its_storm():
     frames = compose_storm_rainfall(
         world, StormCollectionPlan((alpha, beta), 5, "additive")
     )
-    alpha_totals = [dict(frame.per_storm_total_mm)["alpha"] for frame in frames]
-    beta_totals = [dict(frame.per_storm_total_mm)["beta"] for frame in frames]
+    alpha_totals = [dict(frame.per_storm_peak_rainfall_mm)["alpha"] for frame in frames]
+    beta_totals = [dict(frame.per_storm_peak_rainfall_mm)["beta"] for frame in frames]
     assert alpha_totals[2] == pytest.approx(alpha_totals[1] * 2.0)
     assert beta_totals[2] == pytest.approx(beta_totals[1])
 
