@@ -89,6 +89,7 @@ def run_case(
     samples = []
     allocation_peaks = []
     schedule_samples = []
+    backend_start_samples = []
     advance_samples = []
     observe_samples = []
     final_history_count = 0
@@ -112,8 +113,12 @@ def run_case(
         phase_started = time.perf_counter()
         for event in plan.events:
             backend.schedule(event)
+        schedule_elapsed = time.perf_counter() - phase_started
+        phase_started = time.perf_counter()
         backend.start()
-        schedule_samples.append(time.perf_counter() - phase_started)
+        backend_start_elapsed = time.perf_counter() - phase_started
+        schedule_samples.append(schedule_elapsed + backend_start_elapsed)
+        backend_start_samples.append(backend_start_elapsed)
 
         phase_started = time.perf_counter()
         backend.advance_to(horizon)
@@ -145,6 +150,10 @@ def run_case(
         "wall_seconds_samples": samples,
         "median_wall_seconds": median_seconds,
         "median_schedule_and_start_seconds": statistics.median(schedule_samples),
+        "median_backend_start_seconds": statistics.median(backend_start_samples),
+        "median_event_schedule_seconds": statistics.median(
+            schedule - start for schedule, start in zip(schedule_samples, backend_start_samples)
+        ),
         "median_advance_seconds": statistics.median(advance_samples),
         "median_complete_history_observe_seconds": statistics.median(observe_samples),
         "ticks_per_second": horizon / median_seconds if median_seconds else None,

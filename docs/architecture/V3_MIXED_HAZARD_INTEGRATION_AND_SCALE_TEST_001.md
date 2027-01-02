@@ -1,9 +1,9 @@
 # V3 Mixed-Hazard Integration and Scale Test — Implementation Record 001
 
 **Document ID:** V3-ENV-MIXED-SCALE-001  
-**Version:** 0.3  
+**Version:** 0.4  
 **Date:** 2 January 2027  
-**Status:** PR #141 merged; dedicated benchmark workflow completed successfully and its JSON artifact has been inspected. Baseline measurements and follow-up limits recorded below.  
+**Status:** PR #141 merged; original benchmark artifact inspected and baseline recorded. Isolated-process profiling and phase separation are implemented in the current review increment; its measurement artifact is pending.  
 **Integration target:** `v3.0.8`
 
 ## 1. Purpose
@@ -65,7 +65,7 @@ The first integration case is intentionally modest (40 ticks, four events per fa
 
 ## 5. Performance and memory benchmark
 
-Run from the repository root:
+Run the original descriptive baseline from the repository root:
 
 ```bash
 python implementations/python/benchmarks/run_environmental_hazard_stress.py
@@ -77,11 +77,11 @@ Default matrix:
 - 10 and 25 events per family (70 and 175 planned events);
 - one repeat per case.
 
-The benchmark exercises the real event backend, schedules the full plan, advances the run to its exclusive horizon, and retrieves complete runtime history. It reports total wall-clock time, scheduling/start time, simulation advance time, complete-history observation time, ticks per second, Python `tracemalloc` peak bytes, process `ru_maxrss` high-water mark, planned event count, final history record count and environment metadata.
+The original benchmark exercises the real event backend, schedules the full plan, advances the run to its exclusive horizon, and retrieves complete runtime history. It reports total wall-clock time, combined scheduling/start time, simulation advance time, complete-history observation time, ticks per second, Python `tracemalloc` peak bytes, process `ru_maxrss` high-water mark, planned event count, final history record count and environment metadata.
 
 ### 5.1 Recorded baseline
 
-The dedicated GitHub Actions run completed successfully on commit `0f09536991e9080fe49ad162946b1a9a03010de3` using Python 3.13.18 on Linux x86-64. The run was a single repeat per case; figures below are therefore observations, not statistical estimates.
+The dedicated GitHub Actions run completed successfully on commit `0f09536991e9080fe49ad162946b1a9a03010de3` using Python 3.13.18 on Linux x86-64. The run was a single repeat per case; figures below are observations, not statistical estimates.
 
 | Grid | Horizon | Events/family | Planned events | Wall time (s) | Advance (s) | Schedule/start (s) | Ticks/s | Tracemalloc peak (MiB) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -106,20 +106,30 @@ The complete-history observation call took approximately 0.004–0.066 seconds a
 
 ### 5.3 RSS limitation and follow-up
 
-The benchmark process ran all eight cases sequentially. Its `ru_maxrss` high-water mark rose to approximately 1.58 GB by the final 32×32, 5,000-tick case. Because this is a process-wide high-water mark, it cannot be attributed to that case alone or compared as an isolated per-case RSS value. The per-case `tracemalloc` peaks are the more useful allocation series in this report, but they do not include every native allocation.
+The original benchmark process ran all eight cases sequentially. Its `ru_maxrss` high-water mark rose to approximately 1.58 GB by the final 32×32, 5,000-tick case. Because this is a process-wide high-water mark, it cannot be attributed to that case alone or compared as an isolated per-case RSS value. The per-case `tracemalloc` peaks are the more useful allocation series in this report, but they do not include every native allocation.
 
-The result is sufficient to identify a material scaling concern, but not to diagnose its source. Before changing the runtime, the next performance increment should:
-1. run each matrix case in a fresh subprocess and capture isolated peak RSS;
-2. repeat representative cases to establish variability;
-3. profile the schedule/start and advance phases separately, including Python and native allocation where practical;
-4. inspect retained per-tick state/history growth and distinguish required replay state from duplicate or reconstructible data;
-5. preserve deterministic outputs, checkpoint/restore behaviour and full pre/post scheduler-switch history while evaluating any memory optimisation.
+### 5.4 Isolated-process profile
+
+The follow-up harness is:
+
+```bash
+python implementations/python/benchmarks/run_environmental_hazard_isolated_profile.py
+```
+
+It runs every matrix configuration in a fresh child process, with two repeats per case by default. Each child measures its own `ru_maxrss` before and after the workload. The report retains both high-water marks and their difference, alongside the Python allocation peak. This is an isolated per-configuration process high-water mark, not a sampled RSS time series; the absolute figure includes interpreter and import baseline, while the difference can understate transient allocations if the process high-water mark was already established during startup.
+
+The phase timings separate event scheduling from backend start, while retaining the combined schedule/start value for comparison with the earlier baseline. Simulation advance and final complete-history observation remain separate. This should help identify whether the prior schedule/start cost is primarily event registration or initial backend/process execution.
+
+The dedicated GitHub Actions workflow runs the same eight configurations with two repeats, using one fresh process per configuration, and uploads a JSON artifact for 90 days. The profile is descriptive and non-gating. The artifact has not yet been inspected; measured follow-up results and interpretation will be added after the workflow completes.
+
+### 5.5 Optimisation guardrails
+
+The earlier baseline is sufficient to identify a material scaling concern, but not to diagnose its source. The next engineering step after inspecting the isolated profile is to:
+1. repeat representative cases on equivalent runner classes if variability remains material;
+2. profile retained per-tick state/history growth and distinguish required replay state from duplicate or reconstructible data;
+3. preserve deterministic outputs, checkpoint/restore behaviour and full pre/post scheduler-switch history while evaluating any memory optimisation.
 
 Do not reduce history fidelity, remove replay frames, or change checkpoint semantics solely to improve this benchmark. Any such trade-off needs an explicit contract and review.
-
-### 5.4 Benchmark environment
-
-The run used Python 3.13.18 on `Linux-7.0.0-1024-azure-x86_64-with-glibc2.43`. The benchmark artifact is `v3-mixed-hazard-stress-0f09536991e9080fe49ad162946b1a9a03010de3` (workflow run 53288200364). The workflow completed successfully and uploaded the JSON artifact. Timing is descriptive and non-gating; no fixed wall-clock threshold is imposed across heterogeneous runners. Results should be compared on the same runner class and software environment.
 
 ## 6. Interpretation and failure classification
 
@@ -135,11 +145,11 @@ For each failure, identify whether it originates in event-plan validation, handl
 
 - The benchmark uses a flat synthetic elevation grid. It varies grid dimensions, duration and event density, but does not yet benchmark complex imported terrain, hydrological process configurations or population/social simulation.
 - The six non-cyclone hazard families are event-record handlers. Their dispatch cost and history growth are measured; their physical propagation costs do not exist in this representation.
-- The current baseline exposes a material memory/runtime scaling concern, but does not yet isolate per-case RSS or explain retained-state growth.
+- The isolated profile measures per-configuration process high-water marks, not a full RSS time series or native allocation attribution.
 - The benchmark measures the complete-history observation path once at the end of each run. Repeated UI refreshes and dense event-boundary replay capture remain unmeasured.
 - No physical hazard accuracy, calibration or empirical validation is implied by this software benchmark.
 
-The next engineering step is an isolated memory and phase-profile study before targeted optimisation. Storm scientific accuracy and independent hazard validation remain a separate deferred research track.
+Storm scientific accuracy and independent hazard validation remain a separate deferred research track.
 
 ## 8. Related records
 
