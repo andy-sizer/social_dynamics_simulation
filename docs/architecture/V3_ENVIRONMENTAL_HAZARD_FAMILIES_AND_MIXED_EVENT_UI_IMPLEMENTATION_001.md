@@ -1,0 +1,118 @@
+# V3 Environmental Hazard Families and Mixed-Event UI — Implementation Plan 001
+
+**Document ID:** V3-ENV-HAZ-FAMILIES-001  
+**Version:** 0.1  
+**Date:** 2 January 2027  
+**Status:** Approved direction; implementation plan, not a claim of implemented capability  
+**Integration target:** `v3.0.8`  
+**Working branch:** `v3.0.8-development`
+
+## 1. Purpose
+
+Broaden the environmental event families supported by the simulator while developing the user interface and data workflows needed to author, import, combine, observe and investigate mixed-event scenarios. The UI is a substantive workstream, not cosmetic work deferred until after backend implementation.
+
+The initial families are volcanic activity, drought, typhoons/tropical cyclones and twisters/tornadoes. Earthquakes and tsunamis remain in the wider hazard roadmap but are not silently added to this immediate implementation scope.
+
+## 2. Delivery principles
+
+1. Extend the existing environmental event runner and runtime; do not create a parallel scheduler, clock or environmental state owner.
+2. Use a shared handler contract for validation, lifecycle, scheduling, spatial/temporal scope, process dependencies, observations, provenance, checkpoint/replay behaviour and declared limitations.
+3. Support multiple events and mixed event types where their physical contracts permit. Define ordering and coupling explicitly; reject invalid or unsupported compositions rather than silently approximating them.
+4. Distinguish event forcing, environmental process response and downstream social/ecological effects.
+5. Keep deterministic execution, reproducibility, immutable run history and checkpoint lineage.
+6. Do not prescribe universal high physical fidelity. Each handler may provide defensible effect-level, process-informed or detailed representations as justified by its intended use; all must expose assumptions and uncertainty.
+7. Build UI and data-import workflows against representative mixed-event scenarios throughout implementation.
+
+## 3. Initial hazard families
+
+### 3.1 Typhoons / tropical cyclones
+
+Represent a lifecycle and moving spatial footprint with time-varying track, intensity and wind field. Support rainfall, waves and coastal surge/inundation as distinct but composable forcing/process components where the underlying environmental runtime supports them. Preserve event identity, source data, units, time basis, interpolation and uncertainty. Couple rainfall to existing infiltration/runoff/river/floodplain processes; do not imply coastal or hydraulic validation without independent evidence.
+
+### 3.2 Volcanic activity
+
+Represent an eruption as a lifecycle with one or more spatially and temporally varying products: ashfall/deposition, lava, pyroclastic density currents and volcanic gas exposure. Treat these as distinct physical products with different footprints, transport/propagation assumptions, persistence and impact pathways. Allow rainfall remobilisation of deposited ash only through an explicit coupling with rainfall/runoff processes. Longer-term terrain, soil, water, climate and ecological consequences must be separately specified rather than bundled into generic damage.
+
+### 3.3 Drought
+
+Represent drought as a time-varying deficit and water-stress process, not simply a one-off event label. Distinguish meteorological precipitation deficit, soil-moisture/agricultural stress, hydrological water availability and ecological impacts. Specify accumulation windows, baseline/reference climate, spatial variability, persistence, thresholds, recovery and uncertainty. Avoid conflating a meteorological drought index with measured groundwater or river depletion.
+
+### 3.4 Twisters / tornadoes
+
+Represent formation/active lifecycle, track, time-varying intensity and a moving wind-damage footprint. Distinguish wind-field/footprint assumptions from exposure and vulnerability models. Effects on vegetation, buildings, infrastructure and settlements must be explicit downstream processes or effect estimates, not embedded untraceable damage constants.
+
+## 4. Shared event-handler contract
+
+Each handler must declare:
+- stable handler and event type identifiers and semantic version;
+- validated payload schema, units, coordinate reference requirements and time semantics;
+- lifecycle states and valid transitions;
+- spatial/temporal footprint and movement representation;
+- forcing outputs and environmental process dependencies;
+- compatibility and conflict rules for concurrent and sequential events;
+- observation and diagnostic records;
+- deterministic behaviour and random-number requirements, if any;
+- checkpoint/restore and replay requirements;
+- provenance for source datasets, transformations, parameters and model assumptions;
+- uncertainty, calibration/validation status and known limitations.
+
+The registry must fail closed for unknown handlers, malformed payloads and unsupported process compositions. Event plans must remain portable and serialisable.
+
+## 5. UI and data workflows — first-class deliverables
+
+The event-family work must be accompanied by UI design and implementation that supports:
+
+- structured creation, editing, duplication and removal of events;
+- event timelines showing lifecycle, overlap, dependencies and ordering;
+- map-based spatial footprints, tracks, affected areas and terrain/settlement context;
+- editing of event timing, intensity, parameters and spatial geometry with validation feedback;
+- composition of multiple event families and visibility of unsupported combinations;
+- importing suitable terrain/geographical, meteorological, hydrological, volcanic and other environmental datasets;
+- inspection of coordinate systems, units, spatial/temporal resolution, coverage, missing values, quality flags and metadata before acceptance;
+- explicit mapping/reprojection/resampling and unit conversion records rather than silent transformations;
+- provenance, source licensing/attribution, uncertainty and limitations;
+- live run observation, event/process history, diagnostics and replay navigation.
+
+The existing JSON event-plan editor may remain as an advanced/testing interface, but it is not the complete intended scenario-authoring experience.
+
+## 6. Demonstration scenarios and acceptance evidence
+
+At minimum, build reproducible scenarios/tests for:
+- typhoon lifecycle + spatial rainfall + river/floodplain response;
+- typhoon + coastal surge/wave components, with coastal response kept distinct from river discharge validation;
+- volcanic ash deposition followed by rainfall/runoff remobilisation;
+- drought persistence, spatially variable water stress and recovery;
+- moving tornado footprint intersecting terrain, vegetation and settlement exposure;
+- at least one mixed-event scenario with concurrent and sequential events, visible and editable through the UI.
+
+Tests must cover validation, deterministic ordering, overlap, process composition, checkpoint/restore, replay lineage, event provenance, malformed input rejection and clear UI feedback. Synthetic tests establish software behaviour, not empirical physical validity.
+
+## 7. Sequencing
+
+1. Inspect and reconcile the existing event runner, runtime UI, spatial world model, data import pipeline and test architecture.
+2. Implement/refine the common event-handler contract and mixed-event composition rules.
+3. Implement the initial hazard families in the order selected by the engineering dependency audit; reuse existing storm/rainfall capabilities rather than duplicating them.
+4. Build structured UI editing and event timeline/map presentation in parallel with handlers.
+5. Add dataset import/inspection/mapping workflows and provenance.
+6. Demonstrate mixed-event scenarios and run focused plus full verification.
+7. Revisit the detailed remaining storm backlog in issue #131 after the broader hazard-family work, except where an existing gap blocks the new families or UI.
+
+## 8. Explicit non-goals and decision boundaries
+
+- No claim that all four families are empirically validated.
+- No universal requirement for detailed physical resolution.
+- No automatic conversion of imported data into validated forcing.
+- No silent replacement of original run history by replay or model switching.
+- No implementation commitment for earthquakes or tsunamis in this immediate increment.
+- No premature closure of the independent Haiyan, second-storm, observed-discharge or coastal-validation workstreams.
+- No assertion that all UI/data-import items fit one release until the repository and runtime constraints have been inspected.
+
+## 9. Relationship to other records
+
+This plan is governed by:
+- [Scientific Fidelity and Simulation Scale](../scientific/V3_SCIENTIFIC_FIDELITY_AND_SCALE_001.md)
+- [Environmental Event Handler and Runner Implementation](../architecture/V3_ENVIRONMENTAL_EVENT_RUNNER_IMPLEMENTATION_001.md)
+- [Environmental Hazards and Extreme Events Review](../scientific/V3_ENVIRONMENTAL_HAZARDS_AND_EXTREME_EVENTS_REVIEW_001.md)
+- [Storm and Environmental Data Research](../scientific/V3_STORM_AND_ENVIRONMENTAL_DATA_RESEARCH_001.md)
+
+The detailed outstanding storm items in issue #131 remain tracked but are not the immediate organising priority for this broader hazard-family increment.
