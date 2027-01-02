@@ -171,7 +171,6 @@ class StormCollectionPlan:
         ):
             raise ValueError("every storm must end before the exclusive run horizon")
 
-
     @property
     def fingerprint(self) -> str:
         """Return a canonical digest of every storm input and overlap policy."""
