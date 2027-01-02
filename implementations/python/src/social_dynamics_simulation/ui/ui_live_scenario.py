@@ -481,6 +481,7 @@ function syncEventPlanEditor() {
     list.append(item);
   });
   eventBuilderStatus(plan.length ? plan.length + " event(s) configured. Same-tick order is preserved." : "No custom events added. The built-in scenario will be used unless you add events.");
+  if (currentView) renderGrid();
 }
 function loadPlanFromEditor() {
   const raw = byId("event-plan").value.trim();
