@@ -184,7 +184,11 @@ class EnvironmentalStepProcess:
             if not isinstance(layer, RasterLayer):
                 raise ValueError(f"{label} schedule entries must be raster layers")
             if layer.semantic != semantic or layer.unit != "mm" or layer.shape != shape:
-                raise ValueError(f"{label} schedule layer metadata or shape is invalid")
+                raise ValueError(
+                    f"{label} schedule layer metadata or shape is invalid: "
+                    f"semantic={layer.semantic!r}, unit={layer.unit!r}, "
+                    f"shape={layer.shape!r}, expected={shape!r}"
+                )
             for row in layer.values:
                 for value in row:
                     if value is not None and (
