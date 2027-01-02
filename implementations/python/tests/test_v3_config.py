@@ -400,8 +400,6 @@ def test_runtime_preflight_reports_unknown_and_unresolved_scheduler():
         ("RUNTIME_SCHEDULER_UNRESOLVED", "runtime.scheduler_id")
     ]
 
-
-
 def test_v3_validation_and_preflight_have_no_execution_rng_or_filesystem_side_effects(
     tmp_path, monkeypatch
 ):
