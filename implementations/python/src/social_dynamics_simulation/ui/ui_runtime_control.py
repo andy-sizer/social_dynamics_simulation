@@ -60,7 +60,7 @@ class RuntimeControlService:
             has_river_floodplain=scenario_id == "river_floodplain",
         )
         return {
-            "schema_version": "sds-live-run-view-v2",
+            "schema_version": "sds-live-run-view-v1",
             "run": asdict(observation.run),
             "environment": asdict(observation.environment),
             "process_composition": {
