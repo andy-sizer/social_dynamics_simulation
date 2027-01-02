@@ -1,6 +1,7 @@
 """Tests for explicit geographic cyclone-track projection."""
 
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 from pyproj import Transformer
@@ -8,6 +9,7 @@ from pyproj import Transformer
 from social_dynamics_simulation.environment.storms.georeferencing import (
     project_track_to_grid,
 )
+from social_dynamics_simulation.environment.storms.ibtracs import read_ibtracs_tracks
 from social_dynamics_simulation.environment.storms.track import (
     TropicalCycloneObservation,
     TropicalCycloneTrack,
@@ -201,3 +203,67 @@ def test_geographic_projection_does_not_extrapolate_track_times():
             ),
             tick_indices=(0, 2),
         )
+
+
+
+def test_curated_ibtracs_haiyan_excerpt_projects_to_model_grid():
+    fixture = (
+        Path(__file__).parent
+        / "fixtures"
+        / "ibtracs_v04r01_haiyan_excerpt.csv"
+    )
+    tracks = read_ibtracs_tracks(
+        fixture,
+        agency_series="USA",
+        source_agency="jtwc_wp",
+        track_type="main",
+    )
+    assert len(tracks) == 1
+    track = tracks[0]
+    assert len(track.observations) == 2
+
+    transformer = Transformer.from_crs(
+        "EPSG:4326", "EPSG:32652", always_xy=True
+    )
+    projected = [
+        transformer.transform(
+            item.longitude_degrees,
+            item.latitude_degrees,
+        )
+        for item in track.observations
+    ]
+    origin_x = min(point[0] for point in projected) - 5_000.0
+    origin_y = min(point[1] for point in projected) - 5_000.0
+    grid = GridSpec(
+        rows=60,
+        columns=60,
+        cell_size_m=10_000.0,
+        origin_x_m=origin_x,
+        origin_y_m=origin_y,
+        crs="EPSG:32652",
+    )
+
+    result = project_track_to_grid(
+        track,
+        grid,
+        model_crs="EPSG:32652",
+        tick_times_utc=tuple(
+            item.observed_at for item in track.observations
+        ),
+        tick_indices=(1, 13),
+    )
+
+    assert result.storm_id == "2013306N07162"
+    assert result.source_agency == "jtwc_wp"
+    assert result.source_series == "USA"
+    assert result.track_type == "main"
+    assert tuple(fix.tick for fix in result.fixes) == (1, 13)
+    assert result.fixes[0].centre_row != pytest.approx(
+        result.fixes[1].centre_row
+    )
+    assert result.fixes[0].centre_column != pytest.approx(
+        result.fixes[1].centre_column
+    )
+    assert result.projection_software == "pyproj"
+    assert result.projection_software_version
+    assert "great-circle temporal interpolation" in result.transformation_method
