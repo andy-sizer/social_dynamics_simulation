@@ -3,7 +3,7 @@
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
 **Version:** 0.8  
 **Date:** 2 January 2027  
-**Status:** PR #134 is merged into `v3.0.8` with multi-storm lifecycle composition, deterministic process DAG composition and imported-world forcing. The next increment, `v3.0.10-development`, adds an explicit geographic IBTrACS-to-model-grid track adapter; full CI verification is pending.  
+**Status:** PR #134 is merged into `v3.0.8`. The `v3.0.10-development` geographic IBTrACS-to-model-grid adapter and storm-instance-plan bridge are implemented and fully verified by Python CI and Python Code Quality.  
 **Integration branch:** `v3.0.8`  
 **Development branch:** `v3.0.10-development`
 
@@ -277,4 +277,11 @@ The new `environment/storms/georeferencing.py` adapter converts agency-specific 
 
 The adapter deliberately does not infer simulation timing, lifecycle transitions, storm radius/intensity, rainfall, wind fields or source checksums. It rejects temporal extrapolation and out-of-grid positions. The detailed contract is in [V3.0.10 IBTrACS Geographic Track to World Adapter 001](../geography/V3.0.10_IBTRACS_GEOGRAPHIC_TRACK_TO_WORLD_ADAPTER_001.md).
 
-Initial tests cover coordinate projection, fractional cell positions, multi-tick velocity, UTC normalization, invalid mappings, CRS mismatch, out-of-grid positions and extrapolation. Full Python CI and Python Code Quality are pending on the latest branch head. No empirical physical validation is claimed.
+Tests cover coordinate projection, fractional cell positions, multi-tick velocity, UTC normalization, invalid mappings, CRS mismatch, out-of-grid positions, extrapolation, parsing/projecting the curated Haiyan IBTrACS fixture, and construction of a storm-instance plan from explicit lifecycle/initial conditions.
+
+Verification passed on code commit `aa23624f4fcabf02da0e410b32ce19ce1d8a9090`:
+
+- Python CI: **1,836 passed**; configured line and branch coverage both **100.00%**; package build, wheel install, editable install, compileall and V2.0.6 smoke test passed. Workflow run [53262359328](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53262359328).
+- Python Code Quality: Ruff lint and changed-file formatting passed. Workflow run [53262359356](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53262359356).
+
+No empirical physical validation is claimed.
