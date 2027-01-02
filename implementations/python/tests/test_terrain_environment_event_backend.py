@@ -1409,3 +1409,30 @@ def test_backend_exposes_detached_sorted_versions_of_handlers_actually_used():
 
     used["rainfall_pulse"] = "mutated"
     assert backend.handler_versions_used == {"rainfall_pulse": "1"}
+
+
+
+def test_run_manifest_records_only_environmental_handlers_used_by_the_plan():
+    simulation = TerrainEnvironmentSimulation()
+    backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=4,
+        simulation=simulation,
+    )
+    backend.schedule(storm_event("provenance-start", 0, "start"))
+    backend.schedule(
+        EnvironmentalEvent.create(
+            "provenance-rain",
+            "rainfall_pulse",
+            1,
+            {"rainfall_mm": 2.0},
+        )
+    )
+    backend.schedule(storm_event("provenance-end", 3, "end"))
+
+    created = backend.prepare()
+    manifest = simulation.run_manifest(created.run_id)
+
+    assert dict(manifest.handler_versions_used) == {
+        "rainfall_pulse": "1",
+        "storm_lifecycle": "3",
+    }
