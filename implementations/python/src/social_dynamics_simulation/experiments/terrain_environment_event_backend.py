@@ -484,8 +484,12 @@ class EnvironmentalHazardEventHandler:
                 or not math.isfinite(value)
             ):
                 raise ValueError(f"{key} must be a finite number")
-            if value < 0:
+            if key not in {"source_latitude", "source_longitude"} and value < 0:
                 raise ValueError(f"{key} must be non-negative")
+            if key == "source_latitude" and not -90 <= value <= 90:
+                raise ValueError("source_latitude must be between -90 and 90 degrees")
+            if key == "source_longitude" and not -180 <= value <= 180:
+                raise ValueError("source_longitude must be between -180 and 180 degrees")
             attributes[key] = float(value)
         for key in spec["required"] | spec["optional"]:
             if (
@@ -554,10 +558,12 @@ class EnvironmentalEventHandlerRegistry:
 
 
 class TerrainEnvironmentEventBackend:
-    """Execute storm, rainfall and drought forcing through the existing runtime.
+    """Execute environmental forcing and dispatch spatial hazard event records.
 
     A supplied World is used without implicit reprojection or resampling; the
     caller is responsible for constructing the intended target-grid geometry.
+    Hazard event records preserve prescribed/observed footprints and metadata;
+    they do not imply an unimplemented physical process model.
     """
 
     MAX_HORIZON = 10_000
