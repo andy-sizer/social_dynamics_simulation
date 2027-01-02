@@ -447,8 +447,14 @@ class TerrainEnvironmentEventBackend:
             "spatial_soil",
         }:
             raise ValueError("unsupported terrain/environment scenario_id")
-        if environmental_state is not None and world is None:
-            raise ValueError("environmental_state requires an explicit world")
+        if world is None and (
+            environmental_state is not None
+            or process_config is not None
+            or river_floodplain is not None
+        ):
+            raise ValueError(
+                "environmental_state, process_config and river_floodplain require an explicit world"
+            )
         if environmental_state is not None and not isinstance(
             environmental_state, EnvironmentalState
         ):
