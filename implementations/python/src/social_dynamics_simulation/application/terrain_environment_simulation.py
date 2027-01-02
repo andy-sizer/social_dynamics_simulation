@@ -1397,9 +1397,18 @@ class TerrainEnvironmentSimulation:
             scenario_id="custom_world",
             river_floodplain_process=river_floodplain_process,
         )
+        composition_plan = self.process_composition_plan_for_scenario(
+            state.scenario_id,
+            has_river_floodplain=state.river_floodplain_process is not None,
+        )
+        state.process_composition_plan = composition_plan
         with self._lock:
             created = self._runtime.create_run(
-                RunConfig(scheduler_id="fixed_step", rng_seed=rng_seed),
+                RunConfig(
+                    scheduler_id="fixed_step",
+                    rng_seed=rng_seed,
+                    source_config_fingerprint=composition_plan.fingerprint,
+                ),
                 initial_state=state,
             )
             self._states[created.run_id] = state
@@ -1421,9 +1430,15 @@ class TerrainEnvironmentSimulation:
             boundary_cells_are_outlets=boundary_cells_are_outlets,
             scenario_id=scenario_id,
         )
+        composition_plan = self.process_composition_plan_for_scenario(scenario_id)
+        state.process_composition_plan = composition_plan
         with self._lock:
             created = self._runtime.create_run(
-                RunConfig(scheduler_id="fixed_step", rng_seed=rng_seed),
+                RunConfig(
+                    scheduler_id="fixed_step",
+                    rng_seed=rng_seed,
+                    source_config_fingerprint=composition_plan.fingerprint,
+                ),
                 initial_state=state,
             )
             self._states[created.run_id] = state
