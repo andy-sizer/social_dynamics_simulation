@@ -145,3 +145,53 @@ def test_earthquake_requires_explicit_intensity_scale():
 
     with pytest.raises(ValueError, match="intensity_scale"):
         EnvironmentalHazardEventHandler("earthquake_event").translate(event)
+
+
+
+def test_mixed_hazard_events_at_one_tick_keep_plan_order():
+    backend = TerrainEnvironmentEventBackend(horizon_exclusive=2)
+    events = [
+        EnvironmentalEvent.create("flood", "river_flood_event", 0, HAZARDS[0][1]),
+        EnvironmentalEvent.create("wave", "tsunami_event", 0, HAZARDS[1][1]),
+        EnvironmentalEvent.create("surge", "storm_surge_event", 0, HAZARDS[2][1]),
+        EnvironmentalEvent.create("eruption", "volcanic_eruption", 0, HAZARDS[3][1]),
+        EnvironmentalEvent.create("quake", "earthquake_event", 0, HAZARDS[4][1]),
+        EnvironmentalEvent.create("fire", "wildfire_event", 0, HAZARDS[5][1]),
+    ]
+    for event in events:
+        backend.schedule(event)
+
+    backend.start()
+    backend.advance_to(1)
+    observation = backend.observe()
+
+    recorded_ids = [
+        record.observation.event_id
+        for record in observation.history.records
+        if record.kind == "event"
+        and record.observation.source_subsystem == "environmental_hazard_handler"
+    ]
+    assert recorded_ids == [event.event_id for event in events]
+
+
+def test_earthquake_epicentre_must_fit_active_world_grid():
+    backend = TerrainEnvironmentEventBackend(horizon_exclusive=2)
+    event = EnvironmentalEvent.create(
+        "outside-epicentre",
+        "earthquake_event",
+        0,
+        {
+            "action": "occur",
+            "affected_cells": [[1, 1]],
+            "epicentre_row": 99,
+            "epicentre_column": 1,
+            "magnitude": 5.0,
+            "depth_km": 8.0,
+            "shaking_intensity": 6.0,
+            "intensity_scale": "MMI",
+        },
+    )
+    backend.schedule(event)
+
+    with pytest.raises(ValueError, match="epicentre must lie inside"):
+        backend.prepare()
