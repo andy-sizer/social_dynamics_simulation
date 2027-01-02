@@ -1,10 +1,10 @@
 # V3 Priority-Flood drainage over-connection investigation 001
 
 **Document ID:** V3-SCI-PF-INV-001  
-**Version:** 0.1  
-**Status:** Initial source inspection; hypotheses and experiment design only  
+**Version:** 0.2  
+**Status:** Active investigation; controlled synthetic, regional and matched-method diagnostics recorded below  
 **Date:** 30 December 2026  
-**Work branch:** `v3.0.8-priority-flood-diagnostics`  
+**Work branch:** `v3.0.8-drainage-comparison-followup`  
 **Related issue:** [#111 — Investigate Priority-Flood drainage over-connection under bounded filling](https://github.com/andy-sizer/social_dynamics_simulation/issues/111)
 
 ## 1. Purpose and limits
@@ -523,3 +523,125 @@ This is direct evidence that the chosen outlet boundary convention can materiall
 The experiment narrows issue #111: outlet semantics must be treated as a major confounder in regional method comparisons, not as a fixed neutral assumption. The next empirical step is to extend outlet-context analysis to a larger, more complete terrain domain and compare with independently defensible catchment outlets or observed drainage. A matched bare-earth DTM and the same-domain breaching comparison remain outstanding.
 
 No production routing method, outlet default or fill-depth default is selected.
+
+
+## 24. Matched second-region least-cost breaching comparison — completed
+
+The next controlled comparison extends the complete N16/E106 single-tile experiment rather than combining results from different terrain domains. The existing second-region workflow already evaluates raw steepest-lower D8, Priority-Flood with 25 m and 250 m fill caps, unbounded Priority-Flood, and five boundary-outlet masks. This increment adds the existing experimental least-cost breaching implementation to that same 200 × 200, 500 m EPSG:32648 grid and the same valid-cell mask.
+
+### 24.1 Controlled comparison
+
+The added breaching run uses the same resampled Copernicus GLO-30 DSM and is compared with the existing methods using:
+
+- terminal-basin, explicit boundary-outlet and interior-sink counts;
+- largest basin size;
+- contributing-area candidate counts and maximum contributing area at the existing 1 and 10 km² thresholds;
+- HydroRIVERS nearest-cell proximity at the same 500 m tolerance;
+- exact downstream-link changes relative to raw D8;
+- number of original sink plateaus, breached paths and modified cells;
+- maximum cut depth, geometric cut volume and search-visited cell count.
+
+The breaching path cost remains cumulative positive elevation gain on the original terrain. It is a transparent least-cost path heuristic, not calibrated erosion, sediment transport or geomorphic channel formation. Path geometry is not retained in the benchmark report to avoid unnecessary memory use; the summary diagnostics remain available.
+
+### 24.2 Interpretation safeguards
+
+This comparison holds the raster domain, terrain, no-data mask, grid resolution and HydroRIVERS reference constant across methods. It therefore provides a more direct method comparison than comparing the original 660 × 660 mosaic with the N16/E106 tile. It does not make the two geographic domains interchangeable.
+
+HydroRIVERS remains a derived reference product, not ground truth. Nearest-cell proximity remains diagnostic only and must not be described as hydrological accuracy, precision/recall, observed flow-direction agreement or validated catchment performance. Copernicus GLO-30 remains a DSM rather than a bare-earth DTM. The single-tile domain may still truncate upstream catchments at its edges.
+
+No production routing behaviour, outlet convention, Priority-Flood fill-depth default or breaching default is changed. The experiment is intended to compare graph topology and numerical trade-offs only.
+
+### 24.3 Verification status
+
+The reproducible workflow completed successfully on 2 January 2027 on branch `v3.0.8-drainage-comparison-followup`: [Actions run 53321174640](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53321174640), artifact [second-region-hydrology-report, ID 18475620432](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53321174640/artifacts/18475620432). Artifact SHA-256: `21663e0db9d6631f4fb79976c1e830c95a67234eb03c425eda64d44b235f0f0e`.
+
+The source tile and reference archive checksums match the previous N16/E106 experiment. The same 40,000-cell, 200 × 200, 500 m grid was used for every method, with zero no-data cells and 8,146 mapped HydroRIVERS reference cells.
+
+At the 10 km² contributing-area threshold:
+
+| Method | Terminal basins | Interior sinks | Largest basin (cells) | Maximum area (km²) | Candidates | Reference proximity |
+|---|---:|---:|---:|---:|---:|---:|
+| Raw D8 | 1,490 | 694 | 351 | 87.75 | 1,571 | 14.12% |
+| Priority-Flood, 25 m | 986 | 190 | 4,932 | 1,233.00 | 3,027 | 23.40% |
+| Priority-Flood, 250 m/unbounded | 796 | 0 | 15,089 | 3,772.25 | 3,583 | 26.90% |
+| Least-cost breaching | 796 | 0 | 9,398 | 2,349.50 | 3,593 | 26.59% |
+
+At the 1 km² threshold, candidate counts were 11,373 (raw D8), 12,329 (25 m Priority-Flood), 12,882 (250 m/unbounded Priority-Flood) and 12,024 (least-cost breaching). The method-to-raw-D8 downstream-link changes were 0, 3,863, 5,099 and 3,969 respectively.
+
+The breaching run found 694 original sink plateaus and breached 694 paths, modifying 2,197 cells. Maximum cut depth was 172.609 m and total geometric cut volume was 7,185,558,289.62 m³. The reverse search visited all 40,000 valid cells. Paths were not retained in memory. These cut metrics expose the scale of the heuristic intervention; they are not estimates of actual erosion or material removal.
+
+The matched-domain result is a useful refinement, not a winner-selection exercise. Breaching reduces the maximum contributing area and largest basin relative to 250 m/unbounded Priority-Flood, but both remain much larger than raw D8. Relative to the 25 m cap, breaching produces a smaller largest basin and higher maximum area/candidate count. Its HydroRIVERS reference proximity is close to the 250 m Priority-Flood value and higher than the 25 m result, but proximity remains a derived-reference diagnostic, not accuracy. The different candidate and basin metrics show that the apparent trade-off depends on the chosen diagnostic.
+
+The results therefore do not establish a preferred method. Least-cost breaching is an experimental cumulative-uphill-cost heuristic; its substantial cut depths/volume require particular caution. Raw D8's lower maximum area does not establish correctness, because its 694 interior sinks may include DSM artefacts or genuine depressions. HydroRIVERS remains a derived reference rather than ground truth, and the source remains a 30 m DSM resampled to 500 m.
+
+The empirical comparison is complete and reproducible. No production routing behaviour, outlet convention, Priority-Flood fill-depth default or breaching default is changed.
+
+Issue #111 remains open. Further work on complete multi-tile terrain, defensible physical outlet selection and higher-quality bare-earth elevation data remains necessary before any production routing recommendation.
+
+
+## 25. Candidate terrain-source review: FABDEM V1-2
+
+A potentially useful next terrain-source sensitivity dataset has been identified: **FABDEM V1-2 (Forest And Buildings removed Copernicus DEM)**, published by the University of Bristol. The publisher describes it as a global, approximately 1-arc-second elevation product applying corrections to Copernicus GLO-30 to reduce building and tree-height biases. It is a candidate surface-object-corrected elevation model for comparison with the original GLO-30 DSM; it must not be described as surveyed bare-earth truth.
+
+- Publisher dataset record: [University of Bristol — FABDEM V1-2](https://research-information.bris.ac.uk/en/datasets/fabdem-v1-2/).
+- Dataset DOI: [10.5523/bris.s5hqmjcdj8yo2ibzi9b4ew3sn](https://doi.org/10.5523/bris.s5hqmjcdj8yo2ibzi9b4ew3sn).
+- Peer-reviewed methods paper: [Hawker et al. (2022), A 30 m global map of elevation with forests and buildings removed](https://doi.org/10.1088/1748-9326/ac4d4f).
+
+### 25.1 Scientific suitability
+
+FABDEM is relevant because the current Copernicus input is a DSM and vegetation/building elevations may affect local sinks, saddles and flow paths. A matched-grid comparison could test whether the drainage graph and conditioning-method trade-offs are sensitive to this correction. However:
+
+- FABDEM is derived from Copernicus GLO-30, so it is not an independent elevation measurement and cannot independently validate the Copernicus surface.
+- The product applies model-based corrections and processing; residual artefacts and terrain-specific uncertainty remain possible.
+- Its nominal 30 m source spacing does not mean that the current 500 m comparison grid resolves channel-scale terrain.
+- A FABDEM comparison would be a terrain-source sensitivity experiment, not a substitute for field-surveyed bare-earth DTM or observed catchment boundaries.
+
+### 25.2 Licensing and disposition
+
+The University of Bristol V1-2 dataset record identifies **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**. This is a non-commercial, share-alike data licence and must not be silently treated as equivalent to the repository's Apache-2.0 software licence.
+
+No FABDEM data has been downloaded, committed, redistributed or incorporated into the simulator in this increment. No project-wide geospatial licence exception or approval is made here. Before using or publishing derived FABDEM data, the project must establish that the intended research and any subsequent distribution comply with the applicable dataset licence; any commercial-use requirement needs separate permission or a different data source.
+
+**Disposition:** retain FABDEM V1-2 as a scientifically relevant candidate for a later, licence-aware terrain-source sensitivity experiment. Do not label it ground truth, do not add it as a mandatory dependency, and do not change the current GLO-30 workflow until data-use and redistribution constraints have been resolved.
+
+
+## 26. Independently mapped coastal outlet sensitivity — completed
+
+The existing Natural Earth coastal-outlet workflow is included in this consolidated investigation branch so that outlet assumptions are not limited to arbitrary raster-edge masks. It uses the independently supplied Natural Earth 1:10m ocean polygon layer to derive land-side cells adjacent to mapped ocean, then compares Priority-Flood with the default raster-boundary outlets against Priority-Flood with the additional coastal outlet cells.
+
+This is a different geographic experiment from the N16/E106 single-tile matched-method comparison. It uses the existing 660 × 660, 500 m regional terrain workflow around N16/E108 and records source tile checksums, the Natural Earth source checksum, outlet counts, fill-depth summaries, contributing-area diagnostics and exact downstream-link/network changes.
+
+The ocean mask is an explicit ocean-only input. It does not infer inland lakes, estuaries, tidal connectivity, river mouths, local shoreline detail or coastal hydraulic boundary conditions. Natural Earth 1:10m coastlines are cartographically generalised and are not a surveyed shoreline. The resulting coastal-adjacent cells are a more interpretable outlet hypothesis than treating every raster edge as a physical outlet, but they are not automatically validated catchment outlets.
+
+The workflow completed successfully on 2 January 2027: [Actions run 53321315566](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53321315566), artifact [coastal-outlet-mask-report, ID 18475606287](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53321315566/artifacts/18475606287). Artifact SHA-256: `c66cb7b65c800a471f667d450cb3d447daaed3263d39d367e60ad715875c2370`.
+
+The comparison grid contains 281,981 valid cells and 153,619 no-data cells. Six Copernicus tiles were available in the requested 3 × 3 area; the mosaic checksum is `c4b6104035f6c232e2262f780dd2b9f7dfc07b15e97bebc50ba18a7d3d62663e`. Natural Earth 1:10m ocean data checksum is `db626fcd5d50b096b156c78a2cc95011b39f32a61b4e47d147e3f7a77b8b2719`. The derived mask produced 1,608 land-side ocean-adjacent outlet cells.
+
+### 26.1 Measured result
+
+| Diagnostic | Raster-boundary baseline | Additional Natural Earth coastal outlets |
+|---|---:|---:|
+| Total outlet cells | 728 | 2,335 |
+| Filled cells | 17,914 | 16,600 |
+| Maximum fill depth | 838.379 m | 838.379 m |
+| Maximum contributing area | 62,365.25 km² | 10,824.75 km² |
+| Downstream edges | 281,253 | 279,646 |
+
+The coastal mask changed 1,483 downstream links; 278,163 shared link sources retained the same immediate downstream cell. Exact link agreement was 99.4697% and edge-set Jaccard was 98.3826%. No previously disconnected source cells became connected; the baseline graph already assigned the valid cells.
+
+Thresholded channel-candidate set Jaccard values were:
+
+| Minimum contributing area | Baseline candidates | Coastal-mask candidates | Jaccard |
+|---|---:|---:|---:|
+| 1 km² | 199,938 | 199,506 | 99.4308% |
+| 10 km² | 126,968 | 126,589 | 99.3467% |
+| 50 km² | 7,169 | 6,713 | 91.2648% |
+| 100 km² | 4,911 | 4,351 | 85.6856% |
+
+### 26.2 Interpretation
+
+The independently mapped ocean mask materially changes the maximum contributing area and outlet count, while leaving most immediate downstream links and the 1/10 km² candidate sets unchanged. The largest basin/contributing-area statistic is therefore highly sensitive to outlet convention, even when the broad candidate network at lower thresholds is nearly unchanged. Higher contributing-area thresholds show greater candidate-set sensitivity.
+
+This is stronger evidence that arbitrary raster-boundary outlet seeding can dominate some basin metrics. It still does not prove that the Natural Earth-derived cells are the correct physical outlets: the coastline is generalised, the grid includes no-data gaps, and ocean adjacency does not establish river-mouth connectivity, tidal conditions or local hydrological catchments. The unchanged maximum fill depth also shows that this outlet change does not remove the deepest terrain depression/fill requirement.
+
+No outlet convention is selected as a production default. The experiment is a sensitivity diagnostic, not calibrated hydrology or coastal inundation validation. Issue #111 remains open for higher-quality terrain, complete upstream context, and independent catchment/outlet evidence.

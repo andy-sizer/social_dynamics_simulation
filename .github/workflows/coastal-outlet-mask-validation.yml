@@ -7,6 +7,7 @@ on:
       - v3.0.5-coastline-outlet-mask
       - v3.0.5-coastal-d8-topology-diagnostics
       - v3.0.5
+      - v3.0.8-drainage-comparison-followup
     paths:
       - .github/workflows/coastal-outlet-mask-validation.yml
       - implementations/python/src/social_dynamics_simulation/geography/hydrology/coastal_outlets.py
