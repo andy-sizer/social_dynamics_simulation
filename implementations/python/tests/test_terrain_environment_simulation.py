@@ -1108,7 +1108,7 @@ def test_user_process_registration_checkpoint_restores_process_state():
     )
     restored_snapshot = restored.restore_checkpoint(checkpoint)
     restored.resume_run(restored_snapshot.run_id)
-    restored.advance_run(restored_snapshot.run_id, 3)
+    restored.advance_run(restored_snapshot.run_id, 5)
 
     assert source_processes[0].ticks == [0, 1]
     assert restored_processes[0].ticks == [0, 1, 2, 3, 4]
