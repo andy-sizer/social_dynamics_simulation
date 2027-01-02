@@ -427,7 +427,10 @@ class TerrainEnvironmentEventBackend:
             raise ValueError("horizon_exclusive must be an integer from 1 to 10000")
         if scenario_id not in {"valley_storm", "river_floodplain", "spatial_soil"}:
             raise ValueError("unsupported terrain/environment scenario_id")
-        if storm_composition_policy not in {"additive", "maximum"}:
+        if not isinstance(storm_composition_policy, str) or storm_composition_policy not in {
+            "additive",
+            "maximum",
+        }:
             raise ValueError("storm_composition_policy must be additive or maximum")
         if (
             scenario_id == "river_floodplain"
