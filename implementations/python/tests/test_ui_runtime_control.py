@@ -561,6 +561,25 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert "drought_lifecycle" in page
     assert "storm_track_update" in page
     assert "spatial_rainfall_pulse" in page
+    for event_type in (
+        "river_flood_event",
+        "tsunami_event",
+        "storm_surge_event",
+        "volcanic_eruption",
+        "earthquake_event",
+        "wildfire_event",
+    ):
+        assert event_type in page
+    assert 'id="hazard-cells"' in page
+    assert 'id="hazard-action"' in page
+    assert 'id="field-river-flood"' in page
+    assert 'id="field-tsunami"' in page
+    assert 'id="field-storm-surge"' in page
+    assert 'id="field-volcano"' in page
+    assert 'id="field-earthquake"' in page
+    assert 'id="field-wildfire"' in page
+    assert "planned event footprint/track" in page
+    assert "event_handler_only" not in page  # representation limits are documented in UI copy
     assert "ensureEventEntriesCurrent();" in page
     assert 'byId("event-plan").addEventListener("change"' in page
     assert 'id="target-tick" type="number" min="0" max="500"' in page
