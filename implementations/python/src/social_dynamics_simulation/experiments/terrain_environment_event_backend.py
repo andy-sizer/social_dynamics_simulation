@@ -529,63 +529,87 @@ class TerrainEnvironmentEventBackend:
         storm_events: tuple[StormLifecycleEvent, ...],
         pulses: dict[int, float],
         spatial_pulses: dict[int, tuple[tuple[float | None, ...], ...]] | None = None,
-        track_updates: dict[int, StormTrackUpdate] | None = None,
+        track_updates: tuple[tuple[EnvironmentalEvent, StormTrackUpdate], ...] = (),
         precipitation_multipliers: dict[int, float] | None = None,
     ) -> tuple[RasterLayer, ...]:
+        """Compose independent storm fields and other rainfall inputs per tick."""
         spatial_pulses = spatial_pulses or {}
-        track_updates = track_updates or {}
         precipitation_multipliers = precipitation_multipliers or {}
         world = (
             build_demo_river_floodplain_world()
             if self._scenario_id == "river_floodplain"
             else build_demo_world()
         )
-        storm = StormState(
-            storm_id="demo-storm",
-            centre_row=4.0,
-            centre_column=5.0,
-            radius_cells=3.0,
-            peak_rainfall_mm_per_tick=8.0,
-            velocity_columns_per_tick=0.5,
-        )
-        events_by_tick: dict[int, list[StormLifecycleEvent]] = {}
-        for event in storm_events:
-            events_by_tick.setdefault(event.tick, []).append(event)
+        track_by_storm: dict[str, list[tuple[int, StormTrackUpdate]]] = {}
+        for event, update in track_updates:
+            track_by_storm.setdefault(update.storm_id, []).append((event.tick, update))
 
-        active = False
-        intensity = storm.intensity_multiplier
-        layers: list[RasterLayer] = []
-        for tick in range(self._horizon):
-            for event in events_by_tick.get(tick, []):
-                if event.action == "start":
-                    if active:
-                        raise ValueError("storm cannot start while already active")
-                    active = True
-                elif event.action == "intensity_change":
-                    if not active:
-                        raise ValueError("storm intensity cannot change while inactive")
-                    intensity = float(event.intensity_multiplier)
-                else:
-                    if not active:
-                        raise ValueError("storm cannot end while inactive")
-                    active = False
-
-            track_update = track_updates.get(tick)
-            if track_update is not None:
-                if not active:
-                    raise ValueError("storm track cannot be updated while inactive")
-                storm = replace(
-                    storm,
-                    centre_row=track_update.centre_row,
-                    centre_column=track_update.centre_column,
-                    velocity_rows_per_tick=track_update.velocity_rows_per_tick,
-                    velocity_columns_per_tick=track_update.velocity_columns_per_tick,
+        storm_layers: tuple[RasterLayer, ...]
+        if storm_events:
+            lifecycle_by_storm: dict[str, list[StormLifecycleEvent]] = {}
+            for event in storm_events:
+                lifecycle_by_storm.setdefault(event.storm_id, []).append(event)
+            storm_plans: list[StormInstancePlan] = []
+            for storm_id in sorted(lifecycle_by_storm):
+                transitions = tuple(
+                    StormLifecycleTransition(
+                        event.tick, event.action, event.intensity_multiplier
+                    )
+                    for event in lifecycle_by_storm[storm_id]
                 )
-
-            storm_layer = rainfall_field(
-                world,
-                replace(storm, intensity_multiplier=intensity if active else 0.0),
+                fixes = tuple(
+                    StormTrackFix(
+                        tick,
+                        update.centre_row,
+                        update.centre_column,
+                        update.velocity_rows_per_tick,
+                        update.velocity_columns_per_tick,
+                    )
+                    for tick, update in sorted(
+                        track_by_storm.get(storm_id, []), key=lambda item: item[0]
+                    )
+                )
+                initial = StormState(
+                    storm_id=storm_id,
+                    centre_row=4.0,
+                    centre_column=5.0,
+                    radius_cells=3.0,
+                    peak_rainfall_mm_per_tick=8.0,
+                    velocity_columns_per_tick=0.5,
+                )
+                storm_plans.append(
+                    StormInstancePlan(storm_id, initial, transitions, fixes)
+                )
+            unknown_track_ids = set(track_by_storm) - set(lifecycle_by_storm)
+            if unknown_track_ids:
+                raise ValueError(
+                    "storm track updates refer to unknown storm IDs: "
+                    + ", ".join(sorted(unknown_track_ids))
+                )
+            collection = StormCollectionPlan(
+                tuple(storm_plans),
+                self._horizon,
+                self._storm_composition_policy,
             )
+            storm_layers = tuple(
+                frame.rainfall for frame in compose_storm_rainfall(world, collection)
+            )
+        else:
+            storm_layers = tuple(
+                RasterLayer(
+                    f"environmental-event-rainfall-{tick}",
+                    "rainfall",
+                    "mm",
+                    tuple(
+                        tuple(0.0 if value is not None else None for value in row)
+                        for row in world.elevation.values
+                    ),
+                )
+                for tick in range(self._horizon)
+            )
+
+        layers: list[RasterLayer] = []
+        for tick, storm_layer in enumerate(storm_layers):
             pulse = pulses.get(tick, 0.0)
             spatial = spatial_pulses.get(tick)
             if spatial is not None and (
@@ -619,7 +643,6 @@ class TerrainEnvironmentEventBackend:
                     tuple(combined_rows),
                 )
             )
-            storm = advance_storm(storm)
         return tuple(layers)
 
     def attach_restored_run(
