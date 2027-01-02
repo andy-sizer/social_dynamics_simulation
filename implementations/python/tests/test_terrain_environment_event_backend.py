@@ -6,7 +6,6 @@ import json
 
 import pytest
 
-
 from social_dynamics_simulation.application.terrain_environment_simulation import (
     TerrainEnvironmentSimulation,
 )

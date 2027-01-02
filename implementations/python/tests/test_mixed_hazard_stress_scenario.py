@@ -2,7 +2,6 @@
 
 import pytest
 
-
 from social_dynamics_simulation.experiments.environment_event_runner import (
     EnvironmentalEventRunner,
 )

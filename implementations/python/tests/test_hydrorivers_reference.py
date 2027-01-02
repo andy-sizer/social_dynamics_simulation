@@ -2,7 +2,6 @@
 
 import pytest
 
-
 from social_dynamics_simulation.data.hydrorivers.reference import (
     HydroRiversReach,
     compare_hydrorivers_with_d8_candidates,

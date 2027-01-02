@@ -13,9 +13,6 @@ sys.path.insert(0, str(BENCHMARK_ROOT))
 import merge_scheduler_rss as rss_merge  # noqa: E402
 import run_scheduler_scaling as scaling  # noqa: E402
 
-
-
-
 pytestmark = pytest.mark.fast
 
 
