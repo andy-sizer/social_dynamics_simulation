@@ -1,13 +1,11 @@
 """Contract tests for parameterised scheduler workload scaling."""
 
-
-import pytest
-
-pytestmark = pytest.mark.fast
 from __future__ import annotations
 
 import sys
 from pathlib import Path
+
+import pytest
 
 BENCHMARK_ROOT = Path(__file__).resolve().parents[1] / "benchmarks"
 sys.path.insert(0, str(BENCHMARK_ROOT))
@@ -15,6 +13,9 @@ sys.path.insert(0, str(BENCHMARK_ROOT))
 import merge_scheduler_rss as rss_merge  # noqa: E402
 import run_scheduler_scaling as scaling  # noqa: E402
 
+
+
+pytestmark = pytest.mark.fast
 
 def test_workload_catalogue_covers_required_scaling_dimensions():
     assert {item.event_density for item in scaling.DEFAULT_WORKLOADS} >= {
@@ -51,6 +52,7 @@ def test_every_scheduler_executes_exact_workload_counts():
 
 
 @pytest.mark.benchmark
+@pytest.mark.benchmark
 def test_measurement_retains_raw_samples_and_repeat_order():
     import random
 
@@ -68,6 +70,7 @@ def test_measurement_retains_raw_samples_and_repeat_order():
         assert row["trial_order_by_repeat"] == trial_orders
 
 
+@pytest.mark.benchmark
 @pytest.mark.benchmark
 def test_isolated_rss_sample_reports_validated_work_and_memory():
     import os

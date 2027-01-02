@@ -9,8 +9,6 @@ from urllib.request import Request, urlopen
 
 import pytest
 
-pytestmark = [pytest.mark.fast, pytest.mark.integration]
-
 from social_dynamics_simulation.ui.ui_live_scenario import render_live_scenario_app
 from social_dynamics_simulation.ui.ui_observation_contracts import EventObservation
 from social_dynamics_simulation.ui.ui_runtime_control import (
@@ -18,6 +16,8 @@ from social_dynamics_simulation.ui.ui_runtime_control import (
     create_local_server,
 )
 
+
+pytestmark = [pytest.mark.fast, pytest.mark.integration]
 
 def create_payload(request_id: str = "create-1") -> dict[str, object]:
     return {"request_id": request_id, "rng_seed": 42}
