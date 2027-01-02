@@ -626,7 +626,12 @@ class TerrainEnvironmentEventBackend:
                         track_by_storm.get(storm_id, []), key=lambda item: item[0]
                     )
                 )
-                initial = StormState(
+                start_event = next(
+                    event
+                    for event in lifecycle_by_storm[storm_id]
+                    if event.action == "start"
+                )
+                initial = start_event.initial_state or StormState(
                     storm_id=storm_id,
                     centre_row=4.0,
                     centre_column=5.0,
