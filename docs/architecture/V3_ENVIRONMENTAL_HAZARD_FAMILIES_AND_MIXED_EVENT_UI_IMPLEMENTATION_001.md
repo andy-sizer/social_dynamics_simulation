@@ -283,3 +283,18 @@ Vegetation consequences require an explicit ecological response process coupled 
 - checkpoint/replay state, diagnostics and provenance for ecological parameters.
 
 The coupling must avoid double-counting evapotranspiration: atmospheric demand, actual soil-water-limited ET and vegetation transpiration are related quantities, not interchangeable independent losses. The current uniform ET demand remains a prescribed soil-water forcing and is not a vegetation physiology model. The vegetation response extension is outstanding work, not a claim that the above processes are already available.
+
+
+## 14. Independent storm collection foundation — 2 January 2027
+
+The `environment/storms/collection.py` module introduces a deterministic, pure planning/evaluation boundary for multiple independently identified storm instances. It provides:
+
+- `StormInstancePlan`: one storm identity, initial `StormState`, lifecycle transitions and ordered model-grid track fixes;
+- strict per-storm validation: exactly one start/end, positive active interval, intensity and track changes strictly inside that interval, and no duplicate same-tick fixes;
+- `StormCollectionPlan`: unique storm identities, an exclusive horizon and an explicit overlap policy;
+- `additive` and `maximum` cell-wise rainfall composition, with stable storm-ID iteration;
+- per-storm peak-rainfall diagnostics and a canonical SHA-256 plan fingerprint that is independent of storm tuple ordering but sensitive to policy and input changes.
+
+This is a tested planning/forcing foundation, **not yet end-to-end multi-storm support in the terrain event backend**. The current runtime-facing event adapter and its event-history/checkpoint wiring still use the legacy single-storm state contract. The next integration work must migrate that state and event provenance coherently, including checkpoint continuation and the live editor, before issue #131 can be marked complete. The two overlap policies are available as explicit choices; neither represents a physical storm-storm interaction model. Additive composition is the compatibility default in the collection plan, while maximum is an alternative envelope rule. No cap or interaction physics is implied.
+
+The new tests cover independent active intervals and track changes, additive versus maximum overlap, storm-scoped intensity changes, lifecycle/track validation, no-data preservation and canonical plan fingerprints. Full Python CI and Code Quality are required on the consolidated increment before PR readiness is claimed.
