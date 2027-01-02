@@ -1,8 +1,8 @@
 # V3 Python Test Architecture
 
 **Status:** Proposed architecture and incremental migration baseline  
-**Version:** 0.3  
-**Baseline:** V3.0.8, including merged PR #143  
+**Version:** 0.8  
+**Baseline:** V3.0.8, including merged PR #144  
 **Scope:** Python implementation test strategy; designed to remain implementation-language-neutral where practical.
 
 ## 1. Purpose
@@ -132,8 +132,8 @@ Adopt incrementally:
 2. Register marker definitions and document their semantics without bulk-marking every existing test. **Completed in this increment.**
 3. Establish a small set of shared deterministic scenario/fixture helpers where duplication is demonstrated.
 4. Pilot classification on representative scheduler, environmental, geography and UI tests. **Completed in PR #144.** CI selection remains unchanged pending runtime and dependency/skip evidence.
-5. Measure Lane A runtime and identify slow or externally dependent tests currently mixed into it. **Next.**
-6. Split workflows only where the split improves clarity, reliability or cost; avoid multiplying workflows without a clear execution boundary.
+5. Instrument Lane A to report suite duration, slowest tests and optional-dependency skip outcomes. **Completed in PR #145; first measured PR run supplies the baseline.**
+6. Review the measured Lane A baseline and split workflows only where the evidence shows a meaningful improvement in clarity, reliability or cost. **Reviewed in PR #145; no split is justified at the current scale.**
 7. Apply the conventions to all new tests and update touched legacy tests opportunistically.
 8. Revisit the inventory after each significant V3 increment; remove obsolete tests only with evidence that their contract is superseded.
 
@@ -155,6 +155,32 @@ The first representative pilot is deliberately narrow. It validates marker seman
 No `scientific`, `external_data`, `slow` or `nondeterministic` markers are applied in this pilot. The inspected geography and hazard tests are synthetic software tests, not independent empirical validation. Elapsed-time evidence has not yet justified a `slow` classification. The marker `benchmark` is function-level where only selected tests measure performance.
 
 This pilot does not change pytest selection, workflow triggers, or coverage gates. In particular, benchmark-marked tests remain in the existing main suite until an explicit execution path and measured lane boundary are established. The next step is to capture Lane A duration and skip/dependency outcomes before excluding any tests or creating another workflow.
+
+## 9B. Lane A measurement instrumentation
+
+PR #145 adds measurement without changing the Lane A test selection or coverage gates:
+
+- Pytest emits its normal top-25 slowest-test report and a JUnit XML report for every main Python CI run.
+- A post-test summary records the reported test count, aggregate pytest suite time, skip count and skip reasons, plus the 15 slowest individual tests.
+- The JUnit XML and compact JSON summary are retained with the existing 90-day Python CI artifact.
+- The GitHub Actions step summary exposes the measurements directly alongside the run.
+
+Four instrumented PR-head runs on GitHub-hosted Ubuntu latest / Python 3.13.18 produced:
+
+| Workflow run | Tests | Skipped | Pytest suite time | Slowest test |
+|---|---:|---:|---:|---:|
+| [53302137709](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53302137709) | 1,869 passed | 0 | 59.108 s | 20.133 s |
+| [53302507127](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53302507127) | 1,869 passed | 0 | 49.564 s | 15.473 s |
+| [53302732813](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53302732813) | 1,869 passed | 0 | 37.829 s | 11.299 s |
+| [53302927019](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53302927019) | 1,869 passed | 0 | 63.102 s | 21.335 s |
+
+The slowest test in all four runs was `tests.test_statistics.test_runner_completes_and_rebuilds_outputs_from_checkpoints`. It exercises the V2 sensitivity runner's 54-run checkpoint/recovery path. The next slowest test took 3.508, 2.591, 2.014 and 3.460 seconds respectively.
+
+These observations are an initial range, not a statistically characterised timing distribution. The suite takes approximately 38–63 seconds of pytest execution, with no skips in any run. Moving a single 11–21-second test to a separate workflow would add another dependency-installation and runner lifecycle. The current evidence therefore does not justify another workflow or making this regression non-gating. Keep it in Lane A; revisit if repeated measurements show material growth or a broader cluster of long-running tests emerges.
+
+The aggregate suite time is pytest-reported test execution time, not total workflow wall-clock time; dependency installation, wheel builds, package checks, compilation and the V2.0.6 smoke test remain separate workflow costs. Individual test timings include fixture/setup costs and should be used to locate candidates, not treated as isolated production-performance benchmarks.
+
+No test is excluded, no marker-based selection is introduced, and no workflow is split. Optional-dependency skips remain visible rather than being treated as successful execution of skipped behaviour.
 
 ## 10. Rust readiness
 
