@@ -6,11 +6,7 @@ from pathlib import Path
 import pytest
 
 BENCHMARK = runpy.run_path(
-    str(
-        Path(__file__).parents[1]
-        / "benchmarks"
-        / "benchmark_mixed_event_scenarios.py"
-    )
+    str(Path(__file__).parents[1] / "benchmarks" / "benchmark_mixed_event_scenarios.py")
 )
 build_mixed_event_benchmark_cases = BENCHMARK["build_mixed_event_benchmark_cases"]
 run_mixed_event_benchmark = BENCHMARK["run_mixed_event_benchmark"]
