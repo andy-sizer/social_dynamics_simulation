@@ -16,12 +16,14 @@ from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from statistics import median
 
-from .environment_event_runner import (
+from social_dynamics_simulation.experiments.environment_event_runner import (
     EnvironmentalEvent,
     EnvironmentalEventPlan,
     EnvironmentalEventRunner,
 )
-from .terrain_environment_event_backend import TerrainEnvironmentEventBackend
+from social_dynamics_simulation.experiments.terrain_environment_event_backend import (
+    TerrainEnvironmentEventBackend,
+)
 
 
 @dataclass(frozen=True, slots=True)
