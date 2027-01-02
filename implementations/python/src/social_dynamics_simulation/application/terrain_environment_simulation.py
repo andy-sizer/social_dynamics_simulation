@@ -1003,6 +1003,15 @@ class _CustomWorldTerrainEnvironmentStateCodec:
             raise ValueError(
                 "checkpoint evapotranspiration rasters do not match world grid"
             )
+        for layer in rainfall_schedule + evapotranspiration_schedule:
+            for row in range(world.grid.rows):
+                for column in range(world.grid.columns):
+                    if (world.elevation.values[row][column] is None) != (
+                        layer.values[row][column] is None
+                    ):
+                        raise ValueError(
+                            "checkpoint forcing rasters must preserve the world's no-data mask"
+                        )
         raw_config = payload["process_config"]
         expected_config = {
             "infiltration_capacity_mm",
