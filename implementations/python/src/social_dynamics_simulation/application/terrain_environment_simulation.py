@@ -1339,8 +1339,7 @@ class TerrainEnvironmentSimulation:
                 # withdrawals are not a discharge law and can exceed the
                 # rainfall-derived water available during drought forcing.
                 reach_outflow_schedule_m3=tuple(
-                    (("north", 0.0), ("south", 0.0), ("main", 0.0))
-                    for _ in range(500)
+                    (("north", 0.0), ("south", 0.0), ("main", 0.0)) for _ in range(500)
                 ),
                 floodplain_drainage_schedule_m3=tuple(0.0 for _ in range(500)),
                 boundary_cells_are_outlets=boundary_cells_are_outlets,
