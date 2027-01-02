@@ -698,7 +698,6 @@ class TerrainEnvironmentEventBackend:
             event.event_id
             for event, translated in self._events
             if event.event_type == "storm_lifecycle"
-            and translated.storm_id != self._primary_storm_id
             and event.tick < snapshot.tick
         }
         self._recorded_drought_event_ids = {
@@ -903,6 +902,7 @@ class TerrainEnvironmentEventBackend:
             rainfall_schedule_mm=rainfall_schedule,
             evapotranspiration_schedule_mm=evapotranspiration_schedule,
             source_config_fingerprint=self.plan_fingerprint,
+            record_storm_events=False,
         )
         self._run_id = created.run_id
         return created
@@ -937,7 +937,6 @@ class TerrainEnvironmentEventBackend:
             raise RuntimeError("a storm track update event was missed by the runtime")
         if any(
             event.event_type == "storm_lifecycle"
-            and translated.storm_id != self._primary_storm_id
             and event.tick < current_tick
             and event.event_id not in self._recorded_storm_event_ids
             for event, translated in self._events
@@ -978,7 +977,6 @@ class TerrainEnvironmentEventBackend:
             (event, translated)
             for event, translated in self._events
             if event.event_type == "storm_lifecycle"
-            and translated.storm_id != self._primary_storm_id
             and current_tick <= event.tick < exclusive_tick
             and event.event_id not in self._recorded_storm_event_ids
         ]
