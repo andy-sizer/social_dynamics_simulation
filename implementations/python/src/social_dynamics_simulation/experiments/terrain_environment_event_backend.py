@@ -387,6 +387,7 @@ class TerrainEnvironmentEventBackend:
         self._run_id: str | None = None
         self._recorded_rainfall_event_ids: set[str] = set()
         self._recorded_track_event_ids: set[str] = set()
+        self._recorded_drought_event_ids: set[str] = set()
         self._plan_fingerprint: str | None = None
         self._declared_plan_fingerprint: str | None = None
         self._execution_mode: str | None = None
@@ -494,9 +495,11 @@ class TerrainEnvironmentEventBackend:
         pulses: dict[int, float],
         spatial_pulses: dict[int, tuple[tuple[float | None, ...], ...]] | None = None,
         track_updates: dict[int, StormTrackUpdate] | None = None,
+        precipitation_multipliers: dict[int, float] | None = None,
     ) -> tuple[RasterLayer, ...]:
         spatial_pulses = spatial_pulses or {}
         track_updates = track_updates or {}
+        precipitation_multipliers = precipitation_multipliers or {}
         world = (
             build_demo_river_floodplain_world()
             if self._scenario_id == "river_floodplain"
@@ -567,7 +570,7 @@ class TerrainEnvironmentEventBackend:
                             "spatial rainfall grid must preserve the world's no-data mask"
                         )
                     combined.append(
-                        None if value is None else value + pulse + float(spatial_value)
+                        None if value is None else (value + pulse + float(spatial_value)) * precipitation_multipliers.get(tick, 1.0)
                     )
                 combined_rows.append(tuple(combined))
             layers.append(
@@ -612,6 +615,11 @@ class TerrainEnvironmentEventBackend:
             event.event_id
             for event, _ in self._events
             if event.event_type == "storm_track_update" and event.tick < snapshot.tick
+        }
+        self._recorded_drought_event_ids = {
+            event.event_id
+            for event, _ in self._events
+            if event.event_type == "drought_lifecycle" and event.tick < snapshot.tick
         }
 
     def prepare(self):
