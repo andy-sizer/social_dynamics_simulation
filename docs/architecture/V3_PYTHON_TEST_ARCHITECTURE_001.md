@@ -1,8 +1,8 @@
 # V3 Python Test Architecture
 
 **Status:** Proposed architecture and incremental migration baseline  
-**Version:** 0.8  
-**Baseline:** V3.0.8, including merged PR #144  
+**Version:** 0.9  
+**Baseline:** V3.0.8, including merged PR #146  
 **Scope:** Python implementation test strategy; designed to remain implementation-language-neutral where practical.
 
 ## 1. Purpose
@@ -178,7 +178,7 @@ The slowest test in all four runs was `tests.test_statistics.test_runner_complet
 
 These observations are an initial range, not a statistically characterised timing distribution. The suite takes approximately 38–63 seconds of pytest execution, with no skips in any run. Moving a single 11–21-second test to a separate workflow would add another dependency-installation and runner lifecycle. The current evidence therefore does not justify another workflow or making this regression non-gating. Keep it in Lane A; revisit if repeated measurements show material growth or a broader cluster of long-running tests emerges.
 
-The aggregate suite time is pytest-reported test execution time, not total workflow wall-clock time; dependency installation, wheel builds, package checks, compilation and the V2.0.6 smoke test remain separate workflow costs. Individual test timings include fixture/setup costs and should be used to locate candidates, not treated as isolated production-performance benchmarks.
+The aggregate suite time is pytest-reported test execution time, not total workflow wall-clock time; dependency installation, wheel builds, package checks, compilation and the V2.0.6 compatibility smoke test were separate workflow costs at that historical baseline. PR #146 subsequently removed the V2.0.6 smoke test along with the retired V2 runtime. Individual test timings include fixture/setup costs and should be used to locate candidates, not treated as isolated production-performance benchmarks.
 
 No test is excluded, no marker-based selection is introduced, and no workflow is split. Optional-dependency skips remain visible rather than being treated as successful execution of skipped behaviour.
 
