@@ -1366,8 +1366,12 @@ class TerrainEnvironmentSimulation:
             rainfall_schedule_mm=rainfall_schedule_mm,
             evapotranspiration_schedule_mm=evapotranspiration_schedule_mm,
         )
-        primary_storm_id = event_plan[0].storm_id
-        state.process.storm = replace(state.process.storm, storm_id=primary_storm_id)
+        primary_start = next(
+            event for event in event_plan if event.action == "start"
+        )
+        state.process.storm = primary_start.initial_state or replace(
+            state.process.storm, storm_id=primary_start.storm_id
+        )
         state.storm_lifecycle = StormScenarioState(
             state.process.storm, event_plan, record_history=record_storm_events
         )
