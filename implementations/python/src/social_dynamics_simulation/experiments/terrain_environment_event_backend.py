@@ -597,7 +597,13 @@ class TerrainEnvironmentEventBackend:
         if self._world is None:
             return None
         environmental = self._environmental_state
-        process = self._process_config
+        process = self._process_config or EnvironmentalProcessConfig(
+            infiltration_capacity_mm=2.0,
+            soil_capacity_mm=5.0,
+            surface_water_capacity_mm=3.0,
+            route_runoff=self._route_runoff,
+            boundary_cells_are_outlets=self._boundary_cells_are_outlets,
+        )
         river = self._river_floodplain
         return {
             "environmental_state": (
@@ -615,10 +621,7 @@ class TerrainEnvironmentEventBackend:
                     ),
                 }
             ),
-            "process_config": (
-                None
-                if process is None
-                else {
+            "process_config": {
                     "infiltration_capacity_mm": process.infiltration_capacity_mm,
                     "soil_capacity_mm": process.soil_capacity_mm,
                     "surface_water_capacity_mm": process.surface_water_capacity_mm,
@@ -638,8 +641,7 @@ class TerrainEnvironmentEventBackend:
                             process.soil_capacity_by_cell_mm
                         )
                     ),
-                }
-            ),
+            },
             "river_floodplain": (
                 None
                 if river is None
