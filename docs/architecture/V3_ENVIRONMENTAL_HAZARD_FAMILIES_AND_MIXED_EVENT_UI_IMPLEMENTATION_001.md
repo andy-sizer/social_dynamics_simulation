@@ -262,3 +262,8 @@ Keep three distinct concepts in the UI and data model: current live runtime stat
 ### 13.5 Verification strategy
 
 Every mixed-event feature must have: handler payload/contract tests; event-before-process ordering tests; mixed and overlapping-event integration tests; conservation or domain-balance checks where applicable; checkpoint/restore continuation tests; UI authoring and map/timeline interaction tests; and explicit negative tests for unsupported combinations. Synthetic scenarios validate software behaviour only. Empirical validation requires independent observations and must be documented separately.
+### 11.8 Advanced event-plan editing and verification
+
+The advanced JSON editor now synchronises its parsed event plan back into the structured event list, timeline and planned storm-track map preview when the user leaves the editor. Invalid JSON is reported in the builder status without silently replacing the text. The embedded browser script was syntax-compiled successfully.
+
+Python CI run [53250982030](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53250982030) passed **1,775 tests**, with **100.00% line and branch coverage**, on the advanced-editor synchronisation test increment. Python Code Quality run [53250982025](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53250982025) passed. An earlier CI run exposed an incorrect static assertion string in the new test; the assertion was corrected, and the subsequent full CI run passed.
