@@ -52,9 +52,7 @@ class ProcessCompositionPlan:
     def __post_init__(self) -> None:
         if not isinstance(self.components, tuple) or not self.components:
             raise ValueError("process composition requires a non-empty tuple")
-        if not all(
-            isinstance(item, ProcessComponentSpec) for item in self.components
-        ):
+        if not all(isinstance(item, ProcessComponentSpec) for item in self.components):
             raise TypeError("components must contain ProcessComponentSpec values")
         ids = [item.component_id for item in self.components]
         if len(set(ids)) != len(ids):
@@ -68,8 +66,7 @@ class ProcessCompositionPlan:
         }
         if missing:
             raise ValueError(
-                "process dependencies are not registered: "
-                + ", ".join(sorted(missing))
+                "process dependencies are not registered: " + ", ".join(sorted(missing))
             )
         self.ordered_components()
 
@@ -173,7 +170,9 @@ class WindowedRecurringProcess:
         if not isinstance(dependency_specs, tuple) or not all(
             isinstance(item, ProcessComponentSpec) for item in dependency_specs
         ):
-            raise TypeError("dependency_specs must be a tuple of ProcessComponentSpec values")
+            raise TypeError(
+                "dependency_specs must be a tuple of ProcessComponentSpec values"
+            )
         if {item.component_id for item in dependency_specs} != set(spec.dependencies):
             raise ValueError("dependency specs must match the component dependencies")
         if plan_fingerprint is not None and (
@@ -205,10 +204,7 @@ class WindowedRecurringProcess:
             item.component_id
             for item in self._dependency_specs
             if tick < item.active_from_tick
-            or (
-                item.active_until_tick is not None
-                and tick >= item.active_until_tick
-            )
+            or (item.active_until_tick is not None and tick >= item.active_until_tick)
         ]
         if inactive:
             raise RuntimeError(
