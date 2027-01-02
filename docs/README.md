@@ -35,6 +35,7 @@ Historical migration inventories, asset audits, and archived snapshots are retai
 - [V3 foundational environmental and geographical systems](scientific/V3_FOUNDATIONAL_ENVIRONMENTAL_AND_GEOGRAPHICAL_SYSTEMS_001.md)
 - [V3 geography, geology, terrain and hydrology review](scientific/V3_GEOGRAPHY_GEOLOGY_TERRAIN_HYDROLOGY_REVIEW_001.md)
 - [V3 environmental hazards and extreme events review](scientific/V3_ENVIRONMENTAL_HAZARDS_AND_EXTREME_EVENTS_REVIEW_001.md)
+- [V3 environmental event dataset catalogue](scientific/V3_ENVIRONMENTAL_EVENT_DATASET_CATALOGUE_001.md)
 - [V3 environmental hazard families and mixed-event UI implementation plan](architecture/V3_ENVIRONMENTAL_HAZARD_FAMILIES_AND_MIXED_EVENT_UI_IMPLEMENTATION_001.md)
 - [Haiyan ERA5 total-precipitation forcing](scientific/V3_HAIYAN_ERA5_PRECIPITATION_FORCING_001.md)
 - [V3 scientific model specification 001](scientific/V3_SCIENTIFIC_MODEL_SPECIFICATION_001.md)
