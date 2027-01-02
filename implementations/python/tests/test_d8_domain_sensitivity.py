@@ -43,9 +43,9 @@ def test_upstream_domain_truncation_removes_contributing_cells_without_changing_
     assert full.basin_sizes == (((3, 1), 12),)
     assert cropped.basin_sizes == (((2, 1), 9),)
     assert full.valid_cell_count - cropped.valid_cell_count == 3
-    assert (
-        full.basin_sizes[0][1] - cropped.basin_sizes[0][1]
-    ) / full.basin_sizes[0][1] == 0.25
+    full_basin_size = full.basin_sizes[0][1]
+    cropped_basin_size = cropped.basin_sizes[0][1]
+    assert cropped_basin_size == full_basin_size * 0.75
 
 
 def test_nodata_strip_splits_one_connected_basin_into_two_terminal_basins():
