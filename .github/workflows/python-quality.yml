@@ -17,6 +17,7 @@ on:
       - "implementations/python/src/**"
       - "implementations/python/tests/**"
       - "implementations/python/scripts/**"
+      - "implementations/python/benchmarks/**"
       - "implementations/python/requirements-dev.txt"
       - "pyproject.toml"
       - ".github/workflows/python-quality.yml"
