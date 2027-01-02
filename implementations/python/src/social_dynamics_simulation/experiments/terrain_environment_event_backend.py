@@ -1047,22 +1047,28 @@ class TerrainEnvironmentEventBackend:
                     self._run_id, pulse_tick
                 )
                 current_tick = pulse_tick
-            # Record forcing at its actual model tick before the recurring
-            # environmental process runs, preserving event-before-process order.
-            for event, translated in pulse_events:
-                if event.tick != pulse_tick:
+            # Record all same-tick event types in the original plan order.
+            pending_ids = {
+                event.event_id
+                for event, _ in (
+                    pulse_events
+                    + track_events
+                    + storm_runtime_events
+                    + drought_runtime_events
+                )
+                if event.tick == pulse_tick
+            }
+            for event, translated in self._events:
+                if event.tick != pulse_tick or event.event_id not in pending_ids:
                     continue
                 if event.event_type == "rainfall_pulse":
-                    event_type = "rainfall_pulse_applied"
-                    data_schema_version = "rainfall-pulse-v1"
+                    recorded_type = "rainfall_pulse_applied"
+                    schema_version = "rainfall-pulse-v1"
                     label = f"Rainfall pulse applied at model tick {pulse_tick}"
-                    data_json = json.dumps(
-                        {"event_tick": pulse_tick, "rainfall_mm": float(translated)},
-                        sort_keys=True,
-                        separators=(",", ":"),
-                        allow_nan=False,
-                    )
-                else:
+                    data = {"event_tick": pulse_tick, "rainfall_mm": float(translated)}
+                    source = "environmental_event_handler"
+                    recorded_ids = self._recorded_rainfall_event_ids
+                elif event.event_type == "spatial_rainfall_pulse":
                     values = [
                         value
                         for row in translated
@@ -1070,48 +1076,25 @@ class TerrainEnvironmentEventBackend:
                         if value is not None
                     ]
                     encoded_grid = json.dumps(
-                        translated,
-                        separators=(",", ":"),
-                        allow_nan=False,
+                        translated, separators=(",", ":"), allow_nan=False
                     ).encode("utf-8")
-                    event_type = "spatial_rainfall_pulse_applied"
-                    data_schema_version = "spatial-rainfall-pulse-v1"
+                    recorded_type = "spatial_rainfall_pulse_applied"
+                    schema_version = "spatial-rainfall-pulse-v1"
                     label = f"Spatial rainfall pulse applied at model tick {pulse_tick}"
-                    data_json = json.dumps(
-                        {
-                            "event_tick": pulse_tick,
-                            "grid_sha256": hashlib.sha256(encoded_grid).hexdigest(),
-                            "valid_cell_count": len(values),
-                            "mean_rainfall_mm": (
-                                sum(values) / len(values) if values else 0.0
-                            ),
-                            "max_rainfall_mm": max(values, default=0.0),
-                        },
-                        sort_keys=True,
-                        separators=(",", ":"),
-                        allow_nan=False,
-                    )
-                self._simulation.record_event(
-                    self._run_id,
-                    EventObservation(
-                        schema_version="sds-event-observation-v1",
-                        event_id=event.event_id,
-                        run_id=self._run_id,
-                        tick=pulse_tick,
-                        event_type=event_type,
-                        label=label,
-                        source_subsystem="environmental_event_handler",
-                        data_schema_version=data_schema_version,
-                        data_json=data_json,
-                    ),
-                )
-                self._recorded_rainfall_event_ids.add(event.event_id)
-
-            for event, translated in track_events:
-                if event.tick != pulse_tick:
-                    continue
-                data_json = json.dumps(
-                    {
+                    data = {
+                        "event_tick": pulse_tick,
+                        "grid_sha256": hashlib.sha256(encoded_grid).hexdigest(),
+                        "valid_cell_count": len(values),
+                        "mean_rainfall_mm": sum(values) / len(values) if values else 0.0,
+                        "max_rainfall_mm": max(values, default=0.0),
+                    }
+                    source = "environmental_event_handler"
+                    recorded_ids = self._recorded_rainfall_event_ids
+                elif event.event_type == "storm_track_update":
+                    recorded_type = "storm_track_updated"
+                    schema_version = "storm-track-update-v1"
+                    label = f"Storm track updated at model tick {pulse_tick}"
+                    data = {
                         "event_tick": pulse_tick,
                         "storm_id": translated.storm_id,
                         "centre_row": translated.centre_row,
@@ -1119,87 +1102,53 @@ class TerrainEnvironmentEventBackend:
                         "velocity_rows_per_tick": translated.velocity_rows_per_tick,
                         "velocity_columns_per_tick": translated.velocity_columns_per_tick,
                         "coordinate_space": "model_grid_cells",
-                    },
-                    sort_keys=True,
-                    separators=(",", ":"),
-                    allow_nan=False,
-                )
-                self._simulation.record_event(
-                    self._run_id,
-                    EventObservation(
-                        schema_version="sds-event-observation-v1",
-                        event_id=event.event_id,
-                        run_id=self._run_id,
-                        tick=pulse_tick,
-                        event_type="storm_track_updated",
-                        label=f"Storm track updated at model tick {pulse_tick}",
-                        source_subsystem="environmental_event_handler",
-                        data_schema_version="storm-track-update-v1",
-                        data_json=data_json,
-                    ),
-                )
-                self._recorded_track_event_ids.add(event.event_id)
-
-            for event, translated in storm_runtime_events:
-                if event.tick != pulse_tick:
-                    continue
-                event_type, label = {
-                    "start": ("storm_started", "Storm started"),
-                    "intensity_change": (
-                        "storm_intensity_changed",
-                        "Storm intensity changed",
-                    ),
-                    "end": ("storm_ended", "Storm ended"),
-                }[translated.action]
-                data_json = json.dumps(
-                    {
+                    }
+                    source = "environmental_event_handler"
+                    recorded_ids = self._recorded_track_event_ids
+                elif event.event_type == "storm_lifecycle":
+                    recorded_type, action_label = {
+                        "start": ("storm_started", "Storm started"),
+                        "intensity_change": (
+                            "storm_intensity_changed",
+                            "Storm intensity changed",
+                        ),
+                        "end": ("storm_ended", "Storm ended"),
+                    }[translated.action]
+                    schema_version = "storm-lifecycle-event-v1"
+                    label = f"{action_label}: {translated.storm_id}"
+                    data = {
                         "storm_id": translated.storm_id,
                         "action": translated.action,
                         "intensity_multiplier": translated.intensity_multiplier,
-                    },
-                    sort_keys=True,
-                    separators=(",", ":"),
-                    allow_nan=False,
-                )
-                self._simulation.record_event(
-                    self._run_id,
-                    EventObservation(
-                        schema_version="sds-event-observation-v1",
-                        event_id=event.event_id,
-                        run_id=self._run_id,
-                        tick=pulse_tick,
-                        event_type=event_type,
-                        label=f"{label}: {translated.storm_id}",
-                        source_subsystem="storm_model",
-                        data_schema_version="storm-lifecycle-event-v1",
-                        data_json=data_json,
-                    ),
-                )
-                self._recorded_storm_event_ids.add(event.event_id)
-
-            for event, translated in drought_runtime_events:
-                if event.tick != pulse_tick:
-                    continue
-                event_type, label = {
-                    "start": ("drought_started", "Drought forcing started"),
-                    "intensity_change": (
-                        "drought_intensity_changed",
-                        "Drought forcing intensity changed",
-                    ),
-                    "end": ("drought_ended", "Drought forcing ended"),
-                }[translated.action]
-                data_json = json.dumps(
-                    {
+                    }
+                    source = "storm_model"
+                    recorded_ids = self._recorded_storm_event_ids
+                elif event.event_type == "drought_lifecycle":
+                    recorded_type, action_label = {
+                        "start": ("drought_started", "Drought forcing started"),
+                        "intensity_change": (
+                            "drought_intensity_changed",
+                            "Drought forcing intensity changed",
+                        ),
+                        "end": ("drought_ended", "Drought forcing ended"),
+                    }[translated.action]
+                    schema_version = "drought-forcing-lifecycle-v1"
+                    label = f"{action_label} at model tick {pulse_tick}"
+                    data = {
                         "event_tick": pulse_tick,
                         "action": translated.action,
                         "precipitation_multiplier": translated.precipitation_multiplier,
-                        "evapotranspiration_mm_per_tick": translated.evapotranspiration_mm_per_tick,
-                        "interpretation": "prescribed_meteorological_drought_forcing",
-                    },
-                    sort_keys=True,
-                    separators=(",", ":"),
-                    allow_nan=False,
-                )
+                        "evapotranspiration_mm_per_tick": (
+                            translated.evapotranspiration_mm_per_tick
+                        ),
+                        "interpretation": (
+                            "prescribed_meteorological_drought_forcing"
+                        ),
+                    }
+                    source = "environmental_event_handler"
+                    recorded_ids = self._recorded_drought_event_ids
+                else:
+                    continue
                 self._simulation.record_event(
                     self._run_id,
                     EventObservation(
@@ -1207,14 +1156,19 @@ class TerrainEnvironmentEventBackend:
                         event_id=event.event_id,
                         run_id=self._run_id,
                         tick=pulse_tick,
-                        event_type=event_type,
-                        label=f"{label} at model tick {pulse_tick}",
-                        source_subsystem="environmental_event_handler",
-                        data_schema_version="drought-forcing-lifecycle-v1",
-                        data_json=data_json,
+                        event_type=recorded_type,
+                        label=label,
+                        source_subsystem=source,
+                        data_schema_version=schema_version,
+                        data_json=json.dumps(
+                            data,
+                            sort_keys=True,
+                            separators=(",", ":"),
+                            allow_nan=False,
+                        ),
                     ),
                 )
-                self._recorded_drought_event_ids.add(event.event_id)
+                recorded_ids.add(event.event_id)
 
         if current_tick < exclusive_tick:
             result, observation = self._simulation.advance_run(
