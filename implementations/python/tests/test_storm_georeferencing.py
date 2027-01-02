@@ -6,10 +6,14 @@ from pathlib import Path
 import pytest
 from pyproj import Transformer
 
+from social_dynamics_simulation.environment.storms.collection import (
+    StormLifecycleTransition,
+)
 from social_dynamics_simulation.environment.storms.georeferencing import (
     project_track_to_grid,
 )
 from social_dynamics_simulation.environment.storms.ibtracs import read_ibtracs_tracks
+from social_dynamics_simulation.environment.storms.model import StormState
 from social_dynamics_simulation.environment.storms.track import (
     TropicalCycloneObservation,
     TropicalCycloneTrack,
@@ -254,3 +258,60 @@ def test_curated_ibtracs_haiyan_excerpt_projects_to_model_grid():
     assert result.projection_software == "pyproj"
     assert result.projection_software_version
     assert "great-circle temporal interpolation" in result.transformation_method
+
+
+
+def test_georeferenced_track_builds_storm_plan_from_explicit_lifecycle():
+    track, grid, start = _track_and_grid()
+    projected = project_track_to_grid(
+        track,
+        grid,
+        model_crs="EPSG:32652",
+        tick_times_utc=(start, start + timedelta(hours=2)),
+        tick_indices=(1, 13),
+    )
+    initial_state = StormState(
+        storm_id=track.storm_id,
+        centre_row=projected.fixes[0].centre_row,
+        centre_column=projected.fixes[0].centre_column,
+        radius_cells=2.5,
+        peak_rainfall_mm_per_tick=12.0,
+    )
+    lifecycle = (
+        StormLifecycleTransition(0, "start"),
+        StormLifecycleTransition(14, "end"),
+    )
+
+    plan = projected.to_storm_instance_plan(initial_state, lifecycle)
+
+    assert plan.storm_id == track.storm_id
+    assert plan.initial_state == initial_state
+    assert plan.lifecycle == lifecycle
+    assert plan.track_fixes == projected.fixes
+
+
+def test_georeferenced_track_rejects_mismatched_initial_storm_identity():
+    track, grid, start = _track_and_grid()
+    projected = project_track_to_grid(
+        track,
+        grid,
+        model_crs="EPSG:32652",
+        tick_times_utc=(start, start + timedelta(hours=2)),
+        tick_indices=(1, 13),
+    )
+    initial_state = StormState(
+        storm_id="different-storm",
+        centre_row=0.0,
+        centre_column=0.0,
+        radius_cells=2.5,
+        peak_rainfall_mm_per_tick=12.0,
+    )
+
+    with pytest.raises(ValueError, match="storm ID must match"):
+        projected.to_storm_instance_plan(
+            initial_state,
+            (
+                StormLifecycleTransition(0, "start"),
+                StormLifecycleTransition(14, "end"),
+            ),
+        )
