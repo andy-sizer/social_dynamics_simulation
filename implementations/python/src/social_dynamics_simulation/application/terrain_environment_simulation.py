@@ -1195,6 +1195,42 @@ class TerrainEnvironmentSimulation:
             )
         return ProcessCompositionPlan(tuple(specs))
 
+    def _process_composition_plan_for_run(
+        self, scenario_id: str, *, has_river_floodplain: bool = False
+    ) -> tuple[ProcessCompositionPlan, tuple[ProcessFactoryRegistration, ...]]:
+        """Snapshot registered factories and build the immutable run process DAG."""
+        with self._lock:
+            registrations = tuple(self._process_registrations.values())
+        plan = self.process_composition_plan_for_scenario(
+            scenario_id, has_river_floodplain=has_river_floodplain
+        )
+        if registrations:
+            plan = ProcessCompositionPlan(
+                plan.components + tuple(item.spec for item in registrations)
+            )
+        return plan, registrations
+
+    @staticmethod
+    def _source_fingerprint_for_run(
+        plan: ProcessCompositionPlan,
+        registrations: tuple[ProcessFactoryRegistration, ...],
+        supplied_fingerprint: str | None = None,
+    ) -> str:
+        """Bind user registrations to an explicitly supplied source identity."""
+        if supplied_fingerprint is None or not registrations:
+            return supplied_fingerprint or plan.fingerprint
+        payload = json.dumps(
+            {
+                "source_config_fingerprint": supplied_fingerprint,
+                "process_composition_fingerprint": plan.fingerprint,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+        import hashlib
+
+        return hashlib.sha256(payload).hexdigest()
+
     def _provide_processes(self, context: RunContext) -> tuple[object, ...]:
         state = context.simulation_state
         if not isinstance(state, TerrainEnvironmentRunState):
@@ -1209,20 +1245,14 @@ class TerrainEnvironmentSimulation:
             state.process, context.run_id, recorder, state.storm_lifecycle
         )
         process_by_id["environmental-water-step"] = water_process
-        plan = self.process_composition_plan_for_scenario(
+        plan, registrations = self._process_composition_plan_for_run(
             state.scenario_id,
             has_river_floodplain=state.river_floodplain_process is not None,
         )
-        with self._lock:
-            registrations = tuple(self._process_registrations.values())
-        if registrations:
-            plan = ProcessCompositionPlan(
-                plan.components + tuple(item.spec for item in registrations)
+        for registration in registrations:
+            process_by_id[registration.spec.component_id] = registration.create(
+                context
             )
-            for registration in registrations:
-                process_by_id[registration.spec.component_id] = (
-                    registration.create(context)
-                )
         if state.river_floodplain_process is not None:
             process_by_id["river-floodplain-coupling"] = (
                 _RiverFloodplainObservationRecordingProcess(
@@ -1497,18 +1527,18 @@ class TerrainEnvironmentSimulation:
             scenario_id="custom_world",
             river_floodplain_process=river_floodplain_process,
         )
-        composition_plan = self.process_composition_plan_for_scenario(
-            state.scenario_id,
-            has_river_floodplain=state.river_floodplain_process is not None,
-        )
-        state.process_composition_plan = composition_plan
         with self._lock:
+            composition_plan, registrations = self._process_composition_plan_for_run(
+                state.scenario_id,
+                has_river_floodplain=state.river_floodplain_process is not None,
+            )
+            state.process_composition_plan = composition_plan
             created = self._runtime.create_run(
                 RunConfig(
                     scheduler_id="fixed_step",
                     rng_seed=rng_seed,
-                    source_config_fingerprint=(
-                        source_config_fingerprint or composition_plan.fingerprint
+                    source_config_fingerprint=self._source_fingerprint_for_run(
+                        composition_plan, registrations, source_config_fingerprint
                     ),
                     handler_versions_used=handler_versions_used or {},
                 ),
@@ -1533,14 +1563,19 @@ class TerrainEnvironmentSimulation:
             boundary_cells_are_outlets=boundary_cells_are_outlets,
             scenario_id=scenario_id,
         )
-        composition_plan = self.process_composition_plan_for_scenario(scenario_id)
-        state.process_composition_plan = composition_plan
         with self._lock:
+            composition_plan, registrations = self._process_composition_plan_for_run(
+                scenario_id,
+                has_river_floodplain=state.river_floodplain_process is not None,
+            )
+            state.process_composition_plan = composition_plan
             created = self._runtime.create_run(
                 RunConfig(
                     scheduler_id="fixed_step",
                     rng_seed=rng_seed,
-                    source_config_fingerprint=composition_plan.fingerprint,
+                    source_config_fingerprint=self._source_fingerprint_for_run(
+                        composition_plan, registrations
+                    ),
                 ),
                 initial_state=state,
             )
@@ -1597,15 +1632,18 @@ class TerrainEnvironmentSimulation:
         state.storm_lifecycle = StormScenarioState(
             state.process.storm, event_plan, record_history=record_storm_events
         )
-        composition_plan = self.process_composition_plan_for_scenario(scenario_id)
-        state.process_composition_plan = composition_plan
         with self._lock:
+            composition_plan, registrations = self._process_composition_plan_for_run(
+                scenario_id,
+                has_river_floodplain=state.river_floodplain_process is not None,
+            )
+            state.process_composition_plan = composition_plan
             created = self._runtime.create_run(
                 RunConfig(
                     scheduler_id="fixed_step",
                     rng_seed=rng_seed,
-                    source_config_fingerprint=(
-                        source_config_fingerprint or composition_plan.fingerprint
+                    source_config_fingerprint=self._source_fingerprint_for_run(
+                        composition_plan, registrations, source_config_fingerprint
                     ),
                     handler_versions_used=handler_versions_used or {},
                 ),
