@@ -344,3 +344,47 @@ The environmental event backend now accepts a caller-supplied `World` and routes
 - Drought ET demand schedules are passed through the imported-world run path as well.
 
 The caller remains responsible for using the existing geography importer/reprojection workflow to construct a suitable `World` and target `GridSpec`. The event backend does not silently reproject or resample incoming event grids, and the live UI does not yet provide a file-import wizard for external worlds. This is a programmatic integration path with focused exact-grid/no-data tests, not a claim that all external formats or observational adapters are complete.
+
+## 18. Mixed-event benchmark harness — 2 January 2027
+
+A repeatable benchmark workload and measurement harness has been added at
+`implementations/python/src/social_dynamics_simulation/experiments/mixed_event_benchmark.py`.
+
+The standard suite compares five controlled workloads on the river/floodplain runtime:
+
+1. one-storm control;
+2. two overlapping storms with additive rainfall composition;
+3. the same two-storm plan with cell-wise maximum composition;
+4. two storms plus a prescribed drought interval and an additional rainfall pulse, additive;
+5. the same mixed plan with cell-wise maximum storm composition.
+
+The workloads use fixed event plans, model ticks and initial parameters. The harness records wall-clock runtime, peak traced Python allocation, event/process observation counts, accumulated rainfall cell-depth sums, actual evapotranspiration cell-depth sums and maximum absolute reported water-balance error. Run it with:
+
+```bash
+PYTHONPATH=implementations/python/src python -m social_dynamics_simulation.experiments.mixed_event_benchmark
+```
+
+Interpretation boundaries:
+
+- wall time and traced allocation are machine/runtime measurements; compare them only under documented equivalent environments;
+- rainfall and evapotranspiration metrics are sums of per-cell depths, not catchment water volumes;
+- additive versus maximum is a forcing-composition sensitivity experiment, not a physical model of storm-storm atmospheric interaction;
+- the drought case tests prescribed rainfall reduction and soil-water ET demand, not vegetation response or empirical drought reconstruction;
+- passing these benchmark checks establishes repeatable software behaviour and balance diagnostics, not empirical physical validity.
+
+The benchmark suite is an initial foundation. It should grow to include larger grids, longer horizons, imported worlds, process-graph complexity, checkpoint/restart overhead, observation/history costs and controlled parameter sweeps. Performance reports should retain hardware, Python/runtime versions, workload fingerprints and repetition statistics before comparisons are interpreted.
+
+## 19. Editable mixed-event example in the live UI — 2 January 2027
+
+The live scenario authoring panel now includes a **Load mixed-event example** action. It loads an editable 14-tick plan containing:
+
+- two separately identified storm lifecycles with different initial positions, motion and intensities;
+- an overlapping prescribed drought interval with an intensity change;
+- an additional rainfall pulse during the drought;
+- separate storm termination and drought recovery/end transitions.
+
+The example selects the river/floodplain scenario and additive storm-field composition explicitly. It populates the existing structured event list, timeline and advanced JSON editor; the user can inspect, edit, duplicate or remove events before creating a run. Loading the example does not create or start a run.
+
+This provides a practical first interaction experiment: multiple moving rainfall sources, a prescribed precipitation reduction and additional rainfall are composed through the existing soil-water and river/floodplain process path. It does not represent meteorological interaction between storms, ecological drought impacts, or a calibrated physical forecast.
+
+The UI and benchmark suite now share the same broad experimental pattern. The next UI improvements should make event identity and concurrent/sequential phases clearer in the timeline, expose process dependency/activation information without leaking runtime internals, and provide comparison/replay views across retained runs. The next benchmark improvements should quantify scaling and parameter sensitivity across those same mixed scenarios.
