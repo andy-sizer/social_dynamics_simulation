@@ -126,7 +126,7 @@ li { margin: .3rem 0; }
 <ol id="event-plan-list" aria-label="Configured event plan"></ol>
 <details><summary>Advanced: inspect or edit event-plan JSON</summary>
 <label for="event-plan">Event-plan JSON</label><textarea id="event-plan" rows="7" style="display:block;width:100%;font-family:monospace" placeholder="The structured event builder will populate this JSON. You may also edit it directly."></textarea>
-<p class="muted">Registered event families: typhoon/tropical cyclone (storm lifecycle and track), river flooding, tsunami, storm surge/coastal inundation, volcanic products, earthquake and wildfire, alongside rainfall and prescribed drought forcing. Storms are independently identified by storm ID. New hazard-family records preserve explicit footprints, units and source attributes; they are event-level prescribed/observed records, not claims of validated hydrodynamic, seismic, volcanic-transport or fire-spread physics.</p>
+<p class="muted">Registered event families: typhoon/tropical cyclone (storm lifecycle and track), river flooding, tsunami, storm surge/coastal inundation, volcanic products, earthquake and wildfire, alongside rainfall and prescribed drought forcing. Storms are independently identified by storm ID. Overlapping storm rainfall uses the explicit composition policy shown above. New hazard-family records preserve explicit footprints, units and source attributes; they are event-level prescribed/observed records, not claims of validated hydrodynamic, seismic, volcanic-transport or fire-spread physics.</p>
 </details>
 <style>
 .event-builder{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem;align-items:start}
