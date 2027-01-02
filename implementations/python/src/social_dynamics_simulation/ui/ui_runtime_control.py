@@ -130,6 +130,8 @@ class RuntimeControlService:
                 "scenario_id",
                 "event_plan",
                 "storm_composition_policy",
+                "route_runoff",
+                "boundary_cells_are_outlets",
             }:
                 raise ValueError("create-run request contains unsupported fields")
             seed = payload.get("rng_seed", 42)
@@ -150,10 +152,21 @@ class RuntimeControlService:
                 "maximum",
             }:
                 raise ValueError("storm_composition_policy must be additive or maximum")
+            route_runoff = payload.get("route_runoff", False)
+            boundary_cells_are_outlets = payload.get("boundary_cells_are_outlets", False)
+            if type(route_runoff) is not bool or type(boundary_cells_are_outlets) is not bool:
+                raise ValueError("runoff options must be booleans")
+            if boundary_cells_are_outlets and not route_runoff:
+                raise ValueError("boundary outlets require runoff routing")
+            if scenario_id == "river_floodplain" and route_runoff:
+                raise ValueError("river_floodplain uses river/floodplain coupling, not D8 runoff")
             event_plan = payload.get("event_plan")
             if event_plan is None:
                 snapshot = self._simulation.create_demo_run(
-                    rng_seed=seed, scenario_id=scenario_id
+                    rng_seed=seed,
+                    scenario_id=scenario_id,
+                    route_runoff=route_runoff,
+                    boundary_cells_are_outlets=boundary_cells_are_outlets,
                 )
             else:
                 if not isinstance(event_plan, list) or not event_plan:
@@ -163,6 +176,8 @@ class RuntimeControlService:
                     scenario_id=scenario_id,
                     storm_composition_policy=composition_policy,
                     rng_seed=seed,
+                    route_runoff=route_runoff,
+                    boundary_cells_are_outlets=boundary_cells_are_outlets,
                     simulation=self._simulation,
                 )
                 event_ids = set()
