@@ -776,7 +776,7 @@ def test_drought_lifecycle_scales_precipitation_and_applies_soil_water_et():
     backend.schedule(storm_event("storm-end", 5, "end"))
     backend.prepare()
     backend.start()
-    observation = backend.advance_to(6)
+    _, observation = backend.advance_to(6)
     records = observation.history.records
     drought_records = [
         record.observation for record in records
