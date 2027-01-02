@@ -772,8 +772,12 @@ class TerrainEnvironmentEventBackend:
                             raise ValueError(
                                 "drought intensity cannot change while inactive"
                             )
-                        precipitation_multiplier = float(change.precipitation_multiplier)
-                        evapotranspiration_mm = float(change.evapotranspiration_mm_per_tick)
+                        precipitation_multiplier = float(
+                            change.precipitation_multiplier
+                        )
+                        evapotranspiration_mm = float(
+                            change.evapotranspiration_mm_per_tick
+                        )
                     else:
                         if not drought_active:
                             raise ValueError("drought cannot end while inactive")
