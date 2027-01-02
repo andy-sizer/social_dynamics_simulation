@@ -68,15 +68,15 @@ li { margin: .3rem 0; }
 <p class="muted">Build a mixed event plan using the registered handlers below. Events may share a tick; their displayed order is the dispatch order. Unsupported hazard families are not offered as runnable events.</p>
 <div class="event-builder">
 <div><label for="event-type">Event</label><select id="event-type">
-<option value="storm_start">Start storm lifecycle</option>
-<option value="storm_intensity">Change storm intensity</option>
-<option value="storm_track">Update storm track (grid coordinates)</option>
+<option value="storm_start">Start typhoon / tropical cyclone</option>
+<option value="storm_intensity">Change tropical cyclone intensity</option>
+<option value="storm_track">Update tropical cyclone track (grid coordinates)</option>
 <option value="rainfall">Uniform rainfall pulse</option>
 <option value="spatial_rainfall">Spatial rainfall pulse (grid)</option>
 <option value="drought_start">Start drought forcing</option>
 <option value="drought_intensity">Change drought forcing</option>
 <option value="drought_end">End drought forcing</option>
-<option value="storm_end">End storm lifecycle</option>
+<option value="storm_end">End typhoon / tropical cyclone</option>
 <option value="river_flood">River flood event</option>
 <option value="tsunami">Tsunami event</option>
 <option value="storm_surge">Storm surge / coastal inundation</option>
