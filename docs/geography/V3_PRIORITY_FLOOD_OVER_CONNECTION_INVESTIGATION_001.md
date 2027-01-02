@@ -605,7 +605,7 @@ No FABDEM data has been downloaded, committed, redistributed or incorporated int
 **Disposition:** retain FABDEM V1-2 as a scientifically relevant candidate for a later, licence-aware terrain-source sensitivity experiment. Do not label it ground truth, do not add it as a mandatory dependency, and do not change the current GLO-30 workflow until data-use and redistribution constraints have been resolved.
 
 
-## 26. Independently mapped coastal outlet sensitivity — in progress
+## 26. Independently mapped coastal outlet sensitivity — completed
 
 The existing Natural Earth coastal-outlet workflow is included in this consolidated investigation branch so that outlet assumptions are not limited to arbitrary raster-edge masks. It uses the independently supplied Natural Earth 1:10m ocean polygon layer to derive land-side cells adjacent to mapped ocean, then compares Priority-Flood with the default raster-boundary outlets against Priority-Flood with the additional coastal outlet cells.
 
@@ -613,4 +613,35 @@ This is a different geographic experiment from the N16/E106 single-tile matched-
 
 The ocean mask is an explicit ocean-only input. It does not infer inland lakes, estuaries, tidal connectivity, river mouths, local shoreline detail or coastal hydraulic boundary conditions. Natural Earth 1:10m coastlines are cartographically generalised and are not a surveyed shoreline. The resulting coastal-adjacent cells are a more interpretable outlet hypothesis than treating every raster edge as a physical outlet, but they are not automatically validated catchment outlets.
 
-The workflow has been enabled for branch `v3.0.8-drainage-comparison-followup`. Its exact-head Actions result and report artifact are pending. No outlet convention is selected as a production default; issue #111 remains open pending the measured result and further source/domain evidence.
+The workflow completed successfully on 2 January 2027: [Actions run 53321315566](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53321315566), artifact [coastal-outlet-mask-report, ID 18475606287](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53321315566/artifacts/18475606287). Artifact SHA-256: `c66cb7b65c800a471f667d450cb3d447daaed3263d39d367e60ad715875c2370`.
+
+The comparison grid contains 281,981 valid cells and 153,619 no-data cells. Six Copernicus tiles were available in the requested 3 × 3 area; the mosaic checksum is `c4b6104035f6c232e2262f780dd2b9f7dfc07b15e97bebc50ba18a7d3d62663e`. Natural Earth 1:10m ocean data checksum is `db626fcd5d50b096b156c78a2cc95011b39f32a61b4e47d147e3f7a77b8b2719`. The derived mask produced 1,608 land-side ocean-adjacent outlet cells.
+
+### 26.1 Measured result
+
+| Diagnostic | Raster-boundary baseline | Additional Natural Earth coastal outlets |
+|---|---:|---:|
+| Total outlet cells | 728 | 2,335 |
+| Filled cells | 17,914 | 16,600 |
+| Maximum fill depth | 838.379 m | 838.379 m |
+| Maximum contributing area | 62,365.25 km² | 10,824.75 km² |
+| Downstream edges | 281,253 | 279,646 |
+
+The coastal mask changed 1,483 downstream links; 278,163 shared link sources retained the same immediate downstream cell. Exact link agreement was 99.4697% and edge-set Jaccard was 98.3826%. No previously disconnected source cells became connected; the baseline graph already assigned the valid cells.
+
+Thresholded channel-candidate set Jaccard values were:
+
+| Minimum contributing area | Baseline candidates | Coastal-mask candidates | Jaccard |
+|---|---:|---:|---:|
+| 1 km² | 199,938 | 199,506 | 99.4308% |
+| 10 km² | 126,968 | 126,589 | 99.3467% |
+| 50 km² | 7,169 | 6,713 | 91.2648% |
+| 100 km² | 4,911 | 4,351 | 85.6856% |
+
+### 26.2 Interpretation
+
+The independently mapped ocean mask materially changes the maximum contributing area and outlet count, while leaving most immediate downstream links and the 1/10 km² candidate sets unchanged. The largest basin/contributing-area statistic is therefore highly sensitive to outlet convention, even when the broad candidate network at lower thresholds is nearly unchanged. Higher contributing-area thresholds show greater candidate-set sensitivity.
+
+This is stronger evidence that arbitrary raster-boundary outlet seeding can dominate some basin metrics. It still does not prove that the Natural Earth-derived cells are the correct physical outlets: the coastline is generalised, the grid includes no-data gaps, and ocean adjacency does not establish river-mouth connectivity, tidal conditions or local hydrological catchments. The unchanged maximum fill depth also shows that this outlet change does not remove the deepest terrain depression/fill requirement.
+
+No outlet convention is selected as a production default. The experiment is a sensitivity diagnostic, not calibrated hydrology or coastal inundation validation. Issue #111 remains open for higher-quality terrain, complete upstream context, and independent catchment/outlet evidence.
