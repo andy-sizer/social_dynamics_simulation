@@ -490,3 +490,12 @@ The broad pattern therefore appears in this second tile too: Priority-Flood redu
 - This run did not test least-cost breaching, alternative D8 tie-breaking, a bare-earth DTM, or a matched-resolution multi-region sensitivity experiment.
 
 No production routing method or fill-depth default is selected. Issue #111 remains open for the remaining source-quality, domain and method-separation diagnostics.
+
+
+## 23. Boundary-outlet placement sensitivity — reproducible second-region experiment
+
+The second-region workflow now holds the N16/E106 elevation grid, valid-cell mask, D8 neighbourhood and 25 m fill-depth cap constant while varying only the selected outer-boundary outlet mask. It evaluates five masks: all valid boundary cells (the existing default), and each of the north, east, south and west edges separately.
+
+For each mask the workflow records selected outlet count, terminal-basin count, interior-sink count, largest basin size, maximum contributing area, number of candidate cells at the 10 km² threshold, filled-cell count and maximum fill depth. The comparison is intended to isolate sensitivity to the artificial analysis-window outlet convention; it is not a claim that any one edge is a physically correct downstream boundary.
+
+The workflow retains the same source checksum, 200 × 200 EPSG:32648 grid and HydroRIVERS reference as Section 22. HydroRIVERS is not used to select the outlet masks and remains a derived reference rather than ground truth. Results will be added after the exact-head workflow completes. No production routing or outlet default is changed.
