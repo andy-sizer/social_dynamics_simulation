@@ -887,7 +887,9 @@ class TerrainEnvironmentEventBackend:
                 combined: list[float | None] = []
                 for column_index, value in enumerate(row):
                     spatial_value = (
-                        spatial[row_index][column_index] if spatial is not None else 0.0
+                        spatial[row_index][column_index]
+                        if spatial is not None
+                        else (None if value is None else 0.0)
                     )
                     if (value is None) != (spatial_value is None):
                         raise ValueError(
