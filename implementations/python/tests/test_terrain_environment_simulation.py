@@ -1023,15 +1023,29 @@ class _UserCounterProcess:
         self.ticks = list(state["ticks"])
 
 
-def _user_counter_registration(observed_ticks=None):
+def _user_counter_registration(
+    observed_ticks=None,
+    *,
+    active_from_tick=0,
+    active_until_tick=None,
+    created_processes=None,
+):
+    def create_process(context):
+        process = _UserCounterProcess(observed_ticks)
+        if created_processes is not None:
+            created_processes.append(process)
+        return process
+
     return ProcessFactoryRegistration(
         ProcessComponentSpec(
             "user-counter",
             "1",
             40,
             dependencies=("environmental-water-step",),
+            active_from_tick=active_from_tick,
+            active_until_tick=active_until_tick,
         ),
-        lambda context: _UserCounterProcess(observed_ticks),
+        create_process,
     )
 
 
@@ -1056,6 +1070,48 @@ def test_user_process_registration_is_applied_to_new_runs_and_manifest():
         simulation._runtime.run_manifest(created.run_id).source_config_fingerprint
         == state.process_composition_plan.fingerprint
     )
+
+
+def test_user_process_registration_obeys_half_open_activation_window():
+    observed_ticks = []
+    simulation = TerrainEnvironmentSimulation()
+    simulation.register_process(
+        _user_counter_registration(
+            observed_ticks,
+            active_from_tick=2,
+            active_until_tick=4,
+        )
+    )
+    created = simulation.create_demo_run()
+    simulation.start_run(created.run_id)
+
+    simulation.advance_run(created.run_id, 6)
+
+    assert observed_ticks == [2, 3]
+
+
+def test_user_process_registration_checkpoint_restores_process_state():
+    source_processes = []
+    source = TerrainEnvironmentSimulation()
+    source.register_process(
+        _user_counter_registration(created_processes=source_processes)
+    )
+    created = source.create_demo_run()
+    source.start_run(created.run_id)
+    source.advance_run(created.run_id, 2)
+    checkpoint = source.checkpoint_run(created.run_id)
+
+    restored_processes = []
+    restored = TerrainEnvironmentSimulation()
+    restored.register_process(
+        _user_counter_registration(created_processes=restored_processes)
+    )
+    restored_snapshot = restored.restore_checkpoint(checkpoint)
+    restored.resume_run(restored_snapshot.run_id)
+    restored.advance_run(restored_snapshot.run_id, 3)
+
+    assert source_processes[0].ticks == [0, 1]
+    assert restored_processes[0].ticks == [0, 1, 2, 3, 4]
 
 
 def test_user_process_registration_does_not_mutate_existing_run_composition():
