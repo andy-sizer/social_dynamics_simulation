@@ -174,25 +174,26 @@ class _ObservationRecordingProcess:
                 "active": self._lifecycle.active,
                 "intensity_multiplier": self._lifecycle.storm.intensity_multiplier,
             }
-            self._recorder.append(
-                f"event:{event_id}",
-                EventObservation(
-                    schema_version="sds-event-observation-v1",
-                    event_id=event_id,
-                    run_id=self._run_id,
-                    tick=context.tick,
-                    event_type=event_type,
-                    label=label,
-                    source_subsystem="storm_model",
-                    data_schema_version="storm-lifecycle-event-v1",
-                    data_json=json.dumps(
-                        event_data,
-                        sort_keys=True,
-                        separators=(",", ":"),
-                        allow_nan=False,
+            if self._lifecycle.record_history:
+                self._recorder.append(
+                    f"event:{event_id}",
+                    EventObservation(
+                        schema_version="sds-event-observation-v1",
+                        event_id=event_id,
+                        run_id=self._run_id,
+                        tick=context.tick,
+                        event_type=event_type,
+                        label=label,
+                        source_subsystem="storm_model",
+                        data_schema_version="storm-lifecycle-event-v1",
+                        data_json=json.dumps(
+                            event_data,
+                            sort_keys=True,
+                            separators=(",", ":"),
+                            allow_nan=False,
+                        ),
                     ),
-                ),
-            )
+                )
             self._lifecycle.event_trace.append(
                 (
                     context.tick,
@@ -309,6 +310,7 @@ class _ObservationRecordingProcess:
             "observation_history_json": self._recorder.history.to_json(),
             "lifecycle_state": {
                 "active": self._lifecycle.active,
+                "record_history": self._lifecycle.record_history,
                 "next_event_index": self._next_event_index,
                 "intensity_multiplier": self._lifecycle.storm.intensity_multiplier,
                 "event_trace": [list(item) for item in self._lifecycle.event_trace],
@@ -333,17 +335,21 @@ class _ObservationRecordingProcess:
         lifecycle_state = state["lifecycle_state"]
         if not isinstance(lifecycle_state, dict) or set(lifecycle_state) != {
             "active",
+            "record_history",
             "next_event_index",
             "intensity_multiplier",
             "event_trace",
         }:
             raise ValueError("storm lifecycle checkpoint fields are invalid")
         active = lifecycle_state["active"]
+        record_history = lifecycle_state["record_history"]
         next_index = lifecycle_state["next_event_index"]
         multiplier = lifecycle_state["intensity_multiplier"]
         raw_trace = lifecycle_state["event_trace"]
         if type(active) is not bool:
             raise ValueError("storm lifecycle active state must be boolean")
+        if type(record_history) is not bool:
+            raise ValueError("storm lifecycle record_history state must be boolean")
         if type(next_index) is not int or not 0 <= next_index <= len(
             self._lifecycle.event_plan
         ):
@@ -1318,6 +1324,7 @@ class TerrainEnvironmentSimulation:
         rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
         evapotranspiration_schedule_mm: tuple[RasterLayer, ...] = (),
         source_config_fingerprint: str | None = None,
+        record_storm_events: bool = True,
     ) -> RunSnapshot:
         """Create a demo-world run with caller-defined environmental forcing.
 
@@ -1340,7 +1347,9 @@ class TerrainEnvironmentSimulation:
             rainfall_schedule_mm=rainfall_schedule_mm,
             evapotranspiration_schedule_mm=evapotranspiration_schedule_mm,
         )
-        state.storm_lifecycle = StormScenarioState(state.process.storm, event_plan)
+        state.storm_lifecycle = StormScenarioState(
+            state.process.storm, event_plan, record_history=record_storm_events
+        )
         with self._lock:
             created = self._runtime.create_run(
                 RunConfig(
