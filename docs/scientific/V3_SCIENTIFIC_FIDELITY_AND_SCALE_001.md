@@ -80,3 +80,32 @@ Compound and cascading effects still need coherent causal treatment. A simplifie
 This document records a guiding principle for future scientific assessment. It does not approve specific process models, fidelity tiers, numerical resolutions, parameter values, validation standards or computational shortcuts. Those decisions should be made after broader event capability and larger simulation behaviour have been examined, and should be recorded with their intended scope and evidence.
 
 Scientific accuracy remains essential. The objective is to apply effort where accuracy makes a material difference to the scientific conclusions, while keeping uncertainty and limitations visible.
+
+
+## 8. Replay as a multi-resolution investigation capability
+
+Replay, stopping, scheduling and model switching should be treated as capabilities for scientific investigation, not only as runtime controls. A large, long-duration simulation may use economical process representations to identify consequential events or periods. Researchers should then be able to return to a suitable earlier state and conduct focused follow-up runs using more detailed models, alternative assumptions or additional data.
+
+For example, a century-scale run may identify a typhoon and flood with significant long-term consequences. A subsequent focused run could examine the event using more detailed meteorological, hydrological and social-response representations. Such a run is an exploratory or comparative investigation unless its initial conditions, forcing data and assumptions are sufficient to support reconstruction of the original event.
+
+The original run and its history must remain intact. A follow-up investigation must be identifiable as a separate run linked to its parent run and starting checkpoint/state, with model versions, configuration, event provenance and data sources recorded. Switching models during a run must preserve the history and identity of the models used before and after the switch. Results from a detailed follow-up must not silently overwrite or retroactively alter the original run.
+
+This capability supports a practical fidelity strategy: use scale-appropriate representations for broad simulations, then selectively drill down where observed outcomes or research questions justify the additional detail.
+
+## 9. UI and data workflows as major project objectives
+
+The user interface is a substantive part of the simulator's scientific capability and must receive significant design and implementation effort. Broadening environmental event-handler coverage is partly intended to discover and test how users can understand, construct, edit, run and inspect multiple simultaneous and mixed event scenarios. The UI must therefore be developed against increasingly representative combinations of event families, not only single-event demonstrations or backend-only tests.
+
+The intended workflow includes:
+
+- composing multiple event types and overlapping or sequential events where their physical contracts permit;
+- editing event timing, parameters, spatial footprints, dependencies and interactions with clear validation and feedback;
+- importing and inspecting appropriate geographical, meteorological, hydrological and other environmental data;
+- mapping imported data to the simulator's spatial and temporal representations, including explicit treatment of coordinate systems, resolution, units, missing values and time coverage;
+- showing the provenance, transformations, assumptions and limitations of imported data;
+- inspecting event timelines, simultaneous events, process interactions, live state and replay history;
+- saving, reusing and comparing scenarios and data configurations.
+
+A JSON event-plan editor is useful as an engineering interface but is not, by itself, the intended user experience. It may remain available for advanced users and testing, while the broader UI should provide appropriate structured editing, visual spatial and temporal context, import workflows, diagnostics and clear error reporting. The UI should not imply that an imported dataset is validated or physically compatible merely because it can be loaded.
+
+These UI and data workflows are core requirements for broadening event capability and evaluating larger, mixed-event simulations. They are not deferred as cosmetic polish after the scientific implementation.
