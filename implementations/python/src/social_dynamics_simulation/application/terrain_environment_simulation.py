@@ -394,6 +394,7 @@ class _ObservationRecordingProcess:
             self._delegate.storm, intensity_multiplier=float(multiplier)
         )
         self._lifecycle.active = active
+        self._lifecycle.record_history = record_history
         self._lifecycle.event_trace = [
             (item[0], item[1], item[2]) for item in expected_trace
         ]
