@@ -738,6 +738,15 @@ class TerrainEnvironmentEventBackend:
             self._plan_fingerprint = hashlib.sha256(encoded).hexdigest()
         return self._plan_fingerprint
 
+    @property
+    def handler_versions_used(self) -> dict[str, str]:
+        """Return a detached, deterministically ordered snapshot of used handlers.
+
+        Only handlers that have translated at least one scheduled event are
+        included. The returned dictionary is detached from backend state.
+        """
+        return dict(sorted(self._handler_versions_used.items()))
+
     def configure_horizon(self, horizon_exclusive: int) -> None:
         """Adopt the plan horizon before any events are scheduled."""
         if self._run_id is not None or self._events:
