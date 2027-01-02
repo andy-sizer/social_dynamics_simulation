@@ -91,7 +91,13 @@ Tests must cover validation, deterministic ordering, overlap, process compositio
 
 1. Inspect and reconcile the existing event runner, runtime UI, spatial world model, data import pipeline and test architecture.
 2. Implement/refine the common event-handler contract and mixed-event composition rules.
-3. Implement the initial hazard families in the order selected by the engineering dependency audit; reuse existing storm/rainfall capabilities rather than duplicating them.
+3. Implement the initial hazard families in this dependency-led order, reusing existing storm/rainfall capabilities rather than duplicating them:
+   1. **Typhoons / tropical cyclones:** extend the existing storm lifecycle and rainfall foundation first; add moving tracks and time-varying wind, then waves and coastal surge/inundation as distinct coupled components. This validates complex evolving-event composition against existing runtime capabilities.
+   2. **Drought:** introduce persistent, cumulative water-stress processes, reference-climate baselines, accumulation windows and recovery. This tests long-duration state and cross-links between meteorology, soil moisture, hydrology and ecology.
+   3. **Twisters / tornadoes:** add fast-moving, localised tracks and damage footprints, testing spatially varying intensity and the separation of hazard from exposure/vulnerability.
+   4. **Volcanic activity:** add the most diverse multi-product hazard after the shared composition and spatial-footprint foundations have been exercised; ash, lava, pyroclastic flows and gases require distinct transport, persistence and coupling contracts.
+
+   The shared handler contract is developed incrementally with the first typhoon extension, not as a prolonged isolated design phase. UI authoring, timeline/map presentation and data-import/inspection work proceed alongside the hazard implementations; they are not deferred until all four handlers exist.
 4. Build structured UI editing and event timeline/map presentation in parallel with handlers.
 5. Add dataset import/inspection/mapping workflows and provenance.
 6. Demonstrate mixed-event scenarios and run focused plus full verification.
