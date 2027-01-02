@@ -303,8 +303,8 @@ physically correct. The expanded regional workflow now calculates the same
 basin-partition summary for raw D8, full Priority-Flood, bounded variants,
 edge-only outlet variants, and least-cost breaching. It records terminal,
 outlet, and interior-sink counts plus basin-size summaries, without retaining
-a full per-cell label raster in the workflow report. Regional measurements
-remain pending until that workflow completes on the updated branch.
+a full per-cell label raster in the workflow report. The completed regional
+measurements are recorded in Section 20.
 
 
 ## 20. Regional basin-partition results — 2 January 2027
