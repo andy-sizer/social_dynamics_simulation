@@ -217,3 +217,48 @@ The following agreements can be made later and must be surfaced together at the 
 9. **Structured run-manifest provenance:** the readable handler-version map and event-plan representation to persist alongside the existing stable digest.
 
 These decisions are recorded rather than used to interrupt implementation. Where a provisional implementation is made, its assumptions and limitations must be explicit and reversible.
+## 13. Implementation design notes for the next backend increments
+
+### 13.1 Multiple independent storm instances
+
+The current backend and `StormScenarioState` represent one storm lifecycle per run. Do not extend this by simply allowing a second start/end pair to mutate the same `StormState`.
+
+Proposed structure:
+
+- `StormInstancePlan`: stable `storm_id`, initial storm parameters, ordered lifecycle transitions and track fixes.
+- `StormInstanceState`: the current `StormState`, active flag, current intensity, next event index and event trace for one storm.
+- `StormCollectionState`: a stable-ID mapping of storm instances, with strict checkpoint validation and deterministic iteration order.
+- `storm_lifecycle` and `storm_track_update` payloads carry an explicit `storm_id`. For backward compatibility, legacy single-storm plans without an ID are normalised to a documented default ID.
+- Validate exactly one start and one end per storm ID, intensity/track changes strictly inside that storm's active interval, and unique track fixes per storm/tick. Different storms may overlap.
+- A single environmental forcing process composes the per-storm rainfall fields for each tick and passes one canonical rainfall raster to the existing soil-water process. It must not register one competing simulation clock per storm.
+- Event and process diagnostics retain per-storm identity and per-run aggregate rainfall summaries. Checkpoints preserve every storm's independent state and event cursor.
+- The UI presents one timeline lane per storm, allows independent track editing, and overlays each storm's planned track without conflating model-grid coordinates with geographic coordinates.
+
+The precipitation composition policy for overlapping storm fields remains a deferred scientific decision. The implementation must make it explicit and test additive, maximum-envelope or other approved policies rather than silently choosing a cap or interaction rule.
+
+### 13.2 Explicit process composition
+
+Introduce a process-composition contract above the existing recurring-process protocol:
+
+- stable process-instance ID and process implementation/version;
+- declared input/output state layers and units;
+- required and optional dependencies;
+- activation interval or event-driven activation rule;
+- causal ordering constraints and a validated deterministic execution order;
+- explicit checkpoint/export schema per process instance.
+
+Build the active process graph at run creation, reject missing dependencies and cycles before creating the run, and derive execution order from domain constraints. Keep `SchedulerRuntime` as the only owner of time and dispatch. Event handlers request validated process-state transitions; they do not create an independent clock. Existing fixed-stage rainfall/river/floodplain coupling remains the reference case and must continue to satisfy its water-balance tests.
+
+### 13.3 Imported-world and observational-data UI
+
+The existing GeoTIFF reader already performs explicit horizontal CRS reprojection and resampling onto a caller-defined metric `GridSpec`, and the canonical `RasterLayer` can retain `GeographicSourceMetadata`. The UI import workflow should therefore be an adapter over that contract, not a second geography representation.
+
+Preflight must display source checksum, CRS, bounds, resolution, dimensions, band, no-data metadata and units before import. The user must explicitly confirm target CRS, target cell size/resampling method, semantic/unit interpretation, vertical reference, source identity, licence and attribution. The imported layer must use the same `World`/`RasterLayer` representation as procedural terrain. Observational time series (ERA5, IMERG, IBTrACS and hydrological/coastal records) need separate temporal adapters; they must not be flattened into static terrain rasters.
+
+### 13.4 Live state and replay
+
+Keep three distinct concepts in the UI and data model: current live runtime state, immutable observations/history recorded during the run, and a replay cursor over retained historical frames. Replay navigation is read-only and cannot send runtime mutation commands. A detailed replay is a new investigation/re-execution only when its initial conditions, forcing, model versions and assumptions are explicitly defined; it is not automatically an accurate reconstruction of the historical event.
+
+### 13.5 Verification strategy
+
+Every mixed-event feature must have: handler payload/contract tests; event-before-process ordering tests; mixed and overlapping-event integration tests; conservation or domain-balance checks where applicable; checkpoint/restore continuation tests; UI authoring and map/timeline interaction tests; and explicit negative tests for unsupported combinations. Synthetic scenarios validate software behaviour only. Empirical validation requires independent observations and must be documented separately.
