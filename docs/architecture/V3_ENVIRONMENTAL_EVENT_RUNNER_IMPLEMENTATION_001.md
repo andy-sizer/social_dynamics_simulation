@@ -1,11 +1,11 @@
 # V3 Environmental Event Handler and Runner — Implementation Record 001
 
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
-**Version:** 0.9  
+**Version:** 0.8  
 **Date:** 2 January 2027  
-**Status:** PRs #134–#138 are merged into `v3.0.8`. Multi-storm runtime integration, recurring-process dependency composition, imported-world spatial forcing, source-grid precipitation diagnostics and readable environmental handler provenance are implemented. This update exposes the immutable run manifest in the live runtime UI. Python CI and Ruff passed on the code commit.  
+**Status:** PRs #134 and #135 are merged into `v3.0.8`. The geographic IBTrACS-to-model-grid adapter and storm-instance-plan bridge are verified. V3.0.11 adds area-aware source-grid diagnostics to the existing ERA5 hourly precipitation adapter; Python CI, Ruff quality/formatting and the 97-hour real-data replay all passed on the final PR head.  
 **Integration branch:** `v3.0.8`  
-**Development branch:** `v3.0.8-run-provenance-observability`
+**Development branch:** `v3.0.11-development`
 
 ## 1. Purpose
 
@@ -333,9 +333,52 @@ for those checkpoints.
 
 Regression coverage includes deterministic ordering, detached/immutable
 configuration, manifest serialization, checkpoint restore, and the event
-backend's used-handler selection. PR #138 is merged. Its final-head Python CI,
-Ruff quality/formatting and non-gating RNG benchmark all passed. Legacy v1/v2
-manifest and checkpoint compatibility is covered by the regression suite.
+backend's used-handler selection. Validation is pending for the consolidated
+PR; no compatibility or CI claim should be inferred until its checks pass.
+
+
+## 15. Seven-family environmental hazard breadth increment — 2 January 2027
+
+The active implementation increment is governed by
+[V3 Seven Environmental Hazard Event Families and Unified UI — Implementation
+Record 001](V3_SEVEN_ENVIRONMENTAL_HAZARD_EVENT_FAMILIES_AND_UI_IMPLEMENTATION_001.md).
+It supersedes the narrower initial family selection recorded in the historical
+hazard-family plan.
+
+The target event families are typhoons/tropical cyclones, river flooding,
+tsunamis, storm surge/coastal inundation, volcanic eruptions, earthquakes and
+wildfires. Existing storm lifecycle/track handlers are reused for the first
+family. The additional families have family-specific payload validation,
+spatial affected-cell footprints, units/source attributes, handler-version
+provenance and runtime event-history records. The live scenario UI exposes
+structured event authoring controls, event phase selection, footprint entry,
+timeline editing/duplication/removal, advanced JSON and world-grid footprint
+preview.
+
+**Representation boundary:** the first breadth handlers preserve prescribed or
+observed hazard occurrences and their spatial/temporal metadata as event
+records. This is not a claim that tsunami propagation, coastal hydrodynamics,
+volcanic transport, seismic wave propagation, wildfire spread or observed
+river-flood hydraulics have been physically implemented or empirically
+validated. Existing runoff/river/floodplain processes remain distinct from an
+imported/prescribed flood-event record. Event records are deliberately explicit
+about this boundary so process models can be coupled later without confusing
+observations, forcing and simulated response.
+
+Storm scientific-accuracy, calibration and validation work is deferred during
+this increment. No pressure-level wind/shear, second-storm validation or
+cyclone-equation deepening is part of the active scope unless a narrowly scoped
+dependency is demonstrated.
+
+### Validation record
+
+- Functional implementation head `812363e1c2e11319aba870485b6196c4e1ab9414`: **1,864 tests passed**; configured line coverage **100.00%** and branch coverage **100.00%**.
+- The same CI run completed package build, editable-install verification, compileall and the V2.0.6 compatibility smoke test successfully.
+- Final consolidated PR head `0d954af2cf0c38bce996f00f4de5206998cf8e24`: Python Code Quality / Ruff lint and format checks passed; Python CI passed, including the full suite, package build/install, compileall and V2.0.6 smoke test.
+- Final PR-head checks: [Python CI](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53284889738) and [Python Code Quality](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53284889704) both succeeded.
+
+The consolidated review is [PR #140](https://github.com/andy-sizer/social_dynamics_simulation/pull/140). No merge has been performed.
+
 
 ## 14. Live UI run-manifest observability — 2 January 2027
 

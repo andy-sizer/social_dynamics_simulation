@@ -379,6 +379,196 @@ class SpatialRainfallPulseEventHandler:
         return tuple(rows)
 
 
+@dataclass(frozen=True, slots=True)
+class EnvironmentalHazardEvent:
+    """Validated, portable event-level representation for a hazard family."""
+
+    event_type: str
+    action: str
+    affected_cells: tuple[tuple[int, int], ...]
+    attributes: tuple[tuple[str, object], ...]
+
+
+class EnvironmentalHazardEventHandler:
+    """Validate prescribed/observed hazard occurrences without claiming physics.
+
+    These first breadth handlers create typed, spatially explicit event records.
+    They do not silently substitute for hydrodynamic, seismic, volcanic-plume
+    or combustion process models. Their declared fields preserve the supplied
+    observations/forcing so later process models can consume them explicitly.
+    """
+
+    handler_version = "1"
+
+    _SPECS = {
+        "river_flood_event": {
+            "actions": {"onset", "update", "peak", "recession", "end"},
+            "required": {"action", "affected_cells", "water_level_m"},
+            "optional": {"discharge_m3_s", "reach_id", "source_id"},
+            "numeric": {"water_level_m", "discharge_m3_s"},
+        },
+        "tsunami_event": {
+            "actions": {"arrival", "wave_update", "recession", "end"},
+            "required": {"action", "affected_cells", "wave_height_m"},
+            "optional": {"source_id", "source_latitude", "source_longitude"},
+            "numeric": {"wave_height_m", "source_latitude", "source_longitude"},
+        },
+        "storm_surge_event": {
+            "actions": {"onset", "update", "peak", "recession", "end"},
+            "required": {"action", "affected_cells", "surge_height_m"},
+            "optional": {"source_id", "tide_level_m", "wave_height_m"},
+            "numeric": {"surge_height_m", "tide_level_m", "wave_height_m"},
+        },
+        "volcanic_eruption": {
+            "actions": {"eruption_start", "product_update", "eruption_end"},
+            "required": {
+                "action",
+                "product",
+                "affected_cells",
+                "intensity",
+                "intensity_unit",
+            },
+            "optional": {"volcano_id", "source_id"},
+            "numeric": {"intensity"},
+        },
+        "earthquake_event": {
+            "actions": {"occur"},
+            "required": {
+                "action",
+                "affected_cells",
+                "epicentre_row",
+                "epicentre_column",
+                "magnitude",
+                "depth_km",
+                "shaking_intensity",
+                "intensity_scale",
+            },
+            "optional": {"source_id"},
+            "numeric": {
+                "epicentre_row",
+                "epicentre_column",
+                "magnitude",
+                "depth_km",
+                "shaking_intensity",
+            },
+        },
+        "wildfire_event": {
+            "actions": {
+                "ignition",
+                "spread",
+                "intensity_change",
+                "containment",
+                "extinction",
+            },
+            "required": {"action", "affected_cells", "intensity", "intensity_unit"},
+            "optional": {"fire_id", "source_id"},
+            "numeric": {"intensity"},
+        },
+    }
+
+    def __init__(self, event_type: str) -> None:
+        if event_type not in self._SPECS:
+            raise ValueError(
+                f"unsupported environmental hazard event type: {event_type}"
+            )
+        self.event_type = event_type
+
+    def translate(self, event: EnvironmentalEvent) -> EnvironmentalHazardEvent:
+        if not isinstance(event, EnvironmentalEvent):
+            raise TypeError("event must be an EnvironmentalEvent")
+        if event.event_type != self.event_type:
+            raise ValueError(
+                "event type does not match the environmental hazard handler"
+            )
+        spec = self._SPECS[self.event_type]
+        payload = dict(event.payload)
+        keys = set(payload)
+        if not spec["required"].issubset(keys) or not keys.issubset(
+            spec["required"] | spec["optional"]
+        ):
+            raise ValueError(f"{self.event_type} payload fields are invalid")
+        action = payload["action"]
+        if not isinstance(action, str) or action not in spec["actions"]:
+            raise ValueError(f"{self.event_type} action is invalid")
+        cells = payload["affected_cells"]
+        if not isinstance(cells, list) or not cells:
+            raise ValueError(
+                "affected_cells must be a non-empty list of [row, column] pairs"
+            )
+        normalised_cells = []
+        for cell in cells:
+            if (
+                not isinstance(cell, list)
+                or len(cell) != 2
+                or any(type(index) is not int or index < 0 for index in cell)
+            ):
+                raise ValueError(
+                    "affected_cells must contain non-negative integer [row, column] pairs"
+                )
+            normalised_cells.append((cell[0], cell[1]))
+        if len(set(normalised_cells)) != len(normalised_cells):
+            raise ValueError("affected_cells must not contain duplicates")
+        attributes: dict[str, object] = {}
+        for key in spec["numeric"]:
+            if key not in payload:
+                continue
+            value = payload[key]
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+            ):
+                raise ValueError(f"{key} must be a finite number")
+            if key not in {"source_latitude", "source_longitude"} and value < 0:
+                raise ValueError(f"{key} must be non-negative")
+            if key == "source_latitude" and not -90 <= value <= 90:
+                raise ValueError("source_latitude must be between -90 and 90 degrees")
+            if key == "source_longitude" and not -180 <= value <= 180:
+                raise ValueError(
+                    "source_longitude must be between -180 and 180 degrees"
+                )
+            attributes[key] = float(value)
+        for key in spec["required"] | spec["optional"]:
+            if (
+                key not in payload
+                or key in {"action", "affected_cells"}
+                or key in spec["numeric"]
+            ):
+                continue
+            value = payload[key]
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{key} must be a non-empty string")
+            attributes[key] = value
+        if self.event_type == "volcanic_eruption" and attributes["product"] not in {
+            "ashfall",
+            "lava",
+            "pyroclastic_flow",
+            "gas",
+        }:
+            raise ValueError(
+                "volcanic product must be ashfall, lava, pyroclastic_flow or gas"
+            )
+        if self.event_type == "earthquake_event":
+            if attributes["intensity_scale"] not in {"MMI", "PGA", "PGV", "custom"}:
+                raise ValueError("intensity_scale must be MMI, PGA, PGV or custom")
+        if self.event_type in {
+            "river_flood_event",
+            "tsunami_event",
+            "storm_surge_event",
+        }:
+            if "source_id" in payload:
+                source_id = payload["source_id"]
+                if not isinstance(source_id, str) or not source_id.strip():
+                    raise ValueError("source_id must be a non-empty string")
+                attributes["source_id"] = source_id
+        return EnvironmentalHazardEvent(
+            self.event_type,
+            action,
+            tuple(normalised_cells),
+            tuple(sorted(attributes.items())),
+        )
+
+
 class EnvironmentalEventHandlerRegistry:
     """Explicit event-type registry; unknown event types fail closed."""
 
@@ -414,10 +604,12 @@ class EnvironmentalEventHandlerRegistry:
 
 
 class TerrainEnvironmentEventBackend:
-    """Execute storm, rainfall and drought forcing through the existing runtime.
+    """Execute environmental forcing and dispatch spatial hazard event records.
 
     A supplied World is used without implicit reprojection or resampling; the
     caller is responsible for constructing the intended target-grid geometry.
+    Hazard event records preserve prescribed/observed footprints and metadata;
+    they do not imply an unimplemented physical process model.
     """
 
     MAX_HORIZON = 10_000
@@ -535,6 +727,17 @@ class TerrainEnvironmentEventBackend:
                 RainfallPulseEventHandler(),
                 SpatialRainfallPulseEventHandler(),
                 DroughtLifecycleEventHandler(),
+                *(
+                    EnvironmentalHazardEventHandler(event_type)
+                    for event_type in (
+                        "river_flood_event",
+                        "tsunami_event",
+                        "storm_surge_event",
+                        "volcanic_eruption",
+                        "earthquake_event",
+                        "wildfire_event",
+                    )
+                ),
             )
         )
         self._events: list[tuple[EnvironmentalEvent, object]] = []
@@ -545,6 +748,7 @@ class TerrainEnvironmentEventBackend:
         self._recorded_storm_event_ids: set[str] = set()
         self._primary_storm_id: str | None = None
         self._recorded_drought_event_ids: set[str] = set()
+        self._recorded_hazard_event_ids: set[str] = set()
         self._plan_fingerprint: str | None = None
         self._declared_plan_fingerprint: str | None = None
         self._execution_mode: str | None = None
@@ -1054,6 +1258,38 @@ class TerrainEnvironmentEventBackend:
         rainfall_schedule: tuple[RasterLayer, ...] = ()
         evapotranspiration_schedule: tuple[RasterLayer, ...] = ()
         precipitation_multipliers: dict[int, float] = {}
+        hazard_events = tuple(
+            (event, translated)
+            for event, translated in self._events
+            if isinstance(translated, EnvironmentalHazardEvent)
+        )
+        validation_world = self._world or (
+            build_demo_river_floodplain_world()
+            if self._scenario_id == "river_floodplain"
+            else build_demo_world()
+        )
+        for event, hazard in hazard_events:
+            if any(
+                not validation_world.grid.contains(cell)
+                for cell in hazard.affected_cells
+            ):
+                raise ValueError(
+                    f"{event.event_type} affected_cells contain a cell outside the world grid"
+                )
+            if any(
+                validation_world.elevation.sample(cell) is None
+                for cell in hazard.affected_cells
+            ):
+                raise ValueError(
+                    f"{event.event_type} affected_cells cannot target no-data cells"
+                )
+            attributes = dict(hazard.attributes)
+            if hazard.event_type == "earthquake_event" and not (
+                0 <= attributes["epicentre_row"] < validation_world.grid.rows
+                and 0 <= attributes["epicentre_column"] < validation_world.grid.columns
+            ):
+                raise ValueError("earthquake epicentre must lie inside the world grid")
+
         if drought_events:
             drought_start = [
                 item for _, item in drought_events if item.action == "start"
@@ -1280,12 +1516,14 @@ class TerrainEnvironmentEventBackend:
         ):
             raise RuntimeError("a storm lifecycle event was missed by the runtime")
         if any(
-            event.event_type == "drought_lifecycle"
+            isinstance(translated, EnvironmentalHazardEvent)
             and event.tick < current_tick
-            and event.event_id not in self._recorded_drought_event_ids
-            for event, _ in self._events
+            and event.event_id not in self._recorded_hazard_event_ids
+            for event, translated in self._events
         ):
-            raise RuntimeError("a drought lifecycle event was missed by the runtime")
+            raise RuntimeError(
+                "an environmental hazard event was missed by the runtime"
+            )
 
         result = None
         observation = self._simulation.observe(self._run_id, history_limit=1)
@@ -1310,6 +1548,13 @@ class TerrainEnvironmentEventBackend:
             and current_tick <= event.tick < exclusive_tick
             and event.event_id not in self._recorded_drought_event_ids
         ]
+        hazard_runtime_events = [
+            (event, translated)
+            for event, translated in self._events
+            if isinstance(translated, EnvironmentalHazardEvent)
+            and current_tick <= event.tick < exclusive_tick
+            and event.event_id not in self._recorded_hazard_event_ids
+        ]
         storm_runtime_events = [
             (event, translated)
             for event, translated in self._events
@@ -1321,6 +1566,7 @@ class TerrainEnvironmentEventBackend:
             {event.tick for event, _ in pulse_events}
             | {event.tick for event, _ in track_events}
             | {event.tick for event, _ in drought_runtime_events}
+            | {event.tick for event, _ in hazard_runtime_events}
             | {event.tick for event, _ in storm_runtime_events}
         )
         for pulse_tick in pulse_ticks:
@@ -1337,6 +1583,7 @@ class TerrainEnvironmentEventBackend:
                     + track_events
                     + storm_runtime_events
                     + drought_runtime_events
+                    + hazard_runtime_events
                 )
                 if event.tick == pulse_tick
             }
@@ -1450,6 +1697,21 @@ class TerrainEnvironmentEventBackend:
                     }
                     source = "environmental_event_handler"
                     recorded_ids = self._recorded_drought_event_ids
+                elif isinstance(translated, EnvironmentalHazardEvent):
+                    attributes = dict(translated.attributes)
+                    recorded_type = f"{event.event_type}_recorded"
+                    schema_version = f"{event.event_type}-v1"
+                    label = f"{event.event_type.replace('_', ' ').title()}: {translated.action}"
+                    data = {
+                        "event_tick": pulse_tick,
+                        "action": translated.action,
+                        "affected_cells": translated.affected_cells,
+                        "attributes": attributes,
+                        "representation": "prescribed_or_observed_event_record",
+                        "physical_model_status": "event_handler_only",
+                    }
+                    source = "environmental_hazard_handler"
+                    recorded_ids = self._recorded_hazard_event_ids
                 else:
                     continue
                 self._simulation.record_event(
