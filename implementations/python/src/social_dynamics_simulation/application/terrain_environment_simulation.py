@@ -220,6 +220,21 @@ class _ObservationRecordingProcess:
             raise RuntimeError(
                 "environment process did not publish its completed result"
             )
+        evapotranspiration_demand = (
+            self._delegate.evapotranspiration_schedule_mm[context.tick]
+            if self._delegate.evapotranspiration_schedule_mm
+            else None
+        )
+        evapotranspiration_demand_mm = (
+            sum(
+                value
+                for row in evapotranspiration_demand.values
+                for value in row
+                if value is not None
+            )
+            if evapotranspiration_demand is not None
+            else None
+        )
         diagnostics = {
             "water_balance_error_mm": result.water_balance_error_mm,
             "rainfall_input_mm": sum(
@@ -248,6 +263,7 @@ class _ObservationRecordingProcess:
                 for value in row
                 if value is not None
             ),
+            "evapotranspiration_demand_mm": evapotranspiration_demand_mm,
             "deep_percolation_mm": sum(
                 value
                 for row in result.deep_percolation_mm
