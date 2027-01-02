@@ -1,9 +1,10 @@
-# Archived Library text snapshots
+# Historical Library snapshot disposition
 
-This directory preserves historical Markdown and TXT records from the ChatGPT Library `/social dynamics/` tree. Subdirectories mirror their original Library-relative paths.
+This directory no longer contains the V1/V2 document snapshot trees. Those version-specific copies were removed from the maintained repository tree as part of the approved retirement of earlier implementations and release documentation.
 
-- These are archival copies, not current project instructions or release status.
-- Current Git controlled documents, release tags and verified GitHub Releases take precedence.
-- Former project-title wording has been normalised to the current project name in the archived copies; substantive historical content is retained.
-- The source Library is unchanged. No Library record has been deleted.
-- See [Library file disposition register](../../project-governance/LIBRARY_FILE_DISPOSITION_REGISTER.md) for the per-file source-to-Git mapping.
+The original Library archive remains retained and unchanged. Its historical scientific value and the checksums/inventories of the principal experiment data archives are consolidated in [Historical exploratory research and retained datasets](../../scientific-model/HISTORICAL_EXPLORATORY_RESEARCH_AND_DATASETS.md).
+
+- The compact research record is the maintained Git reference for earlier simulation findings and data provenance.
+- Original large data archives remain in the retained Library location; they are not duplicated in Git.
+- Earlier source and documents remain recoverable from Git history where they had been committed.
+- Unverified historical bundles remain explicitly unverified; no content or checksum is inferred from a filename.
