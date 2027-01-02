@@ -47,7 +47,7 @@ era5 = [
 geospatial-validation = [
   "numpy",
   "rasterio",
-  "shapely",
+  "shapely>=2.1",
   "pyproj",
   "pyogrio",
   "geopandas",
