@@ -402,7 +402,7 @@ def test_rainfall_river_floodplain_scenario_publishes_coupled_raster_and_history
     )
     assert all(item["channel_outflow_volume_m3"] == 0.0 for item in diagnostics[8:12])
     assert all(
-        item["floodplain_drainage_volume_m3"] == pytest.approx(0.001)
+        item["floodplain_drainage_volume_m3"] == 0.0
         for item in diagnostics[8:12]
     )
     storage = [item["floodplain_storage_m3"] for item in diagnostics]
