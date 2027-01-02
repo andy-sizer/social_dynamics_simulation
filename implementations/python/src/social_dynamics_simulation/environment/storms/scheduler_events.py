@@ -67,10 +67,13 @@ class StormScenarioState:
     event_plan: tuple[StormLifecycleEvent, ...]
     active: bool = False
     event_trace: list[tuple[int, str, float]] = field(default_factory=list)
+    record_history: bool = True
 
     def __post_init__(self) -> None:
         if not isinstance(self.storm, StormState):
             raise TypeError("storm must be a StormState")
+        if type(self.record_history) is not bool:
+            raise TypeError("record_history must be a boolean")
         if not isinstance(self.event_plan, tuple) or not all(
             isinstance(event, StormLifecycleEvent) for event in self.event_plan
         ):
