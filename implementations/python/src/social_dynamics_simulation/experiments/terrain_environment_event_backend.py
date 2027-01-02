@@ -519,6 +519,11 @@ class TerrainEnvironmentEventBackend:
                 "horizon_exclusive": self._horizon,
                 "scenario_id": self._scenario_id,
                 "storm_composition_policy": self._storm_composition_policy,
+                "process_composition_fingerprint": (
+                    TerrainEnvironmentSimulation.process_composition_plan_for_scenario(
+                        self._scenario_id
+                    ).fingerprint
+                ),
                 "rng_seed": self._rng_seed,
                 "route_runoff": self._route_runoff,
                 "boundary_cells_are_outlets": self._boundary_cells_are_outlets,
