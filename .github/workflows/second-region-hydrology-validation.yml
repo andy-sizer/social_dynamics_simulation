@@ -1,0 +1,176 @@
+name: Second-Region Hydrology Evidence (Copernicus N16 E106)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - v3.0.25-terrain-evidence-expansion
+    paths:
+      - .github/workflows/second-region-hydrology-validation.yml
+
+permissions:
+  contents: read
+
+jobs:
+  second-region:
+    name: Matched D8 and Priority-Flood diagnostics on N16 E106
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: implementations/python/requirements.txt
+      - name: Install geospatial dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r implementations/python/requirements.txt
+      - name: Download independent Copernicus tile and HydroRIVERS reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p validation-output/terrain validation-output/hydrorivers
+          tile="Copernicus_DSM_COG_10_N16_00_E106_00_DEM"
+          url="https://copernicus-dem-30m.s3.amazonaws.com/$tile/$tile.tif"
+          curl --fail --location --retry 3 --retry-delay 2 --output "validation-output/terrain/$tile.tif" "$url"
+          sha256sum "validation-output/terrain/$tile.tif"
+          river_url="https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_as_shp.zip"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            --user-agent "Mozilla/5.0" --referer "https://www.hydrosheds.org/products/hydrorivers" \
+            --output validation-output/hydrorivers/hydrorivers-v10-asia.zip "$river_url"
+          sha256sum validation-output/hydrorivers/hydrorivers-v10-asia.zip
+          unzip -q validation-output/hydrorivers/hydrorivers-v10-asia.zip -d validation-output/hydrorivers/extracted
+      - name: Run matched regional diagnostics
+        run: |
+          python - <<'PY'
+          import json
+          import sys
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import geopandas as gpd
+          import numpy as np
+          import rasterio
+          from affine import Affine
+          from pyproj import Transformer
+          from rasterio.features import rasterize
+          from rasterio.warp import transform_bounds
+
+          sys.path.insert(0, str(Path("implementations/python/src").resolve()))
+          from social_dynamics_simulation.geography.provenance import GeographicSourceMetadata
+          from social_dynamics_simulation.geography.importers.geotiff import calculate_file_sha256, read_geotiff_raster_layer
+          from social_dynamics_simulation.geography.world import GridSpec
+          from social_dynamics_simulation.geography.hydrology.d8_validation import derive_d8_downstream_cells, derive_d8_channel_candidates
+          from social_dynamics_simulation.geography.hydrology.d8_basins import partition_d8_basins
+          from social_dynamics_simulation.geography.hydrology.priority_flood import priority_flood_condition_d8
+
+          tile_path = next(Path("validation-output/terrain").glob("*.tif"))
+          tile_url = "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N16_00_E106_00_DEM/Copernicus_DSM_COG_10_N16_00_E106_00_DEM.tif"
+          with rasterio.open(tile_path) as src:
+              if src.crs is None or src.crs.to_epsg() != 4326:
+                  raise RuntimeError(f"Unexpected source CRS: {src.crs}")
+              if src.width < 3600 or src.height < 3600:
+                  raise RuntimeError(f"Unexpected tile dimensions: {src.width}x{src.height}")
+              bounds = src.bounds
+              source_extent = (bounds.left, bounds.bottom, bounds.right, bounds.top)
+              source_resolution = src.res
+              source_nodata = src.nodata
+              width, height = src.width, src.height
+              dtype = src.dtypes[0]
+
+          rows = columns = 200
+          cell_size = 500.0
+          transformer = Transformer.from_crs("EPSG:4326", "EPSG:32648", always_xy=True)
+          centre_x, centre_y = transformer.transform(106.5, 16.5)
+          grid = GridSpec(rows, columns, cell_size, centre_x-columns*cell_size/2, centre_y-rows*cell_size/2)
+          checksum = calculate_file_sha256(tile_path)
+          provenance = GeographicSourceMetadata(
+              source_id="copernicus-glo30-public-n16-e106",
+              provider="Copernicus / AWS Open Data",
+              dataset="Copernicus DEM GLO-30 Public Cloud-Optimized GeoTIFF",
+              product_version="2021 release AWS Open Data distribution",
+              source_reference=tile_url,
+              licence_id="Copernicus Licence applicable to GLO-30 Public",
+              attribution="© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+              source_checksum_sha256=checksum,
+              source_crs="EPSG:4326",
+              source_extent=source_extent,
+              source_resolution=source_resolution,
+              source_nodata_encoding="none" if source_nodata is None else f"GeoTIFF nodata={source_nodata}",
+              source_semantic="elevation",
+              representation_kind="digital_surface_model",
+              acquired_at=datetime.now(timezone.utc).isoformat(),
+              vertical_reference_status="known",
+              vertical_datum="EGM2008 (EPSG:3855)",
+          )
+          elevation = read_geotiff_raster_layer(tile_path, grid, target_crs="EPSG:32648", layer_id="copernicus-glo30-n16-e106", semantic="elevation", unit="m", provenance=provenance, resampling="bilinear")
+          valid = frozenset((r,c) for r in range(rows) for c in range(columns) if elevation.values[r][c] is not None)
+          if len(valid) < 30000:
+              raise RuntimeError(f"Insufficient valid terrain coverage: {len(valid)} / {rows*columns}")
+
+          shp = next(Path("validation-output/hydrorivers/extracted").rglob("HydroRIVERS_v10_as.shp"))
+          rivers = gpd.read_file(shp, bbox=(106.0,16.0,107.0,17.0))
+          if rivers.empty or rivers.crs is None:
+              raise RuntimeError("HydroRIVERS has no features in the second-region source tile")
+          rivers = rivers.to_crs("EPSG:32648")
+          transform = Affine(cell_size, 0, grid.origin_x_m, 0, -cell_size, grid.origin_y_m + rows*cell_size)
+          shapes = [(geom, 1) for geom in rivers.geometry if geom is not None and not geom.is_empty]
+          ref_mask = rasterize(shapes, out_shape=(rows,columns), transform=transform, fill=0, all_touched=True, dtype="uint8")
+          reference_cells = frozenset((int(r),int(c)) for r,c in zip(*np.where(ref_mask == 1)) if (int(r),int(c)) in valid)
+          if len(reference_cells) < 5:
+              raise RuntimeError(f"Insufficient in-domain HydroRIVERS cells: {len(reference_cells)}")
+
+          raw_graph = derive_d8_downstream_cells(elevation, grid)
+          boundary = frozenset(cell for cell in valid if cell[0] in (0,rows-1) or cell[1] in (0,columns-1))
+          methods = {"raw_d8": (raw_graph, boundary, None)}
+          for name, limit in (("priority_flood_25m",25.0),("priority_flood_250m",250.0),("priority_flood_unbounded",None)):
+              result = priority_flood_condition_d8(elevation, grid, maximum_fill_depth_m=limit)
+              methods[name] = (result.downstream_cells, frozenset(result.outlet_cells), result)
+          report_methods = {}
+          for name,(graph,outlets,conditioning) in methods.items():
+              partition = partition_d8_basins(graph, valid, grid, outlet_cells=outlets, include_labels=False)
+              thresholds = {}
+              for threshold in (1.0,10.0):
+                  area = derive_d8_channel_candidates(graph, valid, grid, minimum_contributing_area_km2=threshold)
+                  comparison = __import__("social_dynamics_simulation.data.hydrorivers.reference", fromlist=["compare_hydrorivers_with_d8_candidates"]).compare_hydrorivers_with_d8_candidates(reference_cells, area.channel_candidate_cells, grid, tolerance_m=500.0)
+                  maximum_area = max((v for row in area.contributing_area_km2 for v in row if v is not None), default=0.0)
+                  thresholds[str(threshold)] = {
+                      "candidate_cells": len(area.channel_candidate_cells),
+                      "maximum_contributing_area_km2": maximum_area,
+                      "reference_cells": comparison.reference_cell_count,
+                      "reference_coverage_fraction": comparison.reference_coverage_fraction,
+                      "candidate_coverage_fraction": comparison.d8_candidate_coverage_fraction,
+                  }
+              report_methods[name] = {
+                  "terminal_basins": len(partition.terminal_cells),
+                  "outlet_count": len(partition.outlet_cells),
+                  "interior_sink_count": len(partition.sink_cells),
+                  "largest_basin_cells": max((size for _,size in partition.basin_sizes), default=0),
+                  "thresholds": thresholds,
+                  "filled_cell_count": None if conditioning is None else conditioning.filled_cell_count,
+                  "maximum_fill_depth_m": None if conditioning is None else conditioning.maximum_fill_depth_m,
+              }
+
+          report = {
+              "status":"passed",
+              "region":{"tile":"N16/E106","bbox_wgs84":[106,16,107,17],"grid_crs":"EPSG:32648","rows":rows,"columns":columns,"cell_size_m":cell_size,"valid_cells":len(valid),"nodata_cells":rows*columns-len(valid)},
+              "elevation_source":{"provider":"Copernicus / AWS Open Data","dataset":"GLO-30 Public DSM","url":tile_url,"sha256":checksum,"source_dimensions":[width,height],"source_dtype":dtype,"source_crs":"EPSG:4326","source_extent":list(source_extent),"source_resolution":list(source_resolution),"vertical_datum":"EGM2008"},
+              "reference":{"dataset":"HydroRIVERS v10 Asia","archive_sha256":calculate_file_sha256(Path("validation-output/hydrorivers/hydrorivers-v10-asia.zip")),"mapped_reference_cells":len(reference_cells),"note":"Derived reference network; not ground truth. Proximity is not hydrological accuracy."},
+              "methods":report_methods,
+              "limits":["Single 1-degree tile; smaller spatial domain than the earlier 660x660 500m regional experiment.","GLO-30 is a DSM, not bare-earth DTM.","500m grid is resampled from GLO-30 and does not resolve channels.","HydroRIVERS is a derived reference product, not ground truth.","Comparisons are diagnostic only; no production routing default is selected."]
+          }
+          output=Path("validation-output/second-region-hydrology-report.json")
+          output.write_text(json.dumps(report,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+          Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]).write_text("# Second-region hydrology evidence\n\n"+json.dumps(report,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(report,indent=2,sort_keys=True))
+          PY
+      - name: Retain second-region report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: second-region-hydrology-report
+          path: validation-output/second-region-hydrology-report.json
+          if-no-files-found: warn
+          retention-days: 90
