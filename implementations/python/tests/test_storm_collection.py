@@ -155,3 +155,14 @@ def test_composition_preserves_world_nodata_cells():
         for column_index, value in enumerate(row):
             if value is None:
                 assert frame.rainfall.values[row_index][column_index] is None
+
+
+def test_storm_collection_fingerprint_is_order_independent_and_policy_sensitive():
+    alpha = instance("alpha", storm("alpha", 2.0, 2.0))
+    beta = instance("beta", storm("beta", 5.0, 5.0))
+    first = StormCollectionPlan((alpha, beta), 5, "additive")
+    reordered = StormCollectionPlan((beta, alpha), 5, "additive")
+    maximum = StormCollectionPlan((alpha, beta), 5, "maximum")
+    assert first.fingerprint == reordered.fingerprint
+    assert first.fingerprint != maximum.fingerprint
+    assert len(first.fingerprint) == 64
