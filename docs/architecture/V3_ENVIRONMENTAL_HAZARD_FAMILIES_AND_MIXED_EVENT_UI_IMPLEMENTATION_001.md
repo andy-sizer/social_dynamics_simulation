@@ -189,3 +189,16 @@ The structured builder currently reflects backend capabilities rather than promi
 The structured event authoring panel now also renders a tick-grouped event timeline. Events at the same tick are grouped together and shown in their preserved dispatch order. Planned storm-track update points are previewed on the terrain grid using the event's model-grid coordinates; the overlay is explicitly a plan preview, not an observed storm position or a geographic map projection. Editing the plan refreshes the preview.
 
 This is an initial visual aid. It does not yet render continuous tracks between fixes, storm wind/rainfall footprints, affected-area polygons, coastal/volcanic footprints, or imported-world map layers.
+
+### 11.7 Prescribed drought forcing — initial handler implemented
+
+The event runner now registers `drought_lifecycle` with start, intensity-change and end transitions. Each active phase specifies:
+
+- a precipitation multiplier constrained to [0, 1], applied to the current storm-rainfall field and concurrent rainfall pulses;
+- a non-negative uniform evapotranspiration demand in mm per model tick, passed into the existing soil-water process.
+
+The runner composes per-tick rainfall and evapotranspiration schedules, records drought transitions in event history, and preserves the forcing schedule through the existing process checkpoint state. The live UI exposes structured controls for start, intensity change and end, and the environmental diagnostics now show rainfall input alongside actual evapotranspiration.
+
+This is deliberately an initial **prescribed meteorological drought-forcing scenario**. It is not a drought-index calculation, climate-normal baseline, observed drought reconstruction, groundwater depletion model, agricultural drought model or empirical validation. It currently permits one drought interval per run, with intensity changes inside that interval. Spatially variable drought, baseline climate selection, cumulative indices, hydrological/ecological drought and recovery dynamics remain outstanding.
+
+Focused tests cover handler validation, start/intensity/end event history, precipitation reduction, actual soil-water evapotranspiration and UI controls. Latest Python CI and Python Code Quality results must be checked on the current branch head before PR readiness is claimed.
