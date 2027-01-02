@@ -977,3 +977,54 @@ def test_multiple_storm_rainfall_composition_policy_changes_overlap_field():
         if record.kind == "process" and record.observation.tick == 0
     )
     assert additive_input == pytest.approx(maximum_input * 2.0)
+
+
+def test_track_updates_are_scoped_to_independent_storm_ids():
+    plan = EnvironmentalEventPlan(
+        (
+            storm_event("alpha-start", 0, "start", storm_id="alpha"),
+            storm_event("beta-start", 0, "start", storm_id="beta"),
+            EnvironmentalEvent.create(
+                "alpha-track",
+                "storm_track_update",
+                1,
+                {
+                    "storm_id": "alpha",
+                    "centre_row": 3.0,
+                    "centre_column": 4.0,
+                    "velocity_rows_per_tick": 0.0,
+                    "velocity_columns_per_tick": 0.5,
+                },
+            ),
+            EnvironmentalEvent.create(
+                "beta-track",
+                "storm_track_update",
+                1,
+                {
+                    "storm_id": "beta",
+                    "centre_row": 6.0,
+                    "centre_column": 7.0,
+                    "velocity_rows_per_tick": 0.0,
+                    "velocity_columns_per_tick": -0.25,
+                },
+            ),
+            storm_event("alpha-end", 3, "end", storm_id="alpha"),
+            storm_event("beta-end", 3, "end", storm_id="beta"),
+        ),
+        4,
+        "concurrent",
+    )
+    result = EnvironmentalEventRunner().run(
+        plan,
+        TerrainEnvironmentEventBackend(horizon_exclusive=4),
+    )
+    tracks = [
+        record.observation
+        for record in result.final_observation.history.records
+        if record.kind == "event" and record.observation.event_type == "storm_track_updated"
+    ]
+    assert [item.event_id for item in tracks] == ["alpha-track", "beta-track"]
+    assert [json.loads(item.data_json)["storm_id"] for item in tracks] == [
+        "alpha",
+        "beta",
+    ]
