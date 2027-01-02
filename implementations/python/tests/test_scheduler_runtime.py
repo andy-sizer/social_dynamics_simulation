@@ -887,3 +887,60 @@ def test_checkpoint_embeds_and_restores_complete_run_history_automatically():
         "segment_ended",
     ]
     assert continued.records[-2].tick == 6
+
+
+
+def test_run_manifest_records_sorted_handler_versions_and_restores_them():
+    config = RunConfig(
+        scheduler_id="checkpoint",
+        rng_seed=987,
+        handler_versions_used={
+            "storm_lifecycle": "3",
+            "rainfall_pulse": "1",
+        },
+    )
+    backend = CheckpointBackend()
+    runtime = make_runtime(checkpoint_registration(backend))
+    created = runtime.create_run(config)
+    runtime.start_run(created.run_id)
+    runtime.advance_run(created.run_id, 2)
+    checkpoint = runtime.checkpoint_run(
+        created.run_id,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_components={"counter": {"value": 5}},
+    )
+
+    manifest_payload = __import__("json").loads(checkpoint.run_manifest)
+    assert manifest_payload["schema_version"] == "sds-run-manifest-v3"
+    assert manifest_payload["handler_versions_used"] == {
+        "rainfall_pulse": "1",
+        "storm_lifecycle": "3",
+    }
+
+    restored_runtime = make_runtime(
+        checkpoint_registration(CheckpointBackend())
+    )
+    restored_runtime.restore_checkpoint(
+        checkpoint,
+        config=config,
+        state_codecs=StateCodecRegistry([CounterCodec()]),
+        model_state_factory=lambda components: components["counter"],
+    )
+    restored_manifest = restored_runtime.run_manifest(created.run_id)
+    assert dict(restored_manifest.handler_versions_used) == {
+        "rainfall_pulse": "1",
+        "storm_lifecycle": "3",
+    }
+
+
+def test_run_config_detaches_and_sorts_handler_version_mapping():
+    supplied = {"storm_lifecycle": "3", "rainfall_pulse": "1"}
+    config = RunConfig(rng_seed=7, handler_versions_used=supplied)
+    supplied["rainfall_pulse"] = "changed"
+
+    assert dict(config.handler_versions_used) == {
+        "rainfall_pulse": "1",
+        "storm_lifecycle": "3",
+    }
+    with pytest.raises(TypeError):
+        config.handler_versions_used["rainfall_pulse"] = "changed"
