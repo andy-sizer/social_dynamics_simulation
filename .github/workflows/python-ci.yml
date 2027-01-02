@@ -116,7 +116,7 @@ jobs:
           PYTHONPATH: src
         run: |
           # Scheduler experiment adapters are tested in their dedicated workflow, which checks out all five prototype source trees.
-          python -m pytest -W error -q --ignore=tests/test_scheduler_experiment.py --ignore=tests/test_scheduler_adapters.py --cov=social_dynamics_simulation.legacy.v2.social_dynamics --cov=social_dynamics_simulation.core.validation.input_validation --cov=social_dynamics_simulation.legacy.v2.sensitivity_runner --cov=social_dynamics_simulation.legacy.v2.targeted_interactions --cov=benchmarks.run_baseline --cov-branch --cov-report=term-missing --cov-report=xml tests
+          python -m pytest -W error -q --ignore=tests/test_scheduler_experiment.py --ignore=tests/test_scheduler_adapters.py --cov=social_dynamics_simulation.legacy.v2.social_dynamics --cov=social_dynamics_simulation.core.validation.input_validation --cov=social_dynamics_simulation.legacy.v2.sensitivity_runner --cov=social_dynamics_simulation.legacy.v2.targeted_interactions --cov=benchmarks.run_baseline --cov-branch --cov-report=term-missing --cov-report=xml --durations=25 --junitxml=pytest-results.xml tests
           coverage json -o coverage.json
           python - <<'PY'
           import json
@@ -127,6 +127,74 @@ jobs:
           print(f"BRANCH COVERAGE: {branches:.2f}%")
           if lines < 100.0 or branches < 100.0:
               raise SystemExit("Frozen V2 and shared validation coverage must remain at 100% line and branch coverage")
+          PY
+      - name: Summarise Lane A test timing and dependency outcomes
+        if: always()
+        working-directory: implementations/python
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import xml.etree.ElementTree as ET
+          from collections import Counter
+          from pathlib import Path
+
+          report = Path("pytest-results.xml")
+          if not report.exists():
+              print("JUnit report unavailable; pytest did not produce a complete report.")
+              raise SystemExit(0)
+
+          root = ET.parse(report).getroot()
+          cases = root.findall(".//testcase")
+          skipped = []
+          for case in cases:
+              item = case.find("skipped")
+              if item is not None:
+                  skipped.append({
+                      "test": f"{case.get('classname', '')}.{case.get('name', '')}",
+                      "reason": (item.get("message") or item.get("type") or "unspecified").splitlines()[0],
+                      "time_seconds": float(case.get("time", "0")),
+                  })
+
+          slowest = sorted(
+              cases,
+              key=lambda case: float(case.get("time", "0")),
+              reverse=True,
+          )[:15]
+          suite_times = [
+              float(suite.get("time", "0"))
+              for suite in ([root] if root.tag == "testsuite" else root.findall(".//testsuite"))
+          ]
+          summary = {
+              "tests_collected_and_reported": len(cases),
+              "suite_time_seconds": sum(suite_times),
+              "skipped": len(skipped),
+              "skip_reasons": dict(Counter(item["reason"] for item in skipped)),
+              "slowest_tests": [
+                  {
+                      "test": f"{case.get('classname', '')}.{case.get('name', '')}",
+                      "time_seconds": float(case.get("time", "0")),
+                  }
+                  for case in slowest
+              ],
+          }
+          Path("pytest-lane-summary.json").write_text(
+              json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(summary, indent=2))
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as handle:
+              handle.write("## Lane A pytest timing and dependency summary\n\n")
+              handle.write(f"- Reported tests: {summary['tests_collected_and_reported']}\n")
+              handle.write(f"- Pytest-reported suite time: {summary['suite_time_seconds']:.2f} seconds\n")
+              handle.write(f"- Skipped tests: {summary['skipped']}\n")
+              if summary["skip_reasons"]:
+                  for reason, count in sorted(summary["skip_reasons"].items()):
+                      handle.write(f"  - {count}: {reason}\n")
+              else:
+                  handle.write("- Skip reasons: none\n")
+              handle.write("\nSlowest 15 tests (seconds):\n\n")
+              for item in summary["slowest_tests"]:
+                  handle.write(f"- {item['time_seconds']:.3f}: {item['test']}\n")
           PY
       - name: Compile Python source and tests
         working-directory: implementations/python
