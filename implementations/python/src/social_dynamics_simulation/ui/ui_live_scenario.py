@@ -348,6 +348,7 @@ function renderConditions() {
     ["Storm intensity multiplier", number(diagnostics.storm_intensity_multiplier)],
     ["Storm centre before interval", centre(diagnostics.storm_centre_before)],
     ["Storm centre after interval", centre(diagnostics.storm_centre_after)],
+    ["Rainfall input (cell-depth sum)", number(diagnostics.rainfall_input_mm, "mm")],
     ["Runoff cell-depth sum", number(diagnostics.runoff_cell_depth_sum_mm, "mm")],
     ["Actual evapotranspiration (cell-depth sum)",
       number(diagnostics.actual_evapotranspiration_mm, "mm")],
