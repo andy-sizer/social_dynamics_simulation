@@ -391,6 +391,6 @@ The UI and benchmark suite now share the same broad experimental pattern. The ne
 
 ## 20. Verification status for the mixed-event UI/benchmark increment — 2 January 2027
 
-The mixed-event example, storm-identity timeline labels, plan-composition summary, benchmark script and focused tests are committed on branch `v3.0.13-mixed-events-ui`, based on `v3.0.12-development`. The branch is 28 commits ahead and 0 behind that base at this checkpoint.
+The mixed-event example, storm-identity timeline labels, plan-composition summary, benchmark script and focused tests are committed on branch `v3.0.13-mixed-events-ui`, based on `v3.0.12-development`. The branch is ahead of that base with no divergence or commits behind it.
 
 The focused test cases have been added but have **not yet been executed** in this environment. No current-head CI, Ruff, formatting, package-build or full-suite pass is claimed. The benchmark results are likewise not yet available. Before a consolidated PR is opened, run the focused benchmark/UI tests, full Python CI, quality/formatting and applicable V3 workflows on the exact final branch head; diagnose and correct any failures rather than treating historical CI results as current evidence.
