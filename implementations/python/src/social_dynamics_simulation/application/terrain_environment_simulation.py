@@ -1094,6 +1094,7 @@ class _CustomWorldTerrainEnvironmentStateCodec:
             "soil_moisture": soil_moisture,
             "surface_water": surface_water,
             "rainfall_schedule_mm": rainfall_schedule,
+            "evapotranspiration_schedule_mm": evapotranspiration_schedule,
             "config": config,
             "storm": storm,
             "event_plan": event_plan,
