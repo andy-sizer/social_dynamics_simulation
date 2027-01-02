@@ -721,6 +721,7 @@ class SchedulerRuntime:
             rng_seed=config.rng_seed,
             rng_seed_source=config.rng_seed_source,
             source_config_fingerprint=config.source_config_fingerprint,
+            handler_versions_used=config.handler_versions_used,
         )
         fingerprint = self._fingerprint(resolved_config)
         if fingerprint is None or fingerprint != checkpoint.config_fingerprint:
