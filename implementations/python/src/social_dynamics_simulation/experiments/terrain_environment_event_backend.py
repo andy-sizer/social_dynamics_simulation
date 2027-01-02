@@ -1217,6 +1217,19 @@ class TerrainEnvironmentEventBackend:
                 raise ValueError(
                     f"{event.event_type} affected_cells contain a cell outside the world grid"
                 )
+            if any(
+                validation_world.elevation.sample(cell) is None
+                for cell in hazard.affected_cells
+            ):
+                raise ValueError(
+                    f"{event.event_type} affected_cells cannot target no-data cells"
+                )
+            attributes = dict(hazard.attributes)
+            if hazard.event_type == "earthquake_event" and not (
+                0 <= attributes["epicentre_row"] < validation_world.grid.rows
+                and 0 <= attributes["epicentre_column"] < validation_world.grid.columns
+            ):
+                raise ValueError("earthquake epicentre must lie inside the world grid")
 
         if drought_events:
             drought_start = [
