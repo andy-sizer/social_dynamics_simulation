@@ -1027,6 +1027,7 @@ class TerrainEnvironmentSimulation:
         boundary_cells_are_outlets: bool = False,
         scenario_id: str = "valley_storm",
         rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
+        evapotranspiration_schedule_mm: tuple[RasterLayer, ...] = (),
     ) -> TerrainEnvironmentRunState:
         if not isinstance(scenario_id, str) or scenario_id not in {
             "valley_storm",
@@ -1122,6 +1123,7 @@ class TerrainEnvironmentSimulation:
             storm,
             config,
             rainfall_schedule_mm=rainfall_schedule_mm,
+            evapotranspiration_schedule_mm=evapotranspiration_schedule_mm,
         )
         river_floodplain_process = None
         if scenario_id == "river_floodplain":
@@ -1298,6 +1300,7 @@ class TerrainEnvironmentSimulation:
         route_runoff: bool = False,
         boundary_cells_are_outlets: bool = False,
         rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
+        evapotranspiration_schedule_mm: tuple[RasterLayer, ...] = (),
         source_config_fingerprint: str | None = None,
     ) -> RunSnapshot:
         """Create a demo-world run with caller-defined environmental forcing.
@@ -1319,6 +1322,7 @@ class TerrainEnvironmentSimulation:
             boundary_cells_are_outlets=boundary_cells_are_outlets,
             scenario_id=scenario_id,
             rainfall_schedule_mm=rainfall_schedule_mm,
+            evapotranspiration_schedule_mm=evapotranspiration_schedule_mm,
         )
         state.storm_lifecycle = StormScenarioState(state.process.storm, event_plan)
         with self._lock:
