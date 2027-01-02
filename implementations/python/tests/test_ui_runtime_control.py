@@ -582,7 +582,7 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert 'id="field-wildfire"' in page
     assert "planned event footprint/track" in page
     assert "click grid cells to toggle the affected footprint" in page
-    assert 'cells.push([row, column])' in page
+    assert "cells.push([row, column])" in page
     assert "ensureEventEntriesCurrent();" in page
     assert 'byId("event-plan").addEventListener("change"' in page
     assert 'id="target-tick" type="number" min="0" max="500"' in page
