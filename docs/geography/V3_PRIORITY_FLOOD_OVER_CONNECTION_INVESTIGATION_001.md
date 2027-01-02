@@ -582,3 +582,14 @@ The University of Bristol V1-2 dataset record identifies **Creative Commons Attr
 No FABDEM data has been downloaded, committed, redistributed or incorporated into the simulator in this increment. No project-wide geospatial licence exception or approval is made here. Before using or publishing derived FABDEM data, the project must establish that the intended research and any subsequent distribution comply with the applicable dataset licence; any commercial-use requirement needs separate permission or a different data source.
 
 **Disposition:** retain FABDEM V1-2 as a scientifically relevant candidate for a later, licence-aware terrain-source sensitivity experiment. Do not label it ground truth, do not add it as a mandatory dependency, and do not change the current GLO-30 workflow until data-use and redistribution constraints have been resolved.
+
+
+## 26. Independently mapped coastal outlet sensitivity — in progress
+
+The existing Natural Earth coastal-outlet workflow is included in this consolidated investigation branch so that outlet assumptions are not limited to arbitrary raster-edge masks. It uses the independently supplied Natural Earth 1:10m ocean polygon layer to derive land-side cells adjacent to mapped ocean, then compares Priority-Flood with the default raster-boundary outlets against Priority-Flood with the additional coastal outlet cells.
+
+This is a different geographic experiment from the N16/E106 single-tile matched-method comparison. It uses the existing 660 × 660, 500 m regional terrain workflow around N16/E108 and records source tile checksums, the Natural Earth source checksum, outlet counts, fill-depth summaries, contributing-area diagnostics and exact downstream-link/network changes.
+
+The ocean mask is an explicit ocean-only input. It does not infer inland lakes, estuaries, tidal connectivity, river mouths, local shoreline detail or coastal hydraulic boundary conditions. Natural Earth 1:10m coastlines are cartographically generalised and are not a surveyed shoreline. The resulting coastal-adjacent cells are a more interpretable outlet hypothesis than treating every raster edge as a physical outlet, but they are not automatically validated catchment outlets.
+
+The workflow has been enabled for branch `v3.0.8-drainage-comparison-followup`. Its exact-head Actions result and report artifact are pending. No outlet convention is selected as a production default; issue #111 remains open pending the measured result and further source/domain evidence.
