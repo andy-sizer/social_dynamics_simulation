@@ -1177,6 +1177,17 @@ def test_independent_storms_accept_distinct_initial_conditions():
     assert rainfall.values[7][10] == pytest.approx(9.0)
     assert state.process.storm.centre_row == pytest.approx(1.0)
     assert state.process.storm.centre_column == pytest.approx(1.0)
+    backend.start()
+    _, observation = backend.advance_to(1)
+    starts = [
+        record.observation
+        for record in observation.history.records
+        if record.kind == "event" and record.observation.event_type == "storm_started"
+    ]
+    assert [json.loads(item.data_json)["initial_state"]["centre_row"] for item in starts] == [
+        1.0,
+        7.0,
+    ]
 
 
 def test_mixed_same_tick_event_history_preserves_global_plan_order():
