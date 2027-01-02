@@ -550,7 +550,15 @@ function syncEventPlanEditor() {
     remove.addEventListener("click", () => removeEvent(index)); item.append(remove);
     list.append(item);
   });
-  eventBuilderStatus(plan.length ? plan.length + " event(s) configured. Same-tick order is preserved." : "No custom events added. The built-in scenario will be used unless you add events.");
+  const eventTypes = new Set(plan.map(event => event.event_type));
+  const concurrentTicks = [...groups.values()].filter(entries =>
+    new Set(entries.map(entry => entry.event.event_type)).size > 1
+  ).length;
+  eventBuilderStatus(plan.length
+    ? plan.length + " events · " + groups.size + " active ticks · " +
+      eventTypes.size + " event types · " + concurrentTicks +
+      " ticks contain different event types. Same-tick order is preserved."
+    : "No custom events added. The built-in scenario will be used unless you add events.");
   if (currentView) renderGrid();
 }
 function loadPlanFromEditor() {
