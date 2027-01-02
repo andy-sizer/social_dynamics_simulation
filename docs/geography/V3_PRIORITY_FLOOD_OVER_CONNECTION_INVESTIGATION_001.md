@@ -525,7 +525,7 @@ The experiment narrows issue #111: outlet semantics must be treated as a major c
 No production routing method, outlet default or fill-depth default is selected.
 
 
-## 24. Matched second-region least-cost breaching comparison — in progress
+## 24. Matched second-region least-cost breaching comparison — completed
 
 The next controlled comparison extends the complete N16/E106 single-tile experiment rather than combining results from different terrain domains. The existing second-region workflow already evaluates raw steepest-lower D8, Priority-Flood with 25 m and 250 m fill caps, unbounded Priority-Flood, and five boundary-outlet masks. This increment adds the existing experimental least-cost breaching implementation to that same 200 × 200, 500 m EPSG:32648 grid and the same valid-cell mask.
 
@@ -553,7 +553,28 @@ No production routing behaviour, outlet convention, Priority-Flood fill-depth de
 
 ### 24.3 Verification status
 
-The reproducible workflow has been extended on branch `v3.0.8-drainage-comparison-followup` to include the least-cost breaching method, method-to-raw-D8 link-change counts and explicit breaching cut/search diagnostics. The exact-head GitHub Actions result is pending. No empirical result is claimed in this section until the workflow completes successfully and its JSON artifact has been inspected.
+The reproducible workflow completed successfully on 2 January 2027 on branch `v3.0.8-drainage-comparison-followup`: [Actions run 53321174640](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53321174640), artifact [second-region-hydrology-report, ID 18475620432](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53321174640/artifacts/18475620432). Artifact SHA-256: `21663e0db9d6631f4fb79976c1e830c95a67234eb03c425eda64d44b235f0f0e`.
+
+The source tile and reference archive checksums match the previous N16/E106 experiment. The same 40,000-cell, 200 × 200, 500 m grid was used for every method, with zero no-data cells and 8,146 mapped HydroRIVERS reference cells.
+
+At the 10 km² contributing-area threshold:
+
+| Method | Terminal basins | Interior sinks | Largest basin (cells) | Maximum area (km²) | Candidates | Reference proximity |
+|---|---:|---:|---:|---:|---:|---:|
+| Raw D8 | 1,490 | 694 | 351 | 87.75 | 1,571 | 14.12% |
+| Priority-Flood, 25 m | 986 | 190 | 4,932 | 1,233.00 | 3,027 | 23.40% |
+| Priority-Flood, 250 m/unbounded | 796 | 0 | 15,089 | 3,772.25 | 3,583 | 26.90% |
+| Least-cost breaching | 796 | 0 | 9,398 | 2,349.50 | 3,593 | 26.59% |
+
+At the 1 km² threshold, candidate counts were 11,373 (raw D8), 12,329 (25 m Priority-Flood), 12,882 (250 m/unbounded Priority-Flood) and 12,024 (least-cost breaching). The method-to-raw-D8 downstream-link changes were 0, 3,863, 5,099 and 3,969 respectively.
+
+The breaching run found 694 original sink plateaus and breached 694 paths, modifying 2,197 cells. Maximum cut depth was 172.609 m and total geometric cut volume was 7,185,558,289.62 m³. The reverse search visited all 40,000 valid cells. Paths were not retained in memory. These cut metrics expose the scale of the heuristic intervention; they are not estimates of actual erosion or material removal.
+
+The matched-domain result is a useful refinement, not a winner-selection exercise. Breaching reduces the maximum contributing area and largest basin relative to 250 m/unbounded Priority-Flood, but both remain much larger than raw D8. Relative to the 25 m cap, breaching produces a smaller largest basin and higher maximum area/candidate count. Its HydroRIVERS reference proximity is close to the 250 m Priority-Flood value and higher than the 25 m result, but proximity remains a derived-reference diagnostic, not accuracy. The different candidate and basin metrics show that the apparent trade-off depends on the chosen diagnostic.
+
+The results therefore do not establish a preferred method. Least-cost breaching is an experimental cumulative-uphill-cost heuristic; its substantial cut depths/volume require particular caution. Raw D8's lower maximum area does not establish correctness, because its 694 interior sinks may include DSM artefacts or genuine depressions. HydroRIVERS remains a derived reference rather than ground truth, and the source remains a 30 m DSM resampled to 500 m.
+
+The empirical comparison is complete and reproducible. No production routing behaviour, outlet convention, Priority-Flood fill-depth default or breaching default is changed.
 
 Issue #111 remains open. Further work on complete multi-tile terrain, defensible physical outlet selection and higher-quality bare-earth elevation data remains necessary before any production routing recommendation.
 
