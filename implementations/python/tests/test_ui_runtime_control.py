@@ -535,6 +535,8 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert 'id="event-tick"' in page
     assert 'id="event-storm-id"' in page
     assert 'id="field-storm-identity"' in page
+    assert 'id="storm-composition-policy"' in page
+    assert "Use cell-wise maximum" in page
     assert "storm_id: byId(\"event-storm-id\").value.trim()" in page
     assert 'id="add-event"' in page
     assert "Duplicate" in page
@@ -620,3 +622,28 @@ def test_live_runtime_api_accepts_and_executes_rainfall_pulse_handler():
         item["process_name"] == "rainfall_river_floodplain_coupling"
         for item in processes
     )
+
+
+def test_live_runtime_api_rejects_unknown_storm_composition_policy():
+    service = RuntimeControlService()
+    with pytest.raises(ValueError, match="storm_composition_policy"):
+        service.create_run(
+            {
+                "request_id": "invalid-storm-composition",
+                "storm_composition_policy": "capped",
+                "event_plan": [
+                    {
+                        "event_id": "start",
+                        "event_type": "storm_lifecycle",
+                        "tick": 0,
+                        "payload": {"action": "start"},
+                    },
+                    {
+                        "event_id": "end",
+                        "event_type": "storm_lifecycle",
+                        "tick": 2,
+                        "payload": {"action": "end"},
+                    },
+                ],
+            }
+        )
