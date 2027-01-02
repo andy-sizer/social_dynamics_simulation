@@ -1395,3 +1395,19 @@ def test_imported_world_drought_schedule_survives_checkpoint_restore():
     assert et_layer.shape == (4, 6)
     assert et_layer.values[0][0] == pytest.approx(2.0)
     assert state.process.evapotranspiration_schedule_mm[1].values[2][2] is None
+
+
+def test_backend_exposes_detached_sorted_versions_of_handlers_actually_used():
+    backend = TerrainEnvironmentEventBackend(horizon_exclusive=4)
+    assert backend.handler_versions_used == {}
+
+    backend.schedule(
+        EnvironmentalEvent.create(
+            "rain", "rainfall_pulse", 0, {"rainfall_mm": 2.0}
+        )
+    )
+    used = backend.handler_versions_used
+    assert used == {"rainfall_pulse": "1"}
+
+    used["rainfall_pulse"] = "mutated"
+    assert backend.handler_versions_used == {"rainfall_pulse": "1"}
