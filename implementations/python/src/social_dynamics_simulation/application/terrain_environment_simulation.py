@@ -1531,9 +1531,7 @@ class TerrainEnvironmentSimulation:
         storm_ids = {event.storm_id for event in event_plan}
         if len(storm_ids) != 1:
             raise ValueError("create_event_run accepts one primary storm lifecycle")
-        primary_start = next(
-            event for event in event_plan if event.action == "start"
-        )
+        primary_start = next(event for event in event_plan if event.action == "start")
         if primary_start.initial_state is not None:
             state.process.storm = primary_start.initial_state
         elif primary_start.storm_id != "demo-storm":
