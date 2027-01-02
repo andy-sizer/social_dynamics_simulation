@@ -1151,9 +1151,17 @@ class TerrainEnvironmentSimulation:
                 )
             )
         state.process_composition_plan = plan
+        specs_by_id = {
+            spec.component_id: spec for spec in plan.ordered_components()
+        }
         return tuple(
             WindowedRecurringProcess(
-                process_by_id[spec.component_id], spec
+                process_by_id[spec.component_id],
+                spec,
+                dependency_specs=tuple(
+                    specs_by_id[item] for item in spec.dependencies
+                ),
+                plan_fingerprint=plan.fingerprint,
             )
             for spec in plan.ordered_components()
         )
