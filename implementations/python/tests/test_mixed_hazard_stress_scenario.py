@@ -56,9 +56,7 @@ def test_stress_plan_contains_all_seven_families_and_overlapping_events():
         "earthquake_event",
         "wildfire_event",
     }
-    tick_zero_types = {
-        event.event_type for event in plan.events if event.tick == 0
-    }
+    tick_zero_types = {event.event_type for event in plan.events if event.tick == 0}
     assert len(tick_zero_types) == 7
     assert [event.tick for event in plan.events] == sorted(
         event.tick for event in plan.events
@@ -90,9 +88,10 @@ def test_all_seven_families_execute_together_and_survive_replay_capture():
     assert {record.event_id for record in event_records} == {
         event.event_id for event in plan.events
     }
-    assert {
-        record.source_subsystem for record in event_records
-    } >= {"storm_model", "environmental_hazard_handler"}
+    assert {record.source_subsystem for record in event_records} >= {
+        "storm_model",
+        "environmental_hazard_handler",
+    }
     assert {
         record.event_type.removesuffix("_recorded")
         for record in event_records

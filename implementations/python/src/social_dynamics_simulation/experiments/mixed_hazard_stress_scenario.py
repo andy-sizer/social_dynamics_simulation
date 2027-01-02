@@ -55,7 +55,13 @@ def build_mixed_hazard_plan(
     flood_actions = ("onset", "update", "peak", "recession", "end")
     tsunami_actions = ("arrival", "wave_update", "recession", "end")
     surge_actions = ("onset", "update", "peak", "recession", "end")
-    fire_actions = ("ignition", "spread", "intensity_change", "containment", "extinction")
+    fire_actions = (
+        "ignition",
+        "spread",
+        "intensity_change",
+        "containment",
+        "extinction",
+    )
     volcanic_products = ("ashfall", "lava", "pyroclastic_flow", "gas")
 
     for index in range(events_per_family):
@@ -67,7 +73,9 @@ def build_mixed_hazard_plan(
         events.extend(
             (
                 EnvironmentalEvent.create(
-                    f"flood-{sequence}", "river_flood_event", tick,
+                    f"flood-{sequence}",
+                    "river_flood_event",
+                    tick,
                     {
                         "action": flood_actions[index % len(flood_actions)],
                         "affected_cells": cells,
@@ -78,7 +86,9 @@ def build_mixed_hazard_plan(
                     },
                 ),
                 EnvironmentalEvent.create(
-                    f"tsunami-{sequence}", "tsunami_event", tick,
+                    f"tsunami-{sequence}",
+                    "tsunami_event",
+                    tick,
                     {
                         "action": tsunami_actions[index % len(tsunami_actions)],
                         "affected_cells": cells,
@@ -87,7 +97,9 @@ def build_mixed_hazard_plan(
                     },
                 ),
                 EnvironmentalEvent.create(
-                    f"surge-{sequence}", "storm_surge_event", tick,
+                    f"surge-{sequence}",
+                    "storm_surge_event",
+                    tick,
                     {
                         "action": surge_actions[index % len(surge_actions)],
                         "affected_cells": cells,
@@ -98,11 +110,15 @@ def build_mixed_hazard_plan(
                     },
                 ),
                 EnvironmentalEvent.create(
-                    f"volcano-{sequence}", "volcanic_eruption", tick,
+                    f"volcano-{sequence}",
+                    "volcanic_eruption",
+                    tick,
                     {
                         "action": (
-                            "eruption_start" if index == 0
-                            else "eruption_end" if index == events_per_family - 1
+                            "eruption_start"
+                            if index == 0
+                            else "eruption_end"
+                            if index == events_per_family - 1
                             else "product_update"
                         ),
                         "product": volcanic_products[index % len(volcanic_products)],
@@ -114,7 +130,9 @@ def build_mixed_hazard_plan(
                     },
                 ),
                 EnvironmentalEvent.create(
-                    f"earthquake-{sequence}", "earthquake_event", tick,
+                    f"earthquake-{sequence}",
+                    "earthquake_event",
+                    tick,
                     {
                         "action": "occur",
                         "affected_cells": cells,
@@ -128,7 +146,9 @@ def build_mixed_hazard_plan(
                     },
                 ),
                 EnvironmentalEvent.create(
-                    f"wildfire-{sequence}", "wildfire_event", tick,
+                    f"wildfire-{sequence}",
+                    "wildfire_event",
+                    tick,
                     {
                         "action": fire_actions[index % len(fire_actions)],
                         "affected_cells": cells,
