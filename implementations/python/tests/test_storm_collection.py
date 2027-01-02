@@ -125,7 +125,7 @@ def test_invalid_storm_lifecycle_is_rejected(lifecycle):
 
 
 def test_track_fixes_must_be_inside_the_storm_active_interval():
-    with pytest.raises(ValueError, match="follow start"):
+    with pytest.raises(ValueError, match="strictly inside"):
         StormInstancePlan(
             "alpha",
             storm("alpha", 2.0, 2.0),
@@ -242,7 +242,7 @@ def test_storm_instance_rejects_identity_and_structure_errors():
 
 def test_storm_instance_rejects_invalid_intensity_and_track_sequences():
     state = storm("alpha", 2.0, 2.0)
-    with pytest.raises(ValueError, match="strictly inside"):
+    with pytest.raises(ValueError, match="follow start"):
         StormInstancePlan(
             "alpha",
             state,
