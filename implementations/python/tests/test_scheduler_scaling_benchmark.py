@@ -1,5 +1,9 @@
 """Contract tests for parameterised scheduler workload scaling."""
 
+
+import pytest
+
+pytestmark = pytest.mark.fast
 from __future__ import annotations
 
 import sys
@@ -46,6 +50,7 @@ def test_every_scheduler_executes_exact_workload_counts():
             assert result["expected_event_callbacks"] == expected_events
 
 
+@pytest.mark.benchmark
 def test_measurement_retains_raw_samples_and_repeat_order():
     import random
 
@@ -63,6 +68,7 @@ def test_measurement_retains_raw_samples_and_repeat_order():
         assert row["trial_order_by_repeat"] == trial_orders
 
 
+@pytest.mark.benchmark
 def test_isolated_rss_sample_reports_validated_work_and_memory():
     import os
 

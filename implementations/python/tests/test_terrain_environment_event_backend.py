@@ -6,6 +6,8 @@ import json
 
 import pytest
 
+pytestmark = [pytest.mark.fast, pytest.mark.integration]
+
 from social_dynamics_simulation.application.terrain_environment_simulation import (
     TerrainEnvironmentSimulation,
 )
