@@ -1056,7 +1056,7 @@ class TerrainEnvironmentEventBackend:
             drought_by_tick: dict[int, list[DroughtForcingChange]] = {}
             for event, change in drought_events:
                 drought_by_tick.setdefault(event.tick, []).append(change)
-            world = (
+            world = self._world or (
                 build_demo_river_floodplain_world()
                 if self._scenario_id == "river_floodplain"
                 else build_demo_world()
