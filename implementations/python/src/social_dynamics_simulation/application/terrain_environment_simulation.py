@@ -1335,11 +1335,12 @@ class TerrainEnvironmentSimulation:
                 ),
                 floodplain_state=floodplain_state,
                 floodplain_cells=floodplain_cells,
-                # Keep the demonstration's channel boundary closed. Fixed
-                # withdrawals are not a discharge law and can exceed the
-                # rainfall-derived water available during drought forcing.
+                # Retain a small, prescribed demonstration outflow while
+                # keeping withdrawals below the water volumes supplied by the
+                # rainfall forcing, including during drought-reduced inflow.
                 reach_outflow_schedule_m3=tuple(
-                    (("north", 0.0), ("south", 0.0), ("main", 0.0)) for _ in range(500)
+                    (("north", 1e-9), ("south", 1e-9), ("main", 1e-9))
+                    for _ in range(500)
                 ),
                 floodplain_drainage_schedule_m3=tuple(0.0 for _ in range(500)),
                 boundary_cells_are_outlets=boundary_cells_are_outlets,
