@@ -55,9 +55,11 @@ class RuntimeControlService:
     def _view(self, run_id: str, cursor: str | None = None) -> dict[str, object]:
         observation = self._simulation.observe(run_id, history_limit=500, cursor=cursor)
         scenario_id = self._scenario_ids.get(run_id, "valley_storm")
-        composition = TerrainEnvironmentSimulation.process_composition_plan_for_scenario(
-            scenario_id,
-            has_river_floodplain=scenario_id == "river_floodplain",
+        composition = (
+            TerrainEnvironmentSimulation.process_composition_plan_for_scenario(
+                scenario_id,
+                has_river_floodplain=scenario_id == "river_floodplain",
+            )
         )
         return {
             "schema_version": "sds-live-run-view-v1",
@@ -153,13 +155,20 @@ class RuntimeControlService:
             }:
                 raise ValueError("storm_composition_policy must be additive or maximum")
             route_runoff = payload.get("route_runoff", False)
-            boundary_cells_are_outlets = payload.get("boundary_cells_are_outlets", False)
-            if type(route_runoff) is not bool or type(boundary_cells_are_outlets) is not bool:
+            boundary_cells_are_outlets = payload.get(
+                "boundary_cells_are_outlets", False
+            )
+            if (
+                type(route_runoff) is not bool
+                or type(boundary_cells_are_outlets) is not bool
+            ):
                 raise ValueError("runoff options must be booleans")
             if boundary_cells_are_outlets and not route_runoff:
                 raise ValueError("boundary outlets require runoff routing")
             if scenario_id == "river_floodplain" and route_runoff:
-                raise ValueError("river_floodplain uses river/floodplain coupling, not D8 runoff")
+                raise ValueError(
+                    "river_floodplain uses river/floodplain coupling, not D8 runoff"
+                )
             event_plan = payload.get("event_plan")
             if event_plan is None:
                 snapshot = self._simulation.create_demo_run(
