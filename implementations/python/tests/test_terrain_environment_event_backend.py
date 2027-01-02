@@ -833,6 +833,7 @@ def test_drought_lifecycle_scales_precipitation_and_applies_soil_water_et():
     drought_interval = next(record for record in process_records if record.tick == 2)
     diagnostics = json.loads(drought_interval.diagnostics_json)
     assert diagnostics["rainfall_input_mm"] == pytest.approx(0.0)
+    assert diagnostics["evapotranspiration_demand_mm"] > 0.0
     assert diagnostics["actual_evapotranspiration_mm"] > 0.0
 
 
