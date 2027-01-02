@@ -556,3 +556,29 @@ No production routing behaviour, outlet convention, Priority-Flood fill-depth de
 The reproducible workflow has been extended on branch `v3.0.8-drainage-comparison-followup` to include the least-cost breaching method, method-to-raw-D8 link-change counts and explicit breaching cut/search diagnostics. The exact-head GitHub Actions result is pending. No empirical result is claimed in this section until the workflow completes successfully and its JSON artifact has been inspected.
 
 Issue #111 remains open. Further work on complete multi-tile terrain, defensible physical outlet selection and higher-quality bare-earth elevation data remains necessary before any production routing recommendation.
+
+
+## 25. Candidate terrain-source review: FABDEM V1-2
+
+A potentially useful next terrain-source sensitivity dataset has been identified: **FABDEM V1-2 (Forest And Buildings removed Copernicus DEM)**, published by the University of Bristol. The publisher describes it as a global, approximately 1-arc-second elevation product applying corrections to Copernicus GLO-30 to reduce building and tree-height biases. It is a candidate surface-object-corrected elevation model for comparison with the original GLO-30 DSM; it must not be described as surveyed bare-earth truth.
+
+- Publisher dataset record: [University of Bristol — FABDEM V1-2](https://research-information.bris.ac.uk/en/datasets/fabdem-v1-2/).
+- Dataset DOI: [10.5523/bris.s5hqmjcdj8yo2ibzi9b4ew3sn](https://doi.org/10.5523/bris.s5hqmjcdj8yo2ibzi9b4ew3sn).
+- Peer-reviewed methods paper: [Hawker et al. (2022), A 30 m global map of elevation with forests and buildings removed](https://doi.org/10.1088/1748-9326/ac4d4f).
+
+### 25.1 Scientific suitability
+
+FABDEM is relevant because the current Copernicus input is a DSM and vegetation/building elevations may affect local sinks, saddles and flow paths. A matched-grid comparison could test whether the drainage graph and conditioning-method trade-offs are sensitive to this correction. However:
+
+- FABDEM is derived from Copernicus GLO-30, so it is not an independent elevation measurement and cannot independently validate the Copernicus surface.
+- The product applies model-based corrections and processing; residual artefacts and terrain-specific uncertainty remain possible.
+- Its nominal 30 m source spacing does not mean that the current 500 m comparison grid resolves channel-scale terrain.
+- A FABDEM comparison would be a terrain-source sensitivity experiment, not a substitute for field-surveyed bare-earth DTM or observed catchment boundaries.
+
+### 25.2 Licensing and disposition
+
+The University of Bristol V1-2 dataset record identifies **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**. This is a non-commercial, share-alike data licence and must not be silently treated as equivalent to the repository's Apache-2.0 software licence.
+
+No FABDEM data has been downloaded, committed, redistributed or incorporated into the simulator in this increment. No project-wide geospatial licence exception or approval is made here. Before using or publishing derived FABDEM data, the project must establish that the intended research and any subsequent distribution comply with the applicable dataset licence; any commercial-use requirement needs separate permission or a different data source.
+
+**Disposition:** retain FABDEM V1-2 as a scientifically relevant candidate for a later, licence-aware terrain-source sensitivity experiment. Do not label it ground truth, do not add it as a mandatory dependency, and do not change the current GLO-30 workflow until data-use and redistribution constraints have been resolved.
