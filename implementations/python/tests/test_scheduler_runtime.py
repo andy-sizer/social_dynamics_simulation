@@ -890,7 +890,6 @@ def test_checkpoint_embeds_and_restores_complete_run_history_automatically():
     assert continued.records[-2].tick == 6
 
 
-
 def test_run_manifest_records_sorted_handler_versions_and_restores_them():
     config = RunConfig(
         scheduler_id="checkpoint",
@@ -918,9 +917,7 @@ def test_run_manifest_records_sorted_handler_versions_and_restores_them():
         "storm_lifecycle": "3",
     }
 
-    restored_runtime = make_runtime(
-        checkpoint_registration(CheckpointBackend())
-    )
+    restored_runtime = make_runtime(checkpoint_registration(CheckpointBackend()))
     restored_runtime.restore_checkpoint(
         checkpoint,
         config=config,
@@ -947,7 +944,6 @@ def test_run_config_detaches_and_sorts_handler_version_mapping():
         config.handler_versions_used["rainfall_pulse"] = "changed"
 
 
-
 def test_legacy_v2_manifest_round_trips_without_new_provenance_field():
     backend = CheckpointBackend()
     runtime = make_runtime(checkpoint_registration(backend))
@@ -969,9 +965,7 @@ def test_legacy_v2_manifest_round_trips_without_new_provenance_field():
     )
     legacy_checkpoint = replace(checkpoint, run_manifest=legacy_manifest)
 
-    restored_runtime = make_runtime(
-        checkpoint_registration(CheckpointBackend())
-    )
+    restored_runtime = make_runtime(checkpoint_registration(CheckpointBackend()))
     restored_runtime.restore_checkpoint(
         legacy_checkpoint,
         config=config,
