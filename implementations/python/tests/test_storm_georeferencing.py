@@ -190,7 +190,7 @@ def test_geographic_projection_rejects_track_outside_world_grid():
 
 def test_geographic_projection_does_not_extrapolate_track_times():
     track, grid, start = _track_and_grid()
-    with pytest.raises(ValueError, match="within"):
+    with pytest.raises(ValueError, match="extrapolation is not allowed"):
         project_track_to_grid(
             track,
             grid,
