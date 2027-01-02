@@ -186,12 +186,8 @@ def test_hourly_spatial_diagnostics_area_weight_rainfall_and_track_centroid():
 
     assert len(diagnostics) == 2
     first, second = diagnostics
-    assert first.interval_start_utc == datetime(
-        2013, 11, 6, 0, tzinfo=timezone.utc
-    )
-    assert first.interval_end_utc == datetime(
-        2013, 11, 6, 1, tzinfo=timezone.utc
-    )
+    assert first.interval_start_utc == datetime(2013, 11, 6, 0, tzinfo=timezone.utc)
+    assert first.interval_end_utc == datetime(2013, 11, 6, 1, tzinfo=timezone.utc)
     assert first.valid_cell_count == 4
     assert first.valid_area_m2 > 0
     assert first.precipitation_volume_m3 > 0
