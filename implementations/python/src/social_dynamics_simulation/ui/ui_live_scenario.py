@@ -196,7 +196,9 @@ li { margin: .3rem 0; }
 <p class="muted">Discrete events are separate from recurring process observations. All entries carry runtime ticks.</p>
 <h3>Events</h3>
 <ol id="events"></ol>
-<h3>Process activity</h3>
+<h3>Observed process activity</h3>
+<p class="muted">Summary of process observations in the currently loaded history window; absence here does not prove a process is disabled.</p>
+<div style="overflow-x:auto"><table id="process-summary-table"><thead><tr><th>Process</th><th>Observations</th><th>Tick span</th></tr></thead><tbody id="process-summary"></tbody></table></div>
 <ul id="processes"></ul>
 <p id="history-status" class="muted" aria-live="polite"></p>
 <button id="load-older" type="button" hidden disabled>Load older history</button>
@@ -320,11 +322,51 @@ function renderGrid() {
   selectedCell[1] = Math.min(selectedCell[1], world.columns - 1);
   showCell(selectedCell[0], selectedCell[1]);
 }
+function renderProcessSummary() {
+  const body = byId("process-summary");
+  body.replaceChildren();
+  const summary = new Map();
+  for (const record of historyRecords) {
+    if (record.kind !== "process") continue;
+    const item = record.observation;
+    const id = item.process_id || item.process_name || "unknown-process";
+    if (!summary.has(id)) {
+      summary.set(id, {
+        name: item.process_name || id,
+        count: 0,
+        first: item.tick,
+        last: item.tick
+      });
+    }
+    const entry = summary.get(id);
+    entry.count += 1;
+    entry.first = Math.min(entry.first, item.tick);
+    entry.last = Math.max(entry.last, item.tick);
+  }
+  if (!summary.size) {
+    const row = document.createElement("tr");
+    addText(row, "td", "No process observations in the loaded history window.");
+    const empty = document.createElement("td");
+    empty.colSpan = 2;
+    row.append(empty);
+    body.append(row);
+    return;
+  }
+  for (const [id, item] of summary) {
+    const row = document.createElement("tr");
+    addText(row, "th", item.name + " (" + id + ")");
+    addText(row, "td", String(item.count));
+    addText(row, "td", item.first === item.last
+      ? String(item.first) : item.first + "–" + item.last);
+    body.append(row);
+  }
+}
 function renderHistory() {
   const events = byId("events");
   const processes = byId("processes");
   events.replaceChildren();
   processes.replaceChildren();
+  renderProcessSummary();
   for (const record of historyRecords) {
     const item = record.observation;
     const label = "Tick " + item.tick + " · " + item.label;
