@@ -239,7 +239,8 @@ def test_hourly_spatial_diagnostics_preserve_dry_and_all_missing_states():
     assert missing.wet_area_fraction is None
 
 
-def test_hourly_spatial_diagnostics_reject_invalid_wet_threshold():
+@pytest.mark.parametrize("threshold", (-0.1, float("nan"), float("inf")))
+def test_hourly_spatial_diagnostics_reject_invalid_wet_threshold(threshold):
     dataset = ERA5PrecipitationDataset(
         timestamps_utc=(datetime(2013, 11, 6, 1, tzinfo=timezone.utc),),
         latitude_degrees_north=(10.0, 11.0),
@@ -250,4 +251,22 @@ def test_hourly_spatial_diagnostics_reject_invalid_wet_threshold():
     )
 
     with pytest.raises(ValueError, match="wet_threshold_mm"):
-        dataset.hourly_spatial_diagnostics(wet_threshold_mm=-0.1)
+        dataset.hourly_spatial_diagnostics(wet_threshold_mm=threshold)
+
+
+def test_hourly_spatial_diagnostics_preserve_negative_longitude_convention():
+    dataset = ERA5PrecipitationDataset(
+        timestamps_utc=(datetime(2013, 11, 6, 1, tzinfo=timezone.utc),),
+        latitude_degrees_north=(10.0, 11.0),
+        longitude_degrees_east=(-121.0, -120.0),
+        precipitation_m=np.asarray(
+            [[[0.001, 0.0], [0.0, 0.0]]],
+            dtype=np.float32,
+        ),
+        source_sha256="a" * 64,
+        source_stream="oper",
+    )
+
+    diagnostic = dataset.hourly_spatial_diagnostics()[0]
+
+    assert diagnostic.precipitation_centroid_longitude == pytest.approx(-121.0)
