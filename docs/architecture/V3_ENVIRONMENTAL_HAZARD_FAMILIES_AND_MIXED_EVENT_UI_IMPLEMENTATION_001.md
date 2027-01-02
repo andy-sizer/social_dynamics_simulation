@@ -123,3 +123,20 @@ This plan is governed by:
 - [Storm and Environmental Data Research](../scientific/V3_STORM_AND_ENVIRONMENTAL_DATA_RESEARCH_001.md)
 
 The detailed outstanding storm items in issue #131 remain tracked but are not the immediate organising priority for this broader hazard-family increment.
+
+
+## 10. Initial typhoon track-event increment — 2 January 2027
+
+The existing storm package already contains immutable, agency-attributed tropical-cyclone observations/tracks, a v04r01 IBTrACS CSV reader, bounded great-circle interpolation and a small Haiyan excerpt fixture. These are input/data-contract capabilities; they do not by themselves drive the environmental event runner.
+
+The current event-runner increment adds a `storm_track_update` event for an explicit position/motion fix in **model-grid cell coordinates**:
+
+- `centre_row` and `centre_column`: storm centre in the current world grid's cell-index coordinate space;
+- `velocity_rows_per_tick` and `velocity_columns_per_tick`: motion in grid cells per model tick;
+- updates are valid only strictly between one storm start and one storm end, with at most one update per tick;
+- updates change the spatial rainfall footprint from the specified tick and are recorded in run history with their coordinate-space declaration;
+- checkpoint continuation restores which track-update events have already been recorded.
+
+This event payload is deliberately **not** geographic latitude/longitude. IBTrACS observations remain in geographic degrees; a georeferenced-world/projection adapter must explicitly transform them into a world grid and record the CRS, transformation and interpolation/resampling choices before they can be used as forcing. No implicit coordinate mapping is permitted.
+
+The current Haiyan fixture is a two-observation parser test excerpt, not a complete event track. The full Western Pacific IBTrACS CSV remains the first real-data acquisition target. Its 114,745,451-byte source file must be preserved as an immutable source snapshot outside ordinary Git if necessary; curated storm-specific derivatives and their source-to-derivative manifest can then be committed.
