@@ -204,6 +204,7 @@ def test_geographic_projection_does_not_extrapolate_track_times():
             tick_indices=(0, 2),
         )
 
+
 def test_curated_ibtracs_haiyan_excerpt_projects_to_model_grid():
     fixture = Path(__file__).parent / "fixtures" / "ibtracs_v04r01_haiyan_excerpt.csv"
     tracks = read_ibtracs_tracks(
