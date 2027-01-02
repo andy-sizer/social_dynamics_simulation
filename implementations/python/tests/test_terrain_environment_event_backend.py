@@ -1037,3 +1037,66 @@ def test_track_updates_are_scoped_to_independent_storm_ids():
         "alpha",
         "beta",
     ]
+
+
+def test_multiple_storm_checkpoint_restore_preserves_future_events_without_duplicates():
+    original = TerrainEnvironmentSimulation()
+    events = (
+        storm_event("alpha-start", 0, "start", storm_id="alpha"),
+        storm_event("beta-start", 0, "start", storm_id="beta"),
+        EnvironmentalEvent.create(
+            "alpha-track-before",
+            "storm_track_update",
+            1,
+            {
+                "storm_id": "alpha",
+                "centre_row": 3.0,
+                "centre_column": 4.0,
+                "velocity_rows_per_tick": 0.0,
+                "velocity_columns_per_tick": 0.5,
+            },
+        ),
+        EnvironmentalEvent.create(
+            "beta-track-after",
+            "storm_track_update",
+            3,
+            {
+                "storm_id": "beta",
+                "centre_row": 6.0,
+                "centre_column": 7.0,
+                "velocity_rows_per_tick": 0.0,
+                "velocity_columns_per_tick": -0.25,
+            },
+        ),
+        storm_event("alpha-end", 4, "end", storm_id="alpha"),
+        storm_event("beta-end", 5, "end", storm_id="beta"),
+    )
+    backend = TerrainEnvironmentEventBackend(horizon_exclusive=6, simulation=original)
+    for event in events:
+        backend.schedule(event)
+    backend.start()
+    backend.advance_to(2)
+    checkpoint = original.checkpoint_run(backend.run_id)
+
+    restored = TerrainEnvironmentSimulation()
+    snapshot = restored.restore_checkpoint(checkpoint)
+    resumed = TerrainEnvironmentEventBackend(horizon_exclusive=6, simulation=restored)
+    resumed.attach_restored_run(snapshot.run_id, events)
+    restored.resume_run(snapshot.run_id)
+    resumed.advance_to(6)
+    observation = resumed.observe()
+    storm_ids = [
+        record.observation.event_id
+        for record in observation.history.records
+        if record.kind == "event"
+        and record.observation.event_type
+        in {"storm_started", "storm_intensity_changed", "storm_ended"}
+    ]
+    track_ids = [
+        record.observation.event_id
+        for record in observation.history.records
+        if record.kind == "event" and record.observation.event_type == "storm_track_updated"
+    ]
+    assert storm_ids == ["alpha-start", "beta-start", "alpha-end", "beta-end"]
+    assert track_ids == ["alpha-track-before", "beta-track-after"]
+    assert observation.run.tick == 6
