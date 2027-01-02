@@ -552,6 +552,7 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert "storm_track_update" in page
     assert "spatial_rainfall_pulse" in page
     assert "ensureEventEntriesCurrent();" in page
+    assert 'id="event-plan").addEventListener("change"' in page
     assert 'id="target-tick" type="number" min="0" max="500"' in page
     assert "payload.event_plan = JSON.parse(eventPlanText)" in page
 
