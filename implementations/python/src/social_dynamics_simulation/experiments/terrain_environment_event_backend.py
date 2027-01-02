@@ -666,6 +666,26 @@ class TerrainEnvironmentEventBackend:
         self._handler_versions_used[event.event_type] = handler_version
         self._plan_fingerprint = None
 
+    @staticmethod
+    def _default_environmental_state(world: World) -> EnvironmentalState:
+        """Create no-data-aligned neutral initial layers for an imported world."""
+        def layer(layer_id: str, semantic: str, unit: str, value: float) -> RasterLayer:
+            return RasterLayer(
+                layer_id,
+                semantic,
+                unit,
+                tuple(
+                    tuple(value if cell is not None else None for cell in row)
+                    for row in world.elevation.values
+                ),
+            )
+
+        return EnvironmentalState(
+            temperature_c=layer("temperature", "temperature", "degC", 20.0),
+            soil_moisture_mm=layer("soil_moisture", "soil_moisture", "mm", 0.0),
+            surface_water_mm=layer("surface_water", "surface_water", "mm", 0.0),
+        )
+
     def _rainfall_schedule(
         self,
         storm_events: tuple[StormLifecycleEvent, ...],
@@ -1033,17 +1053,54 @@ class TerrainEnvironmentEventBackend:
                 precipitation_multipliers,
             )
 
-        created = self._simulation.create_event_run(
-            tuple(sorted(runtime_storm_events, key=lambda item: item.tick)),
-            rng_seed=self._rng_seed,
-            scenario_id=self._scenario_id,
-            route_runoff=self._route_runoff,
-            boundary_cells_are_outlets=self._boundary_cells_are_outlets,
-            rainfall_schedule_mm=rainfall_schedule,
-            evapotranspiration_schedule_mm=evapotranspiration_schedule,
-            source_config_fingerprint=self.plan_fingerprint,
-            record_storm_events=False,
+        ordered_runtime_events = tuple(
+            sorted(runtime_storm_events, key=lambda item: item.tick)
         )
+        if self._world is not None:
+            primary_start = next(
+                event for event in ordered_runtime_events if event.action == "start"
+            )
+            primary_storm = primary_start.initial_state or StormState(
+                storm_id=primary_start.storm_id,
+                centre_row=4.0,
+                centre_column=5.0,
+                radius_cells=3.0,
+                peak_rainfall_mm_per_tick=8.0,
+                velocity_columns_per_tick=0.5,
+            )
+            environmental_state = (
+                self._environmental_state
+                or self._default_environmental_state(self._world)
+            )
+            process_config = self._process_config or EnvironmentalProcessConfig(
+                infiltration_capacity_mm=2.0,
+                soil_capacity_mm=5.0,
+                surface_water_capacity_mm=3.0,
+            )
+            created = self._simulation.create_world_run(
+                self._world,
+                environmental_state,
+                primary_storm,
+                process_config,
+                ordered_runtime_events,
+                rng_seed=self._rng_seed,
+                rainfall_schedule_mm=rainfall_schedule,
+                river_floodplain=self._river_floodplain,
+                source_config_fingerprint=self.plan_fingerprint,
+                record_storm_events=False,
+            )
+        else:
+            created = self._simulation.create_event_run(
+                ordered_runtime_events,
+                rng_seed=self._rng_seed,
+                scenario_id=self._scenario_id,
+                route_runoff=self._route_runoff,
+                boundary_cells_are_outlets=self._boundary_cells_are_outlets,
+                rainfall_schedule_mm=rainfall_schedule,
+                evapotranspiration_schedule_mm=evapotranspiration_schedule,
+                source_config_fingerprint=self.plan_fingerprint,
+                record_storm_events=False,
+            )
         self._run_id = created.run_id
         return created
 
