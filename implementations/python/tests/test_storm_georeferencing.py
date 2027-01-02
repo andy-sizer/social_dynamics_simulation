@@ -260,7 +260,6 @@ def test_curated_ibtracs_haiyan_excerpt_projects_to_model_grid():
     assert "great-circle temporal interpolation" in result.transformation_method
 
 
-
 def test_georeferenced_track_builds_storm_plan_from_explicit_lifecycle():
     track, grid, start = _track_and_grid()
     projected = project_track_to_grid(
