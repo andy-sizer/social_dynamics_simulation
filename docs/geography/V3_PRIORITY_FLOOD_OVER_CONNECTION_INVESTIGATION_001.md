@@ -305,3 +305,74 @@ edge-only outlet variants, and least-cost breaching. It records terminal,
 outlet, and interior-sink counts plus basin-size summaries, without retaining
 a full per-cell label raster in the workflow report. Regional measurements
 remain pending until that workflow completes on the updated branch.
+
+
+## 20. Regional basin-partition results — 2 January 2027
+
+The updated expanded-terrain workflow completed successfully on the final
+diagnostic branch head in Actions run
+[53315347433](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53315347433).
+Artifact: `expanded-terrain-conditioning-report` (ID `18473600179`;
+SHA-256
+`0a17bf7d024654427ba0ae7a9c8a2d8b39a865908732dddfd23ab5fc20e68eb4`).
+
+The run reconstructed the same 660 × 660, 500 m EPSG:32649 grid with 281,981
+valid terrain cells and 153,619 no-data cells. Six Copernicus GLO-30 tiles
+were available; N16/E109, N17/E108 and N17/E109 remained unavailable. The
+selected HydroRIVERS reference domain contained 459 unique grid cells.
+
+All nine method graphs assigned all 281,981 valid cells to a terminal basin.
+The table reports terminal counts, explicit boundary outlet counts, remaining
+interior sinks, and basin-size order statistics. The reported median is the
+upper middle order statistic for an even-sized distribution; p90 uses the
+rounded index of 0.90 × (n − 1). These conventions are stated because the
+distribution is extremely skewed.
+
+| Method | Terminal basins | Outlets | Interior sinks | Largest basin (cells) | Upper median (cells) | Rounded-index p90 (cells) |
+|---|---:|---:|---:|---:|---:|---:|
+| Raw steepest-lower D8 | 170,442 | 728 | 169,714 | 521 | 1 | 1 |
+| Least-cost breaching | 165,877 | 728 | 165,149 | 98,954 | 1 | 1 |
+| Priority-Flood, full boundary | 728 | 728 | 0 | 249,461 | 1 | 163 |
+| Priority-Flood, north edge only | 516 | 516 | 0 | 249,673 | 3 | 186 |
+| Priority-Flood, south edge only | 212 | 212 | 0 | 281,770 | 1 | 1 |
+| Priority-Flood, 25 m fill cap | 1,955 | 728 | 1,227 | 183,683 | 28 | 135 |
+| Priority-Flood, 50 m fill cap | 1,433 | 728 | 705 | 201,078 | 20 | 147 |
+| Priority-Flood, 100 m fill cap | 1,059 | 728 | 331 | 225,088 | 11 | 161 |
+| Priority-Flood, 250 m fill cap | 837 | 728 | 109 | 230,737 | 1 | 172 |
+
+Three observations follow from the graph partition, without assigning any
+method a truth status:
+
+1. **Unbounded Priority-Flood routes every valid cell to a boundary outlet
+   and concentrates most of the domain in one basin.** Its largest basin is
+   249,461 cells (62,365.25 km²), approximately 88.5% of valid cells.
+   North-only and south-only outlet assumptions produce largest basins of
+   249,673 and 281,770 cells respectively (62,418.25 and 70,442.5 km²).
+2. **Bounded filling retains interior sinks but does not eliminate large
+   basins.** The 25 m cap has 1,227 interior sinks and a largest basin of
+   183,683 cells (45,920.75 km²); the 250 m cap has 109 interior sinks and
+   a largest basin of 230,737 cells (57,684.25 km²). The increase in largest
+   basin size as the cap rises is consistent with the existing contributing-
+   area results.
+3. **Raw D8 and breaching retain many terminal cells, mostly single-cell
+   sinks, but still have large outlier basins.** Raw D8's largest basin is
+   521 cells (130.25 km²), while breaching's is 98,954 cells (24,738.5 km²).
+   Their upper median and rounded-index p90 are both one cell, showing that
+   the large maximum is an extreme tail rather than a typical basin.
+
+The partition totals provide a useful accounting invariant: every valid cell
+is assigned once, and no-data cells are excluded. They also show why a single
+maximum contributing-area statistic is insufficient: methods differ both in
+the number of terminal basins and in the concentration of cell membership.
+The large Priority-Flood basin remains a graph-topology outcome, not proof of
+a real catchment. Raw D8 and breaching's numerous local sinks may likewise
+reflect DSM surface artefacts, grid resolution, or single-flow routing
+limitations rather than genuine hydrological basins.
+
+The new metrics narrow the diagnosis of issue #111 by making basin mergers
+and concentration directly measurable. They do not determine whether the
+regional basin boundaries are physically correct. The incomplete DSM mosaic,
+finite-domain truncation, no-data boundaries, DSM-versus-DTM limitations,
+and the restricted HydroRIVERS reference window remain material. A second
+complete terrain region or higher-quality bare-earth reference is still
+required before selecting or validating a production drainage method.
