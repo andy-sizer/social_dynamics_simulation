@@ -1416,9 +1416,10 @@ class TerrainEnvironmentSimulation:
         primary_start = next(
             event for event in event_plan if event.action == "start"
         )
-        storm = primary_start.initial_state or replace(
-            storm, storm_id=primary_start.storm_id
-        )
+        if primary_start.initial_state is not None:
+            storm = primary_start.initial_state
+        elif primary_start.storm_id != "demo-storm":
+            storm = replace(storm, storm_id=primary_start.storm_id)
         lifecycle = StormScenarioState(
             storm, event_plan, record_history=record_storm_events
         )
@@ -1539,9 +1540,12 @@ class TerrainEnvironmentSimulation:
         primary_start = next(
             event for event in event_plan if event.action == "start"
         )
-        state.process.storm = primary_start.initial_state or replace(
-            state.process.storm, storm_id=primary_start.storm_id
-        )
+        if primary_start.initial_state is not None:
+            state.process.storm = primary_start.initial_state
+        elif primary_start.storm_id != "demo-storm":
+            state.process.storm = replace(
+                state.process.storm, storm_id=primary_start.storm_id
+            )
         state.storm_lifecycle = StormScenarioState(
             state.process.storm, event_plan, record_history=record_storm_events
         )
