@@ -1332,6 +1332,13 @@ class TerrainEnvironmentEventBackend:
             for event, translated in self._events:
                 if event.tick != pulse_tick or event.event_type not in recordable_types:
                     continue
+                if event.event_id in (
+                    self._recorded_rainfall_event_ids
+                    | self._recorded_track_event_ids
+                    | self._recorded_storm_event_ids
+                    | self._recorded_drought_event_ids
+                ):
+                    continue
                 if event.event_type == "rainfall_pulse":
                     recorded_type = "rainfall_pulse_applied"
                     schema_version = "rainfall-pulse-v1"
