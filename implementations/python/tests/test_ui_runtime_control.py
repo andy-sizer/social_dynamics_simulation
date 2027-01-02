@@ -35,6 +35,12 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
     assert "function describePlannedEvent(event)" in page
     assert "active ticks" in page
     assert "ticks contain different event types" in page
+    assert "function analyseEventPlan(plan)" in page
+    assert "renderEventPlanDiagnostics(plan)" in page
+    assert "Concurrent storm intervals:" in page
+    assert "Storm–drought overlap:" in page
+    assert "drought interval(s)" in page
+    assert "the backend currently supports one drought interval per run" in page
     assert 'payload.storm_id || ("Storm " + (index + 1))' in page
     assert "Compare retained runs" in page
     assert "function compareRetainedRuns()" in page
