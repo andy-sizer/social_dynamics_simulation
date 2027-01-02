@@ -376,3 +376,64 @@ finite-domain truncation, no-data boundaries, DSM-versus-DTM limitations,
 and the restricted HydroRIVERS reference window remain material. A second
 complete terrain region or higher-quality bare-earth reference is still
 required before selecting or validating a production drainage method.
+
+
+## 21. Controlled finite-domain and no-data-edge experiments — 2 January 2027
+
+The regional terrain mosaic is incomplete and has a finite 660 × 660 analysis
+extent. To separate those limitations from conditioning behaviour, two
+hand-checkable directed-graph experiments have been added to the synthetic
+test suite. They use the basin-partition diagnostic and explicit valid-cell
+masks; they do not use HydroRIVERS or claim to reproduce terrain hydraulics.
+
+### 21.1 Upstream domain truncation
+
+A 4 × 3 graph with one terminal outlet contains 12 valid cells in one basin.
+Removing the upstream-most row and retaining the same local downstream
+structure produces a 3 × 3 graph with 9 cells in one basin. The terminal
+outlet remains the same relative feature, but the represented contributing
+cell count falls by 25%.
+
+This demonstrates a basic finite-domain accounting effect: an analysis window
+cannot include upstream contributions outside its boundary. It does not
+explain the regional Priority-Flood over-connection, because the regional
+contributing-area algorithm counts only cells represented in the supplied
+grid. It does show that basin size and apparent catchment completeness cannot
+be compared across extents without tracking the contributing domain.
+
+### 21.2 No-data barrier
+
+A fully connected 3 × 3 graph routes all nine cells to one terminal outlet.
+Removing the centre column from the valid-cell mask leaves two three-cell
+components, each terminating independently. The number of terminal basins
+therefore changes from one to two while the represented valid-cell count
+falls from nine to six.
+
+This demonstrates that no-data topology can split drainage graphs and alter
+terminal-basin counts independently of the elevation-conditioning method.
+It does not imply that every no-data edge creates a false basin: whether a
+barrier is artificial depends on the source-data coverage and terrain outside
+the missing cells.
+
+### 21.3 Implications and next step
+
+The tests establish two separate, deterministic sensitivities:
+
+- finite-domain truncation removes upstream contributing cells from the
+  represented basin even where the retained downstream graph is unchanged;
+- a no-data barrier can split one connected drainage graph into multiple
+  terminal basins.
+
+These are accounting/topology demonstrations, not estimates of the magnitude
+of either effect in the Copernicus regional experiment. The tests do not
+change Priority-Flood, outlet defaults, breaching, or any production routing
+selection.
+
+The regional source still lacks three of the requested nine Copernicus tiles,
+and the current DSM does not provide a bare-earth drainage surface. The next
+empirical step remains a second complete terrain region or higher-quality
+bare-earth elevation source with a documented extent and no-data mask. The
+same raw-D8, Priority-Flood, bounded-fill, breaching, exact-link and
+basin-partition diagnostics should then be run over matched domains. Until
+that evidence exists, issue #111 remains open and no production routing
+method or fill-depth default is selected.
