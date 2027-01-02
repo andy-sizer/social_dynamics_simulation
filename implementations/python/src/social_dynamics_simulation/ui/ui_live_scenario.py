@@ -350,6 +350,8 @@ function renderConditions() {
     ["Storm centre after interval", centre(diagnostics.storm_centre_after)],
     ["Rainfall input (cell-depth sum)", number(diagnostics.rainfall_input_mm, "mm")],
     ["Runoff cell-depth sum", number(diagnostics.runoff_cell_depth_sum_mm, "mm")],
+    ["Evapotranspiration demand (cell-depth sum)",
+      number(diagnostics.evapotranspiration_demand_mm, "mm")],
     ["Actual evapotranspiration (cell-depth sum)",
       number(diagnostics.actual_evapotranspiration_mm, "mm")],
     ["Deep percolation (cell-depth sum)",
