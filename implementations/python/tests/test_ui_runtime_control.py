@@ -256,6 +256,7 @@ def test_http_server_rejects_cross_origin_and_wrong_host_headers():
         with pytest.raises(HTTPError) as error:
             urlopen(request, timeout=3)
         assert error.value.code == 403
+        error.value.close()
     finally:
         server.shutdown()
         server.server_close()
