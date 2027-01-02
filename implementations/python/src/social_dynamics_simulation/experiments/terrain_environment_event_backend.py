@@ -363,6 +363,7 @@ class TerrainEnvironmentEventBackend:
         *,
         horizon_exclusive: int | None = None,
         scenario_id: str = "valley_storm",
+        storm_composition_policy: str = "additive",
         rng_seed: int = 42,
         route_runoff: bool = False,
         boundary_cells_are_outlets: bool = False,
@@ -376,6 +377,8 @@ class TerrainEnvironmentEventBackend:
             raise ValueError("horizon_exclusive must be an integer from 1 to 10000")
         if scenario_id not in {"valley_storm", "river_floodplain", "spatial_soil"}:
             raise ValueError("unsupported terrain/environment scenario_id")
+        if storm_composition_policy not in {"additive", "maximum"}:
+            raise ValueError("storm_composition_policy must be additive or maximum")
         if (
             scenario_id == "river_floodplain"
             and horizon_exclusive is not None
@@ -404,6 +407,7 @@ class TerrainEnvironmentEventBackend:
         self._horizon = horizon_exclusive or 500
         self._horizon_explicit = horizon_exclusive is not None
         self._scenario_id = scenario_id
+        self._storm_composition_policy = storm_composition_policy
         self._rng_seed = rng_seed
         self._route_runoff = route_runoff
         self._boundary_cells_are_outlets = boundary_cells_are_outlets
@@ -422,6 +426,8 @@ class TerrainEnvironmentEventBackend:
         self._run_id: str | None = None
         self._recorded_rainfall_event_ids: set[str] = set()
         self._recorded_track_event_ids: set[str] = set()
+        self._recorded_storm_event_ids: set[str] = set()
+        self._primary_storm_id: str | None = None
         self._recorded_drought_event_ids: set[str] = set()
         self._plan_fingerprint: str | None = None
         self._declared_plan_fingerprint: str | None = None
@@ -459,6 +465,7 @@ class TerrainEnvironmentEventBackend:
                 "execution_mode": self._execution_mode,
                 "horizon_exclusive": self._horizon,
                 "scenario_id": self._scenario_id,
+                "storm_composition_policy": self._storm_composition_policy,
                 "rng_seed": self._rng_seed,
                 "route_runoff": self._route_runoff,
                 "boundary_cells_are_outlets": self._boundary_cells_are_outlets,
