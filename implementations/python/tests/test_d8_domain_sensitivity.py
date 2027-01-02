@@ -9,9 +9,7 @@ from social_dynamics_simulation.geography.world import GridSpec
 def test_upstream_domain_truncation_removes_contributing_cells_without_changing_outlet():
     """Cropping an upstream strip reduces the represented basin by that strip."""
     full_grid = GridSpec(rows=4, columns=3, cell_size_m=500.0)
-    full_valid = frozenset(
-        (row, column) for row in range(4) for column in range(3)
-    )
+    full_valid = frozenset((row, column) for row in range(4) for column in range(3))
     full_graph = (
         ((1, 0), (1, 1), (1, 2)),
         ((2, 1), (2, 1), (2, 1)),
@@ -32,9 +30,7 @@ def test_upstream_domain_truncation_removes_contributing_cells_without_changing_
         ((2, 1), (2, 1), (2, 1)),
         ((2, 1), None, (2, 1)),
     )
-    cropped_valid = frozenset(
-        (row, column) for row in range(3) for column in range(3)
-    )
+    cropped_valid = frozenset((row, column) for row in range(3) for column in range(3))
     cropped = partition_d8_basins(
         cropped_graph,
         cropped_valid,
@@ -47,7 +43,9 @@ def test_upstream_domain_truncation_removes_contributing_cells_without_changing_
     assert full.basin_sizes == (((3, 1), 12),)
     assert cropped.basin_sizes == (((2, 1), 9),)
     assert full.valid_cell_count - cropped.valid_cell_count == 3
-    assert (full.basin_sizes[0][1] - cropped.basin_sizes[0][1]) / full.basin_sizes[0][1] == 0.25
+    assert (
+        full.basin_sizes[0][1] - cropped.basin_sizes[0][1]
+    ) / full.basin_sizes[0][1] == 0.25
 
 
 def test_nodata_strip_splits_one_connected_basin_into_two_terminal_basins():
@@ -70,9 +68,7 @@ def test_nodata_strip_splits_one_connected_basin_into_two_terminal_basins():
     )
 
     # Removing the centre column leaves two independent three-cell components.
-    split_valid = frozenset(
-        {(0, 0), (1, 0), (2, 0), (0, 2), (1, 2), (2, 2)}
-    )
+    split_valid = frozenset({(0, 0), (1, 0), (2, 0), (0, 2), (1, 2), (2, 2)})
     split_graph = (
         ((1, 0), None, (1, 2)),
         ((2, 0), None, (2, 2)),
