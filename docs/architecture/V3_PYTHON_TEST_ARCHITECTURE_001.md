@@ -1,7 +1,7 @@
 # V3 Python Test Architecture
 
 **Status:** Proposed architecture and incremental migration baseline  
-**Version:** 0.4  
+**Version:** 0.5  
 **Baseline:** V3.0.8, including merged PR #144  
 **Scope:** Python implementation test strategy; designed to remain implementation-language-neutral where practical.
 
@@ -133,7 +133,7 @@ Adopt incrementally:
 3. Establish a small set of shared deterministic scenario/fixture helpers where duplication is demonstrated.
 4. Pilot classification on representative scheduler, environmental, geography and UI tests. **Completed in PR #144.** CI selection remains unchanged pending runtime and dependency/skip evidence.
 5. Instrument Lane A to report suite duration, slowest tests and optional-dependency skip outcomes. **Completed in PR #145; first measured PR run supplies the baseline.**
-6. Review the measured Lane A baseline and split workflows only where the evidence shows a meaningful improvement in clarity, reliability or cost. **Pending measured results.**
+6. Review the measured Lane A baseline and split workflows only where the evidence shows a meaningful improvement in clarity, reliability or cost. **Reviewed in PR #145; no split is justified at the current scale.**
 7. Apply the conventions to all new tests and update touched legacy tests opportunistically.
 8. Revisit the inventory after each significant V3 increment; remove obsolete tests only with evidence that their contract is superseded.
 
@@ -165,9 +165,18 @@ PR #145 adds measurement without changing the Lane A test selection or coverage 
 - The JUnit XML and compact JSON summary are retained with the existing 90-day Python CI artifact.
 - The GitHub Actions step summary exposes the measurements directly alongside the run.
 
-The first successful run on the PR head is the initial measured baseline. The aggregate suite time is pytest-reported test execution time, not total workflow wall-clock time; dependency installation, wheel builds, package checks, compilation and the V2.0.6 smoke test remain separate workflow costs. Individual test timings can overlap in interpretation with fixture/setup costs and should be used to locate candidates, not treated as isolated production-performance benchmarks.
+Initial measured baseline from the PR #145 head (commit `4e0bf44eec34e5dd0aa10f9f58d999ce915b8180`), GitHub-hosted Ubuntu latest, Python 3.13.18:
 
-No test is excluded, no marker-based selection is introduced, and no workflow is split by this instrumentation. After the measured baseline is available, inspect skip reasons and slowest tests, then make any proposed lane boundary explicit and evidence-based. Optional-dependency skips must remain visible rather than being treated as successful execution of the skipped behaviour.
+- **1,869 passed; 0 skipped.**
+- **Pytest-reported suite time: 59.108 seconds.**
+- Slowest test: `tests.test_statistics.test_runner_completes_and_rebuilds_outputs_from_checkpoints`, **20.133 seconds**. It exercises the V2 sensitivity runner's 54-run checkpoint/recovery path.
+- Next slowest test: 3.508 seconds; all remaining tests are below that in this run.
+
+This is one measured run, not a statistically characterised timing distribution. The suite remains under one minute of pytest execution, and moving a single 20-second test to a separate workflow would add another dependency-installation and runner lifecycle. The current evidence therefore does not justify another workflow or making this regression non-gating. Keep it in Lane A; revisit if repeated measurements show material growth or a broader cluster of long-running tests emerges.
+
+The aggregate suite time is pytest-reported test execution time, not total workflow wall-clock time; dependency installation, wheel builds, package checks, compilation and the V2.0.6 smoke test remain separate workflow costs. Individual test timings include fixture/setup costs and should be used to locate candidates, not treated as isolated production-performance benchmarks.
+
+No test is excluded, no marker-based selection is introduced, and no workflow is split. Optional-dependency skips remain visible rather than being treated as successful execution of skipped behaviour.
 
 ## 10. Rust readiness
 
