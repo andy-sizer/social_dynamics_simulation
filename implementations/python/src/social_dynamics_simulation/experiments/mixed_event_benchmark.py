@@ -11,7 +11,7 @@ import json
 import time
 import tracemalloc
 from dataclasses import asdict, dataclass
-from typing import Iterable
+from collections.abc import Iterable
 
 from .environment_event_runner import (
     EnvironmentalEvent,
@@ -98,7 +98,11 @@ def build_mixed_event_benchmark_cases(
                 "overlap-rain", "rainfall_pulse", 4, {"rainfall_mm": 3.5}
             ),
             _storm(
-                "a-intensify", 8, "intensity_change", "storm-a", intensity_multiplier=1.4
+                "a-intensify",
+                8,
+                "intensity_change",
+                "storm-a",
+                intensity_multiplier=1.4
             ),
             _storm("a-end", 20, "end", "storm-a"),
             _storm("b-end", 22, "end", "storm-b"),
@@ -123,7 +127,13 @@ def build_mixed_event_benchmark_cases(
             EnvironmentalEvent.create(
                 "rain-pulse", "rainfall_pulse", 3, {"rainfall_mm": 3.5}
             ),
-            _storm("a-intensify", 8, "intensity_change", "storm-a", intensity_multiplier=1.4),
+            _storm(
+                "a-intensify",
+                8,
+                "intensity_change",
+                "storm-a",
+                intensity_multiplier=1.4,
+            ),
             EnvironmentalEvent.create(
                 "drought-intensify",
                 "drought_lifecycle",
