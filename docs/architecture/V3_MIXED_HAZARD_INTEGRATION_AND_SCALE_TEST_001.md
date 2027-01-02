@@ -99,7 +99,7 @@ The complete-history observation call took approximately 0.004–0.066 seconds a
 ### 5.2 Interpretation
 
 - **Duration dominates event-count variation in this matrix.** Increasing from 10 to 25 events per family adds 105 planned events but changes total wall time by only about 0.1–1.3 seconds in the corresponding cases. The current cost is therefore not primarily the dispatch of these additional hazard records.
-- **Grid area is a major cost driver.** Moving from 16×16 to 32×32 cells (four times as many cells) increases wall time by approximately 3.7 times at both horizons. This is consistent with substantial per-tick spatial-process work.
+- **Grid area is a major cost driver.** Moving from 16×16 to 32×32 cells (four times as many cells) increases wall time by approximately 3.7 times at 1,000 ticks and 3.5 times at 5,000 ticks. This is consistent with substantial per-tick spatial-process work.
 - **Longer runs increase allocation substantially.** At 32×32, the measured Python allocation peak rises from about 66 MiB at 1,000 ticks to about 329 MiB at 5,000 ticks. At 16×16 it rises from about 18 MiB to about 88 MiB.
 - **History materialisation is not the dominant measured phase here.** The single final complete-history observation call is small compared with schedule/start and advance. This does not measure repeated UI refreshes or event-boundary replay-frame capture.
 - **The schedule/start phase is unexpectedly large.** It takes about half the measured total in the larger cases. This phase includes backend start and its initial process work; it must not be interpreted as pure event-plan scheduling cost.
