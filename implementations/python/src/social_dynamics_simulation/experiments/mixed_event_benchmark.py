@@ -72,8 +72,8 @@ def build_mixed_event_benchmark_cases(
         "initial_intensity_multiplier": 1.0,
     }
     storm_b = {
-        "centre_row": 7.0,
-        "centre_column": 8.0,
+        "centre_row": 4.0,
+        "centre_column": 4.0,
         "radius_cells": 2.0,
         "peak_rainfall_mm_per_tick": 5.0,
         "velocity_rows_per_tick": -0.2,
