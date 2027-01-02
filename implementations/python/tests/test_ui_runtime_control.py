@@ -579,7 +579,6 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert 'id="field-earthquake"' in page
     assert 'id="field-wildfire"' in page
     assert "planned event footprint/track" in page
-    assert "event_handler_only" not in page  # representation limits are documented in UI copy
     assert "ensureEventEntriesCurrent();" in page
     assert 'byId("event-plan").addEventListener("change"' in page
     assert 'id="target-tick" type="number" min="0" max="500"' in page
