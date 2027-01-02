@@ -265,3 +265,8 @@ The v3.0.9 development branch adds independent storm IDs, per-storm initial cond
 Recurring process composition is now represented by a deterministic dependency DAG with component IDs/versions, stable topological order, activation windows and checkpoint identity. Terrain water and river/floodplain processes are registered through this plan; the river/floodplain process explicitly depends on the water process. The plan fingerprint contributes to run provenance. General user-authored process registration and live graph changes remain future work.
 
 Final integrated verification passed on commit `fec3c69cd05b17d527fe47e956d0e41060437188`: Python CI (1,824 tests; configured line/branch coverage 100%), Python Code Quality, compileall and V2.0.6 smoke test.
+
+
+### Consolidated delivery — PR #134
+
+The v3.0.9 multi-storm/process-composition/imported-world increment is presented in [PR #134](https://github.com/andy-sizer/social_dynamics_simulation/pull/134). It is open and has not been merged. The verified code commit is `fec3c69cd05b17d527fe47e956d0e41060437188`; later commits are documentation and a clarifying class docstring only. Delete `v3.0.9-development` after the PR is approved and merged, per the normal branch policy.
