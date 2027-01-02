@@ -1298,6 +1298,7 @@ class TerrainEnvironmentSimulation:
         route_runoff: bool = False,
         boundary_cells_are_outlets: bool = False,
         rainfall_schedule_mm: tuple[RasterLayer, ...] = (),
+        source_config_fingerprint: str | None = None,
     ) -> RunSnapshot:
         """Create a demo-world run with caller-defined environmental forcing.
 
@@ -1322,7 +1323,11 @@ class TerrainEnvironmentSimulation:
         state.storm_lifecycle = StormScenarioState(state.process.storm, event_plan)
         with self._lock:
             created = self._runtime.create_run(
-                RunConfig(scheduler_id="fixed_step", rng_seed=rng_seed),
+                RunConfig(
+                    scheduler_id="fixed_step",
+                    rng_seed=rng_seed,
+                    source_config_fingerprint=source_config_fingerprint,
+                ),
                 initial_state=state,
             )
             self._states[created.run_id] = state

@@ -256,6 +256,7 @@ def test_http_server_rejects_cross_origin_and_wrong_host_headers():
         with pytest.raises(HTTPError) as error:
             urlopen(request, timeout=3)
         assert error.value.code == 403
+        error.value.close()
     finally:
         server.shutdown()
         server.server_close()
@@ -374,6 +375,7 @@ def test_http_history_cursor_and_run_selection_endpoints():
         with pytest.raises(HTTPError) as error:
             urlopen(root + f"/api/runs/{created_ids[0]}?cursor=invalid", timeout=3)
         assert error.value.code == 400
+        error.value.close()
     finally:
         server.shutdown()
         server.server_close()

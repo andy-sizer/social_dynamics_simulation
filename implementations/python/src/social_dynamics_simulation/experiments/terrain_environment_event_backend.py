@@ -9,6 +9,8 @@ environmental process equations.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 from collections.abc import Iterable
 from dataclasses import replace
@@ -49,6 +51,7 @@ class StormLifecycleEventHandler:
     """Validate and translate storm start, intensity-change and end events."""
 
     event_type = "storm_lifecycle"
+    handler_version = "1"
 
     def translate(self, event: EnvironmentalEvent) -> StormLifecycleEvent:
         if not isinstance(event, EnvironmentalEvent):
@@ -91,6 +94,7 @@ class RainfallPulseEventHandler:
     """Validate a uniform, explicit rainfall pulse in millimetres per tick."""
 
     event_type = "rainfall_pulse"
+    handler_version = "1"
 
     def translate(self, event: EnvironmentalEvent) -> float:
         if not isinstance(event, EnvironmentalEvent):
@@ -115,6 +119,63 @@ class RainfallPulseEventHandler:
         return numeric_amount
 
 
+class SpatialRainfallPulseEventHandler:
+    """Validate a per-cell rainfall pulse grid in millimetres per model tick."""
+
+    event_type = "spatial_rainfall_pulse"
+    handler_version = "1"
+
+    def translate(
+        self, event: EnvironmentalEvent
+    ) -> tuple[tuple[float | None, ...], ...]:
+        if not isinstance(event, EnvironmentalEvent):
+            raise TypeError("event must be an EnvironmentalEvent")
+        if event.event_type != self.event_type:
+            raise ValueError("event type does not match the spatial rainfall handler")
+        payload = dict(event.payload)
+        if set(payload) != {"rainfall_mm_grid"}:
+            raise ValueError(
+                "spatial_rainfall_pulse payload requires exactly rainfall_mm_grid"
+            )
+        raw_grid = payload["rainfall_mm_grid"]
+        if not isinstance(raw_grid, list) or not raw_grid:
+            raise ValueError("rainfall_mm_grid must be a non-empty rectangular array")
+        columns = None
+        rows: list[tuple[float | None, ...]] = []
+        for row in raw_grid:
+            if not isinstance(row, list) or not row:
+                raise ValueError(
+                    "rainfall_mm_grid must be a non-empty rectangular array"
+                )
+            if columns is None:
+                columns = len(row)
+            elif len(row) != columns:
+                raise ValueError("rainfall_mm_grid must be rectangular")
+            values: list[float | None] = []
+            for amount in row:
+                if amount is None:
+                    values.append(None)
+                    continue
+                try:
+                    numeric_amount = float(amount)
+                except (TypeError, ValueError, OverflowError) as exc:
+                    raise ValueError(
+                        "spatial rainfall values must be finite and non-negative"
+                    ) from exc
+                if (
+                    isinstance(amount, bool)
+                    or not isinstance(amount, (int, float))
+                    or not math.isfinite(numeric_amount)
+                    or numeric_amount < 0
+                ):
+                    raise ValueError(
+                        "spatial rainfall values must be finite and non-negative"
+                    )
+                values.append(numeric_amount)
+            rows.append(tuple(values))
+        return tuple(rows)
+
+
 class EnvironmentalEventHandlerRegistry:
     """Explicit event-type registry; unknown event types fail closed."""
 
@@ -131,6 +192,14 @@ class EnvironmentalEventHandlerRegistry:
         if handler.event_type in self._handlers:
             raise ValueError(f"handler already registered: {handler.event_type}")
         self._handlers[handler.event_type] = handler
+
+    @property
+    def versions(self) -> dict[str, str]:
+        """Return stable handler-version declarations for run provenance."""
+        return {
+            event_type: str(getattr(handler, "handler_version", "unversioned"))
+            for event_type, handler in sorted(self._handlers.items())
+        }
 
     def resolve(self, event_type: str) -> EnvironmentalEventHandler:
         try:
@@ -197,11 +266,71 @@ class TerrainEnvironmentEventBackend:
         self._boundary_cells_are_outlets = boundary_cells_are_outlets
         self._simulation = simulation or TerrainEnvironmentSimulation()
         self._handlers = handlers or EnvironmentalEventHandlerRegistry(
-            (StormLifecycleEventHandler(), RainfallPulseEventHandler())
+            (
+                StormLifecycleEventHandler(),
+                RainfallPulseEventHandler(),
+                SpatialRainfallPulseEventHandler(),
+            )
         )
         self._events: list[tuple[EnvironmentalEvent, object]] = []
+        self._handler_versions_used: dict[str, str] = {}
         self._run_id: str | None = None
-        self._recorded_rainfall_ids: set[str] = set()
+        self._recorded_rainfall_event_ids: set[str] = set()
+        self._plan_fingerprint: str | None = None
+        self._declared_plan_fingerprint: str | None = None
+        self._execution_mode: str | None = None
+
+    def configure_plan_fingerprint(
+        self, plan_fingerprint: str, execution_mode: str
+    ) -> None:
+        """Bind generic plan identity/mode before any events are scheduled."""
+        if self._run_id is not None or self._events:
+            raise RuntimeError("the event plan cannot change after scheduling")
+        if (
+            not isinstance(plan_fingerprint, str)
+            or len(plan_fingerprint) != 64
+            or any(char not in "0123456789abcdef" for char in plan_fingerprint)
+        ):
+            raise ValueError("plan_fingerprint must be a lowercase SHA-256 digest")
+        if not isinstance(execution_mode, str) or execution_mode not in {
+            "single",
+            "concurrent",
+            "sequential",
+        }:
+            raise ValueError("unsupported event execution mode")
+        self._declared_plan_fingerprint = plan_fingerprint
+        self._execution_mode = execution_mode
+        self._plan_fingerprint = None
+
+    @property
+    def plan_fingerprint(self) -> str:
+        """Return the canonical event/configuration SHA-256 fingerprint."""
+        if self._plan_fingerprint is None:
+            canonical = {
+                "schema_version": "sds-environmental-event-backend-config-v1",
+                "event_plan_fingerprint": self._declared_plan_fingerprint,
+                "execution_mode": self._execution_mode,
+                "horizon_exclusive": self._horizon,
+                "scenario_id": self._scenario_id,
+                "rng_seed": self._rng_seed,
+                "route_runoff": self._route_runoff,
+                "boundary_cells_are_outlets": self._boundary_cells_are_outlets,
+                "handlers": dict(sorted(self._handler_versions_used.items())),
+                "events": [
+                    {
+                        "event_id": event.event_id,
+                        "event_type": event.event_type,
+                        "tick": event.tick,
+                        "payload": dict(event.payload),
+                    }
+                    for event, _ in self._events
+                ],
+            }
+            encoded = json.dumps(
+                canonical, sort_keys=True, separators=(",", ":"), allow_nan=False
+            ).encode("utf-8")
+            self._plan_fingerprint = hashlib.sha256(encoded).hexdigest()
+        return self._plan_fingerprint
 
     def configure_horizon(self, horizon_exclusive: int) -> None:
         """Adopt the plan horizon before any events are scheduled."""
@@ -220,6 +349,7 @@ class TerrainEnvironmentEventBackend:
             )
         if not self._horizon_explicit:
             self._horizon = horizon_exclusive
+        self._plan_fingerprint = None
 
     @property
     def run_id(self) -> str:
@@ -236,16 +366,24 @@ class TerrainEnvironmentEventBackend:
             raise ValueError("event tick must be before the configured horizon")
         if any(existing.event_id == event.event_id for existing, _ in self._events):
             raise ValueError("event IDs must be unique within a backend run")
-        translated = self._handlers.resolve(event.event_type).translate(event)
+        handler = self._handlers.resolve(event.event_type)
+        translated = handler.translate(event)
+        handler_version = getattr(handler, "handler_version", "unversioned")
+        if not isinstance(handler_version, str) or not handler_version.strip():
+            raise ValueError("handler_version must be a non-empty string")
         if self._events and event.tick < self._events[-1][0].tick:
             raise ValueError("events must be scheduled in non-decreasing tick order")
         self._events.append((event, translated))
+        self._handler_versions_used[event.event_type] = handler_version
+        self._plan_fingerprint = None
 
     def _rainfall_schedule(
         self,
         storm_events: tuple[StormLifecycleEvent, ...],
         pulses: dict[int, float],
+        spatial_pulses: dict[int, tuple[tuple[float | None, ...], ...]] | None = None,
     ) -> tuple[RasterLayer, ...]:
+        spatial_pulses = spatial_pulses or {}
         world = (
             build_demo_river_floodplain_world()
             if self._scenario_id == "river_floodplain"
@@ -286,15 +424,33 @@ class TerrainEnvironmentEventBackend:
                 replace(storm, intensity_multiplier=intensity if active else 0.0),
             )
             pulse = pulses.get(tick, 0.0)
+            spatial = spatial_pulses.get(tick)
+            if spatial is not None and (
+                len(spatial) != world.grid.rows
+                or any(len(row) != world.grid.columns for row in spatial)
+            ):
+                raise ValueError("spatial rainfall grid must match the world grid")
+            combined_rows: list[tuple[float | None, ...]] = []
+            for row_index, row in enumerate(storm_layer.values):
+                combined: list[float | None] = []
+                for column_index, value in enumerate(row):
+                    spatial_value = (
+                        spatial[row_index][column_index] if spatial is not None else 0.0
+                    )
+                    if (value is None) != (spatial_value is None):
+                        raise ValueError(
+                            "spatial rainfall grid must preserve the world's no-data mask"
+                        )
+                    combined.append(
+                        None if value is None else value + pulse + float(spatial_value)
+                    )
+                combined_rows.append(tuple(combined))
             layers.append(
                 RasterLayer(
                     f"environmental-event-rainfall-{tick}",
                     "rainfall",
                     "mm",
-                    tuple(
-                        tuple(None if value is None else value + pulse for value in row)
-                        for row in storm_layer.values
-                    ),
+                    tuple(combined_rows),
                 )
             )
             storm = advance_storm(storm)
@@ -321,10 +477,11 @@ class TerrainEnvironmentEventBackend:
         if snapshot.tick > self._horizon:
             raise ValueError("restored run is beyond the configured backend horizon")
         self._run_id = run_id
-        self._recorded_rainfall_ids = {
+        self._recorded_rainfall_event_ids = {
             event.event_id
             for event, _ in self._events
-            if event.event_type == "rainfall_pulse" and event.tick < snapshot.tick
+            if event.event_type in {"rainfall_pulse", "spatial_rainfall_pulse"}
+            and event.tick < snapshot.tick
         }
 
     def prepare(self):
@@ -344,6 +501,11 @@ class TerrainEnvironmentEventBackend:
             for event, translated in self._events
             if event.event_type == "rainfall_pulse"
         )
+        spatial_rainfall_events = tuple(
+            (event, translated)
+            for event, translated in self._events
+            if event.event_type == "spatial_rainfall_pulse"
+        )
         if not storm_events:
             # Keep a rainfall-only run's synthetic storm inactive.
             storm_events = (
@@ -356,11 +518,36 @@ class TerrainEnvironmentEventBackend:
             raise ValueError("storm lifecycle requires exactly one end event")
 
         rainfall_schedule: tuple[RasterLayer, ...] = ()
-        if rainfall_events:
+        if rainfall_events or spatial_rainfall_events:
             pulses: dict[int, float] = {}
             for event, amount in rainfall_events:
                 pulses[event.tick] = pulses.get(event.tick, 0.0) + amount
-            rainfall_schedule = self._rainfall_schedule(storm_events, pulses)
+            spatial_pulses: dict[int, tuple[tuple[float | None, ...], ...]] = {}
+            for event, grid in spatial_rainfall_events:
+                previous = spatial_pulses.get(event.tick)
+                if previous is None:
+                    spatial_pulses[event.tick] = grid
+                    continue
+                if len(previous) != len(grid) or any(
+                    len(left) != len(right) for left, right in zip(previous, grid)
+                ):
+                    raise ValueError(
+                        "same-tick spatial rainfall pulses must have matching grids"
+                    )
+                combined: list[tuple[float | None, ...]] = []
+                for left_row, right_row in zip(previous, grid):
+                    row_values: list[float | None] = []
+                    for left, right in zip(left_row, right_row):
+                        if (left is None) != (right is None):
+                            raise ValueError(
+                                "same-tick spatial rainfall pulses must share no-data masks"
+                            )
+                        row_values.append(None if left is None else left + float(right))
+                    combined.append(tuple(row_values))
+                spatial_pulses[event.tick] = tuple(combined)
+            rainfall_schedule = self._rainfall_schedule(
+                storm_events, pulses, spatial_pulses
+            )
 
         created = self._simulation.create_event_run(
             tuple(sorted(storm_events, key=lambda item: item.tick)),
@@ -369,6 +556,7 @@ class TerrainEnvironmentEventBackend:
             route_runoff=self._route_runoff,
             boundary_cells_are_outlets=self._boundary_cells_are_outlets,
             rainfall_schedule_mm=rainfall_schedule,
+            source_config_fingerprint=self.plan_fingerprint,
         )
         self._run_id = created.run_id
         return created
@@ -388,9 +576,9 @@ class TerrainEnvironmentEventBackend:
         if current_tick > exclusive_tick:
             raise ValueError("event backend cannot move the runtime backwards")
         if any(
-            event.event_type == "rainfall_pulse"
+            event.event_type in {"rainfall_pulse", "spatial_rainfall_pulse"}
             and event.tick < current_tick
-            and event.event_id not in self._recorded_rainfall_ids
+            and event.event_id not in self._recorded_rainfall_event_ids
             for event, _ in self._events
         ):
             raise RuntimeError("a rainfall pulse event was missed by the runtime")
@@ -400,9 +588,9 @@ class TerrainEnvironmentEventBackend:
         pulse_events = [
             (event, translated)
             for event, translated in self._events
-            if event.event_type == "rainfall_pulse"
+            if event.event_type in {"rainfall_pulse", "spatial_rainfall_pulse"}
             and current_tick <= event.tick < exclusive_tick
-            and event.event_id not in self._recorded_rainfall_ids
+            and event.event_id not in self._recorded_rainfall_event_ids
         ]
         pulse_ticks = sorted({event.tick for event, _ in pulse_events})
         for pulse_tick in pulse_ticks:
@@ -416,6 +604,45 @@ class TerrainEnvironmentEventBackend:
             for event, translated in pulse_events:
                 if event.tick != pulse_tick:
                     continue
+                if event.event_type == "rainfall_pulse":
+                    event_type = "rainfall_pulse_applied"
+                    data_schema_version = "rainfall-pulse-v1"
+                    label = f"Rainfall pulse applied at model tick {pulse_tick}"
+                    data_json = json.dumps(
+                        {"event_tick": pulse_tick, "rainfall_mm": float(translated)},
+                        sort_keys=True,
+                        separators=(",", ":"),
+                        allow_nan=False,
+                    )
+                else:
+                    values = [
+                        value
+                        for row in translated
+                        for value in row
+                        if value is not None
+                    ]
+                    encoded_grid = json.dumps(
+                        translated,
+                        separators=(",", ":"),
+                        allow_nan=False,
+                    ).encode("utf-8")
+                    event_type = "spatial_rainfall_pulse_applied"
+                    data_schema_version = "spatial-rainfall-pulse-v1"
+                    label = f"Spatial rainfall pulse applied at model tick {pulse_tick}"
+                    data_json = json.dumps(
+                        {
+                            "event_tick": pulse_tick,
+                            "grid_sha256": hashlib.sha256(encoded_grid).hexdigest(),
+                            "valid_cell_count": len(values),
+                            "mean_rainfall_mm": (
+                                sum(values) / len(values) if values else 0.0
+                            ),
+                            "max_rainfall_mm": max(values, default=0.0),
+                        },
+                        sort_keys=True,
+                        separators=(",", ":"),
+                        allow_nan=False,
+                    )
                 self._simulation.record_event(
                     self._run_id,
                     EventObservation(
@@ -423,20 +650,14 @@ class TerrainEnvironmentEventBackend:
                         event_id=event.event_id,
                         run_id=self._run_id,
                         tick=pulse_tick,
-                        event_type="rainfall_pulse_applied",
-                        label=f"Rainfall pulse applied at model tick {pulse_tick}",
+                        event_type=event_type,
+                        label=label,
                         source_subsystem="environmental_event_handler",
-                        data_schema_version="rainfall-pulse-v1",
-                        data_json=(
-                            '{"event_tick":'
-                            + str(pulse_tick)
-                            + ',"rainfall_mm":'
-                            + repr(float(translated))
-                            + "}"
-                        ),
+                        data_schema_version=data_schema_version,
+                        data_json=data_json,
                     ),
                 )
-                self._recorded_rainfall_ids.add(event.event_id)
+                self._recorded_rainfall_event_ids.add(event.event_id)
 
         if current_tick < exclusive_tick:
             result, observation = self._simulation.advance_run(

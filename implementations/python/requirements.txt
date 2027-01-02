@@ -9,7 +9,7 @@ geopandas
 pyogrio
 pyproj
 rasterio
-shapely
+shapely>=2.1
 h5py
 netCDF4
 xarray

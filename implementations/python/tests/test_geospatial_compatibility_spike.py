@@ -6,8 +6,6 @@ and the versions of native libraries actually loaded at runtime.
 
 from __future__ import annotations
 
-import warnings
-
 import numpy as np
 import geopandas as gpd
 import pyogrio
@@ -25,13 +23,6 @@ def test_native_geospatial_stack_reports_runtime_versions() -> None:
     assert pyproj.proj_version_str
     assert pyogrio.__version__
     assert pyogrio.__gdal_version__
-    warnings.warn(
-        "Geospatial runtime versions: "
-        f"Rasterio={rasterio.__version__}, GDAL(Rasterio)={rasterio.__gdal_version__}; "
-        f"Pyogrio={pyogrio.__version__}, GDAL(Pyogrio)={pyogrio.__gdal_version_string__}; "
-        f"GEOS(Shapely)={shapely.geos_version_string}; PROJ={pyproj.proj_version_str}",
-        stacklevel=1,
-    )
 
 
 def test_rasterio_geotiff_memory_round_trip() -> None:

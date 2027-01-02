@@ -388,7 +388,7 @@ class IMERGPrecipitationObservation:
             ) from error
         try:
             shapely_geometry = importlib.import_module("shapely.geometry")
-            shapely_ops = importlib.import_module("shapely.ops")
+            shapely_module = importlib.import_module("shapely")
             shapely_strtree = importlib.import_module("shapely.strtree")
         except ImportError as error:
             raise RuntimeError(
@@ -397,7 +397,7 @@ class IMERGPrecipitationObservation:
 
         Polygon = shapely_geometry.Polygon
         box = shapely_geometry.box
-        transform_geometry = shapely_ops.transform
+        transform_geometry = shapely_module.transform
         STRtree = shapely_strtree.STRtree
         try:
             target_crs = pyproj.CRS.from_user_input(model_crs)
@@ -443,7 +443,7 @@ class IMERGPrecipitationObservation:
                     coordinates.append((west, north - fraction * (north - south)))
                 coordinates.append(coordinates[0])
                 source_polygon = transform_geometry(
-                    transformer.transform, Polygon(coordinates)
+                    Polygon(coordinates), transformer.transform, interleaved=False
                 )
                 if source_polygon.is_empty or not source_polygon.is_valid:
                     raise ValueError("an IMERG source cell produced invalid geometry")
