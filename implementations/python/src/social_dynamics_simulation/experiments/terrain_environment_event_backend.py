@@ -119,10 +119,10 @@ class StormTrackUpdateEventHandler:
 
 
 class StormLifecycleEventHandler:
-    """Validate and translate storm start, intensity-change and end events."""
+    """Validate and translate independently identified storm lifecycle events."""
 
     event_type = "storm_lifecycle"
-    handler_version = "2"
+    handler_version = "3"
 
     def translate(self, event: EnvironmentalEvent) -> StormLifecycleEvent:
         if not isinstance(event, EnvironmentalEvent):
@@ -139,34 +139,80 @@ class StormLifecycleEventHandler:
             raise ValueError(
                 "storm_lifecycle action must be start, intensity_change or end"
             )
-        expected = (
-            {"action", "intensity_multiplier"}
-            if action == "intensity_change"
-            else {"action"}
-        )
-        if frozenset(payload) not in {frozenset(expected), frozenset(expected | {"storm_id"})}:
-            raise ValueError("storm_lifecycle payload fields do not match its action")
         storm_id = payload.get("storm_id", "demo-storm")
         if not isinstance(storm_id, str) or not storm_id.strip():
             raise ValueError("storm_id must be a non-empty string")
-        multiplier = payload.get("intensity_multiplier")
-        if action == "intensity_change":
-            try:
-                numeric_multiplier = float(multiplier)
-            except (TypeError, ValueError, OverflowError) as exc:
+        initial_fields = {
+            "centre_row",
+            "centre_column",
+            "radius_cells",
+            "peak_rainfall_mm_per_tick",
+            "velocity_rows_per_tick",
+            "velocity_columns_per_tick",
+            "initial_intensity_multiplier",
+        }
+        initial_state = None
+        if action == "start":
+            allowed = {"action", "storm_id"} | initial_fields
+            if not set(payload).issubset(allowed):
+                raise ValueError("storm start payload contains unsupported fields")
+            supplied = set(payload) & initial_fields
+            if supplied:
+                defaults = {
+                    "centre_row": 4.0,
+                    "centre_column": 5.0,
+                    "radius_cells": 3.0,
+                    "peak_rainfall_mm_per_tick": 8.0,
+                    "velocity_rows_per_tick": 0.0,
+                    "velocity_columns_per_tick": 0.5,
+                    "initial_intensity_multiplier": 1.0,
+                }
+                values = {}
+                for key, default in defaults.items():
+                    value = payload.get(key, default)
+                    if (
+                        isinstance(value, bool)
+                        or not isinstance(value, (int, float))
+                        or not math.isfinite(value)
+                    ):
+                        raise ValueError(f"{key} must be a finite number")
+                    values[key] = float(value)
+                initial_state = StormState(
+                    storm_id=storm_id,
+                    centre_row=values["centre_row"],
+                    centre_column=values["centre_column"],
+                    radius_cells=values["radius_cells"],
+                    peak_rainfall_mm_per_tick=values["peak_rainfall_mm_per_tick"],
+                    velocity_rows_per_tick=values["velocity_rows_per_tick"],
+                    velocity_columns_per_tick=values["velocity_columns_per_tick"],
+                    intensity_multiplier=values["initial_intensity_multiplier"],
+                )
+            multiplier = None
+        elif action == "intensity_change":
+            if set(payload) != {"action", "intensity_multiplier"} | (
+                {"storm_id"} if "storm_id" in payload else set()
+            ):
                 raise ValueError(
-                    "intensity_multiplier must be finite and non-negative"
-                ) from exc
+                    "storm intensity payload fields do not match its action"
+                )
+            multiplier = payload.get("intensity_multiplier")
             if (
                 isinstance(multiplier, bool)
                 or not isinstance(multiplier, (int, float))
-                or not math.isfinite(numeric_multiplier)
-                or numeric_multiplier < 0
+                or not math.isfinite(multiplier)
+                or multiplier < 0
             ):
-                raise ValueError("intensity_multiplier must be finite and non-negative")
-            multiplier = numeric_multiplier
-        return StormLifecycleEvent(event.tick, action, multiplier, event.event_id, storm_id)
-
+                raise ValueError(
+                    "intensity_multiplier must be finite and non-negative"
+                )
+            multiplier = float(multiplier)
+        else:
+            if set(payload) not in ({"action"}, {"action", "storm_id"}):
+                raise ValueError("storm end payload fields do not match its action")
+            multiplier = None
+        return StormLifecycleEvent(
+            event.tick, action, multiplier, event.event_id, storm_id, initial_state
+        )
 
 class RainfallPulseEventHandler:
     """Validate a uniform, explicit rainfall pulse in millimetres per tick."""
