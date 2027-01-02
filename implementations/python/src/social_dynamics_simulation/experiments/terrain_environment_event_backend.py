@@ -20,6 +20,13 @@ from social_dynamics_simulation.application.terrain_environment_simulation impor
     TerrainEnvironmentObservation,
     TerrainEnvironmentSimulation,
 )
+from social_dynamics_simulation.environment.processes.step import (
+    EnvironmentalProcessConfig,
+)
+from social_dynamics_simulation.environment.state import EnvironmentalState
+from social_dynamics_simulation.environment.water.river_floodplain_config import (
+    RiverFloodplainConfiguration,
+)
 from social_dynamics_simulation.environment.storms.collection import (
     StormCollectionPlan,
     StormInstancePlan,
@@ -33,6 +40,7 @@ from social_dynamics_simulation.environment.storms.scheduler_events import (
 )
 from social_dynamics_simulation.geography.world import (
     RasterLayer,
+    World,
     build_demo_river_floodplain_world,
     build_demo_world,
 )
@@ -419,14 +427,42 @@ class TerrainEnvironmentEventBackend:
         boundary_cells_are_outlets: bool = False,
         simulation: TerrainEnvironmentSimulation | None = None,
         handlers: EnvironmentalEventHandlerRegistry | None = None,
+        world: World | None = None,
+        environmental_state: EnvironmentalState | None = None,
+        process_config: EnvironmentalProcessConfig | None = None,
+        river_floodplain: RiverFloodplainConfiguration | None = None,
     ) -> None:
         if horizon_exclusive is not None and (
             type(horizon_exclusive) is not int
             or not 0 < horizon_exclusive <= self.MAX_HORIZON
         ):
             raise ValueError("horizon_exclusive must be an integer from 1 to 10000")
-        if scenario_id not in {"valley_storm", "river_floodplain", "spatial_soil"}:
+        if world is not None:
+            if not isinstance(world, World):
+                raise TypeError("world must be a World")
+            scenario_id = "custom_world"
+        elif scenario_id not in {
+            "valley_storm",
+            "river_floodplain",
+            "spatial_soil",
+        }:
             raise ValueError("unsupported terrain/environment scenario_id")
+        if environmental_state is not None and world is None:
+            raise ValueError("environmental_state requires an explicit world")
+        if environmental_state is not None and not isinstance(
+            environmental_state, EnvironmentalState
+        ):
+            raise TypeError("environmental_state must be an EnvironmentalState")
+        if process_config is not None and not isinstance(
+            process_config, EnvironmentalProcessConfig
+        ):
+            raise TypeError("process_config must be an EnvironmentalProcessConfig")
+        if river_floodplain is not None and not isinstance(
+            river_floodplain, RiverFloodplainConfiguration
+        ):
+            raise TypeError(
+                "river_floodplain must be a RiverFloodplainConfiguration"
+            )
         if not isinstance(storm_composition_policy, str) or storm_composition_policy not in {
             "additive",
             "maximum",
@@ -460,6 +496,10 @@ class TerrainEnvironmentEventBackend:
         self._horizon = horizon_exclusive or 500
         self._horizon_explicit = horizon_exclusive is not None
         self._scenario_id = scenario_id
+        self._world = world
+        self._environmental_state = environmental_state
+        self._process_config = process_config
+        self._river_floodplain = river_floodplain
         self._storm_composition_policy = storm_composition_policy
         self._rng_seed = rng_seed
         self._route_runoff = route_runoff
@@ -521,7 +561,11 @@ class TerrainEnvironmentEventBackend:
                 "storm_composition_policy": self._storm_composition_policy,
                 "process_composition_fingerprint": (
                     TerrainEnvironmentSimulation.process_composition_plan_for_scenario(
-                        self._scenario_id
+                        self._scenario_id,
+                        has_river_floodplain=(
+                            self._river_floodplain is not None
+                            or self._scenario_id == "river_floodplain"
+                        ),
                     ).fingerprint
                 ),
                 "rng_seed": self._rng_seed,
