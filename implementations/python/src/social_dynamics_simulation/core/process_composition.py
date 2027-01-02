@@ -154,10 +154,15 @@ class StatefulRecurringProcess(Protocol):
 class WindowedRecurringProcess:
     """Apply a component's activation window without changing its delegate."""
 
-    state_schema_version = "process-activation-window-v1"
+    state_schema_version = "process-activation-window-v2"
 
     def __init__(
-        self, delegate: StatefulRecurringProcess, spec: ProcessComponentSpec
+        self,
+        delegate: StatefulRecurringProcess,
+        spec: ProcessComponentSpec,
+        *,
+        dependency_specs: tuple[ProcessComponentSpec, ...] = (),
+        plan_fingerprint: str | None = None,
     ) -> None:
         if not isinstance(delegate, StatefulRecurringProcess):
             raise TypeError(
@@ -165,8 +170,22 @@ class WindowedRecurringProcess:
             )
         if not isinstance(spec, ProcessComponentSpec):
             raise TypeError("spec must be a ProcessComponentSpec")
+        if not isinstance(dependency_specs, tuple) or not all(
+            isinstance(item, ProcessComponentSpec) for item in dependency_specs
+        ):
+            raise TypeError("dependency_specs must be a tuple of ProcessComponentSpec values")
+        if {item.component_id for item in dependency_specs} != set(spec.dependencies):
+            raise ValueError("dependency specs must match the component dependencies")
+        if plan_fingerprint is not None and (
+            not isinstance(plan_fingerprint, str)
+            or len(plan_fingerprint) != 64
+            or any(char not in "0123456789abcdef" for char in plan_fingerprint)
+        ):
+            raise ValueError("plan_fingerprint must be a lowercase SHA-256 digest")
         self._delegate = delegate
         self._spec = spec
+        self._dependency_specs = dependency_specs
+        self._plan_fingerprint = plan_fingerprint
         self.name = delegate.name
         self.stage = spec.stage
         self.process_protocol_version = delegate.process_protocol_version
@@ -182,6 +201,19 @@ class WindowedRecurringProcess:
             and tick >= self._spec.active_until_tick
         ):
             return
+        inactive = [
+            item.component_id
+            for item in self._dependency_specs
+            if tick < item.active_from_tick
+            or (
+                item.active_until_tick is not None
+                and tick >= item.active_until_tick
+            )
+        ]
+        if inactive:
+            raise RuntimeError(
+                "active process has inactive dependencies: " + ", ".join(inactive)
+            )
         self._delegate.step(context)
 
     def export_state(self) -> dict[str, object]:
@@ -191,6 +223,7 @@ class WindowedRecurringProcess:
             "component_version": self._spec.version,
             "active_from_tick": self._spec.active_from_tick,
             "active_until_tick": self._spec.active_until_tick,
+            "plan_fingerprint": self._plan_fingerprint,
             "delegate_state": self._delegate.export_state(),
         }
 
@@ -201,6 +234,7 @@ class WindowedRecurringProcess:
             "component_version",
             "active_from_tick",
             "active_until_tick",
+            "plan_fingerprint",
             "delegate_state",
         }
         if not isinstance(state, dict) or set(state) != expected:
@@ -211,6 +245,7 @@ class WindowedRecurringProcess:
             or state["component_version"] != self._spec.version
             or state["active_from_tick"] != self._spec.active_from_tick
             or state["active_until_tick"] != self._spec.active_until_tick
+            or state["plan_fingerprint"] != self._plan_fingerprint
         ):
             raise ValueError("process activation checkpoint does not match its plan")
         if not isinstance(state["delegate_state"], dict):
