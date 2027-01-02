@@ -498,10 +498,7 @@ class TerrainEnvironmentEventBackend:
             and river_floodplain is not None
             and (
                 route_runoff
-                or (
-                    process_config is not None
-                    and process_config.route_runoff
-                )
+                or (process_config is not None and process_config.route_runoff)
             )
         ):
             raise ValueError(
