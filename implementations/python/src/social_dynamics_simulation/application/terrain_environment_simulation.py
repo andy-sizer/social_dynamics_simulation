@@ -1101,6 +1101,31 @@ class TerrainEnvironmentSimulation:
         registry.register(build_fixed_step_registration(self._provide_processes))
         self._runtime = SchedulerRuntime(registry)
 
+    @staticmethod
+    def process_composition_plan_for_scenario(
+        scenario_id: str, *, has_river_floodplain: bool | None = None
+    ) -> ProcessCompositionPlan:
+        """Return the versioned process DAG selected by a scenario."""
+        if has_river_floodplain is None:
+            has_river_floodplain = scenario_id == "river_floodplain"
+        specs = [
+            ProcessComponentSpec(
+                "environmental-water-step",
+                "terrain-observation-wrapper-v4",
+                20,
+            )
+        ]
+        if has_river_floodplain:
+            specs.append(
+                ProcessComponentSpec(
+                    "river-floodplain-coupling",
+                    "river-floodplain-observation-wrapper-v1",
+                    30,
+                    dependencies=("environmental-water-step",),
+                )
+            )
+        return ProcessCompositionPlan(tuple(specs))
+
     def _provide_processes(self, context: RunContext) -> tuple[object, ...]:
         state = context.simulation_state
         if not isinstance(state, TerrainEnvironmentRunState):
@@ -1111,32 +1136,20 @@ class TerrainEnvironmentSimulation:
         state.observations = recorder
 
         process_by_id: dict[str, object] = {}
-        specs = []
         water_process = _ObservationRecordingProcess(
             state.process, context.run_id, recorder, state.storm_lifecycle
         )
         process_by_id["environmental-water-step"] = water_process
-        specs.append(
-            ProcessComponentSpec(
-                "environmental-water-step",
-                water_process.state_schema_version,
-                water_process.stage,
-            )
+        plan = self.process_composition_plan_for_scenario(
+            state.scenario_id,
+            has_river_floodplain=state.river_floodplain_process is not None,
         )
         if state.river_floodplain_process is not None:
-            river_process = _RiverFloodplainObservationRecordingProcess(
-                state.river_floodplain_process, context.run_id, recorder
-            )
-            process_by_id["river-floodplain-coupling"] = river_process
-            specs.append(
-                ProcessComponentSpec(
-                    "river-floodplain-coupling",
-                    river_process.state_schema_version,
-                    river_process.stage,
-                    dependencies=("environmental-water-step",),
+            process_by_id["river-floodplain-coupling"] = (
+                _RiverFloodplainObservationRecordingProcess(
+                    state.river_floodplain_process, context.run_id, recorder
                 )
             )
-        plan = ProcessCompositionPlan(tuple(specs))
         state.process_composition_plan = plan
         return tuple(
             WindowedRecurringProcess(
