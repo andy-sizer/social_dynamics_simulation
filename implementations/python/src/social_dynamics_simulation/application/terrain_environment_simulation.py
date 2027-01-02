@@ -9,6 +9,7 @@ advancement boundaries. It does not add a second simulation clock.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Mapping
 import math
@@ -64,6 +65,7 @@ from social_dynamics_simulation.scheduling.runtime import (
 from social_dynamics_simulation.core.process_composition import (
     ProcessComponentSpec,
     ProcessCompositionPlan,
+    ProcessFactoryRegistration,
     WindowedRecurringProcess,
 )
 from social_dynamics_simulation.environment.storms.model import StormState
@@ -1122,12 +1124,54 @@ _TERRAIN_ENVIRONMENT_CODECS = StateCodecRegistry([_TerrainEnvironmentStateCodec(
 class TerrainEnvironmentSimulation:
     """Small runtime facade for deterministic terrain/environment experiments."""
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        process_registrations: tuple[ProcessFactoryRegistration, ...] = (),
+    ) -> None:
+        if not isinstance(process_registrations, tuple) or not all(
+            isinstance(item, ProcessFactoryRegistration)
+            for item in process_registrations
+        ):
+            raise TypeError(
+                "process_registrations must be a tuple of ProcessFactoryRegistration values"
+            )
         self._states: dict[str, TerrainEnvironmentRunState] = {}
         self._lock = RLock()
+        self._process_registrations: dict[str, ProcessFactoryRegistration] = {}
+        for registration in process_registrations:
+            self._add_process_registration(registration)
         registry = SchedulerRegistry(default_scheduler_id="fixed_step")
         registry.register(build_fixed_step_registration(self._provide_processes))
         self._runtime = SchedulerRuntime(registry)
+
+    def _add_process_registration(
+        self, registration: ProcessFactoryRegistration
+    ) -> None:
+        component_id = registration.spec.component_id
+        if component_id in {
+            "environmental-water-step",
+            "river-floodplain-coupling",
+        }:
+            raise ValueError(
+                f"process component ID {component_id!r} is reserved by the runtime"
+            )
+        if component_id in self._process_registrations:
+            raise ValueError(
+                f"process component {component_id!r} is already registered"
+            )
+        self._process_registrations[component_id] = registration
+
+    def register_process(self, registration: ProcessFactoryRegistration) -> None:
+        """Register a user process for runs created after this call.
+
+        Existing runs retain their original immutable process composition. Live
+        mutation of a running scheduler's process graph is intentionally not
+        supported by this API.
+        """
+        if not isinstance(registration, ProcessFactoryRegistration):
+            raise TypeError("registration must be a ProcessFactoryRegistration")
+        with self._lock:
+            self._add_process_registration(registration)
 
     @staticmethod
     def process_composition_plan_for_scenario(
@@ -1154,6 +1198,40 @@ class TerrainEnvironmentSimulation:
             )
         return ProcessCompositionPlan(tuple(specs))
 
+    def _process_composition_plan_for_run(
+        self, scenario_id: str, *, has_river_floodplain: bool = False
+    ) -> tuple[ProcessCompositionPlan, tuple[ProcessFactoryRegistration, ...]]:
+        """Snapshot registered factories and build the immutable run process DAG."""
+        with self._lock:
+            registrations = tuple(self._process_registrations.values())
+        plan = self.process_composition_plan_for_scenario(
+            scenario_id, has_river_floodplain=has_river_floodplain
+        )
+        if registrations:
+            plan = ProcessCompositionPlan(
+                plan.components + tuple(item.spec for item in registrations)
+            )
+        return plan, registrations
+
+    @staticmethod
+    def _source_fingerprint_for_run(
+        plan: ProcessCompositionPlan,
+        registrations: tuple[ProcessFactoryRegistration, ...],
+        supplied_fingerprint: str | None = None,
+    ) -> str:
+        """Bind user registrations to an explicitly supplied source identity."""
+        if supplied_fingerprint is None or not registrations:
+            return supplied_fingerprint or plan.fingerprint
+        payload = json.dumps(
+            {
+                "source_config_fingerprint": supplied_fingerprint,
+                "process_composition_fingerprint": plan.fingerprint,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+        return hashlib.sha256(payload).hexdigest()
+
     def _provide_processes(self, context: RunContext) -> tuple[object, ...]:
         state = context.simulation_state
         if not isinstance(state, TerrainEnvironmentRunState):
@@ -1168,10 +1246,12 @@ class TerrainEnvironmentSimulation:
             state.process, context.run_id, recorder, state.storm_lifecycle
         )
         process_by_id["environmental-water-step"] = water_process
-        plan = self.process_composition_plan_for_scenario(
+        plan, registrations = self._process_composition_plan_for_run(
             state.scenario_id,
             has_river_floodplain=state.river_floodplain_process is not None,
         )
+        for registration in registrations:
+            process_by_id[registration.spec.component_id] = registration.create(context)
         if state.river_floodplain_process is not None:
             process_by_id["river-floodplain-coupling"] = (
                 _RiverFloodplainObservationRecordingProcess(
@@ -1446,18 +1526,18 @@ class TerrainEnvironmentSimulation:
             scenario_id="custom_world",
             river_floodplain_process=river_floodplain_process,
         )
-        composition_plan = self.process_composition_plan_for_scenario(
-            state.scenario_id,
-            has_river_floodplain=state.river_floodplain_process is not None,
-        )
-        state.process_composition_plan = composition_plan
         with self._lock:
+            composition_plan, registrations = self._process_composition_plan_for_run(
+                state.scenario_id,
+                has_river_floodplain=state.river_floodplain_process is not None,
+            )
+            state.process_composition_plan = composition_plan
             created = self._runtime.create_run(
                 RunConfig(
                     scheduler_id="fixed_step",
                     rng_seed=rng_seed,
-                    source_config_fingerprint=(
-                        source_config_fingerprint or composition_plan.fingerprint
+                    source_config_fingerprint=self._source_fingerprint_for_run(
+                        composition_plan, registrations, source_config_fingerprint
                     ),
                     handler_versions_used=handler_versions_used or {},
                 ),
@@ -1482,14 +1562,19 @@ class TerrainEnvironmentSimulation:
             boundary_cells_are_outlets=boundary_cells_are_outlets,
             scenario_id=scenario_id,
         )
-        composition_plan = self.process_composition_plan_for_scenario(scenario_id)
-        state.process_composition_plan = composition_plan
         with self._lock:
+            composition_plan, registrations = self._process_composition_plan_for_run(
+                scenario_id,
+                has_river_floodplain=state.river_floodplain_process is not None,
+            )
+            state.process_composition_plan = composition_plan
             created = self._runtime.create_run(
                 RunConfig(
                     scheduler_id="fixed_step",
                     rng_seed=rng_seed,
-                    source_config_fingerprint=composition_plan.fingerprint,
+                    source_config_fingerprint=self._source_fingerprint_for_run(
+                        composition_plan, registrations
+                    ),
                 ),
                 initial_state=state,
             )
@@ -1546,15 +1631,18 @@ class TerrainEnvironmentSimulation:
         state.storm_lifecycle = StormScenarioState(
             state.process.storm, event_plan, record_history=record_storm_events
         )
-        composition_plan = self.process_composition_plan_for_scenario(scenario_id)
-        state.process_composition_plan = composition_plan
         with self._lock:
+            composition_plan, registrations = self._process_composition_plan_for_run(
+                scenario_id,
+                has_river_floodplain=state.river_floodplain_process is not None,
+            )
+            state.process_composition_plan = composition_plan
             created = self._runtime.create_run(
                 RunConfig(
                     scheduler_id="fixed_step",
                     rng_seed=rng_seed,
-                    source_config_fingerprint=(
-                        source_config_fingerprint or composition_plan.fingerprint
+                    source_config_fingerprint=self._source_fingerprint_for_run(
+                        composition_plan, registrations, source_config_fingerprint
                     ),
                     handler_versions_used=handler_versions_used or {},
                 ),

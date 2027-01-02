@@ -55,6 +55,7 @@ Historical migration inventories and asset audits remain under archive/ for prov
 
 ## Python implementation architecture
 
+- [V3 user-authored recurring process registration](architecture/V3_USER_AUTHORED_RECURRING_PROCESS_REGISTRATION_001.md)
 - [V3 Python package architecture and migration plan](architecture/V3_PYTHON_PACKAGE_ARCHITECTURE_AND_MIGRATION_001.md)
 - [V3 Python source module inventory and dependency audit](architecture/V3_PYTHON_SOURCE_MODULE_INVENTORY_AND_DEPENDENCY_AUDIT_001.md)
 - [V3 Python test architecture](architecture/V3_PYTHON_TEST_ARCHITECTURE_001.md)

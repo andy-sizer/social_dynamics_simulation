@@ -10,6 +10,10 @@ from social_dynamics_simulation.application.terrain_environment_simulation impor
 )
 from social_dynamics_simulation.core.history.observations import ObservationHistory
 from social_dynamics_simulation.core.observability import EventObservation
+from social_dynamics_simulation.core.process_composition import (
+    ProcessComponentSpec,
+    ProcessFactoryRegistration,
+)
 from social_dynamics_simulation.environment.processes.step import (
     EnvironmentalProcessConfig,
 )
@@ -996,4 +1000,94 @@ def test_scenario_process_composition_is_dependency_ordered_and_in_manifest():
         assert (
             simulation._runtime.run_manifest(created.run_id).source_config_fingerprint
             == plan.fingerprint
+        )
+
+
+class _UserCounterProcess:
+    name = "user_counter"
+    stage = 40
+    process_protocol_version = "user-counter-v1"
+
+    def __init__(self, observed_ticks=None):
+        self.ticks = observed_ticks if observed_ticks is not None else []
+
+    def step(self, context):
+        self.ticks.append(context.tick)
+
+    def export_state(self):
+        return {"ticks": list(self.ticks)}
+
+    def import_state(self, state):
+        if not isinstance(state, dict) or set(state) != {"ticks"}:
+            raise ValueError("invalid user counter state")
+        self.ticks = list(state["ticks"])
+
+
+def _user_counter_registration(observed_ticks=None):
+    return ProcessFactoryRegistration(
+        ProcessComponentSpec(
+            "user-counter",
+            "1",
+            40,
+            dependencies=("environmental-water-step",),
+        ),
+        lambda context: _UserCounterProcess(observed_ticks),
+    )
+
+
+def test_user_process_registration_is_applied_to_new_runs_and_manifest():
+    observed_ticks = []
+    simulation = TerrainEnvironmentSimulation()
+    simulation.register_process(_user_counter_registration(observed_ticks))
+    created = simulation.create_demo_run()
+    state = simulation._states[created.run_id]
+    assert [
+        item.component_id
+        for item in state.process_composition_plan.ordered_components()
+    ] == [
+        "environmental-water-step",
+        "user-counter",
+    ]
+
+    simulation.start_run(created.run_id)
+    simulation.advance_run(created.run_id, 3)
+    assert observed_ticks == [0, 1, 2]
+    assert (
+        simulation._runtime.run_manifest(created.run_id).source_config_fingerprint
+        == state.process_composition_plan.fingerprint
+    )
+
+
+def test_user_process_registration_does_not_mutate_existing_run_composition():
+    simulation = TerrainEnvironmentSimulation()
+    first = simulation.create_demo_run()
+    first_plan = simulation._states[first.run_id].process_composition_plan
+
+    simulation.register_process(_user_counter_registration())
+    second = simulation.create_demo_run()
+
+    assert [
+        item.component_id
+        for item in simulation._states[first.run_id].process_composition_plan.components
+    ] == ["environmental-water-step"]
+    second_plan = simulation._states[second.run_id].process_composition_plan
+    assert [item.component_id for item in second_plan.ordered_components()] == [
+        "environmental-water-step",
+        "user-counter",
+    ]
+    assert first_plan.fingerprint != second_plan.fingerprint
+
+
+def test_user_process_registration_rejects_duplicate_and_reserved_ids():
+    simulation = TerrainEnvironmentSimulation()
+    registration = _user_counter_registration()
+    simulation.register_process(registration)
+    with pytest.raises(ValueError, match="already registered"):
+        simulation.register_process(registration)
+    with pytest.raises(ValueError, match="reserved"):
+        simulation.register_process(
+            ProcessFactoryRegistration(
+                ProcessComponentSpec("environmental-water-step", "1", 40),
+                lambda context: _UserCounterProcess(),
+            )
         )
