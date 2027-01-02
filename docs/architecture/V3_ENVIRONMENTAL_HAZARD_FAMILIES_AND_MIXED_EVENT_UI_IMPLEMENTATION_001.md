@@ -267,3 +267,19 @@ Every mixed-event feature must have: handler payload/contract tests; event-befor
 The advanced JSON editor now synchronises its parsed event plan back into the structured event list, timeline and planned storm-track map preview when the user leaves the editor. Invalid JSON is reported in the builder status without silently replacing the text. The embedded browser script was syntax-compiled successfully.
 
 Python CI run [53250982030](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53250982030) passed **1,775 tests**, with **100.00% line and branch coverage**, on the advanced-editor synchronisation test increment. Python Code Quality run [53250982025](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53250982025) passed. An earlier CI run exposed an incorrect static assertion string in the new test; the assertion was corrected, and the subsequent full CI run passed.
+
+### 11.9 Drought and vegetation response boundary — clarified 2 January 2027
+
+The currently implemented `drought_lifecycle` is a prescribed forcing on the water-balance pathway. Its precipitation multiplier reduces the composed rainfall input, and its evapotranspiration-demand parameter is passed to the soil-water process. Diagnostics expose rainfall input, ET demand and actual ET.
+
+**Vegetation response is not currently implemented by this drought handler or its associated process path.** In particular, the current increment does not calculate plant-available water by vegetation/rooting type, vegetation water stress, stomatal closure, reduced photosynthesis, phenological change, growth suppression, biomass loss, wilting, mortality or post-drought recovery. Soil-moisture change must not be reported as simulated vegetation impact.
+
+Vegetation consequences require an explicit ecological response process coupled to relevant environmental state layers. A scientifically defensible next increment should distinguish at least:
+- vegetation functional type/species or parameter class and rooting-depth/access-to-water assumptions;
+- plant-available water and stress response, including threshold/response curves and time persistence;
+- effects on transpiration/ET, photosynthesis or productivity, growth and biomass, with the selected level of model fidelity declared;
+- delayed damage, mortality and recovery/resprouting where supported;
+- spatial heterogeneity, season/phenology and uncertainty;
+- checkpoint/replay state, diagnostics and provenance for ecological parameters.
+
+The coupling must avoid double-counting evapotranspiration: atmospheric demand, actual soil-water-limited ET and vegetation transpiration are related quantities, not interchangeable independent losses. The current uniform ET demand remains a prescribed soil-water forcing and is not a vegetation physiology model. The vegetation response extension is outstanding work, not a claim that the above processes are already available.
