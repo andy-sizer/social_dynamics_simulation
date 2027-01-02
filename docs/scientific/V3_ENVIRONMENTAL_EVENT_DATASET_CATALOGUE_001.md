@@ -96,6 +96,24 @@ No silent CRS changes, resampling, unit conversions, gap filling or quality filt
 
 ## 8. First practical acquisition targets
 
+### 8.1 Immediate IBTrACS acquisition package
+
+The first source snapshot to acquire is the NOAA/NCEI Western Pacific CSV:
+
+- **File:** `ibtracs.WP.list.v04r01.csv`
+- **Official directory:** https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/
+- **Observed source size:** 114,745,451 bytes (directory listing dated 2026-12-29).
+- **Subset:** all Western Pacific basin storms in IBTrACS v04r01, not just Haiyan.
+- **Why this subset:** it includes Haiyan and provides a reusable regional track archive for typhoon handler development and selection of further historical cases.
+- **Snapshot discipline:** record retrieval timestamp, source version, exact filename, byte size and SHA-256. Preserve the original source snapshot separately from any normalised or filtered derivative. Do not silently replace it when NOAA publishes an update; a later snapshot is a new dataset version.
+- **Repository handling:** the uncompressed source exceeds GitHub's 100 MB per-file limit. Do not attempt to commit it as one ordinary Git file. First inspect and preserve the original download, then create a documented, loss-minimising research subset/normalised derivative (retaining agency-specific observations and missingness) and/or a compressed archive. Record the source-to-derivative transformation and checksums. If the retained source archive still exceeds repository limits, use an explicitly approved storage mechanism rather than silently splitting or truncating it.
+
+The source catalogue currently identifies this as the first acquisition target; the data file itself has **not** yet been acquired or committed.
+
+For the initial adapter, the minimum useful fields include storm identity, season, basin, name, observation timestamp, representative latitude/longitude, track type, and the agency-specific wind/pressure observations needed to preserve disagreement. Retain additional agency fields and wind-radii fields where present rather than collapsing the archive to one selected intensity series.
+
+
+
 For an initial end-to-end data workflow, prioritise:
 1. IBTrACS + ERA5 for a historical West Pacific typhoon (track plus atmospheric context).
 2. ERA5-Drought or SPEIbase + ESA CCI Soil Moisture for a persistent drought case.
