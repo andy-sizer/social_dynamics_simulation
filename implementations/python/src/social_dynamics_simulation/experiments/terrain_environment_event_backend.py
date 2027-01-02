@@ -959,6 +959,13 @@ class TerrainEnvironmentEventBackend:
         for event in events:
             self.schedule(event)
         snapshot = self._simulation.observe(run_id, history_limit=1).run
+        manifest_versions = dict(
+            self._simulation.run_manifest(run_id).handler_versions_used
+        )
+        if manifest_versions != self.handler_versions_used:
+            raise ValueError(
+                "restored environmental handler versions do not match the checkpoint manifest"
+            )
         if snapshot.tick > self._horizon:
             raise ValueError("restored run is beyond the configured backend horizon")
         self._run_id = run_id
