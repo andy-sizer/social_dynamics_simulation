@@ -46,6 +46,7 @@ class RuntimeControlService:
         self._requests: dict[str, tuple[str, int, dict[str, object]]] = {}
         self._run_ids: list[str] = []
         self._event_backends: dict[str, TerrainEnvironmentEventBackend] = {}
+        self._scenario_ids: dict[str, str] = {}
 
     @staticmethod
     def _json(value: object) -> str:
@@ -53,10 +54,21 @@ class RuntimeControlService:
 
     def _view(self, run_id: str, cursor: str | None = None) -> dict[str, object]:
         observation = self._simulation.observe(run_id, history_limit=500, cursor=cursor)
+        scenario_id = self._scenario_ids.get(run_id, "valley_storm")
+        composition = TerrainEnvironmentSimulation.process_composition_plan_for_scenario(
+            scenario_id,
+            has_river_floodplain=scenario_id == "river_floodplain",
+        )
         return {
-            "schema_version": "sds-live-run-view-v1",
+            "schema_version": "sds-live-run-view-v2",
             "run": asdict(observation.run),
             "environment": asdict(observation.environment),
+            "process_composition": {
+                "fingerprint": composition.fingerprint,
+                "components": [
+                    asdict(item) for item in composition.ordered_components()
+                ],
+            },
             "history": {
                 "records": [asdict(record) for record in observation.history.records],
                 "snapshot_count": observation.history.snapshot_count,
@@ -192,6 +204,7 @@ class RuntimeControlService:
                     backend.schedule(event)
                 snapshot = backend.prepare()
                 self._event_backends[snapshot.run_id] = backend
+            self._scenario_ids[snapshot.run_id] = scenario_id
             self._run_ids.append(snapshot.run_id)
             body = {
                 "schema_version": self.SCHEMA_VERSION,
