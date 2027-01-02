@@ -498,4 +498,28 @@ The second-region workflow now holds the N16/E106 elevation grid, valid-cell mas
 
 For each mask the workflow records selected outlet count, terminal-basin count, interior-sink count, largest basin size, maximum contributing area, number of candidate cells at the 10 km² threshold, filled-cell count and maximum fill depth. The comparison is intended to isolate sensitivity to the artificial analysis-window outlet convention; it is not a claim that any one edge is a physically correct downstream boundary.
 
-The workflow retains the same source checksum, 200 × 200 EPSG:32648 grid and HydroRIVERS reference as Section 22. HydroRIVERS is not used to select the outlet masks and remains a derived reference rather than ground truth. Results will be added after the exact-head workflow completes. No production routing or outlet default is changed.
+The workflow retains the same source checksum, 200 × 200 EPSG:32648 grid and HydroRIVERS reference as Section 22. HydroRIVERS is not used to select the outlet masks and remains a derived reference rather than ground truth.
+
+The experiment completed successfully in [Actions run 53320253272](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53320253272). The retained report is [artifact 18474568869](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53320253272/artifacts/18474568869), SHA-256 `731a49655dc63f3bda6bc5f81644f8cf8b609964a32f5d61128addc2c2806b8e`. It used the same N16/E106 terrain source and 40,000-cell comparison grid described in Section 22.
+
+### 23.1 Results at a 25 m fill-depth cap
+
+| Outlet mask | Selected boundary outlets | Terminal basins | Interior sinks | Largest basin (cells) | Maximum contributing area (km²) | 10 km² candidate cells |
+|---|---:|---:|---:|---:|---:|---:|
+| All boundary edges | 796 | 986 | 190 | 4,932 | 1,233.00 | 3,027 |
+| North edge only | 200 | 914 | 714 | 1,118 | 279.50 | 1,695 |
+| East edge only | 200 | 834 | 634 | 1,523 | 380.75 | 1,934 |
+| South edge only | 200 | 907 | 707 | 1,108 | 277.00 | 1,693 |
+| West edge only | 200 | 563 | 363 | 4,932 | 1,233.00 | 2,661 |
+
+The maximum fill depths remained below the configured 25 m cap in all cases (24.84–25.00 m). Filled-cell counts differed: 3,683 for all edges, 532 north, 835 east, 360 south and 2,965 west. The baseline all-edge row reproduces the 25 m Priority-Flood result in Section 22.
+
+### 23.2 Interpretation
+
+Outlet placement has a large effect on the graph metrics in this finite domain even though the terrain, valid-cell mask, D8 neighbourhood and fill-depth cap are unchanged. Across the four single-edge stress cases, maximum contributing area ranges from 277 to 1,233 km² and 10 km² candidate counts from 1,693 to 2,661. The all-edge baseline produces 1,233 km² and 3,027 candidates. The west-edge case retains the same largest basin and maximum area as the all-edge baseline despite having only 200 selected boundary outlets rather than 796.
+
+This is direct evidence that the chosen outlet boundary convention can materially change contributing-area concentration and terminal-basin topology. It does not establish that the west edge is a correct physical outlet boundary, that the all-edge default is wrong, or that outlet placement alone explains the regional Priority-Flood expansion. The single-edge masks are deliberately extreme sensitivity tests, not proposed production configurations. Real catchments may cross several sides of a cropped analysis window, and the correct downstream boundary requires terrain and drainage context beyond that window.
+
+The experiment narrows issue #111: outlet semantics must be treated as a major confounder in regional method comparisons, not as a fixed neutral assumption. The next empirical step is to extend outlet-context analysis to a larger, more complete terrain domain and compare with independently defensible catchment outlets or observed drainage. A matched bare-earth DTM and the same-domain breaching comparison remain outstanding.
+
+No production routing method, outlet default or fill-depth default is selected.
