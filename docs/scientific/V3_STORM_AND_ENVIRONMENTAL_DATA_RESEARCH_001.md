@@ -2,11 +2,11 @@
 
 **Project:** Social Dynamics Simulation (SDS)  
 **Document ID:** V3-SCI-DATA-001  
-**Version:** 0.1  
+**Version:** 0.2  
 **Status:** Research catalogue and evidence register. Provider-specific Haiyan ERA5 precipitation/meteorology and NOAA IBTrACS track adapters are implemented; independent observational validation and other hazard datasets remain outstanding.  
 **Target:** V3.0.8 or later  
-**Branch:** `v3.0.8-storm-data-research`  
-**Date:** 30 December 2026
+**Branch:** `v3.0.8-haiyan-evidence-review`  
+**Date:** 2 January 2027
 
 ## 1. Purpose and boundary
 
@@ -513,3 +513,76 @@ The V3.0.10 adapter reads the curated Haiyan agency-specific IBTrACS series and 
 - Separate coastal surge, tide, wave and nearshore inundation evidence.
 
 Software adapter tests and synthetic mass-balance smoke tests establish reproducibility and plumbing only. They do not replace independent physical validation.
+
+
+## 12. Independent Haiyan rainfall and DPWH hydrology evidence review — 2 January 2027
+
+This review adds two evidence leads to the Haiyan validation inventory: historical Philippine station-rainfall observations reported by the German Weather Service (DWD) from WMO data, and the Philippine Department of Public Works and Highways (DPWH) public StreaMS streamflow system. The source review does not imply that raw station records have been acquired or that a suitable 2013 river gauge has been found.
+
+### 12.1 Independent station-rainfall observations
+
+The DWD retrospective report *Super typhoon HAIYAN crossed the Philippines with high intensity in November 2013* reproduces WMO station precipitation totals and explicitly identifies the source as WMO. Its table of 24-hour totals includes:
+
+| Station | 24-hour precipitation | Reported accumulation end |
+|---|---:|---|
+| Surigao | 253 mm | 8 Nov 2013, 06 UTC |
+| Maasin | 163 mm | 8 Nov 2013, 06 UTC |
+| Butuan | 66.6 mm | 8 Nov 2013, 06 UTC |
+| Masbate | 50 mm | 8 Nov 2013, 06 UTC |
+| Roxas | 94 mm | 9 Nov 2013, 00 UTC |
+| Calapan | 201 mm | 9 Nov 2013, 06 UTC |
+
+The same report includes 6-hour station totals for 8 November 2013 06–12 UTC and two daily station-map snapshots. These provide an independent observational comparison target for the ERA5 precipitation and IMERG products already present in the project inventory. The DWD report is a secondary publication of WMO-sourced station values, not the original station archive.
+
+**Source:** DWD, Haeseler and Lefebvre, updated 13 December 2013, [official report PDF](https://www.dwd.de/EN/ourservices/specialevents/storms/20131213_taifun_haiyan_philippinen_en.pdf?__blob=publicationFile&v=3), precipitation table and maps (PDF pages 5–6).
+
+**Interpretation and limitations:**
+- The DWD table provides station names, daily totals and accumulation end times, but the reproduced table does not provide station coordinates, gauge IDs, instrument metadata or quality flags.
+- Do not infer that the 24-hour totals are calendar-day accumulations; align each value using its stated ending time and confirm the original WMO observation convention before calculating a model comparison.
+- The Maasin observation is geographically relevant to Leyte, but it cannot yet be treated as a precisely geolocated validation point without station metadata.
+- The reported 6-hour values are a promising higher-temporal-resolution comparison, but station identities and exact observation intervals must be recovered from the original WMO/PAGASA records or source maps before quantitative use.
+- These observations can support point-scale rainfall comparison; they do not independently validate river discharge, catchment runoff, flood depth or inundation.
+
+**Status:** independent rainfall evidence identified; raw observations and station metadata not yet acquired. The DWD/WMO report is sufficient to add a provisional, clearly qualified reference table, not to claim a completed rainfall validation.
+
+### 12.2 DPWH StreaMS: public station and daily-discharge system
+
+DPWH's official *Manual on Streamflow, 2024 Edition* (Department Order No. 43, Series of 2024) documents the StreaMS public system and its underlying hydrometric practices.
+
+The manual states that the public Station List describes non-recording gaging stations using station code, delineated area, years of record, location, region and parent major river basin. The system documentation describes retrieval of daily-discharge tables for a selected station and year where historical records have been digitised and published. It also describes station metadata, discharge measurements, rating tables and flow-duration information.
+
+Official sources:
+- [DPWH Manual on Streamflow, 2024 Edition (PDF)](https://www.dpwh.gov.ph/dpwh/sites/default/files/issuances/do_043_s2024.pdf), particularly the StreaMS Station List and public daily-discharge retrieval sections.
+- [DPWH public StreaMS station portal](https://apps.dpwh.gov.ph/streams_public/station_public.aspx).
+- [DPWH FOI response concerning historical streamflow in Leyte Province, 25 February 2026](https://www.foi.gov.ph/agencies/dpwh/historical-streamflow-river-discharge-in-leyte-province/), which directs the requester to the public portal and does not itself supply the requested station records.
+
+The manual also records an important temporal-resolution constraint: the common non-recording station uses a staff gauge read by a gagekeeper three times daily, preferably at 08:00, 12:00 and 17:00; additional readings may be made hourly during rapidly changing stage when safe. The public daily-discharge series is a derived product, not automatically a sub-daily hydrograph. A daily value cannot resolve the timing or magnitude of a short-lived flood peak.
+
+Discharge is derived from stage using a station rating relation. The manual notes that rating curves may require extrapolation beyond the range of measured discharges, especially at high flood stages; such extrapolation is subject to error. It also requires rating checks during and after major floods and recognises that channel/control changes can shift the stage-discharge relation. For a Haiyan-era record, the rating-table version and its validity across the event are therefore essential metadata, not optional administrative detail.
+
+**Critical evidence distinction:** a public station listing or daily-discharge table does not establish that a suitable station has a continuous 2013 record, that its catchment was affected by Haiyan, or that the discharge estimate is reliable at flood stage. The portal may show only digitised/published years. Absence of a displayed record may mean no station, no record for that year, or no digitised/published data; it must not be interpreted as proof that no historical observations ever existed.
+
+### 12.3 Required DPWH station-screening protocol
+
+For each potentially relevant Leyte/Samar station, record:
+
+1. Station name and unique station code.
+2. Coordinates and coordinate reference, river name, parent basin and delineated drainage area.
+3. Years of record and explicit availability of 2013 observations.
+4. Raw gage-height observation times and daily-discharge coverage, including missing days.
+5. Whether the displayed discharge is measured, rating-derived, interpolated or otherwise processed.
+6. Rating-curve/table version and effective dates; measured discharge points supporting the curve.
+7. Whether the rating curve was checked or revised after the November 2013 flood, and whether the peak stage lies within the measured calibration range.
+8. Stage datum, gauge-zero reference, units, quality flags and any station relocation or channel-control change.
+9. Upstream catchment connection to the selected terrain/world domain and whether the station is upstream or downstream of major tributaries or coastal/tidal influence.
+
+Do not infer coordinates from a station name or assume that the portal's station location is the river reach's hydraulic reference point. Do not use daily mean discharge as a substitute for event-peak discharge where the model question concerns sub-daily flood timing or maximum stage.
+
+### 12.4 Updated evidence status and next sequence
+
+- **Haiyan rainfall:** independent WMO-sourced station totals have been located in the DWD report. The Maasin 163 mm/24 h value is a promising Leyte-region reference, but station coordinates, original observation metadata and exact interval convention remain to be recovered. No quantitative model score is claimed.
+- **Haiyan river discharge:** DPWH's public StreaMS system and its data structure are confirmed from official documentation. The existence of a suitable Leyte/Samar 2013 gauge record remains unverified; no station-level discharge file has been acquired.
+- **Haiyan coastal inundation:** the JSCE/PICE field-survey evidence remains a separate coastal water-level/run-up/inundation validation stream. It must not be conflated with river discharge.
+- **Next data step:** inspect the DPWH public station list for Leyte and Samar, record candidate station metadata and available years, then determine whether any 2013 record exists. If a candidate is present, inspect the actual daily series and rating metadata before selecting a catchment. In parallel, seek original PAGASA/WMO station-rainfall metadata for Maasin and other relevant stations.
+
+No model parameters, rainfall-response coefficients, routing defaults, discharge thresholds or acceptance criteria are approved by this evidence review. The simulator's existing prescribed event and forcing representations remain unchanged.
