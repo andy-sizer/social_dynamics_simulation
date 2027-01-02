@@ -1,11 +1,11 @@
 # V3 Environmental Event Handler and Runner — Implementation Record 001
 
 **Document ID:** V3-ENV-EVENT-RUNNER-001  
-**Version:** 0.7  
+**Version:** 0.8  
 **Date:** 2 January 2027  
-**Status:** Storm lifecycle, storm-track updates, uniform and demo-world spatial rainfall, and prescribed drought-forcing lifecycle handlers are integrated with the runtime facade. The live UI now has structured event authoring, duplication/edit/removal, a tick-grouped event timeline and model-grid storm-track previews. Deterministic event-plan and handler-aware backend provenance fingerprints are implemented. The consolidated increment passed 1,767 Python tests and Python Code Quality on code commit `2be83b9cfb3554d3d30e1bee934946cb69ab25eb`.  
+**Status:** PR #134 is merged into `v3.0.8`. The `v3.0.10-development` geographic IBTrACS-to-model-grid adapter and storm-instance-plan bridge are implemented and fully verified by Python CI and Python Code Quality.  
 **Integration branch:** `v3.0.8`  
-**Development branch:** `v3.0.8-development`
+**Development branch:** `v3.0.10-development`
 
 ## 1. Purpose
 
@@ -269,4 +269,19 @@ Final integrated verification passed on commit `fec3c69cd05b17d527fe47e956d0e410
 
 ### Consolidated delivery — PR #134
 
-The v3.0.9 multi-storm/process-composition/imported-world increment is presented in [PR #134](https://github.com/andy-sizer/social_dynamics_simulation/pull/134). It is open and has not been merged. The verified code commit is `fec3c69cd05b17d527fe47e956d0e41060437188`; later commits are documentation and a clarifying class docstring only. Delete `v3.0.9-development` after the PR is approved and merged, per the normal branch policy.
+The v3.0.9 multi-storm/process-composition/imported-world increment was merged through [PR #134](https://github.com/andy-sizer/social_dynamics_simulation/pull/134) into `v3.0.8` on 2 January 2027. Merge commit: `dd37ed89f61b84696b27ff6a0cc06583a55ee274`. The development branch `v3.0.9-development` was deleted after merge. The merged code had 1,824 passing Python tests, 100% line/branch coverage for the configured coverage set, and passing Python Code Quality, compileall and V2.0.6 smoke checks.
+
+### v3.0.10 geographic IBTrACS track adapter — 2 January 2027
+
+The new `environment/storms/georeferencing.py` adapter converts agency-specific geographic `TropicalCycloneTrack` observations into fractional `StormTrackFix` positions on a caller-supplied `GridSpec`. It requires an explicit projected CRS and caller-supplied UTC model times/tick indices; it uses bounded great-circle interpolation, pyproj transformation with explicit axis order, and derives grid-cell velocity between successive fixes. Source track identity, agency, source/target CRS, pyproj version and transformation method are retained in `GeoreferencedStormTrack`.
+
+The adapter deliberately does not infer simulation timing, lifecycle transitions, storm radius/intensity, rainfall, wind fields or source checksums. It rejects temporal extrapolation and out-of-grid positions. The detailed contract is in [V3.0.10 IBTrACS Geographic Track to World Adapter 001](../geography/V3.0.10_IBTRACS_GEOGRAPHIC_TRACK_TO_WORLD_ADAPTER_001.md).
+
+Tests cover coordinate projection, fractional cell positions, multi-tick velocity, UTC normalization, invalid mappings, CRS mismatch, out-of-grid positions, extrapolation, parsing/projecting the curated Haiyan IBTrACS fixture, and construction of a storm-instance plan from explicit lifecycle/initial conditions.
+
+Verification passed on code commit `aa23624f4fcabf02da0e410b32ce19ce1d8a9090`:
+
+- Python CI: **1,836 passed**; configured line and branch coverage both **100.00%**; package build, wheel install, editable install, compileall and V2.0.6 smoke test passed. Workflow run [53262359328](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53262359328).
+- Python Code Quality: Ruff lint and changed-file formatting passed. Workflow run [53262359356](https://github.com/andy-sizer/social_dynamics_simulation/actions/runs/53262359356).
+
+No empirical physical validation is claimed.

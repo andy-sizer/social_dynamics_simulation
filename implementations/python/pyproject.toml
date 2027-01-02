@@ -44,6 +44,9 @@ era5 = [
   "xarray",
   "cdsapi>=0.7.7",
 ]
+geospatial = [
+  "pyproj",
+]
 geospatial-validation = [
   "numpy",
   "rasterio",
