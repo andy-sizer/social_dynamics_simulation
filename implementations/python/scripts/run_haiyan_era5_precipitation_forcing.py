@@ -169,9 +169,7 @@ def main() -> int:
     total_source_volume_m3 = sum(
         item.precipitation_volume_m3 or 0.0 for item in source_diagnostics
     )
-    total_source_area_hours_m2 = sum(
-        item.valid_area_m2 for item in source_diagnostics
-    )
+    total_source_area_hours_m2 = sum(item.valid_area_m2 for item in source_diagnostics)
     peak_source_hour = max(
         source_diagnostics,
         key=lambda item: (
