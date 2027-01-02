@@ -121,10 +121,14 @@ def test_active_processes_require_active_dependencies():
 
 
 def test_process_plan_fingerprint_is_order_independent_and_version_sensitive():
-    first = ProcessCompositionPlan((spec("a"), spec("b", dependencies=("a",))))
-    reordered = ProcessCompositionPlan((spec("b", dependencies=("a",)), spec("a")))
+    first = ProcessCompositionPlan(
+        (spec("a"), spec("c"), spec("b", dependencies=("a", "c")))
+    )
+    reordered = ProcessCompositionPlan(
+        (spec("b", dependencies=("c", "a")), spec("c"), spec("a"))
+    )
     revised = ProcessCompositionPlan(
-        (spec("a", version="2"), spec("b", dependencies=("a",)))
+        (spec("a", version="2"), spec("c"), spec("b", dependencies=("a", "c")))
     )
     assert first.fingerprint == reordered.fingerprint
     assert first.fingerprint != revised.fingerprint
