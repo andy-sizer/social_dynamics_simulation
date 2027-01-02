@@ -43,6 +43,152 @@ def test_live_scenario_ui_offers_editable_mixed_event_example():
     assert "B − A is a diagnostic difference, not a causal attribution." in page
 
 
+def test_live_runtime_api_executes_two_storm_drought_rainfall_mix():
+    service = RuntimeControlService()
+    payload = create_payload("mixed-interaction-run")
+    payload.update(
+        {
+            "scenario_id": "river_floodplain",
+            "storm_composition_policy": "additive",
+            "event_plan": [
+                {
+                    "event_id": "storm-west-start",
+                    "event_type": "storm_lifecycle",
+                    "tick": 0,
+                    "payload": {
+                        "action": "start",
+                        "storm_id": "storm-west",
+                        "centre_row": 3,
+                        "centre_column": 3,
+                        "radius_cells": 2.5,
+                        "peak_rainfall_mm_per_tick": 6,
+                        "velocity_rows_per_tick": 0,
+                        "velocity_columns_per_tick": 0.25,
+                        "initial_intensity_multiplier": 1,
+                    },
+                },
+                {
+                    "event_id": "storm-east-start",
+                    "event_type": "storm_lifecycle",
+                    "tick": 2,
+                    "payload": {
+                        "action": "start",
+                        "storm_id": "storm-east",
+                        "centre_row": 7,
+                        "centre_column": 8,
+                        "radius_cells": 2,
+                        "peak_rainfall_mm_per_tick": 5,
+                        "velocity_rows_per_tick": -0.2,
+                        "velocity_columns_per_tick": -0.25,
+                        "initial_intensity_multiplier": 1,
+                    },
+                },
+                {
+                    "event_id": "drought-start",
+                    "event_type": "drought_lifecycle",
+                    "tick": 3,
+                    "payload": {
+                        "action": "start",
+                        "precipitation_multiplier": 0.35,
+                        "evapotranspiration_mm_per_tick": 1.5,
+                    },
+                },
+                {
+                    "event_id": "rainfall-pulse",
+                    "event_type": "rainfall_pulse",
+                    "tick": 3,
+                    "payload": {"rainfall_mm": 3.5},
+                },
+                {
+                    "event_id": "storm-east-track",
+                    "event_type": "storm_track_update",
+                    "tick": 6,
+                    "payload": {
+                        "storm_id": "storm-east",
+                        "centre_row": 6,
+                        "centre_column": 7,
+                        "velocity_rows_per_tick": -0.2,
+                        "velocity_columns_per_tick": -0.25,
+                    },
+                },
+                {
+                    "event_id": "drought-intensify",
+                    "event_type": "drought_lifecycle",
+                    "tick": 8,
+                    "payload": {
+                        "action": "intensity_change",
+                        "precipitation_multiplier": 0.2,
+                        "evapotranspiration_mm_per_tick": 2,
+                    },
+                },
+                {
+                    "event_id": "storm-west-end",
+                    "event_type": "storm_lifecycle",
+                    "tick": 10,
+                    "payload": {"action": "end", "storm_id": "storm-west"},
+                },
+                {
+                    "event_id": "storm-east-end",
+                    "event_type": "storm_lifecycle",
+                    "tick": 12,
+                    "payload": {"action": "end", "storm_id": "storm-east"},
+                },
+                {
+                    "event_id": "drought-end",
+                    "event_type": "drought_lifecycle",
+                    "tick": 13,
+                    "payload": {"action": "end"},
+                },
+            ],
+        }
+    )
+
+    status, created = service.create_run(payload)
+    assert status == 201
+    run_id = created["run_id"]
+    _, started = service.command(
+        run_id,
+        {
+            "request_id": "mixed-interaction-start",
+            "command": "start",
+            "expected_tick": 0,
+            "expected_revision": created["view"]["run"]["revision"],
+        },
+    )
+    _, advanced = service.command(
+        run_id,
+        {
+            "request_id": "mixed-interaction-advance",
+            "command": "advance_to_tick",
+            "expected_tick": 0,
+            "expected_revision": started["view"]["run"]["revision"],
+            "target_tick": 14,
+        },
+    )
+
+    records = advanced["view"]["history"]["records"]
+    event_records = [item["observation"] for item in records if item["kind"] == "event"]
+    event_types = {item["event_type"] for item in event_records}
+    assert {
+        "storm_started",
+        "storm_track_updated",
+        "storm_ended",
+        "drought_started",
+        "drought_intensity_changed",
+        "drought_ended",
+        "rainfall_pulse_applied",
+    } <= event_types
+    water = next(
+        item["observation"]
+        for item in records
+        if item["kind"] == "process"
+        and item["observation"]["process_name"] == "environmental_water_step"
+    )
+    diagnostics = json.loads(water["diagnostics_json"])
+    assert diagnostics["rainfall_input_mm"] > 0
+    assert diagnostics["actual_evapotranspiration_mm"] > 0
+
+
 def test_create_run_returns_runtime_owned_initial_observation():
     service = RuntimeControlService()
 
