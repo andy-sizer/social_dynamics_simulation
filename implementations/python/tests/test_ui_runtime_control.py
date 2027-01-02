@@ -543,6 +543,10 @@ def test_live_ui_exposes_structured_environmental_event_authoring():
     assert 'id="track-column-velocity"' in page
     assert 'id="event-rainfall"' in page
     assert 'id="event-rainfall-grid"' in page
+    assert 'id="field-drought"' in page
+    assert 'id="drought-precipitation-multiplier"' in page
+    assert 'id="drought-et-demand"' in page
+    assert "drought_lifecycle" in page
     assert "storm_track_update" in page
     assert "spatial_rainfall_pulse" in page
     assert "ensureEventEntriesCurrent();" in page
