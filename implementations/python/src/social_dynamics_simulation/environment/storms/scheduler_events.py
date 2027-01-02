@@ -10,6 +10,7 @@ perform rainfall/water updates; those remain scheduler/runtime responsibilities.
 from __future__ import annotations
 
 from collections.abc import Mapping
+import math
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
@@ -44,12 +45,17 @@ class StormLifecycleEvent:
             raise ValueError("event_id must be a non-empty string when supplied")
         if type(self.tick) is not int or self.tick < 0:
             raise ValueError("storm event tick must be a non-negative integer")
-        if self.action not in {"start", "intensity_change", "end"}:
+        if not isinstance(self.action, str) or self.action not in {
+            "start",
+            "intensity_change",
+            "end",
+        }:
             raise ValueError("unsupported storm lifecycle action")
         if self.action == "intensity_change":
             if (
                 isinstance(self.intensity_multiplier, bool)
                 or not isinstance(self.intensity_multiplier, (int, float))
+                or not math.isfinite(self.intensity_multiplier)
                 or self.intensity_multiplier < 0
             ):
                 raise ValueError("intensity changes require a non-negative multiplier")
