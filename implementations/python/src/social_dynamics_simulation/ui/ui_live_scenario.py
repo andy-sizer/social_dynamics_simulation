@@ -84,6 +84,7 @@ li { margin: .3rem 0; }
 </div>
 <div class="toolbar"><button id="add-event" type="button">Add event to plan</button><button id="cancel-event-edit" type="button" hidden>Cancel edit</button><button id="clear-events" type="button">Clear event plan</button></div>
 <p id="event-builder-status" class="muted" role="status" aria-live="polite">No custom events added. The built-in scenario will be used unless you add events.</p>
+<div id="event-plan-timeline" class="event-timeline" role="list" aria-label="Configured event timeline"></div>
 <ol id="event-plan-list" aria-label="Configured event plan"></ol>
 <details><summary>Advanced: inspect or edit event-plan JSON</summary>
 <label for="event-plan">Event-plan JSON</label><textarea id="event-plan" rows="7" style="display:block;width:100%;font-family:monospace" placeholder="The structured event builder will populate this JSON. You may also edit it directly."></textarea>
@@ -96,6 +97,14 @@ li { margin: .3rem 0; }
 .event-field{border-left:2px solid #8888;padding-left:.6rem}
 #event-plan-list li{margin:.5rem 0}
 #event-plan-list button{margin-left:.4rem}
+.event-timeline{display:flex;gap:.6rem;overflow-x:auto;padding:.6rem 0}
+.event-tick-group{min-width:150px;max-width:240px;border:1px solid #8888;border-radius:.4rem;padding:.5rem}
+.event-tick-group h3{font-size:.95rem;margin:.1rem 0 .4rem}
+.event-tick-group ol{margin:.2rem 0;padding-left:1.3rem}
+.event-tick-group li{overflow-wrap:anywhere}
+.cell{position:relative}
+.cell.event-track-preview{outline:2px dashed currentColor;outline-offset:-3px}
+.cell.event-track-preview::after{content:attr(data-track-label);position:absolute;right:1px;top:1px;font-size:.6rem;font-weight:700;background:Canvas;color:CanvasText;border:1px solid currentColor;border-radius:2px;padding:0 2px}
 </style>
 </section>
 <div class="toolbar" aria-label="Retained simulation runs">
@@ -230,14 +239,32 @@ function renderGrid() {
   grid.style.gridTemplateColumns = "repeat(" + world.columns + ", minmax(28px, 1fr))";
   grid.replaceChildren();
   byId("layer-meta").textContent = raster.semantic + " · " + raster.unit + " · tick " + env.tick;
+  const plannedTracks = new Map();
+  try {
+    const plan = JSON.parse(byId("event-plan").value || "[]");
+    if (Array.isArray(plan)) plan.filter(event => event.event_type === "storm_track_update").forEach((event, index) => {
+      const payload = event.payload || {};
+      const row = Math.round(payload.centre_row);
+      const column = Math.round(payload.centre_column);
+      if (Number.isInteger(row) && Number.isInteger(column) && row >= 0 && row < world.rows && column >= 0 && column < world.columns) {
+        const key = row + "," + column;
+        if (!plannedTracks.has(key)) plannedTracks.set(key, []);
+        plannedTracks.get(key).push("T" + (index + 1));
+      }
+    });
+  } catch { /* The runtime/API reports malformed advanced JSON on submission. */ }
   for (let row = 0; row < world.rows; row++) {
     for (let column = 0; column < world.columns; column++) {
       const value = raster.values[row][column];
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "cell" + (value === null ? " no-data" : "");
+      const trackLabels = plannedTracks.get(row + "," + column) || [];
+      button.className = "cell" + (value === null ? " no-data" : "") + (trackLabels.length ? " event-track-preview" : "");
+      if (trackLabels.length) {
+        button.dataset.trackLabel = trackLabels.join("·");
+        button.title = "Row " + row + ", column " + column + " · planned storm track " + trackLabels.join(", ");
+      } else button.title = "Row " + row + ", column " + column;
       button.textContent = value === null ? "—" : String(value);
-      button.title = "Row " + row + ", column " + column;
       button.dataset.row = row;
       button.dataset.column = column;
       button.addEventListener("click", () => showCell(row, column));
@@ -426,6 +453,20 @@ function syncEventPlanEditor() {
     .map(entry => entry.event);
   byId("event-plan").value = plan.length ? JSON.stringify(plan, null, 2) : "";
   lastRenderedPlanJson = byId("event-plan").value;
+  const timeline = byId("event-plan-timeline");
+  timeline.replaceChildren();
+  const groups = new Map();
+  plan.forEach((event, index) => {
+    if (!groups.has(event.tick)) groups.set(event.tick, []);
+    groups.get(event.tick).push({ event, index: plan.indexOf(event) });
+  });
+  for (const [tick, entries] of groups) {
+    const group = document.createElement("div"); group.className = "event-tick-group"; group.setAttribute("role", "listitem");
+    addText(group, "h3", "Tick " + tick);
+    const ordered = document.createElement("ol");
+    for (const entry of entries) addText(ordered, "li", entry.event.event_type + " · " + entry.event.event_id);
+    group.append(ordered); timeline.append(group);
+  }
   const list = byId("event-plan-list");
   list.replaceChildren();
   plan.forEach((event, index) => {
