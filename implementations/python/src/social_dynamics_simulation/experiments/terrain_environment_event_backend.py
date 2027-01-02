@@ -543,7 +543,7 @@ class EnvironmentalHazardEventHandler:
             "ashfall",
             "lava",
             "pyroclastic_flow",
-            "gas"
+            "gas",
         }:
             raise ValueError(
                 "volcanic product must be ashfall, lava, pyroclastic_flow or gas"
