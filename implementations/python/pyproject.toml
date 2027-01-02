@@ -75,3 +75,15 @@ include-package-data = true
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["social_dynamics_simulation*"]
+
+[tool.pytest.ini_options]
+markers = [
+  "fast: deterministic, local test suitable for the routine pull-request suite",
+  "integration: test crossing a meaningful subsystem boundary",
+  "slow: test materially longer than the routine fast suite",
+  "scientific: comparison with an independent scientific reference or benchmark",
+  "external_data: test requiring a non-repository dataset or external service",
+  "benchmark: measures runtime, memory, throughput, or scale rather than ordinary correctness",
+  "optional_dependency: requires an optional Python extra or third-party engine",
+  "nondeterministic: stochastic test without a fully fixed reproducibility contract; justify use",
+]

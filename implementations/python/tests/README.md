@@ -10,6 +10,8 @@ The Python test suite is the software-correctness and scientific-evidence system
 ## Current practice
 
 - Tests use pytest.
+- The eight architecture markers are registered in `pyproject.toml`: `fast`, `integration`, `slow`, `scientific`, `external_data`, `benchmark`, `optional_dependency` and `nondeterministic`.
+- Marker registration does not automatically classify tests or change CI selection. Existing tests are not bulk-marked; apply markers incrementally when a test's execution characteristics are understood.
 - Compact, redistributable fixtures belong in `tests/fixtures`.
 - The main Python CI currently runs the broad suite with two scheduler experiment/adapter modules excluded for a dedicated workflow.
 - Some tests require optional dependencies or external scientific datasets.
