@@ -12,7 +12,7 @@ from social_dynamics_simulation.geography.world import Cell, GridSpec
 class D8BasinPartition:
     """Terminal-root labels and basin sizes for one directed D8 graph."""
 
-    basin_labels: tuple[tuple[Cell | None, ...], ...]
+    basin_labels: tuple[tuple[Cell | None, ...], ...] | None
     terminal_cells: tuple[Cell, ...]
     outlet_cells: tuple[Cell, ...]
     sink_cells: tuple[Cell, ...]
@@ -26,6 +26,7 @@ def partition_d8_basins(
     grid: GridSpec,
     *,
     outlet_cells: frozenset[Cell] = frozenset(),
+    include_labels: bool = True,
 ) -> D8BasinPartition:
     """Assign every valid cell to its reachable terminal D8 cell.
 
@@ -43,6 +44,8 @@ def partition_d8_basins(
         raise ValueError("downstream_cells dimensions must match grid")
     if not isinstance(valid_cells, frozenset) or not isinstance(outlet_cells, frozenset):
         raise TypeError("valid_cells and outlet_cells must be frozensets")
+    if not isinstance(include_labels, bool):
+        raise ValueError("include_labels must be a boolean")
     for cell in valid_cells | outlet_cells:
         if (
             not isinstance(cell, tuple)
@@ -102,14 +105,18 @@ def partition_d8_basins(
     sizes: dict[Cell, int] = {}
     for terminal in basin_for.values():
         sizes[terminal] = sizes.get(terminal, 0) + 1
-    labels = tuple(
+    labels = (
         tuple(
-            basin_for[(row, column)]
-            if (row, column) in valid_cells
-            else None
-            for column in range(grid.columns)
+            tuple(
+                basin_for[(row, column)]
+                if (row, column) in valid_cells
+                else None
+                for column in range(grid.columns)
+            )
+            for row in range(grid.rows)
         )
-        for row in range(grid.rows)
+        if include_labels
+        else None
     )
     outlets = tuple(sorted(outlet_cells))
     sinks = tuple(cell for cell in terminals if cell not in outlet_cells)

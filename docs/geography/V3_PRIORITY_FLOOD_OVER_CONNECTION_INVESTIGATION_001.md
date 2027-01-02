@@ -299,4 +299,9 @@ Synthetic tests cover multiple terminal basins, explicit outlet versus sink
 classification, no-data preservation, single-cell basins, invalid links,
 cycles, and deterministic basin labels. The diagnostic is a topology
 measurement only; it does not establish whether a terminal basin or outlet is
-physically correct.
+physically correct. The expanded regional workflow now calculates the same
+basin-partition summary for raw D8, full Priority-Flood, bounded variants,
+edge-only outlet variants, and least-cost breaching. It records terminal,
+outlet, and interior-sink counts plus basin-size summaries, without retaining
+a full per-cell label raster in the workflow report. Regional measurements
+remain pending until that workflow completes on the updated branch.

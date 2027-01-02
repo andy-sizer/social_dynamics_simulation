@@ -90,3 +90,23 @@ def test_rejects_outlet_cells_outside_valid_domain():
             grid,
             outlet_cells=frozenset({(0, 1)}),
         )
+
+def test_summary_mode_omits_per_cell_labels_without_changing_basin_sizes():
+    grid = GridSpec(rows=1, columns=3, cell_size_m=50.0)
+    valid = frozenset({(0, 0), (0, 1), (0, 2)})
+    downstream = (((0, 1), (0, 2), None),)
+
+    result = partition_d8_basins(
+        downstream, valid, grid, include_labels=False
+    )
+
+    assert result.basin_labels is None
+    assert result.terminal_cells == ((0, 2),)
+    assert result.basin_sizes == (((0, 2), 3),)
+
+
+def test_rejects_non_boolean_label_option():
+    grid = GridSpec(rows=1, columns=1, cell_size_m=50.0)
+
+    with pytest.raises(ValueError, match="include_labels"):
+        partition_d8_basins(((None,),), frozenset({(0, 0)}), grid, include_labels=1)

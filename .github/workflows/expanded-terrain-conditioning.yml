@@ -14,16 +14,19 @@ on:
       - v3.0.8-priority-flood-diagnostics
       - v3.0.8-shared-breaching-search
       - v3.0.8-development
+      - v3.0.22-d8-basin-partition-diagnostics
     paths:
       - .github/workflows/expanded-terrain-conditioning.yml
       - implementations/python/src/social_dynamics_simulation/geography/hydrology/priority_flood.py
       - implementations/python/src/social_dynamics_simulation/geography/hydrology/breaching.py
       - implementations/python/src/social_dynamics_simulation/geography/hydrology/d8_validation.py
+      - implementations/python/src/social_dynamics_simulation/geography/hydrology/d8_basins.py
       - implementations/python/src/social_dynamics_simulation/data/hydrorivers/reference.py
       - implementations/python/src/social_dynamics_simulation/geography/world.py
       - implementations/python/src/social_dynamics_simulation/geography/provenance.py
       - implementations/python/src/social_dynamics_simulation/geography/importers/geotiff.py
       - implementations/python/tests/test_d8_hydrological_conditioning.py
+      - implementations/python/tests/test_d8_basin_partition.py
 
 permissions:
   contents: read
@@ -125,6 +128,9 @@ jobs:
           from social_dynamics_simulation.geography.hydrology.d8_validation import (
               derive_d8_channel_candidates,
               derive_d8_downstream_cells,
+          )
+          from social_dynamics_simulation.geography.hydrology.d8_basins import (
+              partition_d8_basins,
           )
           from social_dynamics_simulation.data.hydrorivers.reference import (
               HydroRiversReach,
@@ -411,6 +417,52 @@ jobs:
                   for limit, result in bounded_conditioning.items()
               },
           }
+          perimeter_outlets = frozenset(
+              (row, column)
+              for row in range(rows)
+              for column in range(columns)
+              if (
+                  row in (0, rows - 1) or column in (0, columns - 1)
+              ) and elevation.values[row][column] is not None
+          )
+          method_outlets = {
+              "raw_steepest_lower": perimeter_outlets,
+              "priority_flood_conditioned": frozenset(conditioned.outlet_cells),
+              "least_cost_breaching": perimeter_outlets,
+              **{
+                  f"priority_flood_boundary_{edge}_only": frozenset(result.outlet_cells)
+                  for edge, result in boundary_conditioning.items()
+              },
+              **{
+                  f"priority_flood_max_fill_{int(limit)}m": frozenset(result.outlet_cells)
+                  for limit, result in bounded_conditioning.items()
+              },
+          }
+          basin_partition_by_method = {}
+          for method_name, downstream in methods.items():
+              partition = partition_d8_basins(
+                  downstream,
+                  valid_cells,
+                  grid,
+                  outlet_cells=method_outlets[method_name],
+                  include_labels=False,
+              )
+              basin_sizes = sorted(size for _, size in partition.basin_sizes)
+              basin_partition_by_method[method_name] = {
+                  "terminal_cell_count": len(partition.terminal_cells),
+                  "outlet_count": len(partition.outlet_cells),
+                  "interior_sink_count": len(partition.sink_cells),
+                  "basin_count": len(basin_sizes),
+                  "largest_basin_cell_count": max(basin_sizes, default=0),
+                  "median_basin_cell_count": (
+                      basin_sizes[len(basin_sizes) // 2] if basin_sizes else 0
+                  ),
+                  "basin_size_p90_cell_count": (
+                      basin_sizes[round((len(basin_sizes) - 1) * 0.90)]
+                      if basin_sizes else 0
+                  ),
+                  "basin_size_total_cell_count": sum(basin_sizes),
+              }
           comparisons = []
           for threshold_km2 in (1.0, 5.0, 9.0, 10.0, 25.0, 50.0, 100.0):
               method_results = {}
@@ -549,6 +601,7 @@ jobs:
               ],
               "thresholds_km2": [1.0, 5.0, 9.0, 10.0, 25.0, 50.0, 100.0],
               "tolerances_m": [250.0, 500.0, 750.0],
+              "basin_partition_by_method": basin_partition_by_method,
               "comparisons": comparisons,
               "interpretation_limits": [
                   "HydroRIVERS is an independent reference product, not ground truth; it is derived from HydroSHEDS.",
