@@ -333,8 +333,9 @@ for those checkpoints.
 
 Regression coverage includes deterministic ordering, detached/immutable
 configuration, manifest serialization, checkpoint restore, and the event
-backend's used-handler selection. Validation is pending for the consolidated
-PR; no compatibility or CI claim should be inferred until its checks pass.
+backend's used-handler selection. PR #138 is merged. Its final-head Python CI,
+Ruff quality/formatting and non-gating RNG benchmark all passed. Legacy v1/v2
+manifest and checkpoint compatibility is covered by the regression suite.
 
 ## 14. Live UI run-manifest observability — 2 January 2027
 
