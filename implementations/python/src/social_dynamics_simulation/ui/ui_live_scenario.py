@@ -888,6 +888,10 @@ byId("add-event").addEventListener("click", addOrSaveEvent);
 byId("load-interaction-example").addEventListener("click", loadInteractionExample);
 byId("cancel-event-edit").addEventListener("click", () => { resetEventForm(); eventBuilderStatus("Edit cancelled."); });
 byId("clear-events").addEventListener("click", () => { eventEntries.length = 0; byId("event-plan").value = ""; lastRenderedPlanJson = ""; resetEventForm(); syncEventPlanEditor(); });
+byId("event-plan").addEventListener("change", () => {
+  try { loadPlanFromEditor(); syncEventPlanEditor(); }
+  catch (error) { eventBuilderStatus("Advanced JSON needs attention: " + error.message); }
+});
 updateEventFields();
 
 async function createRun() {
