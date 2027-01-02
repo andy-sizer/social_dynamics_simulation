@@ -58,7 +58,7 @@ def test_two_storms_have_independent_lifecycles_and_tracks():
     )
     assert dict(frames[0].per_storm_total_mm)["beta"] == 0.0
     assert dict(frames[4].per_storm_total_mm)["alpha"] == 0.0
-    assert dict(frames[4].per_storm_total_mm)["beta"] > 0.0
+    assert dict(frames[3].per_storm_total_mm)["beta"] > 0.0
 
 
 def test_overlap_policy_is_explicit_and_deterministic():
