@@ -545,6 +545,20 @@ The same report includes 6-hour station totals for 8 November 2013 06–12 UTC a
 
 **Status:** independent rainfall evidence identified; raw observations and station metadata not yet acquired. The DWD/WMO report is sufficient to add a provisional, clearly qualified reference table, not to claim a completed rainfall validation.
 
+A further station-metadata review materially improves the Maasin lead. Villafuerte et al. (2021), *ClimDatPh: an Online Platform for Philippine Climate Data Acquisition* (Philippine Journal of Science 150(1)), lists PAGASA synoptic station **Maasin (WMO index 98648)** at **10.13900°N, 124.86040°E**, elevation 72 m, with records from 18 July 1972 onward (with a documented gap from 1 October 1976 to 31 December 1977). This is a strong candidate metadata match for the DWD/WMO “Maasin” rainfall entry, but the identity and exact observation convention should still be confirmed against PAGASA's original event record before using it as a scored point observation. The published station coordinates allow a provisional spatial comparison to be prepared without inventing a location.
+
+The same station inventory lists **Tacloban (WMO index 98550)** at 11.22555°N, 125.02500°E, elevation 2.7 m, with the historical site record ending in November 2013; the station was relocated after Yolanda to 11.24348°N, 125.00784°E, reopening in August 2014. This discontinuity is important: pre- and post-event Tacloban records must not be concatenated as though they were one unchanged sensor location. The IRIDeS fact-finding report separately states that the Tacloban and Guiuan observation equipment was destroyed by wind and/or storm-surge inundation and recordings stopped around the peak, potentially missing peak wind and pressure. Treat any Tacloban event-time series as right-censored near the event peak unless the raw record demonstrates otherwise.
+
+The ClimDatPh paper describes rainfall observations as generally six-hourly at main standard times, while noting that some stations (for example, international airports) observe more frequently and that sub-daily data requests depend on availability. This makes exact temporal resolution a request-level property; do not assume hourly Maasin rainfall simply because hourly ERA5 fields are available.
+
+PAGASA's current official [Climatological Data page](https://www.pagasa.dost.gov.ph/climate/climate-data) states that raw climatological data are supplied in Excel through a formal request process. It provides a researcher request route (CADS-02A), requiring institutional/research documentation and terms of use, and gives the Climatology and Agrometeorology Division contact. This is the appropriate acquisition route for original Maasin/Tacloban rainfall records and station metadata; publicly displayed climatological normals/extremes are not substitutes for the raw November 2013 series.
+
+Additional sources:
+- Villafuerte et al. (2021), [ClimDatPh station inventory and data-request description](https://philjournalsci.dost.gov.ph/102-vol-150-no-1-february-2021/1279-climdatph-an-online-platform-for-philippine-climate-data-acquisition).
+- PAGASA, [Climatological Data and raw-data request procedure](https://www.pagasa.dost.gov.ph/climate/climate-data).
+- IRIDeS, [Second Report: Fact-finding missions on Typhoon Haiyan](https://irides.tohoku.ac.jp/media/files/IRIDeS_Report_Haiyan_20140527.pdf), ground-observation discussion and station equipment failure.
+
+
 ### 12.2 DPWH StreaMS: public station and daily-discharge system
 
 DPWH's official *Manual on Streamflow, 2024 Edition* (Department Order No. 43, Series of 2024) documents the StreaMS public system and its underlying hydrometric practices.
