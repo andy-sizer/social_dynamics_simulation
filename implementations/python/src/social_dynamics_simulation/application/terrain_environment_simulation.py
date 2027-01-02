@@ -1549,12 +1549,16 @@ class TerrainEnvironmentSimulation:
         state.storm_lifecycle = StormScenarioState(
             state.process.storm, event_plan, record_history=record_storm_events
         )
+        composition_plan = self.process_composition_plan_for_scenario(scenario_id)
+        state.process_composition_plan = composition_plan
         with self._lock:
             created = self._runtime.create_run(
                 RunConfig(
                     scheduler_id="fixed_step",
                     rng_seed=rng_seed,
-                    source_config_fingerprint=source_config_fingerprint,
+                    source_config_fingerprint=(
+                        source_config_fingerprint or composition_plan.fingerprint
+                    ),
                 ),
                 initial_state=state,
             )
