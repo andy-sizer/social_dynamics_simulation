@@ -335,3 +335,40 @@ Regression coverage includes deterministic ordering, detached/immutable
 configuration, manifest serialization, checkpoint restore, and the event
 backend's used-handler selection. Validation is pending for the consolidated
 PR; no compatibility or CI claim should be inferred until its checks pass.
+
+
+## 15. Seven-family environmental hazard breadth increment — 2 January 2027
+
+The active implementation increment is governed by
+[V3 Seven Environmental Hazard Event Families and Unified UI — Implementation
+Record 001](V3_SEVEN_ENVIRONMENTAL_HAZARD_EVENT_FAMILIES_AND_UI_IMPLEMENTATION_001.md).
+It supersedes the narrower initial family selection recorded in the historical
+hazard-family plan.
+
+The target event families are typhoons/tropical cyclones, river flooding,
+tsunamis, storm surge/coastal inundation, volcanic eruptions, earthquakes and
+wildfires. Existing storm lifecycle/track handlers are reused for the first
+family. The additional families have family-specific payload validation,
+spatial affected-cell footprints, units/source attributes, handler-version
+provenance and runtime event-history records. The live scenario UI exposes
+structured event authoring controls, event phase selection, footprint entry,
+timeline editing/duplication/removal, advanced JSON and world-grid footprint
+preview.
+
+**Representation boundary:** the first breadth handlers preserve prescribed or
+observed hazard occurrences and their spatial/temporal metadata as event
+records. This is not a claim that tsunami propagation, coastal hydrodynamics,
+volcanic transport, seismic wave propagation, wildfire spread or observed
+river-flood hydraulics have been physically implemented or empirically
+validated. Existing runoff/river/floodplain processes remain distinct from an
+imported/prescribed flood-event record. Event records are deliberately explicit
+about this boundary so process models can be coupled later without confusing
+observations, forcing and simulated response.
+
+Storm scientific-accuracy, calibration and validation work is deferred during
+this increment. No pressure-level wind/shear, second-storm validation or
+cyclone-equation deepening is part of the active scope unless a narrowly scoped
+dependency is demonstrated.
+
+Implementation and test status will be updated against the consolidated PR
+head after the full validation suite passes.
