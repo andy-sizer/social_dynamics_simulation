@@ -1216,6 +1216,7 @@ class TerrainEnvironmentEventBackend:
                 evapotranspiration_schedule_mm=evapotranspiration_schedule,
                 river_floodplain=self._river_floodplain,
                 source_config_fingerprint=self.plan_fingerprint,
+                handler_versions_used=self.handler_versions_used,
                 record_storm_events=False,
             )
         else:
@@ -1228,6 +1229,7 @@ class TerrainEnvironmentEventBackend:
                 rainfall_schedule_mm=rainfall_schedule,
                 evapotranspiration_schedule_mm=evapotranspiration_schedule,
                 source_config_fingerprint=self.plan_fingerprint,
+                handler_versions_used=self.handler_versions_used,
                 record_storm_events=False,
             )
         self._run_id = created.run_id
