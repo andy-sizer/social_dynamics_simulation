@@ -1326,3 +1326,72 @@ def test_imported_world_spatial_rainfall_uses_exact_grid_and_nodata_mask():
     assert state.process.rainfall_schedule_mm[1].values[1][1] == pytest.approx(6.0)
     assert state.process.rainfall_schedule_mm[1].values[2][2] is None
     assert result.final_observation.environment.rasters[0].values[2][2] is None
+
+
+def test_imported_world_drought_schedule_survives_checkpoint_restore():
+    world = World(
+        "imported-checkpoint-world",
+        GridSpec(rows=4, columns=6, cell_size_m=50.0, crs="EPSG:3857"),
+        RasterLayer(
+            "elevation",
+            "elevation",
+            "m",
+            (
+                (10.0, 10.0, 10.0, 10.0, 10.0, 10.0),
+                (10.0, 10.0, 10.0, 10.0, 10.0, 10.0),
+                (10.0, 10.0, None, 10.0, 10.0, 10.0),
+                (10.0, 10.0, 10.0, 10.0, 10.0, 10.0),
+            ),
+        ),
+        (),
+    )
+    events = (
+        storm_event("storm-start", 0, "start", storm_id="imported"),
+        drought_event(
+            "drought-start",
+            1,
+            "start",
+            precipitation_multiplier=0.5,
+            evapotranspiration_mm_per_tick=2.0,
+        ),
+        EnvironmentalEvent.create(
+            "spatial-rain",
+            "spatial_rainfall_pulse",
+            1,
+            {
+                "rainfall_mm_grid": [
+                    [0.0] * 6,
+                    [0.0, 1.0, 0.0, 0.0, 0.0, 0.0],
+                    [0.0, 0.0, None, 0.0, 0.0, 0.0],
+                    [0.0] * 6,
+                ]
+            },
+        ),
+        storm_event("storm-end", 3, "end", storm_id="imported"),
+        drought_event("drought-end", 3, "end"),
+    )
+    original = TerrainEnvironmentSimulation()
+    backend = TerrainEnvironmentEventBackend(
+        horizon_exclusive=4, simulation=original, world=world
+    )
+    for event in events:
+        backend.schedule(event)
+    backend.start()
+    backend.advance_to(2)
+    checkpoint = original.checkpoint_run(backend.run_id)
+
+    restored = TerrainEnvironmentSimulation()
+    snapshot = restored.restore_checkpoint(checkpoint)
+    resumed = TerrainEnvironmentEventBackend(
+        horizon_exclusive=4, simulation=restored, world=world
+    )
+    resumed.attach_restored_run(snapshot.run_id, events)
+    restored.resume_run(snapshot.run_id)
+    resumed.advance_to(4)
+    state = restored._states[snapshot.run_id]
+    assert len(state.process.evapotranspiration_schedule_mm) == 4
+    assert (
+        state.process.evapotranspiration_schedule_mm[1].values[0][0]
+        == pytest.approx(2.0)
+    )
+    assert state.process.evapotranspiration_schedule_mm[1].values[2][2] is None
