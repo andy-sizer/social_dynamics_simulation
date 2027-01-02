@@ -31,3 +31,8 @@ The 2 January 2027 PR #132 Python CI run reported 23 pytest warnings: 22 instanc
 The same workflow also reported Node.js 20 deprecation notices for older GitHub Actions references. The CI workflows are being updated to current Node 24-compatible action major versions.
 
 This policy is intended to prevent warning debt from growing silently. It does not authorise blanket suppression of warnings.
+
+
+## Follow-up socket resource remediation
+
+The first warnings-as-errors run after adopting this policy exposed two test response-lifecycle defects in `tests/test_ui_runtime_control.py`: the HTTP 403 wrong-host response and the HTTP 400 invalid-history-cursor response were asserted but their `HTTPError` response objects were not closed. Both tests now explicitly close the error response. The full test suite must pass with warnings treated as errors before PR #132 is considered ready for approval.
