@@ -131,9 +131,9 @@ class StormInstancePlan:
             raise ValueError("intensity changes must follow start and precede end")
         if len(set(intensity_ticks)) != len(intensity_ticks):
             raise ValueError("a storm may have only one intensity change per tick")
-        if not isinstance(self.track_fixes, tuple) or not all(
-            isinstance(item, StormTrackFix) for item in self.track_fixes
-        ):
+        if not isinstance(self.track_fixes, tuple):
+            raise TypeError("track_fixes must be a tuple")
+        if not all(isinstance(item, StormTrackFix) for item in self.track_fixes):
             raise TypeError("track_fixes must contain StormTrackFix values")
         track_ticks = [item.tick for item in self.track_fixes]
         if track_ticks != sorted(track_ticks):
