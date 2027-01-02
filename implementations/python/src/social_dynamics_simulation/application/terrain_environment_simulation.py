@@ -116,7 +116,7 @@ class _ObservationRecordingProcess:
 
     name = "environmental_water_step"
     stage = 20
-    state_schema_version = "terrain-observation-wrapper-v2"
+    state_schema_version = "terrain-observation-wrapper-v3"
     process_protocol_version = "sds-recurring-process-v1"
 
     def __init__(
@@ -528,7 +528,7 @@ class _TerrainEnvironmentStateCodec:
                 state.process.config.boundary_cells_are_outlets
             ),
             "event_plan": [
-                [event.tick, event.action, event.intensity_multiplier, event.event_id]
+                [event.tick, event.action, event.intensity_multiplier, event.event_id, event.storm_id]
                 for event in state.storm_lifecycle.event_plan
             ],
         }
@@ -578,10 +578,11 @@ class _TerrainEnvironmentStateCodec:
                         item[0],
                         item[1],
                         item[2],
-                        item[3] if len(item) == 4 else None,
+                        item[3] if len(item) >= 4 else None,
+                        item[4] if len(item) == 5 else "demo-storm",
                     )
                     for item in raw_plan
-                    if isinstance(item, list) and len(item) in {3, 4}
+                    if isinstance(item, list) and len(item) in {3, 4, 5}
                 )
             except (TypeError, ValueError, IndexError) as exc:
                 raise ValueError("checkpoint storm event plan is invalid") from exc
